@@ -7,9 +7,10 @@ namespace App\Bus\Pipes;
 use App\Bus\CommandDeclarations;
 use App\Bus\Contracts\Pipe;
 use App\Bus\Exceptions\CommandDeclarationInvalid;
+use App\Support\Reflection\Reflector;
 
 /**
- * Every command an owner exports is one it registers itself.
+ * Every command an owner exports is one it registers itself, apart from its abstract base command, which no handler takes.
  */
 final readonly class CheckExportedCommands implements Pipe
 {
@@ -21,7 +22,9 @@ final readonly class CheckExportedCommands implements Pipe
             foreach ($owner->exports->commands as $exported) {
                 $name = strtolower($exported);
 
-                if (! in_array($name, $registered, true)) {
+                $isBaseCommand = Reflector::of($exported)->isAbstract();
+
+                if (! $isBaseCommand && ! in_array($name, $registered, true)) {
                     throw CommandDeclarationInvalid::exportedButNotRegistered($owner->name, $exported);
                 }
             }

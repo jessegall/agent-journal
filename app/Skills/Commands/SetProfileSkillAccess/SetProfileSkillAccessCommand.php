@@ -6,19 +6,19 @@ namespace App\Skills\Commands\SetProfileSkillAccess;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Profiles\ProfileKey;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Policies\SkillPolicy;
+use App\Skills\SkillCommand;
 
 /**
  * The owner sets what a profile's agents get of a skill: none, access, or mandatory at the start of a session. The
  * skills page and the profile page both send it.
  *
- * @extends Command<null>
+ * @extends SkillCommand<null>
  */
 #[Authorize(SkillPolicy::class, AccessType::EditSkills)]
-final readonly class SetProfileSkillAccessCommand extends Command
+final readonly class SetProfileSkillAccessCommand extends SkillCommand
 {
     public function __construct(
         public ProfileKey $profile,

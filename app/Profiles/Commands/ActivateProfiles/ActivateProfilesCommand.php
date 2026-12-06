@@ -6,20 +6,20 @@ namespace App\Profiles\Commands\ActivateProfiles;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Profiles\Data\ProfileActivation;
 use App\Profiles\Dtos\DraftExpectations;
 use App\Profiles\Policies\ProfilePolicy;
+use App\Profiles\ProfileCommand;
 use App\Profiles\ProfileProposal;
 
 /**
  * The owner activates a proposal: every profile in it is resolved and checked, and only when all pass does each
  * become its profile's next immutable revision, reaching only starts made after it.
  *
- * @extends Command<ProfileActivation>
+ * @extends ProfileCommand<ProfileActivation>
  */
 #[Authorize(ProfilePolicy::class, AccessType::AdministerProfiles)]
-final readonly class ActivateProfilesCommand extends Command
+final readonly class ActivateProfilesCommand extends ProfileCommand
 {
     public function __construct(
         public ProfileProposal $proposal,

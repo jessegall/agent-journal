@@ -7,11 +7,15 @@ namespace App\Bus;
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Access\Exceptions\ActorNotAllowed;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Command as BaseCommand;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\RecordCommand;
 use App\Support\CommandRegistry;
+use App\Support\Reflection\Reflector;
 use Closure;
 use Illuminate\Container\Attributes\Scoped;
+use PhpOption\None;
+use PhpOption\Option;
 
 /**
  * Authorizes a declared command on its target inside the command's transaction, and hands that same target to its
@@ -124,6 +128,35 @@ final class CommandTargets
             return $command->target();
         }
 
-        return $authorize->policy::model();
+        $model = $authorize->policy::model();
+        $target = self::targetOfModel($command, $model);
+
+        return $target->getOrElse($model);
+    }
+
+    /**
+     * The record of the command's target whose model the policy guards; none when the command has no such target, or
+     * the target names no record. Only that one target is read.
+     *
+     * @param  Command<mixed>  $command
+     * @param  class-string  $model
+     * @return Option<object>
+     */
+    private static function targetOfModel(Command $command, string $model): Option
+    {
+        if (! $command instanceof BaseCommand) {
+            return None::create();
+        }
+
+        foreach (Reflector::of($command)->interfaces() as $interface) {
+            $isTarget = Reflector::extendsType($interface->name(), CommandTarget::class);
+            $guardsModel = $isTarget && $interface->constantValue('MODEL')->getOrElse('') === $model;
+
+            if ($guardsModel) {
+                return $command->targetOf($interface->name());
+            }
+        }
+
+        return None::create();
     }
 }

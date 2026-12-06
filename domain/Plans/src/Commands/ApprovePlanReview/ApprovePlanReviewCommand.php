@@ -7,7 +7,7 @@ namespace Domain\Plans\Commands\ApprovePlanReview;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
-use App\Bus\Command;
+use Domain\Plans\PlanCommand;
 use Domain\Plans\Policies\PlanPolicy;
 
 /**
@@ -15,11 +15,11 @@ use Domain\Plans\Policies\PlanPolicy;
  * plan is Planned again and starting it stays a separate action. A repeat under the same key returns the first
  * receipt.
  *
- * @extends Command<string>
+ * @extends PlanCommand<string>
  */
 #[Authorize(PlanPolicy::class, AccessType::Admin)]
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
-final readonly class ApprovePlanReviewCommand extends Command
+final readonly class ApprovePlanReviewCommand extends PlanCommand
 {
     public function __construct(
         public string $planId,

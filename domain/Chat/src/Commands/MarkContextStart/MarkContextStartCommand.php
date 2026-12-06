@@ -6,17 +6,17 @@ namespace Domain\Chat\Commands\MarkContextStart;
 
 use App\Actors\ActorReference;
 use App\Bus\Attributes\ReadsOneSnapshot;
-use App\Bus\Command;
 use App\Drivers\Hooks\Enums\ContextStartType;
+use Domain\Chat\ChatCommand;
 
 /**
  * An agent's context started: a session start, resume, clear or compaction shows as a mark in each chat it takes part
  * in. Only the chat's context start listener runs it.
  *
- * @extends Command<null>
+ * @extends ChatCommand<null>
  */
 #[ReadsOneSnapshot]
-final readonly class MarkContextStartCommand extends Command
+final readonly class MarkContextStartCommand extends ChatCommand
 {
     public function __construct(public ActorReference $agent, public ContextStartType $type) {}
 }

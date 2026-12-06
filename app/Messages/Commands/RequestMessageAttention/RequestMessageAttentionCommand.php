@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Messages\Commands\RequestMessageAttention;
 
 use App\Actors\ActorReference;
-use App\Bus\Command;
+use App\Messages\MessageCommand;
 
 /**
  * Requests an agent's attention after a message is sent.
  *
- * @extends Command<null>
+ * @extends MessageCommand<null>
  */
-final readonly class RequestMessageAttentionCommand extends Command
+final readonly class RequestMessageAttentionCommand extends MessageCommand
 {
     public function __construct(
         public ActorReference $agent,

@@ -6,14 +6,14 @@ namespace Domain\Documents\Commands\DiscardUpload;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
+use Domain\Documents\DocumentCommand;
 use Domain\Documents\Policies\UploadPolicy;
 
 /**
- * @extends Command<void>
+ * @extends DocumentCommand<void>
  */
 #[Authorize(UploadPolicy::class, AccessType::Edit)]
-final readonly class DiscardUploadCommand extends Command
+final readonly class DiscardUploadCommand extends DocumentCommand
 {
     public function __construct(
         public string $uploadId,

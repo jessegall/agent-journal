@@ -6,16 +6,16 @@ namespace App\Processes\Commands\StopProcessRun;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
+use App\Processes\ProcessCommand;
 
 /**
  * A user, or the actor who runs it, stops a run: no further segment starts, and what was captured stays readable.
  *
- * @extends Command<string>
+ * @extends ProcessCommand<string>
  */
 #[Authorize(ProcessPolicy::class, AccessType::Edit)]
-final readonly class StopProcessRunCommand extends Command
+final readonly class StopProcessRunCommand extends ProcessCommand
 {
     public function __construct(public string $runId, public string $reason) {}
 }

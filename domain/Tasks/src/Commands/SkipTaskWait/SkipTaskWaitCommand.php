@@ -7,9 +7,9 @@ namespace Domain\Tasks\Commands\SkipTaskWait;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
-use App\Bus\Command;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Policies\TaskPolicy;
+use Domain\Tasks\TaskCommand;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
 use Spatie\LaravelData\Attributes\Validation\Required;
@@ -17,11 +17,11 @@ use Spatie\LaravelData\Attributes\Validation\Required;
 /**
  * Skips a task's wait on another with the reason it no longer has to wait, for whoever may resolve the waiting task.
  *
- * @extends Command<null>
+ * @extends TaskCommand<null>
  */
 #[Authorize(TaskPolicy::class, AccessType::Admin)]
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
-final readonly class SkipTaskWaitCommand extends Command
+final readonly class SkipTaskWaitCommand extends TaskCommand
 {
     public function __construct(
         public string $dependentTaskId,

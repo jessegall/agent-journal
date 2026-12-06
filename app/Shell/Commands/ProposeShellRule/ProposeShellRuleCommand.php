@@ -6,19 +6,19 @@ namespace App\Shell\Commands\ProposeShellRule;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
 use App\Shell\Data\ProposalReceipt;
 use App\Shell\Dtos\ProposedRule;
+use App\Shell\ShellCommand;
 
 /**
  * An agent, or a user, proposes a declaration for the command request it opened: the validated rule with its contract,
  * evidence and examples, under a request id that makes a retry return the same proposal.
  *
- * @extends Command<ProposalReceipt>
+ * @extends ShellCommand<ProposalReceipt>
  */
 #[Authorize(ProcessPolicy::class, AccessType::Create)]
-final readonly class ProposeShellRuleCommand extends Command
+final readonly class ProposeShellRuleCommand extends ShellCommand
 {
     public function __construct(
         public string $shellRequestId,

@@ -7,8 +7,8 @@ namespace App\Inboxes\Commands\OpenInbox;
 use App\Actors\ActorReference;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\ReceiptPartition;
-use App\Bus\Command;
 use App\Data\Attributes\Rules\DistinctList;
+use App\Inboxes\InboxCommand;
 use Spatie\LaravelData\Attributes\Validation\Min;
 
 /**
@@ -16,11 +16,11 @@ use Spatie\LaravelData\Attributes\Validation\Min;
  * new inbox is shown as: it never makes a second inbox, never renames one and never parts the receipt. When the exact
  * address is absent, the choice of an existing inbox reads its unlocked membership rows.
  *
- * @extends Command<string>
+ * @extends InboxCommand<string>
  */
 #[ReadsOneSnapshot]
 #[ReceiptPartition(['members'])]
-final readonly class OpenInboxCommand extends Command
+final readonly class OpenInboxCommand extends InboxCommand
 {
     /**
      * @param  list<ActorReference>  $members

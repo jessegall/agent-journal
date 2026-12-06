@@ -6,16 +6,16 @@ namespace App\Profiles\Commands\SaveProfileDraft;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Profiles\Policies\ProfilePolicy;
+use App\Profiles\ProfileCommand;
 use App\Profiles\ProfileKey;
 use App\Scripts\Data\ScriptSource;
 
 /**
- * @extends Command<int>
+ * @extends ProfileCommand<int>
  */
 #[Authorize(ProfilePolicy::class, AccessType::Edit)]
-final readonly class SaveProfileDraftCommand extends Command
+final readonly class SaveProfileDraftCommand extends ProfileCommand
 {
     public function __construct(
         public ProfileKey $profile,

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Messages\Commands\AttachUploads;
 
-use App\Bus\Command;
+use App\Messages\MessageCommand;
 
 /**
  * The message carries the actor's uploads no message carries yet. Only a composing message post runs it.
  *
- * @extends Command<null>
+ * @extends MessageCommand<null>
  */
-final readonly class AttachUploadsCommand extends Command
+final readonly class AttachUploadsCommand extends MessageCommand
 {
     /**
      * @param  list<string>  $uploadIds

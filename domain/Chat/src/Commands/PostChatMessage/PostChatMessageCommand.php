@@ -8,9 +8,9 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
-use App\Bus\Command;
 use App\Messages\Dtos\IncomingFile;
 use App\Messages\Policies\MessagePolicy;
+use Domain\Chat\ChatCommand;
 use Spatie\LaravelData\Attributes\Validation\Required;
 
 /**
@@ -18,12 +18,12 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  * answers; the answer is the new message's id. Sending the message reads the sender's membership, reply target and
  * recipients without locking them.
  *
- * @extends Command<string>
+ * @extends ChatCommand<string>
  */
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
 #[Authorize(MessagePolicy::class, AccessType::Create)]
-final readonly class PostChatMessageCommand extends Command
+final readonly class PostChatMessageCommand extends ChatCommand
 {
     /**
      * @param  list<IncomingFile>  $files

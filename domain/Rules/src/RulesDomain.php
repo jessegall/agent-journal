@@ -92,8 +92,9 @@ final class RulesDomain extends Domain implements
     public function exports(): NamespaceExports
     {
         return NamespaceExports::make()
+            ->commands(RuleCommand::class)
             ->events(RuleApproved::class, RuleRefused::class, RuleRemoved::class)
-            ->contracts(RuleRepository::class)
+            ->contracts(RuleEntity::class, RuleRepository::class)
             ->values(
                 RuleFilters::class,
                 RuleDetails::class,

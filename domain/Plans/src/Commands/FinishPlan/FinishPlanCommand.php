@@ -6,8 +6,8 @@ namespace Domain\Plans\Commands\FinishPlan;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\PlanCommand;
 use Domain\Plans\Policies\PlanPolicy;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Required;
@@ -15,10 +15,10 @@ use Spatie\LaravelData\Attributes\Validation\Required;
 /**
  * Finishes a started plan whose tasks are all finished or cancelled, with a note of what it achieved.
  *
- * @extends Command<null>
+ * @extends PlanCommand<null>
  */
 #[Authorize(PlanPolicy::class, AccessType::Edit)]
-final readonly class FinishPlanCommand extends Command
+final readonly class FinishPlanCommand extends PlanCommand
 {
     public function __construct(
         public string $planId,

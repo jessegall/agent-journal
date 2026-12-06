@@ -140,6 +140,7 @@ final class TasksDomain extends Domain implements
     public function exports(): NamespaceExports
     {
         return NamespaceExports::make()
+            ->commands(TaskCommand::class)
             ->events(
                 TaskStarted::class,
                 TaskDescribed::class,
@@ -152,6 +153,7 @@ final class TasksDomain extends Domain implements
                 TaskWaitChanged::class,
             )
             ->contracts(
+                TaskEntity::class,
                 TaskStateEvent::class,
                 TaskRunEndEvent::class,
                 TaskProgressCounter::class,

@@ -6,16 +6,16 @@ namespace App\Shell\Commands\RetireShellRule;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
+use App\Shell\ShellCommand;
 
 /**
  * A project owner retires an active rule at the revision they expect; processes already started are untouched.
  *
- * @extends Command<string>
+ * @extends ShellCommand<string>
  */
 #[Authorize(ProcessPolicy::class, AccessType::AdministerProcesses)]
-final readonly class RetireShellRuleCommand extends Command
+final readonly class RetireShellRuleCommand extends ShellCommand
 {
     public function __construct(
         public string $classificationRuleId,

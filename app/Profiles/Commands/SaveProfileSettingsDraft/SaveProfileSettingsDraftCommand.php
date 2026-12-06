@@ -7,17 +7,17 @@ namespace App\Profiles\Commands\SaveProfileSettingsDraft;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
-use App\Bus\Command;
 use App\Profiles\Data\ProfileSettingsData;
 use App\Profiles\Policies\ProfilePolicy;
+use App\Profiles\ProfileCommand;
 use App\Profiles\ProfileKey;
 
 /**
- * @extends Command<int>
+ * @extends ProfileCommand<int>
  */
 #[RetainedActorRequestKey]
 #[Authorize(ProfilePolicy::class, AccessType::AdministerProfiles)]
-final readonly class SaveProfileSettingsDraftCommand extends Command
+final readonly class SaveProfileSettingsDraftCommand extends ProfileCommand
 {
     public function __construct(
         public ProfileKey $profile,

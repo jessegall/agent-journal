@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use App\Bus\CommandEntity;
 use App\Bus\CommandTarget;
+use App\Entity;
 use App\Projects\ProjectTarget;
 use App\Support\Reflection\Reflector;
 use Illuminate\Support\Str;
@@ -14,8 +16,8 @@ use Tests\Architecture\Support\CommandGroupBaseline;
 use Tests\Fixtures\CommandGroups\Notes\Commands\DropNote\DropNoteCommand;
 use Tests\Fixtures\CommandGroups\Notes\Commands\MoveNote\MoveNoteCommand;
 use Tests\Fixtures\CommandGroups\Notes\Commands\TagNote\TagNoteCommand;
-use Tests\Fixtures\CommandGroups\Notes\Contracts\NoteCommand;
-use Tests\Fixtures\CommandGroups\Pins\Contracts\PinCommand;
+use Tests\Fixtures\CommandGroups\Notes\NoteCommand;
+use Tests\Fixtures\CommandGroups\Pins\PinCommand;
 use Tests\Fixtures\CommandGroups\Tags\TagEntity;
 use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\ScanCache\ScanCache;
@@ -156,7 +158,9 @@ final class CommandGroupTest extends TestCase
         $throughTargets = array_merge([], ...array_map(self::targetInterfacesOf(...), $interfaces));
         $foreign = [];
 
-        foreach (array_diff($names, $throughTargets) as $name) {
+        $bases = [Entity::class, CommandEntity::class];
+
+        foreach (array_diff($names, $throughTargets, $bases) as $name) {
             $isEntity = str_ends_with($name, 'Entity') && ! str_starts_with($name, $subject.'\\');
 
             if ($isEntity) {
@@ -205,21 +209,19 @@ final class CommandGroupTest extends TestCase
     }
 
     /**
-     * The command group of the command's subject: the part of its name before \Commands\, then Contracts and the
-     * subject's last word in the singular, such as Domain\Tasks\Contracts\TaskCommand.
+     * The base command of the command's domain: the part of its name before \Commands\, then the domain's last word in
+     * the singular, such as Domain\Tasks\TaskCommand.
      */
     private static function groupOf(string $command): string
     {
         $subject = Str::before($command, '\\Commands\\');
         $singular = Str::singular(class_basename($subject));
 
-        return "{$subject}\\Contracts\\{$singular}Command";
+        return "{$subject}\\{$singular}Command";
     }
 
     private static function implements(string $command, string $interface): bool
     {
-        $isInterface = Reflector::exists($interface) && Reflector::of($interface)->isInterface();
-
-        return $isInterface && Reflector::extendsType($command, $interface);
+        return Reflector::exists($interface) && Reflector::extendsType($command, $interface);
     }
 }

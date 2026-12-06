@@ -7,18 +7,18 @@ namespace App\Sessions\Commands\CertifyStopCheck;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Bus\Concerns\TargetsSessionStack;
 use App\Bus\Contracts\AgentStackCommand;
 use App\Sessions\Dtos\StopIdentity;
+use App\Sessions\SessionCommand;
 
 /**
  * Certifies the work of a stop whose attempt passed its stop conditions.
  *
- * @extends Command<void>
+ * @extends SessionCommand<void>
  */
 #[Authorize(AgentPolicy::class, AccessType::Edit)]
-final readonly class CertifyStopCheckCommand extends Command implements AgentStackCommand
+final readonly class CertifyStopCheckCommand extends SessionCommand implements AgentStackCommand
 {
     use TargetsSessionStack;
 

@@ -6,8 +6,8 @@ namespace Domain\Documents\Commands\RecoverDocument;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use Domain\Documents\Data\CloseResult;
+use Domain\Documents\DocumentCommand;
 use Domain\Documents\Dtos\DraftTarget;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Policies\DocumentPolicy;
@@ -18,10 +18,10 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  * A user closes an abandoned draft at the version they were shown, with a reason; a changed text becomes the next
  * revision under the draft's author.
  *
- * @extends Command<CloseResult>
+ * @extends DocumentCommand<CloseResult>
  */
 #[Authorize(DocumentPolicy::class, AccessType::AdministerDocuments)]
-final readonly class RecoverDocumentCommand extends Command
+final readonly class RecoverDocumentCommand extends DocumentCommand
 {
     public function __construct(
         public DraftTarget $draft,

@@ -6,13 +6,14 @@ namespace Domain\Documents\Commands\CreateDocument;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Data\Attributes\Rules\OneLine;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
+use App\Projects\ReadsProjectTarget;
 use App\Scripts\Contracts\ScriptAvailable;
 use App\Support\Data\RecordIdentity;
 use Domain\Documents\Data\CreatedRecord;
+use Domain\Documents\DocumentCommand;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Policies\DocumentPolicy;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -23,11 +24,13 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  * the Global key.
  * The author is whoever runs the command; the command names no author.
  *
- * @extends Command<CreatedRecord>
+ * @extends DocumentCommand<CreatedRecord>
  */
 #[Authorize(DocumentPolicy::class, AccessType::Create)]
-final readonly class CreateDocumentCommand extends Command implements ProjectTarget, ScriptAvailable
+final readonly class CreateDocumentCommand extends DocumentCommand implements ProjectTarget, ScriptAvailable
 {
+    use ReadsProjectTarget;
+
     public const int MOST_LINKS = 50;
 
     /**

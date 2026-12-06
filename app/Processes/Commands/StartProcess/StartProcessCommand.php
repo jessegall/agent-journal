@@ -7,10 +7,10 @@ namespace App\Processes\Commands\StartProcess;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
-use App\Bus\Command;
 use App\Processes\Data\ProcessRefusalData;
 use App\Processes\Data\StartedProcess;
 use App\Processes\Policies\ProcessPolicy;
+use App\Processes\ProcessCommand;
 use App\Shell\Data\ReaderDefinition;
 use App\Shell\Enums\ShellCommandGroup;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -21,11 +21,11 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  * shell admission, the run is bound to the agent's session and container, and its output number comes back at once.
  * The same request key answers the same number.
  *
- * @extends Command<StartedProcess|ProcessRefusalData>
+ * @extends ProcessCommand<StartedProcess|ProcessRefusalData>
  */
 #[RetainedActorRequestKey]
 #[Authorize(ProcessPolicy::class, AccessType::Execute)]
-final readonly class StartProcessCommand extends Command
+final readonly class StartProcessCommand extends ProcessCommand
 {
     public function __construct(
         #[Required]

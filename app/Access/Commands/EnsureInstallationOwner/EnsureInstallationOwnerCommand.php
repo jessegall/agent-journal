@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Access\Commands\EnsureInstallationOwner;
 
+use App\Access\AccessCommand;
 use App\Access\Data\InstallationOwnerResult;
 use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\ReadsOneSnapshot;
-use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use SensitiveParameter;
 
@@ -16,11 +16,11 @@ use SensitiveParameter;
  * password on the owner it has, and gives the owner its default inbox when it has none; run as the journal. The inbox
  * provision reads existing memberships when the owner's inbox has no address yet.
  *
- * @extends Command<InstallationOwnerResult>
+ * @extends AccessCommand<InstallationOwnerResult>
  */
 #[ReadsOneSnapshot]
 #[CommandEntryAttribute(CommandEntry::HostControl)]
-final readonly class EnsureInstallationOwnerCommand extends Command
+final readonly class EnsureInstallationOwnerCommand extends AccessCommand
 {
     public function __construct(
         public string $email,

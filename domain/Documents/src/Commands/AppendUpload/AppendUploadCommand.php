@@ -6,15 +6,15 @@ namespace Domain\Documents\Commands\AppendUpload;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
+use Domain\Documents\DocumentCommand;
 use Domain\Documents\Enums\UploadLimit;
 use Domain\Documents\Policies\UploadPolicy;
 
 /**
- * @extends Command<void>
+ * @extends DocumentCommand<void>
  */
 #[Authorize(UploadPolicy::class, AccessType::Edit)]
-final readonly class AppendUploadCommand extends Command
+final readonly class AppendUploadCommand extends DocumentCommand
 {
     /**
      * The most bytes one chunk of a text upload holds.

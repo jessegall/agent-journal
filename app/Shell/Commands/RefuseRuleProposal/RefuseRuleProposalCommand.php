@@ -6,16 +6,16 @@ namespace App\Shell\Commands\RefuseRuleProposal;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
+use App\Shell\ShellCommand;
 
 /**
  * A project owner refuses a proposal with a reason its author is told; the request it answered is refused too.
  *
- * @extends Command<string>
+ * @extends ShellCommand<string>
  */
 #[Authorize(ProcessPolicy::class, AccessType::AdministerProcesses)]
-final readonly class RefuseRuleProposalCommand extends Command
+final readonly class RefuseRuleProposalCommand extends ShellCommand
 {
     public function __construct(public string $proposalId, public string $reason) {}
 }

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\RecordNarration;
 
-use App\Bus\Command;
+use App\Agents\AgentCommand;
 
 /**
- * @extends Command<null>
+ * @extends AgentCommand<null>
  */
-final readonly class RecordNarrationCommand extends Command
+final readonly class RecordNarrationCommand extends AgentCommand
 {
     public function __construct(public string $text) {}
 }

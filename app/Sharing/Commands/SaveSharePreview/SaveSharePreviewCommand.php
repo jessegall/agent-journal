@@ -6,8 +6,8 @@ namespace App\Sharing\Commands\SaveSharePreview;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Sharing\Policies\SharingPolicy;
+use App\Sharing\SharingCommand;
 use App\Sharing\Support\SavedSharePreview;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Contracts\Identifiable;
@@ -16,10 +16,10 @@ use App\Support\Eloquent\Contracts\Identifiable;
  * The owner previews sharing a root with some of its linked records, under a gateway configuration or, without one,
  * the default; the saved preview lasts ten minutes.
  *
- * @extends Command<SavedSharePreview>
+ * @extends SharingCommand<SavedSharePreview>
  */
 #[Authorize(SharingPolicy::class, AccessType::CreateShares)]
-final readonly class SaveSharePreviewCommand extends Command
+final readonly class SaveSharePreviewCommand extends SharingCommand
 {
     public RecordIdentity $root;
 

@@ -6,16 +6,16 @@ namespace App\Shell\Commands\CancelRuleProposal;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
+use App\Shell\ShellCommand;
 
 /**
  * The author of a proposal takes it back before review; it stays readable as history.
  *
- * @extends Command<string>
+ * @extends ShellCommand<string>
  */
 #[Authorize(ProcessPolicy::class, AccessType::Edit)]
-final readonly class CancelRuleProposalCommand extends Command
+final readonly class CancelRuleProposalCommand extends ShellCommand
 {
     public function __construct(public string $proposalId) {}
 }

@@ -6,16 +6,16 @@ namespace App\Setups\Commands\RestartSetup;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Setups\Policies\SetupsPolicy;
+use App\Setups\SetupCommand;
 
 /**
  * The owner starts a setup over from its first step.
  *
- * @extends Command<null>
+ * @extends SetupCommand<null>
  */
 #[Authorize(SetupsPolicy::class, AccessType::Edit)]
-final readonly class RestartSetupCommand extends Command
+final readonly class RestartSetupCommand extends SetupCommand
 {
     public function __construct(
         public string $runId,

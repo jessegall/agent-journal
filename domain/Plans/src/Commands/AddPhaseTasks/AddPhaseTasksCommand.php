@@ -6,7 +6,7 @@ namespace Domain\Plans\Commands\AddPhaseTasks;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
+use Domain\Plans\PlanCommand;
 use Domain\Plans\Policies\PlanPolicy;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
@@ -14,10 +14,10 @@ use Spatie\LaravelData\Attributes\Validation\Min;
 /**
  * Puts tasks, named by id, at the end of a phase in the order given.
  *
- * @extends Command<null>
+ * @extends PlanCommand<null>
  */
 #[Authorize(PlanPolicy::class, AccessType::Create)]
-final readonly class AddPhaseTasksCommand extends Command
+final readonly class AddPhaseTasksCommand extends PlanCommand
 {
     public const int MAX_TASKS = 100;
 

@@ -9,24 +9,27 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
-use App\Bus\Command;
 use App\Messages\Policies\MessagePolicy;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
+use App\Projects\ReadsProjectTarget;
 use Domain\Questions\Enums\QuestionType;
+use Domain\Questions\QuestionCommand;
 use Spatie\LaravelData\Attributes\Validation\Required;
 
 /**
  * Asks an actor attached to the inbox a question of the asker's project, open or a choice between options; returns the
  * question's id. The sender and target memberships and the target's ability to answer are read without row locks.
  *
- * @extends Command<string>
+ * @extends QuestionCommand<string>
  */
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
 #[Authorize(MessagePolicy::class, AccessType::Create)]
-final readonly class PostQuestionCommand extends Command implements ProjectTarget
+final readonly class PostQuestionCommand extends QuestionCommand implements ProjectTarget
 {
+    use ReadsProjectTarget;
+
     /**
      * @param  list<string>  $options
      */

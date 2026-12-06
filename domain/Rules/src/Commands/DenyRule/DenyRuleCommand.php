@@ -6,16 +6,16 @@ namespace Domain\Rules\Commands\DenyRule;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use Domain\Rules\Policies\RulePolicy;
+use Domain\Rules\RuleCommand;
 
 /**
  * The user denies a proposed rule, so it never holds.
  *
- * @extends Command<null>
+ * @extends RuleCommand<null>
  */
 #[Authorize(RulePolicy::class, AccessType::Edit)]
-final readonly class DenyRuleCommand extends Command
+final readonly class DenyRuleCommand extends RuleCommand
 {
     public function __construct(public string $ruleId) {}
 }

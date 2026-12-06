@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\CloseTerminalTurn;
 
+use App\Agents\AgentCommand;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Bus\Concerns\TargetsSessionStack;
 use App\Bus\Contracts\AgentStackCommand;
 
 /**
  * A terminal session's turn state closes the running turn at a stop every state let through: only that state runs it.
  *
- * @extends Command<null>
+ * @extends AgentCommand<null>
  */
 #[Authorize(AgentPolicy::class, AccessType::Edit)]
-final readonly class CloseTerminalTurnCommand extends Command implements AgentStackCommand
+final readonly class CloseTerminalTurnCommand extends AgentCommand implements AgentStackCommand
 {
     use TargetsSessionStack;
 

@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace App\Accounts\Commands\RenameAccount;
 
+use App\Accounts\AccountCommand;
 use App\Accounts\Policies\AccountPolicy;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 
 /**
  * The owner gives an account a new name.
  *
- * @extends Command<null>
+ * @extends AccountCommand<null>
  */
 #[Authorize(AccountPolicy::class, AccessType::Edit)]
-final readonly class RenameAccountCommand extends Command
+final readonly class RenameAccountCommand extends AccountCommand
 {
     public function __construct(public string $accountId, public string $label) {}
 }

@@ -6,9 +6,9 @@ namespace Domain\Plans\Commands\AddPhase;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Data\Attributes\Rules\OneLine;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\PlanCommand;
 use Domain\Plans\Policies\PlanPolicy;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Required;
@@ -16,10 +16,10 @@ use Spatie\LaravelData\Attributes\Validation\Required;
 /**
  * Adds a phase after the plan's last one and answers its id; the phase takes the plan's next phase number.
  *
- * @extends Command<string>
+ * @extends PlanCommand<string>
  */
 #[Authorize(PlanPolicy::class, AccessType::Create)]
-final readonly class AddPhaseCommand extends Command
+final readonly class AddPhaseCommand extends PlanCommand
 {
     public function __construct(
         public string $planId,

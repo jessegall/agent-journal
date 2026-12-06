@@ -6,7 +6,7 @@ namespace Domain\Documents\Commands\CloseReport;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
+use Domain\Documents\DocumentCommand;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Policies\ReportPolicy;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -15,10 +15,10 @@ use Spatie\LaravelData\Attributes\Validation\Required;
 /**
  * Settles a report with the reason it needs no more attention.
  *
- * @extends Command<null>
+ * @extends DocumentCommand<null>
  */
 #[Authorize(ReportPolicy::class, AccessType::Edit)]
-final readonly class CloseReportCommand extends Command
+final readonly class CloseReportCommand extends DocumentCommand
 {
     public function __construct(
         public string $reportReference,

@@ -6,16 +6,16 @@ namespace App\Setups\Commands\OpenSetup;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Setups\Policies\SetupsPolicy;
+use App\Setups\SetupCommand;
 
 /**
  * The owner opens a run of a setup: one set aside opens again at the step it held.
  *
- * @extends Command<null>
+ * @extends SetupCommand<null>
  */
 #[Authorize(SetupsPolicy::class, AccessType::Edit)]
-final readonly class OpenSetupCommand extends Command
+final readonly class OpenSetupCommand extends SetupCommand
 {
     public function __construct(
         public string $runId,

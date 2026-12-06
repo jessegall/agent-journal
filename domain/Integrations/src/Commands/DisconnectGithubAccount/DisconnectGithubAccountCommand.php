@@ -6,14 +6,14 @@ namespace Domain\Integrations\Commands\DisconnectGithubAccount;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
+use Domain\Integrations\IntegrationCommand;
 use Domain\Integrations\Policies\IntegrationPolicy;
 
 /**
  * Disconnects the owner's GitHub account: the journal reads nothing more with it and erases its sealed credential. The
  * token itself stays valid at GitHub until the owner revokes it there.
  *
- * @extends Command<null>
+ * @extends IntegrationCommand<null>
  */
 #[Authorize(IntegrationPolicy::class, AccessType::Delete)]
-final readonly class DisconnectGithubAccountCommand extends Command {}
+final readonly class DisconnectGithubAccountCommand extends IntegrationCommand {}

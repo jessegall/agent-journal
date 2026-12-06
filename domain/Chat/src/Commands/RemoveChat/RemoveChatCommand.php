@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\RemoveChat;
 
-use App\Bus\Command;
+use Domain\Chat\ChatCommand;
 
 /**
- * @extends Command<null>
+ * @extends ChatCommand<null>
  */
-final readonly class RemoveChatCommand extends Command
+final readonly class RemoveChatCommand extends ChatCommand
 {
     public function __construct(public string $inboxId) {}
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Bus\Command;
 use App\Records\LinkAccess;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\NamespaceExports;
@@ -135,7 +136,8 @@ final readonly class PublicContracts
 
     /**
      * What makes an export unpublishable, or null for an interface, an enum, an immutable value without hidden state,
-     * a Core trait, abstract base or Eloquent adapter, or an exception in the owner's own Exceptions folder.
+     * a Core trait, abstract base or Eloquent adapter, a domain's abstract base command, or an exception in the owner's
+     * own Exceptions folder.
      *
      * @param  Reflector<object>  $class
      */
@@ -164,8 +166,12 @@ final readonly class PublicContracts
             return null;
         }
 
+        if ($class->isAbstract() && $class->isSubclassOf(Command::class)) {
+            return null;
+        }
+
         if ($class->isTrait() || $class->isAbstract()) {
-            return 'a trait or an abstract class, which only Core publishes';
+            return 'a trait or an abstract class, which only Core publishes, apart from a domain\'s base command';
         }
 
         return self::isImmutableValue($class) ? null : 'a class with hidden or changeable state, such as a service';

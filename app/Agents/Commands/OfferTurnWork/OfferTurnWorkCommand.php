@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\OfferTurnWork;
 
+use App\Agents\AgentCommand;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Bus\Concerns\TargetsSessionStack;
 use App\Bus\Contracts\AgentStackCommand;
 
@@ -15,10 +15,10 @@ use App\Bus\Contracts\AgentStackCommand;
  * A terminal session's turn state offers waiting work at a stop of its running turn, which takes the work's origins: only
  * that state runs it.
  *
- * @extends Command<null>
+ * @extends AgentCommand<null>
  */
 #[Authorize(AgentPolicy::class, AccessType::Edit)]
-final readonly class OfferTurnWorkCommand extends Command implements AgentStackCommand
+final readonly class OfferTurnWorkCommand extends AgentCommand implements AgentStackCommand
 {
     use TargetsSessionStack;
 

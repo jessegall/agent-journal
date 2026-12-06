@@ -6,16 +6,16 @@ namespace Domain\Chat\Commands\ReadShownMessages;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Messages\Policies\MessagePolicy;
+use Domain\Chat\ChatCommand;
 
 /**
  * The viewer read the messages a page showed it: each is recorded as read, once, in one action.
  *
- * @extends Command<null>
+ * @extends ChatCommand<null>
  */
 #[Authorize(MessagePolicy::class, AccessType::Read)]
-final readonly class ReadShownMessagesCommand extends Command
+final readonly class ReadShownMessagesCommand extends ChatCommand
 {
     /**
      * @param  list<string>  $messageIds

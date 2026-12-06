@@ -6,17 +6,17 @@ namespace App\Skills\Commands\RetireSkill;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Policies\SkillPolicy;
+use App\Skills\SkillCommand;
 
 /**
  * The owner retires a stored skill: no selection offers it again, and its revisions stay readable.
  *
- * @extends Command<SkillRevisionResult>
+ * @extends SkillCommand<SkillRevisionResult>
  */
 #[Authorize(SkillPolicy::class, AccessType::EditSkills)]
-final readonly class RetireSkillCommand extends Command
+final readonly class RetireSkillCommand extends SkillCommand
 {
     public function __construct(
         public string $skill,

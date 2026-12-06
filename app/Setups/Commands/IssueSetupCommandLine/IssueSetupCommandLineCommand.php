@@ -6,17 +6,17 @@ namespace App\Setups\Commands\IssueSetupCommandLine;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Setups\Policies\SetupsPolicy;
+use App\Setups\SetupCommand;
 
 /**
  * The owner asks the step their run is at for a one-time command that reports a folder of their machine; the step
  * then waits on that report.
  *
- * @extends Command<string>
+ * @extends SetupCommand<string>
  */
 #[Authorize(SetupsPolicy::class, AccessType::Edit)]
-final readonly class IssueSetupCommandLineCommand extends Command
+final readonly class IssueSetupCommandLineCommand extends SetupCommand
 {
     public function __construct(
         public string $runId,

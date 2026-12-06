@@ -40,9 +40,10 @@ final class QuestionsDomain extends Domain implements BaseStateProvider, McpTool
     public function exports(): NamespaceExports
     {
         return NamespaceExports::make()
+            ->commands(QuestionCommand::class)
             ->commands(AnswerQuestionCommand::class)
             ->events(QuestionRequested::class, QuestionAnswered::class)
-            ->contracts(QuestionSummaryReader::class)
+            ->contracts(QuestionEntity::class, QuestionSummaryReader::class)
             ->values(QuestionNotificationKeys::class, QuestionSummary::class, ShownQuestion::class)
             ->build();
     }

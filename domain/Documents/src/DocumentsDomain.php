@@ -153,6 +153,7 @@ final class DocumentsDomain extends Domain implements
     public function exports(): NamespaceExports
     {
         return NamespaceExports::make()
+            ->commands(DocumentCommand::class)
             ->events(
                 DocumentCreated::class,
                 ReportFiled::class,
@@ -163,7 +164,7 @@ final class DocumentsDomain extends Domain implements
                 DraftKept::class,
                 RecordSettled::class,
             )
-            ->contracts(DraftRepository::class, DraftReader::class, DocumentRepository::class, ReportRepository::class)
+            ->contracts(DocumentEntity::class, DraftRepository::class, DraftReader::class, DocumentRepository::class, ReportRepository::class)
             ->contracts(AttachmentReader::class, DocumentReader::class, ReportReader::class)
             ->values(
                 DockSuggestion::class,

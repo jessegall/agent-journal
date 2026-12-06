@@ -6,18 +6,18 @@ namespace Domain\Documents\Commands\OpenDocument;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use Domain\Documents\Data\DraftReference;
+use Domain\Documents\DocumentCommand;
 use Domain\Documents\Policies\DocumentPolicy;
 
 /**
  * Opens a draft of a document for whoever runs the command; opening it again in the same session returns the
  * same draft.
  *
- * @extends Command<DraftReference>
+ * @extends DocumentCommand<DraftReference>
  */
 #[Authorize(DocumentPolicy::class, AccessType::Create)]
-final readonly class OpenDocumentCommand extends Command
+final readonly class OpenDocumentCommand extends DocumentCommand
 {
     public function __construct(
         public string $documentNumber,

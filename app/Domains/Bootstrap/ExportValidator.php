@@ -124,8 +124,9 @@ final class ExportValidator
 
         $isConcreteCommand = ! $type->isInterface() && ! $type->isAbstract() && $type->isFinal()
             && $type->is(Command::class);
+        $isBaseCommand = ! $type->isInterface() && $type->isAbstract() && $type->is(Command::class);
 
-        if (! $isConcreteCommand || $type->is(Event::class)) {
+        if (! ($isConcreteCommand || $isBaseCommand) || $type->is(Event::class)) {
             throw InvalidExports::notACommand($this->owner, $type->name());
         }
 

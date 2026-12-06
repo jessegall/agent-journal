@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace App\Accounts\Commands\CancelSignIn;
 
+use App\Accounts\AccountCommand;
 use App\Accounts\Policies\AccountPolicy;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 
 /**
  * The owner gives a sign-in up; its container and folders go with it.
  *
- * @extends Command<null>
+ * @extends AccountCommand<null>
  */
 #[Authorize(AccountPolicy::class, AccessType::Create)]
-final readonly class CancelSignInCommand extends Command
+final readonly class CancelSignInCommand extends AccountCommand
 {
     public function __construct(public string $attemptId) {}
 }

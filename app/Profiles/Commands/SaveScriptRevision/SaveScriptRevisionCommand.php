@@ -7,16 +7,16 @@ namespace App\Profiles\Commands\SaveScriptRevision;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
-use App\Bus\Command;
 use App\Profiles\Policies\ProfilePolicy;
+use App\Profiles\ProfileCommand;
 use App\Profiles\ProfileKey;
 
 /**
- * @extends Command<int>
+ * @extends ProfileCommand<int>
  */
 #[RetainedActorRequestKey]
 #[Authorize(ProfilePolicy::class, AccessType::Create)]
-final readonly class SaveScriptRevisionCommand extends Command
+final readonly class SaveScriptRevisionCommand extends ProfileCommand
 {
     public function __construct(public ProfileKey $profile, public int $workingVersion, public int $savedRevision) {}
 }

@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace Domain\Questions\Commands\DeliverWaitingQuestionAnswers;
 
 use App\Bus\Attributes\CommandEntryAttribute;
-use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
+use Domain\Questions\QuestionCommand;
 
 /**
  * Delivers to the agent's running session the notices of answers it has not had yet, oldest first, a bounded page at
  * a time; returns how many it took up.
  *
- * @extends Command<int>
+ * @extends QuestionCommand<int>
  */
 #[CommandEntryAttribute(CommandEntry::EngineCleanup)]
-final readonly class DeliverWaitingQuestionAnswersCommand extends Command
+final readonly class DeliverWaitingQuestionAnswersCommand extends QuestionCommand
 {
     public const int BATCH = 50;
 

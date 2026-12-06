@@ -6,8 +6,8 @@ namespace App\Sharing\Commands\ReadShare;
 
 use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\ReadsOneSnapshot;
-use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
+use App\Sharing\SharingCommand;
 use App\Sharing\Support\SharedPage;
 
 /**
@@ -15,11 +15,11 @@ use App\Sharing\Support\SharedPage;
  * shared record, where a page of children goes on, and whether only the head is wanted. The approved links, record
  * contents and related records are read without locking each row.
  *
- * @extends Command<SharedPage>
+ * @extends SharingCommand<SharedPage>
  */
 #[ReadsOneSnapshot]
 #[CommandEntryAttribute(CommandEntry::ShareGateway)]
-final readonly class ReadShareCommand extends Command
+final readonly class ReadShareCommand extends SharingCommand
 {
     public function __construct(
         public string $permitReference,

@@ -7,16 +7,16 @@ namespace Domain\Questions\Commands\HideLeftInboxNotifications;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorIdentity;
 use App\Bus\Attributes\CommandEntryAttribute;
-use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
+use Domain\Questions\QuestionCommand;
 
 /**
  * Hides, a batch at a time, the question notifications an actor holds for an inbox it left; returns how many it hid.
  *
- * @extends Command<int>
+ * @extends QuestionCommand<int>
  */
 #[CommandEntryAttribute(CommandEntry::EngineCleanup)]
-final readonly class HideLeftInboxNotificationsCommand extends Command
+final readonly class HideLeftInboxNotificationsCommand extends QuestionCommand
 {
     public const int BATCH = 200;
 

@@ -6,17 +6,17 @@ namespace App\Shell\Commands\ProveReader;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
+use App\Shell\ShellCommand;
 
 /**
  * An agent or a user asks the journal to prove a request's draft reader against the real sample runs it names; the
  * answer is the proof, after which the request awaits the owner's approval.
  *
- * @extends Command<string>
+ * @extends ShellCommand<string>
  */
 #[Authorize(ProcessPolicy::class, AccessType::Test)]
-final readonly class ProveReaderCommand extends Command
+final readonly class ProveReaderCommand extends ShellCommand
 {
     /**
      * @param  list<string>  $runIds

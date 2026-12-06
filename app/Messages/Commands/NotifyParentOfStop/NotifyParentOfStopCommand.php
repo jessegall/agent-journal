@@ -6,19 +6,19 @@ namespace App\Messages\Commands\NotifyParentOfStop;
 
 use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\ReadsOneSnapshot;
-use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
+use App\Messages\MessageCommand;
 
 /**
  * The journal notifies a parent agent, in its own inbox, that its child stopped: one message, written by the journal so
  * it never reads as the child's own words. The parent's personal inbox and the members who receive the notice are read
  * without locks.
  *
- * @extends Command<string>
+ * @extends MessageCommand<string>
  */
 #[ReadsOneSnapshot]
 #[CommandEntryAttribute(CommandEntry::DriverWorker)]
-final readonly class NotifyParentOfStopCommand extends Command
+final readonly class NotifyParentOfStopCommand extends MessageCommand
 {
     public function __construct(
         public string $parentAgentId,

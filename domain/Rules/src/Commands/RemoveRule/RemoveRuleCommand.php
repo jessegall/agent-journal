@@ -6,16 +6,16 @@ namespace Domain\Rules\Commands\RemoveRule;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use Domain\Rules\Policies\RulePolicy;
+use Domain\Rules\RuleCommand;
 
 /**
  * Ends a rule, so it no longer holds. Only the user may: an agent is refused on every surface.
  *
- * @extends Command<null>
+ * @extends RuleCommand<null>
  */
 #[Authorize(RulePolicy::class, AccessType::Delete)]
-final readonly class RemoveRuleCommand extends Command
+final readonly class RemoveRuleCommand extends RuleCommand
 {
     public function __construct(public string $ruleId) {}
 }

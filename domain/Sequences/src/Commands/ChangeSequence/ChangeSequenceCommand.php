@@ -6,17 +6,17 @@ namespace Domain\Sequences\Commands\ChangeSequence;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use Domain\Sequences\Dtos\SequenceStep;
 use Domain\Sequences\Policies\SequencePolicy;
+use Domain\Sequences\SequenceCommand;
 
 /**
  * Replaces a stored sequence's name and steps, refused when it changed since the version the editor opened.
  *
- * @extends Command<null>
+ * @extends SequenceCommand<null>
  */
 #[Authorize(SequencePolicy::class, AccessType::Edit)]
-final readonly class ChangeSequenceCommand extends Command
+final readonly class ChangeSequenceCommand extends SequenceCommand
 {
     /**
      * @param  list<SequenceStep>  $steps

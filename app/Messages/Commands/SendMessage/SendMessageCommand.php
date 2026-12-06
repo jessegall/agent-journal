@@ -8,8 +8,8 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
-use App\Bus\Command;
 use App\Messages\Enums\MessagePurpose;
+use App\Messages\MessageCommand;
 use App\Messages\Policies\MessagePolicy;
 use App\Scripts\Contracts\ScriptAvailable;
 use Spatie\LaravelData\Attributes\Validation\Required;
@@ -19,12 +19,12 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  * message when one is given; a message wakes its readers, a reaction wakes no one. The answer is the new message's id.
  * Sender membership, the target message and the recipients are read without locking those rows.
  *
- * @extends Command<string>
+ * @extends MessageCommand<string>
  */
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
 #[Authorize(MessagePolicy::class, AccessType::Create)]
-final readonly class SendMessageCommand extends Command implements ScriptAvailable
+final readonly class SendMessageCommand extends MessageCommand implements ScriptAvailable
 {
     public function __construct(
         public string $inboxId,

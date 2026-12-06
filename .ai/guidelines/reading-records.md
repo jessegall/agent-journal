@@ -15,11 +15,13 @@ Entity
 └─ CommandEntity extends Entity
    └─ CommandTarget extends CommandEntity
 ```
-- The groups of each kind extend the domain's entity: `TaskCommand extends TaskEntity, CommandEntity`, and `TaskEvent` extends `TaskEntity`. Every command implements its subject's command group, `<Subject>\Contracts\<Singular>Command`. A group name is always singular, and `ProjectCommand` is only the Projects subject's group.
+- Every domain has an abstract base command class in its root, `<Domain>\<Singular>Command`, that every command of the domain extends: `abstract readonly class ProjectCommand extends Command implements CommandEntity, ProjectEntity`, and `RemoveProjectCommand extends ProjectCommand`. Its name is always singular, and `ProjectCommand` is only the Projects domain's base. A domain exports its base command under `commands` and its entity under `contracts`; the base command is the one abstract class a domain may publish. A domain's event groups extend its entity too: `ProjectFolderEvent extends Event, ProjectEntity`.
 - A target interface sits in its subject's root beside the entity and carries the id of the record a command acts on: `TaskTarget` carries `taskId`, `ProjectTarget` carries `projectId`. Targets are shared, so a command implements the targets of every record it acts on, whatever its subject: `DeleteTaskCommand implements TaskCommand, TaskTarget`, `CreateTaskCommand implements TaskCommand, ProjectTarget`.
-- A target interface extends its domain's entity and `CommandTarget`: `interface ProjectTarget extends ProjectEntity, CommandTarget`.
+- A target interface extends its domain's entity and `CommandTarget`, names its model in `MODEL`, and comes with a trait that reads the record locked, in a method named `read` and the target's name: `ProjectTarget` with `ReadsProjectTarget`, which gives `readProjectTarget()`. A command that implements a target uses its trait.
+- `$command->targetOf(ProjectTarget::class)` reads one target's record, none when it names none, such as a project target that names Global. Never look a target's record up by hand.
+- The bus authorizes a command on its target whose `MODEL` is the policy's model, read then and only then; with no such target it authorizes on the model class, and a `RecordCommand` still names its record in `target()` until it moves to targets.
 - The project guard checks every `ProjectTarget` command, and `ProjectTargetScope` keeps a handler's reads to the targeted project.
-- `tests/Architecture/CommandGroupTest.php` fails on a command outside its group and on a command that carries a `projectId` without `ProjectTarget`. Commands written before the rule are in its baseline, which only shrinks: give a new command its interfaces when you write it, and take a command out of the baseline when you give it them.
+- `tests/Architecture/CommandGroupTest.php` fails on a command that does not extend its domain's base command, on a base command outside its domain's entity, on a command that reaches another domain's entity other than through a target and on a command that carries a `projectId` without `ProjectTarget`. Commands written before the rule are in its baseline, which only shrinks: give a new command its interfaces when you write it, and take a command out of the baseline when you give it them.
 
 ## The scope catalogue
 

@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Messages\Commands\RecordReplyDelivery;
 
 use App\Actors\ActorReference;
-use App\Bus\Command;
+use App\Messages\MessageCommand;
 
 /**
  * Records delivery after the reader's reply frame has been accepted.
  *
- * @extends Command<null>
+ * @extends MessageCommand<null>
  */
-final readonly class RecordReplyDeliveryCommand extends Command
+final readonly class RecordReplyDeliveryCommand extends MessageCommand
 {
     public function __construct(
         public string $messageId,

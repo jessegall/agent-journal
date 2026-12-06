@@ -6,9 +6,9 @@ namespace Domain\Documents\Commands\ChangeDocumentDetails;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Data\Attributes\Rules\OneLine;
 use Domain\Documents\Data\DraftReference;
+use Domain\Documents\DocumentCommand;
 use Domain\Documents\Dtos\DraftTarget;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Policies\DocumentPolicy;
@@ -18,10 +18,10 @@ use Spatie\LaravelData\Attributes\Validation\Required;
 /**
  * Changes the title and abstract of a draft.
  *
- * @extends Command<DraftReference>
+ * @extends DocumentCommand<DraftReference>
  */
 #[Authorize(DocumentPolicy::class, AccessType::Edit)]
-final readonly class ChangeDocumentDetailsCommand extends Command
+final readonly class ChangeDocumentDetailsCommand extends DocumentCommand
 {
     public function __construct(
         public DraftTarget $draft,

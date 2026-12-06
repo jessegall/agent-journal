@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Messages\Commands\RecordInboxDelivery;
 
 use App\Actors\ActorReference;
-use App\Bus\Command;
+use App\Messages\MessageCommand;
 
 /**
  * Marks the unread messages a live inbox reader fetched as delivered.
  *
- * @extends Command<null>
+ * @extends MessageCommand<null>
  */
-final readonly class RecordInboxDeliveryCommand extends Command
+final readonly class RecordInboxDeliveryCommand extends MessageCommand
 {
     /**
      * @param  list<string>  $messageIds

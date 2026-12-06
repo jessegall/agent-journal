@@ -6,11 +6,11 @@ namespace Domain\Tasks\Commands\CancelTask;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Bus\Contracts\RecordCommand;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\Resolvers\TaskResolver;
+use Domain\Tasks\TaskCommand;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Regex;
 use Spatie\LaravelData\Attributes\Validation\Required;
@@ -20,10 +20,10 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  * agent only its own run. A caller that read the task names the revision and latest run it read, and a task that moved
  * on since is refused with its current state.
  *
- * @extends Command<null>
+ * @extends TaskCommand<null>
  */
 #[Authorize(TaskPolicy::class, AccessType::ChangeTaskRun)]
-final readonly class CancelTaskCommand extends Command implements RecordCommand
+final readonly class CancelTaskCommand extends TaskCommand implements RecordCommand
 {
     public function __construct(
         public string $taskId,

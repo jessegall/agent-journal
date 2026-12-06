@@ -6,22 +6,25 @@ namespace Domain\Rules\Commands\ProposeRule;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
+use App\Projects\ReadsProjectTarget;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Policies\RulePolicy;
+use Domain\Rules\RuleCommand;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Required;
 
 /**
  * Proposes a rule of a project with its text; it holds only once the user approves it.
  *
- * @extends Command<string>
+ * @extends RuleCommand<string>
  */
 #[Authorize(RulePolicy::class, AccessType::Create)]
-final readonly class ProposeRuleCommand extends Command implements ProjectTarget
+final readonly class ProposeRuleCommand extends RuleCommand implements ProjectTarget
 {
+    use ReadsProjectTarget;
+
     public function __construct(
         #[Required, Max(Rule::TEXT_CHARACTER_LIMIT)]
         public string $text,

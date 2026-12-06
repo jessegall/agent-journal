@@ -6,17 +6,17 @@ namespace App\Processes\Commands\MarkRunsStale;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
+use App\Processes\ProcessCommand;
 
 /**
  * Marks every unfinished run of a project stale after its active rules changed: an admission not yet started is
  * refused, a running run starts no further segment.
  *
- * @extends Command<int>
+ * @extends ProcessCommand<int>
  */
 #[Authorize(ProcessPolicy::class, AccessType::Edit)]
-final readonly class MarkRunsStaleCommand extends Command
+final readonly class MarkRunsStaleCommand extends ProcessCommand
 {
     public function __construct(public string $projectId, public string $reason) {}
 }

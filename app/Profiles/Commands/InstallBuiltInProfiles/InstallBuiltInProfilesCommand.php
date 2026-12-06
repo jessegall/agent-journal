@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Profiles\Commands\InstallBuiltInProfiles;
 
 use App\Bus\Attributes\CommandEntryAttribute;
-use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Profiles\Data\ProfileActivation;
+use App\Profiles\ProfileCommand;
 
 /**
  * The journal activates its built-in profiles, with the project's proposal, the first time a start needs one.
  *
- * @extends Command<ProfileActivation>
+ * @extends ProfileCommand<ProfileActivation>
  */
 #[CommandEntryAttribute(CommandEntry::HostControl)]
-final readonly class InstallBuiltInProfilesCommand extends Command {}
+final readonly class InstallBuiltInProfilesCommand extends ProfileCommand {}

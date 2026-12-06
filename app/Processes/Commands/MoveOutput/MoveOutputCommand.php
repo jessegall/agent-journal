@@ -6,17 +6,17 @@ namespace App\Processes\Commands\MoveOutput;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
+use App\Processes\ProcessCommand;
 
 /**
  * The actor who runs a timed command moves it on once it outlasted the foreground wait: the run goes on under a
  * number the agent reads it by, or, when it ended first, its result answers and it gets no number.
  *
- * @extends Command<int|null>
+ * @extends ProcessCommand<int|null>
  */
 #[Authorize(ProcessPolicy::class, AccessType::Edit)]
-final readonly class MoveOutputCommand extends Command
+final readonly class MoveOutputCommand extends ProcessCommand
 {
     public function __construct(public string $runId) {}
 }

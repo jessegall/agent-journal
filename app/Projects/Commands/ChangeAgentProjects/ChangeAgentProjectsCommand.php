@@ -9,14 +9,14 @@ use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
-use App\Bus\Command;
+use App\Projects\ProjectCommand;
 
 /**
- * @extends Command<null>
+ * @extends ProjectCommand<null>
  */
 #[RetainedActorRequestKey]
 #[Authorize(AgentPolicy::class, AccessType::Edit)]
-final readonly class ChangeAgentProjectsCommand extends Command
+final readonly class ChangeAgentProjectsCommand extends ProjectCommand
 {
     public function __construct(
         public string $agentId,

@@ -6,13 +6,14 @@ namespace Domain\Documents\Commands\CreateReport;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Data\Attributes\Rules\OneLine;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
+use App\Projects\ReadsProjectTarget;
 use App\Scripts\Contracts\ScriptAvailable;
 use App\Support\Data\RecordIdentity;
 use Domain\Documents\Data\CreatedRecord;
+use Domain\Documents\DocumentCommand;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Policies\ReportPolicy;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -22,11 +23,13 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  * Files a new report of a project, once; a report is never edited.
  * The author is whoever runs the command; the command names no author.
  *
- * @extends Command<CreatedRecord>
+ * @extends DocumentCommand<CreatedRecord>
  */
 #[Authorize(ReportPolicy::class, AccessType::Create)]
-final readonly class CreateReportCommand extends Command implements ProjectTarget, ScriptAvailable
+final readonly class CreateReportCommand extends DocumentCommand implements ProjectTarget, ScriptAvailable
 {
+    use ReadsProjectTarget;
+
     public const int MOST_LINKS = 50;
 
     /**

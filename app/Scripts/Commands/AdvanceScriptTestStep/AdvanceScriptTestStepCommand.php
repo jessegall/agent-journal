@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Scripts\Commands\AdvanceScriptTestStep;
 
 use App\Bus\Attributes\CommandEntryAttribute;
-use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
+use App\Scripts\ScriptCommand;
 
 /**
- * @extends Command<bool>
+ * @extends ScriptCommand<bool>
  */
 #[CommandEntryAttribute(CommandEntry::DriverWorker)]
-final readonly class AdvanceScriptTestStepCommand extends Command
+final readonly class AdvanceScriptTestStepCommand extends ScriptCommand
 {
     public function __construct(public string $runId) {}
 }

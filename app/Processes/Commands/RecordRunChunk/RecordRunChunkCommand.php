@@ -6,18 +6,18 @@ namespace App\Processes\Commands\RecordRunChunk;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Policies\ProcessPolicy;
+use App\Processes\ProcessCommand;
 
 /**
  * Stores one chunk of a segment's spooled output once, given as its base64 bytes at its offset, its file before its row, and answers the stream's stored end in bytes; a
  * chunk the journal already holds stores nothing and answers the end it has.
  *
- * @extends Command<int>
+ * @extends ProcessCommand<int>
  */
 #[Authorize(ProcessPolicy::class, AccessType::Edit)]
-final readonly class RecordRunChunkCommand extends Command
+final readonly class RecordRunChunkCommand extends ProcessCommand
 {
     public function __construct(
         public string $processRunId,

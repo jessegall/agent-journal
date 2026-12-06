@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Inboxes\Commands\InstallInboxes;
 
 use App\Bus\Attributes\CommandEntryAttribute;
-use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
+use App\Inboxes\InboxCommand;
 
 /**
  * Installs the inboxes Core needs, once; a second run changes nothing.
  *
- * @extends Command<null>
+ * @extends InboxCommand<null>
  */
 #[CommandEntryAttribute(CommandEntry::HostControl)]
-final readonly class InstallInboxesCommand extends Command {}
+final readonly class InstallInboxesCommand extends InboxCommand {}

@@ -6,17 +6,17 @@ namespace App\Notifications\Commands\MarkAllNotificationsRead;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Messages\Policies\MessagePolicy;
+use App\Notifications\NotificationCommand;
 
 /**
  * The acting actor marks read the next batch of its unread receipts up to the watermark of the list it saw, and
  * learns whether every one is done; later receipts stay unread.
  *
- * @extends Command<bool>
+ * @extends NotificationCommand<bool>
  */
 #[Authorize(MessagePolicy::class, AccessType::Edit)]
-final readonly class MarkAllNotificationsReadCommand extends Command
+final readonly class MarkAllNotificationsReadCommand extends NotificationCommand
 {
     public function __construct(public int $through) {}
 }

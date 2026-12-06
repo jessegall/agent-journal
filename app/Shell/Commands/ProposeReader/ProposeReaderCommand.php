@@ -6,18 +6,18 @@ namespace App\Shell\Commands\ProposeReader;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
 use App\Shell\Data\ReaderDefinition;
+use App\Shell\ShellCommand;
 
 /**
  * An agent, or a user, proposes the reader for a request's declaration revision; it is stored as a draft that never
  * unlocks a run.
  *
- * @extends Command<string>
+ * @extends ShellCommand<string>
  */
 #[Authorize(ProcessPolicy::class, AccessType::Create)]
-final readonly class ProposeReaderCommand extends Command
+final readonly class ProposeReaderCommand extends ShellCommand
 {
     public function __construct(
         public string $shellRequestId,

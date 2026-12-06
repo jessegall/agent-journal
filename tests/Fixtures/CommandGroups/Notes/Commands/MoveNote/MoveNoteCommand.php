@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\CommandGroups\Notes\Commands\MoveNote;
 
-use App\Bus\Command;
-use Tests\Fixtures\CommandGroups\Notes\Contracts\NoteCommand;
+use Tests\Fixtures\CommandGroups\Notes\NoteCommand;
 
 /**
  * Moves a note into a project: it carries a project id but does not implement ProjectTarget.
  *
- * @extends Command<null>
+ * @extends NoteCommand<null>
  */
-final readonly class MoveNoteCommand extends Command implements NoteCommand
-{
+final readonly class MoveNoteCommand extends NoteCommand {
     public function __construct(public string $noteId, public string $projectId) {}
 }

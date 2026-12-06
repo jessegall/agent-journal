@@ -6,14 +6,14 @@ namespace Domain\Integrations\Commands\CancelGithubClone;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
+use Domain\Integrations\IntegrationCommand;
 use Domain\Integrations\Policies\IntegrationPolicy;
 
 /**
- * @extends Command<null>
+ * @extends IntegrationCommand<null>
  */
 #[Authorize(IntegrationPolicy::class, AccessType::Delete)]
-final readonly class CancelGithubCloneCommand extends Command
+final readonly class CancelGithubCloneCommand extends IntegrationCommand
 {
     public function __construct(public string $importId) {}
 }

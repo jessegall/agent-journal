@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace Domain\Integrations\Commands\FailGithubClone;
 
 use App\Bus\Attributes\CommandEntryAttribute;
-use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
+use Domain\Integrations\IntegrationCommand;
 
 /**
  * The clone of a picked repository failed for the reason given: the clone ends and its managed folder stays empty.
  *
- * @extends Command<null>
+ * @extends IntegrationCommand<null>
  */
 #[CommandEntryAttribute(CommandEntry::DriverWorker)]
-final readonly class FailGithubCloneCommand extends Command
+final readonly class FailGithubCloneCommand extends IntegrationCommand
 {
     /**
      * @param  list<string>  $details

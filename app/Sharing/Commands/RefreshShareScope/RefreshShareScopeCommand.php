@@ -7,19 +7,19 @@ namespace App\Sharing\Commands\RefreshShareScope;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
-use App\Bus\Command;
 use App\Sharing\Policies\SharingPolicy;
+use App\Sharing\SharingCommand;
 use App\Sharing\Support\ShareSummary;
 
 /**
  * The owner replaces a live share's linked records with those a fresh preview of its root selected, at the next
  * scope version; the token and the deadline stay the same.
  *
- * @extends Command<ShareSummary>
+ * @extends SharingCommand<ShareSummary>
  */
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
 #[Authorize(SharingPolicy::class, AccessType::EditShares)]
-final readonly class RefreshShareScopeCommand extends Command
+final readonly class RefreshShareScopeCommand extends SharingCommand
 {
     public function __construct(
         public string $shareId,

@@ -6,20 +6,23 @@ namespace Domain\Sequences\Commands\DefineSequence;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
+use App\Projects\ReadsProjectTarget;
 use Domain\Sequences\Dtos\SequenceStep;
 use Domain\Sequences\Policies\SequencePolicy;
+use Domain\Sequences\SequenceCommand;
 
 /**
  * Stores a new sequence with its name and steps, of a project or Global by its owner key; answers its id.
  *
- * @extends Command<string>
+ * @extends SequenceCommand<string>
  */
 #[Authorize(SequencePolicy::class, AccessType::Create)]
-final readonly class DefineSequenceCommand extends Command implements ProjectTarget
+final readonly class DefineSequenceCommand extends SequenceCommand implements ProjectTarget
 {
+    use ReadsProjectTarget;
+
     /**
      * @param  list<SequenceStep>  $steps
      */

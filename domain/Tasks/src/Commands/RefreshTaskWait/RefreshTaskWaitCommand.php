@@ -6,17 +6,17 @@ namespace Domain\Tasks\Commands\RefreshTaskWait;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use Domain\Tasks\Policies\TaskStartWaitPolicy;
+use Domain\Tasks\TaskCommand;
 
 /**
  * Reads an agent's wait to start a task again, so its state knows whether the task can start now; any change to the
  * task or a prerequisite may ask for it.
  *
- * @extends Command<null>
+ * @extends TaskCommand<null>
  */
 #[Authorize(TaskStartWaitPolicy::class, AccessType::Edit)]
-final readonly class RefreshTaskWaitCommand extends Command
+final readonly class RefreshTaskWaitCommand extends TaskCommand
 {
     public function __construct(public string $waitId) {}
 }

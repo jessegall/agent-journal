@@ -7,8 +7,8 @@ namespace App\Sharing\Commands\CreateShare;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
-use App\Bus\Command;
 use App\Sharing\Policies\SharingPolicy;
+use App\Sharing\SharingCommand;
 use App\Sharing\Support\ShareSummary;
 
 /**
@@ -16,11 +16,11 @@ use App\Sharing\Support\ShareSummary;
  * in seven days when the owner names none. It runs once per request key, and answers with the share's id, number and
  * state, never its token.
  *
- * @extends Command<ShareSummary>
+ * @extends SharingCommand<ShareSummary>
  */
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
 #[Authorize(SharingPolicy::class, AccessType::CreateShares)]
-final readonly class CreateShareCommand extends Command
+final readonly class CreateShareCommand extends SharingCommand
 {
     public function __construct(
         public string $previewId,

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\PruneShareAudit;
 
 use App\Bus\Attributes\CommandEntryAttribute;
-use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
+use App\Sharing\SharingCommand;
 use App\Sharing\Support\AuditPruning;
 
 /**
@@ -14,7 +14,7 @@ use App\Sharing\Support\AuditPruning;
  * days, a step of a share's life 365 days after it ended), counting them on their share first, and says whether more
  * wait.
  *
- * @extends Command<AuditPruning>
+ * @extends SharingCommand<AuditPruning>
  */
 #[CommandEntryAttribute(CommandEntry::ShareGateway)]
-final readonly class PruneShareAuditCommand extends Command {}
+final readonly class PruneShareAuditCommand extends SharingCommand {}

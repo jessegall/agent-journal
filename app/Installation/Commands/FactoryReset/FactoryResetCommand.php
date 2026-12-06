@@ -6,17 +6,17 @@ namespace App\Installation\Commands\FactoryReset;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
+use App\Installation\InstallationCommand;
 use App\Settings\Policies\SettingPolicy;
 
 /**
  * Asks the updater to reset the installation as new: every service, volume and record goes, and the newest commit is
  * installed again. The owner confirms it by typing the confirmation sentence.
  *
- * @extends Command<null>
+ * @extends InstallationCommand<null>
  */
 #[Authorize(SettingPolicy::class, AccessType::Edit)]
-final readonly class FactoryResetCommand extends Command
+final readonly class FactoryResetCommand extends InstallationCommand
 {
     /**
      * The sentence the owner types to confirm the reset.

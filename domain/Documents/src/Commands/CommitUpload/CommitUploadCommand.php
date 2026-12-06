@@ -6,14 +6,14 @@ namespace Domain\Documents\Commands\CommitUpload;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
+use Domain\Documents\DocumentCommand;
 use Domain\Documents\Policies\UploadPolicy;
 
 /**
- * @extends Command<string>
+ * @extends DocumentCommand<string>
  */
 #[Authorize(UploadPolicy::class, AccessType::Edit)]
-final readonly class CommitUploadCommand extends Command
+final readonly class CommitUploadCommand extends DocumentCommand
 {
     public function __construct(
         public string $uploadId,

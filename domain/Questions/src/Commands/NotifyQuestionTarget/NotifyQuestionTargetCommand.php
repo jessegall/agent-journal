@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\NotifyQuestionTarget;
 
-use App\Bus\Command;
+use Domain\Questions\QuestionCommand;
 
 /**
  * Notifies the actor a question was asked of, once; only the ask runs it.
  *
- * @extends Command<null>
+ * @extends QuestionCommand<null>
  */
-final readonly class NotifyQuestionTargetCommand extends Command
+final readonly class NotifyQuestionTargetCommand extends QuestionCommand
 {
     public function __construct(public string $questionId) {}
 }

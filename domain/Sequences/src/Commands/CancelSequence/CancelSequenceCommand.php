@@ -6,16 +6,16 @@ namespace Domain\Sequences\Commands\CancelSequence;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use Domain\Sequences\Policies\SequenceRunPolicy;
+use Domain\Sequences\SequenceCommand;
 
 /**
  * Cancels a run, leaving its steps undone.
  *
- * @extends Command<null>
+ * @extends SequenceCommand<null>
  */
 #[Authorize(SequenceRunPolicy::class, AccessType::Edit)]
-final readonly class CancelSequenceCommand extends Command
+final readonly class CancelSequenceCommand extends SequenceCommand
 {
     public function __construct(
         public string $sequenceRunId,

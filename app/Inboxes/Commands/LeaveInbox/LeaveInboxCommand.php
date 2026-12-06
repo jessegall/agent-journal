@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Inboxes\Commands\LeaveInbox;
 
 use App\Actors\ActorReference;
-use App\Bus\Command;
+use App\Inboxes\InboxCommand;
 
 /**
  * Detaches each of the actors from the inbox, in one write.
  *
- * @extends Command<null>
+ * @extends InboxCommand<null>
  */
-final readonly class LeaveInboxCommand extends Command
+final readonly class LeaveInboxCommand extends InboxCommand
 {
     /**
      * @param  list<ActorReference>  $actors

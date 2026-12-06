@@ -6,16 +6,16 @@ namespace Domain\Documents\Commands\EditDocument;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use Domain\Documents\Data\DraftReference;
+use Domain\Documents\DocumentCommand;
 use Domain\Documents\Dtos\DraftTarget;
 use Domain\Documents\Policies\DocumentPolicy;
 
 /**
- * @extends Command<DraftReference>
+ * @extends DocumentCommand<DraftReference>
  */
 #[Authorize(DocumentPolicy::class, AccessType::Edit)]
-final readonly class EditDocumentCommand extends Command
+final readonly class EditDocumentCommand extends DocumentCommand
 {
     public function __construct(
         public DraftTarget $draft,

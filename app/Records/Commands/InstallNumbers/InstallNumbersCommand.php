@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Records\Commands\InstallNumbers;
 
 use App\Bus\Attributes\CommandEntryAttribute;
-use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
+use App\Records\RecordCommand;
 
 /**
  * Creates the journal's global number group, once; running it again changes nothing.
  *
- * @extends Command<null>
+ * @extends RecordCommand<null>
  */
 #[CommandEntryAttribute(CommandEntry::HostControl)]
-final readonly class InstallNumbersCommand extends Command {}
+final readonly class InstallNumbersCommand extends RecordCommand {}

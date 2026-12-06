@@ -6,17 +6,17 @@ namespace App\Projects\Commands\ConfirmProjectExportAttempt;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Projects\Policies\ConnectionsPolicy;
+use App\Projects\ProjectCommand;
 
 /**
  * The owner confirms the folder the script reported: it is asked for under an id its name gives, for the updater to
  * check and bind, and the request ends confirmed.
  *
- * @extends Command<string>
+ * @extends ProjectCommand<string>
  */
 #[Authorize(ConnectionsPolicy::class, AccessType::Create)]
-final readonly class ConfirmProjectExportAttemptCommand extends Command
+final readonly class ConfirmProjectExportAttemptCommand extends ProjectCommand
 {
     public function __construct(public string $attemptId) {}
 }

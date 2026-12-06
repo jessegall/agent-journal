@@ -8,8 +8,8 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
-use App\Bus\Command;
 use App\Support\Eloquent\Contracts\Identifiable;
+use Domain\Chat\ChatCommand;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Policies\DockEntryPolicy;
@@ -19,12 +19,12 @@ use Domain\Chat\Support\Cards\DockIdentity;
  * Docks one readable source in a conversation the actor takes part in, for both sides of it: the one named, or the only
  * one it has. Source visibility and project ownership are read separately without locking the source.
  *
- * @extends Command<DockResult>
+ * @extends ChatCommand<DockResult>
  */
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
 #[Authorize(DockEntryPolicy::class, AccessType::Edit)]
-final readonly class DockSourceCommand extends Command
+final readonly class DockSourceCommand extends ChatCommand
 {
     public DockIdentity $source;
 

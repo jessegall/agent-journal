@@ -50,8 +50,8 @@ final class SignInReceiptInput extends Data
     public function target(): string
     {
         return match (true) {
-            is_string($this->account) => SignInAgainCommand::targetOf($this->account),
-            is_string($this->driver) => StartSignInCommand::targetOf($this->driver),
+            is_string($this->account) => SignInAgainCommand::receiptKeyFor($this->account),
+            is_string($this->driver) => StartSignInCommand::receiptKeyFor($this->driver),
             default => throw SignInReceiptUnnamed::for($this->key),
         };
     }

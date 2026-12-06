@@ -100,6 +100,8 @@ final class ChatDomain extends Domain implements
     public function exports(): NamespaceExports
     {
         return NamespaceExports::make()
+            ->commands(ChatCommand::class)
+            ->contracts(ChatEntity::class)
             ->events(DockChanged::class, ChatMessageChanged::class)
             ->commands(StartChatCommand::class)
             ->build();

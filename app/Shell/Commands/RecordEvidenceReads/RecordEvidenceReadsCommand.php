@@ -7,16 +7,16 @@ namespace App\Shell\Commands\RecordEvidenceReads;
 use App\Agents\Dtos\EvidenceRange;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Processes\Policies\ProcessPolicy;
+use App\Shell\ShellCommand;
 
 /**
  * Records what an output read showed the current actor of one run, one receipt per envelope or byte range.
  *
- * @extends Command<int>
+ * @extends ShellCommand<int>
  */
 #[Authorize(ProcessPolicy::class, AccessType::Create)]
-final readonly class RecordEvidenceReadsCommand extends Command
+final readonly class RecordEvidenceReadsCommand extends ShellCommand
 {
     /**
      * @param  list<EvidenceRange>  $ranges

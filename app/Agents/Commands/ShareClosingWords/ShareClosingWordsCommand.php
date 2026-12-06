@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\ShareClosingWords;
 
+use App\Agents\AgentCommand;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\ReadsOneSnapshot;
-use App\Bus\Command;
 use App\Bus\Contracts\AgentStackCommand;
 use App\Messages\Policies\MessagePolicy;
 use App\States\Data\StackTarget;
@@ -16,11 +16,11 @@ use App\States\Data\StackTarget;
  * A stopping agent's closing words go to the tagged message or to its shared inbox with its parent.
  * The existing reply and the shared inbox are read without row locks.
  *
- * @extends Command<null>
+ * @extends AgentCommand<null>
  */
 #[ReadsOneSnapshot]
 #[Authorize(MessagePolicy::class, AccessType::Create)]
-final readonly class ShareClosingWordsCommand extends Command implements AgentStackCommand
+final readonly class ShareClosingWordsCommand extends AgentCommand implements AgentStackCommand
 {
     public function __construct(public StackTarget $stack, public string $closingWords) {}
 

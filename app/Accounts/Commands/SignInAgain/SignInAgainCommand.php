@@ -4,32 +4,32 @@ declare(strict_types=1);
 
 namespace App\Accounts\Commands\SignInAgain;
 
+use App\Accounts\AccountCommand;
 use App\Accounts\Policies\AccountPolicy;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Bus\Contracts\ReceiptCommand;
 
 /**
  * The owner signs a saved account in again by the method it was signed in with; the answer is the sign-in.
  *
- * @extends Command<string>
+ * @extends AccountCommand<string>
  */
 #[Authorize(AccountPolicy::class, AccessType::Edit)]
-final readonly class SignInAgainCommand extends Command implements ReceiptCommand
+final readonly class SignInAgainCommand extends AccountCommand implements ReceiptCommand
 {
     public function __construct(public string $accountId) {}
 
     /**
      * The receipt is for the account it signs in again.
      */
-    public static function targetOf(string $accountId): string
+    public static function receiptKeyFor(string $accountId): string
     {
         return "again:{$accountId}";
     }
 
     public function receiptKey(): string
     {
-        return self::targetOf($this->accountId);
+        return self::receiptKeyFor($this->accountId);
     }
 }

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\StartTurn;
 
+use App\Agents\AgentCommand;
 use App\Bus\Attributes\CommandEntryAttribute;
-use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\TurnAdmission;
@@ -15,10 +15,10 @@ use App\Sessions\Enums\TurnAdmission;
  * answers and shows the session as starting, or answers that the session's live turn comes first, or that the request
  * is closed.
  *
- * @extends Command<TurnAdmission>
+ * @extends AgentCommand<TurnAdmission>
  */
 #[CommandEntryAttribute(CommandEntry::DriverWorker)]
-final readonly class StartTurnCommand extends Command
+final readonly class StartTurnCommand extends AgentCommand
 {
     public function __construct(public TurnRequest $request) {}
 }

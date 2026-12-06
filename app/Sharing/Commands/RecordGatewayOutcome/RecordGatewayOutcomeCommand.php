@@ -5,19 +5,19 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\RecordGatewayOutcome;
 
 use App\Bus\Attributes\CommandEntryAttribute;
-use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Sharing\Enums\GatewayOutcome;
+use App\Sharing\SharingCommand;
 use App\Sharing\Support\Gateways\GatewayOperation;
 
 /**
  * The sharing supervisor's run reports what became of an operation it claimed, under the same endpoint version and
  * lease token; a stale run, another version or an expired lease is refused.
  *
- * @extends Command<null>
+ * @extends SharingCommand<null>
  */
 #[CommandEntryAttribute(CommandEntry::ShareGateway)]
-final readonly class RecordGatewayOutcomeCommand extends Command
+final readonly class RecordGatewayOutcomeCommand extends SharingCommand
 {
     public function __construct(
         public string $runId,

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Bus\Command;
+use App\Support\Reflection\Reflector;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
@@ -14,7 +15,8 @@ use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * The bus commands a file declares: each class that extends the bus's Command, with whether it carries a projectId.
+ * The bus commands a file declares: each concrete class that extends Command or a base command, with whether it
+ * carries a projectId.
  *
  * @implements FileScan<array{class: string, hasProjectId: bool}>
  */
@@ -22,7 +24,7 @@ final readonly class CommandDeclarationScan implements FileScan
 {
     public function key(): string
     {
-        return 'command-declaration-1';
+        return 'command-declaration-2';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -30,7 +32,7 @@ final readonly class CommandDeclarationScan implements FileScan
         $found = [];
 
         foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
-            if ($class->namespacedName === null || $class->extends?->toString() !== Command::class) {
+            if ($class->namespacedName === null || ! self::isCommand($class)) {
                 continue;
             }
 
@@ -38,6 +40,18 @@ final readonly class CommandDeclarationScan implements FileScan
         }
 
         return $found;
+    }
+
+    /**
+     * A command a handler takes: a class that is not abstract and extends Command or a domain's base command, such as
+     * ProjectCommand.
+     */
+    private static function isCommand(Class_ $class): bool
+    {
+        $parent = $class->extends?->toString() ?? '';
+        $extendsCommand = $parent === Command::class || Reflector::extendsType($parent, Command::class);
+
+        return ! $class->isAbstract() && $extendsCommand;
     }
 
     private static function carriesProjectId(Class_ $class): bool

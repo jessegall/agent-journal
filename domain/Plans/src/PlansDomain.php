@@ -111,6 +111,7 @@ final class PlansDomain extends Domain implements
     public function exports(): NamespaceExports
     {
         return NamespaceExports::make()
+            ->commands(PlanCommand::class)
             ->events(
                 PlanStarted::class,
                 PlanFinished::class,
@@ -121,6 +122,7 @@ final class PlansDomain extends Domain implements
                 PlanReviewDecided::class,
             )
             ->contracts(
+                PlanEntity::class,
                 PlanRepository::class
             )
             ->values(

@@ -6,16 +6,16 @@ namespace App\Skills\Commands\EnableSkill;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use App\Skills\Policies\SkillPolicy;
+use App\Skills\SkillCommand;
 
 /**
  * The owner switches a switched-off skill on again.
  *
- * @extends Command<null>
+ * @extends SkillCommand<null>
  */
 #[Authorize(SkillPolicy::class, AccessType::EditSkills)]
-final readonly class EnableSkillCommand extends Command
+final readonly class EnableSkillCommand extends SkillCommand
 {
     public function __construct(public string $skill) {}
 }

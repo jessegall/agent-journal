@@ -6,17 +6,17 @@ namespace Domain\Tasks\Commands\ClearTaskFocus;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Command;
 use Domain\Tasks\Policies\TaskPolicy;
+use Domain\Tasks\TaskCommand;
 
 /**
  * Takes a task out of the caller's focus as its work leaves the caller's stack, after its run may have ended; a task
  * in nobody's focus, or in another agent's, is left as it is.
  *
- * @extends Command<null>
+ * @extends TaskCommand<null>
  */
 #[Authorize(TaskPolicy::class, AccessType::Read)]
-final readonly class ClearTaskFocusCommand extends Command
+final readonly class ClearTaskFocusCommand extends TaskCommand
 {
     public function __construct(public string $taskId) {}
 }

@@ -61,9 +61,10 @@ final class CommentsDomain extends Domain implements
     public function exports(): NamespaceExports
     {
         return NamespaceExports::make()
+            ->commands(CommentCommand::class)
             ->commands(PostCommentCommand::class, PostTextCommentCommand::class)
             ->events(CommentPosted::class)
-            ->contracts(CommentRepository::class, PublicCommentRepository::class)
+            ->contracts(CommentEntity::class, CommentRepository::class, PublicCommentRepository::class)
             ->values(
                 CommentDetails::class,
                 CommentList::class,
