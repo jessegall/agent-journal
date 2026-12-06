@@ -9,7 +9,7 @@ import type { JsonPiece } from "@components/display/jsonLines";
 
 /**
  * A JSON text under its heading with Copy: highlighted in a box that stops at 220 px and scrolls inside itself, its long
- * lines wrapped so a narrow panel never scrolls sideways. A string that is the masked mark the journal stored in place
+ * lines wrapped so a small panel never scrolls sideways. A string that is the masked mark the journal stored in place
  * of a secret shows as the masked mark; Copy keeps the mark.
  */
 const props = defineProps<{ heading: string; text: string | null; maskedMark?: string }>();

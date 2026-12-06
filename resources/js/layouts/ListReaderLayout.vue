@@ -4,7 +4,7 @@ import Icon from "@components/icon/Icon.vue";
 
 /**
  * The list-and-reader frame of the domain pages: a top slot, then a list beside a reader that scrolls alone. In a
- * narrow container they stack, or only the one the page names shows, with a Back to the list; the reader's column is
+ * small container they stack, or only the one the page names shows, with a Back to the list; the reader's column is
  * 760 px, 720 px for settings, or full. A page with no reader has its list across the whole width.
  */
 withDefaults(
