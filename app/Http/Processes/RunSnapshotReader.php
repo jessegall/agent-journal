@@ -7,11 +7,10 @@ namespace App\Http\Processes;
 use App\Bus\Contracts\ResultReceipts;
 use App\Processes\Data\RunSnapshotData;
 use App\Processes\Data\SegmentSnapshotData;
-use App\Processes\Enums\PositionPurpose;
 use App\Processes\Models\ProcessRun;
-use App\Processes\Models\ReaderPosition;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\OutputAssessmentResolver;
+use App\Resolvers\Processes\ReaderPositionResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Database\Eloquent\Builder;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -27,6 +26,8 @@ final readonly class RunSnapshotReader
         private ResultReceipts $receipts,
         #[Resolver]
         private OutputAssessmentResolver $outputAssessmentResolver,
+        #[Resolver]
+        private ReaderPositionResolver $readerPositionResolver,
     ) {}
 
     /**
@@ -65,10 +66,7 @@ final readonly class RunSnapshotReader
     {
         $activity = $this->activity->ofSegment($segment);
 
-        $position = ReaderPosition::query()
-            ->ofSegmentRun($segment->id)
-            ->withPurpose(PositionPurpose::Live)
-            ->first();
+        $position = $this->readerPositionResolver->liveOfSegment($segment->id)->optional()->resolve()->getOrElse(null);
 
         $result = $this->outputAssessmentResolver->latestOf($segment)->optional()->resolve()->getOrElse(null);
         $receipt = $this->receipts->forSegment($segment->id);

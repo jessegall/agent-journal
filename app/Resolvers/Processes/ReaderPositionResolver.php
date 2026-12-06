@@ -32,6 +32,7 @@ use PhpOption\Option;
  * @implements ResolvesRecordsContract<ReaderPosition>
  *
  * @method static ScopedRecords<ReaderPosition, ReaderPositionResolver<ReaderPosition> & RecordResolver<ReaderPosition>, ReaderPositionResolver<Option<ReaderPosition>> & OptionResolver<ReaderPosition>, ReaderPositionResolver<Collection<int, ReaderPosition>> & CollectionResolver<ReaderPosition>, ReaderPositionResolver<LengthAwarePaginator<int, ReaderPosition>> & PaginatorResolver<ReaderPosition>> newestOfSegment(string $segmentRunId)
+ * @method static ScopedRecords<ReaderPosition, ReaderPositionResolver<ReaderPosition> & RecordResolver<ReaderPosition>, ReaderPositionResolver<Option<ReaderPosition>> & OptionResolver<ReaderPosition>, ReaderPositionResolver<Collection<int, ReaderPosition>> & CollectionResolver<ReaderPosition>, ReaderPositionResolver<LengthAwarePaginator<int, ReaderPosition>> & PaginatorResolver<ReaderPosition>> liveOfSegment(string $segmentRunId)
  */
 class ReaderPositionResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -58,5 +59,15 @@ class ReaderPositionResolver extends ModelResolver implements ResolvesRecordsCon
     protected static function scopeNewestOfSegment(string $segmentRunId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofSegmentRun($segmentRunId)->newestUpdatedFirst());
+    }
+
+    /**
+     * The segment's live reader position.
+     *
+     * @return ScopedRecords<ReaderPosition, ReaderPositionResolver<ReaderPosition> & RecordResolver<ReaderPosition>, ReaderPositionResolver<Option<ReaderPosition>> & OptionResolver<ReaderPosition>, ReaderPositionResolver<Collection<int, ReaderPosition>> & CollectionResolver<ReaderPosition>, ReaderPositionResolver<LengthAwarePaginator<int, ReaderPosition>> & PaginatorResolver<ReaderPosition>>
+     */
+    protected static function scopeLiveOfSegment(string $segmentRunId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofSegmentRun($segmentRunId)->withPurpose(PositionPurpose::Live));
     }
 }

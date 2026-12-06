@@ -58,7 +58,7 @@ final readonly class InboxAssigneeProvider implements AssigneeProvider
         $uniqueIds = array_unique($inboxIds);
         $ids = array_values($uniqueIds);
 
-        $inboxes = Inbox::query()->named()->whereKey($ids)->oldestFirst()->get();
+        $inboxes = $this->inboxResolver->namedAmong($ids)->many()->resolve();
 
         return array_values($inboxes->map(fn (Inbox $inbox) => self::nameOf($inbox))->all());
     }
