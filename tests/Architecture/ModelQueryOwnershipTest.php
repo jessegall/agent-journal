@@ -181,7 +181,7 @@ final class ModelQueryOwnershipTest extends TestCase
      */
     private static function isResolverMakers(string $class): bool
     {
-        if (! trait_exists($class)) {
+        if (! Reflector::exists($class) || ! Reflector::of($class)->isTrait()) {
             return false;
         }
 

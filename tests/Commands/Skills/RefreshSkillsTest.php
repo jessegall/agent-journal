@@ -97,7 +97,7 @@ final class RefreshSkillsTest extends TestCase
     {
         $session = $this->start();
         $this->refresh();
-        $before = AgentSessionResolver::oneById($session->id)->resolve()->getAttributes();
+        $before = self::attributesOf(AgentSessionResolver::oneById($session->id)->resolve());
 
         $this->journal->actAsUserId(TestIds::of(7));
         $this->app->make(CommandBus::class)->run(
@@ -111,7 +111,7 @@ final class RefreshSkillsTest extends TestCase
         $this->assertSame(1, SkillGeneration::query()->count());
         $this->refresh();
         $this->assertSame(2, SkillGeneration::query()->count());
-        $this->assertSame($before, AgentSessionResolver::oneById($session->id)->resolve()->getAttributes());
+        $this->assertSame($before, self::attributesOf(AgentSessionResolver::oneById($session->id)->resolve()));
     }
 
     public function test_only_the_system_refreshes(): void
@@ -166,5 +166,13 @@ final class RefreshSkillsTest extends TestCase
     private function useOwners(SkillOwner ...$owners): void
     {
         $this->app->instance(SkillRegistry::class, SkillRegistry::of(array_values($owners)));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function attributesOf(AgentSession $session): array
+    {
+        return $session->getAttributes();
     }
 }

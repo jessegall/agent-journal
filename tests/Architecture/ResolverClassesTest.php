@@ -57,7 +57,7 @@ final class ResolverClassesTest extends TestCase
 
     private static function resolvesOneValue(string $class): bool
     {
-        if ($class === Resolver::class) {
+        if ($class === Resolver::class || $class === ModelResolver::class || Reflector::of($class)->isInterface()) {
             return true;
         }
 

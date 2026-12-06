@@ -122,9 +122,38 @@ abstract class TestCase extends BaseTestCase
     {
         $path = (string) parse_url($sent->url(), PHP_URL_PATH);
         $request = Request::create($path, 'POST', $sent->data(), server: ['HTTP_ACCEPT' => 'application/json']);
+        $before = $this->heldScopedObjects();
         $response = $this->app->make(HttpKernel::class)->handle($request);
+        $this->forgetScopedObjectsSince($before);
 
         return Http::response($this->bodyOf($response), $response->getStatusCode(), $response->headers->all());
+    }
+
+    /**
+     * The names of the scoped objects the container holds now.
+     *
+     * @return list<string>
+     */
+    private function heldScopedObjects(): array
+    {
+        $container = $this->app;
+        $scoped = (fn (): array => $this->scopedInstances)->call($container);
+        $held = (fn (): array => array_keys($this->instances))->call($container);
+
+        return array_values(array_intersect($held, $scoped));
+    }
+
+    /**
+     * Ends the scoped objects a call to the credentials server made, as that server's own request would: the next
+     * call starts with none of them, and the test's own scoped objects stay.
+     *
+     * @param  list<string>  $before
+     */
+    private function forgetScopedObjectsSince(array $before): void
+    {
+        foreach (array_diff($this->heldScopedObjects(), $before) as $name) {
+            $this->app->forgetInstance($name);
+        }
     }
 
     private function bodyOf(SymfonyResponse $response): string

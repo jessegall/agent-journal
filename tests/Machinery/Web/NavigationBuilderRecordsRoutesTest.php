@@ -16,7 +16,7 @@ use Tests\TestCase;
  * parameters exactly; every menu item names a route its menu's record fills.
  */
 #[TestsMachinery(NavigationBuilder::class)]
-final class NavigationRecordsRoutesTest extends TestCase
+final class NavigationBuilderRecordsRoutesTest extends TestCase
 {
     public function test_every_item_opens_a_route_its_values_fill(): void
     {

@@ -22,7 +22,7 @@ final class RequestScopeScan implements FileScan
 {
     public function key(): string
     {
-        return 'request-scope-3';
+        return 'request-scope-4';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -41,7 +41,7 @@ final class RequestScopeScan implements FileScan
                 continue;
             }
 
-            if (self::isSubjectResolver($name)) {
+            if (self::isSubjectResolver($name) || self::isBuiltByItsMakers($class)) {
                 continue;
             }
 
@@ -75,5 +75,16 @@ final class RequestScopeScan implements FileScan
     private static function isAttributeMark(Attribute $attribute): bool
     {
         return $attribute->name->toString() === \Attribute::class;
+    }
+
+    /**
+     * Whether only the class's own makers build it, through a private constructor: the container never does, so a
+     * scope means nothing to it.
+     */
+    private static function isBuiltByItsMakers(Class_ $class): bool
+    {
+        $constructor = $class->getMethod('__construct');
+
+        return $constructor !== null && $constructor->isPrivate();
     }
 }

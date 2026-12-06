@@ -25,7 +25,7 @@ use Tests\TestCase;
  * first, and a retired revision or a project folder that is not ready starts no session.
  */
 #[TestsMachinery(AgentSessionService::class)]
-final class AgentSessionsTest extends TestCase
+final class AgentSessionServiceTest extends TestCase
 {
     use RefreshHookDatabase;
 

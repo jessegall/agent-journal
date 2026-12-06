@@ -82,8 +82,9 @@ final readonly class AccountList
     public function startAccountOf(DriverKey $driver): Account|null
     {
         $accounts = $this->accountResolver->listed()->many()->resolve();
+        $listed = array_values($accounts->all());
         $signedIn = array_filter(
-            array_values($accounts->all()),
+            $listed,
             fn (Account $account) => $account->driver->equals($driver) && $this->hasLogin($account),
         );
 

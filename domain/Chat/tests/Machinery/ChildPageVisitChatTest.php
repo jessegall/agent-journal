@@ -17,7 +17,7 @@ use Tests\Support\Entries\Attributes\TestsMachinery;
  * Closing a chat's panel or an agent's sheet, such as its terminal, visits the page below and reads only what it lacks.
  */
 #[TestsMachinery(ChildPageVisit::class)]
-final class ChatChildPageVisitTest extends TestCase
+final class ChildPageVisitChatTest extends TestCase
 {
     private const string CHAT = '/chats/01JCHATS00000000000000001';
 
