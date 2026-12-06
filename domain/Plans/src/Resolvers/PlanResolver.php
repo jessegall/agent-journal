@@ -33,6 +33,8 @@ use PhpOption\Option;
  * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> structure(string $planId)
  * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> numbered(int $number)
  * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> startedAmong(list<string> $ids)
+ * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> listedPage(string|null $search, list<PlanStatus> $states, Option<string> $focused, int $page, int $size)
+ * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> heldPage(list<string> $ids, string|null $search, list<PlanStatus> $states, Option<string> $focused, int $page, int $size)
  */
 class PlanResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -114,5 +116,110 @@ class PlanResolver extends ModelResolver implements ResolvesRecordsContract
     protected static function scopeStartedAmong(array $ids): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->amongIds($ids)->inStates([PlanStatus::Started])->oldestFirst());
+    }
+
+    /**
+     * One page of the plans that match the search and states, the focused plan first.
+     *
+     * @param  list<PlanStatus>  $states
+     * @param  Option<string>  $focused
+     * @return ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>>
+     */
+    protected static function scopeListedPage(
+        string|null $search,
+        array $states,
+        Option $focused,
+        int $page,
+        int $size,
+    ): ScopedRecords {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->matching($search)
+            ->inStates($states)
+            ->listOrder($focused)
+            ->forPage($page, $size));
+    }
+
+    /**
+     * How many plans match the search and states.
+     *
+     * @param  list<PlanStatus>  $states
+     * @return PlanResolver<int>
+     */
+    public static function countListed(string|null $search, array $states): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readCountListed($query, $search, $states));
+    }
+
+    /**
+     * @param  JournalBuilder<Plan>  $query
+     * @param  list<PlanStatus>  $states
+     */
+    private static function readCountListed(JournalBuilder $query, string|null $search, array $states): int
+    {
+        return $query->matching($search)->inStates($states)->count();
+    }
+
+    /**
+     * One page of these held plans that match the search and states, the focused plan first.
+     *
+     * @param  list<string>  $ids
+     * @param  list<PlanStatus>  $states
+     * @param  Option<string>  $focused
+     * @return ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>>
+     */
+    protected static function scopeHeldPage(
+        array $ids,
+        string|null $search,
+        array $states,
+        Option $focused,
+        int $page,
+        int $size,
+    ): ScopedRecords {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->amongIds($ids)
+            ->matching($search)
+            ->inStates($states)
+            ->listOrder($focused)
+            ->forPage($page, $size));
+    }
+
+    /**
+     * How many of these held plans match the search and states.
+     *
+     * @param  list<string>  $ids
+     * @param  list<PlanStatus>  $states
+     * @return PlanResolver<int>
+     */
+    public static function countHeld(array $ids, string|null $search, array $states): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readCountHeld($query, $ids, $search, $states));
+    }
+
+    /**
+     * @param  JournalBuilder<Plan>  $query
+     * @param  list<string>  $ids
+     * @param  list<PlanStatus>  $states
+     */
+    private static function readCountHeld(JournalBuilder $query, array $ids, string|null $search, array $states): int
+    {
+        return $query->amongIds($ids)->matching($search)->inStates($states)->count();
+    }
+
+    /**
+     * Whether the plan matches the search.
+     *
+     * @return PlanResolver<bool>
+     */
+    public static function isListed(string $id, string|null $search): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readIsListed($query, $id, $search));
+    }
+
+    /**
+     * @param  JournalBuilder<Plan>  $query
+     */
+    private static function readIsListed(JournalBuilder $query, string $id, string|null $search): bool
+    {
+        return $query->matching($search)->whereKey($id)->exists();
     }
 }

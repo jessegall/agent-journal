@@ -29,10 +29,11 @@ use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Plans\Resolvers\PhaseTaskResolver;
+use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Plans\Support\States\WorkOnPlansState;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
@@ -50,6 +51,8 @@ final readonly class PlanRepository implements PlanResolverContract
         private AssignmentTransaction $transaction,
         private CurrentState $states,
         #[Resolver]
+        private PlanResolver $planResolver,
+        #[Resolver]
         private PhaseResolver $phaseResolver,
         #[Resolver]
         private PhaseTaskResolver $phaseTaskResolver,
@@ -58,7 +61,7 @@ final readonly class PlanRepository implements PlanResolverContract
     public function list(PlanFilters $filters): PlanList
     {
         $focused = $this->focusedPlanId();
-        $total = $this->listed($filters)->count();
+        $total = $this->planResolver->countListed($filters->search, $filters->states)->resolve();
         $size = min(max(1, $filters->perPage), NumberedPage::LARGEST_SIZE);
         $lastPage = max(1, (int) ceil($total / $size));
         $page = min(max(1, $filters->page), $lastPage);
@@ -91,9 +94,13 @@ final readonly class PlanRepository implements PlanResolverContract
 
         return $this->transaction->run(function () use ($filters, $holder, $focused): AssignedPlanList {
             $heldIds = $this->assignments->allRecordIdsFor(Plan::linkType(), $holder);
-            $matching = Plan::query()->amongIds($heldIds)->matching($filters->search)->inStates($filters->states);
-            $total = $matching->clone()->count();
-            $plans = $matching->listOrder($focused)->forPage($filters->page->number, $filters->page->size)->get();
+            $total = $this->planResolver->countHeld($heldIds, $filters->search, $filters->states)->resolve();
+            $number = $filters->page->number;
+            $size = $filters->page->size;
+            $search = $filters->search;
+            $states = $filters->states;
+            $held = $this->planResolver->heldPage($heldIds, $search, $states, $focused, $number, $size);
+            $plans = $held->many()->resolve();
 
             return new AssignedPlanList($this->cardsOf($plans, $focused), $filters->page, $total);
         });
@@ -110,10 +117,10 @@ final readonly class PlanRepository implements PlanResolverContract
     /**
      * The cards of these plans, with the same progress and current phase every list of plans shows.
      *
-     * @param  EloquentCollection<int, Plan>  $plans
+     * @param  Collection<int, Plan>  $plans
      * @return list<PlanCard>
      */
-    public function cardsOfPlans(EloquentCollection $plans): array
+    public function cardsOfPlans(Collection $plans): array
     {
         return $this->cardsOf($plans, $this->focusedPlanId());
     }
@@ -121,7 +128,8 @@ final readonly class PlanRepository implements PlanResolverContract
     public function plan(string $planId, ReadView $view, int $taskOffset = 0): PlanDetails
     {
         $this->actors->actor();
-        $plan = Plan::query()->findOr($planId, PlanMissing::throwing()->withId($planId));
+        $missing = PlanMissing::withId($planId);
+        $plan = $this->planResolver->ofId($planId)->refusing($missing)->one()->resolve();
         $card = $this->cardOf($plan);
         [$phases, $nextTaskOffset] = $this->phaseWindow($plan, $taskOffset);
 
@@ -131,22 +139,10 @@ final readonly class PlanRepository implements PlanResolverContract
     public function phase(string $phaseId): PhaseDetails
     {
         $this->actors->actor();
-        $phase = Phase::query()->findOr($phaseId, PhaseMissing::throwing()->withId($phaseId));
+        $missing = PhaseMissing::withId($phaseId);
+        $phase = $this->phaseResolver->ofId($phaseId)->refusing($missing)->one()->resolve();
 
         return $phase->details();
-    }
-
-    /**
-     * The plans a list counts and shows: by its search, and by its states when it names any.
-     *
-     * @return Builder<Plan>
-     */
-    private function listed(PlanFilters $filters): Builder
-    {
-        return Plan::query()->matching($filters->search)->when(
-            $filters->states !== [],
-            fn (Builder $query) => $query->inStates($filters->states),
-        );
     }
 
     /**
@@ -169,13 +165,15 @@ final readonly class PlanRepository implements PlanResolverContract
             return PlanSelection::none();
         }
 
-        $plan = $this->selectedPlan($filters);
+        $selected = $this->selectedPlan($filters);
 
-        if ($plan === null) {
+        if ($selected->isEmpty()) {
             return PlanSelection::missing();
         }
 
-        $isInsideFilter = Plan::query()->matching($filters->search)->whereKey($plan->id)->exists();
+        $plan = $selected->get();
+
+        $isInsideFilter = $this->planResolver->isListed($plan->id, $filters->search)->resolve();
 
         $card = $this->cardsOf($plan->newCollection([$plan]), $focused)[0];
 
@@ -191,13 +189,14 @@ final readonly class PlanRepository implements PlanResolverContract
      * current phase from the phase tallies in one grouped query, and the plans' assignments with their holders' names
      * through Core.
      *
-     * @param  EloquentCollection<int, Plan>  $plans
+     * @param  Collection<int, Plan>  $plans
      * @param  Option<string>  $focused
      * @return list<PlanCard>
      */
-    private function cardsOf(EloquentCollection $plans, Option $focused): array
+    private function cardsOf(Collection $plans, Option $focused): array
     {
-        $currentPhaseOf = $this->phaseResolver->currentNumbersOf(array_values(array_map(strval(...), $plans->modelKeys())))->resolve();
+        $planIds = array_values($plans->map(static fn (Plan $plan) => $plan->id)->all());
+        $currentPhaseOf = $this->phaseResolver->currentNumbersOf($planIds)->resolve();
 
         $holders = $this->assignees->holdersOfRecords(
             array_values($plans->map(fn (Plan $plan) => $plan->assignmentIdentity())->all()),
@@ -243,13 +242,16 @@ final readonly class PlanRepository implements PlanResolverContract
         ];
     }
 
-    private function selectedPlan(PlanFilters $filters): Plan|null
+    /**
+     * @return Option<Plan>
+     */
+    private function selectedPlan(PlanFilters $filters): Option
     {
         if ($filters->selectedPlanId !== null) {
-            return Plan::query()->find($filters->selectedPlanId);
+            return $this->planResolver->optionalById($filters->selectedPlanId)->resolve();
         }
 
-        return Plan::query()->withNumber($filters->selectedPlanNumber)->first();
+        return $this->planResolver->numbered((int) $filters->selectedPlanNumber)->optional()->resolve();
     }
 
     /**
@@ -258,7 +260,8 @@ final readonly class PlanRepository implements PlanResolverContract
      */
     private function listedCards(PlanFilters $filters, Option $focused, int $page, int $size): array
     {
-        $plans = $this->listed($filters)->listOrder($focused)->forPage($page, $size)->get();
+        $listed = $this->planResolver->listedPage($filters->search, $filters->states, $focused, $page, $size);
+        $plans = $listed->many()->resolve();
 
         return $this->cardsOf($plans, $focused);
     }
