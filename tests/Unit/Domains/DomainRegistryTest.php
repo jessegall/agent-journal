@@ -15,6 +15,14 @@ use App\Domains\Exceptions\RequiredDomainTwice;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Domains\ClassRequiring\ClassRequiringDomain;
 use Tests\Fixtures\Domains\DoubleRequiring\DoubleRequiringDomain;
+use Tests\Fixtures\Domains\Optional\Mail\MailDomain;
+use Tests\Fixtures\Domains\Optional\Shop\ShopDomain;
+use Tests\Fixtures\Domains\Optional\Twice\TwiceDomain;
+use Tests\Fixtures\Domains\OptionalChain\Alpha\AlphaDomain;
+use Tests\Fixtures\Domains\OptionalChain\Beta\BetaDomain;
+use Tests\Fixtures\Domains\OptionalChain\Gamma\GammaDomain;
+use Tests\Fixtures\Domains\OptionalCycle\Billing\BillingDomain;
+use Tests\Fixtures\Domains\OptionalCycle\Invoices\InvoicesDomain;
 use Tests\Fixtures\Domains\Plans\PlansDomain;
 use Tests\Fixtures\Domains\Reports\ReportsDomain;
 use Tests\Fixtures\Domains\SelfRequiring\SelfRequiringDomain;
@@ -142,5 +150,48 @@ final class DomainRegistryTest extends TestCase
         $registry = DomainRegistry::from([TasksDomain::class, PlansDomain::class, ReportsDomain::class]);
 
         $this->assertCount(3, $registry->all());
+    }
+
+    public function test_a_domain_builds_without_the_domain_it_optionally_requires(): void
+    {
+        $registry = DomainRegistry::from([ShopDomain::class]);
+
+        $this->assertSame([MailDomain::class], $registry->get('Shop')->optionalRequires);
+        $this->assertFalse($registry->has('Mail'));
+    }
+
+    public function test_a_domain_builds_beside_the_domain_it_optionally_requires(): void
+    {
+        $registry = DomainRegistry::from([ShopDomain::class, MailDomain::class]);
+
+        $this->assertTrue($registry->get('Shop')->optionallyRequiresDomain($registry->get('Mail')));
+    }
+
+    public function test_a_domain_both_required_and_optionally_required_is_refused(): void
+    {
+        $this->expectExceptionObject(RequiredDomainTwice::for('Twice', 'Mail'));
+
+        DomainRegistry::from([TwiceDomain::class, MailDomain::class]);
+    }
+
+    public function test_a_cycle_through_an_optional_requirement_is_refused(): void
+    {
+        $this->expectExceptionObject(DomainCycle::for(['Billing', 'Invoices', 'Billing']));
+
+        DomainRegistry::from([BillingDomain::class, InvoicesDomain::class]);
+    }
+
+    public function test_a_longer_cycle_through_an_optional_requirement_is_refused(): void
+    {
+        $this->expectExceptionObject(DomainCycle::for(['Alpha', 'Beta', 'Gamma', 'Alpha']));
+
+        DomainRegistry::from([AlphaDomain::class, BetaDomain::class, GammaDomain::class]);
+    }
+
+    public function test_an_optional_requirement_that_is_not_installed_breaks_no_cycle_check(): void
+    {
+        $registry = DomainRegistry::from([BillingDomain::class]);
+
+        $this->assertTrue($registry->has('Billing'));
     }
 }

@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use App\Domains\Contracts\DomainAvailability as DomainAvailabilityContract;
+use App\Domains\DomainAvailability;
+use PhpParser\Node;
+use PhpParser\Node\Name;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
+
+/**
+ * Finds domain code that asks whether a domain is on: only the bus and Core's registries decide what runs, and a
+ * domain marks optional use with #[DependsOn] instead of branching on a switch.
+ *
+ * @implements FileScan<string>
+ */
+final readonly class DomainSwitchCheckScan implements FileScan
+{
+    public function key(): string
+    {
+        return 'domain-switch-check-1';
+    }
+
+    public function resultsIn(ParsedFile $file): array
+    {
+        if (! str_contains($file->code, 'DomainAvailability')) {
+            return [];
+        }
+
+        $findings = [];
+
+        foreach (new NodeFinder()->find($file->statements, self::namesAvailability(...)) as $name) {
+            $findings[] = "{$file->path}:{$name->getStartLine()} asks whether a domain is on";
+        }
+
+        return array_values(array_unique($findings));
+    }
+
+    private static function namesAvailability(Node $node): bool
+    {
+        if (! $node instanceof Name) {
+            return false;
+        }
+
+        $name = $node->toString();
+
+        return $name === DomainAvailabilityContract::class || $name === DomainAvailability::class;
+    }
+}

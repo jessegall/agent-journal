@@ -1,0 +1,17 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Fixtures\Architecture\OptionalDomains\Reports;
+
+use App\Domains\Contracts\DomainAvailability;
+
+final readonly class SwitchCheck
+{
+    public function __construct(private DomainAvailability $domains) {}
+
+    public function isNotifying(): bool
+    {
+        return $this->domains->isEnabled('Notifications');
+    }
+}
