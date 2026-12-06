@@ -14,6 +14,7 @@ use Domain\Tasks\Models\TaskWaitHistory;
 use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Resolvers\TaskWaitResolver;
 use Domain\Tasks\Support\TaskGraphLock;
+use PhpOption\Option;
 
 final readonly class SkipTaskWaitHandler extends TaskCommandHandler
 {
@@ -38,22 +39,28 @@ final readonly class SkipTaskWaitHandler extends TaskCommandHandler
             throw TaskWaitRefused::dependentEnded($dependent->number, $dependent->status->value);
         }
 
-        $wait = $this->taskWaitResolver->between($dependent->id, $command->prerequisiteTaskId)->optional()->resolve()->getOrElse(null);
+        $found = $this->taskWaitResolver->between($dependent->id, $command->prerequisiteTaskId)->optional()->resolve();
+        $unskipped = $found->filter(static fn (TaskWait $open) => ! $open->isSkipped());
 
-        if ($wait === null || $wait->isSkipped()) {
+        if ($unskipped->isEmpty()) {
             $prerequisite = $this->taskResolver->numberOf($command->prerequisiteTaskId)->resolve();
 
-            throw $this->refusal($wait, $dependent, $prerequisite);
+            throw $this->refusal($found, $dependent, $prerequisite);
         }
+
+        $wait = $unskipped->get();
 
         $actor = $command->dispatchedBy();
         $wait->skipWait($actor, $command->reason);
         TaskWaitHistory::create($wait, TaskWaitChange::Skipped, $actor, $command->reason, null);
     }
 
-    private function refusal(TaskWait|null $wait, Task $dependent, int $prerequisite): TaskWaitRefused
+    /**
+     * @param  Option<TaskWait>  $wait
+     */
+    private function refusal(Option $wait, Task $dependent, int $prerequisite): TaskWaitRefused
     {
-        if ($wait === null) {
+        if ($wait->isEmpty()) {
             return TaskWaitRefused::noWait($dependent->number, $prerequisite);
         }
 

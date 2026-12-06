@@ -29,7 +29,8 @@ final readonly class RecordBrowserErrorsHandler extends ProblemCommandHandler
 
     private function record(ProblemObservation $observation): void
     {
-        $problem = $this->problemResolver->active($observation->subject)->optional()->resolve()->getOrElse(null) ?? Problem::create($observation);
+        $active = $this->problemResolver->active($observation->subject)->optional()->resolve();
+        $problem = $active->getOrCall(static fn () => Problem::create($observation));
 
         $problem->recordObservation($observation);
     }

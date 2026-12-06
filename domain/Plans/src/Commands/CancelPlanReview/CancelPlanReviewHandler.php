@@ -29,11 +29,14 @@ final readonly class CancelPlanReviewHandler extends PlanCommandHandler
     public function handle(CancelPlanReviewCommand $command): void
     {
         $plan = $this->planResolver->structure($command->planId)->one()->resolve();
-        $edition = $this->planReviewEditionResolver->requestedOf($plan->id)->optional()->resolve()->getOrElse(null);
+        $requested = $this->planReviewEditionResolver->requestedOf($plan->id)->optional()->resolve();
+        $notReviewing = PlanReviewRefused::notReviewing($plan->number, $plan->status->value);
 
-        if ($plan->status !== PlanStatus::Reviewing || $edition === null) {
-            throw PlanReviewRefused::notReviewing($plan->number, $plan->status->value);
+        if ($plan->status !== PlanStatus::Reviewing) {
+            throw $notReviewing;
         }
+
+        $edition = $requested->getOrThrow($notReviewing);
 
         $edition->cancelEdition($command->dispatchedBy());
         $plan->cancelReview($edition->id);

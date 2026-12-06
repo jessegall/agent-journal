@@ -28,7 +28,7 @@ final readonly class ReconcileProblemHandler extends ProblemCommandHandler
     public function handle(ReconcileProblemCommand $command): void
     {
         $check = $this->installation->lockSubject($command->subject, $command->scan);
-        $problem = $this->problemResolver->active($command->subject)->optional()->resolve()->getOrElse(null);
+        $problem = $this->problemResolver->active($command->subject)->optional()->resolve();
 
         if ($check->type === ProblemCheckType::Unavailable) {
             return;
@@ -36,12 +36,14 @@ final readonly class ReconcileProblemHandler extends ProblemCommandHandler
 
         if ($check->type === ProblemCheckType::Present) {
             $observation = $check->observed();
-            $current = $problem ?? Problem::create($observation);
+            $current = $problem->getOrCall(static fn () => Problem::create($observation));
             $current->recordObservation($observation);
 
             return;
         }
 
-        $problem?->close(ProblemStatus::Cleared, $check->clearedBecause(), $command->scan->now());
+        $clearedBecause = $check->clearedBecause();
+        $now = $command->scan->now();
+        $problem->forAll(static fn (Problem $open) => $open->close(ProblemStatus::Cleared, $clearedBecause, $now));
     }
 }

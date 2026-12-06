@@ -50,7 +50,8 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
             return null;
         }
 
-        $mark = $this->activityMarkResolver->forChange($change)->optional()->resolve()->getOrElse(null) ?? ActivityMark::createForChange($change);
+        $existing = $this->activityMarkResolver->forChange($change)->optional()->resolve();
+        $mark = $existing->getOrCall(static fn () => ActivityMark::createForChange($change));
 
         if (! $mark->show($change)) {
             return null;
