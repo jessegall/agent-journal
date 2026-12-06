@@ -6,8 +6,11 @@ namespace App\Support\Resolver;
 
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Contracts\Scope;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 use App\Support\Resolver\Scopes\ScopeTargetValidator;
 use Illuminate\Database\Eloquent\Model;
 
@@ -37,7 +40,8 @@ final readonly class ClassScopeDeclaration
     }
 
     /**
-     * The parameter's own scopes when it declares them, else every scope the class declares for the target's model.
+     * The parameter's own scopes when it declares them, else every scope the class declares for the target's model;
+     * with neither, a parameter that resolves as one record reads the record the command targets.
      *
      * @param  class-string<ModelResolver<mixed, Model>>  $target
      * @return list<Scope | class-string<Scope>>
@@ -58,7 +62,30 @@ final readonly class ClassScopeDeclaration
             }
         }
 
-        return $scopes;
+        return $scopes === [] && self::resolvesAsOne($parameter) ? [self::targetScopeOf($target)] : $scopes;
+    }
+
+    /**
+     * Whether the parameter resolves as one record, which with no scope of its own reads the command's target.
+     */
+    private static function resolvesAsOne(ReflectedParameter $parameter): bool
+    {
+        $resolved = $parameter->attributes(ResolvesAs::class)->first();
+
+        return $resolved->isDefined() && $resolved->get()->delegate === ModelResolver::ONE;
+    }
+
+    /**
+     * The scope of the record the command targets: the id the command carries for the target's model, such as taskId
+     * for a task.
+     *
+     * @param  class-string<ModelResolver<mixed, Model>>  $target
+     */
+    private static function targetScopeOf(string $target): IdScope
+    {
+        $property = lcfirst(class_basename($target::modelClass())).'Id';
+
+        return new IdScope(new EntryValue("command.{$property}"));
     }
 
     private static function lockedAs(Locked $locked): ModelResolverConfiguration

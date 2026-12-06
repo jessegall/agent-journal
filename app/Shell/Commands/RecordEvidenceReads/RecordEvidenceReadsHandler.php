@@ -9,18 +9,7 @@ use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Shell\Models\EvidenceRead;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(ProcessRun::class, [
-    new IdScope(new EntryValue('command.processRunId')),
-])]
-
-// ----------[ Class ]----------
 
 final readonly class RecordEvidenceReadsHandler implements CommandHandler
 {

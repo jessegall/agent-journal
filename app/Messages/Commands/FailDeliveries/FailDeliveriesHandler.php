@@ -12,19 +12,8 @@ use App\Resolvers\Messages\MessageResolver;
 use App\Sessions\Enums\StartRefusalType;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use Carbon\CarbonImmutable;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(Agent::class, [
-    new IdScope(new EntryValue('command.agentId')),
-])]
-
-// ----------[ Class ]----------
 
 final readonly class FailDeliveriesHandler implements CommandHandler
 {

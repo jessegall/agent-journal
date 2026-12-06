@@ -25,19 +25,8 @@ use App\Support\Lifecycle\AgentLockService;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use Generator;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(Account::class, [
-    new IdScope(new EntryValue('command.accountId')),
-])]
-
-// ----------[ Class ]----------
 
 #[AtomicChildren('The switch and its model change commit together.')]
 final readonly class SwitchAgentHandler implements CommandHandler

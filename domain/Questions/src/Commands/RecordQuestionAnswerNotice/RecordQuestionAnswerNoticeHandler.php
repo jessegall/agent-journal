@@ -8,7 +8,6 @@ use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Models\QuestionAnswerNotice;
@@ -18,10 +17,6 @@ use Domain\Questions\Resolvers\Scopes\QuestionScope;
 use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
-
-#[Scoped(Question::class, [
-    new IdScope(new EntryValue('command.questionId')),
-])]
 
 #[Scoped(QuestionAnswerNotice::class, [
     new QuestionScope(new EntryValue('command.questionId')),

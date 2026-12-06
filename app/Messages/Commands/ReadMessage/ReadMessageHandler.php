@@ -19,26 +19,14 @@ use App\Resolvers\Messages\MessageResolver;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
-
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(Message::class, [
-    new IdScope(new EntryValue('command.messageId')),
-])]
-
-// ----------[ Class ]----------
 
 /**
  * Returns the message to a reader attached to its inbox and records that reader's read on the locked message, so two
  * reads of one reader at once raise one MessageRead.
  */
-
 #[AtomicChildren('Reading work belongs to the read.')]
 final readonly class ReadMessageHandler implements CommandHandler
 {

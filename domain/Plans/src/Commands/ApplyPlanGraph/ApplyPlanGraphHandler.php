@@ -9,10 +9,7 @@ use App\Bus\Child;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Dtos\PlanGraphUndo;
 use Domain\Plans\Exceptions\PlanGraphChangeMissing;
@@ -26,19 +23,10 @@ use Domain\Tasks\Contracts\TaskGraphQuery;
 use Domain\Tasks\Data\TaskGraphSuggestion;
 use Generator;
 
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(Plan::class, [
-    new IdScope(new EntryValue('command.planId')),
-])]
-
-// ----------[ Class ]----------
-
 /**
  * Applies the planner's kept suggestion as one change of the plan's waits at the version it was made for, then keeps
  * the inverse change so the planner can undo it.
  */
-
 #[AtomicChildren('The change of the waits is the apply.')]
 final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
 {

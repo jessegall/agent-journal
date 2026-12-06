@@ -8,10 +8,7 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\ResolvesAs;
-use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\Scopes\EntryValue;
-use App\Support\Resolver\Scopes\IdScope;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PlanGraphChangeMissing;
 use Domain\Plans\Models\Plan;
@@ -21,19 +18,10 @@ use Domain\Plans\Support\Plan\PlanGraphCache;
 use Domain\Tasks\Commands\ApplyTaskWaits\ApplyTaskWaitsCommand;
 use Generator;
 
-// ----------[ Resolver Scopes ]----------
-
-#[Scoped(Plan::class, [
-    new IdScope(new EntryValue('command.planId')),
-])]
-
-// ----------[ Class ]----------
-
 /**
  * Applies the kept inverse change at the version the apply left, then forgets it; a change made meanwhile refuses
  * the undo and keeps the newer waits.
  */
-
 #[AtomicChildren('The change of the waits is the undo.')]
 final readonly class UndoPlanGraphHandler extends PlanCommandHandler
 {
