@@ -7,14 +7,14 @@ namespace App\Projects\Commands\ReattachProjectFolder;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Jobs\PrepareProjectFolder;
 use App\Resolvers\Projects\ProjectFolderResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 final readonly class ReattachProjectFolderHandler implements CommandHandler
 {
     public function __construct(
         private Dispatcher $jobs,
-        #[Resolver(lock: true)]
+        #[Locked]
         private ProjectFolderResolver $projectFolderResolver,
     ) {}
 

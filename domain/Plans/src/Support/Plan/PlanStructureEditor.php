@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support\Plan;
 
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Exceptions\PhaseRevisionChanged;
 use Domain\Plans\Exceptions\PlanUnderReview;
@@ -24,7 +25,7 @@ final readonly class PlanStructureEditor
     public function __construct(
         private TaskProgressCounter $taskCounts,
         private PlanReviewChecks $approvals,
-        #[Resolver(lock: true)]
+        #[Locked]
         private PlanResolver $planResolver,
         #[Resolver]
         private PhaseTaskResolver $phaseTaskResolver,

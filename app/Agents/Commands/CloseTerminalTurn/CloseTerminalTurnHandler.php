@@ -7,6 +7,7 @@ namespace App\Agents\Commands\CloseTerminalTurn;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class CloseTerminalTurnHandler implements CommandHandler
@@ -14,7 +15,7 @@ final readonly class CloseTerminalTurnHandler implements CommandHandler
     public function __construct(
         #[Resolver]
         private SessionTurnResolver $sessionTurnResolver,
-        #[Resolver(lock: true)]
+        #[Locked]
         private AgentSessionResolver $agentSessionResolver,
     ) {}
 

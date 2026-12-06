@@ -6,6 +6,7 @@ namespace Domain\Plans\Listeners;
 
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Exceptions\PlanUnderReview;
 use Domain\Plans\Models\Phase;
@@ -22,7 +23,7 @@ use Domain\Tasks\Events\TaskDescribed;
 final readonly class RefuseTaskChangeUnderReview implements Listener
 {
     public function __construct(
-        #[Resolver(lock: true)]
+        #[Locked]
         private PlanResolver $planResolver,
         #[Resolver]
         private PhaseResolver $phaseResolver,

@@ -11,7 +11,7 @@ use App\Agents\Models\Agent;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 use Generator;
 
 /**
@@ -23,7 +23,7 @@ final readonly class GiveProjectToAgentHandler implements CommandHandler
 {
     public function __construct(
         private AgentProjectAssignment $assignment,
-        #[Resolver(lock: true)]
+        #[Locked]
         private AgentResolver $agentResolver,
     ) {}
 

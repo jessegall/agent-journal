@@ -7,13 +7,13 @@ namespace App\Setups\Commands\RestartSetup;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Setups\SetupRunResolver;
 use App\Setups\SetupCatalogue;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 
 final readonly class RestartSetupHandler implements CommandHandler
 {
     public function __construct(
         private SetupCatalogue $setups,
-        #[Resolver(lock: true)]
+        #[Locked]
         private SetupRunResolver $setupRunResolver,
     ) {}
 

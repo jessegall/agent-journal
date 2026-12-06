@@ -9,6 +9,7 @@ use App\Messages\Message\MessageParticipants;
 use App\Messages\Models\MessageHandling;
 use App\Resolvers\Messages\MessageHandlingResolver;
 use App\Resolvers\Messages\MessageResolver;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 
@@ -17,7 +18,7 @@ final readonly class RecordReplyDeliveryHandler implements CommandHandler
     public function __construct(
         private MessageParticipants $participants,
         private ServerClock $clock,
-        #[Resolver(lock: true)]
+        #[Locked]
         private MessageHandlingResolver $messageHandlingResolver,
         #[Resolver]
         private MessageResolver $messageResolver,

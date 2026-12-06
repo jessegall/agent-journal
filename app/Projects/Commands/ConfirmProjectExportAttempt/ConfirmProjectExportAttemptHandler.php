@@ -14,6 +14,7 @@ use App\Projects\Models\ProjectExportAttempt;
 use App\Projects\Project\ProjectExportCatalogue;
 use App\Resolvers\Projects\HostMachineFolderResolver;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
@@ -22,7 +23,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
 {
     public function __construct(
         private ProjectExportCatalogue $exports,
-        #[Resolver(lock: true)]
+        #[Locked]
         private ProjectExportAttemptResolver $projectExportAttemptResolver,
         #[Resolver]
         private HostMachineFolderResolver $hostMachineFolderResolver,

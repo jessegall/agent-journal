@@ -9,7 +9,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Projects\Commands\ConfirmProjectExportAttempt\ConfirmProjectExportAttemptCommand;
 use App\Resolvers\Setups\SetupRunResolver;
 use App\Setups\SetupCatalogue;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 use Generator;
 
 #[AtomicChildren('The folder becomes a project in the transaction that moves the run on.')]
@@ -17,7 +17,7 @@ final readonly class ConfirmSetupFolderHandler implements CommandHandler
 {
     public function __construct(
         private SetupCatalogue $setups,
-        #[Resolver(lock: true)]
+        #[Locked]
         private SetupRunResolver $setupRunResolver,
     ) {}
 

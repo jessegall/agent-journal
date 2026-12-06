@@ -8,14 +8,14 @@ use App\Bus\Contracts\CommandHandler;
 use App\Messages\Exceptions\UploadUnavailable;
 use App\Messages\Models\Upload;
 use App\Resolvers\Messages\UploadResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 
 /**
  * Gives each upload to the message; an upload of another actor, or one a message carries already, is refused.
  */
 final readonly class AttachUploadsHandler implements CommandHandler
 {
-    public function __construct(#[Resolver(lock: true)]
+    public function __construct(#[Locked]
         private UploadResolver $uploadResolver) {}
 
     /**

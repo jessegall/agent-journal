@@ -7,7 +7,7 @@ namespace Domain\Documents\Support;
 use App\Bus\Contracts\CommandTransaction;
 use App\Projects\Dtos\ProjectOwner;
 use App\Sessions\Contracts\SessionProvenance;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Exceptions\DocumentBodyMissing;
@@ -27,7 +27,7 @@ final readonly class UploadStore
         private SessionProvenance $provenance,
         private CommandTransaction $transaction,
         private DatabaseManager $database,
-        #[Resolver(lock: true)]
+        #[Locked]
         private TextUploadResolver $textUploadResolver,
     ) {}
 

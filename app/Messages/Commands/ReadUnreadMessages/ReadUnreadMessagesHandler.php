@@ -15,6 +15,7 @@ use App\Messages\ShownMessage;
 use App\Messages\ShownMessages;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Messages\MessageResolver;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
@@ -34,7 +35,7 @@ final readonly class ReadUnreadMessagesHandler implements CommandHandler
         private InboxMemberResolver $inboxMemberResolver,
         #[Resolver]
         private MessageResolver $messageResolver,
-        #[Resolver(lock: true)]
+        #[Locked]
         private MessageResolver $lockedMessageResolver,
     ) {}
 

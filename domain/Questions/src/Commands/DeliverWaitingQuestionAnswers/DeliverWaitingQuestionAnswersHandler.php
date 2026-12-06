@@ -6,7 +6,7 @@ namespace Domain\Questions\Commands\DeliverWaitingQuestionAnswers;
 
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Resolvers\QuestionAnswerNoticeResolver;
 use Domain\Questions\Support\AnswerNoticeSender;
@@ -15,7 +15,7 @@ final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionComman
 {
     public function __construct(
         private AnswerNoticeSender $notices,
-        #[Resolver(lock: true)]
+        #[Locked]
         private QuestionAnswerNoticeResolver $questionAnswerNoticeResolver,
     ) {}
 

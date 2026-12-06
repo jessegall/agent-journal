@@ -15,6 +15,7 @@ use App\Sessions\AgentSessionService;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionTokenService;
 use App\Support\Lifecycle\AgentLockService;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class FinishSessionStopHandler implements CommandHandler
@@ -24,7 +25,7 @@ final readonly class FinishSessionStopHandler implements CommandHandler
         private AgentSessionService $sessions,
         private ProjectService $projects,
         private SessionTokenService $tokens,
-        #[Resolver(lock: true)]
+        #[Locked]
         private AgentSessionResolver $agentSessionResolver,
         #[Resolver]
         private SessionTurnResolver $sessionTurnResolver,

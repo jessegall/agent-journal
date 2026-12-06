@@ -9,7 +9,7 @@ use App\Resolvers\Sharing\ShareGatewayOperationResolver;
 use App\Sharing\Enums\GatewayEndpointStatus;
 use App\Sharing\Exceptions\GatewayRunStale;
 use App\Sharing\Models\ShareInstallation;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 
 /**
  * The supervisor run that holds the installation's gateways: a run newer than the holder takes them over, after which
@@ -19,9 +19,9 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class GatewayRuns
 {
     public function __construct(
-        #[Resolver(lock: true)]
+        #[Locked]
         private ShareGatewayEndpointResolver $shareGatewayEndpointResolver,
-        #[Resolver(lock: true)]
+        #[Locked]
         private ShareGatewayOperationResolver $shareGatewayOperationResolver,
     ) {}
 

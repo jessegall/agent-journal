@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support;
 
 use App\Actors\ActorReference;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Contracts\TaskWaitRepository;
 use Domain\Tasks\Dtos\TaskWaitLink;
@@ -26,7 +27,7 @@ final readonly class TaskStartWaitService
         private TaskWaitRepository $waits,
         #[Resolver]
         private TaskResolver $taskResolver,
-        #[Resolver(lock: true)]
+        #[Locked]
         private TaskStartWaitResolver $taskStartWaitResolver,
     ) {}
 

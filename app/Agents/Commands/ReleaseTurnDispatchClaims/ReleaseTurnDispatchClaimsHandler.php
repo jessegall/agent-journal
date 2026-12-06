@@ -7,14 +7,14 @@ namespace App\Agents\Commands\ReleaseTurnDispatchClaims;
 use App\Agents\TurnDispatchSettings;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Sessions\TurnDispatchResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 use Carbon\CarbonImmutable;
 
 final readonly class ReleaseTurnDispatchClaimsHandler implements CommandHandler
 {
     public function __construct(
         private TurnDispatchSettings $settings,
-        #[Resolver(lock: true)]
+        #[Locked]
         private TurnDispatchResolver $turnDispatchResolver,
     ) {}
 

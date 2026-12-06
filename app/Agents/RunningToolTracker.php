@@ -9,14 +9,14 @@ use App\Agents\Dtos\ToolLine;
 use App\Agents\Models\AgentRunningTool;
 use App\Resolvers\Agents\AgentRunningToolResolver;
 use App\States\Data\StackTarget;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 
 /**
  * Keeps each agent's running tool call in its one row, which raises a fact on every write that changes it.
  */
 final readonly class RunningToolTracker implements RunningToolsContract
 {
-    public function __construct(#[Resolver(lock: true)]
+    public function __construct(#[Locked]
         private AgentRunningToolResolver $agentRunningToolResolver) {}
 
     public function started(StackTarget $target, ToolLine $line): void

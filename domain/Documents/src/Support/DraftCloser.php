@@ -6,6 +6,7 @@ namespace Domain\Documents\Support;
 
 use App\Actors\Contracts\Actor;
 use App\Sessions\Contracts\SessionProvenance;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Concerns\RefusesOtherDrafts;
 use Domain\Documents\Data\CloseResult;
@@ -34,7 +35,7 @@ final readonly class DraftCloser
     public function __construct(
         private RequestEditor $editors,
         private SessionProvenance $provenance,
-        #[Resolver(lock: true)]
+        #[Locked]
         private DocumentResolver $documentResolver,
         #[Resolver]
         private DocumentDraftResolver $documentDraftResolver,

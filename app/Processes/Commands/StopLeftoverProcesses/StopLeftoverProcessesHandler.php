@@ -7,11 +7,11 @@ namespace App\Processes\Commands\StopLeftoverProcesses;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Exceptions\RetryRefused;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 
 final readonly class StopLeftoverProcessesHandler implements CommandHandler
 {
-    public function __construct(#[Resolver(lock: true)]
+    public function __construct(#[Locked]
         private ProcessRunResolver $processRunResolver) {}
 
     /**

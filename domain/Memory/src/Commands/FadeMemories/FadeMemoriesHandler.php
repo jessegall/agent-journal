@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Commands\FadeMemories;
 
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 use Domain\Memory\Commands\Support\MemoryCommandHandler;
 use Domain\Memory\Resolvers\MemoryResolver;
 
 final readonly class FadeMemoriesHandler extends MemoryCommandHandler
 {
-    public function __construct(#[Resolver(lock: true)]
+    public function __construct(#[Locked]
         private MemoryResolver $memoryResolver) {}
 
     public function handle(FadeMemoriesCommand $command): void

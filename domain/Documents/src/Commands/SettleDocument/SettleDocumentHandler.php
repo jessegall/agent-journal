@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\SettleDocument;
 
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Exceptions\SettlementRefused;
@@ -17,7 +18,7 @@ final readonly class SettleDocumentHandler extends DocumentCommandHandler
     public function __construct(
         private RecordChangeGuard $changes,
         private RecordSettler $settling,
-        #[Resolver(lock: true)]
+        #[Locked]
         private DocumentResolver $documentResolver,
         #[Resolver]
         private DocumentDraftResolver $documentDraftResolver,

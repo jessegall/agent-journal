@@ -10,6 +10,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\AgentSessionService;
 use App\Support\Lifecycle\AgentLockService;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class StopAgentHandler implements CommandHandler
@@ -20,7 +21,7 @@ final readonly class StopAgentHandler implements CommandHandler
         private AgentSessionService $sessions,
         #[Resolver]
         private AgentSessionResolver $agentSessionResolver,
-        #[Resolver(lock: true)]
+        #[Locked]
         private AgentSessionResolver $lockedAgentSessionResolver,
     ) {}
 

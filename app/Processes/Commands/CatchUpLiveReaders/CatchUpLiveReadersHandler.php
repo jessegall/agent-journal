@@ -7,7 +7,7 @@ namespace App\Processes\Commands\CatchUpLiveReaders;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\LiveReader;
 use App\Resolvers\Processes\SegmentRunResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 use Carbon\CarbonImmutable;
 
 final readonly class CatchUpLiveReadersHandler implements CommandHandler
@@ -24,7 +24,7 @@ final readonly class CatchUpLiveReadersHandler implements CommandHandler
 
     public function __construct(
         private LiveReader $reader,
-        #[Resolver(lock: true)]
+        #[Locked]
         private SegmentRunResolver $segmentRunResolver,
     ) {}
 

@@ -11,14 +11,14 @@ use App\Agents\Models\Agent;
 use App\Agents\Support\AgentProfiles;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 
 final readonly class SetAgentDispatchHandler implements CommandHandler
 {
     public function __construct(
         private AgentProfiles $profiles,
         private JournalAdmission $owners,
-        #[Resolver(lock: true)]
+        #[Locked]
         private AgentResolver $agentResolver,
     ) {}
 

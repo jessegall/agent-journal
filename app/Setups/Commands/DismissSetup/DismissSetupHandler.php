@@ -6,11 +6,11 @@ namespace App\Setups\Commands\DismissSetup;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Setups\SetupRunResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 
 final readonly class DismissSetupHandler implements CommandHandler
 {
-    public function __construct(#[Resolver(lock: true)]
+    public function __construct(#[Locked]
         private SetupRunResolver $setupRunResolver) {}
 
     public function handle(DismissSetupCommand $command): void

@@ -22,6 +22,7 @@ use App\Resolvers\Sessions\SessionSwitchResolver;
 use App\Sessions\AgentSessionService;
 use App\Sessions\Models\SessionSwitch;
 use App\Support\Lifecycle\AgentLockService;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
@@ -35,7 +36,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
         private AgentLockService $lifecycle,
         #[Resolver]
         private AgentSessionResolver $agentSessionResolver,
-        #[Resolver(lock: true)]
+        #[Locked]
         private AgentSessionResolver $lockedAgentSessionResolver,
         #[Resolver]
         private SessionSwitchResolver $sessionSwitchResolver,

@@ -23,6 +23,7 @@ use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayEndpoint;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Models\ShareInstallation;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 
 /**
@@ -37,11 +38,11 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
     public function __construct(
         #[Resolver]
         private ShareGatewayOperationResolver $shareGatewayOperationResolver,
-        #[Resolver(lock: true)]
+        #[Locked]
         private ShareGatewayEndpointResolver $shareGatewayEndpointResolver,
         #[Resolver]
         private ShareResolver $shareResolver,
-        #[Resolver(lock: true)]
+        #[Locked]
         private ShareResolver $lockedShareResolver,
         #[Resolver]
         private ShareGatewayConfigurationResolver $shareGatewayConfigurationResolver,

@@ -8,13 +8,13 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\ProcessAdministration;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Exceptions\RequestTransitionRefused;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 
 final readonly class CancelShellRequestHandler implements CommandHandler
 {
     public function __construct(
         private ProcessAdministration $administration,
-        #[Resolver(lock: true)]
+        #[Locked]
         private ShellRequestResolver $shellRequestResolver,
     ) {}
 

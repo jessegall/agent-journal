@@ -7,6 +7,7 @@ namespace Domain\Questions\Commands\AnswerQuestion;
 use App\Bus\Attributes\AtomicChildren;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Resolvers\Inboxes\InboxMemberResolver;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Questions\Commands\RecordQuestionAnswerNotice\RecordQuestionAnswerNoticeCommand;
@@ -25,7 +26,7 @@ final readonly class AnswerQuestionHandler extends QuestionCommandHandler
 {
     public function __construct(
         private ServerClock $clock,
-        #[Resolver(lock: true)]
+        #[Locked]
         private QuestionResolver $questionResolver,
         #[Resolver]
         private InboxMemberResolver $inboxMemberResolver,

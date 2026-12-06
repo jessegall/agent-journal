@@ -6,12 +6,12 @@ namespace App\Projects\Commands\CancelProjectExportAttempt;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 
 final readonly class CancelProjectExportAttemptHandler implements CommandHandler
 {
     public function __construct(
-        #[Resolver(lock: true)]
+        #[Locked]
         private ProjectExportAttemptResolver $projectExportAttemptResolver,
     ) {}
 

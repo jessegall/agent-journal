@@ -26,6 +26,7 @@ use App\Sessions\Models\SessionSwitch;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
 use App\Support\Lifecycle\AgentLockService;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Generator;
@@ -45,7 +46,7 @@ final readonly class RetireAgentHandler implements CommandHandler
         private AssignmentStorage $store,
         #[Resolver]
         private SessionSwitchResolver $sessionSwitchResolver,
-        #[Resolver(lock: true)]
+        #[Locked]
         private AgentSessionResolver $agentSessionResolver,
     ) {}
 

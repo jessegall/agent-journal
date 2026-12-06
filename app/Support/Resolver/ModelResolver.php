@@ -20,6 +20,7 @@ use Exception;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use PhpOption\None;
 use PhpOption\Option;
 
 /**
@@ -36,7 +37,10 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
 {
     private ResolverOptions $options;
 
-    private bool $isReadLocked = false;
+    /**
+     * @var Option<ReadLock>
+     */
+    private Option $readLock;
 
     /**
      * How a made resolver reads its records from the subject's query; a bare subject, made only for its scopes, has none.
@@ -46,7 +50,11 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     /**
      * @param  list<Scope | class-string<Scope>>  $scopes  the records this subject is limited to, each scope one predicate
      */
-    final public function __construct(public readonly array $scopes = []) {}
+    final public function __construct(public readonly array $scopes = [])
+    {
+        $this->options = ResolverOptions::unlocked();
+        $this->readLock = None::create();
+    }
 
     /**
      * A maker called by its name: the subject's scope<Name> method, such as usable() for scopeUsable().
@@ -73,15 +81,15 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
             return $made->withOptions($this->options);
         }
 
-        if ($made instanceof self && $this->options->isLocked) {
-            return clone ($made, ['isReadLocked' => true]);
+        if ($made instanceof self && $this->options->lock->isDefined()) {
+            return clone ($made, ['readLock' => $this->options->lock]);
         }
 
         return $made;
     }
 
     /**
-     * The subject as a #[Resolver] attribute injects it: a resolver whose makers carry the attribute's options.
+     * The subject as an attribute injects it: a resolver whose makers carry the attribute's options.
      */
     public static function injected(ResolverOptions $options): static
     {
@@ -89,12 +97,12 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     }
 
     /**
-     * The subject as #[Resolver(lock: true)] injects it, for code the container does not build, such as a state: its
-     * makers read under a lock.
+     * The subject as #[Locked] injects it, for code the container does not build, such as a state: its makers read
+     * under a lock.
      */
     public static function locking(): static
     {
-        $options = new ResolverOptions(true);
+        $options = ResolverOptions::lockedAs(ReadLock::Update);
 
         return static::injected($options);
     }
@@ -132,11 +140,11 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      */
     final protected function readQuery(JournalBuilder $query): JournalBuilder
     {
-        if (! $this->isReadLocked) {
+        if ($this->readLock->isEmpty()) {
             return $query;
         }
 
-        return $query->locked();
+        return $query->locked($this->readLock->get());
     }
 
     final public function holds(string $id): bool

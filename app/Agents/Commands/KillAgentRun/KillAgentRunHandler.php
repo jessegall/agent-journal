@@ -11,6 +11,7 @@ use App\Resolvers\Agents\AgentRestartResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\SessionTurn;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\Option;
 
@@ -18,7 +19,7 @@ final readonly class KillAgentRunHandler implements CommandHandler
 {
     public function __construct(
         private DriverService $drivers,
-        #[Resolver(lock: true)]
+        #[Locked]
         private AgentRestartResolver $agentRestartResolver,
         #[Resolver]
         private SessionTurnResolver $sessionTurnResolver,

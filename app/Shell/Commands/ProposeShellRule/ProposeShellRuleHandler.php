@@ -12,7 +12,7 @@ use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\ProposalChecks;
 use App\Shell\ShellRuleProposalService;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 
 /**
  * Opens the proposal and its first revision in the request's project, and moves the request on once the proposal is
@@ -25,7 +25,7 @@ final readonly class ProposeShellRuleHandler implements CommandHandler
         private ProcessAdministration $administration,
         private ProposalChecks $checks,
         private ShellRuleProposalService $proposals,
-        #[Resolver(lock: true)]
+        #[Locked]
         private ShellRequestResolver $shellRequestResolver,
     ) {}
 

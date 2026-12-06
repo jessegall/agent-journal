@@ -6,6 +6,7 @@ namespace Domain\Plans\Listeners;
 
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
@@ -23,7 +24,7 @@ use Domain\Tasks\Contracts\TaskStateEvent;
 final readonly class CountPhaseTaskStates implements Listener
 {
     public function __construct(
-        #[Resolver(lock: true)]
+        #[Locked]
         private PlanResolver $planResolver,
         #[Resolver]
         private PhaseResolver $phaseResolver,

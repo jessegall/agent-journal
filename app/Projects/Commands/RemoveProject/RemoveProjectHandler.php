@@ -15,6 +15,7 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Projects\HostMachineFolderResolver;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Resolvers\Projects\ProjectWorktreeResolver;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class RemoveProjectHandler implements CommandHandler
@@ -22,9 +23,9 @@ final readonly class RemoveProjectHandler implements CommandHandler
     public function __construct(
         private ProjectService $projects,
         private AgentProjectAssignment $assignment,
-        #[Resolver(lock: true)]
+        #[Locked]
         private ProjectFolderResolver $projectFolderResolver,
-        #[Resolver(lock: true)]
+        #[Locked]
         private HostMachineFolderResolver $hostMachineFolderResolver,
         #[Resolver]
         private ProjectWorktreeResolver $projectWorktreeResolver,

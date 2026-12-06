@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\EditTask;
 
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Exceptions\TaskRevisionChanged;
@@ -12,7 +12,7 @@ use Domain\Tasks\Resolvers\TaskResolver;
 
 final readonly class EditTaskHandler extends TaskCommandHandler
 {
-    public function __construct(#[Resolver(lock: true)]
+    public function __construct(#[Locked]
         private TaskResolver $taskResolver) {}
 
     /**

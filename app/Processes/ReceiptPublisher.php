@@ -8,6 +8,7 @@ use App\Processes\Dtos\VerifiedOutput;
 use App\Processes\Models\ResultReceipt;
 use App\Resolvers\Processes\OutputAssessmentResolver;
 use App\Resolvers\Processes\ResultReceiptResolver;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 
 /**
@@ -20,7 +21,7 @@ final readonly class ReceiptPublisher
         private EvidenceValidator $validator,
         #[Resolver]
         private OutputAssessmentResolver $outputAssessmentResolver,
-        #[Resolver(lock: true)]
+        #[Locked]
         private ResultReceiptResolver $resultReceiptResolver,
     ) {}
 

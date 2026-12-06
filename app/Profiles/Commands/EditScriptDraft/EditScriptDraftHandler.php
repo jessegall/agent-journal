@@ -11,7 +11,7 @@ use App\Profiles\Models\ProfileDraftEdit;
 use App\Profiles\ProfileDraftService;
 use App\Profiles\Support\DraftHistory;
 use App\Resolvers\Profiles\ProfileResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 
 final readonly class EditScriptDraftHandler implements CommandHandler
 {
@@ -19,7 +19,7 @@ final readonly class EditScriptDraftHandler implements CommandHandler
         private DraftHistory $history,
         private ProfileDraftReader $drafts,
         private ProfileDraftService $profileDrafts,
-        #[Resolver(lock: true)]
+        #[Locked]
         private ProfileResolver $profileResolver,
     ) {}
 

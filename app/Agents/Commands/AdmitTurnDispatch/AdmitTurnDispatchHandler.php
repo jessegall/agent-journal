@@ -14,6 +14,7 @@ use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnAdmission;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnDispatch;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Generator;
@@ -27,7 +28,7 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
     private const int SECONDS_BEHIND_LIVE_TURN = 1;
 
     public function __construct(
-        #[Resolver(lock: true)]
+        #[Locked]
         private TurnDispatchResolver $turnDispatchResolver,
         #[Resolver]
         private SessionTurnResolver $sessionTurnResolver,

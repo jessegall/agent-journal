@@ -7,6 +7,7 @@ namespace App\Support\Resolver;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
 use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
@@ -116,7 +117,10 @@ final readonly class ResolverChain
 
     private static function takesValue(ReflectedParameter $parameter, mixed $value): bool
     {
-        if ($parameter->attributes(ResolverAttribute::class)->first()->isDefined()) {
+        $isMarked = $parameter->attributes(ResolverAttribute::class)->first()->isDefined();
+        $isLocked = $parameter->attributes(Locked::class)->first()->isDefined();
+
+        if ($isMarked || $isLocked) {
             return false;
         }
 

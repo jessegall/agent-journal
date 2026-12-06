@@ -10,7 +10,7 @@ use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Exceptions\GatewayNotSetUp;
 use App\Sharing\Models\ShareInstallation;
 use App\Sharing\Support\ShareGatewayRegistry;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 
 /**
  * Under the installation lock, asks the gateway whether it is ready, a read only, then moves the default to the
@@ -21,7 +21,7 @@ final readonly class SetDefaultShareGatewayHandler extends SharingCommandHandler
     public function __construct(
         private SharePolicy $policy,
         private ShareGatewayRegistry $gateways,
-        #[Resolver(lock: true)]
+        #[Locked]
         private ShareGatewayConfigurationResolver $shareGatewayConfigurationResolver,
     ) {}
 

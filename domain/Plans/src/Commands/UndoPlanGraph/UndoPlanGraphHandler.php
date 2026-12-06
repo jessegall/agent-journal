@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Commands\UndoPlanGraph;
 
 use App\Bus\Attributes\AtomicChildren;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PlanGraphChangeMissing;
@@ -23,7 +24,7 @@ final readonly class UndoPlanGraphHandler extends PlanCommandHandler
 {
     public function __construct(
         private PlanGraphCache $changes,
-        #[Resolver(lock: true)]
+        #[Locked]
         private PlanResolver $planResolver,
         #[Resolver]
         private PhaseTaskResolver $phaseTaskResolver,

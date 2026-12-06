@@ -15,12 +15,13 @@ use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\SampleRefused;
 use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\ShellRequest;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class SettleSampleHandler implements CommandHandler
 {
     public function __construct(
-        #[Resolver(lock: true)]
+        #[Locked]
         private ShellRequestResolver $shellRequestResolver,
         #[Resolver]
         private ProcessRunResolver $processRunResolver,

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Commands\CloseReport;
 
 use App\Support\RecordReference;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Resolvers\ReportResolver;
 use Domain\Documents\Support\RecordChangeGuard;
@@ -16,7 +16,7 @@ final readonly class CloseReportHandler extends DocumentCommandHandler
     public function __construct(
         private RecordChangeGuard $changes,
         private RecordSettler $settling,
-        #[Resolver(lock: true)]
+        #[Locked]
         private ReportResolver $reportResolver,
     ) {}
 

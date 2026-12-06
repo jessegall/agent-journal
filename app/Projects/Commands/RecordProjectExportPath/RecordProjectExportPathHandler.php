@@ -7,12 +7,12 @@ namespace App\Projects\Commands\RecordProjectExportPath;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Exceptions\FolderReportRefused;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 
 final readonly class RecordProjectExportPathHandler implements CommandHandler
 {
     public function __construct(
-        #[Resolver(lock: true)]
+        #[Locked]
         private ProjectExportAttemptResolver $projectExportAttemptResolver,
     ) {}
 

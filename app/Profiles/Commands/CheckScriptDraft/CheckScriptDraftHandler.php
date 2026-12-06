@@ -9,6 +9,7 @@ use App\Processes\Readers\ProfileDraftReader;
 use App\Profiles\Data\ProfileDraftData;
 use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Resolvers\Profiles\ProfileResolver;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class CheckScriptDraftHandler implements CommandHandler
@@ -17,7 +18,7 @@ final readonly class CheckScriptDraftHandler implements CommandHandler
         private ProfileDraftReader $drafts,
         #[Resolver]
         private ProfileDraftResolver $profileDraftResolver,
-        #[Resolver(lock: true)]
+        #[Locked]
         private ProfileResolver $profileResolver,
     ) {}
 

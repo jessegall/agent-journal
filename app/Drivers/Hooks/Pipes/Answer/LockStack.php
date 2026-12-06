@@ -8,14 +8,14 @@ use App\Bus\Contracts\Pipe;
 use App\Drivers\Hooks\CallStages\HookCallStage;
 use App\Drivers\Hooks\CallStages\LockedCall;
 use App\Resolvers\Agents\AgentStackRecordResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 
 /**
  * Locks the calling agent's stack row before anything else of the call is read or changed.
  */
 final readonly class LockStack implements Pipe
 {
-    public function __construct(#[Resolver(lock: true)]
+    public function __construct(#[Locked]
         private AgentStackRecordResolver $agentStackRecordResolver) {}
 
     public function handle(HookCallStage $call): LockedCall

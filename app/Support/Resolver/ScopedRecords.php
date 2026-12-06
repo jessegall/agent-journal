@@ -85,8 +85,8 @@ final readonly class ScopedRecords
      */
     public function withOptions(ResolverOptions $options): self
     {
-        if ($options->isLocked) {
-            return $this->locked();
+        if ($options->lock->isDefined()) {
+            return $this->locked($options->lock->get());
         }
 
         return $this;
@@ -97,9 +97,9 @@ final readonly class ScopedRecords
      *
      * @return self<M, RecordResult, OptionResult, CollectionResult, PaginatorResult>
      */
-    public function locked(): self
+    public function locked(ReadLock $mode = ReadLock::Update): self
     {
-        return new self($this->subject, $this->lockedScope());
+        return new self($this->subject, $this->lockedScope($mode));
     }
 
     /**
@@ -158,26 +158,26 @@ final readonly class ScopedRecords
      *
      * @return Closure | RecordScope<M>
      */
-    private function lockedScope(): Closure|RecordScope
+    private function lockedScope(ReadLock $mode): Closure|RecordScope
     {
         if ($this->scope instanceof RefusingScope) {
             /**
              * @var LockedRefusingScope<M> $locked instanceof drops the scope's model, which stays M
              */
-            $locked = new LockedRefusingScope($this->scope);
+            $locked = new LockedRefusingScope($this->scope, $mode);
 
             return $locked;
         }
 
-        return $this->lockedRead(...);
+        return fn (JournalBuilder $query): mixed => $this->lockedRead($query, $mode);
     }
 
     /**
      * @param  JournalBuilder<M>  $query
      */
-    private function lockedRead(JournalBuilder $query): mixed
+    private function lockedRead(JournalBuilder $query, ReadLock $mode): mixed
     {
-        self::apply($query->locked(), $this->scope);
+        self::apply($query->locked($mode), $this->scope);
 
         return $query;
     }

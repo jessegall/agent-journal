@@ -25,6 +25,7 @@ use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Models\ClassificationRule;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
@@ -39,9 +40,9 @@ final readonly class ProveReaderHandler implements CommandHandler
     public function __construct(
         private ReaderProofCheck $check,
         private ActiveRules $rules,
-        #[Resolver(lock: true)]
+        #[Locked]
         private ShellRequestResolver $shellRequestResolver,
-        #[Resolver(lock: true)]
+        #[Locked]
         private RuleProposalResolver $ruleProposalResolver,
         #[Resolver]
         private ReaderRevisionResolver $readerRevisionResolver,

@@ -13,7 +13,7 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Exceptions\AgentProjectsStale;
 use App\Resolvers\Agents\AgentResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 use Generator;
 
 #[AtomicChildren('Project changes and the restart that applies them commit together.')]
@@ -21,7 +21,7 @@ final readonly class ChangeAgentProjectsHandler implements CommandHandler
 {
     public function __construct(
         private AgentProjectAssignment $assignment,
-        #[Resolver(lock: true)]
+        #[Locked]
         private AgentResolver $agentResolver,
     ) {}
 

@@ -7,7 +7,7 @@ namespace App\Messages\Commands\RecordInboxDelivery;
 use App\Bus\Contracts\CommandHandler;
 use App\Messages\Message\MessageParticipants;
 use App\Resolvers\Messages\MessageResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Time\Contracts\ServerClock;
 
 final readonly class RecordInboxDeliveryHandler implements CommandHandler
@@ -15,7 +15,7 @@ final readonly class RecordInboxDeliveryHandler implements CommandHandler
     public function __construct(
         private MessageParticipants $participants,
         private ServerClock $clock,
-        #[Resolver(lock: true)]
+        #[Locked]
         private MessageResolver $messageResolver,
     ) {}
 

@@ -14,6 +14,7 @@ use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\SampleRefused;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 
 /**
@@ -24,7 +25,7 @@ final readonly class ApproveSampleHandler implements CommandHandler
 {
     public function __construct(
         private EvidenceRuns $evidence,
-        #[Resolver(lock: true)]
+        #[Locked]
         private ShellRequestResolver $shellRequestResolver,
         #[Resolver]
         private RuleProposalResolver $ruleProposalResolver,

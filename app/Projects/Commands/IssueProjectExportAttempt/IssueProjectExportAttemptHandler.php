@@ -7,12 +7,12 @@ namespace App\Projects\Commands\IssueProjectExportAttempt;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Models\ProjectExportAttempt;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 
 final readonly class IssueProjectExportAttemptHandler implements CommandHandler
 {
     public function __construct(
-        #[Resolver(lock: true)]
+        #[Locked]
         private ProjectExportAttemptResolver $projectExportAttemptResolver,
     ) {}
 

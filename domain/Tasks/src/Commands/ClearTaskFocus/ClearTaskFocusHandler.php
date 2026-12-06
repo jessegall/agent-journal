@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\ClearTaskFocus;
 
 use App\States\Contracts\Work\AgentFocusStore;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Resolvers\TaskResolver;
 
@@ -13,7 +13,7 @@ final readonly class ClearTaskFocusHandler extends TaskCommandHandler
 {
     public function __construct(
         private AgentFocusStore $focuses,
-        #[Resolver(lock: true)]
+        #[Locked]
         private TaskResolver $taskResolver,
     ) {}
 

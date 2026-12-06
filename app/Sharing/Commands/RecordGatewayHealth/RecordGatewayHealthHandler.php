@@ -8,7 +8,7 @@ use App\Resolvers\Sharing\ShareGatewayEndpointResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Concerns\RefusesStaleGatewayRuns;
 use App\Sharing\Models\ShareInstallation;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 
 /**
  * Renews the run's hold on the gateways and notes a healthy endpoint version it holds; an unhealthy report leaves the
@@ -19,7 +19,7 @@ final readonly class RecordGatewayHealthHandler extends SharingCommandHandler
     use RefusesStaleGatewayRuns;
 
     public function __construct(
-        #[Resolver(lock: true)]
+        #[Locked]
         private ShareGatewayEndpointResolver $shareGatewayEndpointResolver,
     ) {}
 

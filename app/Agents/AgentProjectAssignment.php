@@ -17,6 +17,7 @@ use App\Resolvers\Agents\AgentProjectResolver;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Projects\ProjectFolderResolver;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 
 /**
@@ -29,9 +30,9 @@ final readonly class AgentProjectAssignment
     public function __construct(
         #[Resolver]
         private AgentSessionResolver $agentSessionResolver,
-        #[Resolver(lock: true)]
+        #[Locked]
         private AgentResolver $agentResolver,
-        #[Resolver(lock: true)]
+        #[Locked]
         private ProjectFolderResolver $projectFolderResolver,
         #[Resolver]
         private AgentProjectResolver $agentProjectResolver,

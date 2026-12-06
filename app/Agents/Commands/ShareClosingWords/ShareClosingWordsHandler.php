@@ -16,6 +16,7 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
@@ -27,7 +28,7 @@ final readonly class ShareClosingWordsHandler implements CommandHandler
     public function __construct(
         private ServerClock $clock,
         private Dispatcher $jobs,
-        #[Resolver(lock: true)]
+        #[Locked]
         private ScriptEditorBindingResolver $scriptEditorBindingResolver,
         #[Resolver]
         private MessageResolver $messageResolver,

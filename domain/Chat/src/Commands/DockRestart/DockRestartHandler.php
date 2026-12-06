@@ -8,7 +8,7 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\Attributes\AtomicChildren;
 use App\Resolvers\Agents\AgentRestartResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\DockSource\DockSourceCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
@@ -26,7 +26,7 @@ final readonly class DockRestartHandler extends ChatCommandHandler
     public function __construct(
         private ChatCatalogue $chats,
         private CurrentActor $actors,
-        #[Resolver(lock: true)]
+        #[Locked]
         private AgentRestartResolver $agentRestartResolver,
     ) {}
 

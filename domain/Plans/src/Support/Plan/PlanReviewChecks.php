@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support\Plan;
 
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Enums\PlanReviewStatus;
 use Domain\Plans\Exceptions\PlanReviewRefused;
@@ -20,7 +21,7 @@ use Domain\Plans\Resolvers\PlanReviewEditionResolver;
 final readonly class PlanReviewChecks
 {
     public function __construct(
-        #[Resolver(lock: true)]
+        #[Locked]
         private PlanResolver $planResolver,
         #[Resolver]
         private PlanReviewEditionResolver $planReviewEditionResolver,

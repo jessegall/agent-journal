@@ -8,12 +8,13 @@ use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionPolicyResolver;
 use App\Sessions\Models\SessionTurn;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class OpenObservedTurnHandler implements CommandHandler
 {
     public function __construct(
-        #[Resolver(lock: true)]
+        #[Locked]
         private AgentSessionResolver $agentSessionResolver,
         #[Resolver]
         private SessionPolicyResolver $sessionPolicyResolver,

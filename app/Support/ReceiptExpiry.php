@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Resolvers\Shell\ShellReceiptResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 use Carbon\CarbonImmutable;
 
 /**
@@ -18,7 +18,7 @@ final readonly class ReceiptExpiry
      */
     private const int BATCH_LIMIT = 200;
 
-    public function __construct(#[Resolver(lock: true)]
+    public function __construct(#[Locked]
         private ShellReceiptResolver $shellReceiptResolver) {}
 
     public function expirePastRetention(CarbonImmutable $now): int

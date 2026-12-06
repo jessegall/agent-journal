@@ -65,7 +65,6 @@ class Resolver extends AbstractResolver implements ContextualAttribute
         public readonly string|null $route = null,
         public readonly string|null $scope = null,
         public readonly Closure|string|array|null $factory = null,
-        public readonly bool $lock = false,
     ) {}
 
     /**
@@ -114,7 +113,7 @@ class Resolver extends AbstractResolver implements ContextualAttribute
              */
             $subject = $type->name();
 
-            return $subject::injected(new ResolverOptions($this->lock));
+            return $subject::injected(ResolverOptions::unlocked());
         }
 
         if ($type->namesClass() && Reflector::extendsType($type->name(), ResolverContract::class)) {

@@ -9,6 +9,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\SessionTurn;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Bus\Dispatcher;
 
@@ -18,7 +19,7 @@ final readonly class ConfirmTurnStartHandler implements CommandHandler
         private Dispatcher $jobs,
         #[Resolver]
         private SessionTurnResolver $sessionTurnResolver,
-        #[Resolver(lock: true)]
+        #[Locked]
         private AgentSessionResolver $agentSessionResolver,
     ) {}
 

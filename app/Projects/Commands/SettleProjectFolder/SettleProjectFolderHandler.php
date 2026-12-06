@@ -6,11 +6,11 @@ namespace App\Projects\Commands\SettleProjectFolder;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Projects\ProjectFolderResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 
 final readonly class SettleProjectFolderHandler implements CommandHandler
 {
-    public function __construct(#[Resolver(lock: true)]
+    public function __construct(#[Locked]
         private ProjectFolderResolver $projectFolderResolver) {}
 
     public function handle(SettleProjectFolderCommand $command): void

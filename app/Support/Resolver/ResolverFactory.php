@@ -11,6 +11,7 @@ use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -149,9 +150,10 @@ final class ResolverFactory
     private static function readerOf(ReflectedParameter $parameter): Option
     {
         $isMarked = $parameter->attributes(ResolverAttribute::class)->first()->isDefined();
+        $isLocked = $parameter->attributes(Locked::class)->first()->isDefined();
         $type = $parameter->type();
 
-        if ($isMarked || $type->isEmpty()) {
+        if ($isMarked || $isLocked || $type->isEmpty()) {
             return None::create();
         }
 

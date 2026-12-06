@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\CancelGithubClone;
 
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Resolvers\GithubImportResolver;
 
 final readonly class CancelGithubCloneHandler extends IntegrationCommandHandler
 {
-    public function __construct(#[Resolver(lock: true)]
+    public function __construct(#[Locked]
         private GithubImportResolver $githubImportResolver) {}
 
     public function handle(CancelGithubCloneCommand $command): void

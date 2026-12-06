@@ -13,6 +13,7 @@ use App\Processes\Events\ProcessRunSpawned;
 use App\Processes\Events\ProcessRunWatched;
 use App\Processes\Events\RunOutcomeRecorded;
 use App\Resolvers\Processes\ProcessRunResolver;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Enums\RunPresentation;
 use Domain\Chat\Models\ProcessCard;
@@ -24,7 +25,7 @@ final readonly class PresentProcessCard implements Listener
     public const int QUICK_RUN_SECONDS_LIMIT = 10;
 
     public function __construct(
-        #[Resolver(lock: true)]
+        #[Locked]
         private ProcessCardResolver $processCardResolver,
         #[Resolver]
         private ProcessRunResolver $processRunResolver,

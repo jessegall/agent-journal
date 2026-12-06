@@ -11,7 +11,7 @@ use App\Processes\Exceptions\StopRefused;
 use App\Processes\ProcessAdministration;
 use App\Processes\RunOutcomes;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 
 /**
  * Asks a claimed run to stop: it is stale for its supervisor, which starts no further segment, stops its process group
@@ -22,7 +22,7 @@ final readonly class StopProcessRunHandler implements CommandHandler
     public function __construct(
         private ProcessAdministration $administration,
         private RunOutcomes $outcomes,
-        #[Resolver(lock: true)]
+        #[Locked]
         private ProcessRunResolver $processRunResolver,
     ) {}
 

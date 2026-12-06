@@ -7,7 +7,7 @@ namespace Domain\Chat\Commands\DockProjectedSource;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Exceptions\DockSourceUnavailable;
@@ -19,9 +19,9 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 final readonly class DockProjectedSourceHandler extends ChatCommandHandler
 {
     public function __construct(
-        #[Resolver(lock: true)]
+        #[Locked]
         private InboxResolver $inboxResolver,
-        #[Resolver(lock: true)]
+        #[Locked]
         private DockEntryResolver $dockEntryResolver,
     ) {}
 

@@ -7,7 +7,7 @@ namespace App\Agents\Commands\RecordHeartbeat;
 use App\Agents\Concerns\RefusesUnusableSessions;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Time\Contracts\ServerClock;
 
 /**
@@ -19,7 +19,7 @@ final readonly class RecordHeartbeatHandler implements CommandHandler
 
     public function __construct(
         private ServerClock $clock,
-        #[Resolver(lock: true)]
+        #[Locked]
         private AgentSessionResolver $agentSessionResolver,
     ) {}
 

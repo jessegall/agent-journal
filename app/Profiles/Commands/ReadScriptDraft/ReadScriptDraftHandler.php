@@ -8,13 +8,13 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\Readers\ProfileDraftReader;
 use App\Profiles\Data\ProfileDraftData;
 use App\Resolvers\Profiles\ProfileResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 
 final readonly class ReadScriptDraftHandler implements CommandHandler
 {
     public function __construct(
         private ProfileDraftReader $drafts,
-        #[Resolver(lock: true)]
+        #[Locked]
         private ProfileResolver $profileResolver,
     ) {}
 

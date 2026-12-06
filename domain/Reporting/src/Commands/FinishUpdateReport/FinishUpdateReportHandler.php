@@ -6,7 +6,7 @@ namespace Domain\Reporting\Commands\FinishUpdateReport;
 
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Bus\Attributes\AtomicChildren;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 use Domain\Reporting\Commands\Support\ReportingCommandHandler;
 use Domain\Reporting\Resolvers\ReporterRunResolver;
 use Generator;
@@ -14,7 +14,7 @@ use Generator;
 #[AtomicChildren('The run takes its report and its agent stops together.')]
 final readonly class FinishUpdateReportHandler extends ReportingCommandHandler
 {
-    public function __construct(#[Resolver(lock: true)]
+    public function __construct(#[Locked]
         private ReporterRunResolver $reporterRunResolver) {}
 
     /**

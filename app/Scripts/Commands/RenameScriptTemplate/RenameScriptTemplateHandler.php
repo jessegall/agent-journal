@@ -6,11 +6,11 @@ namespace App\Scripts\Commands\RenameScriptTemplate;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Scripts\ScriptTemplateResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 
 final readonly class RenameScriptTemplateHandler implements CommandHandler
 {
-    public function __construct(#[Resolver(lock: true)]
+    public function __construct(#[Locked]
         private ScriptTemplateResolver $scriptTemplateResolver) {}
 
     public function handle(RenameScriptTemplateCommand $command): void

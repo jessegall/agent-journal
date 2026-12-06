@@ -21,6 +21,7 @@ use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Models\ShareInstallation;
 use App\Sharing\Models\ShareMember;
 use App\Support\Reads\Contracts\ReadMeter;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 
@@ -40,7 +41,7 @@ final readonly class ShareGrants
         private ShareResolver $shareResolver,
         #[Resolver]
         private SharePreviewResolver $sharePreviewResolver,
-        #[Resolver(lock: true)]
+        #[Locked]
         private ShareGatewayConfigurationResolver $shareGatewayConfigurationResolver,
     ) {}
 

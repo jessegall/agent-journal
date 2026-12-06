@@ -9,6 +9,7 @@ use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 
@@ -20,7 +21,7 @@ final readonly class SettleTurnDispatchHandler implements CommandHandler
     private const int SECONDS_BEFORE_RETRY = 10;
 
     public function __construct(
-        #[Resolver(lock: true)]
+        #[Locked]
         private TurnDispatchResolver $turnDispatchResolver,
         #[Resolver]
         private SessionTurnResolver $sessionTurnResolver,

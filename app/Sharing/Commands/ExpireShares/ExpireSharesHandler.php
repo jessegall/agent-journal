@@ -8,7 +8,7 @@ use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Support\ShareEnding;
 use App\Sharing\Support\ShareExpiry;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 
 final readonly class ExpireSharesHandler extends SharingCommandHandler
 {
@@ -16,7 +16,7 @@ final readonly class ExpireSharesHandler extends SharingCommandHandler
 
     public function __construct(
         private ShareEnding $endings,
-        #[Resolver(lock: true)]
+        #[Locked]
         private ShareResolver $shareResolver,
     ) {}
 

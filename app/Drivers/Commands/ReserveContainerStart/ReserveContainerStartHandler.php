@@ -14,6 +14,7 @@ use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionTokenService;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class ReserveContainerStartHandler implements CommandHandler
@@ -24,7 +25,7 @@ final readonly class ReserveContainerStartHandler implements CommandHandler
         private SessionTokenService $tokens,
         #[Resolver]
         private SessionTurnResolver $sessionTurnResolver,
-        #[Resolver(lock: true)]
+        #[Locked]
         private AgentSessionResolver $agentSessionResolver,
     ) {}
 

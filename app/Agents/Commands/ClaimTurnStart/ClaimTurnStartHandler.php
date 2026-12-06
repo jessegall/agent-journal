@@ -14,6 +14,7 @@ use App\Resolvers\Profiles\ProfileRevisionRetirementResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Skills\SessionSkillService;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class ClaimTurnStartHandler implements CommandHandler
@@ -23,7 +24,7 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
         private DriverService $drivers,
         #[Resolver]
         private SessionTurnResolver $sessionTurnResolver,
-        #[Resolver(lock: true)]
+        #[Locked]
         private AgentSessionResolver $agentSessionResolver,
         #[Resolver]
         private ProfileRevisionRetirementResolver $profileRevisionRetirementResolver,

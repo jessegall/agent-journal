@@ -21,7 +21,7 @@ final readonly class LockedRefusingScope implements RefusingScope
     /**
      * @param  RefusingScope<M>  $scope
      */
-    public function __construct(private RefusingScope $scope) {}
+    public function __construct(private RefusingScope $scope, private ReadLock $mode = ReadLock::Update) {}
 
     public function accepts(Model $model): bool
     {
@@ -33,7 +33,7 @@ final readonly class LockedRefusingScope implements RefusingScope
      */
     public function apply(JournalBuilder $query): void
     {
-        $this->scope->apply($query->locked());
+        $this->scope->apply($query->locked($this->mode));
     }
 
     public function missing(): Exception

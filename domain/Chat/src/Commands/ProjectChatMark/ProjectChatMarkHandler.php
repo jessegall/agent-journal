@@ -9,6 +9,7 @@ use App\Inboxes\Models\Inbox;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Data\RecordIdentity;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Commands\DockProjectedSource\DockProjectedSourceCommand;
 use Domain\Chat\Commands\ShowProjectedTranscriptSource\ShowProjectedTranscriptSourceCommand;
@@ -28,13 +29,13 @@ use PhpOption\Some;
 final readonly class ProjectChatMarkHandler extends ChatCommandHandler
 {
     public function __construct(
-        #[Resolver(lock: true)]
+        #[Locked]
         private ActivityMarkResolver $activityMarkResolver,
         #[Resolver]
         private ChatMessageResolver $chatMessageResolver,
         #[Resolver]
         private InboxMemberResolver $inboxMemberResolver,
-        #[Resolver(lock: true)]
+        #[Locked]
         private InboxResolver $inboxResolver,
     ) {}
 

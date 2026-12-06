@@ -23,6 +23,7 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Resolvers\Messages\MessageResolver;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 use PhpOption\Option;
@@ -36,7 +37,7 @@ final readonly class SendMessageHandler implements CommandHandler
     public function __construct(
         private MessageParticipants $participants,
         private ProjectJoinValidatorContract $edges,
-        #[Resolver(lock: true)]
+        #[Locked]
         private InboxResolver $inboxResolver,
         #[Resolver]
         private InboxMemberResolver $inboxMemberResolver,

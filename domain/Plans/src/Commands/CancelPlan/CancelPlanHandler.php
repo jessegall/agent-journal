@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\CancelPlan;
 
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PlanRevisionChanged;
 use Domain\Plans\Resolvers\PlanResolver;
@@ -12,7 +12,7 @@ use Domain\Plans\Resolvers\PlanResolver;
 final readonly class CancelPlanHandler extends PlanCommandHandler
 {
     public function __construct(
-        #[Resolver(lock: true)]
+        #[Locked]
         private PlanResolver $planResolver,
     ) {}
 

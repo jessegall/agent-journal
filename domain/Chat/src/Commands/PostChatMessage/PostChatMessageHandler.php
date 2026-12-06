@@ -14,7 +14,7 @@ use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Jobs\StopIdleScriptEditor;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Generator;
@@ -29,7 +29,7 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
     public function __construct(
         private ServerClock $clock,
         private Dispatcher $jobs,
-        #[Resolver(lock: true)]
+        #[Locked]
         private ScriptEditorBindingResolver $scriptEditorBindingResolver,
     ) {}
 

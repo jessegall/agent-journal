@@ -6,11 +6,11 @@ namespace App\Projects\Commands\SettleWorktreeRemoval;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Projects\ProjectWorktreeResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 
 final readonly class SettleWorktreeRemovalHandler implements CommandHandler
 {
-    public function __construct(#[Resolver(lock: true)]
+    public function __construct(#[Locked]
         private ProjectWorktreeResolver $projectWorktreeResolver) {}
 
     public function handle(SettleWorktreeRemovalCommand $command): void

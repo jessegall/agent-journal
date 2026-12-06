@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\DockSource;
 
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
@@ -16,7 +16,7 @@ final readonly class DockSourceHandler extends ChatCommandHandler
 {
     public function __construct(
         private DockRequests $requests,
-        #[Resolver(lock: true)]
+        #[Locked]
         private DockEntryResolver $dockEntryResolver,
     ) {}
 

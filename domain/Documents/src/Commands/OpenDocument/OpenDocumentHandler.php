@@ -7,6 +7,7 @@ namespace Domain\Documents\Commands\OpenDocument;
 use App\Actors\ActorReference;
 use App\Sessions\Contracts\SessionProvenance;
 use App\Support\RecordReference;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Data\DraftReference;
@@ -27,7 +28,7 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
     public function __construct(
         private RequestEditor $editors,
         private SessionProvenance $provenance,
-        #[Resolver(lock: true)]
+        #[Locked]
         private DocumentResolver $documentResolver,
         #[Resolver]
         private DocumentDraftResolver $documentDraftResolver,

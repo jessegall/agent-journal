@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support;
 
 use App\Bus\AdvisoryLock;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
 
@@ -18,7 +18,7 @@ final readonly class TaskGraphLock
 {
     public function __construct(
         private AdvisoryLock $advisoryLock,
-        #[Resolver(lock: true)]
+        #[Locked]
         private TaskResolver $taskResolver,
     ) {}
 

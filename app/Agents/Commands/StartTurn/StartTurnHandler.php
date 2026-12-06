@@ -17,6 +17,7 @@ use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnAdmission;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnOriginReceipt;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 
 /**
@@ -27,7 +28,7 @@ final readonly class StartTurnHandler implements CommandHandler
 {
     public function __construct(
         private ProjectService $projects,
-        #[Resolver(lock: true)]
+        #[Locked]
         private AgentSessionResolver $agentSessionResolver,
         #[Resolver]
         private ScriptEditorBindingResolver $scriptEditorBindingResolver,

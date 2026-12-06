@@ -8,7 +8,7 @@ use App\Bus\Contracts\Pipe;
 use App\Drivers\Hooks\CallStages\WalkedCall;
 use App\Resolvers\Agents\PendingAgentMessageResolver;
 use App\States\Dtos\ContextReceipt;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 
 /**
  * Hands the agent the messages that waited for it, oldest first, before the answer's own reminders, each line with a
@@ -16,7 +16,7 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class HandOverWaitingMessages implements Pipe
 {
-    public function __construct(#[Resolver(lock: true)]
+    public function __construct(#[Locked]
         private PendingAgentMessageResolver $pendingAgentMessageResolver) {}
 
     public function handle(WalkedCall $walked): WalkedCall

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\FinishPlan;
 
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PlanHasUnfinishedTasks;
@@ -18,7 +19,7 @@ final readonly class FinishPlanHandler extends PlanCommandHandler
         private TaskProgressCounter $progress,
         #[Resolver]
         private PhaseTaskResolver $phaseTaskResolver,
-        #[Resolver(lock: true)]
+        #[Locked]
         private PlanResolver $planResolver,
     ) {}
 

@@ -23,7 +23,7 @@ use App\Settings\Repositories\SettingsRepository;
 use App\Settings\Storage\EncodedEntry;
 use App\Settings\Storage\EncodedValue;
 use App\Settings\StoredSettings;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Storage\SettingsDocument;
 
 /**
@@ -41,7 +41,7 @@ final readonly class SettingsWriter
         private SettingCodec $codec,
         private SettingsRepository $resolver,
         private ResultFrames $replies,
-        #[Resolver(lock: true)]
+        #[Locked]
         private SettingsRecordResolver $settingsRecordResolver,
     ) {}
 

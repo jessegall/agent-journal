@@ -12,7 +12,7 @@ use App\Drivers\Support\Storage\Data\RecordedSteps;
 use App\Records\Models\Link;
 use App\Resolvers\Agents\PendingAgentMessageResolver;
 use App\States\StateTypes;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 
 /**
  * Saves the stack as the answer left it, records the call with its reply and steps so a retry gets the same bytes,
@@ -22,7 +22,7 @@ final readonly class SaveCall implements Pipe
 {
     public function __construct(
         private StateTypes $types,
-        #[Resolver(lock: true)]
+        #[Locked]
         private PendingAgentMessageResolver $pendingAgentMessageResolver,
     ) {}
 

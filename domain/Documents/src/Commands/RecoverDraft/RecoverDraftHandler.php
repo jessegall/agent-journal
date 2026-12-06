@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Commands\RecoverDraft;
 
 use App\Bus\Child;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
@@ -25,7 +26,7 @@ final readonly class RecoverDraftHandler extends DocumentCommandHandler
 {
     public function __construct(
         private DraftReader $drafts,
-        #[Resolver(lock: true)]
+        #[Locked]
         private DocumentResolver $documentResolver,
         #[Resolver]
         private DocumentDraftResolver $documentDraftResolver,

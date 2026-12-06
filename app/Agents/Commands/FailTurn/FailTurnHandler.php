@@ -10,6 +10,7 @@ use App\Messages\Commands\FailDeliveries\FailDeliveriesCommand;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\SessionTurn;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
@@ -19,7 +20,7 @@ final readonly class FailTurnHandler implements CommandHandler
     public function __construct(
         #[Resolver]
         private SessionTurnResolver $sessionTurnResolver,
-        #[Resolver(lock: true)]
+        #[Locked]
         private AgentSessionResolver $agentSessionResolver,
     ) {}
 

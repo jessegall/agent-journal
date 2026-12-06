@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Commands\DenyRule;
 
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 use Domain\Rules\Commands\Support\RuleCommandHandler;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Resolvers\RuleResolver;
@@ -14,7 +14,7 @@ use Domain\Rules\Resolvers\RuleResolver;
  */
 final readonly class DenyRuleHandler extends RuleCommandHandler
 {
-    public function __construct(#[Resolver(lock: true)]
+    public function __construct(#[Locked]
         private RuleResolver $ruleResolver) {}
 
     public function handle(DenyRuleCommand $command): void

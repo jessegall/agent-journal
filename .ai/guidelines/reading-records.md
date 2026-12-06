@@ -51,3 +51,4 @@ Entity
 ## Locks
 
 - A read locks its records only through the builder's `locked()`, with a `ReadLock`: `ReadLock::Update` (the default, as the model locks), `ReadLock::KeyShare` (others may read, a delete waits) or `ReadLock::SkipLocked` (a worker claiming due records passes over those another holds). No code outside `app/Support/Eloquent` writes a lock clause of its own; `tests/Architecture/RawLockTest.php` fails on one.
+- A class that changes records it reads marks the resolver it injects for them `#[Locked]`, or `#[Locked(ReadLock::KeyShare)]` and `#[Locked(ReadLock::SkipLocked)]` for the other modes: every read made through that resolver locks its records. An unmarked resolver locks nothing.

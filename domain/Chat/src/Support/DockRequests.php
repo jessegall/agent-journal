@@ -14,7 +14,7 @@ use App\Inboxes\Models\InboxMember;
 use App\Projects\Dtos\ProjectOwner;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\States\Exceptions\StackTargetRefused;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 use Domain\Chat\Contracts\Docking\DockableProvider;
 use Domain\Chat\Contracts\Docking\DockRegistry;
 use Domain\Chat\Dtos\DockDefinition;
@@ -38,7 +38,7 @@ final readonly class DockRequests
         private Container $container,
         private CurrentActor $actors,
         private InboxRepository $inboxes,
-        #[Resolver(lock: true)]
+        #[Locked]
         private InboxResolver $inboxResolver,
     ) {}
 

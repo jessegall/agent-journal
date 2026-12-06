@@ -9,13 +9,13 @@ use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
 use App\Resolvers\Setups\SetupRunResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
 use Generator;
 
 #[AtomicChildren('The run waits on the folder request in the transaction that makes it.')]
 final readonly class IssueSetupCommandLineHandler implements CommandHandler
 {
-    public function __construct(#[Resolver(lock: true)]
+    public function __construct(#[Locked]
         private SetupRunResolver $setupRunResolver) {}
 
     /**

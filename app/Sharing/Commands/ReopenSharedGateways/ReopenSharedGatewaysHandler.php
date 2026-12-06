@@ -13,6 +13,7 @@ use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Support\GatewayRuns;
+use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 
 /**
@@ -23,7 +24,7 @@ final readonly class ReopenSharedGatewaysHandler extends SharingCommandHandler
 {
     public function __construct(
         private GatewayRuns $runs,
-        #[Resolver(lock: true)]
+        #[Locked]
         private ShareGatewayConfigurationResolver $shareGatewayConfigurationResolver,
         #[Resolver]
         private ShareResolver $shareResolver,
