@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Modules\Notes\Events;
 
 use App\Bus\Results\DefersUntilCommit;
-use App\Records\Contracts\RecordDeleted;
+use App\Records\Contracts\RecordFact;
 use App\States\Contracts\Events\Event;
 use Tests\Fixtures\Modules\Notes\Models\Note;
 
 /**
  * A note was deleted for good, after the deletion committed.
  */
-final readonly class NoteRemoved implements Event, RecordDeleted
+final readonly class NoteRemoved implements Event, RecordFact
 {
     use DefersUntilCommit;
 

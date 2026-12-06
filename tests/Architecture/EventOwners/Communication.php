@@ -12,6 +12,7 @@ use App\Inboxes\Events\InboxMessageNumberTaken;
 use App\Inboxes\Events\InboxNameBound;
 use App\Inboxes\Events\InboxOpened;
 use App\Inboxes\Events\InboxRemovalRequested;
+use App\Inboxes\Events\InboxRenamed;
 use App\Messages\Events\MessageDeliveryChanged;
 use App\Messages\Events\MessageHandlingAdvanced;
 use App\Messages\Events\MessageHandlingDelivered;
@@ -171,6 +172,13 @@ return [
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new InboxRemovalRequested('inbox'),
+    ],
+    InboxRenamed::class => [
+        'role' => EventRole::RecordFact,
+        'owner' => 'Inbox::rename',
+        'migrated' => true,
+        'builders' => [],
+        'sample' => fn () => new InboxRenamed('subject'),
     ],
     InboxNameBound::class => [
         'role' => EventRole::RecordFact,

@@ -78,14 +78,6 @@ final readonly class ProblemPreferenceSet
     }
 
     /**
-     * Whether the owner hid the problem as it is now; a changed fingerprint shows it again.
-     */
-    public function isIgnored(Problem $problem, ActorReference $owner): bool
-    {
-        return $this->ignore->isIgnoredBy($problem, $owner)->resolve();
-    }
-
-    /**
      * The problem the owner saw, locked, refused when it changed since.
      *
      * @throws ProblemRefused

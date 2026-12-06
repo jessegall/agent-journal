@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Pages\LoadScriptTemplateController::__invoke
-* @see Http/Controllers/Pages/LoadScriptTemplateController.php:18
+* @see app/Http/Controllers/Pages/LoadScriptTemplateController.php:18
 * @route '/scripts/{profile}/draft/template'
 */
 const LoadScriptTemplateController = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ LoadScriptTemplateController.definition = {
 
 /**
 * @see \App\Http\Controllers\Pages\LoadScriptTemplateController::__invoke
-* @see Http/Controllers/Pages/LoadScriptTemplateController.php:18
+* @see app/Http/Controllers/Pages/LoadScriptTemplateController.php:18
 * @route '/scripts/{profile}/draft/template'
 */
 LoadScriptTemplateController.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ LoadScriptTemplateController.url = (args: { profile: string | number } | [profil
 
 /**
 * @see \App\Http\Controllers\Pages\LoadScriptTemplateController::__invoke
-* @see Http/Controllers/Pages/LoadScriptTemplateController.php:18
+* @see app/Http/Controllers/Pages/LoadScriptTemplateController.php:18
 * @route '/scripts/{profile}/draft/template'
 */
 LoadScriptTemplateController.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ LoadScriptTemplateController.post = (args: { profile: string | number } | [profi
 
 /**
 * @see \App\Http\Controllers\Pages\LoadScriptTemplateController::__invoke
-* @see Http/Controllers/Pages/LoadScriptTemplateController.php:18
+* @see app/Http/Controllers/Pages/LoadScriptTemplateController.php:18
 * @route '/scripts/{profile}/draft/template'
 */
 const LoadScriptTemplateControllerForm = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const LoadScriptTemplateControllerForm = (args: { profile: string | number } | [
 
 /**
 * @see \App\Http\Controllers\Pages\LoadScriptTemplateController::__invoke
-* @see Http/Controllers/Pages/LoadScriptTemplateController.php:18
+* @see app/Http/Controllers/Pages/LoadScriptTemplateController.php:18
 * @route '/scripts/{profile}/draft/template'
 */
 LoadScriptTemplateControllerForm.post = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

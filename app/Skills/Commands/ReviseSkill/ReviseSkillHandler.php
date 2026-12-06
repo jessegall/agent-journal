@@ -38,7 +38,8 @@ final readonly class ReviseSkillHandler implements CommandHandler
     private function reviseOnce(ReviseSkillCommand $command, string $skillId): mixed
     {
         $skill = $this->skill->withScope(new VisibleSkillScope($skillId))->locked()->one()->resolve();
-        $skill->assertWritableAt($command->expectedRevision);
+        $revision = $skill->currentRevision()->firstOrFail();
+        $skill->assertWritableAt($revision, $command->expectedRevision);
         $draft = $command->draft;
 
         $condition = $this->writes->checkedCondition($skill->key, $draft);

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
-import { finish } from "@/routes/setups";
+import { finishSetup as finish } from "@shared/setupRoutes";
 import type { ReadyPage } from "@generated/types/setups";
 import SetupStepPageLayout from "@/layouts/SetupStepPageLayout.vue";
 

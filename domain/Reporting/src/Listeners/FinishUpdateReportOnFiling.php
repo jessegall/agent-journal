@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Reporting\Listeners;
 
+use App\Actors\Enums\ActorAbility;
 use App\Bus\Contracts\Events\Listener;
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
@@ -20,7 +21,7 @@ final readonly class FinishUpdateReportOnFiling implements Listener
 
     public function handle(ReportFiled $event): void
     {
-        if (! $event->actor->isAgent()) {
+        if (! ActorAbility::WorksInSessions->isHeldBy($event->actor)) {
             return;
         }
 

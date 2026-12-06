@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Listeners;
 
+use App\Actors\Enums\ActorAbility;
 use App\Bus\Contracts\Events\Listener;
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
@@ -26,7 +27,7 @@ final readonly class DeliverQuestionAnswer implements Listener
     {
         $sender = QuestionResolver::one($event->questionId)->resolve()->sender;
 
-        if ($sender->isAgent()) {
+        if (ActorAbility::WorksInSessions->isHeldBy($sender)) {
             $this->journal->runAsJournal(
                 CommandEntry::EngineCleanup,
                 self::TRUSTED_ENTRY,

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import { listPageLayout } from "@shared/listPageTesting";
+import { listPageLayout } from "@layouts/listPage.fixture";
 import Profiles from "./Index.vue";
 import ProfileReader from "./partials/ProfileReader.vue";
 import type { ProfilePageTargetData } from "@shared/CoreTypes";

@@ -10,9 +10,10 @@ use App\Access\Dtos\AccessOperationDeclaration;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\Command;
-use App\Profiles\Enums\ModelTier;
+use App\Profiles\Concerns\IncludesProfileContent;
 use App\Profiles\ProfileKey;
 use App\Sessions\Data\ProcessGrant;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Data;
 
 /**
@@ -21,15 +22,13 @@ use Spatie\LaravelData\Data;
  */
 final class ProfileSnapshot extends Data
 {
+    use IncludesProfileContent;
+
     public function __construct(
         public readonly ProfileKey $key,
         public readonly int $revision,
-        public readonly ProfileBase $base,
-        public readonly string $instructions,
-        public readonly ModelTier $preferredTier,
-        public readonly ProfileStartPolicy $start,
-        public readonly ProfileAuthorization $authorization,
-        public readonly ProfileDriverDefaultSet $driverDefaults = new ProfileDriverDefaultSet(),
+        #[Hidden]
+        public readonly ProfileContent $content,
     ) {}
 
     /**

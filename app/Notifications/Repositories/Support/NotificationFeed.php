@@ -68,8 +68,8 @@ final readonly class NotificationFeed
         $scopeResource = $scope->asResource();
 
         $before = $this->before($cursor, $scope);
-        $examined = array_values($this->receipt->visibleInScope($scope->id, $before, NotificationPage::SIZE + 1)->many()->resolve()->all());
-        $receipts = array_slice($examined, 0, NotificationPage::SIZE);
+        $examined = $this->receipt->visibleInScope($scope->id, $before, NotificationPage::SIZE + 1)->many()->resolve()->values();
+        $receipts = [...$examined->take(NotificationPage::SIZE)->values()];
         $last = end($receipts);
         $hasOlder = count($examined) > NotificationPage::SIZE && $last !== false;
 

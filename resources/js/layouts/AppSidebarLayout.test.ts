@@ -3,7 +3,7 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { defineComponent, h, reactive } from "vue";
 
-import { shell } from "@components/shell/shellTesting";
+import { shell } from "@shared/testing/shellTesting";
 
 const props = reactive<Record<string, unknown>>({
     shell,

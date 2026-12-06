@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Shell\Resources;
 
+use App\Actors\ActorReference;
+use App\Actors\Concerns\IncludesAuthorFields;
 use App\Shell\Enums\ReceiptStatus;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
@@ -17,12 +20,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ShellReceiptResource extends Resource
 {
+    use IncludesAuthorFields;
+
     public function __construct(
         #[Ulid]
         public readonly string $id,
-        public readonly string $authorType,
-        #[Ulid]
-        public readonly string $authorId,
+        #[Hidden]
+        public readonly ActorReference $author,
         public readonly int $contractMajor,
         public readonly string $requestKey,
         public readonly string $command,

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\RetireRulePageController::__invoke
-* @see Http/Controllers/RetireRulePageController.php:19
+* @see app/Http/Controllers/RetireRulePageController.php:19
 * @route '/processes/rules/{rule}/retirement'
 */
 const RetireRulePageController = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ RetireRulePageController.definition = {
 
 /**
 * @see \App\Http\Controllers\RetireRulePageController::__invoke
-* @see Http/Controllers/RetireRulePageController.php:19
+* @see app/Http/Controllers/RetireRulePageController.php:19
 * @route '/processes/rules/{rule}/retirement'
 */
 RetireRulePageController.url = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ RetireRulePageController.url = (args: { rule: string | number } | [rule: string 
 
 /**
 * @see \App\Http\Controllers\RetireRulePageController::__invoke
-* @see Http/Controllers/RetireRulePageController.php:19
+* @see app/Http/Controllers/RetireRulePageController.php:19
 * @route '/processes/rules/{rule}/retirement'
 */
 RetireRulePageController.post = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ RetireRulePageController.post = (args: { rule: string | number } | [rule: string
 
 /**
 * @see \App\Http\Controllers\RetireRulePageController::__invoke
-* @see Http/Controllers/RetireRulePageController.php:19
+* @see app/Http/Controllers/RetireRulePageController.php:19
 * @route '/processes/rules/{rule}/retirement'
 */
 const RetireRulePageControllerForm = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const RetireRulePageControllerForm = (args: { rule: string | number } | [rule: s
 
 /**
 * @see \App\Http\Controllers\RetireRulePageController::__invoke
-* @see Http/Controllers/RetireRulePageController.php:19
+* @see app/Http/Controllers/RetireRulePageController.php:19
 * @route '/processes/rules/{rule}/retirement'
 */
 RetireRulePageControllerForm.post = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

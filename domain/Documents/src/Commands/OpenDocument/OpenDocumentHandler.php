@@ -17,6 +17,7 @@ use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Models\DocumentRevision;
 use Domain\Documents\Resolvers\DocumentDraftResolver;
 use Domain\Documents\Resolvers\DocumentResolver;
+use Domain\Documents\Support\DocumentRevisionReader;
 use Domain\Documents\Support\RequestEditor;
 
 /**
@@ -53,7 +54,7 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
             $this->assertDocumentRevision($document, $command->expectedRevision);
         }
 
-        $baseRevision = $document->currentRevisionOrFail();
+        $baseRevision = DocumentRevisionReader::current($document);
 
         $editor = $this->editors->editor();
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { StackNode } from "@shared/dockCards";
+import type { StackNode } from "@generated/types/chat";
 import DockElement from "./DockElement.vue";
 
 /**

@@ -33,8 +33,8 @@ final readonly class ExpireSharesHandler extends SharingCommandHandler
 
     public function handle(ExpireSharesCommand $command): ShareExpiry
     {
-        $due = array_values($this->share->pastDeadline(self::MOST_PER_RUN + 1)->many()->resolve()->all());
-        $batch = array_slice($due, 0, self::MOST_PER_RUN);
+        $due = $this->share->pastDeadline(self::MOST_PER_RUN + 1)->many()->resolve()->values();
+        $batch = $due->take(self::MOST_PER_RUN);
 
         foreach ($batch as $share) {
             $this->endings->expire($share);

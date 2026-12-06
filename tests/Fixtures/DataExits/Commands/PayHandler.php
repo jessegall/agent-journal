@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Tests\Fixtures\DataExits\Commands;
 
 use Tests\Fixtures\DataExits\Data\DetailedReceipt;
+use Tests\Fixtures\DataExits\Data\HandlerInput;
 use Tests\Fixtures\DataExits\Data\OrderTotal;
 use Tests\Fixtures\DataExits\Data\Receipt;
 use Tests\Fixtures\DataExits\Data\ReceiptLine;
-use Tests\Fixtures\DataExits\Data\ShopFilter;
 
 final class PayHandler
 {
-    public function handle(ShopFilter $filter): Receipt
+    public function handle(HandlerInput $filter): Receipt
     {
         $totals = new OrderTotal(1);
 

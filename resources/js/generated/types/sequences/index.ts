@@ -15,13 +15,13 @@ readonly version?: string,
 readonly draftedBy?: string,
 };
 export type SequenceResource = {
-readonly id: string,
 readonly projectId: string | null,
 readonly name: string,
 readonly summary: string,
 readonly version: number,
-readonly createdAt: string | null,
-readonly updatedAt: string | null,
+id: string,
+createdAt: string | null,
+updatedAt: string | null,
 };
 export type SequenceRunItem = {
 readonly id: string,
@@ -32,17 +32,17 @@ readonly currentStep: number,
 readonly steps: string[],
 };
 export type SequenceRunResource = {
-readonly id: string,
-readonly numberGroupId: string,
-readonly number: number,
 readonly sequenceId: string | null,
 readonly name: string,
 readonly currentStep: number,
 readonly status: SequenceRunStatus,
 readonly actorType: string | null,
 readonly actorId: string | null,
-readonly createdAt: string | null,
-readonly updatedAt: string | null,
+numberGroupId: string,
+number: number,
+id: string,
+createdAt: string | null,
+updatedAt: string | null,
 };
 export type SequenceRunStatus = 'running' | 'finished' | 'cancelled';
 export type SequenceRunsPage = {
@@ -55,6 +55,8 @@ readonly id: string,
 readonly title: string,
 readonly runsWhen: string,
 readonly doneWhen: string,
+readonly conditionScript: string | null,
+readonly actionScript: string | null,
 };
 export type SequencesPage = {
 readonly chosen?: SequenceDetail,

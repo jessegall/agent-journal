@@ -43,16 +43,6 @@ final readonly class ShippedReaderCatalogue
         ];
     }
 
-    /**
-     * The shipped reader of a tool for the version installed, or none when it is bound to another version.
-     */
-    public function forInstalled(string $tool, string $version): ShippedReader|null
-    {
-        $readers = array_filter($this->all(), fn (ShippedReader $reader) => $reader->tool === $tool);
-
-        return array_find($readers, fn (ShippedReader $reader) => $reader->version === $version);
-    }
-
     private function phpstan(): ShippedReader
     {
         return new ShippedReader(

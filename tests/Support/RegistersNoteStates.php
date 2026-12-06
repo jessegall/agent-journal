@@ -8,7 +8,7 @@ use App\Domains\Bootstrappers\StatesBootstrapper;
 use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
 use App\Providers\DomainEventServiceProvider;
-use Tests\Fixtures\Modules\Cards\CardsDomain;
+use Tests\Fixtures\Modules\DispatchFixture\DispatchFixtureDomain;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
 
 /**
@@ -22,7 +22,7 @@ trait RegistersNoteStates
 
         if (! $registry->has('Notes')) {
             $classes = array_map(fn (DomainEntry $entry) => $entry->className(), $registry->all());
-            $registry = DomainRegistry::from([...$classes, CardsDomain::class, NotesDomain::class]);
+            $registry = DomainRegistry::from([...$classes, DispatchFixtureDomain::class, NotesDomain::class]);
             $this->app->instance(DomainRegistry::class, $registry);
         }
 

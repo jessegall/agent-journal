@@ -5,11 +5,11 @@ import SettingItem from "@components/display/SettingItem.vue";
 import Select from "@components/form/Select.vue";
 import Icon from "@components/icon/Icon.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
-import type { ProfileSettingsData, ProfileSkills, SkillAccess } from "@generated/types/core";
+import type { ProfileSettingsData, ProfileSkillList, SkillAccess } from "@generated/types/core";
 import { computed } from "vue";
 
 const props = defineProps<{
-    skills: ProfileSkills;
+    skills: ProfileSkillList;
     texts: Record<string, string>;
     editing: boolean;
     locked: boolean;

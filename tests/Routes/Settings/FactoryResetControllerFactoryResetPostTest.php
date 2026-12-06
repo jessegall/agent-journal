@@ -11,7 +11,7 @@ use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 
 /**
- * The owner asks for a factory reset from Settings › System with the sentence typed in the dialog.
+ * The owner asks for a factory reset from Settings › System through the dialog.
  */
 #[TestsRoute('POST', 'settings.factory-reset')]
 final class FactoryResetControllerFactoryResetPostTest extends GuardedRouteEntryTestCase
@@ -21,6 +21,6 @@ final class FactoryResetControllerFactoryResetPostTest extends GuardedRouteEntry
         $journal->owner();
 
         return RouteCall::recorded('settings-factory-reset', [])
-            ->expects(FactoryResetCommand::class, ['typedConfirmation' => FactoryResetCommand::CONFIRMATION]);
+            ->expects(FactoryResetCommand::class);
     }
 }

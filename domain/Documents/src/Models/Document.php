@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Models;
 
 use App\Actors\ActorReference;
+use App\Actors\Concerns\HasCreator;
 use App\Actors\Contracts\Actor;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
@@ -21,7 +22,6 @@ use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectOrGlobalMembership;
-use App\Support\Reads\Exceptions\TextVersionUnavailable;
 use App\Support\ShareRecordCard;
 use App\Support\Text\Dtos\TextVersion;
 use Carbon\CarbonImmutable;
@@ -38,6 +38,7 @@ use Domain\Documents\Models\Concerns\Settles;
 use Domain\Documents\Models\Concerns\SharedWithComments;
 use Domain\Documents\Policies\DocumentPolicy;
 use Domain\Documents\Resources\DocumentResource;
+use Domain\Documents\Support\DocumentRevisionReader;
 use Domain\Documents\Support\RecordViewFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
@@ -82,6 +83,7 @@ final class Document extends JournalModel implements
 {
     use CreatedWithAttention;
     use FindsChangedRecords;
+    use HasCreator;
     use HasNumber;
     use Linkable;
     use OrdersById;
@@ -190,45 +192,9 @@ final class Document extends JournalModel implements
      */
     public function textVersion(string|null $version = null): TextVersion
     {
-        $revision = $this->publishedRevision($version);
+        $revision = DocumentRevisionReader::published($this, $version);
 
         return TextVersion::ofMarkdown((string) $revision->number, "Revision {$revision->number}", $revision->body);
-    }
-
-    /**
-     * The document's current revision; every published document has one from the moment it is created.
-     *
-     * @throws DocumentMissing
-     */
-    public function currentRevisionOrFail(): DocumentRevision
-    {
-        $this->assertHasCurrentRevision();
-
-        return $this->currentRevision;
-    }
-
-    /**
-     * The document's current revision for no version, otherwise its closed revision with that number.
-     *
-     * @throws TextVersionUnavailable
-     */
-    public function publishedRevision(string|null $version): DocumentRevision
-    {
-        if ($version === null) {
-            return $this
-                ->revisions()
-                ->whereKey($this->current_revision_id)
-                ->closed()
-                ->firstOr(TextVersionUnavailable::throwing()->named('current'));
-        }
-
-        self::assertVersionNumber($version);
-
-        return $this
-            ->revisions()
-            ->numbered((int) $version)
-            ->closed()
-            ->firstOr(TextVersionUnavailable::throwing()->named($version));
     }
 
     // ----------[ Accessors ]----------
@@ -242,7 +208,7 @@ final class Document extends JournalModel implements
     protected function shareCard(): Attribute
     {
         return Accessor::get(function () {
-            $revision = $this->currentRevisionOrFail();
+            $revision = DocumentRevisionReader::current($this);
 
             return new ShareRecordCard($this->shareIdentity(), $revision->title, (string) $revision->number);
         });
@@ -303,18 +269,6 @@ final class Document extends JournalModel implements
     // ----------[ Asserts ]----------
 
     /**
-     * Refuses a version that is not a revision number.
-     *
-     * @throws TextVersionUnavailable
-     */
-    private static function assertVersionNumber(string $version): void
-    {
-        if (! ctype_digit($version)) {
-            throw TextVersionUnavailable::named($version);
-        }
-    }
-
-    /**
      * Refuses a document without its current revision; every published document has one from the moment it is
      * created.
      *
@@ -338,7 +292,7 @@ final class Document extends JournalModel implements
     {
         $matchingRevision = $this->matchingRevision($relation);
 
-        return $matchingRevision ?? $this->currentRevisionOrFail();
+        return $matchingRevision ?? DocumentRevisionReader::current($this);
     }
 
     // ----------[ Scopes ]----------

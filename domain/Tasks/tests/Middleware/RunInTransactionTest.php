@@ -696,7 +696,8 @@ final class RunInTransactionTest extends TestCase
      */
     private function withinUnit(Closure $work): void
     {
-        $this->app->make(ActiveEventUnitRegistry::class)->within(new RaisingRecord()->getConnection(), fn (EventUnit $unit) => $work($unit), new EffectStack());
+        $connection = new RaisingRecord()->getConnection();
+        $this->app->make(ActiveEventUnitRegistry::class)->within($connection, $work, new EffectStack());
     }
 
     /**
@@ -853,7 +854,7 @@ final class RunInTransactionTest extends TestCase
         $this->app->make(OutsideCommandAllowance::class)->forbid();
         $record = new RaisingRecord();
 
-        $this->app->make(ActiveEventUnitRegistry::class)->within($record->getConnection(), function () use ($record): void {
+        $this->withinUnit(function () use ($record): void {
 
             $record->rename('inside');
 

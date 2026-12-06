@@ -4,8 +4,8 @@ import Dot from "@components/feedback/Dot.vue";
 import Icon from "@components/icon/Icon.vue";
 import Spinner from "@components/feedback/Spinner.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
-import { statusStyles } from "@components/display/status";
-import type { StatusState } from "@components/display/status";
+import { statusStyles } from "@domain/documents/components/display/status";
+import type { StatusState } from "@domain/documents/components/display/status";
 
 /**
  * A state as a mark plus a word. `state` picks both (see status.ts); `label` overrides the word; `strong` sets it in

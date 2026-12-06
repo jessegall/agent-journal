@@ -15,12 +15,12 @@ use App\Sharing\Exceptions\UnknownShareRelation;
 use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Sharing\Support\ShareGatewayRegistry;
 use Tests\Commands\Sharing\SharingTestCase;
-use Tests\Fixtures\Domains\Flyers\FlyersDomain;
-use Tests\Fixtures\Domains\Leaflets\LeafletsDomain;
-use Tests\Fixtures\Domains\Pamphlets\Pamphlet;
-use Tests\Fixtures\Domains\Pamphlets\PamphletsDomain;
-use Tests\Fixtures\Domains\Pamphlets\PamphletShareProvider;
-use Tests\Fixtures\Domains\Pamphlets\PressGateway;
+use Tests\Fixtures\Domains\DuplicateShareAlias\DuplicateShareAliasDomain;
+use Tests\Fixtures\Domains\MissingShareCapability\MissingShareCapabilityDomain;
+use Tests\Fixtures\Domains\ShareRegistration\FixtureShareGateway;
+use Tests\Fixtures\Domains\ShareRegistration\FixtureShareProvider;
+use Tests\Fixtures\Domains\ShareRegistration\SharedRecord;
+use Tests\Fixtures\Domains\ShareRegistration\ShareRegistrationDomain;
 use Tests\Support\Sharing\RegistersShareDomains;
 
 /**
@@ -34,33 +34,33 @@ final class ShareRegistriesTest extends SharingTestCase
 
     public function test_a_booted_domain_resolves_its_alias_to_model_provider_and_relation(): void
     {
-        $this->registerShareDomain(PamphletsDomain::class);
+        $this->registerShareDomain(ShareRegistrationDomain::class);
         $records = $this->app->make(ShareRecordRegistry::class);
         $records->checkRelations();
 
-        $this->assertSame(Pamphlet::class, $records->get('pamphlets.pamphlet')->modelClass);
-        $this->assertInstanceOf(PamphletShareProvider::class, $records->provider('pamphlets.pamphlet'));
-        $this->assertSame(ShareRelationType::Owned, $records->relation('pamphlets.pamphlet', 'notes')->type);
-        $this->assertInstanceOf(PressGateway::class, $this->app->make(ShareGatewayRegistry::class)->get('press'));
+        $this->assertSame(SharedRecord::class, $records->get('share-registration.record')->modelClass);
+        $this->assertInstanceOf(FixtureShareProvider::class, $records->provider('share-registration.record'));
+        $this->assertSame(ShareRelationType::Owned, $records->relation('share-registration.record', 'notes')->type);
+        $this->assertInstanceOf(FixtureShareGateway::class, $this->app->make(ShareGatewayRegistry::class)->get('fixture-gateway'));
     }
 
     public function test_a_second_domain_registering_the_same_alias_stops_its_boot(): void
     {
-        $this->registerShareDomain(PamphletsDomain::class);
+        $this->registerShareDomain(ShareRegistrationDomain::class);
 
-        $this->expectExceptionObject(ShareRecordInvalid::repeated('pamphlets.pamphlet'));
+        $this->expectExceptionObject(ShareRecordInvalid::repeated('share-registration.record'));
 
-        $this->registerShareDomain(LeafletsDomain::class);
+        $this->registerShareDomain(DuplicateShareAliasDomain::class);
     }
 
     public function test_a_relation_needing_a_capability_no_record_advertises_is_kept_and_reaches_nothing(): void
     {
-        $this->registerShareDomain(FlyersDomain::class);
+        $this->registerShareDomain(MissingShareCapabilityDomain::class);
         $records = $this->app->make(ShareRecordRegistry::class);
 
         $records->checkRelations();
 
-        $this->assertTrue($records->has('flyers.flyer'));
+        $this->assertTrue($records->has('missing-share-capability.record'));
     }
 
     public function test_a_model_or_provider_of_the_wrong_interface_and_a_bad_alias_are_refused(): void
@@ -71,26 +71,26 @@ final class ShareRegistriesTest extends SharingTestCase
             fn () => $records->register(
                 new ShareRecordDefinition(
                     'tests.thing',
-                    PamphletShareProvider::class,
-                    PamphletShareProvider::class,
+                    FixtureShareProvider::class,
+                    FixtureShareProvider::class,
                     [],
                 ),
             ),
             ShareRecordInvalid::class,
-            ShareRecordInvalid::notShareable('tests.thing', PamphletShareProvider::class)->getMessage(),
+            ShareRecordInvalid::notShareable('tests.thing', FixtureShareProvider::class)->getMessage(),
         );
 
         $this->assertThrows(
             fn () => $records->register(
-                new ShareRecordDefinition('tests.thing', Pamphlet::class, Pamphlet::class, []),
+                new ShareRecordDefinition('tests.thing', SharedRecord::class, SharedRecord::class, []),
             ),
             ShareRecordInvalid::class,
-            ShareRecordInvalid::notAProvider('tests.thing', Pamphlet::class)->getMessage(),
+            ShareRecordInvalid::notAProvider('tests.thing', SharedRecord::class)->getMessage(),
         );
 
         $this->assertThrows(
             fn () => $records->register(
-                new ShareRecordDefinition('Tests\\Thing', Pamphlet::class, PamphletShareProvider::class, []),
+                new ShareRecordDefinition('Tests\\Thing', SharedRecord::class, FixtureShareProvider::class, []),
             ),
             InvalidRecordIdentity::class,
         );
@@ -98,42 +98,42 @@ final class ShareRegistriesTest extends SharingTestCase
 
     public function test_an_unknown_alias_or_relation_is_a_named_refusal(): void
     {
-        $this->registerShareDomain(PamphletsDomain::class);
+        $this->registerShareDomain(ShareRegistrationDomain::class);
         $records = $this->app->make(ShareRecordRegistry::class);
         $records->checkRelations();
 
-        $this->assertFalse($records->has('Tests\\Fixtures\\Domains\\Pamphlets\\Pamphlet'));
+        $this->assertFalse($records->has('Tests\\Fixtures\\Domains\\ShareRegistration\\SharedRecord'));
 
         $this->assertThrows(
-            fn () => $records->get('Tests\\Fixtures\\Domains\\Pamphlets\\Pamphlet'),
+            fn () => $records->get('Tests\\Fixtures\\Domains\\ShareRegistration\\SharedRecord'),
             UnknownShareRecordType::class,
         );
 
         $this->assertThrows(
-            fn () => $records->relation('pamphlets.pamphlet', 'shareRelations'),
+            fn () => $records->relation('share-registration.record', 'shareRelations'),
             UnknownShareRelation::class,
         );
 
-        $this->assertThrows(fn () => $records->relation('pamphlets.note', 'notes'), UnknownShareRelation::class);
+        $this->assertThrows(fn () => $records->relation('share-registration.note', 'notes'), UnknownShareRelation::class);
     }
 
     public function test_a_gateway_key_is_registered_once_with_a_gateway_class(): void
     {
         $gateways = $this->app->make(ShareGatewayRegistry::class);
-        $gateways->register('press', PressGateway::class);
+        $gateways->register('fixture-gateway', FixtureShareGateway::class);
 
-        $this->assertSame(['tunler', 'ngrok', 'press'], $gateways->keys());
+        $this->assertSame(['tunler', 'ngrok', 'fixture-gateway'], $gateways->keys());
 
         $this->assertThrows(
-            fn () => $gateways->register('press', PressGateway::class),
+            fn () => $gateways->register('fixture-gateway', FixtureShareGateway::class),
             ShareGatewayInvalid::class,
-            ShareGatewayInvalid::repeated('press')->getMessage(),
+            ShareGatewayInvalid::repeated('fixture-gateway')->getMessage(),
         );
 
         $this->assertThrows(
-            fn () => $gateways->register('pamphlet', Pamphlet::class),
+            fn () => $gateways->register('record', SharedRecord::class),
             ShareGatewayInvalid::class,
-            ShareGatewayInvalid::notAGateway('pamphlet', Pamphlet::class)->getMessage(),
+            ShareGatewayInvalid::notAGateway('record', SharedRecord::class)->getMessage(),
         );
 
         $this->assertThrows(fn () => $gateways->get('carrier-pigeon'), UnknownShareGateway::class);

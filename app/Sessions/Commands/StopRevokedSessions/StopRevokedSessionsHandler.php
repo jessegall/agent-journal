@@ -41,7 +41,7 @@ final readonly class StopRevokedSessionsHandler implements CommandHandler
             self::SESSION_LIMIT,
         );
 
-        $sessions = array_values($running->many()->resolve()->all());
+        $sessions = [...$running->many()->resolve()];
 
         foreach ($sessions as $session) {
             $session->requestDeparture(CarbonImmutable::now());

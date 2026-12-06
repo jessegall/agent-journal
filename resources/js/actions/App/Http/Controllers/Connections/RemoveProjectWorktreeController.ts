@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Connections\RemoveProjectWorktreeController::__invoke
-* @see Http/Controllers/Connections/RemoveProjectWorktreeController.php:19
+* @see app/Http/Controllers/Connections/RemoveProjectWorktreeController.php:19
 * @route '/connections/worktrees/{tree}'
 */
 const RemoveProjectWorktreeController = (args: { tree: string | number } | [tree: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -16,7 +16,7 @@ RemoveProjectWorktreeController.definition = {
 
 /**
 * @see \App\Http\Controllers\Connections\RemoveProjectWorktreeController::__invoke
-* @see Http/Controllers/Connections/RemoveProjectWorktreeController.php:19
+* @see app/Http/Controllers/Connections/RemoveProjectWorktreeController.php:19
 * @route '/connections/worktrees/{tree}'
 */
 RemoveProjectWorktreeController.url = (args: { tree: string | number } | [tree: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ RemoveProjectWorktreeController.url = (args: { tree: string | number } | [tree: 
 
 /**
 * @see \App\Http\Controllers\Connections\RemoveProjectWorktreeController::__invoke
-* @see Http/Controllers/Connections/RemoveProjectWorktreeController.php:19
+* @see app/Http/Controllers/Connections/RemoveProjectWorktreeController.php:19
 * @route '/connections/worktrees/{tree}'
 */
 RemoveProjectWorktreeController.delete = (args: { tree: string | number } | [tree: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -53,7 +53,7 @@ RemoveProjectWorktreeController.delete = (args: { tree: string | number } | [tre
 
 /**
 * @see \App\Http\Controllers\Connections\RemoveProjectWorktreeController::__invoke
-* @see Http/Controllers/Connections/RemoveProjectWorktreeController.php:19
+* @see app/Http/Controllers/Connections/RemoveProjectWorktreeController.php:19
 * @route '/connections/worktrees/{tree}'
 */
 const RemoveProjectWorktreeControllerForm = (args: { tree: string | number } | [tree: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -68,7 +68,7 @@ const RemoveProjectWorktreeControllerForm = (args: { tree: string | number } | [
 
 /**
 * @see \App\Http\Controllers\Connections\RemoveProjectWorktreeController::__invoke
-* @see Http/Controllers/Connections/RemoveProjectWorktreeController.php:19
+* @see app/Http/Controllers/Connections/RemoveProjectWorktreeController.php:19
 * @route '/connections/worktrees/{tree}'
 */
 RemoveProjectWorktreeControllerForm.delete = (args: { tree: string | number } | [tree: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

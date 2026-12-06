@@ -6,9 +6,9 @@ namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 
 use App\Http\Contracts\ScrollPageResolver;
 use App\Http\Pages\PageDataResolver;
-use App\Processes\Contracts\StoredOutput;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Models\SegmentRun;
+use App\Processes\StoredOutput;
 use Domain\Chat\Data\StreamPositionData;
 use Domain\Chat\Data\TerminalFragmentData;
 use Domain\Chat\Data\TerminalLinesPageData;

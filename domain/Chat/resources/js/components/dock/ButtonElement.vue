@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { visitLink } from "../../dockLinks";
 import Button from "@components/button/Button.vue";
-import type { ButtonNode } from "@shared/dockCards";
+import type { ButtonNode } from "@generated/types/chat";
 
 /**
  * A button its owner declared: it opens a page, which checks the viewer's access as it opens.

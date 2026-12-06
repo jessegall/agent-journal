@@ -33,7 +33,7 @@ import GithubWay from "./GithubWay.vue";
 import LinkProjectWays from "./LinkProjectWays.vue";
 import type { RepositoryAccountData } from "@shared/CoreTypes";
 import type { RepositoryData } from "@generated/types/connections";
-import { localProjectSteps, projectWays, type LinkWay } from "./projectWays";
+import type { LinkWay } from "./projectWays";
 import HintText from "@components/Text/HintText.vue";
 
 /**
@@ -54,6 +54,8 @@ const props = withDefaults(
 const { installation } = useAppContext();
 /** Folders on this machine can be linked only when the journal runs on it. */
 const isLocalInstallation = computed(() => !installation.value.isHosted);
+const labels = computed(() => installation.value.projectConnection);
+const connecting = ref(false);
 const emit = defineEmits<{ linked: [folderId: string] }>();
 
 const isOpen = ref(false);
@@ -96,7 +98,7 @@ const title = computed(() => {
     if (isImportShown.value) return `Adding ${repository.value?.fullName.split("/").at(-1) ?? "repository"}`;
     if (chosen.value === "repository" && props.githubAccount.isConnected) return "Choose a repository";
 
-    return chosen.value === null ? "Add project" : projectWays[chosen.value].heading;
+    return chosen.value === null ? labels.value.heading : labels.value[chosen.value].heading;
 });
 const canGoBack = computed(() => chosen.value !== null && connected.value === null && !isImportShown.value);
 /** The folders the agent daemon holds that are no project yet, ready to connect. */
@@ -129,7 +131,7 @@ function continueWith(chosenWay: LinkWay | null): void {
     chosen.value = chosenWay;
     notice.value = null;
 
-    if (chosenWay === "cli" || chosenWay === "folder") void issueCommand(null);
+    if (chosenWay === "cli" || (chosenWay === "folder" && listed.value.length === 0)) void issueCommand(null);
 }
 
 /** Asks for a command over its own no-store request, never a page visit; a new command replaces any earlier one. */
@@ -251,9 +253,12 @@ function finishLink(page: Page): void {
 
 function connectFolder(folder: ProjectExportListItemData): void {
     const data = { exportId: folder.id, label: folder.id };
+    connecting.value = true;
     sendPageAction(connect(), data, {
         only: ["projects", "exportItems", "layout", "target", ...props.refreshProps],
         onSuccess: () => showConnected(folder.id, { name: folder.name, line: folder.machinePath }),
+        onError: showRefusal,
+        onFinish: () => (connecting.value = false),
     });
 }
 
@@ -283,7 +288,7 @@ function connectAnother(): void {
 </script>
 
 <template>
-    <Dialog :open="isOpen" :title="title" size="lg" @close="close">
+    <Dialog v-if="isOpen" :open="isOpen" :title="title" size="lg" @close="close">
         <template #header>
             <DialogHeader :title="title" @close="close">
                 <template v-if="canGoBack" #leading>
@@ -309,6 +314,9 @@ function connectAnother(): void {
             <template v-else-if="isImportShown">
                 <template v-if="clone"><RepositoryImport :attempt="clone" /></template>
                 <template v-else><InlineLoading>Starting the clone…</InlineLoading></template>
+            </template>
+            <template v-else-if="connecting">
+                <InlineLoading data-connecting-folder>{{ labels.connectingFolder }}</InlineLoading>
             </template>
             <template v-else-if="isReported && attempt !== null">
                 <Stack data-confirm-folder>
@@ -338,7 +346,7 @@ function connectAnother(): void {
                 </Stack>
             </template>
             <template v-else-if="isWaiting && issued !== null">
-                <NumberedSteps :steps="localProjectSteps" />
+                <NumberedSteps v-if="chosen === 'cli'" :steps="labels.instructions" />
                 <FolderReportLine
                     :key="issued.attemptId"
                     :code-line="issued.codeLine"
@@ -361,9 +369,7 @@ function connectAnother(): void {
                     <template #heading><p class="text-small text-text-2">Choose how to connect.</p></template>
                 </GithubWay>
             </template>
-            <template v-else>
-                <LinkProjectWays :is-local-installation="isLocalInstallation" @open="continueWith" />
-                <template v-if="isLocalInstallation && listed.length">
+            <template v-else-if="chosen === 'folder' && listed.length">
                     <Stack gap="tight" data-listed-folders>
                         <GroupLabel>Ready to add on this machine</GroupLabel>
                         <div class="flex flex-wrap gap-2">
@@ -374,7 +380,9 @@ function connectAnother(): void {
                             </template>
                         </div>
                     </Stack>
-                </template>
+            </template>
+            <template v-else>
+                <LinkProjectWays :is-local-installation="isLocalInstallation" :labels="labels" @open="continueWith" />
             </template>
         </Stack>
         <template #footer>

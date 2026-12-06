@@ -61,16 +61,18 @@ final readonly class PolicyQuery
             ->denying($this->applicationCommands($profile->key, $profile->refusedCommands))
             ->withDispatch($profile->key, $profile->canDispatchSubagents, $profile->canDispatchNativeSubagents);
 
-        return new ProfileDefinition(
-            $profile->key,
-            $profile->label,
-            $profile->base,
-            $profile->instructions,
-            $profile->tier,
-            $start,
-            $authorization,
-            $profile->description,
-        );
+        return ProfileDefinition::from([
+            'key' => $profile->key,
+            'label' => $profile->label,
+            'content' => [
+                'base' => $profile->base,
+                'instructions' => $profile->instructions,
+                'preferredTier' => $profile->tier,
+                'start' => $start,
+                'authorization' => $authorization,
+            ],
+            'description' => $profile->description,
+        ]);
     }
 
     /**
@@ -97,11 +99,11 @@ final readonly class PolicyQuery
             $rules = $override->appliedTo($rules);
 
             $grants = [
-                ...array_filter($grants, fn (OperationGrant $grant) => ! in_array(
+                ...collect($grants)->reject(fn (OperationGrant $grant) => in_array(
                     $grant->operation,
                     $override->removeOperations,
                     true,
-                )),
+                ))->all(),
                 ...array_map(fn (OperationRule $rule) => $rule->grant(), $override->allowOperations),
             ];
 
@@ -121,7 +123,7 @@ final readonly class PolicyQuery
             $paths,
             $defaults->destinations,
             $defaults->processes,
-            $grants,
+            array_values($grants),
             $uniqueDenials,
         );
     }

@@ -10,6 +10,7 @@ use Tests\Architecture\Support\NamesUsedAnywhere;
 use Tests\Architecture\Support\NameUse;
 use Tests\Architecture\Support\ProjectRootList;
 use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * Tests point the way the code does: a test of the tests folder names no domain, and a domain's test, kept in its own
@@ -27,6 +28,7 @@ final class TestsBoundaryTest extends TestCase
     private const string HOW_TO_FIX = 'Move each test into the tests folder of the domain it tests, or name only what '
         .'its own domain requires: ';
 
+    #[TimeLimit(seconds: 10, reason: 'It scans test references in every installed domain.')]
     public function test_no_test_points_into_a_domain_it_does_not_belong_to_or_require(): void
     {
         $registry = $this->app->make(DomainRegistry::class);
@@ -44,15 +46,15 @@ final class TestsBoundaryTest extends TestCase
     public function test_a_core_test_naming_a_domain_and_a_domain_test_naming_an_unrequired_one_are_found(): void
     {
         $root = base_path(self::FIXTURE);
-        $faults = $this->faultsOf(DomainFileReader::in([$root]), $root, ['Bookcase' => ['Catalog'], 'Catalog' => [], 'Library' => []]);
+        $faults = $this->faultsOf(DomainFileReader::in([$root]), $root, ['TestOwner' => ['RequiredOwner'], 'RequiredOwner' => [], 'UnrequiredOwner' => []]);
 
         $locations = array_map(fn (string $fault) => strtok($fault, ' '), $faults);
 
         $this->assertSame([
-            'domain/Bookcase/tests/Commands/ShelveBookTest.php:19',
-            'domain/Bookcase/tests/Commands/ShelveBookTest.php:8',
-            'tests/Commands/BookShelvedTest.php:17',
-            'tests/Commands/BookShelvedTest.php:7',
+            'domain/TestOwner/tests/Commands/CrossDomainRecordTest.php:10',
+            'domain/TestOwner/tests/Commands/CrossDomainRecordTest.php:19',
+            'tests/Commands/CoreRecordTest.php:17',
+            'tests/Commands/CoreRecordTest.php:7',
         ], $locations);
     }
 

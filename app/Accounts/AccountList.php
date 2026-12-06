@@ -79,7 +79,7 @@ final readonly class AccountList
 
         return AccountListData::from([
             'records' => $this->recordsOf(array_values($accounts)),
-            'attempts' => array_values($this->attempt->shown()->many()->resolve()->all()),
+            'attempts' => $this->attempt->shown()->many()->resolve()->values()->all(),
             'methods' => $this->drivers->containerDrivers(),
         ]);
     }
@@ -106,7 +106,7 @@ final readonly class AccountList
      */
     public function forStarts(): array
     {
-        $accounts = array_values($this->account->listed()->many()->resolve()->all());
+        $accounts = [...$this->account->listed()->many()->resolve()->values()];
 
         $drivers = $this->drivers->containerDrivers();
 
@@ -176,18 +176,12 @@ final readonly class AccountList
         $accountResource = $account->asResource();
 
         return AccountSummaryData::from([
-            'id' => $accountResource->id,
-            'driver' => $accountResource->driver,
-            'label' => $accountResource->label,
-            'nameRevision' => $accountResource->nameRevision,
+            'record' => $accountResource,
             'signIn' => $this->methodOf($account),
             'status' => $this->hasLogin($account) ? AccountStatus::Authenticated : AccountStatus::Unauthenticated,
             'identity' => null,
             'workspace' => null,
             'isActive' => $accountResource->isStartDefault,
-            'isStartDefault' => $accountResource->isStartDefault,
-            'startModel' => $accountResource->startModel,
-            'startEffort' => $accountResource->startEffort,
             'runningCount' => Option::fromArraysValue($running, $accountResource->id)->getOrElse(0),
             'checkedAt' => null,
             'expiresAt' => null,
@@ -220,13 +214,8 @@ final readonly class AccountList
     private function signedInAccountsOf(DriverKey $driver): array
     {
         $accounts = $this->account->listed()->many()->resolve();
-        $listed = array_values($accounts->all());
 
-        $signedIn = array_filter(
-            $listed,
-            fn (Account $account) => $account->driver->equals($driver) && $this->hasLogin($account),
-        );
-
-        return array_values($signedIn);
+        return [...$accounts
+            ->filter(fn (Account $account) => $account->driver->equals($driver) && $this->hasLogin($account))];
     }
 }

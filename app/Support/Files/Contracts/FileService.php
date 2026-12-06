@@ -49,12 +49,6 @@ interface FileService
     public function readWhenPresent(FilePath $file): Option;
 
     /**
-     * A file the user names on the command line: read through its root folder when an open root folder holds it, refused with
-     * FolderClosed when a private root folder does, and read as named when it lies outside every root folder.
-     */
-    public function readNamed(string $path): string;
-
-    /**
      * At most the given number of bytes of a file the user names, refused and placed as readNamed.
      */
     public function readNamedAtMost(string $path, int $bytes): string;
@@ -97,11 +91,6 @@ interface FileService
      * Whether the path itself is a link, asked without following it.
      */
     public function isLink(FilePath $path): bool;
-
-    /**
-     * Where a link points, in the link's own root folder; a target outside it is refused without being named.
-     */
-    public function linkTarget(FilePath $link): FilePath;
 
     /**
      * The size, change time and digest of the file, to say whether it changed.

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AlertDialog from "@components/dialog/AlertDialog.vue";
 import DialogRoot from "@components/dialog/DialogRoot.vue";
 import DialogContent from "@components/dialog/DialogContent.vue";
 import Scrim from "@components/dialog/Scrim.vue";
@@ -7,6 +8,7 @@ withDefaults(
     defineProps<{
         open: boolean;
         title: string;
+        alertDescription?: string;
         size?: "sm" | "md" | "lg";
         position?: "top-64" | "top-72" | "pane";
         header?: boolean;
@@ -32,6 +34,7 @@ const emit = defineEmits<{ close: [] }>();
 
 defineSlots<{
     description?: () => unknown;
+    mark?: () => unknown;
     header?: (scope: { titleId: string }) => unknown;
     default?: () => unknown;
     secondary?: () => unknown;
@@ -41,7 +44,12 @@ defineSlots<{
 </script>
 
 <template>
-    <DialogRoot :open="open" :position="position" :initial-focus="initialFocus" :return-focus="returnFocus" :mobile-sheet="mobileSheet" :suspended="suspended" @close="emit('close')">
+    <AlertDialog v-if="alertDescription !== undefined" :open="open" :title="title" :description="alertDescription"
+        :initial-focus="initialFocus" @close="emit('close')">
+        <template #mark><slot name="mark" /></template>
+        <template #footer><slot name="footer" /></template>
+    </AlertDialog>
+    <DialogRoot v-else :open="open" :position="position" :initial-focus="initialFocus" :return-focus="returnFocus" :mobile-sheet="mobileSheet" :suspended="suspended" @close="emit('close')">
                 <Scrim
                     class="starting:opacity-0 transition duration-(--duration-pop) motion-reduce:transition-none"
                     @close="emit('close')"

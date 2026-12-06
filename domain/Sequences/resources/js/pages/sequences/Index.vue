@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ListPageLayout from "@layouts/ListPageLayout.vue";
-import { draftOnPage } from "@shared/guidedCreation";
+import { draftOnPage } from "@components/creation/guidedCreation";
 import { newMethod as newSequence } from "@generated/routes/sequences";
 import type { SequencesPage } from "@generated/types/sequences";
 import type { PageActionData } from "@shared/CoreTypes";

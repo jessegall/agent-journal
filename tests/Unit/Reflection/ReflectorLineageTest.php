@@ -91,9 +91,7 @@ final class ReflectorLineageTest extends ReflectionTestCase
         $parameters = Reflector::of(DefaultsPackage::class)->constructor()->get()->parameters();
         $stamp = Reflector::of(DefaultsPackage::class)->method('stamp')->parameters();
 
-        $this->assertSame(DefaultsPackage::class.'::LIMIT', $parameters[0]->defaultConstantName()->get());
         $this->assertSame(3, $parameters[0]->defaultValue());
-        $this->assertTrue($parameters[1]->defaultConstantName()->isEmpty());
         $this->assertSame('package', $parameters[1]->defaultValue());
         $this->assertSame(PackageSize::Small, $parameters[2]->defaultValue());
         $this->assertTrue($parameters[3]->allowsNull());

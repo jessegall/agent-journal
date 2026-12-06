@@ -111,6 +111,6 @@ final class InboxHistoryTool extends JournalReadTool
 
         $history = $this->message->historyFor($reader, $inboxId, $limit, $beforeNumber);
 
-        return array_values($history->many()->resolve()->map(ShownMessage::of(...))->all());
+        return [...$history->many()->resolve()->map(ShownMessage::of(...))];
     }
 }

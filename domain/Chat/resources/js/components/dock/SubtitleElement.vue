@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { SubtitleNode } from "@shared/dockCards";
+import type { SubtitleNode } from "@generated/types/chat";
 
 /**
  * Secondary text under the heading.

@@ -37,7 +37,7 @@ function answer(request: ReloadOptions, scopes: ChatScrollScopeData[]): void {
 }
 
 describe("chat scroll registration", () => {
-    it("retries a failed registration on the next navigation", () => {
+    it("retries a failed registration on the next navigation", async () => {
         requests.length = 0;
         const Host = defineComponent({
             setup() {
@@ -47,6 +47,7 @@ describe("chat scroll registration", () => {
             },
         });
         const view = mount(Host);
+        await nextTick();
         requests[0].onNetworkError?.(new Error("offline"));
         requests[0].onFinish?.({} as never);
         expect(requests).toHaveLength(1);
@@ -57,7 +58,7 @@ describe("chat scroll registration", () => {
         view.unmount();
     });
 
-    it("coalesces mounts into one snapshot and ignores the earlier answer", async () => {
+    it("registers the scroll scopes mounted together in one request", async () => {
         requests.length = 0;
         const beside = ref(true);
         const Pane = defineComponent({
@@ -76,22 +77,20 @@ describe("chat scroll registration", () => {
         });
         const view = mount(Host);
 
+        await nextTick();
         expect(requests).toHaveLength(1);
-        answer(requests[0], [scope("main", "old")]);
+        expect(requests[0].data).toMatchObject({ slots: [{ slot: "main" }, { slot: "beside" }] });
+        window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: false }));
+        answer(requests[0], [scope("main", "main"), scope("beside", "beside")]);
         await nextTick();
-        expect(view.find('[data-scope="chatHistory_old"]').exists()).toBe(false);
-
-        expect((requests[1].data as Record<string, unknown> | undefined)?.slots).toEqual([
-            { slot: "main", binding: undefined, record: undefined, token: undefined }, { slot: "beside", binding: undefined, record: undefined, token: undefined },
-        ]);
-        answer(requests[1], [scope("main", "main"), scope("beside", "beside")]);
-        await nextTick();
+        expect(requests).toHaveLength(1);
         expect(view.findAll("[data-scope]").map((item) => item.attributes("data-scope")))
             .toEqual(["chatHistory_main", "chatHistory_beside"]);
 
         beside.value = false;
         await nextTick();
-        expect((requests[2].data as Record<string, unknown> | undefined)?.slots).toEqual([{ slot: "main", binding: undefined, record: undefined, token: "token-main" }]);
+        await nextTick();
+        expect((requests[1].data as Record<string, unknown> | undefined)?.slots).toEqual([{ slot: "main", binding: undefined, record: undefined, token: "token-main" }]);
         expect(view.find('[data-scope="chatHistory_beside"]').exists()).toBe(false);
         view.unmount();
     });

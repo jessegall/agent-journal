@@ -47,7 +47,17 @@ main() {
     start_updater
     wait_for_install
     provision_owner "$password" "$owner_name"
+    start_github_cli "$(pwd -P)"
     print_sign_in "$(read_setting APP_URL)" "$email"
+}
+
+# The local runner receives only the short-lived handover code when the owner asks to connect.
+start_github_cli() {
+    local state=storage/installation/github-cli running
+    mkdir -p "$state"
+    running=$(cat "$state/pid" 2>/dev/null || true)
+    [ -z "$running" ] || ! kill -0 "$running" 2>/dev/null || return 0
+    nohup sh scripts/github-cli.sh "$1" </dev/null >/dev/null 2>&1 &
 }
 
 # The journal runs in Docker with Compose; nothing is installed without both, nor without the tools that fetch it.

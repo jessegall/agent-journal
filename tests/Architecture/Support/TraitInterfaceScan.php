@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\Reflector;
+use Tests\Support\ScanCache\ScanCache;
 
 final class TraitInterfaceScan
 {
@@ -63,23 +65,27 @@ final class TraitInterfaceScan
      */
     private static function declaredPublicMethods(Reflector $type): array
     {
-        $methods = [];
-
-        foreach ($type->methods() as $method) {
-            if (! $method->isPublic() || ($method->isAbstract() && $type->isTrait())) {
-                continue;
-            }
-
-            if ($method->declaringClass()->name() !== $type->name()
-                || $method->fileName()->getOrElse('') !== $type->fileName()->getOrElse('')
-                || $method->startLine() < $type->startLine()
-                || $method->endLine() > $type->endLine()) {
-                continue;
-            }
-
-            $methods[strtolower($method->name())] = true;
-        }
-
-        return $methods;
+        return $type->fileName()->map(
+            fn (string $file) => array_fill_keys(
+                array_column(
+                    array_filter(
+                        ScanCache::findings(new PublicMethodDeclarationScan(), [$file]),
+                        fn (array $declaration) => $declaration['class'] === $type->name(),
+                    ),
+                    'method',
+                ),
+                true,
+            ),
+        )->getOrCall(fn () => array_fill_keys(
+            array_map(
+                fn (ReflectedMethod $method) => strtolower($method->name()),
+                array_filter(
+                    $type->methods(),
+                    fn (ReflectedMethod $method) => $method->isPublic()
+                        && $method->declaringClass()->name() === $type->name(),
+                ),
+            ),
+            true,
+        ));
     }
 }

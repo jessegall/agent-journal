@@ -13,6 +13,7 @@ const props = withDefaults(
         choice?: "checkbox" | "radio";
         checked?: boolean;
         file?: boolean;
+        numeric?: boolean;
     }>(),
     {
         size: "md",
@@ -26,12 +27,16 @@ const look = computed(() => {
         return "min-w-0 bg-transparent text-field text-text outline-none placeholder:text-text-4";
     }
 
-    return ["input", props.size === "sm" ? "h-7 min-h-7 px-[9px]" : "h-7.5"];
+    return ["input", props.size === "sm" ? "h-7 min-h-7 px-[9px]" : "h-7.5", props.numeric && "w-16 min-w-0 px-2 text-right tabular-nums"];
 });
 const element = useTemplateRef<HTMLInputElement>("element");
 
 defineOptions({ inheritAttrs: false });
 const emit = defineEmits<{ files: [files: File[]] }>();
+
+function readNumber(event: Event): void {
+    value.value = (event.currentTarget as HTMLInputElement).value;
+}
 
 function takeFiles(event: Event): void {
     const input = event.currentTarget as HTMLInputElement;
@@ -52,6 +57,9 @@ defineExpose({
     </template>
     <template v-else-if="choice">
         <input ref="element" :type="choice" :checked="checked" :aria-invalid="invalid || undefined" v-bind="$attrs" />
+    </template>
+    <template v-else-if="numeric">
+        <input ref="element" type="number" :value="value" :aria-invalid="invalid || undefined" :class="look" v-bind="$attrs" @input="readNumber" />
     </template>
     <template v-else>
         <input ref="element" v-model="value" :aria-invalid="invalid || undefined" :class="look" v-bind="$attrs" />

@@ -148,7 +148,7 @@ final readonly class GithubRepositoryReader
      */
     private function pageOf(array $repositories, int $page, string $words, bool $hasNextPage): RepositoryPageData
     {
-        $records = array_map($this->recordOf(...), $repositories);
+        $records = array_map(fn (GithubRepository $repository) => $repository->repository, $repositories);
 
         return RepositoryPageData::from([
             'repositories' => $records,
@@ -156,20 +156,6 @@ final readonly class GithubRepositoryReader
             'page' => $page,
             'hasNextPage' => $hasNextPage,
         ]);
-    }
-
-    /**
-     * @return array{id: string, fullName: string, isPrivate: bool, description: ?string, updatedAt: ?string}
-     */
-    private function recordOf(GithubRepository $repository): array
-    {
-        return [
-            'id' => $repository->id,
-            'fullName' => $repository->fullName,
-            'isPrivate' => $repository->isPrivate,
-            'description' => $repository->description,
-            'updatedAt' => $repository->updatedAt,
-        ];
     }
 
     /**

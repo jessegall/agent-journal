@@ -22,7 +22,6 @@ final readonly class EngineStackPusher
         private StackTransaction $transaction,
         private EngineTargetAccess $access,
         private StatePush $statePush,
-        private StackRestorer $restorer,
         private StateTypeRegistryCache $types,
     ) {}
 
@@ -39,29 +38,6 @@ final readonly class EngineStackPusher
 
         $record = AgentStackRecordResolver::locking()->openAuthorizedFor($target)->resolve();
         $this->statePush->push($target, $record, $state);
-    }
-
-    /**
-     * The explicit top-pop outside a walk; a closed stack is left as it is.
-     */
-    public function popExposed(StackTarget $target): void
-    {
-        $this->transaction->assertOpen($target);
-        $this->access->assertTargetGranted($target);
-        $record = AgentStackRecordResolver::locking()->authorizedRecordFor($target)->resolve();
-
-        if (! $record->isActive()) {
-            return;
-        }
-
-        $before = $this->restorer->restore($record->frames, $record->target);
-        $after = $before->withoutExposedInactive();
-
-        if ($after->frameIds() === $before->frameIds()) {
-            return;
-        }
-
-        $this->statePush->settle($target, $record, $before, $after);
     }
 
     /**

@@ -3,14 +3,17 @@
 declare(strict_types=1);
 
 /**
- * Every name the project declares, read fresh from the code each time so nothing is written down: the PHP code's, the
- * frontend's, the shell scripts' and the file names.
+ * Reads the names declared by PHP, frontend and shell files through ScanCache, along with project file names.
  */
 
 use PhpParser\Node;
+use Tests\Architecture\Support\ToolFileScan;
+use Tests\Support\ScanCache\ScanCache;
 
 require_once __DIR__.'/declared-names.php';
 require_once __DIR__.'/shell-scripts.php';
+require_once __DIR__.'/FrontendNameScan.php';
+require_once __DIR__.'/PhpNameScan.php';
 
 /**
  * Where the project's own code is.
@@ -37,22 +40,81 @@ const NOT_PROJECT_NAMES = '#(^|/)(vendor|node_modules|\.build|testdata)/|resourc
 
 /**
  * @param  list<string>  $paths
+ * @param  list<string>  $frontendRoots
  * @return list<DeclaredName>
  */
-function projectNames(array $paths): array
+function projectNames(array $paths, array $frontendRoots = []): array
 {
+    $root = dirname(__DIR__, 2);
     $files = projectFiles($paths);
-    $listed = array_filter([...frontendNames($paths), ...shellNames($paths)], fn (DeclaredName $declared) => in_array(
-        (string) preg_replace('/:\d+$/', '', $declared->location),
-        $files,
-        true,
-    ));
+    $php = [];
+    $frontend = [];
+    $shell = [];
 
-    return [
-        ...declaredNames(array_values(array_filter($files, fn (string $file) => str_ends_with($file, '.php')))),
-        ...$listed,
-        ...fileNames($files),
-    ];
+    foreach ($files as $file) {
+        $path = "{$root}/{$file}";
+
+        match (pathinfo($file, PATHINFO_EXTENSION)) {
+            'php' => $php[] = $path,
+            'ts', 'vue' => $frontend[] = $path,
+            default => $shell[] = $path,
+        };
+    }
+
+    $context = ['root' => $root];
+    $tool = basename(__FILE__);
+    $phpScan = new PhpNameScan($root);
+    $shellScan = ToolFileScan::text($tool, 'shellNamesIn', $context);
+    $frontendScan = FrontendNameScan::forRoot($root);
+    $roots = array_map(fn (string $path) => projectPath(realpath($path) ?: $path, $root), $frontendRoots ?: $paths);
+    $frontendFiles = array_filter(
+        $frontend,
+        fn (string $path) => isFrontendNameSource(projectPath($path, $root), $roots),
+    );
+
+    $phpNames = [];
+
+    foreach (array_chunk($php, 256) as $batch) {
+        array_push($phpNames, ...ScanCache::findings($phpScan, $batch));
+        ScanCache::forget();
+    }
+    $names = namesWithTraitOverrides($phpNames);
+    unset($phpNames);
+
+    array_push($names, ...ScanCache::findings($frontendScan, array_values($frontendFiles)));
+    ScanCache::forget();
+    array_push($names, ...ScanCache::findings($shellScan, $shell), ...fileNames($files));
+    ScanCache::forget();
+
+    return $names;
+}
+
+/**
+ * @param  list<string>  $roots
+ */
+function isFrontendNameSource(string $file, array $roots): bool
+{
+    if (str_ends_with($file, '.test.ts') || str_ends_with($file, '.d.ts')) {
+        return false;
+    }
+
+    return array_any($roots, function (string $root) use ($file): bool {
+        if ($file === $root) {
+            return true;
+        }
+
+        $prefix = $root === '.' ? '' : rtrim($root, '/').'/';
+
+        if (! str_starts_with($file, $prefix)) {
+            return false;
+        }
+
+        $folders = explode('/', dirname(substr($file, strlen($prefix))));
+
+        $excluded = ['node_modules', 'vendor', 'generated', 'actions', 'routes', 'wayfinder', 'testdata'];
+
+        return array_intersect($folders, $excluded) === [];
+    });
 }
 
 /**
@@ -64,12 +126,37 @@ function projectNames(array $paths): array
  */
 function projectFiles(array $paths): array
 {
-    $listed = commandLines(['git', 'ls-files', '-co', '--exclude-standard', '--', ...$paths]);
+    $listed = commandLines([...projectGit(), 'ls-files', '-co', '--exclude-standard', '--', ...$paths]);
     $named = array_filter($paths, fn (string $path) => preg_match(NOT_PROJECT_NAMES, rtrim($path, '/').'/') === 1);
 
     return array_values(array_filter($listed, fn (string $file) => is_file($file)
         && (preg_match(NOT_PROJECT_NAMES, $file) !== 1
             || array_any($named, fn (string $path) => $file === $path || str_starts_with($file, rtrim($path, '/').'/')))));
+}
+
+/** @return list<string> */
+function projectGit(): array
+{
+    $root = dirname(__DIR__, 2);
+    $pointer = $root.'/.git';
+
+    if (! is_file($pointer) || ! str_contains($root, '/.journal/worktrees/')) {
+        return ['git'];
+    }
+
+    $metadata = trim(substr((string) file_get_contents($pointer), strlen('gitdir: ')));
+
+    if (is_dir($metadata)) {
+        return ['git'];
+    }
+
+    $gitFolder = dirname($root, 4).'/.git/worktrees/'.basename($metadata);
+
+    if (! is_dir($gitFolder)) {
+        return ['git'];
+    }
+
+    return ['git', '--git-dir='.$gitFolder, '--work-tree='.$root];
 }
 
 /**
@@ -99,19 +186,6 @@ function frontendNames(array $paths): array
 }
 
 /**
- * The shell scripts' function and variable names; every function is a step, so an action.
- *
- * @param  list<string>  $paths
- * @return list<DeclaredName>
- */
-function shellNames(array $paths): array
-{
-    $names = array_map(fn (ShellScript $script) => shellNamesOf($script), ShellScript::under($paths));
-
-    return array_merge(...$names);
-}
-
-/**
  * One name a shell script declares, from its line "type<TAB>name<TAB>file"; a function names an action.
  */
 function shellDeclaredName(string $line): DeclaredName
@@ -125,20 +199,9 @@ function shellDeclaredName(string $line): DeclaredName
 }
 
 /**
- * The names one PHP file declares, placed by its path in the project, with the trait users a trait's method needs.
- *
- * @param  list<Node>  $tree
- * @param  array{root: string}  $context
- * @return array{names: list<DeclaredName>, traitUserParents: array<string, list<string>>}
- */
-function phpNameFactsIn(string $path, string $code, array $tree, array $context): array
-{
-    return declaredNameFactsIn(projectPath($path, $context['root']), $code, $tree);
-}
-
-/**
  * The names one file declares when it is a shell script, placed by its path in the project.
  *
+ * @param  list<Node>  $tree
  * @param  array{root: string}  $context
  * @return list<DeclaredName>
  */
@@ -164,49 +227,21 @@ function shellNamesOf(ShellScript $script): array
 }
 
 /**
- * The names one frontend file declares, read with every frontend file under the roots in one run of the frontend
- * lister, made the first time any of them is asked for.
- *
- * @param  array{root: string, roots: list<string>}  $context  roots relative to the project's root, which is the
- *                                                             working folder
- * @return list<DeclaredName>
- */
-function frontendNamesIn(string $path, string $code, array $tree, array $context): array
-{
-    static $byFile = [];
-    $rootsKey = implode(',', $context['roots']);
-    $byFile[$rootsKey] ??= namesByFile(frontendNames($context['roots']));
-
-    return $byFile[$rootsKey][projectPath($path, $context['root'])] ?? [];
-}
-
-/**
  * A file's path from the project's root, as the names report it and the naming rules match their folders against.
  */
 function projectPath(string $path, string $root): string
 {
     $prefix = rtrim($root, '/').'/';
 
+    if ($path === $root) {
+        return '.';
+    }
+
     if (str_starts_with($path, $prefix)) {
         return substr($path, strlen($prefix));
     }
 
     return $path;
-}
-
-/**
- * @param  list<DeclaredName>  $names
- * @return array<string, list<DeclaredName>>
- */
-function namesByFile(array $names): array
-{
-    $byFile = [];
-
-    foreach ($names as $declared) {
-        $byFile[(string) preg_replace('/:\d+$/', '', $declared->location)][] = $declared;
-    }
-
-    return $byFile;
 }
 
 /**
@@ -236,6 +271,13 @@ function fileNames(array $files): array
 function commandLines(array $command): array
 {
     $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+
+    if ($process === false) {
+        fwrite(STDERR, 'Could not start '.implode(' ', $command)."\n");
+
+        exit(2);
+    }
+
     $output = stream_get_contents($pipes[1]);
     $errors = stream_get_contents($pipes[2]);
 

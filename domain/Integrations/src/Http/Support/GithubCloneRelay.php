@@ -11,7 +11,6 @@ use Domain\Integrations\Exceptions\GitRelayRefused;
 use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Resolvers\GithubImportResolver;
 use Domain\Integrations\Support\GithubRepositoryReader;
-use Domain\Integrations\Support\GitResponseStream;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 

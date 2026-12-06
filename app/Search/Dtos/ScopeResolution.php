@@ -64,14 +64,6 @@ final class ScopeResolution extends Dto
     }
 
     /**
-     * Whether the answer offers the discovery action: an ambiguous or unknown scope does.
-     */
-    public function offersDiscovery(): bool
-    {
-        return ! $this->output->canSearch();
-    }
-
-    /**
      * The scope a search runs over on this answer.
      *
      * @throws SearchableMissing
@@ -107,15 +99,5 @@ final class ScopeResolution extends Dto
     public function keys(): array
     {
         return array_map(fn (DeclaredSearchable $source) => $source->qualifiedKey, $this->sources);
-    }
-
-    /**
-     * The alternatives as the user reads them, such as Tasks (tasks.task).
-     *
-     * @return list<string>
-     */
-    public function displays(): array
-    {
-        return array_map(fn (DeclaredSearchable $source) => $source->display(), $this->sources);
     }
 }

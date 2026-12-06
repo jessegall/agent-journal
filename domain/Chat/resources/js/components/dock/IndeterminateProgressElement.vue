@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { IndeterminateProgressNode } from "@shared/dockCards";
+import type { IndeterminateProgressNode } from "@generated/types/chat";
 import ProgressMeter from "@components/feedback/ProgressMeter.vue";
 
 /**

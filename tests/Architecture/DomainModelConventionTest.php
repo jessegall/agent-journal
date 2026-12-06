@@ -9,7 +9,7 @@ use App\Domains\DomainRegistry;
 use Tests\Architecture\Support\BoundaryReport;
 use Tests\Architecture\Support\ModelConventionCheck;
 use Tests\Architecture\Support\Violation;
-use Tests\Fixtures\Models\Shop\ShopDomain;
+use Tests\Fixtures\Models\ModelConvention\ModelConventionDomain;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -91,6 +91,6 @@ final class DomainModelConventionTest extends TestCase
 
     private function fixtureFolder(): string
     {
-        return DomainRegistry::from([ShopDomain::class])->get('Shop')->folder;
+        return DomainRegistry::from([ModelConventionDomain::class])->get('ModelConvention')->folder;
     }
 }

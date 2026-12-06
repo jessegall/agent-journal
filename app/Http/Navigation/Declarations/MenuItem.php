@@ -23,7 +23,6 @@ final readonly class MenuItem
      * @param  array<string, string>  $routeValues  the values the route takes beside the menu's record
      * @param  class-string<VisibilityCheck>|null  $visibility  null when everyone who may use its route sees it
      * @param  class-string<Resolver<mixed>>|null  $choice  the resolver that makes the item's choice from the menu's subject
-     * @param  string|null  $optionalOwner  the domain that must be installed for the item to exist
      */
     private function __construct(
         public string $key,
@@ -36,7 +35,6 @@ final readonly class MenuItem
         public Icon|Optional $icon = new Optional(),
         public string|null $visibility = null,
         public string|null $choice = null,
-        public string|null $optionalOwner = null,
     ) {}
 
     /**
@@ -66,14 +64,6 @@ final readonly class MenuItem
     public static function fromSubject(string $key, string $label, string $menu, string $choice): self
     {
         return new self($key, $label, $menu, null, choice: $choice);
-    }
-
-    /**
-     * The item exists only while the named domain is installed.
-     */
-    public function whenOwnerInstalled(string $owner): self
-    {
-        return clone ($this, ['optionalOwner' => $owner]);
     }
 
     /**

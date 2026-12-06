@@ -1,4 +1,4 @@
-import { currentProjectHeaders } from "@/composables/useProject";
+import { currentProjectHeaders } from "@shared/projectHeaders";
 import { useHttp } from "@inertiajs/vue3";
 import { onScopeDispose } from "vue";
 import type { DraftedRecordData, DraftQuestionsInput, DraftQuestionsData, DraftRepliesInput } from "@/generated/types/all";

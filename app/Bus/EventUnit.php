@@ -10,6 +10,7 @@ use App\Bus\Exceptions\EventUnitRefused;
 use App\States\Contracts\Events\Event;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Contracts\EventSource;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Model;
 use Throwable;
 
@@ -57,9 +58,9 @@ final class EventUnit
     private array $batch = [];
 
     /**
-     * @var list<ChildOperation>
+     * @var list<ChildOperation|ShouldQueue>
      */
-    private array $deferredCommands = [];
+    private array $deferredWork = [];
 
     /**
      * @var array<string, true>
@@ -272,20 +273,20 @@ final class EventUnit
         return $this->batch;
     }
 
-    public function deferCommand(ChildOperation $child): void
+    public function defer(ChildOperation|ShouldQueue $work): void
     {
-        $this->deferredCommands[] = $child;
+        $this->deferredWork[] = $work;
     }
 
     /**
-     * @return list<ChildOperation>
+     * @return list<ChildOperation|ShouldQueue>
      */
-    public function takeDeferredCommands(): array
+    public function takeDeferredWork(): array
     {
-        $commands = $this->deferredCommands;
-        $this->deferredCommands = [];
+        $work = $this->deferredWork;
+        $this->deferredWork = [];
 
-        return $commands;
+        return $work;
     }
 
     /**
@@ -344,7 +345,7 @@ final class EventUnit
         $this->pending = [];
         $this->held = [];
         $this->batch = [];
-        $this->deferredCommands = [];
+        $this->deferredWork = [];
         $this->insertedRecords = [];
     }
 }

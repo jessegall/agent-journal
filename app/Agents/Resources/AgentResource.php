@@ -6,7 +6,10 @@ namespace App\Agents\Resources;
 
 use App\Profiles\ProfileKey;
 use App\Projects\Enums\WorkspaceMode;
+use App\Records\Concerns\IncludesRecordMetadata;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -17,9 +20,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class AgentResource extends Resource
 {
+    use IncludesRecordMetadata;
+
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
         public readonly string $name,
         #[Ulid]
         public readonly string|null $projectId,
@@ -29,7 +32,7 @@ final class AgentResource extends Resource
         public readonly int $projectRevision,
         public readonly CarbonImmutable|null $retiredAt,
         public readonly int $runtimeGeneration,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        #[Hidden]
+        public readonly RecordMetadata $recordMetadata,
     ) {}
 }

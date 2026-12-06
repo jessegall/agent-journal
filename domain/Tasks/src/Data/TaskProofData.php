@@ -6,6 +6,8 @@ namespace Domain\Tasks\Data;
 
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Dtos\TaskProof;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
@@ -18,17 +20,44 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class TaskProofData extends Data
 {
+    #[Computed, Ulid]
+    public string $id {
+        get => $this->proof->id;
+    }
+
+    #[Computed]
+    public string $operation {
+        get => $this->proof->operation;
+    }
+
+    #[Computed]
+    public int $runNumber {
+        get => $this->proof->runNumber;
+    }
+
+    #[Computed]
+    public string $authorType {
+        get => $this->proof->authorType;
+    }
+
+    #[Computed, Ulid]
+    public string $authorId {
+        get => $this->proof->authorId;
+    }
+
+    #[Computed, Ulid]
+    public string $processRunId {
+        get => $this->proof->processRunId;
+    }
+
+    #[Computed]
+    public CarbonImmutable $registeredAt {
+        get => $this->proof->registeredAt;
+    }
+
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
-        public readonly string $operation,
-        public readonly int $runNumber,
-        public readonly string $authorType,
-        #[Ulid]
-        public readonly string $authorId,
-        #[Ulid]
-        public readonly string $processRunId,
-        public readonly CarbonImmutable $registeredAt,
+        #[Hidden]
+        public readonly TaskProof $proof,
         #[Ulid]
         public readonly string|Optional $receiptId = new Optional(),
         public readonly string|Optional $outcome = new Optional(),
@@ -38,13 +67,7 @@ final class TaskProofData extends Data
     public static function fromTaskProof(TaskProof $proof): self
     {
         $payloads = array_filter([
-            'id' => $proof->id,
-            'operation' => $proof->operation,
-            'runNumber' => $proof->runNumber,
-            'authorType' => $proof->authorType,
-            'authorId' => $proof->authorId,
-            'processRunId' => $proof->processRunId,
-            'registeredAt' => $proof->registeredAt,
+            'proof' => $proof,
             'receiptId' => $proof->receiptId,
             'outcome' => $proof->outcome,
             'boundAt' => $proof->boundAt,

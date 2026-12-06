@@ -123,6 +123,7 @@
     --color-danger: var(--danger);
     --color-on-danger: var(--on-danger);
     --color-danger-soft: var(--danger-soft);
+    --color-danger-line: var(--danger-line);
     --color-status-working: var(--status-working);
     --color-status-idle: var(--status-idle);
     --color-status-waiting: var(--status-waiting);
@@ -222,7 +223,8 @@
     --paused: #397f78;
     --danger: #bf4f3d;
     --on-danger: #ffffff;
-    --danger-soft: #c4675a;
+    --danger-soft: #fbf1ef;
+    --danger-line: #f0d3cc;
     --status-working: #5d7fae;
     --status-idle: #8a847d;
     --status-waiting: #c2650f;
@@ -307,7 +309,8 @@
     --paused: #5fa8a0;
     --danger: #df8b7e;
     --on-danger: #17181b;
-    --danger-soft: #d98c8c;
+    --danger-soft: #261a17;
+    --danger-line: #48302b;
     --status-working: #8aa2c4;
     --status-idle: #7f7972;
     --status-waiting: #e7a052;

@@ -33,7 +33,6 @@ use App\Inboxes\InboxDestinationProvider;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Repositories\InboxRepository;
 use App\Inboxes\SharedHolderQuery;
-use App\Messages\Contracts\MessageParticipantSource as MessageParticipantsContract;
 use App\Messages\Contracts\MessageReaderPolicy as MessageReaderPolicyContract;
 use App\Messages\Message\MessageParticipantSource;
 use App\Messages\MessageChangeReader;
@@ -114,7 +113,6 @@ final class CommunicationServiceProvider extends ServiceProvider
     private function bindInboxAccess(): void
     {
         $this->app->scoped(MessageParticipantSource::class);
-        $this->app->bind(MessageParticipantsContract::class, MessageParticipantSource::class);
         $this->app->scoped(DefaultInboxProvisionerContract::class, DefaultInboxProvisioner::class);
         $this->app->scoped(ActorInboxResolverContract::class, ActorInboxQuery::class);
         $this->app->scoped(InboxRepositoryContract::class, InboxRepository::class);

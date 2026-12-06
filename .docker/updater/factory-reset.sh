@@ -4,10 +4,11 @@
 set -eu
 
 main() {
-    local root request profiles project
+    local root request account profiles project
     root=${JOURNAL_ROOT:?the updater names the installation folder}
     cd "$root"
-    request=storage/installation/factory-reset-requested
+    request=storage/installation/reset/requested
+    account=storage/installation/reset/account
     [ -f "$request" ] || exit 0
     . scripts/lib/settings.sh
     profiles=$(compose_profiles)
@@ -17,7 +18,8 @@ main() {
     remove_volumes "$project"
     forget_install
     clear_data
-    rm -f "$request"
+    clear_resource_limits
+    mv "$request" "$account"
 }
 
 # Every service of the installation but the updater, which runs this, stopped and removed with its anonymous volumes.
@@ -43,6 +45,11 @@ forget_install() {
 # The files the journal kept beside its volumes: its outputs, logs and the folders it was asked to bind.
 clear_data() {
     rm -rf storage/app/* storage/logs/* project-exports
+}
+
+clear_resource_limits() {
+    local limits=storage/installation/resources/compose.json
+    forget_compose_file "$limits" && rm -f "$limits"
 }
 
 main "$@"

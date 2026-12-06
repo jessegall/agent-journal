@@ -108,7 +108,7 @@ final class SettingCodecTest extends TestCase
                 $settings->reviewMode->valueDecodedBy(
                     $this->codec,
                     'Reviews',
-                    $this->codec->encodeEnum('Reviews', $settings->reviewMode, $mode),
+                    $this->codec->encodeOption('Reviews', $settings->reviewMode, $mode->value),
                 ),
             );
         }
@@ -119,7 +119,7 @@ final class SettingCodecTest extends TestCase
                 $settings->reviewLevel->valueDecodedBy(
                     $this->codec,
                     'Reviews',
-                    $this->codec->encodeEnum('Reviews', $settings->reviewLevel, $level),
+                    $this->codec->encodeOption('Reviews', $settings->reviewLevel, $level->value),
                 ),
             );
         }
@@ -148,7 +148,7 @@ final class SettingCodecTest extends TestCase
     {
         $this->assertTrue(
             EncodedValue::of(2)->equals(
-                $this->codec->encodeEnum('Reviews', $this->settings->reviewLevel, ReviewLevel::SecondPass),
+                $this->codec->encodeOption('Reviews', $this->settings->reviewLevel, ReviewLevel::SecondPass->value),
             ),
         );
         $this->assertSame(
@@ -284,17 +284,7 @@ final class SettingCodecTest extends TestCase
                 ),
                 'priority',
             ],
-            'a case of another enum' => [
-                fn (
-                    SettingCodec $codec,
-                    ReviewSetting $settings,
-                ) => $codec->encodeEnum(
-                    'Reviews',
-                    $settings->reviewLevel,
-                    ReviewMode::Quick,
-                ),
-                'reviewLevel',
-            ],
+
         ];
     }
 

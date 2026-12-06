@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { GroupNode } from "@shared/dockCards";
+import type { GroupNode } from "@generated/types/chat";
 import DockElement from "./DockElement.vue";
 
 /**

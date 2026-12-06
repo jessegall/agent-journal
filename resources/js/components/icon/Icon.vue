@@ -84,6 +84,8 @@ const shapes = {
         '<circle cx="8" cy="3.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r="1.3" fill="currentColor" stroke="none"/><circle cx="8" cy="12.5" r="1.3" fill="currentColor" stroke="none"/>',
     bolt: '<path d="M9 1.5L3.5 9H8l-1 5.5L12.5 7H8l1-5.5z"/>',
     chip: '<rect x="4" y="4" width="8" height="8" rx="1.2"/><path d="M6.5 6.5h3v3h-3zM6 1.8V4M10 1.8V4M6 12v2.2M10 12v2.2M1.8 6H4M1.8 10H4M12 6h2.2M12 10h2.2"/>',
+    ram: '<rect x="1.8" y="4.5" width="12.4" height="6" rx="1"/><path d="M4.5 6.6v1.8M7 6.6v1.8M9.5 6.6v1.8M12 6.6v1.8M4 10.5v1.8M8 10.5v1.8M12 10.5v1.8"/>',
+    journal: '<rect x="3.5" y="1.8" width="9.5" height="12.4" rx="1.2"/><path d="M6 1.8v12.4M8.3 5h2.4M8.3 7.5h2.4"/>',
     knot: '<path d="M8 2.2c2.6 0 4 1.6 4 3.3S10.4 8 8 8 4 9.4 4 10.8s1.4 3 4 3 4-1.4 4-3-1.4-2.8-4-2.8-4-1.3-4-2.5 1.4-3.3 4-3.3Z"/>',
     reply: '<path d="M6.5 3.5 2.5 7.5l4 4"/><path d="M2.5 7.5h6.2a4.3 4.3 0 0 1 4.3 4.3v.7"/>',
     smile: '<circle cx="8" cy="8" r="5.75"/><path d="M5.6 9.4a2.9 2.9 0 0 0 4.8 0"/><path d="M6 6.4v.1M10 6.4v.1"/>',
@@ -91,6 +93,7 @@ const shapes = {
     term: '<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M4.6 6.4 6.8 8.5 4.6 10.6M8.4 10.6h3"/>',
     question:
         '<circle cx="8" cy="8" r="5.75"/><path d="M6.3 6.4a1.8 1.8 0 1 1 2.6 1.6c-.6.3-.9.7-.9 1.3"/><path d="M8 11.2v.1"/>',
+    warning: '<path d="M8 2.6 14 13H2zM8 6.6v3.2M8 11.6v.1" stroke-linejoin="round"/>',
     alert: '<circle cx="8" cy="8" r="5.75"/><path d="M8 4.8v3.8M8 11v.1"/>',
     skill: '<path d="M8 4.3C6.8 3.4 5 3.1 2.5 3.3v9.2c2.5-.2 4.3.1 5.5 1 1.2-.9 3-1.2 5.5-1V3.3C11 3.1 9.2 3.4 8 4.3Z"/><path d="M8 4.3v9.2"/>',
     lock: '<rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>',

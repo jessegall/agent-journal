@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Fixtures;
 
-use Domain\Tasks\Resolvers\TaskRunResolver;
 use App\Actors\Contracts\Actor;
+use App\Agents\Models\AgentFocus;
+use App\Resolvers\Agents\AgentFocusResolver;
+use App\Support\Data\RecordIdentity;
 use Closure;
 use Domain\Tasks\Commands\AddTaskWait\AddTaskWaitCommand;
 use Domain\Tasks\Commands\SkipTaskWait\SkipTaskWaitCommand;
@@ -14,8 +16,10 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLogEntry;
 use Domain\Tasks\Models\TaskRun;
-use Domain\Tasks\Support\TaskHolderService;
 use Domain\Tasks\Models\TaskStartWait;
+use Domain\Tasks\Resolvers\TaskRunResolver;
+use Domain\Tasks\Support\TaskHolderService;
+use PhpOption\Option;
 use PHPUnit\Framework\Assert;
 use Tests\Support\Seeding\FixtureAliasRegistry;
 use Tests\Support\Seeding\TestJournal;
@@ -34,6 +38,15 @@ final class TaskFixtureBuilder
     public function __construct(private readonly TestJournal $journal)
     {
         $this->aliases = new FixtureAliasRegistry('TaskFixtures');
+    }
+
+    /** @return Option<RecordIdentity> */
+    public function focusOf(string $agent): Option
+    {
+        $actor = $this->journal->actorCalled($agent);
+        $focus = AgentFocusResolver::forAgent($actor->id)->optional()->resolve();
+
+        return $focus->map(static fn (AgentFocus $held) => $held->record);
     }
 
     /**

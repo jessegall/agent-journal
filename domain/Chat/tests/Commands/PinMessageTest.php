@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
-use App\Messages\Dtos\MessageView;
-use App\Support\Exceptions\MessageMissing;
+use App\Messages\ShownMessage;
 use Domain\Chat\Commands\PinMessage\PinMessageCommand;
 use Domain\Chat\Models\MessagePin;
 use Domain\Chat\Repositories\Support\MessagePinReader;
+use Domain\Chat\Support\Exceptions\MessageMissing;
 use Domain\Chat\Tests\Support\OpensTeamInboxMessage;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
@@ -87,6 +87,6 @@ final class PinMessageTest extends TestCase
      */
     private function pinnedIds(): array
     {
-        return array_map(fn (MessageView $view) => $view->id, $this->app->make(MessagePinReader::class)->pinned());
+        return array_map(fn (ShownMessage $view) => $view->id, $this->app->make(MessagePinReader::class)->pinned());
     }
 }

@@ -10,7 +10,7 @@ import { newRequestId } from "@shared/requestId";
 import { disableShareGateway, makeShareGatewayDefault } from "@generated/routes/sharing";
 import type { GatewaysPage } from "@shared/CoreTypes";
 import type { GatewayRevisionData } from "@generated/types/sharing";
-import GatewayConfigureForm from "@components/sharing/GatewayConfigureForm.vue";
+import GatewayConfigureForm from "./partials/GatewayConfigureForm.vue";
 
 /**
  * The owner's share gateways: Offline while sharing is not running, then each revision with its endpoint, secrets by

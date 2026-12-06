@@ -87,8 +87,8 @@ final class MakeResolverCommandTest extends TestCase
         $this->mockArtisan('make:resolver', ['model' => self::MODEL])->assertSuccessful();
 
         $written = (string) file_get_contents(base_path(self::WRITTEN));
-        $this->assertStringContainsString('amongAgents(list $agentIds', $written);
-        $this->assertStringContainsString('$limit', $written);
+        $tag = '@method ScopedRecordSelection amongAgents(list $agentIds, int $limit = 10)';
+        $this->assertStringContainsString($tag, $written);
     }
 
     public function test_it_refuses_a_class_that_is_no_model(): void

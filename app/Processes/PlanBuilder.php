@@ -301,14 +301,11 @@ final class PlanBuilder
     {
         $nodeChildren = $this->tree->children($node->id);
 
-        $children = array_filter(
-            $nodeChildren,
-            fn (ShellNode $child) => ! in_array(
-                $child->type,
-                [NodeType::Comment, NodeType::Redirect, NodeType::Assignment, NodeType::HereDocument],
-                true,
-            ),
-        );
+        $children = collect($nodeChildren)->reject(fn (ShellNode $child) => in_array(
+            $child->type,
+            [NodeType::Comment, NodeType::Redirect, NodeType::Assignment, NodeType::HereDocument],
+            true,
+        ))->all();
 
         return array_values($children);
     }

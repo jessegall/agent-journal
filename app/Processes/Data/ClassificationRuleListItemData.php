@@ -33,7 +33,7 @@ final class ClassificationRuleListItemData extends Data
         return self::from([
             'id' => $ruleResource->id,
             'ruleId' => $ruleResource->ruleId,
-            'owner' => $rule->scope->name(),
+            'owner' => $ruleResource->scope->name(),
             'revision' => $ruleResource->activeRevision,
             'state' => $ruleResource->status->value,
             'reason' => $ruleResource->stateReason,

@@ -1673,7 +1673,7 @@
             "result": "e6b0c50fd5298b1ca529db47a699e58be5355022",
             "move": "batch"
         },
-        "app/Http/Requests/Agents/StartAgentRequest.php": {
+        "domain/Chat/src/Http/Requests/Agents/StartAgentRequest.php": {
             "prior": "e68f3989fd911674f1cb98b8c6e121d22d71b21f",
             "result": "04d07f1d7c8abf3c73d3a4f81f52310e0e50f258",
             "move": "batch"

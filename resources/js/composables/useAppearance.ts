@@ -1,5 +1,5 @@
 import { onMounted, onUnmounted, ref } from "vue";
-import { keepStored, readStored } from "@/composables/browserStorage";
+import { keepStored, readStored } from "@shared/browserStorage";
 
 export type Appearance = "light" | "dark" | "system";
 

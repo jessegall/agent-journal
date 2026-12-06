@@ -3,7 +3,7 @@ import Button from "@components/button/Button.vue";
 import Spinner from "@components/feedback/Spinner.vue";
 import Icon from "@components/icon/Icon.vue";
 import type { IconName } from "@components/icon/Icon.vue";
-import type { LabelTone } from "@components/display/ToneLabel.vue";
+import type { LabelTone } from "@domain/chat/components/display/ToneLabel.vue";
 
 /**
  * One clickable line in the chat: an icon in its tone, its text and a chevron, with bold parts stronger; a spinner

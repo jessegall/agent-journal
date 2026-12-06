@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
-use App\Agents\Dtos\AgentStart;
 use App\Drivers\DriverKey;
 use App\Profiles\ProfileKey;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\StartAgentChat\StartAgentChatCommand;
+use Domain\Chat\Dtos\StartAgentChatInput;
 use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -34,7 +34,7 @@ final class StartAgentChatControllerStartAgentPostTest extends GuardedRouteEntry
 
         return RouteCall::as(Caller::User)
             ->payload([
-                'name' => 'Writer',
+                'title' => 'Writer',
                 'driver' => 'claude',
                 'accountId' => $account->id,
                 'model' => 'sonnet',
@@ -43,7 +43,7 @@ final class StartAgentChatControllerStartAgentPostTest extends GuardedRouteEntry
             ])
             ->reply(StartAgentChatCommand::class, strtolower((string) Str::ulid()))
             ->expects(StartAgentChatCommand::class, [
-                'start' => new AgentStart('Writer', DriverKey::fromString('claude'), $account->id, 'sonnet', 'medium', ProfileKey::fromString('agent')),
+                'start' => new StartAgentChatInput(DriverKey::fromString('claude'), $account->id, 'sonnet', 'medium', ProfileKey::fromString('agent'), title: 'Writer'),
             ]);
     }
 }

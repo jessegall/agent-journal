@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Messages\Listeners;
 
 use App\Access\Models\User;
+use App\Actors\Enums\ActorAbility;
 use App\Agents\Activity\Contracts\ActivityLog;
 use App\Agents\Enums\ActivityType;
 use App\Bus\Contracts\Events\Listener;
@@ -38,7 +39,7 @@ final readonly class RecordAgentPost implements Listener
 
     public function handle(MessageSent $fact): void
     {
-        if (! $fact->sender->isAgent()) {
+        if (! ActorAbility::WorksInSessions->isHeldBy($fact->sender)) {
             return;
         }
 

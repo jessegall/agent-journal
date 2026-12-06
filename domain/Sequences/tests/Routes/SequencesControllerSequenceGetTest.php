@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Sequences\Tests\Routes;
 
 use Domain\Sequences\Commands\DefineSequence\DefineSequenceCommand;
-use Domain\Sequences\Dtos\SequenceStep;
+use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\Http\Pages\Sequences\SequencesPage;
 use Domain\Sequences\SequencesDomain;
 use Inertia\Testing\AssertableInertia;
@@ -28,7 +28,7 @@ final class SequencesControllerSequenceGetTest extends GuardedRouteEntryTestCase
         $journal = $this->journal->owner()->installProfiles();
 
         $sequenceId = $journal->run(new DefineSequenceCommand('Release', [
-            new SequenceStep(id: 'build', title: 'Build', runsWhen: 'held', doneWhen: 'green'),
+            SequenceStepData::from(['id' => 'build', 'title' => 'Build', 'runsWhen' => 'held', 'doneWhen' => 'green']),
         ], TestProjectFactory::localOwner()->key()))->get();
 
         $this->actingAs($journal->ownerUser())->get(route('sequences.sequence', ['sequence' => $sequenceId]))
@@ -49,7 +49,7 @@ final class SequencesControllerSequenceGetTest extends GuardedRouteEntryTestCase
         $journal->owner()->installProfiles();
 
         $sequenceId = $journal->run(new DefineSequenceCommand('Release', [
-            new SequenceStep(id: 'build', title: 'Build', runsWhen: 'held', doneWhen: 'green'),
+            SequenceStepData::from(['id' => 'build', 'title' => 'Build', 'runsWhen' => 'held', 'doneWhen' => 'green']),
         ], TestProjectFactory::localOwner()->key()))->get();
 
         return RouteCall::as(Caller::User)

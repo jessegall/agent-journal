@@ -14,6 +14,7 @@ use App\Agents\Enums\DispatchSetting;
 use App\Agents\Events\AgentDeleted;
 use App\Agents\Events\AgentDispatchChanged;
 use App\Agents\Events\AgentProjectsChanged;
+use App\Agents\Events\AgentRenamed;
 use App\Agents\Events\AgentRetired;
 use App\Agents\Events\AgentRuntimeAdopted;
 use App\Agents\Exceptions\DispatchSettingRefused;
@@ -25,6 +26,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
 use App\Profiles\Data\ProfileAuthorization;
+use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectSelection;
@@ -53,6 +55,7 @@ use PhpOption\None;
 
 /**
  * @property string $id
+ * @property int|null $name_number
  * @property string $name
  * @property string|null $project_id
  * @property ProfileKey $profile_key
@@ -109,6 +112,7 @@ final class Agent extends JournalModel implements
             'profile_key' => StringValueCast::class.':'.ProfileKey::class,
             'retired_at' => 'datetime',
             'deleted_at' => 'datetime',
+            'name_number' => 'integer',
             'project_revision' => 'integer',
             'workspace_revision' => 'integer',
             'dispatch_override' => 'boolean',
@@ -122,14 +126,14 @@ final class Agent extends JournalModel implements
      * A new agent on the profile it uses by default, working in scratch until it is given a folder; its records belong
      * to the project given, as the local project's do, or to none.
      */
-    public static function create(string $name, ProfileKey $profileKey, Project|null $recordProject = null): self
-    {
-        $agent = new self();
-        $agent->name = $name;
-        $agent->profile_key = $profileKey;
+    public static function create(
+        string $name,
+        ProfileKey $profileKey,
+        Project|null $recordProject = null,
+        int|null $number = null,
+    ): self {
+        $agent = self::named($name, $profileKey, $number);
         $agent->project_id = $recordProject?->id;
-        $agent->project_revision = 0;
-        $agent->workspace_revision = 0;
         $agent->saveAndAssert();
 
         return $agent;
@@ -138,15 +142,23 @@ final class Agent extends JournalModel implements
     /**
      * A new agent the parent agent starts as its child.
      */
-    public static function createForParent(self $parent, string $name, ProfileKey $profileKey): self
+    public static function createForParent(self $parent, string $name, ProfileKey $profileKey, int|null $number = null): self
+    {
+        $agent = self::named($name, $profileKey, $number);
+        $agent->parent_agent_id = $parent->id;
+        $agent->saveAndAssert();
+
+        return $agent;
+    }
+
+    private static function named(string $name, ProfileKey $profileKey, int|null $number): self
     {
         $agent = new self();
         $agent->name = $name;
+        $agent->name_number = $number;
         $agent->profile_key = $profileKey;
         $agent->project_revision = 0;
         $agent->workspace_revision = 0;
-        $agent->parent_agent_id = $parent->id;
-        $agent->saveAndAssert();
 
         return $agent;
     }
@@ -175,6 +187,14 @@ final class Agent extends JournalModel implements
 
         $projectIds = array_map(fn (AgentProjectChoiceData $choice) => $choice->projectId, $projects->projects);
         $this->raise(new AgentProjectsChanged($this->id, $projects->mainProjectId, $projectIds, $earlierOwnerKey));
+    }
+
+    /** Changes the name shown for this agent. */
+    public function rename(string $name): void
+    {
+        $this->name = $name;
+        $this->saveAndAssert();
+        $this->raise(new AgentRenamed($this->id));
     }
 
     /**
@@ -356,6 +376,12 @@ final class Agent extends JournalModel implements
         return $this->hasMany(self::class, 'parent_agent_id');
     }
 
+    /** @return HasMany<ScriptEditorBinding, $this> */
+    public function scriptEditorBindings(): HasMany
+    {
+        return $this->hasMany(ScriptEditorBinding::class);
+    }
+
     /**
      * @return HasOne<AgentSession, $this>
      */
@@ -503,6 +529,13 @@ final class Agent extends JournalModel implements
     protected function withListItemRelations(Builder $query): void
     {
         $query->with(['latestSession', 'project']);
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function withoutScriptEditorBinding(Builder $query): void
+    {
+        $query->doesntHave('scriptEditorBindings');
     }
 
     /**

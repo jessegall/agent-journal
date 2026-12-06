@@ -2,7 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import type { ChatEntryData } from "@generated/types/chat";
-import type { DockHeader, StateLabelNode } from "@shared/dockCards";
+import type { DockHeader, StateLabelNode } from "@generated/types/chat";
 import type { ChatRun } from "../../../chatRuns";
 import type { ConversationIntent } from "../../../composables/useConversationIntents";
 

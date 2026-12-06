@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Hooks\NarrationController::__invoke
-* @see Http/Controllers/Hooks/NarrationController.php:22
+* @see app/Http/Controllers/Hooks/NarrationController.php:22
 * @route '/hooks/journal/agent-narrated'
 */
 export const agentNarrated = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ agentNarrated.definition = {
 
 /**
 * @see \App\Http\Controllers\Hooks\NarrationController::__invoke
-* @see Http/Controllers/Hooks/NarrationController.php:22
+* @see app/Http/Controllers/Hooks/NarrationController.php:22
 * @route '/hooks/journal/agent-narrated'
 */
 agentNarrated.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ agentNarrated.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Hooks\NarrationController::__invoke
-* @see Http/Controllers/Hooks/NarrationController.php:22
+* @see app/Http/Controllers/Hooks/NarrationController.php:22
 * @route '/hooks/journal/agent-narrated'
 */
 agentNarrated.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ agentNarrated.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
 /**
 * @see \App\Http\Controllers\Hooks\NarrationController::__invoke
-* @see Http/Controllers/Hooks/NarrationController.php:22
+* @see app/Http/Controllers/Hooks/NarrationController.php:22
 * @route '/hooks/journal/agent-narrated'
 */
 const agentNarratedForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const agentNarratedForm = (options?: RouteQueryOptions): RouteFormDefinition<'po
 
 /**
 * @see \App\Http\Controllers\Hooks\NarrationController::__invoke
-* @see Http/Controllers/Hooks/NarrationController.php:22
+* @see app/Http/Controllers/Hooks/NarrationController.php:22
 * @route '/hooks/journal/agent-narrated'
 */
 agentNarratedForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -57,7 +57,7 @@ agentNarrated.form = agentNarratedForm
 
 /**
 * @see \App\Http\Controllers\Hooks\TerminalWakeController::__invoke
-* @see Http/Controllers/Hooks/TerminalWakeController.php:12
+* @see app/Http/Controllers/Hooks/TerminalWakeController.php:12
 * @route '/hooks/journal/terminal-wake'
 */
 export const terminalWake = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -72,7 +72,7 @@ terminalWake.definition = {
 
 /**
 * @see \App\Http\Controllers\Hooks\TerminalWakeController::__invoke
-* @see Http/Controllers/Hooks/TerminalWakeController.php:12
+* @see app/Http/Controllers/Hooks/TerminalWakeController.php:12
 * @route '/hooks/journal/terminal-wake'
 */
 terminalWake.url = (options?: RouteQueryOptions) => {
@@ -81,7 +81,7 @@ terminalWake.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Hooks\TerminalWakeController::__invoke
-* @see Http/Controllers/Hooks/TerminalWakeController.php:12
+* @see app/Http/Controllers/Hooks/TerminalWakeController.php:12
 * @route '/hooks/journal/terminal-wake'
 */
 terminalWake.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -91,7 +91,7 @@ terminalWake.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Hooks\TerminalWakeController::__invoke
-* @see Http/Controllers/Hooks/TerminalWakeController.php:12
+* @see app/Http/Controllers/Hooks/TerminalWakeController.php:12
 * @route '/hooks/journal/terminal-wake'
 */
 const terminalWakeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -101,7 +101,7 @@ const terminalWakeForm = (options?: RouteQueryOptions): RouteFormDefinition<'pos
 
 /**
 * @see \App\Http\Controllers\Hooks\TerminalWakeController::__invoke
-* @see Http/Controllers/Hooks/TerminalWakeController.php:12
+* @see app/Http/Controllers/Hooks/TerminalWakeController.php:12
 * @route '/hooks/journal/terminal-wake'
 */
 terminalWakeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

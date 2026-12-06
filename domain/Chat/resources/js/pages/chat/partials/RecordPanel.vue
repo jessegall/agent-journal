@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { DockCardEnvelope } from "@shared/dockCards";
+import type { DockCardEnvelope } from "@generated/types/chat";
 import Button from "@components/button/Button.vue";
 import IconButton from "@components/button/IconButton.vue";
 import { dateTime } from "@shared/format";

@@ -21,16 +21,15 @@ final class ProfileListCommand extends Command
 
     public function handle(): int
     {
-        $profiles = array_values(ProfileResolver::listed(self::RECORDS)->many()->resolve()->all());
+        $profiles = ProfileResolver::listed(self::RECORDS)->many()->resolve()->values();
 
-        $records = array_map(
+        $records = $profiles->map(
             fn (Profile $profile) => [
                 $profile->key,
                 $profile->label,
                 $profile->isRetired() ? 'retired' : 'current',
-            ],
-            $profiles,
-        );
+            ]
+        )->all();
 
         $this->table(
             ['Key', 'Label', 'State'],

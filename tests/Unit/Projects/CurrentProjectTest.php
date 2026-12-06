@@ -89,11 +89,6 @@ final class CurrentProjectTest extends TestCase
         $store->selection();
 
         $this->assertSame(1, $this->projectReads);
-
-        $store->forgetAgentProject(self::AGENT_OF_A);
-        $store->selection();
-
-        $this->assertSame(2, $this->projectReads);
     }
 
     public function test_the_journal_reads_all_projects_outside_a_pinned_target(): void

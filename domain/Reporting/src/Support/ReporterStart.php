@@ -7,6 +7,7 @@ namespace Domain\Reporting\Support;
 use App\Accounts\AccountList;
 use App\Accounts\Models\Account;
 use App\Agents\Dtos\AgentStart;
+use App\Agents\Dtos\AgentStartConfiguration;
 use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
 use App\Profiles\Data\ProfileBase;
@@ -81,10 +82,12 @@ final readonly class ReporterStart
 
         return new AgentStart(
             name: self::AGENT_NAME,
-            driver: $provider,
-            accountId: $account->id,
-            model: $model,
-            effort: $account->start_effort ?? $driver->defaultEffort(),
+            configuration: new AgentStartConfiguration(
+                driver: $provider,
+                accountId: $account->id,
+                model: $model,
+                effort: $account->start_effort ?? $driver->defaultEffort(),
+            ),
             profileKey: ProfileBase::reporter()->key,
         );
     }

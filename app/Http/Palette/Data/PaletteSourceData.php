@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Palette\Data;
 
 use App\Http\Navigation\Enums\Icon;
-use App\Search\Dtos\DeclaredSearchable;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -21,9 +20,4 @@ final class PaletteSourceData extends Data
         public readonly string $display,
         public readonly Icon $icon,
     ) {}
-
-    public static function fromDeclared(DeclaredSearchable $source): self
-    {
-        return new self($source->qualifiedKey, $source->label(), $source->display(), $source->searchable->icon);
-    }
 }

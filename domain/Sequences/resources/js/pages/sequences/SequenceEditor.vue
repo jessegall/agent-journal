@@ -33,6 +33,10 @@ const dragging = ref<string | null>(null);
 
 const parsed = computed(() => errorsByStep(form.errors));
 
+function setStepScript(id: string, field: "conditionScript" | "actionScript", value: string): void {
+    steps.value = steps.value.map(step => step.id === id ? { ...step, [field]: value } : step);
+}
+
 function stepElement(id: string): HTMLElement | null {
     return root.value?.querySelector<HTMLElement>(`[data-step="${id}"]`) ?? null;
 }
@@ -106,7 +110,10 @@ function save(): void {
             steps: Object.fromEntries(
                 steps.value.map((step) => [
                     step.id,
-                    { id: step.id, title: step.title, runs_when: step.runsWhen, done_when: step.doneWhen },
+                    {
+                        id: step.id, title: step.title, runs_when: step.runsWhen, done_when: step.doneWhen,
+                        condition_script: step.conditionScript || null, action_script: step.actionScript || null,
+                    },
                 ]),
             ),
     })).submit(props.method === "PATCH" ? "patch" : "post", props.saveAddress, {
@@ -148,6 +155,10 @@ function save(): void {
                     <div class="grid min-w-0 flex-1 grid-cols-1 gap-2 @2xl:grid-cols-3">
                         <Field v-model="step.title" label="Step title" :error="parsed.byStep[step.id]?.title" />
                         <Field v-model="step.runsWhen" label="Runs when" :error="parsed.byStep[step.id]?.runsWhen" />
+                        <Field :model-value="step.conditionScript ?? ''" label="Condition script ID"
+                            @update:model-value="setStepScript(step.id, 'conditionScript', $event)" />
+                        <Field :model-value="step.actionScript ?? ''" label="Action script ID"
+                            @update:model-value="setStepScript(step.id, 'actionScript', $event)" />
                         <Field v-model="step.doneWhen" label="Done when" :error="parsed.byStep[step.id]?.doneWhen" />
                     </div>
                     <div class="flex shrink-0 flex-col gap-1 self-start">

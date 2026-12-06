@@ -34298,10 +34298,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "022497fc1d70df33fcd06603da8354504e723345",
-        "old_path": "app/Support/Text/Exceptions/AnchorMismatch.php",
-        "old_class": "App\\Support\\Text\\Exceptions\\AnchorMismatch",
-        "final_path": "app/Support/Text/Exceptions/AnchorMismatch.php",
-        "final_class": "App\\Support\\Text\\Exceptions\\AnchorMismatch",
+        "old_path": "domain/Comments/src/Exceptions/AnchorMismatch.php",
+        "old_class": "Domain\\Comments\\Exceptions\\AnchorMismatch",
+        "final_path": "domain/Comments/src/Exceptions/AnchorMismatch.php",
+        "final_class": "Domain\\Comments\\Exceptions\\AnchorMismatch",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -38022,10 +38022,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "7b13fd840e088cce94ac70978f8d04d998544dc8",
-        "old_path": "app/Support/Exceptions/IncompleteTextAnchor.php",
-        "old_class": "App\\Support\\Exceptions\\IncompleteTextAnchor",
-        "final_path": "app/Support/Exceptions/IncompleteTextAnchor.php",
-        "final_class": "App\\Support\\Exceptions\\IncompleteTextAnchor",
+        "old_path": "domain/Comments/src/Support/Exceptions/IncompleteTextAnchor.php",
+        "old_class": "Domain\\Comments\\Support\\Exceptions\\IncompleteTextAnchor",
+        "final_path": "domain/Comments/src/Support/Exceptions/IncompleteTextAnchor.php",
+        "final_class": "Domain\\Comments\\Support\\Exceptions\\IncompleteTextAnchor",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -38383,10 +38383,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "9d54c270533381455efe438ca374b98969d63075",
-        "old_path": "app/Assignments/Exceptions/InvalidRecordIdList.php",
-        "old_class": "App\\Assignments\\Exceptions\\InvalidRecordIdList",
-        "final_path": "app/Assignments/Exceptions/InvalidRecordIdList.php",
-        "final_class": "App\\Assignments\\Exceptions\\InvalidRecordIdList",
+        "old_path": "domain/Tasks/src/Exceptions/InvalidRecordIdList.php",
+        "old_class": "Domain\\Tasks\\Exceptions\\InvalidRecordIdList",
+        "final_path": "domain/Tasks/src/Exceptions/InvalidRecordIdList.php",
+        "final_class": "Domain\\Tasks\\Exceptions\\InvalidRecordIdList",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -38516,10 +38516,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "0c9d9ee4d4fb77ce69a4023c8da640e8d4fe1559",
-        "old_path": "app/Support/Text/Exceptions/InvalidTextRange.php",
-        "old_class": "App\\Support\\Text\\Exceptions\\InvalidTextRange",
-        "final_path": "app/Support/Text/Exceptions/InvalidTextRange.php",
-        "final_class": "App\\Support\\Text\\Exceptions\\InvalidTextRange",
+        "old_path": "domain/Comments/src/Exceptions/InvalidTextRange.php",
+        "old_class": "Domain\\Comments\\Exceptions\\InvalidTextRange",
+        "final_path": "domain/Comments/src/Exceptions/InvalidTextRange.php",
+        "final_class": "Domain\\Comments\\Exceptions\\InvalidTextRange",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -38972,10 +38972,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "ce747f3dcfce4a7f7bde418463fb368680ebe833",
-        "old_path": "app/Support/Exceptions/MessageMissing.php",
-        "old_class": "App\\Support\\Exceptions\\MessageMissing",
-        "final_path": "app/Support/Exceptions/MessageMissing.php",
-        "final_class": "App\\Support\\Exceptions\\MessageMissing",
+        "old_path": "domain/Chat/src/Support/Exceptions/MessageMissing.php",
+        "old_class": "Domain\\Chat\\Support\\Exceptions\\MessageMissing",
+        "final_path": "domain/Chat/src/Support/Exceptions/MessageMissing.php",
+        "final_class": "Domain\\Chat\\Support\\Exceptions\\MessageMissing",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -39865,10 +39865,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "8d5586daa8243dbc7ce6e6d99433fffb5d50b086",
-        "old_path": "app/Support/Exceptions/PrivateRecordMissing.php",
-        "old_class": "App\\Support\\Exceptions\\PrivateRecordMissing",
-        "final_path": "app/Support/Exceptions/PrivateRecordMissing.php",
-        "final_class": "App\\Support\\Exceptions\\PrivateRecordMissing",
+        "old_path": "domain/Chat/src/Support/Exceptions/PrivateRecordMissing.php",
+        "old_class": "Domain\\Chat\\Support\\Exceptions\\PrivateRecordMissing",
+        "final_path": "domain/Chat/src/Support/Exceptions/PrivateRecordMissing.php",
+        "final_class": "Domain\\Chat\\Support\\Exceptions\\PrivateRecordMissing",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -43399,10 +43399,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "394dc3caec52c7eb451197571723b3593da021da",
-        "old_path": "app/Support/Exceptions/SubmissionKeyConflict.php",
-        "old_class": "App\\Support\\Exceptions\\SubmissionKeyConflict",
-        "final_path": "app/Support/Exceptions/SubmissionKeyConflict.php",
-        "final_class": "App\\Support\\Exceptions\\SubmissionKeyConflict",
+        "old_path": "domain/Comments/src/Support/Exceptions/SubmissionKeyConflict.php",
+        "old_class": "Domain\\Comments\\Support\\Exceptions\\SubmissionKeyConflict",
+        "final_path": "domain/Comments/src/Support/Exceptions/SubmissionKeyConflict.php",
+        "final_class": "Domain\\Comments\\Support\\Exceptions\\SubmissionKeyConflict",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -47136,10 +47136,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "e68f3989fd911674f1cb98b8c6e121d22d71b21f",
-        "old_path": "app/Http/Requests/Agents/StartAgentRequest.php",
-        "old_class": "App\\Http\\Requests\\Agents\\StartAgentRequest",
-        "final_path": "app/Http/Requests/Agents/StartAgentRequest.php",
-        "final_class": "App\\Http\\Requests\\Agents\\StartAgentRequest",
+        "old_path": "domain/Chat/src/Http/Requests/Agents/StartAgentRequest.php",
+        "old_class": "Domain\\Chat\\Http\\Requests\\Agents\\StartAgentRequest",
+        "final_path": "domain/Chat/src/Http/Requests/Agents/StartAgentRequest.php",
+        "final_class": "Domain\\Chat\\Http\\Requests\\Agents\\StartAgentRequest",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -72729,10 +72729,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "b6aaefd6c8c4d1c62e088c33be7127c9bc5c66f8",
-        "old_path": "app/Support/AgentStatus.php",
-        "old_class": "App\\Support\\AgentStatus",
-        "final_path": "app/Support/AgentStatus.php",
-        "final_class": "App\\Support\\AgentStatus",
+        "old_path": "domain/Chat/src/Support/AgentStatus.php",
+        "old_class": "Domain\\Chat\\Support\\AgentStatus",
+        "final_path": "domain/Chat/src/Support/AgentStatus.php",
+        "final_class": "Domain\\Chat\\Support\\AgentStatus",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -84376,10 +84376,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "6506bce431378a4892430140c91c640346dd996f",
-        "old_path": "app/Support/OrderedRecordIdList.php",
-        "old_class": "App\\Support\\OrderedRecordIdList",
-        "final_path": "app/Support/OrderedRecordIdList.php",
-        "final_class": "App\\Support\\OrderedRecordIdList",
+        "old_path": "domain/Tasks/src/Support/OrderedRecordIdList.php",
+        "old_class": "Domain\\Tasks\\Support\\OrderedRecordIdList",
+        "final_path": "domain/Tasks/src/Support/OrderedRecordIdList.php",
+        "final_class": "Domain\\Tasks\\Support\\OrderedRecordIdList",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -92109,10 +92109,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "980ea0c4798ccd41bd2471be425254e67afdc489",
-        "old_path": "app/Support/StatusAction.php",
-        "old_class": "App\\Support\\StatusAction",
-        "final_path": "app/Support/StatusAction.php",
-        "final_class": "App\\Support\\StatusAction",
+        "old_path": "domain/Chat/src/Support/StatusAction.php",
+        "old_class": "Domain\\Chat\\Support\\StatusAction",
+        "final_path": "domain/Chat/src/Support/StatusAction.php",
+        "final_class": "Domain\\Chat\\Support\\StatusAction",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -92128,10 +92128,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "14fa687f5e8dc5301638591247a561f423f37336",
-        "old_path": "app/Support/StatusFollowedOperation.php",
-        "old_class": "App\\Support\\StatusFollowedOperation",
-        "final_path": "app/Support/StatusFollowedOperation.php",
-        "final_class": "App\\Support\\StatusFollowedOperation",
+        "old_path": "domain/Chat/src/Support/StatusFollowedOperation.php",
+        "old_class": "Domain\\Chat\\Support\\StatusFollowedOperation",
+        "final_path": "domain/Chat/src/Support/StatusFollowedOperation.php",
+        "final_class": "Domain\\Chat\\Support\\StatusFollowedOperation",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -94047,10 +94047,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "21a167dcca4593fedc7992dbe6d637d5a5008310",
-        "old_path": "app/Support/Text/TextReading.php",
-        "old_class": "App\\Support\\Text\\TextReading",
-        "final_path": "app/Support/Text/TextReading.php",
-        "final_class": "App\\Support\\Text\\TextReading",
+        "old_path": "domain/Documents/src/Support/Text/TextReading.php",
+        "old_class": "Domain\\Documents\\Support\\Text\\TextReading",
+        "final_path": "domain/Documents/src/Support/Text/TextReading.php",
+        "final_class": "Domain\\Documents\\Support\\Text\\TextReading",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -102037,10 +102037,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "b802c838abd579cc6629236743700485ed613c8a",
-        "old_path": "app/Support/Text/Data/TextAnchor.php",
-        "old_class": "App\\Support\\Text\\Data\\TextAnchor",
-        "final_path": "app/Support/Text/Data/TextAnchor.php",
-        "final_class": "App\\Support\\Text\\Data\\TextAnchor",
+        "old_path": "domain/Comments/src/Data/TextAnchor.php",
+        "old_class": "Domain\\Comments\\Data\\TextAnchor",
+        "final_path": "domain/Comments/src/Data/TextAnchor.php",
+        "final_class": "Domain\\Comments\\Data\\TextAnchor",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -102075,10 +102075,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "3e9bf97a4ff849901cecd4f85ff3972f9bf94db5",
-        "old_path": "app/Support/Text/Dtos/TextRange.php",
-        "old_class": "App\\Support\\Text\\Dtos\\TextRange",
-        "final_path": "app/Support/Text/Dtos/TextRange.php",
-        "final_class": "App\\Support\\Text\\Dtos\\TextRange",
+        "old_path": "domain/Comments/src/Support/Text/Dtos/TextRange.php",
+        "old_class": "Domain\\Comments\\Support\\Text\\Dtos\\TextRange",
+        "final_path": "domain/Comments/src/Support/Text/Dtos/TextRange.php",
+        "final_class": "Domain\\Comments\\Support\\Text\\Dtos\\TextRange",
         "status": "stay",
         "kind": "class",
         "generator": {

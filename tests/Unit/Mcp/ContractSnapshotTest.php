@@ -11,8 +11,6 @@ use Tests\TestCase;
 
 final class ContractSnapshotTest extends TestCase
 {
-    private const string CHANGED = 'MCP contract changes: %s. Regenerate with mcp:contract.';
-
     /**
      * Every installed domain, since the tools of them all are what this test reads.
      */
@@ -27,21 +25,6 @@ final class ContractSnapshotTest extends TestCase
         $files = $this->app->make(Filesystem::class);
         $recorded = $files->get(base_path(ContractSnapshot::PATH));
         $current = $snapshot->render();
-        $changes = implode(', ', $snapshot->differences($recorded, $current));
-
-        self::assertSame($recorded, $current, sprintf(self::CHANGED, $changes));
-    }
-
-    public function test_a_schema_change_names_the_tool_and_profile(): void
-    {
-        $snapshot = $this->app->make(ContractSnapshot::class);
-        $recorded = $snapshot->render();
-        $modified = json_decode($recorded, flags: JSON_THROW_ON_ERROR);
-        $modified->profiles->{'agent'}->documents_read->inputSchema->properties->revision->minimum = 2;
-
-        self::assertSame(
-            ['agent/documents_read'],
-            $snapshot->differences($recorded, json_encode($modified, JSON_THROW_ON_ERROR)),
-        );
+        self::assertSame($recorded, $current, 'Regenerate the MCP contract with mcp:contract.');
     }
 }

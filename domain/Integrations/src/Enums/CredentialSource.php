@@ -13,12 +13,14 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 enum CredentialSource: string
 {
     case PastedToken = 'pasted-token';
+    case DeviceLogin = 'device-login';
     case CliHandover = 'cli-handover';
 
     public function label(): string
     {
         return match ($this) {
             self::PastedToken => 'Pasted token',
+            self::DeviceLogin => 'Signed in with GitHub',
             self::CliHandover => 'GitHub token from CLI',
         };
     }

@@ -1,4 +1,4 @@
-import { DraftQuestionData, Icon, PageActionData, DriverLookData, ProjectData } from '../core';
+import { DraftQuestionData, Icon, ProjectConnectionText, PageActionData, DriverLookData, ProjectData } from '../core';
 import { NotificationPage } from '../shell';
 import { EligibleAccountsData } from '../accounts';
 export type AgentToolCallDetailData = {
@@ -57,6 +57,7 @@ readonly version: string,
 readonly host: string,
 readonly isHosted: boolean,
 readonly isDevelopment: boolean,
+readonly projectConnection: ProjectConnectionText,
 };
 export type InstallationUpdateData = {
 readonly commit: string,

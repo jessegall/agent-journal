@@ -44,7 +44,7 @@ final class ModelQueryOwnershipTest extends TestCase
 
     public function test_only_the_queries_in_the_baseline_start_outside_a_resolver(): void
     {
-        $this->assertSame(self::baselineAt(self::BASELINE), self::projectFindings());
+        $this->assertSame(self::projectBaseline(), self::projectFindings());
     }
 
     public function test_the_baseline_only_shrinks(): void
@@ -52,6 +52,23 @@ final class ModelQueryOwnershipTest extends TestCase
         $message = 'A query started outside a resolver was added to the baseline: move it into a resolver.';
 
         $this->assertBaselineOnlyShrinks(self::BASELINE, $message);
+    }
+
+    /** @return array<string, array<string, int>> */
+    private static function projectBaseline(): array
+    {
+        $baseline = [];
+
+        foreach (self::baselineAt(self::BASELINE) as $path => $findings) {
+            if (is_string($path) && is_array($findings)) {
+                $relative = ctype_upper($path[0]) ? 'app/'.$path : $path;
+                $baseline[$relative] = $findings;
+            }
+        }
+
+        ksort($baseline);
+
+        return $baseline;
     }
 
     /**

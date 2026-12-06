@@ -1,8 +1,6 @@
 {
     "method": "POST",
     "url": "/settings/factory-reset",
-    "body": {
-        "confirmation": "factory reset the journal"
-    },
+    "body": null,
     "headers": {}
 }

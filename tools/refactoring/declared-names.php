@@ -34,6 +34,8 @@ require_once __DIR__.'/name-grammar.php';
  */
 final readonly class DeclaredName
 {
+    private string $wordList;
+
     public function __construct(
         public string $declarationType,
         public string $name,
@@ -41,7 +43,20 @@ final readonly class DeclaredName
         public string $role = 'thing',
         // The full name of the type a type or member name belongs to, which the renamers take; none for a local name.
         public string $owner = '',
-    ) {}
+    ) {
+        $this->wordList = implode(' ', wordsOf($name));
+    }
+
+    /** @return list<string> */
+    public function words(): array
+    {
+        return $this->wordList === '' ? [] : explode(' ', $this->wordList);
+    }
+
+    public function firstWord(): string
+    {
+        return substr($this->wordList, 0, strcspn($this->wordList, ' '));
+    }
 }
 
 /**
@@ -270,13 +285,13 @@ function membersOf(Node $member): array
                 '$'.$property->name->toString(),
                 roleOfType($member->type, returns: false),
             ],
-            $member->props,
+            array_values($member->props),
         ),
         $member instanceof ClassConst => array_map(fn ($constant) => [
             'constant',
             $constant->name->toString(),
             'thing',
-        ], $member->consts),
+        ], array_values($member->consts)),
         $member instanceof EnumCase => [[
             'case',
             $member->name->toString(),
@@ -294,7 +309,7 @@ function promotedProperties(ClassMethod $method): array
     $properties = [];
 
     foreach ($method->params as $parameter) {
-        if (isPromoted($parameter)) {
+        if (isPromoted($parameter) && $parameter->var instanceof Node\Expr\Variable && is_string($parameter->var->name)) {
             $properties[] = [
                 'property',
                 '$'.$parameter->var->name,
@@ -323,7 +338,7 @@ function parentsOf(ClassLike $type): array
         default => [],
     };
 
-    return array_map(fn (Node\Name $name) => $name->toString(), $parents);
+    return array_values(array_map(fn (Node\Name $name) => $name->toString(), $parents));
 }
 
 /**

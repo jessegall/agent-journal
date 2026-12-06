@@ -6,15 +6,14 @@ namespace Domain\Chat\Repositories\Support;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
-use App\Messages\Dtos\MessageView;
 use App\Messages\Models\Message;
 use App\Messages\ShownMessage;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Messages\MessageResolver;
-use App\Support\Exceptions\MessageMissing;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Models\MessagePin;
 use Domain\Chat\Resolvers\MessagePinResolver;
+use Domain\Chat\Support\Exceptions\MessageMissing;
 use Illuminate\Support\Collection;
 
 /**
@@ -43,7 +42,7 @@ final readonly class MessagePinReader
     ) {}
 
     /**
-     * @return list<MessageView>
+     * @return list<ShownMessage>
      */
     public function pinned(int $limit = MessagePin::DEFAULT_LIMIT): array
     {
@@ -57,7 +56,7 @@ final readonly class MessagePinReader
             $message = $messages[$pin->message_id] ?? null;
 
             if ($message !== null && $message->inbox_id === $pin->inbox_id) {
-                $views[] = MessageView::from(ShownMessage::of($message));
+                $views[] = ShownMessage::of($message);
             }
         }
 
@@ -81,7 +80,7 @@ final readonly class MessagePinReader
     /**
      * @throws MessageMissing
      */
-    public function requireIn(string $inboxId, string $messageId): MessageView
+    public function requireIn(string $inboxId, string $messageId): ShownMessage
     {
         $found = $this->message->inInboxWithId($inboxId, $messageId)->optional()->resolve();
         $isAttached = $this->member->isAttached($inboxId, $this->actors->actor())->resolve();
@@ -90,6 +89,6 @@ final readonly class MessagePinReader
             throw MessageMissing::forId($messageId);
         }
 
-        return MessageView::from(ShownMessage::of($found->get()));
+        return ShownMessage::of($found->get());
     }
 }

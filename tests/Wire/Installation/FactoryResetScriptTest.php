@@ -14,7 +14,9 @@ use Tests\TestCase;
 #[OverTheWire]
 final class FactoryResetScriptTest extends TestCase
 {
-    private const string REQUEST = 'storage/installation/factory-reset-requested';
+    private const string REQUEST = 'storage/installation/reset/requested';
+
+    private const string ACCOUNT = 'storage/installation/reset/account';
 
     private MockInstallation $installation;
 
@@ -49,7 +51,7 @@ final class FactoryResetScriptTest extends TestCase
         $project = $this->installation->setting('COMPOSE_PROJECT_NAME');
         $mirror = "{$project}_updater-mirror";
         $this->installation->docker->holdVolumes("{$project}_postgres-data", "{$project}_agent-docker-data", $mirror);
-        $this->installation->writeFile(self::REQUEST, 'factory reset the journal');
+        $this->installation->writeFile(self::REQUEST, 'sealed');
 
         $reset = $this->installation->factoryReset();
 
@@ -60,5 +62,9 @@ final class FactoryResetScriptTest extends TestCase
         $this->assertSame([$mirror], $this->installation->docker->volumes());
         $this->assertSame('', $this->installation->installedCommit());
         $this->assertFalse($this->installation->holdsFile(self::REQUEST));
+        $this->assertTrue($this->installation->holdsFile(self::ACCOUNT));
+
+        $this->installation->update();
+        $this->assertTrue($this->installation->docker->wasRequested('artisan', 'installation:restore-reset-account'));
     }
 }

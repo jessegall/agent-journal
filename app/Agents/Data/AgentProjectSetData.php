@@ -27,9 +27,9 @@ final class AgentProjectSetData extends Data
 
     public static function ofAgent(string $agentId): self
     {
-        $records = array_values(AgentProjectResolver::forAgent($agentId)->many()->resolve()->all());
-        $choices = array_map(self::choiceOfRecord(...), $records);
-        $main = array_find($records, fn (AgentProject $record) => $record->is_main);
+        $records = AgentProjectResolver::forAgent($agentId)->many()->resolve()->values();
+        $choices = [...$records->map(self::choiceOfRecord(...))];
+        $main = $records->first(fn (AgentProject $record) => $record->is_main);
 
         return new self($choices, $main?->project_id);
     }
@@ -58,9 +58,7 @@ final class AgentProjectSetData extends Data
 
     private static function choiceOfRecord(AgentProject $record): AgentProjectChoiceData
     {
-        $resource = $record->asResource();
-
-        return new AgentProjectChoiceData($resource->projectId, $resource->mode);
+        return $record->asResource()->projectChoice;
     }
 
     /**

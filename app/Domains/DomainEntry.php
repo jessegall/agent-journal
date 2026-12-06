@@ -47,7 +47,6 @@ use App\Skills\Contracts\SkillProvider;
 use App\Skills\Dtos\SkillConditionDefinition;
 use App\Skills\Dtos\SkillOwner;
 use App\States\AgentState;
-use App\States\Contracts\Events\Event;
 use App\States\Contracts\Work\IncomingWork;
 use App\States\Contracts\Work\IncomingWorkProvider;
 use App\Support\Files\Contracts\FileService;
@@ -118,31 +117,11 @@ final readonly class DomainEntry
         return $this->domain::class;
     }
 
-    /**
-     * Whether a fully written name lies in this domain, compared without regard to case and on whole segments.
-     */
     public function ownsName(string $name): bool
     {
         $qualified = ltrim($name, '\\');
 
         return stripos($qualified, $this->namespace.'\\') === 0;
-    }
-
-    /**
-     * Whether a fully written name is one of this domain's events: a concrete class of its own that implements Event,
-     * wherever it sits; a group type its events implement is a contract.
-     */
-    public function ownsEvent(string $name): bool
-    {
-        $className = ltrim($name, '\\');
-
-        if (! $this->ownsName($className) || ! Reflector::exists($className)) {
-            return false;
-        }
-
-        $type = Reflector::of($className);
-
-        return $type->isSubclassOf(Event::class) && $type->isInstantiable();
     }
 
     /**
@@ -168,11 +147,6 @@ final readonly class DomainEntry
     public function requiresDomain(self $other): bool
     {
         return in_array($other->className(), $this->requires, true);
-    }
-
-    public function isOptionalRequirement(self $other): bool
-    {
-        return in_array($other->className(), $this->optionalRequires, true);
     }
 
     /**

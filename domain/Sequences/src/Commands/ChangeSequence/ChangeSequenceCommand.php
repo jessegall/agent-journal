@@ -6,7 +6,7 @@ namespace Domain\Sequences\Commands\ChangeSequence;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use Domain\Sequences\Dtos\SequenceStep;
+use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\Policies\SequencePolicy;
 use Domain\Sequences\SequenceCommand;
 
@@ -19,7 +19,7 @@ use Domain\Sequences\SequenceCommand;
 final readonly class ChangeSequenceCommand extends SequenceCommand
 {
     /**
-     * @param  list<SequenceStep>  $steps
+     * @param  list<SequenceStepData>  $steps
      */
     public function __construct(
         public string $sequenceId,

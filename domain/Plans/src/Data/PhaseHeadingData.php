@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Data;
 
+use Domain\Plans\Data\Concerns\IncludesTaskCounts;
+use Domain\Plans\Dtos\PlanProgress;
 use Domain\Plans\Models\Phase;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -15,13 +18,14 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class PhaseHeadingData extends Data
 {
+    use IncludesTaskCounts;
+
     public function __construct(
         public readonly string $number,
         public readonly string $title,
         public readonly int $revision,
-        public readonly int $finishedTasks,
-        public readonly int $cancelledTasks,
-        public readonly int $totalTasks,
+        #[Hidden]
+        public readonly PlanProgress $progress,
         public readonly bool $isCurrent,
     ) {}
 
@@ -33,9 +37,7 @@ final class PhaseHeadingData extends Data
             (string) $phaseResource->number,
             $phaseResource->title,
             $phaseResource->revision,
-            $phaseResource->finishedTasks,
-            $phaseResource->cancelledTasks,
-            $phaseResource->totalTasks,
+            $phaseResource->progress,
             $phaseResource->number === $currentPhase,
         );
     }

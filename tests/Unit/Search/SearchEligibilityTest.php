@@ -50,7 +50,6 @@ final class SearchEligibilityTest extends TestCase
         $resolution = self::eligibility([], ['tasks_read'])->resolve(self::user(), 'Tasks.Task');
 
         $this->assertSame(ScopeOutput::Unknown, $resolution->output);
-        $this->assertTrue($resolution->offersDiscovery());
         $this->assertSame(['discover' => true, 'prefix' => ''], ScopeResolution::DISCOVERY_ACTION);
     }
 
@@ -60,10 +59,6 @@ final class SearchEligibilityTest extends TestCase
 
         $this->assertSame(ScopeOutput::Ambiguous, $resolution->output);
         $this->assertSame(['logs.line', 'tasks.task'], $resolution->keys());
-        $this->assertSame(
-            [['Tasks', '(logs.line)'], ['Tasks', '(tasks.task)']],
-            array_map(fn (string $display) => explode(' ', $display), $resolution->displays()),
-        );
     }
 
     public function test_a_source_the_user_can_not_search_is_left_out_of_the_choice(): void

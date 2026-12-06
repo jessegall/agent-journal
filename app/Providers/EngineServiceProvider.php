@@ -8,8 +8,6 @@ use App\Access\Contracts\CleanupAdmission;
 use App\Access\Contracts\EngineTargetAccess;
 use App\Console\Commands\TickCommand;
 use App\Processes\Contracts\LoopTimeout as LoopTimeoutContract;
-use App\Processes\Contracts\StopTimeClock as StopTimesContract;
-use App\Processes\StopTimeClock;
 use App\States\Engine\Engine\AdvisoryEngineLock;
 use App\States\Engine\Engine\EngineAccess;
 use App\States\Engine\Engine\EngineLoop;
@@ -61,7 +59,6 @@ final class EngineServiceProvider extends ServiceProvider
     private function bindEngineTiming(): void
     {
         $this->app->singleton(MonotonicClockContract::class, MonotonicClock::class);
-        $this->app->bind(StopTimesContract::class, StopTimeClock::class);
         $this->app->singleton(SleeperContract::class, Sleeper::class);
         $this->app->singleton(LoopTimeoutContract::class, LoopTimeout::class);
     }

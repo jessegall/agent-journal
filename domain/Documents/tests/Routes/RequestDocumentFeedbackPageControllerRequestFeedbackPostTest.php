@@ -41,7 +41,7 @@ final class RequestDocumentFeedbackPageControllerRequestFeedbackPostTest extends
 
     /**
      * @param  array<string, int>  $lines
-     * @param  string  $section  the section of the document asked about, written before its name
+     * @param  string  $section  the part of the document asked about, written before its name
      */
     private function requestFeedback(TestJournal $journal, array $lines, string $section): RouteCall
     {

@@ -25,7 +25,7 @@ final readonly class FadeMemoriesHandler extends MemoryCommandHandler
 
     public function handle(FadeMemoriesCommand $command): void
     {
-        foreach (array_values($this->memory->owned()->many()->resolve()->all()) as $memory) {
+        foreach ($this->memory->owned()->many()->resolve() as $memory) {
             $memory->fade();
         }
     }

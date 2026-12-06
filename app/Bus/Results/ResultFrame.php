@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Results;
 
+use App\Bus\Contracts\ChildOperation;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\ResultOrigin;
 use App\Bus\Enums\ResultSlot;
@@ -15,6 +16,7 @@ use App\States\Contracts\Events\Event;
 use App\States\Decisions\ContextLine;
 use App\States\Decisions\MessageLine;
 use App\States\Decisions\StateReplyDecision;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Throwable;
 
 /**
@@ -102,12 +104,22 @@ final readonly class ResultFrame
         }
 
         if ($slot === ResultSlot::Business) {
-            throw $this->refuse($piece, 'a command is no business result');
+            throw $this->refuse($piece, 'an after-commit effect is no business result');
         }
 
-        $this->work->enqueueAfterCommit($this->origin, $this->origin->child($piece->effect));
+        $this->work->enqueueAfterCommit($this->origin, $this->deferredWork($piece->effect));
 
         return null;
+    }
+
+    /** @param Command<mixed>|ShouldQueue $effect */
+    private function deferredWork(Command|ShouldQueue $effect): ChildOperation|ShouldQueue
+    {
+        if ($effect instanceof Command) {
+            return $this->origin->child($effect);
+        }
+
+        return $effect;
     }
 
     private function acceptFact(Event $event, Event|AfterCommit $piece, ResultSlot $slot): null

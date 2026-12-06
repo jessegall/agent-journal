@@ -75,8 +75,8 @@ final readonly class ToolFileScan implements FileScan
      */
     public static function load(string $tool): string
     {
-        $toolFile = base_path(self::TOOLS."/{$tool}");
-        require_once base_path(self::TOOLS.'/'.self::TREE_READER);
+        $toolFile = dirname(__DIR__, 3).'/'.self::TOOLS."/{$tool}";
+        require_once dirname(__DIR__, 3).'/'.self::TOOLS.'/'.self::TREE_READER;
         require_once $toolFile;
 
         return $toolFile;

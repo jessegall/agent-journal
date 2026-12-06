@@ -1,5 +1,5 @@
 import { onMounted, ref } from "vue";
-import { keepStored, readStored } from "@/composables/browserStorage";
+import { keepStored, readStored } from "@shared/browserStorage";
 
 const STORAGE_KEY = "sidebar-mini";
 /**

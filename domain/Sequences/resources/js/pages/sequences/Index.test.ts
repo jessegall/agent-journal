@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import { listPageLayout } from "@shared/listPageTesting";
+import { listPageLayout } from "@layouts/listPage.fixture";
 import Index from "./Index.vue";
 import Runs from "./Runs.vue";
 
@@ -34,7 +34,7 @@ describe("the Sequences page", () => {
             id: "s1",
             name: "Release",
             summary: "",
-            steps: [{ id: "b", title: "Build", runsWhen: "held", doneWhen: "green" }],
+            steps: [{ id: "b", title: "Build", runsWhen: "held", doneWhen: "green", conditionScript: null, actionScript: null }],
         };
         const view = mount(Index, { props: { ...base, chosen } });
 

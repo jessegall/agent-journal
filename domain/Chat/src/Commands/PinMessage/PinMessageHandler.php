@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\PinMessage;
 
-use App\Support\Exceptions\MessageMissing;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\AuthenticatedActor;
-use App\Support\Resolver\Scopes\MessageScope;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Models\MessagePin;
 use Domain\Chat\Repositories\Support\MessagePinReader;
 use Domain\Chat\Resolvers\MessagePinResolver;
+use Domain\Chat\Resolvers\Scopes\MessageScope;
+use Domain\Chat\Support\Exceptions\MessageMissing;
 use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------

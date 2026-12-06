@@ -91,19 +91,11 @@ final class VerificationContractTest extends TestCase
         ExitPolicy::of(ExitBranch::of(0, Outcome::Passed, 'a'), ExitBranch::of(0, Outcome::Results, 'b'));
     }
 
-    public function test_an_empty_success_without_its_summary_and_an_exact_total_without_its_listing_are_named(): void
+    public function test_an_empty_success_without_its_summary_is_named(): void
     {
         $this->expectException(VerificationContractInvalid::class);
         $this->expectExceptionMessage('output.empty');
 
         EmptyRunPolicy::allowedSuccess(' ');
-    }
-
-    public function test_an_exact_total_needs_its_listing(): void
-    {
-        $this->expectException(VerificationContractInvalid::class);
-        $this->expectExceptionMessage('progress');
-
-        ProgressPolicy::exactTotal('', 'selection');
     }
 }

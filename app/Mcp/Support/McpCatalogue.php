@@ -222,38 +222,6 @@ final class McpCatalogue implements JournalToolNameList, McpRegistration
     }
 
     /**
-     * The names of the arguments the tool requires, read from its schema outside a request; a schema that names no
-     * required argument requires none.
-     *
-     * @param  class-string<JournalTool>  $className
-     * @return list<string>
-     */
-    public function requiredArgumentsOf(string $className): array
-    {
-        $tool = $this->schemaToolOf($className)->toArray();
-
-        if (! isset($tool['inputSchema']['required'])) {
-            return [];
-        }
-
-        return self::argumentNamesIn($tool['inputSchema']['required']);
-    }
-
-    /**
-     * The argument names a schema's required list holds; a schema with no list requires none.
-     *
-     * @return list<string>
-     */
-    private static function argumentNamesIn(mixed $required): array
-    {
-        if (! is_array($required)) {
-            return [];
-        }
-
-        return array_values(array_filter($required, is_string(...)));
-    }
-
-    /**
      * @return array<string, array<string, mixed>>
      */
     public function resourceDefinitions(): array

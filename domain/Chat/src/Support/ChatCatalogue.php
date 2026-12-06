@@ -109,7 +109,7 @@ final readonly class ChatCatalogue
         }
     }
 
-    public function lockForRemoval(string $inboxId): Inbox
+    public function lockForEdit(string $inboxId): Inbox
     {
         $this->assertEdits($inboxId);
 

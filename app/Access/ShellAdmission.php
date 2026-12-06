@@ -21,6 +21,7 @@ use App\Processes\Declarations\Data\VerificationContract;
 use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Dtos\RunAdmission;
 use App\Processes\Dtos\ShellTree;
+use App\Processes\Dtos\Support\AdmittedRunPlan;
 use App\Processes\Enums\RunMode;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\ForegroundDeadline;
@@ -269,7 +270,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
             return null;
         }
 
-        $code = $permissions->refusedPatterns->matchesAny($argv)
+        $code = $permissions->isInvocationRefused($argv)
             ? AdmissionRefusalCode::CommandRefused
             : AdmissionRefusalCode::ClassRefused;
 
@@ -335,15 +336,17 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         $inboxAddress = $this->inboxAddress();
 
         return ProcessRun::create($actor, new RunAdmission(
-            $requestKey,
-            RunMode::Normal,
+            new AdmittedRunPlan(
+                $requestKey,
+                RunMode::Normal,
+                $plan,
+                $sourceDigest,
+                $this->rules->registry()->revision(),
+                "{$policy->source}@{$policy->revision}",
+                $context->workingFolder,
+            ),
             $projectId,
-            $sourceDigest,
             $tree->dialect,
-            $this->rules->registry()->revision(),
-            "{$policy->source}@{$policy->revision}",
-            $context->workingFolder,
-            $plan,
             $classification->waitDecision(),
             $this->deadline->seconds(),
             unclassifiedPrograms: $unclassified,

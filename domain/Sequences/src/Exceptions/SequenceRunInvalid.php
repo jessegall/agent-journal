@@ -17,4 +17,19 @@ final class SequenceRunInvalid extends DomainException
     {
         return new self("The sequence run has no instruction at step {$position}.");
     }
+
+    public static function script(): self
+    {
+        return new self('A sequence step names a script you cannot use.');
+    }
+
+    public static function scriptTrigger(): self
+    {
+        return new self('A sequence step script needs an ON EVENT SequenceStepReached handler.');
+    }
+
+    public static function conditionDispatches(): self
+    {
+        return new self('A sequence condition cannot dispatch commands. Put those in its action.');
+    }
 }

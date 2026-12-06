@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http;
 
+use App\Docker\Data\ContainerUsage;
 use App\Http\Enums\PageData;
 use App\Http\Events\PageDataChanged;
 use App\Http\Requests\Services\Data\ServiceListItemData;
@@ -39,6 +40,7 @@ final readonly class InstallationChangePublisher
                 $report->isAvailable,
                 $report->observedAt,
                 $states,
+                $report->machine?->toArray(),
             ];
         }
 
@@ -46,7 +48,7 @@ final readonly class InstallationChangePublisher
     }
 
     /**
-     * @return list<string|int|bool|null>
+     * @return list<string|int|float|bool|null>
      */
     private function serviceState(ServiceListItemData $record): array
     {
@@ -57,6 +59,8 @@ final readonly class InstallationChangePublisher
             $record->startedAt,
             $record->restarts,
             $record->role,
+            $record->usage instanceof ContainerUsage ? $record->usage->cpuPercent : null,
+            $record->usage instanceof ContainerUsage ? $record->usage->memoryBytes : null,
         ];
     }
 

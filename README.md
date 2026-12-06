@@ -69,6 +69,12 @@ rebuilt. Follow what it does with `docker compose logs -f updater`, and turn it 
 Know what you switch on: the updater holds the Docker socket, which gives it root on the server, and it runs whatever
 the branch holds within seconds of each push.
 
+## Importing profile drafts and installing shipped readers
+
+Run `php artisan profile:draft-import <profile> <source> <commands> <expected>` to save a script and its command definitions from local files. `<expected>` is the draft revision being replaced.
+
+Run `php artisan process:install-shipped-readers` to approve the project’s shipped readers that match its installed tools. Pass `--project=<key>` to select a project other than the local one.
+
 ## Rebuilding a development database
 
 A rebuild discards every row and makes the schema again from the migrations, so keep a dump first if anything in it

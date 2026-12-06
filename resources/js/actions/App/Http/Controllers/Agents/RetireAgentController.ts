@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Agents\RetireAgentController::__invoke
-* @see Http/Controllers/Agents/RetireAgentController.php:21
+* @see app/Http/Controllers/Agents/RetireAgentController.php:21
 * @route '/agents/retire'
 */
 const RetireAgentController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ RetireAgentController.definition = {
 
 /**
 * @see \App\Http\Controllers\Agents\RetireAgentController::__invoke
-* @see Http/Controllers/Agents/RetireAgentController.php:21
+* @see app/Http/Controllers/Agents/RetireAgentController.php:21
 * @route '/agents/retire'
 */
 RetireAgentController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ RetireAgentController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Agents\RetireAgentController::__invoke
-* @see Http/Controllers/Agents/RetireAgentController.php:21
+* @see app/Http/Controllers/Agents/RetireAgentController.php:21
 * @route '/agents/retire'
 */
 RetireAgentController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ RetireAgentController.post = (options?: RouteQueryOptions): RouteDefinition<'pos
 
 /**
 * @see \App\Http\Controllers\Agents\RetireAgentController::__invoke
-* @see Http/Controllers/Agents/RetireAgentController.php:21
+* @see app/Http/Controllers/Agents/RetireAgentController.php:21
 * @route '/agents/retire'
 */
 const RetireAgentControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const RetireAgentControllerForm = (options?: RouteQueryOptions): RouteFormDefini
 
 /**
 * @see \App\Http\Controllers\Agents\RetireAgentController::__invoke
-* @see Http/Controllers/Agents/RetireAgentController.php:21
+* @see app/Http/Controllers/Agents/RetireAgentController.php:21
 * @route '/agents/retire'
 */
 RetireAgentControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

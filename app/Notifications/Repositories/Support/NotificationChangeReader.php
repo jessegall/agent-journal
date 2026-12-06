@@ -159,7 +159,7 @@ final readonly class NotificationChangeReader
             NotificationChangePage::SIZE,
         );
 
-        $examined = array_values($changes->many()->resolve()->all());
+        $examined = [...$changes->many()->resolve()];
 
         $last = $this->last($examined, $upper);
         $isDone = $examined === [] || $last >= $upper || count($examined) < NotificationChangePage::SIZE;

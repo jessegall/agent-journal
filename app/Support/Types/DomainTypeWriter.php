@@ -153,6 +153,10 @@ final readonly class DomainTypeWriter implements Writer
 
     private function owner(Reference $reference): string
     {
+        if ($reference instanceof OwnedTypeReference) {
+            return $this->owners->ownerOf($reference->source);
+        }
+
         if (! $reference instanceof ClassStringReference) {
             return 'shared';
         }

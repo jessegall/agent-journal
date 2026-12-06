@@ -9,5 +9,5 @@ defineProps<RecordLinksSectionData>();
 </script>
 
 <template>
-    <LinksPanel :source="source" :links="links" />
+    <LinksPanel v-bind="$props" />
 </template>

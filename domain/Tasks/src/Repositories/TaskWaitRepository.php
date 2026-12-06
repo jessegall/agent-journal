@@ -85,7 +85,7 @@ final readonly class TaskWaitRepository implements TaskWaitResolverContract
             }
         }
 
-        $ready = array_filter($ids, fn (string $id) => ! isset($blocked[$id]));
+        $ready = collect($ids)->reject(fn (string $id) => isset($blocked[$id]))->all();
 
         return array_values($ready);
     }

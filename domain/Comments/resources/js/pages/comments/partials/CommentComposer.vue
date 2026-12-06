@@ -9,8 +9,8 @@ import Button from "@components/button/Button.vue";
 import SwitchItem from "./SwitchItem.vue";
 import SourcePane from "./SourcePane.vue";
 import TextComposer from "./TextComposer.vue";
-import { describeRange, subjectFields, type CommentSubject, type TextRangeChoice } from "@shared/textRange";
-import { renderedLineRange } from "@shared/useRenderedSelection";
+import { describeRange, subjectFields, type CommentSubject, type TextRangeChoice } from "@domain/comments/components/Text/textRange";
+import { renderedLineRange } from "@domain/comments/components/Text/useRenderedSelection";
 import { clearCommentThread, type CommentThread } from "./commentThreads";
 
 /**
