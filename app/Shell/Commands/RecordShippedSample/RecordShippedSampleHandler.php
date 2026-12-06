@@ -64,6 +64,7 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
         $reader = $command->reader;
         $sample = $command->sample;
         $request = $this->request->resolve();
+
         $permit = (yield from Child::run(new ApproveSampleCommand($request->id, 1, $request->source_digest)))->get();
         $runId = (yield from Child::run(new StartSampleCommand($request->id, $permit, "shipped-{$reader->tool}-{$sample->file}")))->get();
 

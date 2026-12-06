@@ -6,28 +6,33 @@ namespace App\Sessions\Commands\FinishSessionStop;
 
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
+use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Project\ProjectService;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionSwitchResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\AgentSessionService;
+use App\Sessions\Commands\EndAgentSession\EndAgentSessionCommand;
 use App\Sessions\Contracts\SessionRecord;
 use App\Sessions\Models\SessionSwitch;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionTokenService;
-use App\Support\Lifecycle\AgentLockService;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\SessionScope;
+use Generator;
 use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(SessionRecord::class, new SessionScope())]
 
+// ----------[ Class ]----------
+
+#[AtomicChildren('The steps lifted out of AgentSessionService belong to this action.')]
 final readonly class FinishSessionStopHandler implements CommandHandler
 {
     /**
@@ -50,35 +55,44 @@ final readonly class FinishSessionStopHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private AgentLockService $lifecycle,
         private AgentSessionService $sessions,
         private ProjectService $projects,
         private SessionTokenService $tokens,
 
     ) {}
 
-    public function handle(FinishSessionStopCommand $command): void
+    /**
+     * @return Generator<int, EndAgentSessionCommand, mixed, void>
+     */
+    public function handle(FinishSessionStopCommand $command): Generator
     {
         $session = $this->session->resolve();
-        $agent = $this->lifecycle->lockExclusive($session->agent_id);
-        $this->sessions->holdChangeLock($agent->id);
+        $agent = $session->agent()->firstOrFail();
 
         if (! $session->isDeparting()) {
             return;
         }
 
-        $this->finishDeparture($session);
+        $this->leaveWork($session);
 
+        yield new EndAgentSessionCommand($session->id);
+
+        $this->revokeToken($session);
         $this->startReplacement($agent, $session);
     }
 
-    private function finishDeparture(AgentSession $session): void
+    /**
+     * The session's live turn exits and its projects are released.
+     */
+    private function leaveWork(AgentSession $session): void
     {
         $turn = $this->turn->live()->resolve();
         $turn->forAll(static fn (SessionTurn $live) => $live->exit());
         $this->projects->release($session);
-        $this->sessions->end($session);
+    }
 
+    private function revokeToken(AgentSession $session): void
+    {
         if ($session->loadMissing('sessionToken')->sessionToken !== null) {
             $this->tokens->revoke($session);
         }

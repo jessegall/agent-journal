@@ -9,10 +9,9 @@ use App\Support\Resolver\Scopes\IdScope;
 use Attribute;
 
 /**
- * Names a value of what is handed to the running method, the command of a handler or the event of a state's method,
- * by its path: restartId, or request.sessionId for a value inside one. On a resolver parameter it binds the parameter
- * to the id it reads its record by, the parameter's own name with Id when it names nothing; in a scope it is the
- * value the scope takes.
+ * Names a value of what the running method is handed, a command or an event, by its path, such as restartId. On a
+ * resolver parameter it is the id the record is read by, the parameter's name with Id when it names nothing; in a
+ * scope it is the value the scope takes.
  */
 #[Attribute(Attribute::TARGET_PARAMETER | Attribute::TARGET_PROPERTY)]
 final readonly class Bind implements ScopeSource

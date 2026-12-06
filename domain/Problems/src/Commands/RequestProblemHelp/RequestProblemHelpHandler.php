@@ -69,9 +69,12 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
     {
         $problem->assertCurrent($command->problem->version);
         $recipient = $this->help->recipient($command->recipient);
+
         $inboxId = (yield from Child::run(new OpenInboxCommand([$command->dispatchedBy(), $recipient->actor])))->get();
+
         $problem->handOff($recipient->actor, $inboxId, $key);
         $text = $this->help->text($problem, $command->note);
+
         $messageId = (yield from Child::run(new SendMessageCommand($inboxId, $text)))->get();
 
         yield new LinkRecordsCommand(

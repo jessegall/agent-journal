@@ -19,13 +19,13 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Inboxes\Commands\EndActorInboxParticipation\EndActorInboxParticipationCommand;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionSwitchResolver;
-use App\Sessions\AgentSessionService;
 use App\Sessions\Models\SessionSwitch;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
-use App\Support\Lifecycle\AgentLockService;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
@@ -57,25 +57,27 @@ use Illuminate\Support\Collection;
 final readonly class RetireAgentHandler implements CommandHandler
 {
     /**
-     * @param  AgentSessionResolver<Collection<int, AgentSession>>  $agents
+     * @param  AgentSessionResolver<Collection<int, AgentSession>>  $sessions
      * @param  SessionSwitchResolver<Collection<int, SessionSwitch>>  $switches
+     * @param  AgentResolver<Agent>  $agent
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
         #[Resolve(Resolve::COLLECTION), Lock]
-        private AgentSessionResolver $agents,
+        private AgentSessionResolver $sessions,
 
         #[Resolve(Resolve::COLLECTION), Lock]
         private SessionSwitchResolver $switches,
 
+        #[Bind, Lock]
+        private AgentResolver $agent,
+
         // ----------[ Dependencies ]----------
 
         private CurrentAuthorizer $authorizer,
-        private AgentLockService $lifecycle,
         private AgentStopService $stops,
-        private AgentSessionService $sessions,
         private AssignmentStorage $store,
 
     ) {}
@@ -86,7 +88,7 @@ final readonly class RetireAgentHandler implements CommandHandler
     public function handle(RetireAgentCommand $command): Generator
     {
         // The exclusive lifecycle lock comes first, so a start of the same agent waits or is retried as a whole.
-        $target = $this->lifecycle->lockExclusive($command->agentId);
+        $target = $this->agent->resolve();
         $caller = $command->dispatchedBy();
 
         if (! $this->retireIfActive($target, $caller)) {
@@ -94,6 +96,7 @@ final readonly class RetireAgentHandler implements CommandHandler
         }
 
         // Under the lifecycle lock an enrollment of this agent either committed before and ends here, or is refused.
+
         yield new EndActorInboxParticipationCommand(ActorReference::of($target));
 
         $released = $this->releaseAssignments($target);
@@ -124,7 +127,7 @@ final readonly class RetireAgentHandler implements CommandHandler
     {
         $switches = $this->switches->resolve()->keyBy('session_id');
 
-        foreach ($this->agents->resolve()->filter(fn (AgentSession $session) => $session->isActive()) as $session) {
+        foreach ($this->sessions->resolve()->filter(fn (AgentSession $session) => $session->isActive()) as $session) {
             $switches->only([$session->id])->each(static fn (SessionSwitch $pending) => $pending->delete());
             $this->stops->stop($session);
         }
@@ -138,7 +141,6 @@ final readonly class RetireAgentHandler implements CommandHandler
             return false;
         }
 
-        $this->sessions->holdChangeLock($target->id);
         $target->retireAt(CarbonImmutable::now());
         $this->endSessions();
 

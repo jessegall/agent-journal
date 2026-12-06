@@ -58,6 +58,7 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
 
         if ($command->makesDefault) {
             yield new SetDefaultShareGatewayCommand($configuration->id);
+
             $configuration->refresh();
         }
 

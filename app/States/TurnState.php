@@ -193,6 +193,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         $offered = $this->pending;
 
         yield $this->continueWith($this->claimed, $offered);
+
         $work = $this->promptFor($offered);
 
         yield StateReplyDecision::deny(AgentText::of('core.stop.work_waiting', ['work' => $work]));

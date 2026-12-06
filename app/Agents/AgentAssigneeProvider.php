@@ -15,7 +15,6 @@ use App\Sessions\Exceptions\AgentNotAvailable;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssigneeName;
 use App\Support\IdListPage;
-use App\Support\Lifecycle\AgentLockService;
 use App\Support\Resolver\Attributes\Resolver;
 
 /**
@@ -34,7 +33,6 @@ final readonly class AgentAssigneeProvider implements AssigneeProvider
         // ----------[ Dependencies ]----------
 
         private CurrentActor $actors,
-        private AgentLockService $lifecycle,
 
     ) {}
 
@@ -46,7 +44,7 @@ final readonly class AgentAssigneeProvider implements AssigneeProvider
         $this->actors->actor();
 
         try {
-            return $this->lifecycle->lockShared($recipient->id);
+            return AgentResolver::locking()->one($recipient->id)->resolve()->refuseRetired();
         } catch (AgentNotAvailable $unavailable) {
             throw AssigneeUnavailable::forActor($recipient, $unavailable);
         }
@@ -60,7 +58,7 @@ final readonly class AgentAssigneeProvider implements AssigneeProvider
         $this->actors->actor();
 
         try {
-            return $this->lifecycle->lockExclusiveActive($recipient->id);
+            return AgentResolver::locking()->one($recipient->id)->resolve()->refuseRetired();
         } catch (AgentNotAvailable $unavailable) {
             throw AssigneeUnavailable::forActor($recipient, $unavailable);
         }

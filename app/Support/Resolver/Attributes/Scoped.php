@@ -10,10 +10,8 @@ use Attribute;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * The scopes a class's resolvers read inside. On the class it names what is scoped, then the scopes: one model, a list
- * of models, or an interface for every model that implements it, #[Scoped(SessionRecord::class, new SessionScope)].
- * On one parameter it names only the scopes that replace the class's, #[Scoped([AuthenticatedActor::class])], or
- * #[Scoped] for none.
+ * The scopes a class's resolvers read inside. On the class it names what is scoped (a model, a list of models or an
+ * interface) and then the scopes; on one parameter it names only the scopes that replace the class's, or none.
  */
 #[Attribute(Attribute::TARGET_CLASS | Attribute::TARGET_PARAMETER | Attribute::IS_REPEATABLE)]
 final readonly class Scoped

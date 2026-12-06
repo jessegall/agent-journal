@@ -60,6 +60,7 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
         // A run that ran no segment has no newest node: its read is the explicit empty one, still told to its agent.
         if ($this->run->hasAnyFor($run->id)->resolve()) {
             $newestNode = $this->run->newestNodeFor($run->id)->resolve();
+
             $tail = (yield from Child::run(new ReadOutputTailCommand($run->id, $newestNode, $command->stream, $command->lines)))->get();
         }
 

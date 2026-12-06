@@ -10,13 +10,17 @@ use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\Ternary;
+use PhpParser\Node\Expr\Yield_;
+use PhpParser\Node\Expr\YieldFrom;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Catch_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Else_;
 use PhpParser\Node\Stmt\ElseIf_;
+use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Finally_;
 use PhpParser\Node\Stmt\Nop;
 use PhpParser\NodeFinder;
@@ -75,7 +79,7 @@ final readonly class PublicMethodStoryScan implements FileScan
 
     public function key(): string
     {
-        return 'public-method-stories-3';
+        return 'public-method-stories-4';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -125,7 +129,32 @@ final readonly class PublicMethodStoryScan implements FileScan
 
     private static function isCountedStatement(Stmt $statement): bool
     {
-        return ! in_array($statement::class, self::UNCOUNTED_STATEMENTS, true);
+        return ! in_array($statement::class, self::UNCOUNTED_STATEMENTS, true) && ! self::yieldsChildDirectly($statement);
+    }
+
+    /**
+     * Whether the statement yields a child command itself, alone or to use its result: a step of the story. A yield
+     * from a method of the class hands the steps on and counts.
+     */
+    private static function yieldsChildDirectly(Stmt $statement): bool
+    {
+        if (! $statement instanceof Expression) {
+            return false;
+        }
+
+        $finder = new NodeFinder();
+        $delegations = array_filter($finder->findInstanceOf([$statement], YieldFrom::class), self::handsOnToMethod(...));
+
+        if ($delegations !== []) {
+            return false;
+        }
+
+        return $finder->findFirst([$statement], static fn (Node $node) => $node instanceof Yield_ || $node instanceof YieldFrom) !== null;
+    }
+
+    private static function handsOnToMethod(YieldFrom $yielded): bool
+    {
+        return $yielded->expr instanceof MethodCall;
     }
 
     /**

@@ -17,11 +17,11 @@ use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\DriverService;
 use App\Resolvers\Accounts\AccountResolver;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionSwitchResolver;
 use App\Sessions\AgentSessionService;
 use App\Sessions\Models\SessionSwitch;
-use App\Support\Lifecycle\AgentLockService;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
@@ -33,6 +33,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
     /**
      * @param  AccountResolver<Account>  $account
      * @param  AgentSessionResolver<AgentSession>  $lockedAgentSessionResolver
+     * @param  AgentResolver<Agent>  $agent
      */
     public function __construct(
 
@@ -50,12 +51,14 @@ final readonly class SwitchAgentHandler implements CommandHandler
         #[Resolver]
         private SessionSwitchResolver $switch,
 
+        #[Bind, Lock]
+        private AgentResolver $agent,
+
         // ----------[ Dependencies ]----------
 
         private DriverService $drivers,
         private AgentSessionService $sessions,
         private AgentStopService $stops,
-        private AgentLockService $lifecycle,
 
     ) {}
 
@@ -70,8 +73,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
      */
     public function handle(SwitchAgentCommand $command): Generator
     {
-        $agent = $this->lifecycle->lockExclusiveActive($command->agentId);
-        $this->sessions->holdChangeLock($agent->id);
+        $agent = $this->agent->resolve()->refuseRetired();
         $driver = $this->drivers->get($command->driver);
         $driver->assertStartableByJournal();
         $account = $this->accountFor($command, $driver);

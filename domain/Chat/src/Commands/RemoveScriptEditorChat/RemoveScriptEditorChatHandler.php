@@ -54,6 +54,7 @@ final readonly class RemoveScriptEditorChatHandler extends ChatCommandHandler
         yield new RetireAgentCommand($binding->agent_id);
 
         yield new LeaveInboxCommand($binding->inbox_id, [$owner, ActorReference::forAgent($binding->agent_id)]);
+
         $binding->remove($this->clock->now());
 
         return null;

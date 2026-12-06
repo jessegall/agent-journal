@@ -31,7 +31,9 @@ final readonly class ResetSettingsOverridesHandler implements CommandHandler
 
         foreach ($this->changedSettings($command) as $setting) {
             $reference = new SettingReference($setting->identity->owner, $setting->identity->key);
+
             $change = (yield from Child::run(new ResetSettingCommand($reference, $revision)))->get();
+
             $revision = $change->revision;
         }
 

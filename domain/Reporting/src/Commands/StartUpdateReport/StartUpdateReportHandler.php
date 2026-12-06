@@ -34,7 +34,9 @@ final readonly class StartUpdateReportHandler extends ReportingCommandHandler
     public function handle(StartUpdateReportCommand $command): Generator
     {
         $window = $this->start->window();
+
         $agentId = (yield from Child::run(new StartAgentCommand($this->start->agent())))->get();
+
         $reporter = ActorReference::forAgent($agentId);
         $run = ReporterRun::create($reporter, $window->from, $window->until);
 

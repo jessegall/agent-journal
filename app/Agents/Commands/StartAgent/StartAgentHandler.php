@@ -73,6 +73,7 @@ final readonly class StartAgentHandler implements CommandHandler
         $agent = $this->startInProjects($start, $parent, $profile);
 
         yield new ProvisionActorInboxCommand(ActorReference::of($agent), $agent->name);
+
         $this->sessions->start($agent, $driver->key(), $start->accountId, $start->model, $start->effort);
 
         return $agent->id;

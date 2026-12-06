@@ -80,6 +80,7 @@ final readonly class InstallShippedReaderHandler implements CommandHandler
         $draftKey = "shipped-{$reader->tool}-{$reader->version}";
 
         yield new ProposeShellRuleCommand($requestId, $draftKey, $reader->proposalReplacing($core));
+
         $runs = [];
 
         foreach ($reader->samples() as $sample) {
@@ -90,6 +91,7 @@ final readonly class InstallShippedReaderHandler implements CommandHandler
 
         $readerId = (yield from Child::run(new ProposeReaderCommand($requestId, 1, $reader->reader)))->get();
         $proofId = (yield from Child::run(new ProveReaderCommand($requestId, $readerId, $runs)))->get();
+
         $proposal = $this->proposal->forShellRequest($requestId)->one()->resolve();
 
         if ($proposal->status !== ProposalStatus::Approved) {

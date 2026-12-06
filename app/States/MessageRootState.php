@@ -138,6 +138,7 @@ final class MessageRootState extends SessionRootState
 
         foreach ($inboxes as $inboxId) {
             $start = new InboxReading($inboxId, $agent->id);
+
             $accepted = yield $this->states->make($start);
 
             if (! $accepted) {
@@ -162,6 +163,7 @@ final class MessageRootState extends SessionRootState
 
         foreach ($messages as $message) {
             $start = new ReplyMessageStart($message, $agent->id);
+
             $accepted = yield $this->states->make($start);
 
             if (! $accepted) {

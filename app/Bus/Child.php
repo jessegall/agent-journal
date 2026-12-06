@@ -26,6 +26,7 @@ final class Child
         /**
          * @var Option<TResult> $result the bus gives back every child's result as an Option of its command's result
          */
+
         $result = yield $command;
 
         return $result;
