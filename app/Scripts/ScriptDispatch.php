@@ -17,6 +17,7 @@ use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
 use BackedEnum;
+use PhpOption\Option;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
@@ -97,7 +98,7 @@ final readonly class ScriptDispatch
         foreach ($call->arguments as $argument) {
             $parameter = $parameters[$argument->name] ?? throw self::invalid($range);
             $supplied[$argument->name] = true;
-            $type = $parameter->type()->getOrElse(null);
+            $type = $parameter->type();
 
             if ($argument->path === []) {
                 $this->literal($argument->literal, $type, $range);
@@ -108,7 +109,7 @@ final readonly class ScriptDispatch
             $path = implode('.', $argument->path);
             $field = $fields[$path] ?? throw self::invalid($range);
 
-            if (! $field->isNamed() || ! $this->isInputTypeAccepted($type, $field->name(), $field->allowsNull)) {
+            if (! $field->isNamed() || ! $this->isInputAccepted($type, $field->name(), $field->allowsNull)) {
                 throw self::invalid($range);
             }
         }
@@ -131,7 +132,7 @@ final readonly class ScriptDispatch
 
         foreach ($call->arguments as $argument) {
             $parameter = $parameters[$argument->name];
-            $type = $parameter->type()->getOrElse(null);
+            $type = $parameter->type();
             $value = $argument->literal;
 
             if ($argument->path === []) {
@@ -172,9 +173,18 @@ final readonly class ScriptDispatch
         return $parameters;
     }
 
-    private function literal(mixed $value, DeclaredType|null $type, ScriptRange $range): mixed
+    /**
+     * @param  Option<DeclaredType>  $declared
+     */
+    private function literal(mixed $value, Option $declared, ScriptRange $range): mixed
     {
-        if ($type === null || $type->accepts($value) || ($type->isNamedAs('float') && is_int($value))) {
+        if ($declared->isEmpty()) {
+            return $value;
+        }
+
+        $type = $declared->get();
+
+        if ($type->accepts($value) || ($type->isNamedAs('float') && is_int($value))) {
             return $value;
         }
 
@@ -213,12 +223,18 @@ final readonly class ScriptDispatch
         return $declaration->isSubclassOf(Data::class) || $declaration->isSubclassOf(Dto::class);
     }
 
-    private function isInputTypeAccepted(DeclaredType|null $type, string $given, bool $allowsNull): bool
+    /**
+     * Whether a field of the given type may fill a parameter of the declared type; an untyped parameter takes any.
+     *
+     * @param  Option<DeclaredType>  $declared
+     */
+    private function isInputAccepted(Option $declared, string $given, bool $allowsNull): bool
     {
-        if ($type === null) {
-            return true;
-        }
+        return $declared->isEmpty() || $this->isInputTypeAccepted($declared->get(), $given, $allowsNull);
+    }
 
+    private function isInputTypeAccepted(DeclaredType $type, string $given, bool $allowsNull): bool
+    {
         if ($allowsNull && ! $type->allowsNull) {
             return false;
         }
