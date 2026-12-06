@@ -9,6 +9,7 @@ use App\Inboxes\Models\Inbox;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Concerns\IsReadOnly;
+use App\Support\Eloquent\Contracts\RootModel;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -19,27 +20,19 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use PhpOption\Option;
 
 /**
- * An inbox seen as a chat: the same row, with the records a chat has of its own, such as the marks shown in it.
+ * An inbox seen as a chat: the same record, with the records a chat has of its own, such as the marks shown in it.
  *
  * @property-read Collection<int, ActivityMark> $marks
  * @property-read Collection<int, DockEntry> $dockEntries
  * @property-read ScriptEditorBinding|null $scriptEditor
  */
-final class Chat extends Inbox
+final class Chat extends Inbox implements RootModel
 {
     use IsReadOnly;
 
     protected $table = 'inboxes';
 
     // ----------[ Getters ]----------
-
-    /**
-     * A chat is linked and named as the inbox it is.
-     */
-    public function getMorphClass(): string
-    {
-        return Inbox::linkType();
-    }
 
     /**
      * The entry that docks the source in this chat, none when it is not docked here.
@@ -88,7 +81,7 @@ final class Chat extends Inbox
      */
     public function dockEntries(): HasMany
     {
-        return $this->hasMany(DockEntry::class, 'inbox_id');
+        return $this->hasMany(DockEntry::class, 'chat_id');
     }
 
     /**

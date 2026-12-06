@@ -35,7 +35,7 @@ final class DockProjectedSourceTest extends TestCase
         $first = $this->journal->run($command)->get();
         $again = $this->journal->run($command)->get();
 
-        $entry = DockEntry::query()->where('inbox_id', $chat)->sole();
+        $entry = DockEntry::query()->where('chat_id', $chat)->sole();
         $this->assertSame($first, $again);
         $this->assertSame($entry->id, $first);
         $this->assertSame(ProcessRun::linkType(), $entry->dockable_type);

@@ -75,7 +75,6 @@
     "app/Resolvers/Skills/SkillRevisionResolver.php: resolver of a child SkillRevision": 1,
     "domain/Chat/src/Models/ChatMessage.php: static read ChatMessage::groupAfter": 1,
     "domain/Chat/src/Resolvers/ActivityMarkResolver.php: resolver of a child ActivityMark": 1,
-    "domain/Chat/src/Resolvers/ChatResolver.php: resolver of a child Chat": 1,
     "domain/Chat/src/Resolvers/MessagePinResolver.php: resolver of a child MessagePin": 1,
     "domain/Chat/src/Resolvers/NumberGroupResolver.php: resolver of a child NumberGroup": 1,
     "domain/Chat/src/Resolvers/ProcessCardResolver.php: resolver of a child ProcessCard": 1,
