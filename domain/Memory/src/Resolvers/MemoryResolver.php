@@ -30,6 +30,8 @@ use PhpOption\Option;
  * @implements ResolvesRecordsContract<Memory>
  *
  * @method static ScopedRecords<Memory, MemoryResolver<Memory> & RecordResolver<Memory>, MemoryResolver<Option<Memory>> & OptionResolver<Memory>, MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>, MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>> ownedForUpdate()
+ * @method static ScopedRecords<Memory, MemoryResolver<Memory> & RecordResolver<Memory>, MemoryResolver<Option<Memory>> & OptionResolver<Memory>, MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>, MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>> ownedPage(ActorReference $owner, int $page, int $size)
+ * @method static ScopedRecords<Memory, MemoryResolver<Memory> & RecordResolver<Memory>, MemoryResolver<Option<Memory>> & OptionResolver<Memory>, MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>, MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>> ownedWithId(ActorReference $owner, string $id)
  */
 class MemoryResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -83,5 +85,43 @@ class MemoryResolver extends ModelResolver implements ResolvesRecordsContract
     private static function readHasAnyOf(JournalBuilder $query, ActorReference $owner): bool
     {
         return $query->ownedBy($owner)->exists();
+    }
+
+    /**
+     * One page of the owner's memories, heaviest first.
+     *
+     * @return ScopedRecords<Memory, MemoryResolver<Memory> & RecordResolver<Memory>, MemoryResolver<Option<Memory>> & OptionResolver<Memory>, MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>, MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>>
+     */
+    protected static function scopeOwnedPage(ActorReference $owner, int $page, int $size): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($owner)->orderByDesc('weight')->orderBy('id')->forPage($page, $size));
+    }
+
+    /**
+     * How many memories the owner keeps.
+     *
+     * @return MemoryResolver<int>
+     */
+    public static function countOwned(ActorReference $owner): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readCountOwned($query, $owner));
+    }
+
+    /**
+     * @param  JournalBuilder<Memory>  $query
+     */
+    private static function readCountOwned(JournalBuilder $query, ActorReference $owner): int
+    {
+        return $query->ownedBy($owner)->count();
+    }
+
+    /**
+     * The owner's memory with this id.
+     *
+     * @return ScopedRecords<Memory, MemoryResolver<Memory> & RecordResolver<Memory>, MemoryResolver<Option<Memory>> & OptionResolver<Memory>, MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>, MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>>
+     */
+    protected static function scopeOwnedWithId(ActorReference $owner, string $id): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($owner)->whereKey($id));
     }
 }

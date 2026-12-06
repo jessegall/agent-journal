@@ -13,6 +13,7 @@ use App\Support\Resolver\OptionResolver;
 use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
+use Carbon\CarbonImmutable;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Resolvers\Generated\CommentResolverMakers;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -30,6 +31,13 @@ use PhpOption\Option;
  * @implements ResolvesRecordsContract<Comment>
  *
  * @method static ScopedRecords<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>> submittedAs(ActorReference $actor, string $submissionKey)
+ * @method static ScopedRecords<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>> onTarget(string $type, string $id, int $limit)
+ * @method static ScopedRecords<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>> onTargetAfter(string $type, string $id, string $afterId, int $limit)
+ * @method static ScopedRecords<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>> onTargetWithId(string $type, string $id, string $commentId)
+ * @method static ScopedRecords<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>> publicExcerpts(string $type, string $id, int $characters, int $limit)
+ * @method static ScopedRecords<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>> publicExcerptsAfter(string $type, string $id, CarbonImmutable $writtenAt, string $afterId, int $characters, int $limit)
+ * @method static ScopedRecords<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>> targetsAmong(list<string> $ids)
+ * @method static ScopedRecords<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>> anchoredAmong(list<string> $ids)
  */
 class CommentResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -46,5 +54,77 @@ class CommentResolver extends ModelResolver implements ResolvesRecordsContract
     protected static function scopeSubmittedAs(ActorReference $actor, string $submissionKey): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->submittedAs($actor, $submissionKey));
+    }
+
+    /**
+     * The first comments on the record, oldest first, with their anchors.
+     *
+     * @return ScopedRecords<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>>
+     */
+    protected static function scopeOnTarget(string $type, string $id, int $limit): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->onTarget($type, $id)->withAnchor()->limit($limit));
+    }
+
+    /**
+     * The comments on the record after this one, oldest first, with their anchors.
+     *
+     * @return ScopedRecords<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>>
+     */
+    protected static function scopeOnTargetAfter(string $type, string $id, string $afterId, int $limit): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->onTarget($type, $id)->withAnchor()->where('id', '>', $afterId)->limit($limit));
+    }
+
+    /**
+     * The comment with this id on the record, with its anchor.
+     *
+     * @return ScopedRecords<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>>
+     */
+    protected static function scopeOnTargetWithId(string $type, string $id, string $commentId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->onTarget($type, $id)->withAnchor()->whereKey($commentId));
+    }
+
+    /**
+     * The first public comments on the record as excerpts, in order.
+     *
+     * @return ScopedRecords<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>>
+     */
+    protected static function scopePublicExcerpts(string $type, string $id, int $characters, int $limit): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->publiclyOrderedOn($type, $id)->excerpts($characters)->limit($limit));
+    }
+
+    /**
+     * The public comments on the record written after this point, as excerpts, in order.
+     *
+     * @return ScopedRecords<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>>
+     */
+    protected static function scopePublicExcerptsAfter(string $type, string $id, CarbonImmutable $writtenAt, string $afterId, int $characters, int $limit): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->publiclyOrderedOn($type, $id)->writtenAfter($writtenAt, $afterId)->excerpts($characters)->limit($limit));
+    }
+
+    /**
+     * These comments with only the record each is on.
+     *
+     * @param  list<string>  $ids
+     * @return ScopedRecords<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>>
+     */
+    protected static function scopeTargetsAmong(array $ids): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->select(['id', 'target_type', 'target_id']));
+    }
+
+    /**
+     * These comments with their anchors.
+     *
+     * @param  list<string>  $ids
+     * @return ScopedRecords<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>>
+     */
+    protected static function scopeAnchoredAmong(array $ids): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->withAnchor());
     }
 }

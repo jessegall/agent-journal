@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Domain\Comments\Repositories;
 
 use App\Support\Data\RecordIdentity;
+use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Domain\Comments\Contracts\PublicCommentRepository as PublicCommentResolverContract;
 use Domain\Comments\Models\Comment;
+use Domain\Comments\Resolvers\CommentResolver;
 use Domain\Comments\Support\PublicComment;
 use Domain\Comments\Support\PublicCommentPage;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 
 /**
  * A parent's comments for a public share, oldest first with the id breaking ties, each read as an excerpt the
@@ -18,6 +20,11 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final readonly class PublicCommentRepository implements PublicCommentResolverContract
 {
+    public function __construct(
+        #[Resolver]
+        private CommentResolver $commentResolver,
+    ) {}
+
     public function pageOf(RecordIdentity $parent, int $limit, string|null $after): PublicCommentPage
     {
         $size = max(1, min($limit, self::LARGEST_PAGE));
@@ -40,15 +47,17 @@ final readonly class PublicCommentRepository implements PublicCommentResolverCon
     /** @return Collection<int, Comment> */
     private function commentsAfter(RecordIdentity $parent, string|null $after, int $limit): Collection
     {
-        $query = Comment::query()->publiclyOrderedOn($parent->type, $parent->id);
+        $characters = self::EXCERPT_CHARACTERS;
 
-        if ($after !== null) {
-            [$writtenAt, $id] = explode('|', $after, 2) + [1 => ''];
-            $date = CarbonImmutable::parse($writtenAt);
-            $query->writtenAfter($date, $id);
+        if ($after === null) {
+            return $this->commentResolver->publicExcerpts($parent->type, $parent->id, $characters, $limit)->many()->resolve();
         }
 
-        return $query->excerpts(self::EXCERPT_CHARACTERS)->limit($limit)->get();
+        [$writtenAt, $id] = explode('|', $after, 2) + [1 => ''];
+        $date = CarbonImmutable::parse($writtenAt);
+        $excerpts = $this->commentResolver->publicExcerptsAfter($parent->type, $parent->id, $date, $id, $characters, $limit);
+
+        return $excerpts->many()->resolve();
     }
 
     private static function publicCommentOf(Comment $comment): PublicComment

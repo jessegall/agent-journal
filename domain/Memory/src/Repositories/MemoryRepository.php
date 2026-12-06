@@ -6,43 +6,41 @@ namespace Domain\Memory\Repositories;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Records\Exceptions\RecordUnavailable;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Memory\Contracts\MemoryRepository as MemoryResolverContract;
 use Domain\Memory\Dtos\MemoryCard;
 use Domain\Memory\Dtos\MemoryPage;
 use Domain\Memory\Models\Memory;
+use Domain\Memory\Resolvers\MemoryResolver;
 
 /**
  * Reads one page of the memories of this request's actor, heaviest first.
  */
 final readonly class MemoryRepository implements MemoryResolverContract
 {
-    public function __construct(private CurrentActor $actors) {}
+    public function __construct(
+        private CurrentActor $actors,
+        #[Resolver]
+        private MemoryResolver $memoryResolver,
+    ) {}
 
     public function owned(int $page): MemoryPage
     {
         $owner = $this->actors->actor();
-        $query = Memory::query()->ownedBy($owner);
-        $total = $query->clone()->count();
-
-        $cards = $query->orderByDesc('weight')->orderBy('id')->forPage(
-            $page,
-            self::PER_PAGE,
-        )->limit(self::PER_PAGE)->get()
-            ->map(fn (Memory $memory) => self::cardOf($memory))
-            ->all();
+        $total = $this->memoryResolver->countOwned($owner)->resolve();
+        $memories = $this->memoryResolver->ownedPage($owner, $page, self::PER_PAGE)->many()->resolve();
+        $cards = $memories->map(self::cardOf(...))->all();
 
         return new MemoryPage(array_values($cards), $page, self::PER_PAGE, $total);
     }
 
     public function memory(string $memoryId): MemoryCard
     {
-        $memory = Memory::query()->ownedBy($this->actors->actor())->whereKey($memoryId)->first();
+        $owner = $this->actors->actor();
+        $unavailable = RecordUnavailable::forModel(Memory::class, $memoryId);
+        $memory = $this->memoryResolver->ownedWithId($owner, $memoryId)->refusing($unavailable)->one()->resolve();
 
-        if ($memory !== null) {
-            return self::cardOf($memory);
-        }
-
-        throw RecordUnavailable::forModel(Memory::class, $memoryId);
+        return self::cardOf($memory);
     }
 
     private static function cardOf(Memory $memory): MemoryCard

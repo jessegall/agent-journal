@@ -9,9 +9,11 @@ use App\Records\Contracts\RecordRepository;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\Pages\Data\RecordCard;
 use App\Support\Data\RecordIdentity;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Comments\Models\Comment;
+use Domain\Comments\Resolvers\CommentResolver;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
@@ -24,7 +26,11 @@ final readonly class CommentRecordProvider implements RecordProvider
 {
     private const int EXCERPT_CHARACTERS = 120;
 
-    public function __construct(private RecordRepository $records) {}
+    public function __construct(
+        private RecordRepository $records,
+        #[Resolver]
+        private CommentResolver $commentResolver,
+    ) {}
 
     public function referenceWord(): string
     {
@@ -43,9 +49,8 @@ final readonly class CommentRecordProvider implements RecordProvider
 
     public function requireReadable(RecordIdentity $record): Comment
     {
-        $comment = Comment::query()->whereKey($record->id)->firstOr(
-            RecordUnavailable::throwing()->forActor($record),
-        );
+        $unavailable = RecordUnavailable::forActor($record);
+        $comment = $this->commentResolver->ofId($record->id)->refusing($unavailable)->one()->resolve();
 
         $this->records->requireReadable($comment->target);
 
@@ -59,21 +64,18 @@ final readonly class CommentRecordProvider implements RecordProvider
 
     public function visibleCards(array $records): array
     {
-        $targets = Comment::query()->whereKey(
-            array_map(fn (RecordIdentity $record) => $record->id, $records),
-        )->get(['id', 'target_type', 'target_id']);
+        $requestedIds = array_map(fn (RecordIdentity $record) => $record->id, $records);
+        $targets = $this->commentResolver->targetsAmong($requestedIds)->many()->resolve();
 
         $visibleTargets = $this->visibleTargets($targets);
 
-        $shown = $targets->filter(
+        $shownComments = $targets->filter(
             fn (Comment $comment) => isset($visibleTargets[$comment->target_type.' '.$comment->target_id]),
-        )->pluck('id')->all();
+        );
+        $shown = array_values($shownComments->map(static fn (Comment $comment) => $comment->id)->all());
 
-        $comments = Comment::query()
-            ->whereKey($shown)
-            ->withAnchor()
-            ->get()
-            ->keyBy('id');
+        $anchored = $this->commentResolver->anchoredAmong($shown)->many()->resolve();
+        $comments = $anchored->keyBy('id');
 
         $cards = [];
 

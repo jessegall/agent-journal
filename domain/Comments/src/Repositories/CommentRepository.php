@@ -13,9 +13,14 @@ use App\Records\Reads\Contracts\TextContent;
 use App\Support\ActorNameRegistry;
 use App\Support\Data\RecordIdentity;
 use App\Support\Data\TextSelection;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\IdListPage;
 use App\Support\MarkdownText;
+use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
 use App\Support\Text\Data\TextAnchor;
 use App\Support\Text\Dtos\TextVersion;
 use Domain\Comments\Contracts\CommentRepository as CommentResolverContract;
@@ -27,8 +32,12 @@ use Domain\Comments\Data\TextCommentView;
 use Domain\Comments\Exceptions\CommentUnavailable;
 use Domain\Comments\Exceptions\TargetNotCommentable;
 use Domain\Comments\Models\Comment;
+use Domain\Comments\Resolvers\CommentResolver;
 use Domain\Comments\Support\CommentDetailsFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * Reads comments only through their record: the record is authorized first, then only its own comments are read. A
@@ -36,17 +45,19 @@ use Illuminate\Database\Eloquent\Model;
  */
 final readonly class CommentRepository implements CommentResolverContract
 {
-    public function __construct(private RecordRepository $records, private ActorBatchLabelProvider $labels) {}
+    public function __construct(
+        private RecordRepository $records,
+        private ActorBatchLabelProvider $labels,
+        #[Resolver]
+        private CommentResolver $commentResolver,
+    ) {}
 
     public function list(RecordIdentity $target, IdListPage $page): CommentList
     {
         $record = $this->commentable($target);
         $card = $this->records->card($target);
 
-        $comments = self::commentsOf($record)
-            ->when($page->afterId !== null, fn ($query) => $query->where('id', '>', $page->afterId))
-            ->limit($page->limit + 1)
-            ->get();
+        $comments = $this->commentsOn($record, $page)->many()->resolve();
 
         $shown = $comments->take($page->limit);
 
@@ -73,9 +84,10 @@ final readonly class CommentRepository implements CommentResolverContract
     ): RecordCommentLocation|TextCommentLocation {
         $record = $this->commentable($target);
 
-        $comment = self::commentsOf($record)->whereKey($commentId)->firstOr(
-            CommentUnavailable::throwing()->for($commentId),
-        );
+        $type = $record->getMorphClass();
+        $id = (string) $record->getKey();
+        $unavailable = CommentUnavailable::for($commentId);
+        $comment = $this->commentResolver->onTargetWithId($type, $id, $commentId)->refusing($unavailable)->one()->resolve();
 
         $card = $this->records->card($target);
 
@@ -97,13 +109,21 @@ final readonly class CommentRepository implements CommentResolverContract
     }
 
     /**
-     * The comments on one record, oldest first.
+     * The comments on the record the page shows, one more than its limit so the page knows whether more follow.
      *
-     * @return JournalBuilder<Comment>
+     * @return ScopedRecords<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>>
      */
-    private static function commentsOf(Model $record): JournalBuilder
+    private function commentsOn(Model $record, IdListPage $page): ScopedRecords
     {
-        return Comment::query()->onTarget($record->getMorphClass(), (string) $record->getKey())->withAnchor();
+        $type = $record->getMorphClass();
+        $id = (string) $record->getKey();
+        $limit = $page->limit + 1;
+
+        if ($page->afterId === null) {
+            return $this->commentResolver->onTarget($type, $id, $limit);
+        }
+
+        return $this->commentResolver->onTargetAfter($type, $id, $page->afterId, $limit);
     }
 
     private function commentable(RecordIdentity $target): Model&Commentable
