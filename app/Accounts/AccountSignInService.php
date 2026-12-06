@@ -34,6 +34,7 @@ use Closure;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Str;
+use PhpOption\Option;
 use SensitiveParameter;
 
 /**
@@ -86,9 +87,11 @@ final readonly class AccountSignInService
 
     private function openAttempt(DriverKey $driver, SignInMethod $method, string|null $accountId): SignInAttempt
     {
-        $running = $this->liveAttempt($driver, $method, $accountId);
+        $live = $this->liveAttempt($driver, $method, $accountId);
 
-        if ($running !== null) {
+        if ($live->isDefined()) {
+            $running = $live->get();
+
             if ($running->method !== $method) {
                 throw SignInRefused::anotherMethod($running->id);
             }
@@ -105,13 +108,16 @@ final readonly class AccountSignInService
         return $attempt;
     }
 
-    private function liveAttempt(DriverKey $driver, SignInMethod $method, string|null $accountId): SignInAttempt|null
+    /**
+     * @return Option<SignInAttempt>
+     */
+    private function liveAttempt(DriverKey $driver, SignInMethod $method, string|null $accountId): Option
     {
         if ($accountId === null) {
-            return $this->signInAttemptResolver->liveFor($driver, $method, null)->optional()->resolve()->getOrElse(null);
+            return $this->signInAttemptResolver->liveFor($driver, $method, null)->optional()->resolve();
         }
 
-        return $this->signInAttemptResolver->liveOfAccount($accountId)->optional()->resolve()->getOrElse(null);
+        return $this->signInAttemptResolver->liveOfAccount($accountId)->optional()->resolve();
     }
 
     /**

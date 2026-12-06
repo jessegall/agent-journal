@@ -15,6 +15,7 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
+use PhpOption\Option;
 
 #[AtomicChildren('A restart of an idle session is applied with it.')]
 final readonly class RestartAgentHandler implements CommandHandler
@@ -35,11 +36,13 @@ final readonly class RestartAgentHandler implements CommandHandler
      */
     public function handle(RestartAgentCommand $command): Generator
     {
-        $session = $this->lockedLiveSession($command->agentId);
+        $live = $this->lockedLiveSession($command->agentId);
 
-        if ($session === null) {
+        if ($live->isEmpty()) {
             return null;
         }
+
+        $session = $live->get();
 
         $found = $this->agentRestartResolver->openOfAgent($command->agentId)->optional()->resolve();
 
@@ -60,10 +63,13 @@ final readonly class RestartAgentHandler implements CommandHandler
         return $restart->id;
     }
 
-    private function lockedLiveSession(string $agentId): AgentSession|null
+    /**
+     * @return Option<AgentSession>
+     */
+    private function lockedLiveSession(string $agentId): Option
     {
         $this->agentResolver->forFolderChange($agentId)->one()->resolve();
 
-        return $this->agentSessionResolver->liveOf($agentId)->optional()->resolve()->getOrElse(null);
+        return $this->agentSessionResolver->liveOf($agentId)->optional()->resolve();
     }
 }
