@@ -49,7 +49,7 @@ trait ArrangesProfiles
      */
     public function savedProfileDraft(ProfileKey $key, ScriptSource $source): self
     {
-        $this->run(new SaveProfileDraftCommand($key, ProfileDraft::createForProfile($key)->revision, $source));
+        $this->run(new SaveProfileDraftCommand($key, ProfileDraftResolver::forProfile($key)->resolve()->revision, $source));
 
         return $this;
     }

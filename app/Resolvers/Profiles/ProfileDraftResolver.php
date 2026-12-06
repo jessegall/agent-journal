@@ -47,4 +47,62 @@ class ProfileDraftResolver extends ModelResolver implements ResolvesRecordsContr
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->with('currentRevision')->ofProfile($profile));
     }
+
+    /**
+     * The profile's draft, or an empty one at revision 0 when nobody saved one yet.
+     *
+     * @return ProfileDraftResolver<ProfileDraft>
+     */
+    public static function forProfile(ProfileKey $profile): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readForProfile($query, $profile));
+    }
+
+    /**
+     * The profile's draft with its current revision, locked, for an edit; the caller has made sure it exists.
+     *
+     * @return ProfileDraftResolver<ProfileDraft>
+     */
+    public static function lockedFor(ProfileKey $profile): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLockedOfProfiles($query, [$profile->key])[$profile->key]);
+    }
+
+    /**
+     * The drafts of these profiles with their current revisions, locked, by profile key.
+     *
+     * @param  list<string>  $profiles
+     * @return ProfileDraftResolver<array<string, ProfileDraft>>
+     */
+    public static function lockedOfProfiles(array $profiles): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLockedOfProfiles($query, $profiles));
+    }
+
+    /**
+     * @param  JournalBuilder<ProfileDraft>  $query
+     */
+    private static function readForProfile(JournalBuilder $query, ProfileKey $profile): ProfileDraft
+    {
+        $existing = $query->with('currentRevision')->ofProfile($profile)->first();
+
+        return $existing ?? ProfileDraft::emptyFor($profile);
+    }
+
+    /**
+     * @param  JournalBuilder<ProfileDraft>  $query
+     * @param  list<string>  $profiles
+     * @return array<string, ProfileDraft>
+     */
+    private static function readLockedOfProfiles(JournalBuilder $query, array $profiles): array
+    {
+        return $query
+            ->locked()
+            ->ofProfiles($profiles)
+            ->inProfileOrder()
+            ->with('currentRevision')
+            ->get()
+            ->keyBy('profile_key')
+            ->all();
+    }
 }

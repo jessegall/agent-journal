@@ -8,8 +8,8 @@ use App\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
 use App\Profiles\Commands\SaveScriptRevision\SaveScriptRevisionCommand;
 use App\Profiles\Dtos\DraftReplacement;
 use App\Profiles\Exceptions\ProfileDraftRefused;
-use App\Profiles\Models\ProfileDraft;
 use App\Profiles\ProfileKey;
+use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Scripts\Exceptions\InvalidScript;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -39,6 +39,6 @@ final class SaveScriptRevisionTest extends TestCase
             ProfileDraftRefused::class,
             fn () => $this->journal->run(new SaveScriptRevisionCommand($key, 1, 1)),
         );
-        $this->assertSame($valid, ProfileDraft::createForProfile($key)->sourceAt(1)->text);
+        $this->assertSame($valid, ProfileDraftResolver::forProfile($key)->resolve()->sourceAt(1)->text);
     }
 }

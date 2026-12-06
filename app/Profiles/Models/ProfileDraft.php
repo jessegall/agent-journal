@@ -58,16 +58,10 @@ final class ProfileDraft extends JournalModel
     // ----------[ Constructors ]----------
 
     /**
-     * The profile's draft, or an empty one at revision 0 when nobody saved one yet.
+     * An empty draft of the profile at revision 0, unsaved, for a profile nobody saved a draft of yet.
      */
-    public static function createForProfile(ProfileKey $profile): self
+    public static function emptyFor(ProfileKey $profile): self
     {
-        $existing = self::query()->with('currentRevision')->ofProfile($profile)->first();
-
-        if ($existing !== null) {
-            return $existing;
-        }
-
         $draft = new self();
         $draft->setEmptyDraft($profile);
 
@@ -75,31 +69,20 @@ final class ProfileDraft extends JournalModel
     }
 
     /**
+     * Gives each of these profiles a draft, keeping the drafts they already have; profiles in key order, so two
+     * callers lock them in the same order.
+     *
      * @param  list<string>  $profiles
-     * @return array<string, self>
      */
-    public static function createForProfiles(array $profiles): array
+    public static function createMissing(array $profiles): void
     {
-        if ($profiles === []) {
-            return [];
-        }
-
         sort($profiles);
 
         foreach ($profiles as $profile) {
             $draft = new self();
-
             $draft->setRawAttributes(['id' => (string) Str::ulid(), 'profile_key' => $profile]);
-
             $draft->insertIfAbsent();
         }
-
-        return self::findLockedOfProfiles($profiles);
-    }
-
-    public static function createForEditing(ProfileKey $profile): self
-    {
-        return self::createForProfiles([$profile->key])[$profile->key];
     }
 
     // ----------[ Mutations ]----------
@@ -289,23 +272,6 @@ final class ProfileDraft extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The drafts of these profiles with their current revisions, locked, by profile key.
-     *
-     * @param  list<string>  $profiles
-     * @return array<string, self>
-     */
-    public static function findLockedOfProfiles(array $profiles): array
-    {
-        return self::locked()
-            ->ofProfiles($profiles)
-            ->inProfileOrder()
-            ->with('currentRevision')
-            ->get()
-            ->keyBy('profile_key')
-            ->all();
-    }
 
     // ----------[ Scopes ]----------
 

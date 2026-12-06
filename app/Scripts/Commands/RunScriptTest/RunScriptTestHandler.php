@@ -10,6 +10,7 @@ use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\ProfileDraft;
 use App\Profiles\Models\ScriptEditorBinding;
+use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Scripts\Contracts\ScriptChecker;
 use App\Scripts\Data\ScriptSource;
 use App\Scripts\Data\ScriptTestRunReceipt;
@@ -17,6 +18,7 @@ use App\Scripts\Models\ScriptTestRun;
 use App\Scripts\Rehearsal\ScriptEventFactory;
 use App\Scripts\ScriptExampleLibrary;
 use App\Sessions\Contracts\ProfileRepository;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class RunScriptTestHandler implements CommandHandler
 {
@@ -26,12 +28,15 @@ final readonly class RunScriptTestHandler implements CommandHandler
         private ScriptEventFactory $events,
         private ScriptRecordings $recordings,
         private ScriptExampleLibrary $examples,
+        #[Resolver]
+        private ProfileDraftResolver $profileDraftResolver,
     ) {}
 
     public function handle(RunScriptTestCommand $command): ScriptTestRunReceipt
     {
         ScriptEditorBinding::assertAccessTo($command->profile, $command->dispatchedBy());
-        $draft = ProfileDraft::createForEditing($command->profile);
+        ProfileDraft::createMissing([$command->profile->key]);
+        $draft = $this->profileDraftResolver->lockedFor($command->profile)->resolve();
         $draft->assertWorkingVersion($command->workingVersion);
         $snapshot = $this->profiles->snapshotFor($command->profile);
         $source = $this->sourceFor($draft, $command);

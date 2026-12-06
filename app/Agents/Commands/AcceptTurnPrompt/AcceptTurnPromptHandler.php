@@ -15,8 +15,8 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
+use App\Resolvers\Sessions\TurnOriginReceiptResolver;
 use App\Sessions\Models\SessionTurn;
-use App\Sessions\Models\TurnOriginReceipt;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
@@ -34,6 +34,8 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
         private MessageResolver $messageResolver,
         #[Resolver]
         private AgentResolver $agentResolver,
+        #[Resolver]
+        private TurnOriginReceiptResolver $turnOriginReceiptResolver,
     ) {}
 
     /**
@@ -71,7 +73,7 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
         $reader = $this->agentResolver->oneById($actor->id)->resolve();
         $messages = $this->messageResolver->unreadIn($binding->inbox_id, $reader, self::EDITOR_MESSAGE_LIMIT)->many()->resolve();
         $origins = $messages->mapWithKeys(fn (Message $message) => [AttentionOrigin::message($message->id)->keyFor($actor) => $message->id]);
-        $accepted = TurnOriginReceipt::resolveMatchingKeys($turn, array_values($origins->keys()->all()));
+        $accepted = $this->turnOriginReceiptResolver->matchingKeys($turn, array_values($origins->keys()->all()))->resolve();
 
         foreach ($accepted as $key) {
             yield new ReadMessageCommand($origins[$key]);

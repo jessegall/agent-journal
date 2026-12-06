@@ -8,8 +8,8 @@ use App\Profiles\Commands\SaveProfileSettingsDraft\SaveProfileSettingsDraftComma
 use App\Profiles\Data\ProfileDriverDefaults;
 use App\Profiles\Data\ProfileSettingsData;
 use App\Profiles\Exceptions\ProfileDraftRefused;
-use App\Profiles\Models\ProfileDraft;
 use App\Profiles\ProfileKey;
+use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\ProfileRevisionResolver;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -31,7 +31,7 @@ final class SaveProfileSettingsDraftTest extends TestCase
         $command = new SaveProfileSettingsDraftCommand($key, 0, $active, $settings);
 
         $this->assertSame(1, $this->journal->asOwner($command));
-        $this->assertSame(0, ProfileDraft::createForProfile($key)->working_version);
+        $this->assertSame(0, ProfileDraftResolver::forProfile($key)->resolve()->working_version);
         $stale = new SaveProfileSettingsDraftCommand(
             $key,
             0,

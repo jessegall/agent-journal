@@ -7,6 +7,7 @@ namespace App\Processes\Readers;
 use App\Profiles\Data\ProfileDraftData;
 use App\Profiles\Models\ProfileDraft;
 use App\Profiles\ProfileKey;
+use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use App\Scripts\Data\ScriptSource;
 
@@ -19,7 +20,7 @@ final readonly class ProfileDraftReader
 
     public function draft(ProfileKey $profile): ProfileDraftData
     {
-        $draft = ProfileDraft::createForProfile($profile);
+        $draft = ProfileDraftResolver::forProfile($profile)->resolve();
 
         return $this->workingCopy($draft);
     }

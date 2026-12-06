@@ -12,8 +12,8 @@ use App\Profiles\Data\ProfileDriverPreference;
 use App\Profiles\Data\ProfileSettingsData;
 use App\Profiles\Dtos\DraftReplacement;
 use App\Profiles\Enums\ModelTier;
-use App\Profiles\Models\ProfileDraft;
 use App\Profiles\ProfileKey;
+use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\ProfileRevisionResolver;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -52,6 +52,6 @@ final class ApplyProfileSettingsTest extends TestCase
         $snapshot = $active->snapshot($key);
         $this->assertSame(ModelTier::Exceptional, $snapshot->preferredTier);
         $this->assertNull($snapshot->start->preferredDriver);
-        $this->assertSame($working, ProfileDraft::createForProfile($key)->workingSource()->text);
+        $this->assertSame($working, ProfileDraftResolver::forProfile($key)->resolve()->workingSource()->text);
     }
 }

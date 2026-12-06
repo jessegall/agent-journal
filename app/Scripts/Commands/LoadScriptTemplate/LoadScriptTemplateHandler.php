@@ -10,16 +10,24 @@ use App\Profiles\Data\ProfileDraftData;
 use App\Profiles\Dtos\DraftReplacement;
 use App\Profiles\Models\ProfileDraft;
 use App\Profiles\Models\ProfileDraftEdit;
+use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Scripts\Enums\TemplateInsertion;
 use App\Scripts\ScriptTemplates;
+use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class LoadScriptTemplateHandler implements CommandHandler
 {
-    public function __construct(private ScriptTemplates $templates, private ProfileDraftReader $drafts) {}
+    public function __construct(
+        private ScriptTemplates $templates,
+        private ProfileDraftReader $drafts,
+        #[Resolver]
+        private ProfileDraftResolver $profileDraftResolver,
+    ) {}
 
     public function handle(LoadScriptTemplateCommand $command): ProfileDraftData
     {
-        $draft = ProfileDraft::createForEditing($command->profile);
+        ProfileDraft::createMissing([$command->profile->key]);
+        $draft = $this->profileDraftResolver->lockedFor($command->profile)->resolve();
         $load = $command->load;
         $draft->assertWorkingVersion($load->version);
         $this->applyTemplate($draft, $command);

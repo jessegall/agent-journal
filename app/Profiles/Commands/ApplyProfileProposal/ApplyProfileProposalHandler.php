@@ -23,6 +23,7 @@ use App\Profiles\Models\ProfileRevision;
 use App\Profiles\ProfileProposal;
 use App\Profiles\ProposedProfile;
 use App\Profiles\Queries\PolicyQuery;
+use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\ProfileRevisionResolver;
 use App\Resolvers\Profiles\Scopes\CurrentProfileRevisionScope;
@@ -48,6 +49,8 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
         private ProfileResolver $profileResolver,
         #[Resolver]
         private ProfileRevisionResolver $profileRevisionResolver,
+        #[Resolver]
+        private ProfileDraftResolver $profileDraftResolver,
     ) {}
 
     /**
@@ -67,7 +70,7 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
         $digest = hash('sha256', json_encode($proposal, JSON_THROW_ON_ERROR));
         $keys = self::profileKeys($proposal);
 
-        $sources = self::draftSources($proposal, $command->drafts, $keys);
+        $sources = $this->draftSources($proposal, $command->drafts, $keys);
 
         $definitions = $this->grantableDefinitions($proposal, $digest);
 
@@ -99,9 +102,10 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
      * @param  list<string>  $keys
      * @return list<ScriptSource>
      */
-    private static function draftSources(ProfileProposal $proposal, DraftExpectations $expected, array $keys): array
+    private function draftSources(ProfileProposal $proposal, DraftExpectations $expected, array $keys): array
     {
-        $drafts = ProfileDraft::createForProfiles($keys);
+        ProfileDraft::createMissing($keys);
+        $drafts = $this->profileDraftResolver->lockedOfProfiles($keys)->resolve();
         $sources = [];
 
         foreach ($proposal->profiles as $profile) {

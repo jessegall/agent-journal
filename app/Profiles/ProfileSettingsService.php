@@ -14,9 +14,9 @@ use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Enums\ModelTier;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\Profile;
-use App\Profiles\Models\ProfileDraft;
 use App\Profiles\Resources\ProfileDraftResource;
 use App\Profiles\Resources\ProfileResource;
+use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Resolvers\Profiles\ProfileRevisionResolver;
 use App\Resolvers\Profiles\Scopes\CurrentProfileRevisionScope;
 use App\Resolvers\Skills\ProfileSkillResolver;
@@ -35,7 +35,7 @@ final readonly class ProfileSettingsService
     {
         $resource = $profile->asResource();
         $key = $resource->key;
-        $draft = ProfileDraft::createForProfile($key);
+        $draft = ProfileDraftResolver::forProfile($key)->resolve();
         $draftResource = $draft->asResource();
         $active = $this->activeSnapshot($profile);
 

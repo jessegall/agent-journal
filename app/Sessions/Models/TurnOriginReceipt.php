@@ -56,19 +56,6 @@ final class TurnOriginReceipt extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * @param  list<string>  $keys
-     * @return list<string>
-     */
-    public static function resolveMatchingKeys(SessionTurn $turn, array $keys): array
-    {
-        $found = self::query()->forOrigins($turn, $keys)->limit(count($keys))->pluck('origin_key')->all();
-
-        $origins = array_map(strval(...), $found);
-
-        return array_values($origins);
-    }
-
     // ----------[ Scopes ]----------
 
     /**

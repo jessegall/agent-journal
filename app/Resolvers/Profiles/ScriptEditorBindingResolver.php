@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace App\Resolvers\Profiles;
 
 use App\Actors\ActorReference;
+use App\Actors\AttentionOrigin;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Resolvers\Profiles\Generated\ScriptEditorBindingResolverMakers;
+use App\Resolvers\Sessions\SessionTurnResolver;
+use App\Resolvers\Sessions\TurnOriginReceiptResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CollectionResolver;
 use App\Support\Resolver\ModelResolver;
@@ -180,5 +184,37 @@ class ScriptEditorBindingResolver extends ModelResolver implements ResolvesRecor
     private static function readAgentIds(JournalBuilder $query): Builder
     {
         return $query->select('agent_id');
+    }
+
+    /**
+     * Whether the owner's message that granted the binding's save has reached the editor: its agent runs a turn
+     * that accepted its prompt and received that message.
+     *
+     * @return ScriptEditorBindingResolver<bool>
+     */
+    public static function hasSaveMessageReached(ScriptEditorBinding $binding): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readHasSaveMessageReached($binding));
+    }
+
+    private static function readHasSaveMessageReached(ScriptEditorBinding $binding): bool
+    {
+        $messageId = $binding->save_message_id;
+        $session = AgentSessionResolver::liveOf($binding->agent_id)->optional()->resolve()->getOrElse(null);
+
+        if ($messageId === null || $session === null) {
+            return false;
+        }
+
+        $turn = SessionTurnResolver::liveOf($session->id)->optional()->resolve()->getOrElse(null);
+
+        if ($turn === null || $turn->prompt_accepted_at === null) {
+            return false;
+        }
+
+        $actor = ActorReference::forAgent($binding->agent_id);
+        $origin = AttentionOrigin::message($messageId)->keyFor($actor);
+
+        return TurnOriginReceiptResolver::matchingKeys($turn, [$origin])->resolve() !== [];
     }
 }

@@ -5,17 +5,13 @@ declare(strict_types=1);
 namespace App\Profiles\Models;
 
 use App\Actors\ActorReference;
-use App\Actors\AttentionOrigin;
 use App\Actors\Enums\ActorAbility;
-use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Events\ScriptEditorBindingChanged;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ScriptEditorBindingResource;
-use App\Sessions\Models\SessionTurn;
-use App\Sessions\Models\TurnOriginReceipt;
 use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -95,11 +91,11 @@ final class ScriptEditorBinding extends JournalModel
     }
 
     /**
-     * Consumes the matching save grant after the editor has received the owner's message.
+     * Consumes the matching save grant once the owner's message that granted it has reached the editor.
      */
-    public function consumeSave(int $workingVersion): void
+    public function consumeSave(int $workingVersion, bool $hasMessageReachedEditor): void
     {
-        $this->assertSavePermission($workingVersion);
+        $this->assertSavePermission($workingVersion, $hasMessageReachedEditor);
         $this->clearSave();
         $this->saveChange();
     }
@@ -175,29 +171,9 @@ final class ScriptEditorBinding extends JournalModel
         }
     }
 
-    private function assertSavePermission(int $workingVersion): void
+    private function assertSavePermission(int $workingVersion, bool $hasMessageReachedEditor): void
     {
-        $messageId = $this->save_message_id;
-
-        if ($messageId === null || $this->save_version !== $workingVersion) {
-            throw ProfileDraftRefused::savePermissionExpired();
-        }
-
-        $session = AgentSession::query()->runningFor($this->agent_id)->newestFirst()->first();
-
-        if ($session === null) {
-            throw ProfileDraftRefused::savePermissionExpired();
-        }
-
-        $turn = SessionTurn::query()->liveOf($session->id)->first();
-        $actor = ActorReference::forAgent($this->agent_id);
-        $origin = AttentionOrigin::message($messageId)->keyFor($actor);
-
-        if ($turn === null || $turn->prompt_accepted_at === null) {
-            throw ProfileDraftRefused::savePermissionExpired();
-        }
-
-        if (TurnOriginReceipt::resolveMatchingKeys($turn, [$origin]) === []) {
+        if ($this->save_message_id === null || $this->save_version !== $workingVersion || ! $hasMessageReachedEditor) {
             throw ProfileDraftRefused::savePermissionExpired();
         }
     }
