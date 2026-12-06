@@ -10,8 +10,8 @@ use App\Bus\Exceptions\CommandNestingTooDeep;
 use App\Bus\Exceptions\CommandNotRegistered;
 use App\Bus\LaravelCommandBus;
 use Illuminate\Support\Facades\Event;
-use Tests\Fixtures\Bus\Shop\Commands\AddItem\AddItemCommand;
-use Tests\Fixtures\Bus\Shop\Enums\ItemSize;
+use Tests\Fixtures\Bus\CommandValidation\Commands\CountUnregistered\CountUnregisteredCommand;
+use Tests\Fixtures\Bus\CommandValidation\Enums\ItemSize;
 use Tests\Fixtures\Modules\Cards\Commands\DealCards\DealCardsCommand;
 use Tests\Fixtures\Modules\Cards\Commands\DrawCard\DrawCardCommand;
 use Tests\Fixtures\Modules\Cards\Commands\QueueCard\QueueCardCommand;
@@ -42,7 +42,6 @@ final class LaravelCommandBusDispatchTest extends CommandBusTestCase
         $bus = $this->app->make(CommandBus::class);
 
         $this->assertInstanceOf(LaravelCommandBus::class, $bus);
-        $this->assertTrue($bus->hasHandlerFor(new DrawCardCommand('red')));
         $this->assertSame(self::DRAWN_CARD, $bus->run(new DrawCardCommand('red'))->get());
         $bus->run(new WriteNoteCommand('cleared'));
         $bus->run(new ClearNotesCommand());
@@ -98,14 +97,14 @@ final class LaravelCommandBusDispatchTest extends CommandBusTestCase
 
         $this->expectException(CommandNotRegistered::class);
 
-        $this->app->make(CommandBus::class)->run(new AddItemCommand(1, ItemSize::Small, []));
+        $this->app->make(CommandBus::class)->run(new CountUnregisteredCommand(1, ItemSize::Small, []));
     }
 
     public function test_the_ninth_nested_dispatch_is_refused_and_the_count_comes_back_down(): void
     {
         $nesting = $this->app->make(CommandNesting::class);
         $nest = function (int $level) use (&$nest, $nesting): void {
-            $nesting->within(AddItemCommand::class, fn () => $level < 9 ? $nest($level + 1) : null);
+            $nesting->within(CountUnregisteredCommand::class, fn () => $level < 9 ? $nest($level + 1) : null);
         };
 
         $this->assertThrows(fn () => $nest(1), CommandNestingTooDeep::class);

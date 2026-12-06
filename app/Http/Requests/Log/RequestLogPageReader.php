@@ -41,8 +41,8 @@ final readonly class RequestLogPageReader
 
     private function page(RequestLogFilter $filter, string|null $beforeId): RequestLogPageData
     {
-        $entries = array_values($this->requestLogEntryResolver->page($filter, $beforeId, self::PAGE_LIMIT + 1)->many()->resolve()->all());
-        $page = array_slice($entries, 0, self::PAGE_LIMIT);
+        $entries = $this->requestLogEntryResolver->page($filter, $beforeId, self::PAGE_LIMIT + 1)->many()->resolve()->values();
+        $page = [...$entries->take(self::PAGE_LIMIT)];
         $hasOlder = count($entries) > self::PAGE_LIMIT && $page !== [];
 
         return RequestLogPageData::from([

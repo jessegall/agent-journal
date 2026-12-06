@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue";
-import { overlayTarget } from "@/composables/overlayLayer";
+import { overlayTarget } from "@shared/overlayLayer";
 
 const props = withDefaults(
     defineProps<{

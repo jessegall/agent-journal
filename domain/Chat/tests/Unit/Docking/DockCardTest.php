@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Unit\Docking;
 
 use App\Http\Navigation\Enums\Icon;
-use App\Processes\Enums\DisclosureStatus;
 use App\Processes\Enums\OutputStream;
 use Domain\Chat\Contracts\Docking\DockElement;
 use Domain\Chat\Data\TerminalSelectorData;
 use Domain\Chat\Enums\ConsoleStream;
+use Domain\Chat\Enums\DisclosureStatus;
 use Domain\Chat\Exceptions\DockCardInvalid;
 use Domain\Chat\Support\Cards\CollapsibleCardSection;
 use Domain\Chat\Support\Cards\ConsoleOutput;

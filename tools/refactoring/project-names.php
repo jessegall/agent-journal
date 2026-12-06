@@ -65,7 +65,7 @@ function projectNames(array $paths, array $frontendRoots = []): array
     $tool = basename(__FILE__);
     $phpScan = new PhpNameScan($root);
     $shellScan = ToolFileScan::text($tool, 'shellNamesIn', $context);
-    $frontendScan = new FrontendNameScan($root);
+    $frontendScan = FrontendNameScan::forRoot($root);
     $roots = array_map(fn (string $path) => projectPath(realpath($path) ?: $path, $root), $frontendRoots ?: $paths);
     $frontendFiles = array_filter(
         $frontend,

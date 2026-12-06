@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\UnpinMessage;
 
-use App\Support\Exceptions\MessageMissing;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Models\MessagePin;
 use Domain\Chat\Repositories\Support\MessagePinReader;
+use Domain\Chat\Support\Exceptions\MessageMissing;
 
 final readonly class UnpinMessageHandler extends ChatCommandHandler
 {

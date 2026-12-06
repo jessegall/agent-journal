@@ -4,7 +4,7 @@
     "App\\Http\\Accounts\\SignInReceiptQuery",
     "App\\Http\\Processes\\RunSnapshotReader",
     "App\\Http\\Sharing\\ShareProposalReader",
-    "App\\Http\\Sharing\\ShareStatusQuery",
+    "Domain\\Documents\\Http\\Sharing\\ShareStatusQuery",
     "App\\Processes\\LiveReader",
     "App\\Processes\\Readers\\ProfileDraftReader",
     "App\\Profiles\\Queries\\CommandPermissionQuery",

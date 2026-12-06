@@ -14,7 +14,7 @@ import { useChatSplit } from "../../composables/useChatSplit";
 import { useHandOver } from "../../composables/useHandOver";
 import { draftKey } from "../../composables/useMessageDrafts";
 import type { AgentOptionData, ChatData, ChatEntryData } from "@generated/types/chat";
-import type { DockCardEnvelope } from "@shared/dockCards";
+import type { DockCardEnvelope } from "@generated/types/chat";
 import type { ReplyTarget } from "../../composables/useConversationIntents";
 import Button from "@components/button/Button.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";

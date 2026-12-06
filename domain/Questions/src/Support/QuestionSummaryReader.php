@@ -24,11 +24,9 @@ final readonly class QuestionSummaryReader implements QuestionSummaryReaderContr
 
     public function unanswered(int $limit): array
     {
-        $questions = $this->questionResolver->unansweredNewestFirst($limit)->many()->resolve()->all();
+        $questions = $this->questionResolver->unansweredNewestFirst($limit)->many()->resolve();
 
-        $items = array_values($questions);
-
-        return array_map(fn (Question $question) => $question->summary, $items);
+        return [...$questions->map(fn (Question $question) => $question->summary)];
     }
 
     public function shownByIds(array $ids): array
@@ -42,6 +40,6 @@ final readonly class QuestionSummaryReader implements QuestionSummaryReaderContr
      */
     private function questionsOf(array $ids): array
     {
-        return array_values($this->questionResolver->manyById(...$ids)->resolve()->all());
+        return [...$this->questionResolver->manyById(...$ids)->resolve()];
     }
 }

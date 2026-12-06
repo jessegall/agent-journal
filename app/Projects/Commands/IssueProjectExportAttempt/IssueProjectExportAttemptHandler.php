@@ -18,7 +18,7 @@ final readonly class IssueProjectExportAttemptHandler implements CommandHandler
 
     public function handle(IssueProjectExportAttemptCommand $command): string
     {
-        foreach (array_values($this->projectExportAttemptResolver->openForActor()->many()->resolve()->all()) as $earlier) {
+        foreach ($this->projectExportAttemptResolver->openForActor()->many()->resolve()->values() as $earlier) {
             $earlier->cancel();
         }
 

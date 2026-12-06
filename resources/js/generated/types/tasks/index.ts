@@ -82,9 +82,9 @@ readonly edges: TaskGraphEdge[],
 readonly returnAddress: string,
 readonly selectedId?: string,
 readonly suggestion?: TaskGraphSuggestion,
-readonly destinations?: TaskGraphDestinations,
+readonly destinations?: TaskGraphDestination,
 };
-export type TaskGraphDestinations = {
+export type TaskGraphDestination = {
 readonly suggest?: string,
 readonly apply?: string,
 readonly undo?: string,

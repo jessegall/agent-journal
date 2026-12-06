@@ -40,7 +40,7 @@ final readonly class RecordIdentityLinkService implements IdentityLinkService
 
         $identities = $links->map(fn (Link $link) => new RecordIdentity(...$link->otherSideFrom($record)));
 
-        return array_values($identities->all());
+        return [...$identities];
     }
 
     public function among(Builder $records, RecordIdentity $other): Builder

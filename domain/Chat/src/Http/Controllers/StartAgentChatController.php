@@ -6,8 +6,8 @@ namespace Domain\Chat\Http\Controllers;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Requests\Agents\StartAgentRequest;
 use Domain\Chat\Commands\StartAgentChat\StartAgentChatCommand;
+use Domain\Chat\Http\Requests\Agents\StartAgentRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 

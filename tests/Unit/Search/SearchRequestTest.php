@@ -61,7 +61,6 @@ final class SearchRequestTest extends TestCase
 
         $this->assertSame(ScopeOutput::Ambiguous, $scope->output);
         $this->assertSame(['logs.line', 'tasks.task'], $scope->keys());
-        $this->assertTrue($scope->offersDiscovery());
         $this->assertSame(0, $this->providerCalls);
     }
 
@@ -71,7 +70,6 @@ final class SearchRequestTest extends TestCase
 
         $this->assertSame(ScopeOutput::Unknown, $scope->output);
         $this->assertSame(['logs.line', 'plans.plan', 'tasks.task'], $scope->keys());
-        $this->assertTrue($scope->offersDiscovery());
         $this->assertSame(0, $this->providerCalls);
     }
 

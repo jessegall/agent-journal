@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\FactoryResetController::__invoke
-* @see Http/Controllers/FactoryResetController.php:21
+* @see app/Http/Controllers/FactoryResetController.php:21
 * @route '/settings/factory-reset'
 */
 const FactoryResetController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ FactoryResetController.definition = {
 
 /**
 * @see \App\Http\Controllers\FactoryResetController::__invoke
-* @see Http/Controllers/FactoryResetController.php:21
+* @see app/Http/Controllers/FactoryResetController.php:21
 * @route '/settings/factory-reset'
 */
 FactoryResetController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ FactoryResetController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\FactoryResetController::__invoke
-* @see Http/Controllers/FactoryResetController.php:21
+* @see app/Http/Controllers/FactoryResetController.php:21
 * @route '/settings/factory-reset'
 */
 FactoryResetController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ FactoryResetController.post = (options?: RouteQueryOptions): RouteDefinition<'po
 
 /**
 * @see \App\Http\Controllers\FactoryResetController::__invoke
-* @see Http/Controllers/FactoryResetController.php:21
+* @see app/Http/Controllers/FactoryResetController.php:21
 * @route '/settings/factory-reset'
 */
 const FactoryResetControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const FactoryResetControllerForm = (options?: RouteQueryOptions): RouteFormDefin
 
 /**
 * @see \App\Http\Controllers\FactoryResetController::__invoke
-* @see Http/Controllers/FactoryResetController.php:21
+* @see app/Http/Controllers/FactoryResetController.php:21
 * @route '/settings/factory-reset'
 */
 FactoryResetControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

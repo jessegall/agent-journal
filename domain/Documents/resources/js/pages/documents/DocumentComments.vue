@@ -11,7 +11,7 @@ import MenuItem from "@components/menu/MenuItem.vue";
 import MenuTrigger from "@components/menu/MenuTrigger.vue";
 import Button from "@components/button/Button.vue";
 import type { DocumentCommentsSectionData } from "@generated/types/documents";
-import { draftFor, sendLineComment } from "@shared/lineComments";
+import { draftFor, sendLineComment } from "@domain/documents/components/display/lineComments";
 
 /**
  * A document's text drawn as its Markdown blocks for a reader to comment on: select text or press Comment (C) on a

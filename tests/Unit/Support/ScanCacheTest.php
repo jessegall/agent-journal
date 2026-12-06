@@ -70,7 +70,7 @@ final class ScanCacheTest extends TestCase
     public function test_frontend_names_are_cached_until_the_file_changes(): void
     {
         require_once base_path('tools/refactoring/project-names.php');
-        $scan = new FrontendNameScan(base_path());
+        $scan = FrontendNameScan::forRoot(base_path());
         $path = "{$this->folder}/note.ts";
         $before = 'firstName';
         $after = 'otherName';
@@ -87,7 +87,7 @@ final class ScanCacheTest extends TestCase
         ScanCache::forget();
         $this->assertSame($firstNames, array_map(
             fn (DeclaredName $name) => [$name->name, $name->words],
-            ScanCache::findings(new FrontendNameScan(base_path()), [$path]),
+            ScanCache::findings(FrontendNameScan::forRoot(base_path()), [$path]),
         ));
         $this->assertSame($parsed, ScanCache::parsedFiles());
 

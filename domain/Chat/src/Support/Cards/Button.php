@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Cards;
 
-use App\Http\Enums\Emphasis;
 use Domain\Chat\Contracts\Docking\DockElement;
 use Domain\Chat\Enums\ElementType;
+use Domain\Chat\Enums\Emphasis;
 
 /**
  * A button that opens a page its owner declared; the page checks the viewer's access again as it opens.

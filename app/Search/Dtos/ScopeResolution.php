@@ -64,14 +64,6 @@ final class ScopeResolution extends Dto
     }
 
     /**
-     * Whether the answer offers the discovery action: an ambiguous or unknown scope does.
-     */
-    public function offersDiscovery(): bool
-    {
-        return ! $this->output->canSearch();
-    }
-
-    /**
      * The scope a search runs over on this answer.
      *
      * @throws SearchableMissing

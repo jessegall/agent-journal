@@ -22,7 +22,7 @@ final readonly class SetStartDefaultsHandler implements CommandHandler
         $account = $this->accountResolver->oneById($command->accountId)->resolve();
 
         if ($command->isDefault) {
-            foreach (array_values($this->accountResolver->defaultsFor($account->driver)->many()->resolve()->all()) as $default) {
+            foreach ($this->accountResolver->defaultsFor($account->driver)->many()->resolve()->values() as $default) {
                 if ($default->id !== $account->id) {
                     $default->setStartDefaults($default->start_model, $default->start_effort, false);
                 }

@@ -6,10 +6,10 @@ namespace Domain\Documents\Support\Repositories;
 
 use App\Support\Data\TextSelection;
 use App\Support\MarkdownText;
-use App\Support\Text\TextReading;
 use Domain\Documents\Data\RecordText;
 use Domain\Documents\Models\DocumentRevision;
 use Domain\Documents\Models\Report;
+use Domain\Documents\Support\Text\TextReading;
 
 /**
  * Builds a bounded read of a document revision or a report: its outline, the selected part and the exact

@@ -15,8 +15,8 @@ use App\Domains\Exceptions\RequiredDomainTwice;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Domains\ClassRequiring\ClassRequiringDomain;
 use Tests\Fixtures\Domains\DoubleRequiring\DoubleRequiringDomain;
-use Tests\Fixtures\Domains\Optional\Mail\MailDomain;
-use Tests\Fixtures\Domains\Optional\Shop\ShopDomain;
+use Tests\Fixtures\Domains\Optional\OptionalConsumer\OptionalConsumerDomain;
+use Tests\Fixtures\Domains\Optional\OptionalDependency\OptionalDependencyDomain;
 use Tests\Fixtures\Domains\Optional\Twice\TwiceDomain;
 use Tests\Fixtures\Domains\OptionalChain\Alpha\AlphaDomain;
 use Tests\Fixtures\Domains\OptionalChain\Beta\BetaDomain;
@@ -154,24 +154,24 @@ final class DomainRegistryTest extends TestCase
 
     public function test_a_domain_builds_without_the_domain_it_optionally_requires(): void
     {
-        $registry = DomainRegistry::from([ShopDomain::class]);
+        $registry = DomainRegistry::from([OptionalConsumerDomain::class]);
 
-        $this->assertSame([MailDomain::class], $registry->get('Shop')->optionalRequires);
-        $this->assertFalse($registry->has('Mail'));
+        $this->assertSame([OptionalDependencyDomain::class], $registry->get('OptionalConsumer')->optionalRequires);
+        $this->assertFalse($registry->has('OptionalDependency'));
     }
 
     public function test_a_domain_builds_beside_the_domain_it_optionally_requires(): void
     {
-        $registry = DomainRegistry::from([ShopDomain::class, MailDomain::class]);
+        $registry = DomainRegistry::from([OptionalConsumerDomain::class, OptionalDependencyDomain::class]);
 
-        $this->assertTrue($registry->get('Shop')->isOptionalRequirement($registry->get('Mail')));
+        $this->assertContains(OptionalDependencyDomain::class, $registry->get('OptionalConsumer')->optionalRequires);
     }
 
     public function test_a_domain_both_required_and_optionally_required_is_refused(): void
     {
-        $this->expectExceptionObject(RequiredDomainTwice::for('Twice', 'Mail'));
+        $this->expectExceptionObject(RequiredDomainTwice::for('Twice', 'OptionalDependency'));
 
-        DomainRegistry::from([TwiceDomain::class, MailDomain::class]);
+        DomainRegistry::from([TwiceDomain::class, OptionalDependencyDomain::class]);
     }
 
     public function test_a_cycle_through_an_optional_requirement_is_refused(): void

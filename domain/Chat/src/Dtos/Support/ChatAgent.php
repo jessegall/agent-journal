@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Dtos\Support;
 
-use App\Agents\Enums\AgentAction;
 use App\Agents\Enums\AgentPresence;
 use App\Drivers\DriverKey;
 use App\Profiles\ProfileKey;
-use App\Support\AgentStatus;
 use App\Support\Assign\AssigneeIdentity;
+use Domain\Chat\Enums\AgentAction;
+use Domain\Chat\Support\AgentStatus;
 
 /**
  * One agent as its views show it: whether it is retired or runs a session, the driver, model and effort that

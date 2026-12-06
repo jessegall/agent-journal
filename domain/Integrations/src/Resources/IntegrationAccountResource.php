@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Resources;
 
+use App\Actors\ActorReference;
+use App\Actors\Concerns\IncludesActorFields;
 use App\Data\Attributes\Rules\ExternalId;
 use Carbon\CarbonImmutable;
 use Domain\Integrations\Enums\CredentialSource;
 use Domain\Integrations\Enums\IntegrationProvider;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -19,12 +22,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class IntegrationAccountResource extends Resource
 {
+    use IncludesActorFields;
+
     public function __construct(
         #[Ulid]
         public readonly string $id,
-        public readonly string $actorType,
-        #[Ulid]
-        public readonly string $actorId,
+        #[Hidden]
+        public readonly ActorReference $actor,
         public readonly IntegrationProvider $provider,
         #[ExternalId('GitHub')]
         public readonly string $remoteId,

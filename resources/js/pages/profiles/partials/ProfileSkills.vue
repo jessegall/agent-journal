@@ -10,7 +10,7 @@ import TextLink from "@components/Text/TextLink.vue";
 import Toast from "@components/feedback/Toast.vue";
 import { sendPageAction } from "@shared/pageActions";
 import { skillAccess, skill as skillRoute } from "@generated/routes/accounts";
-import type { GivenSkill, ProfileSkills, SkillAccess, SkillItem } from "@shared/CoreTypes";
+import type { GivenSkill, ProfileSkillList, SkillAccess, SkillItem } from "@shared/CoreTypes";
 import ProfileSkillItem from "./ProfileSkillItem.vue";
 import { oneOf } from "../../accounts/partials/skillWords";
 import HintText from "@components/Text/HintText.vue";
@@ -19,7 +19,7 @@ import HintText from "@components/Text/HintText.vue";
  * A profile's skills (Home v6 step 51): each skill its agents get, as Access or Mandatory, with a cross that takes it
  * away (with Undo), and Add a skill for those it cannot load yet. A mandatory skill that is off is named in a note.
  */
-const props = defineProps<{ profileKey: string; profileLabel: string; skills: ProfileSkills }>();
+const props = defineProps<{ profileKey: string; profileLabel: string; skills: ProfileSkillList }>();
 
 
 const takenAway = ref<GivenSkill | null>(null);

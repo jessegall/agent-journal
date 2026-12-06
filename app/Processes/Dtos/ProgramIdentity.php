@@ -13,9 +13,4 @@ use Spatie\LaravelData\Dto;
 final class ProgramIdentity extends Dto
 {
     public function __construct(public readonly string $family, public readonly string $original) {}
-
-    public function isSameProgram(self $other): bool
-    {
-        return $this->family === $other->family;
-    }
 }

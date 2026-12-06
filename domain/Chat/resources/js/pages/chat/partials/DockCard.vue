@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import DockedCard from "./DockedCard.vue";
-import type { DockCardEnvelope } from "@shared/dockCards";
+import type { DockCardEnvelope } from "@generated/types/chat";
 import { startHanding } from "../../../composables/useHandOver";
 import HeaderDetails from "./HeaderDetails.vue";
 import IconStatusMark from "@components/icon/IconStatusMark.vue";

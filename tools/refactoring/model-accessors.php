@@ -142,7 +142,7 @@ function importedName(string $source, string $name): string
 /**
  * Whether the method types the column of its own name, which an accessor of that name would hide; a cast types it.
  */
-function readsItsOwnColumn(ClassMethod $method, string $body): bool
+function readsAccessorColumn(ClassMethod $method, string $body): bool
 {
     $column = strtolower((string) preg_replace('/(?<!^)[A-Z]/', '_$0', $method->name->toString()));
 
@@ -259,7 +259,7 @@ function belongsInAccessor(string $source, string $class, Class_ $model, ClassMe
         && preg_match(SIDE_EFFECTS, $body) !== 1
         && ! readsRows($source, $class, $model, $method, [])
         && ! str_contains((string) $method->getDocComment()?->getText(), '@throws')
-        && ! readsItsOwnColumn($method, $body)
+        && ! readsAccessorColumn($method, $body)
         && ! answersAContract($class, $method->name->toString());
 }
 

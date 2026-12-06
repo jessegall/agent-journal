@@ -49,14 +49,13 @@ final readonly class DraftHistory
             ->many()
             ->resolve();
 
-        $edits = $found->all();
-        $versions = array_map(fn (ProfileDraftEdit $edit) => $edit->version, $edits);
+        $versions = $found->map(fn (ProfileDraftEdit $edit) => $edit->version)->all();
 
         if ($versions !== range($change->version + 1, $draft->working_version)) {
             throw ProfileDraftRefused::changedText();
         }
 
-        return array_values(array_map(fn (ProfileDraftEdit $edit) => $edit->replacement, $edits));
+        return [...$found->map(fn (ProfileDraftEdit $edit) => $edit->replacement)];
     }
 
     /** @param list<DraftReplacement> $edits */

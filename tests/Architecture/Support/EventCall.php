@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Domains\DomainEntry;
+use App\States\Contracts\Events\Event;
+use App\Support\Reflection\Reflector;
 
 /**
  * One call that raises or listens to an event: the call as written, what it passes, and whether a string there is surely an
@@ -92,6 +94,13 @@ final readonly class EventCall
      */
     public function raisesClassEventOf(DomainEntry $owner): bool
     {
-        return $this->raises && $this->argument === EventArgument::ClassName && $owner->ownsEvent($this->event);
+        return $this->raisesClassEvent() && $owner->ownsName($this->event) && self::namesConcreteEvent($this->event);
+    }
+
+    public static function namesConcreteEvent(string $name): bool
+    {
+        return Reflector::find(ltrim($name, '\\'))
+            ->filter(fn (Reflector $type) => $type->isSubclassOf(Event::class) && $type->isInstantiable())
+            ->isDefined();
     }
 }

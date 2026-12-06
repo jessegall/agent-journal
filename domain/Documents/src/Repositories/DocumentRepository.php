@@ -271,7 +271,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
     {
         $settlements = RecordSettlementResolver::onRecord($type, $id)->many()->resolve();
 
-        return array_values($settlements->map(static fn (RecordSettlement $settlement) => $settlement->card)->all());
+        return [...$settlements->map(static fn (RecordSettlement $settlement) => $settlement->card)];
     }
 
     /**
@@ -283,6 +283,6 @@ final readonly class DocumentRepository implements DocumentResolverContract
     {
         $closes = DocumentCloseResolver::lastClosedFirstFor($documentId)->many()->resolve();
 
-        return array_values($closes->map(static fn (DocumentClose $close) => $close->card)->all());
+        return [...$closes->map(static fn (DocumentClose $close) => $close->card)];
     }
 }

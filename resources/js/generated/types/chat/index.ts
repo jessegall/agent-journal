@@ -1,5 +1,5 @@
 import { AgentToolCallsData, AgentToolCallDetailData } from '../web';
-import { AgentSheetData, AgentRunFacts, AgentPageTargetData, PageComponentData, ListPageLayoutData, ProfileResource, ProjectChoiceData, SessionActivityStatus, DispatchSetting, StatusActionType, AgentPresence, AgentAction, RestartSetting, AgentProjectResource, UploadResource, RunningCommandData } from '../core';
+import { AgentSheetData, AgentRunFactList, AgentPageTargetData, PageComponentData, ListPageLayoutData, ProfileResource, ProjectChoiceData, SessionActivityStatus, DispatchSetting, StatusActionType, AgentPresence, RestartSetting, AgentProjectResource, UploadResource, RunningCommandData } from '../core';
 import { AgentRecordListData, AgentItemPageData } from '../agents';
 import { AccountListData, SignInReceiptData } from '../accounts';
 import { OutputStream } from '../processes';
@@ -15,12 +15,13 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
 export type ActivityMarkType = 'skill_read' | 'memory_saved' | 'memory_revised' | 'memory_weighed';
+export type AgentAction = 'stop';
 export type AgentActivitySheetPage = {
 activity: AgentToolCallsData,
 toolCall?: AgentToolCallDetailData,
 tab: string,
 sheet: AgentSheetData | null,
-facts: AgentRunFacts,
+facts: AgentRunFactList,
 target: AgentPageTargetData,
 tabComponent: PageComponentData,
 layout: ListPageLayoutData,
@@ -130,12 +131,13 @@ chatTabAgents?: AgentOptionData[],
 chatScrollScopes: ChatScrollScopesData,
 tab: string,
 sheet: AgentSheetData | null,
-facts: AgentRunFacts,
+facts: AgentRunFactList,
 target: AgentPageTargetData,
 tabComponent: PageComponentData,
 layout: ListPageLayoutData,
 title?: string | null,
 };
+export type Alignment = 'start' | 'center' | 'end' | 'between';
 export type AuthorType = 'agent' | 'user';
 export type CardWidth = 'fitted' | 'full';
 export type ChatActivityPage = {
@@ -279,6 +281,7 @@ readonly title: string,
 readonly userIds: string[],
 };
 export type DeliveryStatus = 'sent' | 'arrived' | 'read' | 'failed';
+export type DisclosureStatus = 'open' | 'closed';
 export type DockEntryResource = {
 readonly id: string,
 readonly projectId: string | null,
@@ -307,6 +310,7 @@ readonly entryId: string | null,
 };
 export type DockedStatus = 'shown' | 'unavailable';
 export type ElementType = 'stack' | 'row' | 'group' | 'disclosure' | 'subtitle' | 'state-label' | 'counted-progress' | 'indeterminate-progress' | 'duration' | 'console-output' | 'messages-excerpt' | 'button' | 'rich-text';
+export type Emphasis = 'primary' | 'secondary' | 'quiet';
 export type FoldedChatsInput = {
 readonly agentIds: string[],
 };

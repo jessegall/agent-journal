@@ -2,7 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import ProgressMeter from "@components/feedback/ProgressMeter.vue";
-import ToneLabel from "@components/display/ToneLabel.vue";
+import ToneLabel from "@domain/chat/components/display/ToneLabel.vue";
 
 describe("the shared progress meter and tone label", () => {
     it("names a counted bar with its value and shows only the label without a total", () => {

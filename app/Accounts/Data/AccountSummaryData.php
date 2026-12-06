@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Accounts\Data;
 
 use App\Accounts\Enums\AccountStatus;
+use App\Accounts\Resources\AccountResource;
 use App\Drivers\DriverKey;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -20,23 +22,52 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class AccountSummaryData extends Data
 {
+    #[Computed]
+    public string $id {
+        get => $this->record->id;
+    }
+
+    #[Computed]
+    public DriverKey $driver {
+        get => $this->record->driver;
+    }
+
+    #[Computed]
+    public string $label {
+        get => $this->record->label;
+    }
+
+    #[Computed]
+    public int $nameRevision {
+        get => $this->record->nameRevision;
+    }
+
+    #[Computed]
+    public bool $isStartDefault {
+        get => $this->record->isStartDefault;
+    }
+
+    #[Computed]
+    public string|null $startModel {
+        get => $this->record->startModel;
+    }
+
+    #[Computed]
+    public string|null $startEffort {
+        get => $this->record->startEffort;
+    }
+
     /**
      * @param  list<AccountStartData>  $recentStarts
      */
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
-        public readonly DriverKey $driver,
-        public readonly string $label,
-        public readonly int $nameRevision,
+        #[Hidden]
+        public readonly AccountResource $record,
         public readonly SignInMethodData $signIn,
         public readonly AccountStatus $status,
         public readonly string|null $identity,
         public readonly string|null $workspace,
         public readonly bool $isActive,
-        public readonly bool $isStartDefault,
-        public readonly string|null $startModel,
-        public readonly string|null $startEffort,
         public readonly int $runningCount,
         public readonly string|null $checkedAt,
         public readonly string|null $expiresAt,

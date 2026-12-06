@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Tests\Fixtures;
 
-use App\Records\Enums\TextAnchorType;
+use Domain\Comments\Enums\TextAnchorType;
 use App\Support\Data\RecordIdentity;
-use App\Support\Text\Dtos\TextRange;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\Commands\PostTextComment\PostTextCommentCommand;
 use Domain\Comments\Models\Comment;
+use Domain\Comments\Support\Text\Dtos\TextRange;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Assert;
 use Tests\Support\Seeding\FixtureAliasRegistry;

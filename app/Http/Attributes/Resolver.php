@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Attributes;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Http\Contracts\LivePagePropMarker;
+use App\Http\Contracts\LivePageValueMarker;
 use App\Http\Contracts\LiveSubject;
 use App\Http\Contracts\ScrollPageResolver;
 use App\Http\Enums\PageData;
@@ -196,7 +196,7 @@ final class Resolver extends ResolverBase implements InjectsPropertyValue
 
     private function inertiaValueOf(string $valueType): mixed
     {
-        $live = Container::getInstance()->make(LivePagePropMarker::class);
+        $live = Container::getInstance()->make(LivePageValueMarker::class);
 
         $events = $this->liveEvents();
 

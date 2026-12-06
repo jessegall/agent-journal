@@ -113,8 +113,8 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
 
         $assignments = $this->assignmentRecordResolver->heldForRetirement($holder)->locked()->many()->resolve();
 
-        $held = $assignments->map(fn (AssignmentRecord $assignment) => $assignment->to_assignment)->all();
-        $released = $choose(array_values($held));
+        $held = $assignments->map(fn (AssignmentRecord $assignment) => $assignment->to_assignment)->values();
+        $released = $choose([...$held]);
 
         if ($released !== []) {
             $endedIds = array_map(fn (Assignment $assignment) => $assignment->reference->id, $released);

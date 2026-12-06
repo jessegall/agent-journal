@@ -13,6 +13,7 @@ use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Data\ShareListItemData;
 use App\Sharing\Models\Share;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Support\Collection;
 use Inertia\ScrollMetadata;
 
 /**
@@ -32,17 +33,17 @@ final class SharesResolver extends PageDataResolver implements ScrollPageResolve
 
     protected function resolveValue(): ShareList
     {
-        $found = array_values(ShareResolver::filteredNewestFirst($this->request->toData()->toFilters(), self::ITEMS)->many()->resolve()->all());
-        $items = array_slice($found, 0, self::ITEMS);
+        $found = ShareResolver::filteredNewestFirst($this->request->toData()->toFilters(), self::ITEMS)->many()->resolve()->values();
+        $items = $found->take(self::ITEMS);
 
         $ids = $this->gatewayIds($items);
 
         $gatewayKeys = ShareGatewayConfigurationResolver::gatewayKeysFor($ids)->resolve();
 
-        $last = $this->last($items);
+        $last = $items->last();
 
         return ShareList::from([
-            'items' => array_map(fn (Share $share) => ShareListItemData::fromShare($share, $gatewayKeys), $items),
+            'items' => $items->map(fn (Share $share) => ShareListItemData::fromShare($share, $gatewayKeys))->all(),
             'after' => $last instanceof Share && count($found) > self::ITEMS ? $last->id : null,
         ]);
     }
@@ -62,27 +63,13 @@ final class SharesResolver extends PageDataResolver implements ScrollPageResolve
     }
 
     /**
-     * @param  list<Share>  $items
-     */
-    private function last(array $items): Share|null
-    {
-        if ($items === []) {
-            return null;
-        }
-
-        return $items[array_key_last($items)];
-    }
-
-    /**
-     * @param  list<Share>  $shares
+     * @param  Collection<int, Share>  $shares
      * @return list<string>
      */
-    private function gatewayIds(array $shares): array
+    private function gatewayIds(Collection $shares): array
     {
-        $assignedIds = array_map(fn (Share $share) => $share->share_gateway_configuration_id, $shares);
-        $gatewayIds = array_filter($assignedIds);
-        $unique = array_unique($gatewayIds);
-
-        return array_values($unique);
+        return [...$shares->map(fn (Share $share) => $share->share_gateway_configuration_id)
+            ->filter(fn (string|null $id) => $id !== null && $id !== '' && $id !== '0')
+            ->unique()];
     }
 }

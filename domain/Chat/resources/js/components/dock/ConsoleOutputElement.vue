@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
 import TerminalBlock from "@components/display/TerminalBlock.vue";
-import type { ConsoleOutputNode } from "@shared/dockCards";
+import type { ConsoleOutputNode } from "@generated/types/chat";
 import TerminalOutput from "../terminal/TerminalOutput.vue";
 
 defineProps<{ node: ConsoleOutputNode; path: string }>();

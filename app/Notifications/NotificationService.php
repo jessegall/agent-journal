@@ -117,6 +117,6 @@ final readonly class NotificationService implements NotificationServiceContract
             self::RECEIPTS_PER_TARGET_LIMIT,
         );
 
-        return array_values($receipts->many()->resolve()->all());
+        return [...$receipts->many()->resolve()];
     }
 }

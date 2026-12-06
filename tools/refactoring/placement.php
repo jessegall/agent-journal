@@ -435,7 +435,7 @@ function misfiledTypes(array $codeRoots, array $facts, string $root, bool $isLis
         $targets[$class] = valueFolderTarget($class, $type['base']) ?? usingSubjectTarget($class, $appFacts, $root);
     }
 
-    foreach (ownGroupsOf($types) as $group => $members) {
+    foreach (localEventGroups($types) as $group => $members) {
         $memberTargets = array_map(fn (string $member) => $targets[$member], $members);
         $memberSubjects = array_unique(array_map(fn (string|null $target) => explode('\\', (string) $target)[1] ?? '', $memberTargets));
         $isMovingWhole = ! in_array(null, $memberTargets, true) && count($memberSubjects) === 1;
@@ -464,7 +464,7 @@ function misfiledTypes(array $codeRoots, array $facts, string $root, bool $isLis
  * @param  array<string, array{base: string, implements: list<string>}>  $types
  * @return array<string, list<string>> group => members
  */
-function ownGroupsOf(array $types): array
+function localEventGroups(array $types): array
 {
     $groups = [];
 

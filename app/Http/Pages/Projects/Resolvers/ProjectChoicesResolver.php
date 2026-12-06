@@ -75,7 +75,7 @@ final class ProjectChoicesResolver extends PageDataResolver
     {
         $paths = [];
 
-        foreach (array_values(HostMachineFolderResolver::linked()->many()->resolve()->all()) as $folder) {
+        foreach (HostMachineFolderResolver::linked()->many()->resolve()->values() as $folder) {
             $linked = $folder->asResource();
             $paths[$linked->projectId] = "{$linked->hostMachineName}: {$linked->path}";
         }

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Agents\Enums\AgentAction;
 use App\Agents\Enums\AgentPresence;
 use App\Agents\Enums\RestartSetting;
 use App\Profiles\ProfileKey;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Dtos\Support\ChatAgent;
+use Domain\Chat\Enums\AgentAction;
 use Domain\Chat\Support\AgentChatSummary;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;

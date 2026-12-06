@@ -78,7 +78,7 @@ export type DocumentFeedbackSectionData = {
 readonly recipients: DocumentRecipientData[],
 readonly address: string,
 };
-export type DocumentFilters = {
+export type DocumentFilter = {
 readonly attention: AttentionFilter,
 readonly page: number,
 readonly perPage: number,

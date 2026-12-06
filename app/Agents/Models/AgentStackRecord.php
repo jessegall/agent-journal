@@ -8,7 +8,6 @@ use App\Actors\ActorReference;
 use App\Agents\Enums\StackStatus;
 use App\Agents\Events\AgentStackClosed;
 use App\Agents\Events\AgentStackFramesSaved;
-use App\Agents\Events\AgentStackHeldForInvestigation;
 use App\Agents\Events\AgentStackStarted;
 use App\Agents\Exceptions\StackAlreadyClosed;
 use App\Agents\Resources\AgentStackRecordResource;
@@ -105,16 +104,6 @@ final class AgentStackRecord extends JournalModel
         $this->status = StackStatus::Active;
         $this->saveAndAssert();
         $this->raise(new AgentStackStarted($this->id));
-    }
-
-    /**
-     * Keeps this stack and its hook calls past their retention, for an investigation.
-     */
-    public function holdForInvestigation(CarbonImmutable $time): void
-    {
-        $this->held_at = $time;
-        $this->saveAndAssert();
-        $this->raise(new AgentStackHeldForInvestigation($this->id));
     }
 
     /**

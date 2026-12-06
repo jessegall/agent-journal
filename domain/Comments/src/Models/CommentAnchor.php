@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Comments\Models;
 
 use App\Mcp\Concerns\Linkable;
-use App\Records\Enums\TextAnchorType;
+use Domain\Comments\Enums\TextAnchorType;
 use App\Support\Eloquent\JournalModel;
-use App\Support\Exceptions\IncompleteTextAnchor;
-use App\Support\Text\Data\TextAnchor;
+use Domain\Comments\Data\TextAnchor;
 use Domain\Comments\Exceptions\CommentAnchorCorrupt;
 use Domain\Comments\Resources\CommentAnchorResource;
+use Domain\Comments\Support\Exceptions\IncompleteTextAnchor;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**

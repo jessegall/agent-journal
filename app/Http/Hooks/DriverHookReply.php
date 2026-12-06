@@ -7,8 +7,8 @@ namespace App\Http\Hooks;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Contracts\HookInput;
 use App\Drivers\Contracts\DriverAdapter;
-use App\Drivers\Hooks\DriverReplyShape;
 use App\Drivers\Hooks\DriverReply;
+use App\Drivers\Hooks\DriverReplyShape;
 use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Drivers\Hooks\NativeHookObservation;
 use App\Http\Requests\Hooks\HookRequest;
@@ -41,7 +41,7 @@ final readonly class DriverHookReply
         $hookInput = $this->request->toData();
 
         if ($hookInput->isFromNativeChild() || $hookInput->callsAnyOf($adapter->nativeChildTools())) {
-            $reason = $this->texts->render('core.drivers.own_subagents');
+            $reason = $this->texts->render('core.drivers.driver_subagents');
 
             return DriverReplyShape::denyTool($reason, []);
         }

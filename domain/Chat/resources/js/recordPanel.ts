@@ -1,5 +1,5 @@
 import type { IconStatus } from "@components/icon/IconStatusMark.vue";
-import type { DockCardEnvelope, DockNode, StateLabelNode } from "@shared/dockCards";
+import type { DockCardEnvelope, DockNode, StateLabelNode } from "@generated/types/chat";
 
 /** The status mark on a card's icon: its state's own mark, or else what its tone says. */
 export function iconStatusOf(state: StateLabelNode): IconStatus {

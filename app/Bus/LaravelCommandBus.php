@@ -82,14 +82,4 @@ final readonly class LaravelCommandBus implements CommandBus, GuardedCommandBus
     {
         return $this->guardedReply($command, $check)->status;
     }
-
-    /**
-     * Whether this bus's dispatcher has a handler for the command, as Laravel itself answers it.
-     *
-     * @param  Command<mixed>  $command
-     */
-    public function hasHandlerFor(Command $command): bool
-    {
-        return $this->dispatcher->hasCommandHandler($command);
-    }
 }

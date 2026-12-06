@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
-use App\Http\Enums\Alignment;
-use App\Http\Enums\Emphasis;
 use App\Http\Navigation\Enums\Icon;
 use App\Records\Dtos\RecordStanding;
 use App\Records\Dtos\RecordSummary;
@@ -14,6 +12,8 @@ use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockElement;
 use Domain\Chat\Dtos\DockDefinition;
+use Domain\Chat\Enums\Alignment;
+use Domain\Chat\Enums\Emphasis;
 use Domain\Chat\Support\Cards\Button;
 use Domain\Chat\Support\Cards\CountedProgress;
 use Domain\Chat\Support\Cards\DestinationArgument;

@@ -44,10 +44,10 @@ final class ShareListCommand extends Command
     {
         $state = $this->state();
         $after = $this->optionalOption('after');
-        $found = array_values(ShareResolver::filteredNewestFirst(new ShareListFilter($state, null, null, null, $after), self::RECORDS)->many()->resolve()->all());
-        $records = array_slice($found, 0, self::RECORDS);
+        $found = ShareResolver::filteredNewestFirst(new ShareListFilter($state, null, null, null, $after), self::RECORDS)->many()->resolve()->values();
+        $records = $found->take(self::RECORDS);
 
-        $tableRecords = array_map(
+        $tableRecords = $records->map(
             fn (Share $share) => [
                 $share->id,
                 $share->number,
@@ -55,13 +55,14 @@ final class ShareListCommand extends Command
                 "{$share->root_type} {$share->root_id}",
                 $share->expires_at->toIso8601String(),
             ],
-            $records,
-        );
+        )->all();
 
         $this->table(['Id', 'Number', 'State', 'Record', 'Expires'], $tableRecords);
 
-        if (count($found) > self::RECORDS && $records !== []) {
-            $this->line('More: --after='.$records[array_key_last($records)]->id);
+        $last = $records->last();
+
+        if (count($found) > self::RECORDS && $last !== null) {
+            $this->line('More: --after='.$last->id);
         }
 
         return self::SUCCESS;

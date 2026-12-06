@@ -6,7 +6,7 @@ namespace Domain\Chat\Support\Wire;
 
 use App\Http\Navigation\Enums\Icon;
 use Domain\Chat\Enums\CardWidth;
-use Spatie\TypeScriptTransformer\References\CustomReference;
+use App\Support\Types\OwnedTypeReference;
 use Spatie\TypeScriptTransformer\Transformed\Transformed;
 use Spatie\TypeScriptTransformer\TransformedProviders\TransformedProvider;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptAlias;
@@ -76,7 +76,7 @@ final readonly class DockNodeTypeWriter implements TransformedProvider
     {
         return new Transformed(
             new TypeScriptAlias(new TypeScriptIdentifier($name), new TypeScriptRaw($script)),
-            new CustomReference('docking', $name),
+            new OwnedTypeReference('docking', $name, self::class),
             ['Docking'],
         );
     }

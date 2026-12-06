@@ -7,7 +7,7 @@ import { computed, onMounted, ref, watch } from "vue";
 import type { TextExcerpt } from "@shared/CoreTypes";
 import Button from "@components/button/Button.vue";
 import Input from "@components/form/Input.vue";
-import { describeRange, quoteIn, type TextRangeChoice } from "@components/Text/textRange";
+import { describeRange, quoteIn, type TextRangeChoice } from "@domain/comments/components/Text/textRange";
 import HintText from "@components/Text/HintText.vue";
 
 /**

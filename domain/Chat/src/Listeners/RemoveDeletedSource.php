@@ -6,8 +6,8 @@ namespace Domain\Chat\Listeners;
 
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
-use App\Records\Contracts\RecordDeleted;
 use App\Support\Resolver\Attributes\Locked;
+use Domain\Chat\Contracts\RecordDeleted;
 use Domain\Chat\Resolvers\DockEntryResolver;
 use Domain\Chat\Support\Cards\DockIdentity;
 

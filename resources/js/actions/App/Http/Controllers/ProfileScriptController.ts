@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\ProfileScriptController::__invoke
-* @see Http/Controllers/ProfileScriptController.php:15
+* @see app/Http/Controllers/ProfileScriptController.php:15
 * @route '/scripts/{profile}'
 */
 const ProfileScriptController = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ ProfileScriptController.definition = {
 
 /**
 * @see \App\Http\Controllers\ProfileScriptController::__invoke
-* @see Http/Controllers/ProfileScriptController.php:15
+* @see app/Http/Controllers/ProfileScriptController.php:15
 * @route '/scripts/{profile}'
 */
 ProfileScriptController.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ ProfileScriptController.url = (args: { profile: string | number } | [profile: st
 
 /**
 * @see \App\Http\Controllers\ProfileScriptController::__invoke
-* @see Http/Controllers/ProfileScriptController.php:15
+* @see app/Http/Controllers/ProfileScriptController.php:15
 * @route '/scripts/{profile}'
 */
 ProfileScriptController.get = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ ProfileScriptController.get = (args: { profile: string | number } | [profile: st
 
 /**
 * @see \App\Http\Controllers\ProfileScriptController::__invoke
-* @see Http/Controllers/ProfileScriptController.php:15
+* @see app/Http/Controllers/ProfileScriptController.php:15
 * @route '/scripts/{profile}'
 */
 ProfileScriptController.head = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ ProfileScriptController.head = (args: { profile: string | number } | [profile: s
 
 /**
 * @see \App\Http\Controllers\ProfileScriptController::__invoke
-* @see Http/Controllers/ProfileScriptController.php:15
+* @see app/Http/Controllers/ProfileScriptController.php:15
 * @route '/scripts/{profile}'
 */
 const ProfileScriptControllerForm = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const ProfileScriptControllerForm = (args: { profile: string | number } | [profi
 
 /**
 * @see \App\Http\Controllers\ProfileScriptController::__invoke
-* @see Http/Controllers/ProfileScriptController.php:15
+* @see app/Http/Controllers/ProfileScriptController.php:15
 * @route '/scripts/{profile}'
 */
 ProfileScriptControllerForm.get = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ ProfileScriptControllerForm.get = (args: { profile: string | number } | [profile
 
 /**
 * @see \App\Http\Controllers\ProfileScriptController::__invoke
-* @see Http/Controllers/ProfileScriptController.php:15
+* @see app/Http/Controllers/ProfileScriptController.php:15
 * @route '/scripts/{profile}'
 */
 ProfileScriptControllerForm.head = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

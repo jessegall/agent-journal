@@ -6,7 +6,7 @@ import { undock as undockRoute } from "@generated/routes/chat";
 import type { ChatScrollScopeData, ScrollReadFailureData } from "@generated/types/chat";
 import type { DockPageData } from "@generated/types/chat";
 import { keepStoredJson, readStoredJson } from "@shared/browserStorage";
-import type { DockCardEnvelope } from "@shared/dockCards";
+import type { DockCardEnvelope } from "@generated/types/chat";
 import { newRequestId } from "@shared/requestId";
 import Button from "@components/button/Button.vue";
 import FloatingWindow from "./FloatingWindow.vue";

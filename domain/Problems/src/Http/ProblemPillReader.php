@@ -7,7 +7,7 @@ namespace Domain\Problems\Http;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Dtos\LiveListenerList;
-use App\Http\Pages\AppContext\Contracts\ShellPropProvider;
+use App\Http\Pages\AppContext\Contracts\ShellDataProvider;
 use Domain\Problems\Data\ProblemConsoleData;
 use Domain\Problems\Data\ProblemHelpData;
 use Domain\Problems\Data\ProblemSummaryData;
@@ -28,7 +28,7 @@ use Inertia\ScrollProp;
  * The owner's problems on every page: the pill's summary, read again on every page change, and the console, its
  * history, the help picker and the changes, read only when a partial reload asks; anyone else gets none.
  */
-final readonly class ProblemPillReader implements ShellPropProvider
+final readonly class ProblemPillReader implements ShellDataProvider
 {
     public function __construct(
         private Request $request,
@@ -71,9 +71,13 @@ final readonly class ProblemPillReader implements ShellPropProvider
 
     private function scrollMetadata(ProblemConsoleData $page, string $pageName): ScrollMetadata
     {
-        $current = $this->request->string($pageName)->toString();
+        $current = $this->request->whenFilled(
+            $pageName,
+            fn () => $this->request->string($pageName)->toString(),
+            fn () => 1,
+        );
 
-        return new ScrollMetadata($pageName, $page->previous, $page->next, $current === '' ? 1 : $current);
+        return new ScrollMetadata($pageName, $page->previous, $page->next, $current);
     }
 
     private function summary(ActorReference $owner): ProblemSummaryData

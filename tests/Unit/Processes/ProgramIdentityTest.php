@@ -40,7 +40,7 @@ final class ProgramIdentityTest extends TestCase
 
     public function test_operands_and_options_do_not_change_the_program(): void
     {
-        $this->assertTrue($this->program('git branch')->isSameProgram($this->program('git branch -D old')));
+        $this->assertSame($this->program('git branch')->family, $this->program('git branch -D old')->family);
     }
 
     public function test_only_a_declared_spelling_maps_to_its_family_and_a_near_miss_is_a_hint(): void

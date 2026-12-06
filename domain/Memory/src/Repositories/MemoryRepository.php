@@ -29,9 +29,9 @@ final readonly class MemoryRepository implements MemoryResolverContract
         $owner = $this->actors->actor();
         $total = $this->memoryResolver->countOwned($owner)->resolve();
         $memories = $this->memoryResolver->ownedPage($owner, $page, self::PER_PAGE)->many()->resolve();
-        $cards = $memories->map(self::cardOf(...))->all();
+        $cards = [...$memories->map(self::cardOf(...))];
 
-        return new MemoryPage(array_values($cards), $page, self::PER_PAGE, $total);
+        return new MemoryPage($cards, $page, self::PER_PAGE, $total);
     }
 
     public function memory(string $memoryId): MemoryCard

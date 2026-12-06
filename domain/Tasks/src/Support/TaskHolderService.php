@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support;
 
 use App\Actors\ActorReference;
-use App\Assignments\AssignmentRelease;
 use App\Assignments\Contracts\AssignmentStorage;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Inboxes\InboxMemberResolver;
@@ -67,7 +66,7 @@ final readonly class TaskHolderService
     public function holdersOf(array $tasks): array
     {
         $taskIds = array_map(fn (Task $task) => $task->id, $tasks);
-        $assignments = array_values($this->assignmentRecordResolver->forRecords(Task::linkType(), $taskIds)->many()->resolve()->all());
+        $assignments = [...$this->assignmentRecordResolver->forRecords(Task::linkType(), $taskIds)->many()->resolve()];
         $holders = [];
 
         foreach ($assignments as $assignment) {

@@ -1,4 +1,4 @@
-import { RecordCard, TextSections, TextExcerpt, TextAnchor } from '../core';
+import { RecordCard, TextSectionPage, TextExcerpt, TextAnchor } from '../core';
 export type CommentAnchorResource = {
 readonly id: string,
 readonly commentId: string,
@@ -11,7 +11,7 @@ readonly quote: string | null,
 readonly startOffset: number | null,
 readonly endOffset: number | null,
 };
-export type CommentDetails = {
+export type CommentDetail = {
 readonly id: string,
 readonly authorType: string,
 readonly authorId: string,
@@ -43,7 +43,7 @@ readonly target: RecordCard,
 export type RecordCommentView = {
 type: 'record',
 readonly target: RecordCard,
-readonly comment: CommentDetails,
+readonly comment: CommentDetail,
 };
 export type RecordCommentsSectionData = {
 readonly target: string,
@@ -52,7 +52,7 @@ readonly version?: string,
 };
 export type RecordReadsData = {
 readonly commentLocation?: RecordCommentLocation | TextCommentLocation,
-readonly textSections?: TextSections,
+readonly textSections?: TextSectionPage,
 readonly textPiece?: TextExcerpt,
 };
 export type TextCommentLocation = {
@@ -64,6 +64,6 @@ readonly piece: TextExcerpt,
 export type TextCommentView = {
 type: 'text',
 readonly target: RecordCard,
-readonly comment: CommentDetails,
+readonly comment: CommentDetail,
 readonly anchor: TextAnchor,
 };

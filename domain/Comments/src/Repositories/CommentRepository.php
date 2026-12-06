@@ -21,7 +21,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ScopedRecordSelection;
-use App\Support\Text\Data\TextAnchor;
+use Domain\Comments\Data\TextAnchor;
 use App\Support\Text\Dtos\TextVersion;
 use Domain\Comments\Contracts\CommentRepository as CommentResolverContract;
 use Domain\Comments\Data\CommentList;
@@ -62,11 +62,11 @@ final readonly class CommentRepository implements CommentResolverContract
         $shown = $comments->take($page->limit);
 
         $names = $this->labels->labelsFor(
-            array_values($shown->map(fn (Comment $comment) => $comment->author)->all()),
+            [...$shown->map(fn (Comment $comment) => $comment->author)],
         );
 
         return CommentList::from([
-            'items' => array_values($shown->map(fn (Comment $comment) => self::viewOf($card, $comment, $names))->all()),
+            'items' => [...$shown->map(fn (Comment $comment) => self::viewOf($card, $comment, $names))],
             'after' => $page->afterId,
             'nextAfter' => $comments->count() > $page->limit ? $shown->last()?->id : null,
         ]);

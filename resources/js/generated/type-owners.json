@@ -216,12 +216,6 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Agents\\Enums\\AgentAction",
-        "owner": "core",
-        "symbol": "AgentAction",
-        "module": "generated/types/core/index.ts"
-    },
-    {
         "class": "App\\Agents\\Enums\\AgentListFilter",
         "owner": "core",
         "symbol": "AgentListFilter",
@@ -270,7 +264,7 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Agents\\Enums\\StatusActionType",
+        "class": "Domain\\Chat\\Enums\\StatusActionType",
         "owner": "core",
         "symbol": "StatusActionType",
         "module": "generated/types/core/index.ts"
@@ -546,18 +540,6 @@
         "module": "generated/types/web/index.ts"
     },
     {
-        "class": "App\\Http\\Enums\\Alignment",
-        "owner": "core",
-        "symbol": "Alignment",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Http\\Enums\\Emphasis",
-        "owner": "core",
-        "symbol": "Emphasis",
-        "module": "generated/types/core/index.ts"
-    },
-    {
         "class": "App\\Http\\Enums\\InstallationUpdateStep",
         "owner": "web",
         "symbol": "InstallationUpdateStep",
@@ -758,7 +740,7 @@
     {
         "class": "App\\Http\\Pages\\Agents\\Data\\AgentRunFactList",
         "owner": "core",
-        "symbol": "AgentRunFacts",
+        "symbol": "AgentRunFactList",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -1274,7 +1256,7 @@
     {
         "class": "App\\Http\\View\\Profiles\\ProfileSkillList",
         "owner": "core",
-        "symbol": "ProfileSkills",
+        "symbol": "ProfileSkillList",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -1316,7 +1298,7 @@
     {
         "class": "App\\Http\\View\\Settings\\ServiceListLabel",
         "owner": "core",
-        "symbol": "ServiceListLabels",
+        "symbol": "ServiceListLabel",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -1662,12 +1644,6 @@
         "module": "generated/types/processes/index.ts"
     },
     {
-        "class": "App\\Processes\\Enums\\DisclosureStatus",
-        "owner": "core",
-        "symbol": "DisclosureStatus",
-        "module": "generated/types/core/index.ts"
-    },
-    {
         "class": "App\\Processes\\Enums\\InterpretationStatus",
         "owner": "processes",
         "symbol": "InterpretationStatus",
@@ -1904,7 +1880,7 @@
     {
         "class": "App\\Profiles\\Data\\ProfileDriverDefaultSet",
         "owner": "core",
-        "symbol": "ProfileDriverDefaults",
+        "symbol": "ProfileDriverDefaultSet",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -2270,7 +2246,7 @@
     {
         "class": "App\\Records\\Data\\TextSectionPage",
         "owner": "core",
-        "symbol": "TextSections",
+        "symbol": "TextSectionPage",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -2304,7 +2280,7 @@
         "module": "generated/types/sharing/index.ts"
     },
     {
-        "class": "App\\Records\\Enums\\TextAnchorType",
+        "class": "Domain\\Comments\\Enums\\TextAnchorType",
         "owner": "core",
         "symbol": "TextAnchorType",
         "module": "generated/types/core/index.ts"
@@ -2378,7 +2354,7 @@
     {
         "class": "App\\Scripts\\Data\\ScriptTemplateChoiceList",
         "owner": "core",
-        "symbol": "ScriptTemplateChoices",
+        "symbol": "ScriptTemplateChoiceList",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -2498,7 +2474,7 @@
     {
         "class": "App\\Sessions\\Data\\ProfileRuleGroupResult",
         "owner": "core",
-        "symbol": "ProfileRuleGroups",
+        "symbol": "ProfileRuleGroupResult",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -3500,7 +3476,7 @@
     {
         "class": "App\\Support\\Files\\Enums\\Permission",
         "owner": "core",
-        "symbol": "Permissions",
+        "symbol": "Permission",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -3516,13 +3492,19 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Support\\Resolver\\ReadLock",
+        "owner": "core",
+        "symbol": "ReadLock",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Support\\Text\\Data\\Section",
         "owner": "core",
         "symbol": "Section",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Support\\Text\\Data\\TextAnchor",
+        "class": "Domain\\Comments\\Data\\TextAnchor",
         "owner": "core",
         "symbol": "TextAnchor",
         "module": "generated/types/core/index.ts"
@@ -3828,9 +3810,21 @@
         "module": "generated/types/chat/index.ts"
     },
     {
+        "class": "Domain\\Chat\\Enums\\AgentAction",
+        "owner": "chat",
+        "symbol": "AgentAction",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
         "class": "Domain\\Chat\\Enums\\AgentLogLineType",
         "owner": "chat",
         "symbol": "AgentLogLineType",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
+        "class": "Domain\\Chat\\Enums\\Alignment",
+        "owner": "chat",
+        "symbol": "Alignment",
         "module": "generated/types/chat/index.ts"
     },
     {
@@ -3864,6 +3858,12 @@
         "module": "generated/types/chat/index.ts"
     },
     {
+        "class": "Domain\\Chat\\Enums\\DisclosureStatus",
+        "owner": "chat",
+        "symbol": "DisclosureStatus",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
         "class": "Domain\\Chat\\Enums\\DockOutcome",
         "owner": "chat",
         "symbol": "DockOutcome",
@@ -3879,6 +3879,12 @@
         "class": "Domain\\Chat\\Enums\\ElementType",
         "owner": "chat",
         "symbol": "ElementType",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
+        "class": "Domain\\Chat\\Enums\\Emphasis",
+        "owner": "chat",
+        "symbol": "Emphasis",
         "module": "generated/types/chat/index.ts"
     },
     {
@@ -3986,7 +3992,7 @@
     {
         "class": "Domain\\Comments\\Data\\CommentDetail",
         "owner": "comments",
-        "symbol": "CommentDetails",
+        "symbol": "CommentDetail",
         "module": "generated/types/comments/index.ts"
     },
     {
@@ -4082,7 +4088,7 @@
     {
         "class": "Domain\\Documents\\Data\\DocumentFilter",
         "owner": "documents",
-        "symbol": "DocumentFilters",
+        "symbol": "DocumentFilter",
         "module": "generated/types/documents/index.ts"
     },
     {
@@ -4988,7 +4994,7 @@
     {
         "class": "Domain\\Tasks\\Data\\TaskGraphDestination",
         "owner": "tasks",
-        "symbol": "TaskGraphDestinations",
+        "symbol": "TaskGraphDestination",
         "module": "generated/types/tasks/index.ts"
     },
     {

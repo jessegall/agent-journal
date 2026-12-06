@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Pages\Documents\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
-use App\Http\Sharing\ShareStatusQuery;
 use App\Records\Contracts\RecordRepository;
 use App\Support\Data\RecordIdentity;
 use App\Support\RecordReference;
@@ -19,6 +18,7 @@ use Domain\Documents\Http\Pages\Documents\Data\DocumentTextTabData;
 use Domain\Documents\Http\Requests\DocumentPageRequest;
 use Domain\Documents\Http\Requests\RecordPageRequest;
 use Domain\Documents\Http\Resolvers\DocumentReadsResolver;
+use Domain\Documents\Http\Sharing\ShareStatusQuery;
 use Domain\Documents\Http\Support\DocumentFeedbackOffer;
 use Illuminate\Container\Attributes\Scoped;
 

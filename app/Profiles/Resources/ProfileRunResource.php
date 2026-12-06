@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Profiles\Resources;
 
+use App\Actors\ActorReference;
+use App\Actors\Concerns\IncludesActorFields;
 use App\Profiles\Enums\ProfileRunStatus;
 use App\Profiles\ProfileKey;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -17,12 +20,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ProfileRunResource extends Resource
 {
+    use IncludesActorFields;
+
     public function __construct(
         #[Ulid]
         public readonly string $id,
-        public readonly string $actorType,
-        #[Ulid]
-        public readonly string $actorId,
+        #[Hidden]
+        public readonly ActorReference $actor,
         public readonly string $work,
         public readonly ProfileKey $profileKey,
         public readonly int $profileRevision,

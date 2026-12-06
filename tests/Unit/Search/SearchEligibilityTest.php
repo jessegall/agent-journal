@@ -50,7 +50,6 @@ final class SearchEligibilityTest extends TestCase
         $resolution = self::eligibility([], ['tasks_read'])->resolve(self::user(), 'Tasks.Task');
 
         $this->assertSame(ScopeOutput::Unknown, $resolution->output);
-        $this->assertTrue($resolution->offersDiscovery());
         $this->assertSame(['discover' => true, 'prefix' => ''], ScopeResolution::DISCOVERY_ACTION);
     }
 

@@ -118,9 +118,10 @@ final class StateAssert extends Assert
     public function pushed(AgentState $state): static
     {
         $sought = self::frameOf($state);
+        $previousIds = array_fill_keys($this->before->frameIds(), true);
         $new = array_filter(
-            $this->after->framesMissingFrom($this->before),
-            fn (Frame $frame) => $frame->isFor($sought),
+            $this->after->frames(),
+            fn (Frame $frame) => ! $frame->isBottom() && ! isset($previousIds[$frame->id]) && $frame->isFor($sought),
         );
 
         PHPUnit::assertNotSame([], $new, "The step pushed no {$sought->typeKey} frame.");

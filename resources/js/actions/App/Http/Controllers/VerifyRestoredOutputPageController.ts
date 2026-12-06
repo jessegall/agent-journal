@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\VerifyRestoredOutputPageController::__invoke
-* @see Http/Controllers/VerifyRestoredOutputPageController.php:19
+* @see app/Http/Controllers/VerifyRestoredOutputPageController.php:19
 * @route '/processes/runs/{run}/restored-output-check'
 */
 const VerifyRestoredOutputPageController = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ VerifyRestoredOutputPageController.definition = {
 
 /**
 * @see \App\Http\Controllers\VerifyRestoredOutputPageController::__invoke
-* @see Http/Controllers/VerifyRestoredOutputPageController.php:19
+* @see app/Http/Controllers/VerifyRestoredOutputPageController.php:19
 * @route '/processes/runs/{run}/restored-output-check'
 */
 VerifyRestoredOutputPageController.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ VerifyRestoredOutputPageController.url = (args: { run: string | number } | [run:
 
 /**
 * @see \App\Http\Controllers\VerifyRestoredOutputPageController::__invoke
-* @see Http/Controllers/VerifyRestoredOutputPageController.php:19
+* @see app/Http/Controllers/VerifyRestoredOutputPageController.php:19
 * @route '/processes/runs/{run}/restored-output-check'
 */
 VerifyRestoredOutputPageController.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ VerifyRestoredOutputPageController.post = (args: { run: string | number } | [run
 
 /**
 * @see \App\Http\Controllers\VerifyRestoredOutputPageController::__invoke
-* @see Http/Controllers/VerifyRestoredOutputPageController.php:19
+* @see app/Http/Controllers/VerifyRestoredOutputPageController.php:19
 * @route '/processes/runs/{run}/restored-output-check'
 */
 const VerifyRestoredOutputPageControllerForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const VerifyRestoredOutputPageControllerForm = (args: { run: string | number } |
 
 /**
 * @see \App\Http\Controllers\VerifyRestoredOutputPageController::__invoke
-* @see Http/Controllers/VerifyRestoredOutputPageController.php:19
+* @see app/Http/Controllers/VerifyRestoredOutputPageController.php:19
 * @route '/processes/runs/{run}/restored-output-check'
 */
 VerifyRestoredOutputPageControllerForm.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -79,6 +79,10 @@ parameters:
         # The model Resource fixture holds a model without asResource() on purpose; ModelResourcesTest reads its syntax.
         - tests/Fixtures/ModelResources/Models/Bulb.php
         - tests/Fixtures/DataExits/*
+        - tests/Fixtures/DeadCode/*
+        - tests/Fixtures/CoreCodeOfOneDomain/*
+        - tests/Fixtures/CollectionArrays/*
+        - tests/Fixtures/SourceShapedValues/*
         # The affected tests' fixture is a small code tree read only for its syntax; AffectedTestsTest reads it.
         - tests/Fixtures/AffectedTests/*
         # The declared pages fixture is read as a syntax tree only and names a constant on purpose; DeclaredPagesTest reads it.

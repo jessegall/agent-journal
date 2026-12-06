@@ -131,7 +131,7 @@ final readonly class AgentProjectAssignment
      */
     private function writeRecords(Agent $agent, AgentProjectSetData $projects): void
     {
-        $records = array_values($this->agentProjectResolver->forAgent($agent->id)->many()->resolve()->all());
+        $records = [...$this->agentProjectResolver->forAgent($agent->id)->many()->resolve()];
         $kept = [];
 
         foreach ($records as $record) {

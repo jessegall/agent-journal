@@ -86,6 +86,6 @@ final readonly class ReportShareProvider implements ShareRecordProvider
     {
         $reports = $this->reportResolver->sharedPublishedAmongWithColumns($ids, self::CARD_COLUMNS)->many()->resolve();
 
-        return array_values($reports->map(fn (Report $report) => $report->share_card)->all());
+        return [...$reports->map(fn (Report $report) => $report->share_card)];
     }
 }

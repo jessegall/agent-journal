@@ -41,7 +41,7 @@ final readonly class RuleRepository implements RuleResolverContract
     {
         $rules = $this->ruleResolver->newestFirst()->many()->resolve();
 
-        return array_values($rules->all());
+        return [...$rules];
     }
 
     public function list(RuleFilter $filters): RuleList
@@ -72,7 +72,7 @@ final readonly class RuleRepository implements RuleResolverContract
     {
         $rules = $this->ruleResolver->listedPage($search, $statuses, $page, $size)->many()->resolve();
 
-        return array_values($rules->map(self::viewOf(...))->all());
+        return [...$rules->map(self::viewOf(...))];
     }
 
     /**

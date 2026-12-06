@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Modules\Notes\Events;
 
 use App\Bus\Results\DefersUntilCommit;
-use App\Records\Contracts\RecordDeleted;
 use App\States\Contracts\Events\Event;
+use Domain\Chat\Contracts\RecordDeleted;
 use Tests\Fixtures\Modules\Notes\Models\Note;
 
 /**

@@ -81,7 +81,7 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
         $reader = $this->agentResolver->oneById($actor->id)->resolve();
         $messages = $this->messageResolver->unreadIn($binding->inbox_id, $reader, self::EDITOR_MESSAGE_LIMIT)->many()->resolve();
         $origins = $messages->mapWithKeys(fn (Message $message) => [AttentionOrigin::message($message->id)->keyFor($actor) => $message->id]);
-        $accepted = $this->turnOriginReceiptResolver->matchingKeys($turn, array_values($origins->keys()->all()))->resolve();
+        $accepted = $this->turnOriginReceiptResolver->matchingKeys($turn, [...$origins->keys()])->resolve();
 
         foreach ($accepted as $key) {
             yield new ReadMessageCommand($origins[$key]);

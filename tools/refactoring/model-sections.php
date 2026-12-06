@@ -294,7 +294,7 @@ function inlineFaultsOf(string $source, Class_ $class): array
  * Whether a statement calls one of the model's own asserts: $this->assertX(...), self::assertX(...) or
  * static::assertX(...).
  */
-function isOwnAssert(Node\Stmt $statement): bool
+function isModelAssertion(Node\Stmt $statement): bool
 {
     $call = $statement instanceof Node\Stmt\Expression ? $statement->expr : null;
     $isSelf = $call instanceof MethodCall && $call->var instanceof Node\Expr\Variable && $call->var->name === 'this'
@@ -329,7 +329,7 @@ function readRowOf(Node\Stmt $statement): string|null
  */
 function judgesAbsence(Node\Stmt $statement, string $variable): bool
 {
-    $handed = isOwnAssert($statement) && array_any(
+    $handed = isModelAssertion($statement) && array_any(
         $statement->expr->getArgs(),
         fn (Node\Arg $argument) => $argument->value instanceof Node\Expr\Variable && $argument->value->name === $variable,
     );
@@ -382,12 +382,12 @@ function assertFaultsOf(Class_ $class): array
             }
 
             // An assert of what a call returned checks that call, not a precondition.
-            $checksACall = isOwnAssert($statement) && array_any(
+            $checksACall = isModelAssertion($statement) && array_any(
                 $statement->expr->getArgs(),
                 fn (Node\Arg $argument) => $argument->value instanceof Node\Expr\CallLike,
             );
 
-            if (isOwnAssert($statement) && ! $checksACall && $hasWorked) {
+            if (isModelAssertion($statement) && ! $checksACall && $hasWorked) {
                 $faults[] = "{$statement->getStartLine()}\tmethod {$name} calls an assert after its work: call each assert first";
             }
 
@@ -396,7 +396,7 @@ function assertFaultsOf(Class_ $class): array
             // A leave-early guard (if (...) { return ...; }) decides that nothing is to be done, which is no work.
             $isGuard = $statement instanceof Node\Stmt\If_ && $statement->else === null && $statement->elseifs === []
                 && array_all($statement->stmts, fn (Node $node) => $node instanceof Node\Stmt\Return_);
-            $hasWorked = $hasWorked || ! isOwnAssert($statement) && ! $isBinding && ! $isGuard || $checksACall;
+            $hasWorked = $hasWorked || ! isModelAssertion($statement) && ! $isBinding && ! $isGuard || $checksACall;
         }
     }
 

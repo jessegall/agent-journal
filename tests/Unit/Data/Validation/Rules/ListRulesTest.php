@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Data\Validation\Rules;
 
-use App\Data\Validation\Rules\FileListRule;
+use Domain\Chat\Support\Validation\FileListRule;
 use App\Data\Validation\Rules\TextListRule;
-use App\Data\Validation\Rules\UlidListRule;
+use Domain\Chat\Support\Validation\UlidListRule;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Http\UploadedFile;
 use Tests\TestCase;

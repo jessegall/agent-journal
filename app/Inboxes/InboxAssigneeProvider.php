@@ -60,7 +60,7 @@ final readonly class InboxAssigneeProvider implements AssigneeProvider
 
         $inboxes = $this->inboxResolver->namedAmong($ids)->many()->resolve();
 
-        return array_values($inboxes->map(fn (Inbox $inbox) => self::nameOf($inbox))->all());
+        return [...$inboxes->map(fn (Inbox $inbox) => self::nameOf($inbox))];
     }
 
     /**
@@ -74,7 +74,7 @@ final readonly class InboxAssigneeProvider implements AssigneeProvider
 
         $shown = $inboxes->take($page->limit);
 
-        $names = array_values($shown->map(fn (Inbox $inbox) => self::nameOf($inbox))->all());
+        $names = [...$shown->map(fn (Inbox $inbox) => self::nameOf($inbox))];
 
         return new CursorPage($names, $inboxes->count() > $page->limit ? $shown->last()?->id : null);
     }

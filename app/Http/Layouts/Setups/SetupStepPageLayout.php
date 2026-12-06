@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Layouts\Setups;
 
 use App\Http\Attributes\Resolver;
-use App\Http\Contracts\LivePagePropMarker;
+use App\Http\Contracts\LivePageValueMarker;
 use App\Http\LiveEventList;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Setups\Data\SetupActionData;
@@ -28,8 +28,8 @@ abstract class SetupStepPageLayout extends PageObject
     #[Resolver(SetupCursorResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
     public LiveProp|SetupCursorData $cursor;
 
-    #[Hidden, FromContainer(LivePagePropMarker::class)]
-    public LivePagePropMarker $layoutLive;
+    #[Hidden, FromContainer(LivePageValueMarker::class)]
+    public LivePageValueMarker $layoutLive;
 
     #[Computed]
     public LiveProp|SetupStepLayoutData $layout {

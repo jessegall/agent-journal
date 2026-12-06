@@ -80,7 +80,7 @@ final readonly class UserAssigneeProvider implements AssigneeProvider
 
         $users = $this->userResolver->byIdAmong($ids)->many()->resolve();
 
-        return array_values($users->map(fn (User $user) => self::nameOf($user))->all());
+        return [...$users->map(fn (User $user) => self::nameOf($user))];
     }
 
     /**

@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Resources;
 
+use App\Records\Concerns\IncludesNumberFields;
+use App\Records\RecordNumber;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Enums\TaskStatus;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -16,12 +19,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class TaskResource extends Resource
 {
+    use IncludesNumberFields;
+
     public function __construct(
         #[Ulid]
         public readonly string $id,
-        #[Ulid]
-        public readonly string $numberGroupId,
-        public readonly int $number,
+        #[Hidden]
+        public readonly RecordNumber $recordNumber,
         public readonly string $title,
         public readonly string $brief,
         public readonly string $creatorType,

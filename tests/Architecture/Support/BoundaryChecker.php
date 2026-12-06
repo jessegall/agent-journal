@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Domains\DomainEntry;
-use App\States\Contracts\Events\Event;
-use App\Support\Reflection\Reflector;
 
 /**
  * Judges name uses against the domain each file belongs to and the domains it declares it requires: a domain may use
@@ -240,7 +238,7 @@ final readonly class BoundaryChecker
      */
     private function eventViolations(NameUse $use, DomainEntry|null $user, DomainEntry $owner): array
     {
-        if (! $owner->ownsEvent($use->name)) {
+        if (! $owner->ownsName($use->name) || ! EventCall::namesConcreteEvent($use->name)) {
             return [];
         }
 
@@ -324,9 +322,7 @@ final readonly class BoundaryChecker
     {
         $name = ltrim($name, '\\');
 
-        return stripos($name, 'App\\') === 0 && Reflector::find($name)
-            ->filter(fn (Reflector $type) => $type->isSubclassOf(Event::class) && $type->isInstantiable())
-            ->isDefined();
+        return stripos($name, 'App\\') === 0 && EventCall::namesConcreteEvent($name);
     }
 
     private function isShared(string $name): bool

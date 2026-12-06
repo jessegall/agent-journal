@@ -40,7 +40,7 @@ final readonly class SetDefaultShareGatewayHandler extends SharingCommandHandler
             return;
         }
 
-        foreach (array_values($this->shareGatewayConfigurationResolver->defaultsOtherThan($configuration->id)->many()->resolve()->all()) as $previousDefault) {
+        foreach ($this->shareGatewayConfigurationResolver->defaultsOtherThan($configuration->id)->many()->resolve()->values() as $previousDefault) {
             $previousDefault->loseDefault();
         }
 

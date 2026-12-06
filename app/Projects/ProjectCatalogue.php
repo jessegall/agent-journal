@@ -22,18 +22,18 @@ final readonly class ProjectCatalogue
 
     public function pageFor(string $agentId, string|null $afterId, int $limit): CataloguePage
     {
-        $projects = array_values($this->projectResolver->cataloguePage($afterId, $limit + 1)->many()->resolve()->all());
-        $page = array_slice($projects, 0, $limit);
+        $projects = $this->projectResolver->cataloguePage($afterId, $limit + 1)->many()->resolve()->values();
+        $page = $projects->take($limit);
         $agent = AgentResolver::oneById($agentId)->resolve();
 
-        $listed = array_map(fn (Project $project) => [
+        $listed = [...$page->map(fn (Project $project) => [
             'id' => $project->id,
             'label' => $project->label,
             'current' => $agent->project_id === $project->id,
             'folder' => $agent->project_id === $project->id ? $project->container_folder : null,
-        ], $page);
+        ])];
 
-        $lastShown = array_last($page);
+        $lastShown = $page->last();
         $nextAfterId = $lastShown !== null && count($projects) > $limit ? $lastShown->id : null;
 
         return new CataloguePage($listed, $nextAfterId, $agent->project_revision);

@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Wire;
 
-use App\Http\Enums\Alignment;
-use App\Http\Enums\Emphasis;
-use App\Processes\Enums\DisclosureStatus;
 use App\Processes\Enums\Tone;
 use App\Support\Registry;
 use Domain\Chat\Contracts\Docking\DockElement;
 use Domain\Chat\Contracts\Docking\ElementField;
 use Domain\Chat\Data\TerminalSelectorData;
+use Domain\Chat\Enums\Alignment;
 use Domain\Chat\Enums\ConsoleStream;
+use Domain\Chat\Enums\DisclosureStatus;
 use Domain\Chat\Enums\ElementType;
+use Domain\Chat\Enums\Emphasis;
 use Domain\Chat\Enums\StateMark;
 use Domain\Chat\Exceptions\ElementMapInvalid;
 use Domain\Chat\Support\Cards\Button;

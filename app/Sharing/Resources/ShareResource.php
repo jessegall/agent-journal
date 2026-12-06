@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Sharing\Resources;
 
+use App\Records\Concerns\IncludesNumberFields;
+use App\Records\RecordNumber;
 use App\Sharing\Enums\ShareStatus;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
@@ -17,14 +20,15 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ShareResource extends Resource
 {
+    use IncludesNumberFields;
+
     public function __construct(
         #[Ulid]
         public readonly string $id,
         #[Ulid]
         public readonly string|null $projectId,
-        #[Ulid]
-        public readonly string $numberGroupId,
-        public readonly int $number,
+        #[Hidden]
+        public readonly RecordNumber $recordNumber,
         public readonly ShareStatus $status,
         public readonly string $rootType,
         #[Ulid]

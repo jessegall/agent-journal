@@ -6,7 +6,7 @@
  */
 import { lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createInterface } from 'node:readline';
+import { readFrontendSources } from './frontendSources.ts';
 import { frontendNamesOf, nameLine, type DeclaredName } from './frontendNames.ts';
 
 type Placed = DeclaredName & { file: string };
@@ -14,13 +14,9 @@ type Placed = DeclaredName & { file: string };
 const SKIPPED_FOLDERS = new Set(['node_modules', 'vendor', 'generated', 'actions', 'routes', 'wayfinder', 'testdata']);
 
 if (process.argv[2] === '--stdin') {
-    for await (const request of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
-        const [file, code] = JSON.parse(request) as [string, string];
-        const names = frontendNamesOf(file, code).map((declared) =>
-            [...nameLine(declared).split('\t'), `${file}:${declared.line}`],
-        );
-        console.log(JSON.stringify(names));
-    }
+    await readFrontendSources((file, code) => frontendNamesOf(file, code).map((declared) =>
+        [declared.type, declared.name, `${file}:${declared.line}`],
+    ));
 } else {
     process.argv
         .slice(2)

@@ -41,14 +41,7 @@ final readonly class PublicationChunker
             $lastLine = $selected->lastLine;
         }
 
-        return new McpReadContinuation(
-            $position->tool,
-            $position->selector,
-            [...$position->filters, 'line_end' => $lastLine],
-            $firstLine ?? 1,
-            $offset === null ? 0 : $offset,
-            $position->revision,
-        );
+        return $position->lines($firstLine, $lastLine, $offset);
     }
 
     /**

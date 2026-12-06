@@ -13,15 +13,15 @@ use App\Http\Pages\Accounts\Resolvers\AccountAddFormResolver;
 use App\Http\Pages\Accounts\Resolvers\SignInReceiptResolver;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Projects\Resolvers\ProjectChoicesResolver;
-use App\Http\Pages\Resolvers\DefaultProfileKeyResolver;
-use App\Http\Pages\Resolvers\ProfilesResolver;
-use App\Http\Projects\ProjectDialogPropProvider;
 use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ProfileResource;
 use App\Projects\Data\ProjectChoiceData;
 use Domain\Chat\Data\ChatData;
 use Domain\Chat\Http\Pages\Chat\HasChatScroll;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ChatWindowResolver;
+use Domain\Chat\Http\Pages\Resolvers\DefaultProfileKeyResolver;
+use Domain\Chat\Http\Pages\Resolvers\ProfilesResolver;
+use Domain\Chat\Http\Projects\ProjectDialogProvider;
 use Domain\Chat\Http\Support\AgentList;
 use Illuminate\Support\Collection;
 use Inertia\LiveProp;
@@ -67,8 +67,8 @@ final class NewChatPage extends PageObject
         public readonly LiveProp|ChatData $chat,
         #[Hidden, FromContainer(AgentList::class)]
         public readonly AgentList $listing,
-        #[Hidden, FromContainer(ProjectDialogPropProvider::class)]
-        public readonly ProjectDialogPropProvider $dialog,
+        #[Hidden, FromContainer(ProjectDialogProvider::class)]
+        public readonly ProjectDialogProvider $dialog,
         #[Resolver(AccountAddFormResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
         public readonly OptionalProp|AccountListData $addAccountForm,
         #[Resolver(SignInReceiptResolver::class, invalidatedBy: [PageData::SignInReceipts])]

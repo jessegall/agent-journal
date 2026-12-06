@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { RichTextNode } from "@shared/dockCards";
+import type { RichTextNode } from "@generated/types/chat";
 import RichText from "@components/Text/RichText.vue";
 
 /**

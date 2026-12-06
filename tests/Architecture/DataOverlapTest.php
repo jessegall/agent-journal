@@ -1,0 +1,120 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture;
+
+use App\Support\Reflection\DeclaredType;
+use App\Support\Reflection\ReflectedProperty;
+use App\Support\Reflection\Reflector;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Contracts\BaseData;
+use Spatie\LaravelData\Resource;
+use Tests\Architecture\Support\TypesDeclared;
+use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\ScanCache;
+use Tests\Support\TimeLimits\TimeLimit;
+
+final class DataOverlapTest extends TestCase
+{
+    private const int SHARED_FIELD_MINIMUM = 5;
+
+    private const int RESOURCE_FIELD_MINIMUM = 4;
+
+    #[TimeLimit(seconds: 25, reason: 'It compares the declared fields of concrete Data, Dto and Resource classes.')]
+    public function test_data_classes_share_fields_through_a_value_class(): void
+    {
+        $found = $this->overlaps([app_path(), ...DomainFileReader::domainCode()]);
+        $this->assertNoResults($found, 'Extract the repeated properties into a shared value.');
+    }
+
+    public function test_five_shared_fields_and_most_of_a_resource_are_found(): void
+    {
+        $folder = 'tests/Fixtures/DataOverlap';
+        require_once base_path($folder.'/ExamplePayloads.php');
+        $pairs = array_map(fn (array $pair) => array_map(class_basename(...), $pair), $this->overlaps([base_path($folder)]));
+
+        $this->assertSame([['FirstPayload', 'SecondPayload'], ['EntryResource', 'EntryPreview']], $pairs);
+    }
+
+    /**
+     * @param  list<string>  $folders
+     * @return list<array{string, string}>
+     */
+    private function overlaps(array $folders): array
+    {
+        $classes = array_column(
+            array_merge(...array_values(ScanCache::findingsInFolders(new TypesDeclared(), $folders))),
+            'name',
+        );
+        $fields = [];
+        $resources = [];
+
+        foreach ($classes as $class) {
+            if (! is_a($class, BaseData::class, true)) {
+                continue;
+            }
+
+            $type = Reflector::of($class);
+
+            if ($type->isAbstract()) {
+                continue;
+            }
+
+            $fields[$class] = self::fields($type);
+
+            if (Reflector::matchesType($class, Resource::class) && str_ends_with($type->shortName(), 'Resource')) {
+                $resources[$class] = substr($type->shortName(), 0, -strlen('Resource'));
+            }
+        }
+
+        $findings = [];
+        $types = array_keys($fields);
+
+        foreach ($types as $index => $first) {
+            foreach (array_slice($types, $index + 1) as $second) {
+                $overlap = count(array_intersect_assoc($fields[$first], $fields[$second]));
+
+                if ($overlap >= self::SHARED_FIELD_MINIMUM
+                    || self::sharesResource($first, $second, $overlap, $resources, $fields)
+                    || self::sharesResource($second, $first, $overlap, $resources, $fields)) {
+                    $findings[] = [$first, $second];
+                }
+            }
+        }
+
+        return $findings;
+    }
+
+    /** @param Reflector<object> $type
+     * @return array<string, string>
+     */
+    private static function fields(Reflector $type): array
+    {
+        $fields = [];
+
+        foreach ($type->declaredProperties() as $property) {
+            if ($property->isPublic() && ! $property->isStatic() && ! $property->isMarkedWith(Computed::class)) {
+                $fields[$property->name()] = self::propertyType($property);
+            }
+        }
+
+        return $fields;
+    }
+
+    private static function propertyType(ReflectedProperty $property): string
+    {
+        return $property->type()->map(fn (DeclaredType $type) => $type->text)->getOrElse('');
+    }
+
+    /**
+     * @param  array<string, string>  $resources
+     * @param  array<string, array<string, string>>  $fields
+     */
+    private static function sharesResource(string $resource, string $other, int $overlap, array $resources, array $fields): bool
+    {
+        return $overlap >= self::RESOURCE_FIELD_MINIMUM && isset($resources[$resource])
+            && str_starts_with(class_basename($other), $resources[$resource])
+            && $overlap * 2 > count($fields[$resource]);
+    }
+}

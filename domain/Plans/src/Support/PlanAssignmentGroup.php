@@ -53,7 +53,7 @@ final readonly class PlanAssignmentGroup
         $phases = $this->phaseResolver->forPlanByNumber($plan->id)->many()->resolve();
 
         return $this->group($root, $plan->id, [
-            ...array_values($phases->map(fn (Phase $phase) => $phase->assignmentIdentity())->all()),
+            ...[...$phases->map(fn (Phase $phase) => $phase->assignmentIdentity())],
             ...$this->tasks->records($this->taskIdsOf($phases)),
         ]);
     }

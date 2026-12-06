@@ -41,7 +41,7 @@ final readonly class AgentProjectsLoader
         $agent = $this->agentResolver->oneById($input->agentId)->resolve();
         $session = $this->agentSessionResolver->latestFor($agent->id)->optional()->resolve()->getOrElse(null);
         $folderId = $session?->host_machine_folder_id;
-        $assigned = array_values($this->agentProjectResolver->forAgent($agent->id)->many()->resolve()->all());
+        $assigned = $this->agentProjectResolver->forAgent($agent->id)->many()->resolve()->values();
         $folder = null;
 
         if ($folderId !== null) {
@@ -51,7 +51,7 @@ final readonly class AgentProjectsLoader
         return AgentProjectsData::from([
             'agentId' => $agent->id,
             'revision' => $agent->project_revision,
-            'assigned' => array_map(fn (AgentProject $project) => $project->asResource(), $assigned),
+            'assigned' => $assigned->map(fn (AgentProject $project) => $project->asResource())->all(),
             'choices' => $this->choices->resolve(),
             'isTerminal' => $folderId !== null,
             'terminalPath' => $folder?->path,
