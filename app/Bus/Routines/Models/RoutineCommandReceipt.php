@@ -8,6 +8,7 @@ use App\Bus\Routines\ActionDirection;
 use App\Bus\Routines\ActionIdentity;
 use App\Bus\Routines\OutcomeTag;
 use App\Bus\Routines\ReceiptKey;
+use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\Concerns\BuildsJournalQueries;
 use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\Contracts\LockingModel;
@@ -30,6 +31,7 @@ final class RoutineCommandReceipt extends Model implements Identifiable, Locking
 {
     use BuildsJournalQueries;
     use HasUlidKey;
+    use Linkable;
 
     public $timestamps = false;
 
@@ -49,7 +51,7 @@ final class RoutineCommandReceipt extends Model implements Identifiable, Locking
     }
 
     /**
-     * @param array<string, mixed>|null $result
+     * @param  array<string, mixed>|null  $result
      */
     public static function record(ReceiptKey $key, OutcomeTag $tag, array|null $result, string|null $failure): self
     {
@@ -67,7 +69,7 @@ final class RoutineCommandReceipt extends Model implements Identifiable, Locking
     }
 
     /**
-     * @param Builder<self> $query
+     * @param  Builder<self>  $query
      */
     #[Scope]
     protected function forIdentity(Builder $query, ActionIdentity $identity): void

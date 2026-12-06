@@ -20,8 +20,6 @@ use PhpOption\Option;
     new RoutineReceiptScope(new EntryValue('identity')),
 ])]
 
-// ----------[ Class ]----------
-
 final readonly class ReadRoutineCommandReceipt
 {
     /**
@@ -41,6 +39,6 @@ final readonly class ReadRoutineCommandReceipt
      */
     public function read(): Option
     {
-        return $this->entry->resolve();
+        return $this->receipt->resolve();
     }
 }

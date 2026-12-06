@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Bus\Routines;
 
 use App\Bus\Routines\Models\RoutineRun;
-use App\Bus\Routines\RoutineStatus;
 use App\Resolvers\Bus\RoutineRunResolver;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\ResolvesAs;
@@ -20,8 +19,6 @@ use PhpOption\Option;
 #[Scoped(RoutineRun::class, [
     new IdScope(new EntryValue('run.id')),
 ])]
-
-// ----------[ Class ]----------
 
 final readonly class ClaimRoutineRun
 {

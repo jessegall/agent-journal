@@ -8,15 +8,15 @@ use App\Bus\Routines\EntryStatus;
 use App\Bus\Routines\HistoryPosition;
 use App\Bus\Routines\OutcomeTag;
 use App\Bus\Routines\RequestDescription;
-use App\Bus\Routines\RoutinePayload;
 use App\Bus\Routines\RoutineType;
 use App\Bus\Routines\UndoSelection;
-use Carbon\CarbonImmutable;
-use DateTimeImmutable;
+use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\Concerns\BuildsJournalQueries;
 use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\Eloquent\HasUlidKey;
+use Carbon\CarbonImmutable;
+use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -39,11 +39,13 @@ use Illuminate\Database\Eloquent\Model;
  * @property int|null $inverse_version
  * @property array<string|int, mixed>|null $inverse_input
  * @property EntryStatus|null $inverse_status
+ * @property string|null $discharge_entry_id
  */
 final class RoutineEntry extends Model implements Identifiable, LockingModel
 {
     use BuildsJournalQueries;
     use HasUlidKey;
+    use Linkable;
 
     public $timestamps = false;
 
@@ -73,28 +75,42 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel
         HistoryPosition $position,
         RequestDescription $request,
         DateTimeImmutable|null $deadline,
-    ): self
-    {
+    ): self {
         $entry = new self();
-        $entry->workflow_id = $position->workflowId;
-        $entry->stream = $position->stream;
-        $entry->position = $position->position;
-        $entry->request_type = $request->type->name;
-        $entry->request_version = $request->type->version;
-        $entry->input = $request->input;
-        $entry->status = EntryStatus::Pending;
-        $entry->deadline_at = $deadline;
+        $entry->fillRequest($position, $request, $deadline);
         $entry->save();
 
         return $entry;
     }
 
+    private function fillRequest(
+        HistoryPosition $position,
+        RequestDescription $request,
+        DateTimeImmutable|null $deadline,
+    ): void {
+        $this->workflow_id = $position->workflowId;
+        $this->stream = $position->stream;
+        $this->position = $position->position;
+        $this->request_type = $request->type->name;
+        $this->request_version = $request->type->version;
+        $this->input = $request->input;
+        $this->status = EntryStatus::Pending;
+
+        if ($deadline !== null) {
+            $this->deadline_at = CarbonImmutable::instance($deadline);
+        }
+    }
+
+    public function isCompleted(): bool
+    {
+        return $this->status === EntryStatus::Completed;
+    }
+
     public function request(): RequestDescription
     {
         $type = new RoutineType($this->request_type, $this->request_version);
-        $input = RoutinePayload::canonical($this->input);
 
-        return new RequestDescription($type, $input);
+        return new RequestDescription($type, $this->input);
     }
 
     /**
@@ -141,6 +157,13 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel
         $this->save();
     }
 
+    public function dischargeBy(self $cleanup): void
+    {
+        $this->inverse_status = EntryStatus::Discharged;
+        $this->discharge_entry_id = $cleanup->id;
+        $this->save();
+    }
+
     public function deferInverse(): void
     {
         $this->inverse_status = EntryStatus::Blocked;
@@ -172,7 +195,7 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel
     }
 
     /**
-     * @param Builder<self> $query
+     * @param  Builder<self>  $query
      */
     #[Scope]
     protected function inversesBefore(Builder $query, UndoSelection $selection): void

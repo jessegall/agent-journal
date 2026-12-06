@@ -46,6 +46,7 @@ final readonly class RoutinePayload
     public function routineInput(RoutineDefinition $definition, array $payload): Data
     {
         $type = new RoutineType($definition->input, $definition->type->version);
+
         return $this->decodeInput($type, $payload);
     }
 
@@ -55,13 +56,12 @@ final readonly class RoutinePayload
     public function freezeInput(Data $input, int $version): array
     {
         $type = new RoutineType($input::class, $version);
-        $codec = $this->codec($type);
 
-        return self::canonical($codec->encode($input));
+        return $this->encodeData($type, $input);
     }
 
     /**
-     * @param array<string|int, mixed> $payload
+     * @param  array<string|int, mixed>  $payload
      */
     public function decodeInput(RoutineType $type, array $payload): Data
     {
@@ -88,10 +88,9 @@ final readonly class RoutinePayload
             }
 
             if (is_object($result) && $result::class === $name) {
-                $codec = $this->codec(new RoutineType($name, $version));
-                $encoded = $codec->encode($result);
+                $encoded = $this->encodeData(new RoutineType($name, $version), $result);
 
-                return ['type' => $name, 'value' => self::canonical($encoded)];
+                return ['type' => $name, 'value' => $encoded];
             }
         }
 
@@ -150,6 +149,16 @@ final readonly class RoutinePayload
         }
 
         return $decoded;
+    }
+
+    /**
+     * @return array<string|int, mixed>
+     */
+    private function encodeData(RoutineType $type, object $data): array
+    {
+        $codec = $this->codec($type);
+
+        return self::canonical($codec->encode($data));
     }
 
     private function codec(RoutineType $type): PayloadCodec

@@ -6,12 +6,12 @@ namespace App\Bus\Routines;
 
 use App\Bus\Routines\Models\RoutineEntry;
 use App\Resolvers\Bus\RoutineEntryResolver;
-use App\Support\Resolver\Scopes\IdScope;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\ResolvesAs;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\IdScope;
 use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
@@ -19,8 +19,6 @@ use PhpOption\Option;
 #[Scoped(RoutineEntry::class, [
     new IdScope(new EntryValue('entry.id')),
 ])]
-
-// ----------[ Class ]----------
 
 final readonly class ReadRoutineEntryId
 {

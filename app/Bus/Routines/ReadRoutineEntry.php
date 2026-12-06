@@ -20,8 +20,6 @@ use PhpOption\Option;
     new RoutineStreamScope(new EntryValue('position')),
 ])]
 
-// ----------[ Class ]----------
-
 final readonly class ReadRoutineEntry
 {
     /**

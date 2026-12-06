@@ -5,18 +5,16 @@ declare(strict_types=1);
 namespace App\Bus\Routines;
 
 use App\Bus\Routines\Exceptions\RoutineHistoryMismatch;
+use App\Bus\Routines\Exceptions\RoutinePayloadInvalid;
 use App\Bus\Routines\Models\RoutineEntry;
 use App\Bus\Routines\Models\RoutineRun;
 use App\Bus\Routines\Models\RoutineUpdate;
-use App\Support\Resolver\ResolverContext;
-use App\Support\Resolver\ResolverFactory;
 use DateTimeImmutable;
-use Illuminate\Database\DatabaseManager;
 use PhpOption\Option;
 
 final readonly class RoutineHistory
 {
-    public function __construct(private DatabaseManager $databases) {}
+    public function __construct(private RoutineWriter $writer) {}
 
     public function matchOrAppend(HistoryPosition $position, RequestDescription $request): RoutineEntry
     {
@@ -33,7 +31,7 @@ final readonly class RoutineHistory
         RequestDescription $request,
         DateTimeImmutable|null $deadline,
     ): RoutineEntry {
-        return $this->databases->connection()->transaction(fn () => $this->match($position, $request, $deadline));
+        return $this->writer->write(fn () => $this->match($position, $request, $deadline));
     }
 
     /**
@@ -44,11 +42,28 @@ final readonly class RoutineHistory
         RoutineEntry $entry,
         array $result,
         RequestDescription|null $inverse,
+        ActionIdentity|null $discharge,
     ): void {
-        $this->databases->connection()->transaction(function () use ($run, $entry, $result, $inverse): void {
+        $this->writer->write(function () use ($run, $entry, $result, $inverse, $discharge): void {
             $sequence = $run->takeSequence();
             $entry->complete($result, $sequence, $inverse);
+
+            if ($discharge !== null) {
+                $this->discharge($entry, $discharge);
+            }
         });
+    }
+
+    private function discharge(RoutineEntry $cleanup, ActionIdentity $discharge): void
+    {
+        $reader = RoutineRecord::readerForId(ReadRoutineEntryId::class, 'entry', $discharge->entryId);
+        $owned = $reader->read()->getOrElse(null);
+
+        if ($owned === null || $owned->workflow_id !== $cleanup->workflow_id) {
+            throw RoutinePayloadInvalid::forType('routine discharge');
+        }
+
+        $owned->dischargeBy($cleanup);
     }
 
     /**
@@ -56,7 +71,7 @@ final readonly class RoutineHistory
      */
     public function finish(RoutineRun $run, HistoryPosition $position, array $result): void
     {
-        $this->databases->connection()->transaction(function () use ($run, $position, $result): void {
+        $this->writer->write(function () use ($run, $position, $result): void {
             $this->checkTail($position);
             $run->complete($result);
         });
@@ -64,18 +79,22 @@ final readonly class RoutineHistory
 
     public function fail(RoutineRun $run, HistoryPosition $position): void
     {
-        $this->databases->connection()->transaction(function () use ($run, $position): void {
+        $this->writer->write(function () use ($run, $position): void {
             $this->checkTail($position);
             $run->beginUndo('routine_failed');
         });
     }
 
     /**
-     * @param array<string, mixed>|null $reply
+     * @param  array<string, mixed>|null  $reply
      */
-    public function finishUpdate(RoutineUpdate $update, HistoryPosition $position, OutcomeTag $tag, array|null $reply): void
-    {
-        $this->databases->connection()->transaction(function () use ($update, $position, $tag, $reply): void {
+    public function finishUpdate(
+        RoutineUpdate $update,
+        HistoryPosition $position,
+        OutcomeTag $tag,
+        array|null $reply,
+    ): void {
+        $this->writer->write(function () use ($update, $position, $tag, $reply): void {
             $this->checkTail($position);
             $code = $tag === OutcomeTag::Thrown ? 'update_failed' : null;
 
@@ -83,6 +102,7 @@ final readonly class RoutineHistory
                 if ($update->outcome_tag !== $tag || $update->reply !== $reply || $update->failure_code !== $code) {
                     $expected = new RequestDescription($update->updateType(), ['tag' => $update->outcome_tag?->value]);
                     $actual = new RequestDescription($update->updateType(), ['tag' => $tag->value]);
+
                     throw RoutineHistoryMismatch::at($position, $expected, $actual);
                 }
 
@@ -100,7 +120,7 @@ final readonly class RoutineHistory
 
     public function recordFailure(RoutineRun $run, RoutineEntry $entry, string $code): void
     {
-        $this->databases->connection()->transaction(function () use ($run, $entry, $code): void {
+        $this->writer->write(function () use ($run, $entry, $code): void {
             $sequence = $run->takeSequence();
             $entry->recordFailure($code, $sequence);
         });
@@ -118,9 +138,7 @@ final readonly class RoutineHistory
         }
 
         $selection = new AttemptSelection($action->input->dependsOn(), 1);
-        $context = ResolverContext::of(['attempt' => $selection]);
-        $reader = ResolverFactory::build(ReadRoutineAttempt::class, $context);
-        $attempt = $reader->read()->getOrElse(null);
+        $attempt = RoutineRecord::reader(ReadRoutineAttempt::class, 'attempt', $selection)->read()->getOrElse(null);
 
         return $attempt === null || $attempt->send_state !== SendStatus::Sending;
     }
@@ -160,9 +178,6 @@ final readonly class RoutineHistory
      */
     private function read(HistoryPosition $position): Option
     {
-        $context = ResolverContext::of(['position' => $position]);
-        $entry = ResolverFactory::build(ReadRoutineEntry::class, $context);
-
-        return $entry->read();
+        return RoutineRecord::reader(ReadRoutineEntry::class, 'position', $position)->read();
     }
 }

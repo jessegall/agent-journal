@@ -8,13 +8,14 @@ use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Bus\Routines\Exceptions\RoutinePayloadInvalid;
 use App\Bus\Routines\Models\RoutineEntry;
 use App\Bus\Routines\Models\RoutineRun;
-use App\Support\Reflection\Reflector;
+use App\Support\Reflection\Contracts\ReflectorFactory;
 use Illuminate\Contracts\Container\Container;
 
 final readonly class ActionDispatcher
 {
     public function __construct(
         private Container $container,
+        private ReflectorFactory $reflection,
         private RoutineRegistry $registry,
         private RoutinePayload $payload,
         private RoutineHistory $history,
@@ -78,7 +79,7 @@ final readonly class ActionDispatcher
             $inverse = $this->describe($outcome->inverse);
         }
 
-        $this->history->complete($run, $entry, $result, $inverse);
+        $this->history->complete($run, $entry, $result, $inverse, $outcome->discharge);
 
         $replayed = $this->payload->replay($definition->output, $definition->type->version, $result);
 
@@ -105,7 +106,7 @@ final readonly class ActionDispatcher
     public function execute(ActionDefinition $definition, Action $action, ActionIdentity $identity): ActionResult
     {
         $handler = $this->container->make($definition->handler);
-        $method = Reflector::of($definition->handler)->method('run');
+        $method = $this->reflection->make($definition->handler)->method('run');
         $result = $method->invokeOn($handler, $action->input, $identity);
 
         if (! $result instanceof ActionResult) {

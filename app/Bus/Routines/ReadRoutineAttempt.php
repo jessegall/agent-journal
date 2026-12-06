@@ -20,8 +20,6 @@ use PhpOption\Option;
     new RoutineAttemptScope(new EntryValue('attempt')),
 ])]
 
-// ----------[ Class ]----------
-
 final readonly class ReadRoutineAttempt
 {
     /**
@@ -41,6 +39,6 @@ final readonly class ReadRoutineAttempt
      */
     public function read(): Option
     {
-        return $this->entry->resolve();
+        return $this->attempt->resolve();
     }
 }

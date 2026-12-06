@@ -20,8 +20,6 @@ use PhpOption\Option;
     new RoutineUpdateScope(new EntryValue('updates')),
 ])]
 
-// ----------[ Class ]----------
-
 final readonly class ReadRoutineUpdate
 {
     /**
@@ -41,6 +39,6 @@ final readonly class ReadRoutineUpdate
      */
     public function read(): Option
     {
-        return $this->entry->resolve();
+        return $this->update->resolve();
     }
 }

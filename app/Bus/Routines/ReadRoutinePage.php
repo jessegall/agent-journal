@@ -19,8 +19,6 @@ use Illuminate\Support\Collection;
     new RoutineScanScope(new EntryValue('page')),
 ])]
 
-// ----------[ Class ]----------
-
 final readonly class ReadRoutinePage
 {
     /**

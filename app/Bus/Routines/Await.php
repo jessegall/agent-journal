@@ -7,10 +7,17 @@ namespace App\Bus\Routines;
 use Closure;
 use Spatie\LaravelData\Data;
 
-final readonly class Await
+final readonly class Await implements WaitRequest
 {
-    /** 
-     * @param Closure(): bool $ready
+    /**
+     * @param  Closure(): bool  $ready
      */
     public function __construct(public string $condition, public Data $subject, public Closure $ready) {}
+
+    public function plan(WaitContext $context): WaitDefinition
+    {
+        $input = $context->subject($this);
+
+        return $context->describe('await', $input, null, $this);
+    }
 }

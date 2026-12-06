@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Bus\Routines\Jobs\TickRoutines;
 use App\Access\Contracts\AgentAuthority as AgentAuthorityContract;
 use App\Access\Contracts\AuthorizerProviderRegistry;
 use App\Access\Contracts\PolicyCatalogue;
@@ -40,6 +39,8 @@ use App\Agents\RunningToolTracker;
 use App\Agents\TurnStartService;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignmentRegistration;
+use App\Bus\Routines\Jobs\RoutineTicker;
+use App\Bus\Routines\RoutineQueue;
 use App\Drivers\Enums\PruneTrigger;
 use App\Drivers\Jobs\RunOrphanedContainerPruner;
 use App\Inboxes\Contracts\DepartingInboxSource;
@@ -98,8 +99,12 @@ final class AgentsServiceProvider extends ServiceProvider
         AuthorizerProviderRegistry $authorizers,
         PolicyCatalogue $policies,
         Dispatcher $events,
+        RoutineQueue $routines,
     ): void {
-        $this->callAfterResolving(Schedule::class, $this->scheduleActivityPruning(...));
+        $this->callAfterResolving(
+            Schedule::class,
+            fn (Schedule $schedule) => $this->scheduleActivityPruning($schedule, $routines),
+        );
 
         $this->registerAgentPolicies($policies);
 
@@ -150,7 +155,7 @@ final class AgentsServiceProvider extends ServiceProvider
         $app->instance(AgentContext::class, $context->get());
     }
 
-    private function scheduleActivityPruning(Schedule $schedule): void
+    private function scheduleActivityPruning(Schedule $schedule, RoutineQueue $routines): void
     {
         $schedule->call(fn (AccountSignInService $signIns) => $signIns->queuePending())->everyMinute();
         $schedule->call(fn (TurnStartService $turns) => $turns->queueUnwatched())->everyMinute();
@@ -159,8 +164,8 @@ final class AgentsServiceProvider extends ServiceProvider
 
         $schedule->job(new RunOrphanedContainerPruner(PruneTrigger::Periodic))->everyTenMinutes();
 
-        if ($this->app['config']->boolean('routines.enabled')) {
-            $schedule->job(new TickRoutines())->everySecond();
+        if ($routines->isEnabled()) {
+            $schedule->job(new RoutineTicker())->everySecond();
         }
     }
 

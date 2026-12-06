@@ -7,19 +7,21 @@ namespace Tests\Machinery\Bus\Routines;
 use App\Bus\Routines\Action;
 use App\Bus\Routines\ActionDirection;
 use App\Bus\Routines\ActionIdentity;
-use App\Bus\Routines\HistoryPosition;
 use App\Bus\Routines\AsyncActionDispatcher;
-use App\Bus\Routines\Models\RoutineEntry;
+use App\Bus\Routines\HistoryPosition;
 use App\Bus\Routines\Models\RoutineRun;
+use App\Bus\Routines\ReadRoutineEntry;
 use App\Bus\Routines\ReceiptKey;
 use App\Bus\Routines\RequestDescription;
 use App\Bus\Routines\RoutineHistory;
 use App\Bus\Routines\RoutineReceiptStore;
+use App\Bus\Routines\RoutineRecord;
 use App\Bus\Routines\RoutineRegistry;
 use App\Bus\Routines\RoutineRunner;
 use App\Bus\Routines\RoutineStatus;
 use App\Bus\Routines\RoutineType;
-use App\Bus\Routines\RoutineUpdates;
+use App\Bus\Routines\RoutineUpdateDelivery;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Tests\Fixtures\Bus\Routines\ReleaseSlot;
 use Tests\Fixtures\Bus\Routines\SlotFixture;
@@ -30,7 +32,7 @@ use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 #[TestsMachinery(RoutineRunner::class)]
-final class RoutineRecoveryTest extends TestCase
+final class RoutineRunnerRecoveryTest extends TestCase
 {
     use CommitsHookRecords;
 
@@ -43,9 +45,10 @@ final class RoutineRecoveryTest extends TestCase
         $fixture = $this->fixture();
         $run = $fixture->ready('wait-for-slot');
         $runner = $this->app->make(RoutineRunner::class);
+        $this->journal->travelTo(CarbonImmutable::now()->startOfSecond());
         $runner->resume($run->id);
 
-        $this->travel(1)->days();
+        $this->journal->travelTo(CarbonImmutable::now()->addDay());
         $runner->resume($run->id);
         $this->assertDatabaseCount('workflow_history', 1);
 
@@ -66,7 +69,7 @@ final class RoutineRecoveryTest extends TestCase
         $this->assertDatabaseHas('workflow_history', ['id' => $fixture->descriptions[0]->entryId, 'position' => 0]);
         $this->assertDatabaseHas('routine_updates', ['message_key' => 'irrelevant', 'status' => 'settled', 'reply->value' => false]);
 
-        $this->travel(5)->seconds();
+        $this->journal->travelTo(CarbonImmutable::now()->addSeconds(5));
         $runner->resume($run->id);
         $this->assertDatabaseHas('workflow_history', ['stream' => 'main', 'position' => 1, 'failure_code' => 'timeout']);
         $this->assertDatabaseHas('workflows', ['id' => $run->id, 'status' => RoutineStatus::Completed->value, 'result->value' => 'expired']);
@@ -105,12 +108,15 @@ final class RoutineRecoveryTest extends TestCase
         $fixture = $this->fixture();
         $run = $fixture->ready('read-slow-slot');
         $runner = $this->app->make(RoutineRunner::class);
+        $this->journal->travelTo(CarbonImmutable::now()->startOfSecond());
         $runner->resume($run->id);
         $this->assertDatabaseHas('routine_attempts', ['dispatch_state' => 'ready', 'send_state' => 'unsent']);
-        $entry = RoutineEntry::query()->sole();
+        $position = new HistoryPosition($run->id, HistoryPosition::MAIN, 0);
+        $reader = RoutineRecord::reader(ReadRoutineEntry::class, 'position', $position);
+        $entry = $reader->read()->get();
 
         $fixture->holdSend(function (ActionIdentity $identity) use ($runner, $run): void {
-            $this->travel(5)->seconds();
+            $this->journal->travelTo(CarbonImmutable::now()->addSeconds(5));
             $runner->resume($run->id);
             $history = $this->app->make(RoutineHistory::class);
             $cleanup = new Action(new ReleaseSlot($identity));
@@ -156,6 +162,6 @@ final class RoutineRecoveryTest extends TestCase
     {
         $notice = SlotNotice::from(['slot' => 'A', 'isRelevant' => $isRelevant]);
         $type = new RoutineType('observe', 1);
-        $this->app->make(RoutineUpdates::class)->accept($run, $key, $type, $notice);
+        $this->app->make(RoutineUpdateDelivery::class)->accept($run, $key, $type, $notice);
     }
 }

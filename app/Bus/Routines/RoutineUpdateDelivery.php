@@ -5,25 +5,24 @@ declare(strict_types=1);
 namespace App\Bus\Routines;
 
 use App\Bus\Routines\Exceptions\RoutinePayloadInvalid;
+use App\Bus\Routines\Exceptions\RoutineRegistrationInvalid;
 use App\Bus\Routines\Models\RoutineEntry;
 use App\Bus\Routines\Models\RoutineRun;
 use App\Bus\Routines\Models\RoutineUpdate;
-use App\Support\Resolver\ResolverContext;
-use App\Support\Resolver\ResolverFactory;
 use Closure;
-use Illuminate\Database\DatabaseManager;
 use PhpOption\Option;
 use Spatie\LaravelData\Data;
 
-final readonly class RoutineUpdates
+final readonly class RoutineUpdateDelivery
 {
     public function __construct(
-        private DatabaseManager $databases,
+        private RoutineWriter $writer,
         private RoutineRegistry $registry,
         private RoutinePayload $payload,
+        private RoutineQueue $queue,
     ) {}
 
-    public function accept(RoutineRun $run, string $messageKey, RoutineType $type, Data $input): void
+    public function accept(RoutineRun $run, string $messageKey, RoutineType $type, Data $input): RoutineUpdate
     {
         $definition = $this->registry->updateDefinition($run->routineType(), $type);
 
@@ -32,11 +31,28 @@ final readonly class RoutineUpdates
         }
 
         $stored = $this->payload->freezeInput($input, $type->version);
-        RoutineUpdate::accept($run->id, $messageKey, $type, $stored);
+        $update = RoutineUpdate::accept($run->id, $messageKey, $type, $stored);
+
+        if ($update->wasRecentlyCreated) {
+            $this->queue->resume($run->id);
+
+            return $update;
+        }
+
+        return $this->acceptedMessage($update);
+    }
+
+    private function acceptedMessage(RoutineUpdate $update): RoutineUpdate
+    {
+        $message = $update->message();
+        $existing = RoutineRecord::reader(ReadRoutineMessage::class, 'message', $message)->read();
+        $failure = RoutineRegistrationInvalid::missing($message->key);
+
+        return $existing->getOrThrow($failure);
     }
 
     /**
-     * @param Closure(RoutineUpdate): void $drive
+     * @param  Closure(RoutineUpdate): void  $drive
      */
     public function deliverAt(RoutineRun $run, RoutineEntry $entry, Closure $drive): void
     {
@@ -63,14 +79,14 @@ final readonly class RoutineUpdates
     }
 
     /**
-     * @param Closure(RoutineUpdate): void $drive
+     * @param  Closure(RoutineUpdate): void  $drive
      */
     private function deliverAccepted(RoutineRun $run, RoutineEntry $entry, Closure $drive): void
     {
         $selection = new UpdateSelection($run->id, null, 0);
 
         do {
-            $update = $this->databases->connection()->transaction(
+            $update = $this->writer->write(
                 fn () => $this->takeAccepted($run, $entry, $selection),
             );
 
@@ -102,9 +118,6 @@ final readonly class RoutineUpdates
      */
     private function select(UpdateSelection $selection): Option
     {
-        $context = ResolverContext::of(['updates' => $selection]);
-        $reader = ResolverFactory::build(ReadRoutineUpdate::class, $context);
-
-        return $reader->read();
+        return RoutineRecord::reader(ReadRoutineUpdate::class, 'updates', $selection)->read();
     }
 }

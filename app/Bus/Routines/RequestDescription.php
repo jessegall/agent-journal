@@ -7,9 +7,17 @@ namespace App\Bus\Routines;
 final readonly class RequestDescription
 {
     /**
+     * @var array<string|int, mixed>
+     */
+    public array $input;
+
+    /**
      * @param  array<string|int, mixed>  $input
      */
-    public function __construct(public RoutineType $type, public array $input) {}
+    public function __construct(public RoutineType $type, array $input)
+    {
+        $this->input = RoutinePayload::canonical($input);
+    }
 
     /**
      * @return array{type: string, version: int, input: array<string|int, mixed>}

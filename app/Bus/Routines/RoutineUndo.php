@@ -7,8 +7,6 @@ namespace App\Bus\Routines;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Bus\Routines\Models\RoutineEntry;
 use App\Bus\Routines\Models\RoutineRun;
-use App\Support\Resolver\ResolverContext;
-use App\Support\Resolver\ResolverFactory;
 use PhpOption\Option;
 
 final readonly class RoutineUndo
@@ -61,9 +59,6 @@ final readonly class RoutineUndo
      */
     private function select(UndoSelection $filter): Option
     {
-        $context = ResolverContext::of(['undo' => $filter]);
-        $reader = ResolverFactory::build(ReadRoutineInverse::class, $context);
-
-        return $reader->read();
+        return RoutineRecord::reader(ReadRoutineInverse::class, 'undo', $filter)->read();
     }
 }

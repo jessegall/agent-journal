@@ -21,7 +21,7 @@ final readonly class RoutineAdmission
 
     public function submit(RoutineType $type, string $subjectKey, Data $input): RoutineRun
     {
-        if (! $this->queue->enabled()) {
+        if (! $this->queue->isEnabled()) {
             throw RoutineAdmissionClosed::disabled();
         }
 

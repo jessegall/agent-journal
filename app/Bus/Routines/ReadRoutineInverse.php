@@ -20,8 +20,6 @@ use PhpOption\Option;
     new RoutineUndoScope(new EntryValue('undo')),
 ])]
 
-// ----------[ Class ]----------
-
 final readonly class ReadRoutineInverse
 {
     /**

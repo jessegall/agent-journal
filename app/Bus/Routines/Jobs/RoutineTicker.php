@@ -14,13 +14,13 @@ use App\Support\Resolver\ResolverFactory;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
-final class TickRoutines implements ShouldQueue
+final class RoutineTicker implements ShouldQueue
 {
     use Queueable;
 
     public function handle(RoutineQueue $queue, Transaction $transaction): void
     {
-        if (! $queue->enabled()) {
+        if (! $queue->isEnabled()) {
             return;
         }
 
@@ -30,7 +30,7 @@ final class TickRoutines implements ShouldQueue
 
     private function scan(RoutineQueue $queue): void
     {
-        $page = new RoutineScanPage('');
+        $page = new RoutineScanPage(null);
 
         do {
             $context = ResolverContext::of(['page' => $page]);

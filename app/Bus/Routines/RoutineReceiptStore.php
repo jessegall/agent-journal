@@ -8,36 +8,33 @@ use App\Bus\Routines\Exceptions\RoutineAdmissionClosed;
 use App\Bus\Routines\Exceptions\RoutineReceiptUncertain;
 use App\Bus\Routines\Models\RoutineCommandReceipt;
 use App\Bus\Transaction;
-use App\Support\Resolver\ResolverContext;
-use App\Support\Resolver\ResolverFactory;
 
 final readonly class RoutineReceiptStore
 {
     public function __construct(private Transaction $transaction, private RoutinePayload $payload) {}
 
     /**
-     * @param list<string> $types
+     * @param  list<string>  $types
      */
     public function put(ReceiptKey $key, array $types, mixed $result): void
     {
-        $this->requireTransaction();
+        $this->assertTransaction();
         $encoded = $this->payload->freeze($types, $key->command->version, $result);
         RoutineCommandReceipt::record($key, OutcomeTag::Returned, $encoded, null);
     }
 
     public function refuse(ReceiptKey $key, string $code): void
     {
-        $this->requireTransaction();
+        $this->assertTransaction();
         RoutineCommandReceipt::record($key, OutcomeTag::Thrown, null, $code);
     }
 
     /**
-     * @param list<string> $types
+     * @param  list<string>  $types
      */
     public function replay(ReceiptKey $key, array $types): RoutineOutcome
     {
-        $context = ResolverContext::of(['identity' => $key->identity]);
-        $reader = ResolverFactory::build(ReadRoutineCommandReceipt::class, $context);
+        $reader = RoutineRecord::reader(ReadRoutineCommandReceipt::class, 'identity', $key->identity);
         $receipt = $reader->read()->getOrElse(null);
 
         if ($receipt === null || $receipt->command_type !== $key->command->name
@@ -58,7 +55,7 @@ final readonly class RoutineReceiptStore
         return RoutineOutcome::returned($result);
     }
 
-    private function requireTransaction(): void
+    private function assertTransaction(): void
     {
         if (! $this->transaction->isOpen()) {
             throw RoutineAdmissionClosed::outsideTransaction();

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Bus\Routines\Models;
 
 use App\Bus\Routines\ActionDirection;
-use App\Bus\Routines\ActionIdentity;
 use App\Bus\Routines\AttemptSelection;
 use App\Bus\Routines\AttemptStatus;
 use App\Bus\Routines\SendStatus;
+use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\Concerns\BuildsJournalQueries;
 use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\Contracts\LockingModel;
@@ -31,6 +31,7 @@ final class RoutineAttempt extends Model implements Identifiable, LockingModel
 {
     use BuildsJournalQueries;
     use HasUlidKey;
+    use Linkable;
 
     public $timestamps = false;
 
@@ -85,7 +86,7 @@ final class RoutineAttempt extends Model implements Identifiable, LockingModel
     }
 
     /**
-     * @param Builder<self> $query
+     * @param  Builder<self>  $query
      */
     #[Scope]
     protected function forAttempt(Builder $query, AttemptSelection $selection): void

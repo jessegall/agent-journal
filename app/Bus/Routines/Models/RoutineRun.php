@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Bus\Routines\Models;
 
-use App\Bus\Routines\RoutineStatus;
 use App\Bus\Routines\RoutineScanPage;
+use App\Bus\Routines\RoutineStatus;
 use App\Bus\Routines\RoutineType;
+use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\Concerns\BuildsJournalQueries;
 use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\Contracts\LockingModel;
@@ -30,6 +31,7 @@ final class RoutineRun extends Model implements Identifiable, LockingModel
 {
     use BuildsJournalQueries;
     use HasUlidKey;
+    use Linkable;
 
     protected $table = 'workflows';
 
@@ -56,15 +58,23 @@ final class RoutineRun extends Model implements Identifiable, LockingModel
     public static function prepare(RoutineType $type, string $subjectKey, array $input): self
     {
         $run = new self();
-        $run->type = $type->name;
-        $run->version = $type->version;
-        $run->subject_key = $subjectKey;
-        $run->input = $input;
-        $run->status = RoutineStatus::Ready;
-        $run->next_sequence = 1;
+        $run->fillRequest($type, $subjectKey, $input);
         $run->save();
 
         return $run;
+    }
+
+    /**
+     * @param  array<string|int, mixed>  $input
+     */
+    private function fillRequest(RoutineType $type, string $subjectKey, array $input): void
+    {
+        $this->type = $type->name;
+        $this->version = $type->version;
+        $this->subject_key = $subjectKey;
+        $this->input = $input;
+        $this->status = RoutineStatus::Ready;
+        $this->next_sequence = 1;
     }
 
     public function routineType(): RoutineType
@@ -141,12 +151,16 @@ final class RoutineRun extends Model implements Identifiable, LockingModel
     }
 
     /**
-     * @param Builder<self> $query
+     * @param  Builder<self>  $query
      */
     #[Scope]
     protected function dueAfter(Builder $query, RoutineScanPage $page): void
     {
         $statuses = array_filter(RoutineStatus::cases(), static fn (RoutineStatus $status) => $status->isRunnable());
-        $query->whereIn('status', $statuses)->where('id', '>', $page->afterId)->orderBy('id')->limit(RoutineScanPage::LIMIT);
+        $query->whereIn('status', $statuses)->orderBy('id')->limit(RoutineScanPage::LIMIT);
+
+        if ($page->afterId !== null) {
+            $query->where('id', '>', $page->afterId);
+        }
     }
 }

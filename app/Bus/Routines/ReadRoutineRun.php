@@ -20,8 +20,6 @@ use PhpOption\Option;
     new IdScope(new EntryValue('run.id')),
 ])]
 
-// ----------[ Class ]----------
-
 final readonly class ReadRoutineRun
 {
     /**

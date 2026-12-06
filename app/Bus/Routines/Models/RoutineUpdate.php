@@ -6,8 +6,10 @@ namespace App\Bus\Routines\Models;
 
 use App\Bus\Routines\OutcomeTag;
 use App\Bus\Routines\RoutineType;
+use App\Bus\Routines\UpdateMessage;
 use App\Bus\Routines\UpdateSelection;
 use App\Bus\Routines\UpdateStatus;
+use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\Concerns\BuildsJournalQueries;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\Contracts\Identifiable;
@@ -38,6 +40,7 @@ final class RoutineUpdate extends Model implements Identifiable, LockingModel
     use BuildsJournalQueries;
     use HasUlidKey;
     use InsertsAbsentRecords;
+    use Linkable;
 
     public $timestamps = false;
 
@@ -60,21 +63,34 @@ final class RoutineUpdate extends Model implements Identifiable, LockingModel
     }
 
     /**
-     * @param array<string|int, mixed> $input
+     * @param  array<string|int, mixed>  $input
      */
     public static function accept(string $runId, string $key, RoutineType $type, array $input): self
     {
         $update = new self();
-        $update->run_id = $runId;
-        $update->message_key = $key;
-        $update->method = $type->name;
-        $update->version = $type->version;
-        $update->input = $input;
-        $update->accepted_at = CarbonImmutable::now();
-        $update->status = UpdateStatus::Accepted;
+        $update->fillMessage($runId, $key, $type, $input);
         $update->insertIfAbsent();
 
         return $update;
+    }
+
+    /**
+     * @param  array<string|int, mixed>  $input
+     */
+    private function fillMessage(string $runId, string $key, RoutineType $type, array $input): void
+    {
+        $this->run_id = $runId;
+        $this->message_key = $key;
+        $this->method = $type->name;
+        $this->version = $type->version;
+        $this->input = $input;
+        $this->accepted_at = CarbonImmutable::now();
+        $this->status = UpdateStatus::Accepted;
+    }
+
+    public function message(): UpdateMessage
+    {
+        return new UpdateMessage($this->run_id, $this->message_key);
     }
 
     public function deliver(RoutineEntry $suspension, int $sequence): void
@@ -91,7 +107,7 @@ final class RoutineUpdate extends Model implements Identifiable, LockingModel
     }
 
     /**
-     * @param array<string, mixed>|null $reply
+     * @param  array<string, mixed>|null  $reply
      */
     public function settle(OutcomeTag $tag, array|null $reply, string|null $code): void
     {
@@ -103,7 +119,7 @@ final class RoutineUpdate extends Model implements Identifiable, LockingModel
     }
 
     /**
-     * @param Builder<self> $query
+     * @param  Builder<self>  $query
      */
     #[Scope]
     protected function forDelivery(Builder $query, UpdateSelection $selection): void
@@ -119,5 +135,14 @@ final class RoutineUpdate extends Model implements Identifiable, LockingModel
         $query->where('suspended_entry_id', $selection->suspensionId)
             ->where('delivery_sequence', '>', $selection->afterSequence)
             ->orderBy('delivery_sequence');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forMessage(Builder $query, UpdateMessage $message): void
+    {
+        $query->where('run_id', $message->runId)->where('message_key', $message->key);
     }
 }

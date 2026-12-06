@@ -10,17 +10,14 @@ use App\Bus\Routines\Exceptions\RoutinePayloadInvalid;
 use App\Bus\Routines\Models\RoutineAttempt;
 use App\Bus\Routines\Models\RoutineEntry;
 use App\Bus\Routines\Models\RoutineRun;
-use App\Support\Resolver\ResolverContext;
-use App\Support\Resolver\ResolverFactory;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\DatabaseManager;
 use PhpOption\Option;
 
 final readonly class AsyncActionDispatcher
 {
     public function __construct(
         private AdvisoryLock $lock,
-        private DatabaseManager $databases,
+        private RoutineWriter $writer,
         private RoutineRegistry $registry,
         private RoutinePayload $payload,
         private RoutineHistory $history,
@@ -30,16 +27,16 @@ final readonly class AsyncActionDispatcher
 
     public function advance(RoutineRun $run, RoutineEntry $entry, Action $action): RoutineOutcome
     {
-        if ($entry->status === EntryStatus::Completed) {
+        if ($entry->isCompleted()) {
             return $this->actions->advance($run, $entry, $action);
         }
 
         $selection = $this->selection($entry->id);
-        $attempt = $this->databases->connection()->transaction(
+        $attempt = $this->writer->write(
             fn () => $this->inspect($run, $entry, $action, $selection),
         );
 
-        if ($entry->status === EntryStatus::Completed) {
+        if ($attempt === null) {
             return RoutineOutcome::failed('timeout');
         }
 
@@ -63,9 +60,7 @@ final readonly class AsyncActionDispatcher
         try {
             $result = $this->actions->execute($send->definition, $send->action, $send->identity);
         } catch (RoutineActionFailed $failure) {
-            $this->lock->lock($key, fn () => $this->refuse($send, $failure->failureCode));
-
-            return;
+            $result = $failure;
         }
 
         $this->lock->lock($key, fn () => $this->settle($send, $result));
@@ -77,16 +72,18 @@ final readonly class AsyncActionDispatcher
         RoutineEntry $entry,
         Action $action,
         AttemptSelection $selection,
-    ): RoutineAttempt {
+    ): RoutineAttempt|null {
         $found = $this->read($selection);
         $attempt = $found->getOrCall(fn () => $this->create($selection, $action));
 
-        if ($this->expired($entry)) {
+        if ($this->hasExpired($entry)) {
             if ($attempt->dispatch_state === AttemptStatus::Ready) {
                 $attempt->revoke();
             }
 
             $this->history->expire($run, $entry);
+
+            return null;
         }
 
         return $attempt;
@@ -105,13 +102,14 @@ final readonly class AsyncActionDispatcher
 
     private function claim(string $runId, AttemptSelection $selection): LateAction|null
     {
-        return $this->databases->connection()->transaction(fn () => $this->claimOnWriter($runId, $selection));
+        return $this->writer->write(fn () => $this->claimOnWriter($runId, $selection));
     }
 
     private function claimOnWriter(string $runId, AttemptSelection $selection): LateAction|null
     {
-        $run = $this->run($runId);
-        $entry = $this->entry($selection->identity->entryId);
+        $run = RoutineRecord::readerForId(ReadRoutineRun::class, 'run', $runId)->read()->getOrElse(null);
+        $entryReader = RoutineRecord::readerForId(ReadRoutineEntryId::class, 'entry', $selection->identity->entryId);
+        $entry = $entryReader->read()->getOrElse(null);
         $attempt = $this->read($selection)->getOrElse(null);
 
         if ($run === null || $entry === null || $entry->workflow_id !== $runId || $attempt === null
@@ -120,7 +118,7 @@ final readonly class AsyncActionDispatcher
             return null;
         }
 
-        if ($this->expired($entry)) {
+        if ($this->hasExpired($entry)) {
             $attempt->revoke();
             $this->history->expire($run, $entry);
 
@@ -144,15 +142,17 @@ final readonly class AsyncActionDispatcher
         return new LateAction($run, $entry, $attempt, $definition, $action, $selection->identity);
     }
 
-    private function settle(LateAction $sent, ActionResult $result): void
+    private function settle(LateAction $sent, ActionResult|RoutineActionFailed $result): void
     {
-        $this->databases->connection()->transaction(fn () => $this->record($sent, $result));
+        $this->writer->write(fn () => $this->record($sent, $result));
     }
 
-    private function record(LateAction $sent, ActionResult $result): void
+    private function record(LateAction $sent, ActionResult|RoutineActionFailed $result): void
     {
-        $entry = $this->entry($sent->entry->id);
-        $run = $this->run($sent->run->id);
+        $entryReader = RoutineRecord::readerForId(ReadRoutineEntryId::class, 'entry', $sent->entry->id);
+        $runReader = RoutineRecord::readerForId(ReadRoutineRun::class, 'run', $sent->run->id);
+        $entry = $entryReader->read()->getOrElse(null);
+        $run = $runReader->read()->getOrElse(null);
         $selection = new AttemptSelection($sent->identity, $sent->attempt->generation);
         $attempt = $this->read($selection)->getOrElse(null);
 
@@ -160,40 +160,26 @@ final readonly class AsyncActionDispatcher
             return;
         }
 
-        if ($entry->status === EntryStatus::Pending && $this->expired($entry)) {
+        if ($entry->status === EntryStatus::Pending && $this->hasExpired($entry)) {
             $this->history->expire($run, $entry);
         }
 
-        if ($entry->status === EntryStatus::Pending) {
+        if ($entry->isCompleted()) {
+            $this->recordLateEffect($entry, $result);
+        } elseif ($result instanceof RoutineActionFailed) {
+            $this->history->recordFailure($run, $entry, $result->failureCode);
+        } else {
             $this->actions->settle($run, $entry, $sent->definition, $result);
-        } elseif ($result->inverse !== null) {
-            $entry->rememberInverse($this->actions->describe($result->inverse));
         }
 
         $attempt->reconcile();
     }
 
-    private function refuse(LateAction $sent, string $code): void
+    private function recordLateEffect(RoutineEntry $entry, ActionResult|RoutineActionFailed $result): void
     {
-        $this->databases->connection()->transaction(function () use ($sent, $code): void {
-            $entry = $this->entry($sent->entry->id);
-            $run = $this->run($sent->run->id);
-            $selection = new AttemptSelection($sent->identity, $sent->attempt->generation);
-            $attempt = $this->read($selection)->getOrElse(null);
-
-            if ($entry === null || $run === null || $attempt === null || $attempt->send_state !== SendStatus::Sending) {
-                return;
-            }
-
-            if ($entry->status === EntryStatus::Pending) {
-                $failure = $this->expired($entry) ? 'timeout' : $code;
-                $this->history->recordFailure($run, $entry, $failure);
-            }
-
-            $attempt->reconcile();
-        });
-
-        $this->queue->resume($sent->run->id);
+        if ($result instanceof ActionResult && $result->inverse !== null) {
+            $entry->rememberInverse($this->actions->describe($result->inverse));
+        }
     }
 
     private function selection(string $entryId, int $generation = 1): AttemptSelection
@@ -203,7 +189,7 @@ final readonly class AsyncActionDispatcher
         return new AttemptSelection($identity, $generation);
     }
 
-    private function expired(RoutineEntry $entry): bool
+    private function hasExpired(RoutineEntry $entry): bool
     {
         $deadline = $entry->deadline_at;
 
@@ -215,27 +201,6 @@ final readonly class AsyncActionDispatcher
      */
     private function read(AttemptSelection $selection): Option
     {
-        $context = ResolverContext::of(['attempt' => $selection]);
-        $reader = ResolverFactory::build(ReadRoutineAttempt::class, $context);
-
-        return $reader->read();
-    }
-
-    private function entry(string $id): RoutineEntry|null
-    {
-        $entry = new RunId($id);
-        $context = ResolverContext::of(['entry' => $entry]);
-        $reader = ResolverFactory::build(ReadRoutineEntryId::class, $context);
-
-        return $reader->read()->getOrElse(null);
-    }
-
-    private function run(string $id): RoutineRun|null
-    {
-        $run = new RunId($id);
-        $context = ResolverContext::of(['run' => $run]);
-        $reader = ResolverFactory::build(ReadRoutineRun::class, $context);
-
-        return $reader->read()->getOrElse(null);
+        return RoutineRecord::reader(ReadRoutineAttempt::class, 'attempt', $selection)->read();
     }
 }

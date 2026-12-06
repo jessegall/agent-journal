@@ -12,6 +12,6 @@ final readonly class HistoryPosition
 
     public function next(): self
     {
-        return new self($this->workflowId, $this->stream, $this->position + 1);
+        return clone ($this, ['position' => $this->position + 1]);
     }
 }

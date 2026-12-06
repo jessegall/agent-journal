@@ -4,7 +4,24 @@ declare(strict_types=1);
 
 namespace App\Bus\Routines;
 
-final readonly class Timeout
+final readonly class Timeout implements WaitRequest
 {
     public function __construct(public int $seconds, public Action|Await $request) {}
+
+    public function plan(WaitContext $context): WaitDefinition
+    {
+        $deadline = $context->deadline($this->seconds);
+
+        if ($this->request instanceof Action) {
+            $action = $context->action($this->request);
+            $input = ['action' => $action->fields(), 'seconds' => $this->seconds];
+
+            return $context->describe('timed-action', $input, $deadline, null);
+        }
+
+        $subject = $context->subject($this->request);
+        $input = [...$subject, 'seconds' => $this->seconds];
+
+        return $context->describe('timed-await', $input, $deadline, $this->request);
+    }
 }

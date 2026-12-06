@@ -3,5 +3,5 @@
 declare(strict_types=1);
 
 return [
-    'enabled' => false,
+    'enabled' => (bool) env('ROUTINES_ENABLED', false),
 ];
