@@ -55,7 +55,7 @@ final class HandlerRecordAnswerTest extends TestCase
 
         foreach (ScanCache::findingsInFolders(new HandlerStringAnswerScan(), $folders) as $path => $faults) {
             foreach ($faults as $fault) {
-                $key = ltrim(str_replace(base_path(), '', $path), '/').': '.$fault;
+                $key = self::relativeOf($path).': '.$fault;
                 $found[$key] = ($found[$key] ?? 0) + 1;
             }
         }
@@ -63,5 +63,12 @@ final class HandlerRecordAnswerTest extends TestCase
         ksort($found);
 
         return $found;
+    }
+
+    private static function relativeOf(string $path): string
+    {
+        $root = base_path().'/';
+
+        return str_starts_with($path, $root) ? substr($path, strlen($root)) : $path;
     }
 }
