@@ -48,7 +48,7 @@ use PhpOption\Option;
  * @mixin \Eloquent
  */
 #[Table('inboxes')]
-final class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
+class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
 {
     use Linkable;
     use OrdersById;
