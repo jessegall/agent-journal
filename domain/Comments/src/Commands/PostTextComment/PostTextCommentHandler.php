@@ -4,21 +4,29 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Commands\PostTextComment;
 
+use App\Bus\Attributes\Atomic;
+use App\Bus\Child;
 use Domain\Comments\Commands\Support\CommentCommandHandler;
-use Domain\Comments\Support\CommentWriter;
+use Domain\Comments\Commands\WriteComment\WriteCommentCommand;
+use Domain\Comments\Dtos\CommentPlace;
+use Generator;
 
+/**
+ * Posts a comment about a place in a record's text.
+ */
+#[Atomic]
 final readonly class PostTextCommentHandler extends CommentCommandHandler
 {
-    public function __construct(private CommentWriter $comments) {}
-
-    public function handle(PostTextCommentCommand $command): string
+    /**
+     * @return Generator<int, WriteCommentCommand, mixed, string>
+     */
+    public function handle(PostTextCommentCommand $command): Generator
     {
-        return $this->comments->post(
+        return yield from Child::result(new WriteCommentCommand(
             $command->target,
             $command->body,
-            $command->range,
+            CommentPlace::inText($command->range),
             $command->submissionKey,
-            $command->dispatchedBy(),
-        );
+        ));
     }
 }

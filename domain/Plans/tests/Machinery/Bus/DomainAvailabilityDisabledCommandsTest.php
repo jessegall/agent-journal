@@ -16,7 +16,6 @@ use Domain\Plans\Tests\TestCase;
 use Tests\Fixtures\Modules\DispatchFixture\Commands\PrivateDispatch\PrivateDispatchCommand;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteRefused;
 use Tests\Fixtures\Modules\Notes\Middleware\RefusesAll;
-use Tests\Fixtures\Modules\Notes\Middleware\RefusesAll;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Support\Bus\RunsModuleCommands;
 use Tests\Support\DomainBoot;

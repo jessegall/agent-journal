@@ -18,6 +18,7 @@ use Domain\Comments\Data\TextAnchor;
 use Domain\Comments\Events\CommentPosted;
 use Domain\Comments\Exceptions\CommentImmutable;
 use Domain\Comments\Resources\CommentResource;
+use Domain\Comments\Support\Exceptions\SubmissionKeyConflict;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -75,6 +76,21 @@ final class Comment extends JournalModel implements RootModel, Shareable
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The comment's id for a retry of the submission it was written from; a different submission under its key is
+     * refused.
+     *
+     * @throws SubmissionKeyConflict
+     */
+    public function idOfSubmission(string $digest): string
+    {
+        if ($this->submission_hash !== $digest) {
+            throw SubmissionKeyConflict::for($this->submission_key);
+        }
+
+        return $this->id;
+    }
 
     /**
      * The comment as it is sent out.
