@@ -20,7 +20,7 @@ use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Support\Exceptions\ProcessRunOfAnotherActor;
 use PhpOption\Option;
 
-// ----------[ Resolver Scopes ]----------
+// ----------[ Scopes ]----------
 
 #[Scoped(Task::class, [
     new PredicateScope('acrossProjects'),

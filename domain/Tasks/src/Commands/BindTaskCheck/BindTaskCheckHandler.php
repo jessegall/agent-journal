@@ -17,7 +17,7 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
 use PhpOption\Option;
 
-// ----------[ Resolver Scopes ]----------
+// ----------[ Scopes ]----------
 
 #[Scoped(Task::class, [
     new PredicateScope('acrossProjects'),

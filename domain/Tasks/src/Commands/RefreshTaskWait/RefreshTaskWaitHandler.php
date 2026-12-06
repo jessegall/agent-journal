@@ -19,7 +19,7 @@ use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Support\TaskGraphLock;
 use PhpOption\Option;
 
-// ----------[ Resolver Scopes ]----------
+// ----------[ Scopes ]----------
 
 #[Scoped(Task::class, new PredicateScope('hasStartWaitForReview', new Bind('waitId')))]
 
