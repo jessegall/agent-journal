@@ -9,7 +9,7 @@ use App\Accounts\Policies\AccountPolicy;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
-use App\Bus\Contracts\TargetedCommand;
+use App\Bus\Contracts\ReceiptCommand;
 use App\Drivers\DriverKey;
 
 /**
@@ -18,7 +18,7 @@ use App\Drivers\DriverKey;
  * @extends Command<string>
  */
 #[Authorize(AccountPolicy::class, AccessType::Create)]
-final readonly class StartSignInCommand extends Command implements TargetedCommand
+final readonly class StartSignInCommand extends Command implements ReceiptCommand
 {
     public function __construct(public DriverKey $driver, public SignInMethod $method) {}
 
@@ -30,7 +30,7 @@ final readonly class StartSignInCommand extends Command implements TargetedComma
         return "add:{$driver}";
     }
 
-    public function receiptTarget(): string
+    public function receiptKey(): string
     {
         return self::targetOf($this->driver->key);
     }

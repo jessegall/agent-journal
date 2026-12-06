@@ -27,7 +27,7 @@ final class CommandAuthorizationInvalid extends LogicException
         return new self("{$command} is a RecordCommand, so its policy {$policy} must be a RecordPolicy.");
     }
 
-    public static function subjectMismatched(string $command, string $subject, string $model): self
+    public static function targetMismatched(string $command, string $subject, string $model): self
     {
         return new self("{$command}'s subject() returns {$subject}, but its policy guards {$model}.");
     }

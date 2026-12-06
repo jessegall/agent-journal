@@ -14,15 +14,15 @@ use Closure;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
- * Authorizes a declared command on its subject inside the command's transaction, and hands that same subject to its
- * handler. A subject is resolved once per attempt, so a retried attempt resolves and authorizes again, and a command a
+ * Authorizes a declared command on its target inside the command's transaction, and hands that same target to its
+ * handler. A target is resolved once per attempt, so a retried attempt resolves and authorizes again, and a command a
  * middleware replaced after it was authorized is authorized again before its handler.
  */
 #[Scoped]
-final class CommandSubjects
+final class CommandTargets
 {
     /**
-     * The subjects handed to handlers running now, innermost last.
+     * The targets handed to handlers running now, innermost last.
      *
      * @var list<array{Command<mixed>, object|string}>
      */
@@ -35,7 +35,7 @@ final class CommandSubjects
     ) {}
 
     /**
-     * The call authorized once on its one subject: a record command's locked record, otherwise its policy's model
+     * The call authorized once on its one target: a record command's locked record, otherwise its policy's model
      * class. A trusted command, which declares no Authorize, passes as it is.
      *
      * @throws ActorNotAllowed
@@ -49,17 +49,17 @@ final class CommandSubjects
         }
 
         $command = $call->command();
-        $subject = $this->authorizationSubject($command, $authorize);
+        $target = $this->authorizationTarget($command, $authorize);
 
         if (! $this->creationAccesses->admitsPastProfile($call->name(), $authorize)) {
-            $this->authorizer->authorize($authorize->policy, $subject, $authorize->access);
+            $this->authorizer->authorize($authorize->policy, $target, $authorize->access);
         }
 
-        return $call->authorizedOn($subject);
+        return $call->authorizedOn($target);
     }
 
     /**
-     * Runs the handler step with the call's authorized subject held for its handler.
+     * Runs the handler step with the call's authorized target held for its handler.
      *
      * @param  Closure(Command<mixed>): mixed  $next
      *
@@ -68,33 +68,33 @@ final class CommandSubjects
     public function authorize(CommandCall $call, Closure $next): mixed
     {
         $authorized = $this->authorizedCall($call);
-        // A class subject was authorized on the class alone; the handler takes only its command.
-        $objects = array_filter($authorized->authorizedSubject(), is_object(...));
-        $subjects = array_values($objects);
+        // A class target was authorized on the class alone; the handler takes only its command.
+        $objects = array_filter($authorized->authorizedTarget(), is_object(...));
+        $targets = array_values($objects);
 
-        foreach ($subjects as $subject) {
+        foreach ($targets as $target) {
             $this->handedOver[] = [
                 $authorized->command(),
-                $subject,
+                $target,
             ];
         }
 
         try {
             return $next($authorized->command());
         } finally {
-            if ($subjects !== []) {
+            if ($targets !== []) {
                 array_pop($this->handedOver);
             }
         }
     }
 
     /**
-     * The subject held for the command's handler; none for an undeclared command.
+     * The target held for the command's handler; none for an undeclared command.
      *
      * @param  Command<mixed>  $command
      * @return list<object|string>
      */
-    public function subjectFor(Command $command): array
+    public function targetFor(Command $command): array
     {
         $held = $this->handedOver[array_key_last($this->handedOver) ?? -1] ?? null;
 
@@ -107,7 +107,7 @@ final class CommandSubjects
 
     private function authorizedCall(CommandCall $call): CommandCall
     {
-        if ($call->authorizedSubject() !== []) {
+        if ($call->authorizedTarget() !== []) {
             return $call;
         }
 
@@ -118,10 +118,10 @@ final class CommandSubjects
      * @param  Command<mixed>  $command
      * @return object|class-string
      */
-    private function authorizationSubject(Command $command, Authorize $authorize): object|string
+    private function authorizationTarget(Command $command, Authorize $authorize): object|string
     {
         if ($command instanceof RecordCommand) {
-            return $command->subject();
+            return $command->target();
         }
 
         return $authorize->policy::model();

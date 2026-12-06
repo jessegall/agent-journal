@@ -29,7 +29,7 @@ final readonly class LogTaskRunCommand extends Command implements RecordCommand,
         public string $text,
     ) {}
 
-    public function subject(): Task
+    public function target(): Task
     {
         return TaskResolver::locking()->oneById($this->taskId)->resolve();
     }

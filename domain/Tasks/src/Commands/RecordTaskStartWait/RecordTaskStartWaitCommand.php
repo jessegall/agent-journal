@@ -23,7 +23,7 @@ final readonly class RecordTaskStartWaitCommand extends Command implements Recor
 {
     public function __construct(public string $taskId) {}
 
-    public function subject(): Task
+    public function target(): Task
     {
         return TaskResolver::forId($this->taskId)->one()->resolve();
     }

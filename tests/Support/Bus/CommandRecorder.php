@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\Bus;
 
 use App\Bus\CommandCall;
-use App\Bus\CommandSubjects;
+use App\Bus\CommandTargets;
 use App\Bus\Contracts\CommandEnd;
 use App\Bus\Contracts\RequestKey;
 use App\Support\CommandRegistry;
@@ -19,8 +19,8 @@ use Stringable;
 use Tests\Support\Bus\Exceptions\RecordedReplyRefused;
 
 /**
- * The end of the bus in a test that records commands: it authorizes the subject as the handler's hand-over does, so a
- * refused subject still throws, records the command and gives back the reply arranged for its class, running no
+ * The end of the bus in a test that records commands: it authorizes the target as the handler's hand-over does, so a
+ * refused target still throws, records the command and gives back the reply arranged for its class, running no
  * handler.
  */
 final class CommandRecorder implements CommandEnd
@@ -36,7 +36,7 @@ final class CommandRecorder implements CommandEnd
     private array $replies = [];
 
     public function __construct(
-        private readonly CommandSubjects $subjects,
+        private readonly CommandTargets $targets,
         private readonly CommandRegistry $registry,
         // The request key is scoped to each request, so the one of the request running now is read when it records.
         private readonly Container $container,
@@ -44,7 +44,7 @@ final class CommandRecorder implements CommandEnd
 
     public function finish(CommandCall $call, Closure $handler): mixed
     {
-        $this->subjects->authorized($call);
+        $this->targets->authorized($call);
         $this->recorded[] = new RecordedCommand(
             $call->command(),
             $call->passedMiddleware(),

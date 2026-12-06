@@ -18,7 +18,7 @@ final readonly class CommandCall
     /**
      * @param  Command<mixed>  $command
      * @param  Command<mixed>  $original
-     * @param  list<array{Command<mixed>, object|string}>  $authorized  the command and the subject it was authorized on
+     * @param  list<array{Command<mixed>, object|string}>  $authorized  the command and the target it was authorized on
      * @param  list<class-string>  $passedMiddleware  the middleware the call passed, in order
      */
     private function __construct(
@@ -160,13 +160,13 @@ final readonly class CommandCall
     }
 
     /**
-     * The same call with the subject its command was authorized on in this attempt.
+     * The same call with the target its command was authorized on in this attempt.
      */
-    public function authorizedOn(object|string $subject): self
+    public function authorizedOn(object|string $target): self
     {
         $authorized = [
             $this->command,
-            $subject,
+            $target,
         ];
 
         $readsOneSnapshot = $this->readsOneSnapshot;
@@ -184,12 +184,12 @@ final readonly class CommandCall
     }
 
     /**
-     * The subject the call's current command was authorized on; none when it was not, or when a middleware replaced
+     * The target the call's current command was authorized on; none when it was not, or when a middleware replaced
      * the command after it was.
      *
      * @return list<object|string>
      */
-    public function authorizedSubject(): array
+    public function authorizedTarget(): array
     {
         $authorized = $this->authorized[0] ?? null;
 

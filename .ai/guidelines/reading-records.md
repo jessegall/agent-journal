@@ -4,9 +4,20 @@ This guideline holds only what is built: each rule joins it in the change that m
 
 ## Entities, groups and targets
 
-- Every subject has an entity interface in its root: `Domain\Tasks\TaskEntity`, `App\Projects\ProjectEntity`. It says only that a class belongs to that subject, and only classes inside the subject implement it.
-- The groups of each kind extend the entity: `TaskCommand` and `TaskEvent` extend `TaskEntity`. Every command implements its subject's command group, `<Subject>\Contracts\<Singular>Command`. A group name is always singular, and `ProjectCommand` is only the Projects subject's group.
+- Everything that belongs to a domain is an `App\Entity`. Every domain has its own entity interface in its root that extends it: `Domain\Tasks\TaskEntity`, `App\Projects\ProjectEntity`. It says only that a class belongs to that domain, and only classes inside the domain implement it.
+- `App\Bus\CommandEntity` extends `Entity` and is the base of every command group; `App\Bus\CommandTarget` extends `CommandEntity` and is the base of every target:
+
+```
+Entity
+├─ ProjectEntity extends Entity
+│  ├─ ProjectCommand extends ProjectEntity, CommandEntity
+│  └─ ProjectTarget extends ProjectEntity, CommandTarget
+└─ CommandEntity extends Entity
+   └─ CommandTarget extends CommandEntity
+```
+- The groups of each kind extend the domain's entity: `TaskCommand extends TaskEntity, CommandEntity`, and `TaskEvent` extends `TaskEntity`. Every command implements its subject's command group, `<Subject>\Contracts\<Singular>Command`. A group name is always singular, and `ProjectCommand` is only the Projects subject's group.
 - A target interface sits in its subject's root beside the entity and carries the id of the record a command acts on: `TaskTarget` carries `taskId`, `ProjectTarget` carries `projectId`. Targets are shared, so a command implements the targets of every record it acts on, whatever its subject: `DeleteTaskCommand implements TaskCommand, TaskTarget`, `CreateTaskCommand implements TaskCommand, ProjectTarget`.
+- A target interface extends its domain's entity and `CommandTarget`: `interface ProjectTarget extends ProjectEntity, CommandTarget`.
 - The project guard checks every `ProjectTarget` command, and `ProjectTargetScope` keeps a handler's reads to the targeted project.
 - `tests/Architecture/CommandGroupTest.php` fails on a command outside its group and on a command that carries a `projectId` without `ProjectTarget`. Commands written before the rule are in its baseline, which only shrinks: give a new command its interfaces when you write it, and take a command out of the baseline when you give it them.
 

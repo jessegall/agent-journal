@@ -31,7 +31,7 @@ final readonly class BlockTaskCommand extends Command implements RecordCommand
         public string $reason,
     ) {}
 
-    public function subject(): Task
+    public function target(): Task
     {
         return TaskResolver::locking()->oneById($this->taskId)->resolve();
     }

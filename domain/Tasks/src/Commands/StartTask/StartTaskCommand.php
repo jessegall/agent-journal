@@ -25,7 +25,7 @@ final readonly class StartTaskCommand extends Command implements RecordCommand
         public string $taskId,
     ) {}
 
-    public function subject(): Task
+    public function target(): Task
     {
         return TaskResolver::forId($this->taskId)->one()->resolve();
     }

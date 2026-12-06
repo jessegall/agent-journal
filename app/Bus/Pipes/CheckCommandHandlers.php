@@ -87,7 +87,7 @@ final readonly class CheckCommandHandlers implements Pipe
 
     /**
      * The command, its policy and its handler must fit together: the pair is registered, a record policy goes with a
-     * RecordCommand whose subject is the policy's model, and the handler takes the command, with the record too for
+     * RecordCommand whose target is the policy's model, and the handler takes the command, with the record too for
      * record work.
      *
      * @param  class-string  $command
@@ -133,10 +133,10 @@ final readonly class CheckCommandHandlers implements Pipe
         }
 
         $model = $policy::model();
-        $subject = self::textOf($this->reflectors->make($command)->method('subject')->returnType());
+        $target = self::textOf($this->reflectors->make($command)->method('target')->returnType());
 
-        if ($subject !== $model) {
-            throw CommandAuthorizationInvalid::subjectMismatched($command, $subject, $model);
+        if ($target !== $model) {
+            throw CommandAuthorizationInvalid::targetMismatched($command, $target, $model);
         }
 
         self::assertPermits($command, $policy, $model);

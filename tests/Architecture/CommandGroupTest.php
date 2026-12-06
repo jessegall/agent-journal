@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use App\Bus\CommandTarget;
 use App\Projects\ProjectTarget;
 use App\Support\Reflection\Reflector;
 use Illuminate\Support\Str;
@@ -143,17 +144,19 @@ final class CommandGroupTest extends TestCase
     }
 
     /**
-     * The entity interfaces the command implements that belong to another subject.
+     * The entity interfaces of another subject the command implements other than through a target, which any subject
+     * may implement.
      *
      * @return list<string>
      */
     private static function foreignEntitiesOf(string $command, string $subject): array
     {
-        $foreign = [];
         $interfaces = Reflector::find($command)->map(self::interfacesOf(...))->getOrElse([]);
+        $names = array_map(self::nameOf(...), $interfaces);
+        $throughTargets = array_merge([], ...array_map(self::targetInterfacesOf(...), $interfaces));
+        $foreign = [];
 
-        foreach ($interfaces as $interface) {
-            $name = $interface->name();
+        foreach (array_diff($names, $throughTargets) as $name) {
             $isEntity = str_ends_with($name, 'Entity') && ! str_starts_with($name, $subject.'\\');
 
             if ($isEntity) {
@@ -162,6 +165,29 @@ final class CommandGroupTest extends TestCase
         }
 
         return $foreign;
+    }
+
+    /**
+     * @param  Reflector<object>  $interface
+     */
+    private static function nameOf(Reflector $interface): string
+    {
+        return $interface->name();
+    }
+
+    /**
+     * A target interface and every interface it extends; nothing for any other interface.
+     *
+     * @param  Reflector<object>  $interface
+     * @return list<string>
+     */
+    private static function targetInterfacesOf(Reflector $interface): array
+    {
+        if (! Reflector::extendsType($interface->name(), CommandTarget::class)) {
+            return [];
+        }
+
+        return [$interface->name(), ...array_map(self::nameOf(...), $interface->interfaces())];
     }
 
     /**

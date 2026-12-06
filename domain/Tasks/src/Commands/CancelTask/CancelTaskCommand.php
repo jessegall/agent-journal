@@ -33,7 +33,7 @@ final readonly class CancelTaskCommand extends Command implements RecordCommand
         public int|null $expectedRunNumber = null,
     ) {}
 
-    public function subject(): Task
+    public function target(): Task
     {
         return TaskResolver::locking()->oneById($this->taskId)->resolve();
     }

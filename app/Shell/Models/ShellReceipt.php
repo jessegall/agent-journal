@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Shell\Models;
 
 use App\Bus\CommandName;
-use App\Bus\Contracts\TargetedCommand;
+use App\Bus\Contracts\ReceiptCommand;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Data\RecoveryCall;
 use App\Shell\Enums\ReceiptStatus;
@@ -270,7 +270,7 @@ final class ShellReceipt extends JournalModel
         $this->request_key = $requestKey;
         $this->command = $command::class;
         $this->fingerprint = PlainValue::digestOf($command);
-        $this->target = $command instanceof TargetedCommand ? $command->receiptTarget() : null;
+        $this->target = $command instanceof ReceiptCommand ? $command->receiptKey() : null;
         $this->answers_until = $retention->repliesUntil($now);
         $this->refuses_until = $retention->refusesUntil($now);
         $this->status = ReceiptStatus::Taken;

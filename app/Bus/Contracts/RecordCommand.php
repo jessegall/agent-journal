@@ -14,5 +14,5 @@ interface RecordCommand
     /**
      * @return object|class-string
      */
-    public function subject(): object|string;
+    public function target(): object|string;
 }

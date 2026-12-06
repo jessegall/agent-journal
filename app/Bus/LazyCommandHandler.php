@@ -27,13 +27,13 @@ final readonly class LazyCommandHandler
      */
     public function handle(Command $command): mixed
     {
-        $subject = $this->container->make(CommandSubjects::class)->subjectFor($command);
+        $target = $this->container->make(CommandTargets::class)->targetFor($command);
         $readers = ResolverFactory::readersFor($this->handler);
         $handler = $this->container->makeWith($this->handler, $readers);
 
         // Resolved here, not in the bus: the frames' child commands run through the bus again.
         $frame = $this->container->make(ResultFrames::class)->forHandler($handler);
 
-        return HandlerResult::drive($frame, $handler->handle($command, ...$subject));
+        return HandlerResult::drive($frame, $handler->handle($command, ...$target));
     }
 }

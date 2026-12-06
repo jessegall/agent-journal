@@ -30,7 +30,7 @@ final readonly class RunTaskCheckCommand extends Command implements RecordComman
         public string $operation,
     ) {}
 
-    public function subject(): Task
+    public function target(): Task
     {
         return TaskResolver::locking()->oneById($this->taskId)->resolve();
     }

@@ -12,8 +12,8 @@ final readonly class RecordTaskStartWaitHandler extends TaskCommandHandler
 {
     public function __construct(private TaskStartWaitService $waits) {}
 
-    public function handle(RecordTaskStartWaitCommand $command, Task $subject): void
+    public function handle(RecordTaskStartWaitCommand $command, Task $task): void
     {
-        $this->waits->remember($subject->id, $command->dispatchedBy());
+        $this->waits->remember($task->id, $command->dispatchedBy());
     }
 }

@@ -29,7 +29,7 @@ final readonly class FinishTaskCommand extends Command implements RecordCommand
         public int|null $expectedRevision = null,
     ) {}
 
-    public function subject(): Task
+    public function target(): Task
     {
         return TaskResolver::locking()->oneById($this->taskId)->resolve();
     }

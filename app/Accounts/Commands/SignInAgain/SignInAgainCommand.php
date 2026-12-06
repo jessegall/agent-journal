@@ -8,7 +8,7 @@ use App\Accounts\Policies\AccountPolicy;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command;
-use App\Bus\Contracts\TargetedCommand;
+use App\Bus\Contracts\ReceiptCommand;
 
 /**
  * The owner signs a saved account in again by the method it was signed in with; the answer is the sign-in.
@@ -16,7 +16,7 @@ use App\Bus\Contracts\TargetedCommand;
  * @extends Command<string>
  */
 #[Authorize(AccountPolicy::class, AccessType::Edit)]
-final readonly class SignInAgainCommand extends Command implements TargetedCommand
+final readonly class SignInAgainCommand extends Command implements ReceiptCommand
 {
     public function __construct(public string $accountId) {}
 
@@ -28,7 +28,7 @@ final readonly class SignInAgainCommand extends Command implements TargetedComma
         return "again:{$accountId}";
     }
 
-    public function receiptTarget(): string
+    public function receiptKey(): string
     {
         return self::targetOf($this->accountId);
     }

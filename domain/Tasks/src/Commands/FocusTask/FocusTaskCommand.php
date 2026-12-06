@@ -23,7 +23,7 @@ final readonly class FocusTaskCommand extends Command implements RecordCommand
 {
     public function __construct(public string $taskId) {}
 
-    public function subject(): Task
+    public function target(): Task
     {
         return TaskResolver::locking()->oneById($this->taskId)->resolve();
     }
