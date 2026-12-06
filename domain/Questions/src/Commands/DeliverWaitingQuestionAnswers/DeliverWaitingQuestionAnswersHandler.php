@@ -13,16 +13,17 @@ use Domain\Questions\Models\QuestionAnswerNotice;
 use Domain\Questions\Resolvers\QuestionAnswerNoticeResolver;
 use Domain\Questions\Resolvers\Scopes\WaitingAnswerNoticeScope;
 use Domain\Questions\Support\AnswerNoticeSender;
+use Illuminate\Support\Collection;
 
+#[Scoped(QuestionAnswerNotice::class, [new WaitingAnswerNoticeScope(new EntryValue('command.recipient'))])]
 final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionCommandHandler
 {
     /**
-     * @param  QuestionAnswerNoticeResolver<mixed> & CollectionResolver<QuestionAnswerNotice>  $waitingNotices
+     * @param  QuestionAnswerNoticeResolver<Collection<int, QuestionAnswerNotice>> & CollectionResolver<QuestionAnswerNotice>  $waitingNotices
      */
     public function __construct(
         private AnswerNoticeSender $notices,
         #[Locked]
-        #[Scoped([new WaitingAnswerNoticeScope(new EntryValue('command.recipient'))])]
         private QuestionAnswerNoticeResolver&CollectionResolver $waitingNotices,
     ) {}
 

@@ -9,8 +9,6 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Contracts\Resolver;
 use Illuminate\Database\Eloquent\Model;
-use Symfony\Component\Process\Process;
-use Tests\Architecture\Support\ModelQueryBaseline;
 use Tests\Architecture\Support\ModelQueryOwnershipScan;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
@@ -30,6 +28,8 @@ final class ModelQueryOwnershipTest extends TestCase
 
     private const string FIXTURES = 'tests/Fixtures/ModelQueryOwnership';
 
+    private const string BASELINE = 'tests/Architecture/Support/model-query-baseline.json';
+
     public function test_a_query_outside_a_resolver_is_found_and_a_resolver_starts_one(): void
     {
         $found = self::findingsIn([base_path(self::FIXTURES)]);
@@ -44,32 +44,14 @@ final class ModelQueryOwnershipTest extends TestCase
 
     public function test_only_the_queries_in_the_baseline_start_outside_a_resolver(): void
     {
-        $this->assertSame(ModelQueryBaseline::remaining(), self::projectFindings());
+        $this->assertSame(self::baselineAt(self::BASELINE), self::projectFindings());
     }
 
     public function test_the_baseline_only_shrinks(): void
     {
-        $committed = new Process(['git', 'show', 'HEAD:tests/Architecture/Support/model-query-baseline.json'], base_path());
-        $committed->run();
+        $message = 'A query started outside a resolver was added to the baseline: move it into a resolver.';
 
-        if (! $committed->isSuccessful()) {
-            $this->markTestSkipped('The baseline has no committed version yet.');
-        }
-
-        $before = ModelQueryBaseline::decoded($committed->getOutput());
-        $grown = [];
-
-        foreach (ModelQueryBaseline::remaining() as $path => $signatures) {
-            foreach ($signatures as $signature => $count) {
-                $limit = $before[$path][$signature] ?? 0;
-
-                if ($count > $limit) {
-                    $grown[] = "{$path}: {$signature} ({$count}, was {$limit})";
-                }
-            }
-        }
-
-        $this->assertNoResults($grown, 'A query started outside a resolver was added to the baseline: move it into a resolver.');
+        $this->assertBaselineOnlyShrinks(self::BASELINE, $message);
     }
 
     /**

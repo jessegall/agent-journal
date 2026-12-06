@@ -17,6 +17,7 @@ use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Carbon\CarbonImmutable;
 
+#[Scoped(Agent::class, [new IdScope(new EntryValue('command.agentId'))])]
 final readonly class FailDeliveriesHandler implements CommandHandler
 {
     /**
@@ -25,12 +26,11 @@ final readonly class FailDeliveriesHandler implements CommandHandler
     public const int MESSAGE_LIMIT = 100;
 
     /**
-     * @param  AgentResolver<mixed> & RecordResolver<Agent>  $agent
+     * @param  AgentResolver<Agent> & RecordResolver<Agent>  $agent
      */
     public function __construct(
         #[Resolver]
         private MessageResolver $messageResolver,
-        #[Scoped([new IdScope(new EntryValue('command.agentId'))])]
         private AgentResolver&RecordResolver $agent,
     ) {}
 

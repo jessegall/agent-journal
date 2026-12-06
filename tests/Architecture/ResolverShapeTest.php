@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use JsonException;
-use Symfony\Component\Process\Process;
 use Tests\Architecture\Support\ResolverShapeRule;
 use Tests\Architecture\Support\ResolverShapeScan;
 use Tests\Support\ScanCache\DomainFileReader;
@@ -30,7 +28,7 @@ final class ResolverShapeTest extends TestCase
         $rules = array_values(array_unique(array_map(self::ruleOf(...), array_keys($found))));
         sort($rules);
 
-        $this->assertSame(range(1, 14), $rules);
+        $this->assertSame(range(1, 15), $rules);
         $this->assertSame([], array_filter(array_keys($found), self::isRightlyShapedFixture(...)));
     }
 
@@ -38,28 +36,14 @@ final class ResolverShapeTest extends TestCase
     {
         $folders = [app_path(), ...DomainFileReader::domainCode()];
 
-        $this->assertSame(self::baseline(), self::findingsIn($folders));
+        $this->assertSame(self::baselineAt(self::BASELINE), self::findingsIn($folders));
     }
 
     public function test_the_baseline_only_shrinks(): void
     {
-        $committed = new Process(['git', 'show', 'HEAD:'.self::BASELINE], base_path());
-        $committed->run();
+        $message = 'A resolver shape finding was added to the baseline: follow the rule it names.';
 
-        if (! $committed->isSuccessful()) {
-            $this->markTestSkipped('The baseline has no committed version yet.');
-        }
-
-        $before = self::decoded($committed->getOutput());
-        $added = [];
-
-        foreach (self::baseline() as $finding => $count) {
-            if ($count > ($before[$finding] ?? 0)) {
-                $added[] = $finding;
-            }
-        }
-
-        $this->assertNoResults($added, 'A resolver shape finding was added to the baseline: follow the rule it names.');
+        $this->assertBaselineOnlyShrinks(self::BASELINE, $message);
     }
 
     /**
@@ -101,27 +85,5 @@ final class ResolverShapeTest extends TestCase
         $root = base_path().'/';
 
         return str_starts_with($path, $root) ? substr($path, strlen($root)) : $path;
-    }
-
-    /**
-     * @return array<string, int>
-     */
-    private static function baseline(): array
-    {
-        return self::decoded((string) file_get_contents(base_path(self::BASELINE)));
-    }
-
-    /**
-     * @return array<string, int>
-     */
-    private static function decoded(string $json): array
-    {
-        try {
-            $decoded = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
-        } catch (JsonException) {
-            return [];
-        }
-
-        return is_array($decoded) ? $decoded : [];
     }
 }

@@ -22,15 +22,15 @@ use App\Support\Resolver\Scopes\IdScope;
 use Generator;
 
 #[AtomicChildren('Project changes and the restart that applies them commit together.')]
+#[Scoped(Agent::class, [new IdScope(new EntryValue('command.agentId'))])]
 final readonly class ChangeAgentProjectsHandler implements CommandHandler
 {
     /**
-     * @param  AgentResolver<mixed> & RecordResolver<Agent>  $agent
+     * @param  AgentResolver<Agent> & RecordResolver<Agent>  $agent
      */
     public function __construct(
         private AgentProjectAssignment $assignment,
         #[Locked]
-        #[Scoped([new IdScope(new EntryValue('command.agentId'))])]
         private AgentResolver&RecordResolver $agent,
     ) {}
 

@@ -13,14 +13,14 @@ use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
+#[Scoped(SetupRun::class, [new IdScope(new EntryValue('command.runId'))])]
 final readonly class DismissSetupHandler implements CommandHandler
 {
     /**
-     * @param  SetupRunResolver<mixed> & RecordResolver<SetupRun>  $setupRun
+     * @param  SetupRunResolver<SetupRun> & RecordResolver<SetupRun>  $setupRun
      */
     public function __construct(
         #[Locked]
-        #[Scoped([new IdScope(new EntryValue('command.runId'))])]
         private SetupRunResolver&RecordResolver $setupRun
     ) {}
 

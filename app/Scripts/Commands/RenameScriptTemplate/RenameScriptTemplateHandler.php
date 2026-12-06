@@ -13,14 +13,14 @@ use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
+#[Scoped(ScriptTemplate::class, [new IdScope(new EntryValue('command.template.id'))])]
 final readonly class RenameScriptTemplateHandler implements CommandHandler
 {
     /**
-     * @param  ScriptTemplateResolver<mixed> & RecordResolver<ScriptTemplate>  $scriptTemplate
+     * @param  ScriptTemplateResolver<ScriptTemplate> & RecordResolver<ScriptTemplate>  $scriptTemplate
      */
     public function __construct(
         #[Locked]
-        #[Scoped([new IdScope(new EntryValue('command.template.id'))])]
         private ScriptTemplateResolver&RecordResolver $scriptTemplate
     ) {}
 

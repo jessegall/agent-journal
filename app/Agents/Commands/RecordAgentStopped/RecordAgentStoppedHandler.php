@@ -13,13 +13,13 @@ use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
+#[Scoped(Agent::class, [new IdScope(new EntryValue('command.stack.agentId'))])]
 final readonly class RecordAgentStoppedHandler implements CommandHandler
 {
     /**
-     * @param  AgentResolver<mixed> & RecordResolver<Agent>  $agent
+     * @param  AgentResolver<Agent> & RecordResolver<Agent>  $agent
      */
     public function __construct(
-        #[Scoped([new IdScope(new EntryValue('command.stack.agentId'))])]
         private AgentResolver&RecordResolver $agent
     ) {}
 

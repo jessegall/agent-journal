@@ -22,21 +22,22 @@ use Domain\Questions\Enums\QuestionType;
 use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Models\Question;
 use Generator;
+use PhpOption\Option;
 
 /**
  * The sender and the target are both attached to the inbox, the target can answer questions, and the options fit the
  * question's type; the target is notified in the same transaction.
  */
 #[AtomicChildren('The notice to the target must agree with the question.')]
+#[Scoped(InboxMember::class, [AuthenticatedActor::class, new InboxScope(new EntryValue('command.inboxId'))])]
 final readonly class PostQuestionHandler extends QuestionCommandHandler
 {
     /**
-     * @param  InboxMemberResolver<mixed> & OptionResolver<InboxMember>  $senderMembership
-     * @param  InboxMemberResolver<mixed> & OptionResolver<InboxMember>  $targetMembership
+     * @param  InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember>  $senderMembership
+     * @param  InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember>  $targetMembership
      */
     public function __construct(
         private ActorRepository $actors,
-        #[Scoped([AuthenticatedActor::class, new InboxScope(new EntryValue('command.inboxId'))])]
         private InboxMemberResolver&OptionResolver $senderMembership,
         #[Scoped([new ActorScope(new EntryValue('command.target')), new InboxScope(new EntryValue('command.inboxId'))])]
         private InboxMemberResolver&OptionResolver $targetMembership,

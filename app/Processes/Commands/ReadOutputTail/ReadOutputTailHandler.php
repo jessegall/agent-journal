@@ -20,16 +20,16 @@ use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
+#[Scoped(ProcessRun::class, [new IdScope(new EntryValue('command.processRunId'))])]
 final readonly class ReadOutputTailHandler implements CommandHandler
 {
     /**
-     * @param  ProcessRunResolver<mixed> & RecordResolver<ProcessRun>  $processRun
+     * @param  ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>  $processRun
      */
     public function __construct(
         private StoredOutput $output,
         #[Resolver]
         private RunOutcomeResolver $runOutcomeResolver,
-        #[Scoped([new IdScope(new EntryValue('command.processRunId'))])]
         private ProcessRunResolver&RecordResolver $processRun,
         #[Resolver]
         private SegmentRunResolver $segmentRunResolver,

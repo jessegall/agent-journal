@@ -48,6 +48,7 @@ Entity
 - A model's target resolver, such as `ProjectFolderResolver`, has one constructor, shared by every target: `new ProjectFolderResolver(scopes: [...])` names the records it is limited to. A bare target reads nothing: it is a source for a scope, or the start of a reader.
 - A reader is the target in one result shape: `RecordResolver`, `OptionResolver`, `CollectionResolver` or `PaginatorResolver`. Inside a resolver, a maker builds one with `self::reading(static fn (JournalBuilder $query) => ...)`, never with `new self(...)`.
 - A class asks for a reader by its constructor parameter's type alone, the target and the shape: `private ProjectFolderResolver & CollectionResolver $folders`. A command handler is built with these readers. A parameter typed as a bare target resolver is refused with `ResolverInjectionRefused::notTargetAndShape`, which names the parameter.
+- A resolver's `@method` lines are plain instance methods, written for an editor: one word for the return type and no type arguments. The type check takes each maker's exact types from its scope method, through `Tests\Architecture\PhpStan\ResolverScopeMethodExtension`.
 - `php artisan make:resolver <model>` writes the target and its generated `Generated/<Model>ResolverMakers` trait, and running it again rewrites only the generated parts. Never edit a generated trait by hand: change `stubs/resolver-makers.stub` and run it again.
 
 ## Locks
@@ -63,7 +64,8 @@ Entity
 ## Scopes declared on a class
 
 - A class declares the scopes its resolvers read inside with `#[Scoped(Model::class, [scopes])]`, once per model: `#[Scoped(ProjectFolder::class, [ProjectTargetScope::class])]`. Every resolver of that model the class is built with reads only those records, on every query it makes.
-- One resolver parameter that needs other scopes states its full list, which replaces the class's for that parameter: `#[Scoped([AuthenticatedActor::class])]`, or `#[Scoped]` for none.
+- Scopes stand on the class, never on a property by default. Only a resolver parameter that needs other scopes than its class declares states its own full list, which replaces the class's for that parameter: `#[Scoped([AuthenticatedActor::class])]`, or `#[Scoped]` for none. A list on a property whose class declares none for that model is refused by the shape test.
+- The doc type of a shaped property is exact, so an editor and the type check both know what `resolve()` gives: `@param AgentResolver<Agent> & RecordResolver<Agent> $agent`, `AgentResolver<Option<Agent>> & OptionResolver<Agent>`, `AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>` or `AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>`.
 - `ResolverContext` holds only the running entry's values by name, given by the entry: `command`, `event`, `page` (a `PageEntry`) and `authentication` when someone is signed in. It knows no type of its own and nothing switches on one.
 - A scope reads its value along a path of public properties and getters, such as `command.owner` or `page.selection.owner`, and takes exactly one type (`ProjectScope` a `ProjectOwner`, `ActorScope` an `ActorReference`, `IdScope` a string). A value is answered by the object that holds it; a source that gives an empty Option keeps no record, and a missing value refuses the read with `EntryValueRefused`.
 - Each scope applies itself with `restrict()`, through the model's named predicate.
@@ -77,7 +79,7 @@ Entity
 
 `tests/Architecture/ResolverShapeTest.php` judges every model resolver and every class that uses one. What breaks a rule today is in its baseline, which only shrinks: a new class follows every rule from its first line.
 
-- Injected: the parameter names its shape (`ProjectFolderResolver & CollectionResolver $folders`), carries no `#[Resolver]` attribute, is a promoted constructor property in a bus handler, and has no `Resolver` in its name. `#[Locked]` stands only on a model resolver property.
+- Injected: the parameter names its shape (`ProjectFolderResolver & CollectionResolver $folders`), carries no `#[Resolver]` attribute, is a promoted constructor property in a bus handler, and has no `Resolver` in its name. `#[Locked]` stands only on a model resolver property, and a property's own `#[Scoped]` list only where its class declares a list for that model.
 - Used: a class calls only the resolver's own narrowings that take nothing (`removed()`), `resolve()` and `exists()`. It calls no maker (`oneById`, `forProject(...)`, `locked()`, `refusing()`, `optional()`), no static read on a resolver, no `withScope(fn ...)` and no `withoutScope(...)`, and lowers no id before a read. A property that needs other scopes states its own `#[Scoped([...])]` list.
 - Defined: a resolver has no method that takes a context a scope gives (a project, agent, session or actor id, an `ActorReference`, `User`, `Agent`, `Project` or `AgentSession`), no narrowing with an argument, no name with a lock or purpose word (`locked`, `forUpdate`, `keyShared`) or `of`, and no `restrictTo...` method.
 
@@ -85,7 +87,7 @@ Entity
 
 A class that still calls a maker on a resolver is moved one read at a time. Check these questions in order and stop at the first yes.
 
-1. **Is it one record by an id the command, event or route carries?** Declare `#[Scoped([new IdScope(new EntryValue('command.accountId'))])] private AccountResolver & RecordResolver $account` and read `$this->account->resolve()`; a missing record is refused as the resolver's `missing($id)`. For an id that may be absent, give the command a getter that returns an `Option` (`replacedRuleId()`), name it in the path, take the `OptionResolver` shape and ask `exists()`.
+1. **Is it one record by an id the command, event or route carries?** Declare `#[Scoped(Account::class, [new IdScope(new EntryValue('command.accountId'))])]` on the class, inject `private AccountResolver & RecordResolver $account` and read `$this->account->resolve()`; a missing record is refused as the resolver's `missing($id)`. For an id that may be absent, give the command a getter that returns an `Option` (`replacedRuleId()`), name it in the path, take the `OptionResolver` shape and ask `exists()`.
 2. **Is it the records of the signed-in actor, the targeted project, or an agent or session the entry names?** Put that scope on the class with `#[Scoped(Model::class, [...])]` and inject the shape the caller needs.
 3. **Is it a status or type of those records?** Give the resolver a narrowing that takes nothing, made with `within(new StatusScope(...))`, and call it before `resolve()`. A narrowing has the name of the model predicate it applies: `active()` for `active`, never a second word for it.
 4. **Is it a read no scope of the folder expresses, such as a search with an order?** Write a scope class for it beside the resolver, with the model's own predicates, and name it in `#[Scoped]`.

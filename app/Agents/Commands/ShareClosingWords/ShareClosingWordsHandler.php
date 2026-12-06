@@ -27,10 +27,11 @@ use Generator;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 #[AtomicChildren('The closing words are sent in the stop hook\'s own unit, so a refused send fails the share with it.')]
+#[Scoped(Agent::class, [new IdScope(new EntryValue('command.stack.agentId'))])]
 final readonly class ShareClosingWordsHandler implements CommandHandler
 {
     /**
-     * @param  AgentResolver<mixed> & RecordResolver<Agent>  $agent
+     * @param  AgentResolver<Agent> & RecordResolver<Agent>  $agent
      */
     public function __construct(
         private ServerClock $clock,
@@ -39,7 +40,6 @@ final readonly class ShareClosingWordsHandler implements CommandHandler
         private ScriptEditorBindingResolver $scriptEditorBindingResolver,
         #[Resolver]
         private MessageResolver $messageResolver,
-        #[Scoped([new IdScope(new EntryValue('command.stack.agentId'))])]
         private AgentResolver&RecordResolver $agent,
         #[Resolver]
         private InboxResolver $inboxResolver,

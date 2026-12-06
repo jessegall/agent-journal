@@ -18,14 +18,14 @@ use App\Support\Resolver\Scopes\IdScope;
 /**
  * Only the message's own sender may queue it again; anyone else is refused as if the message were not there.
  */
+#[Scoped(Message::class, [new IdScope(new EntryValue('command.messageId'))])]
 final readonly class RetryDeliveryHandler implements CommandHandler
 {
     /**
-     * @param  MessageResolver<mixed> & RecordResolver<Message>  $message
+     * @param  MessageResolver<Message> & RecordResolver<Message>  $message
      */
     public function __construct(
         private MessageParticipantSource $participants,
-        #[Scoped([new IdScope(new EntryValue('command.messageId'))])]
         private MessageResolver&RecordResolver $message,
     ) {}
 

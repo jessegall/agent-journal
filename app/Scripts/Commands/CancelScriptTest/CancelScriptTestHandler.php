@@ -14,14 +14,14 @@ use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
+#[Scoped(ScriptTestRun::class, [new IdScope(new EntryValue('command.runId'))])]
 final readonly class CancelScriptTestHandler implements CommandHandler
 {
     /**
-     * @param  ScriptTestRunResolver<mixed> & RecordResolver<ScriptTestRun>  $scriptTestRun
+     * @param  ScriptTestRunResolver<ScriptTestRun> & RecordResolver<ScriptTestRun>  $scriptTestRun
      */
     public function __construct(
         #[Locked]
-        #[Scoped([new IdScope(new EntryValue('command.runId'))])]
         private ScriptTestRunResolver&RecordResolver $scriptTestRun
     ) {}
 

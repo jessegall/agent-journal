@@ -15,14 +15,14 @@ use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
+#[Scoped(AgentSession::class, [new IdScope(new EntryValue('command.sessionId'))])]
 final readonly class RequestSkillReadHandler implements CommandHandler
 {
     /**
-     * @param  AgentSessionResolver<mixed> & RecordResolver<AgentSession>  $agentSession
+     * @param  AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>  $agentSession
      */
     public function __construct(
         private SkillReadRequester $requests,
-        #[Scoped([new IdScope(new EntryValue('command.sessionId'))])]
         private AgentSessionResolver&RecordResolver $agentSession,
     ) {}
 

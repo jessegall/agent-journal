@@ -30,17 +30,17 @@ use Generator;
  * acting on the same version, gets the conversation it already went to.
  */
 #[AtomicChildren('The note and its problem link commit with the handoff.')]
+#[Scoped(Problem::class, [new IdScope(new EntryValue('command.problem.id'))])]
 final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
 {
     /**
-     * @param  ProblemResolver<mixed> & RecordResolver<Problem>  $problem
+     * @param  ProblemResolver<Problem> & RecordResolver<Problem>  $problem
      */
     public function __construct(
         private ProblemHelp $help,
         private ProblemHandoff $handoff,
         private RequestKey $keys,
         #[Locked]
-        #[Scoped([new IdScope(new EntryValue('command.problem.id'))])]
         private ProblemResolver&RecordResolver $problem,
     ) {}
 

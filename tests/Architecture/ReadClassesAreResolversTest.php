@@ -7,8 +7,6 @@ namespace Tests\Architecture;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Contracts\Resolver;
 use Illuminate\Database\Eloquent\Model;
-use JsonException;
-use Symfony\Component\Process\Process;
 use Tests\Architecture\Support\ReadClassScan;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
@@ -39,22 +37,12 @@ final class ReadClassesAreResolversTest extends TestCase
     {
         $folders = [app_path(), ...DomainFileReader::domainCode()];
 
-        $this->assertSame(self::baseline(), self::readClassesIn($folders));
+        $this->assertSame(self::baselineAt(self::BASELINE), self::readClassesIn($folders));
     }
 
     public function test_the_baseline_only_shrinks(): void
     {
-        $committed = new Process(['git', 'show', 'HEAD:'.self::BASELINE], base_path());
-        $committed->run();
-
-        if (! $committed->isSuccessful()) {
-            $this->markTestSkipped('The baseline has no committed version yet.');
-        }
-
-        $before = self::decoded($committed->getOutput());
-        $added = array_values(array_diff(self::baseline(), $before));
-
-        $this->assertNoResults($added, 'A read class was added to the baseline: make it a resolver.');
+        $this->assertBaselineOnlyShrinks(self::BASELINE, 'A read class was added to the baseline: make it a resolver.');
     }
 
     /**
@@ -93,28 +81,5 @@ final class ReadClassesAreResolversTest extends TestCase
     private static function readsRecords(string $class): bool
     {
         return Reflector::extendsType($class, Model::class) || Reflector::extendsType($class, Resolver::class);
-    }
-
-    /**
-     * @return list<string>
-     *
-     * @throws JsonException
-     */
-    private static function baseline(): array
-    {
-        return self::decoded((string) file_get_contents(base_path(self::BASELINE)));
-    }
-
-    /**
-     * @return list<string>
-     *
-     * @throws JsonException
-     */
-    private static function decoded(string $json): array
-    {
-        /** @var list<string> $classes */
-        $classes = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
-
-        return $classes;
     }
 }

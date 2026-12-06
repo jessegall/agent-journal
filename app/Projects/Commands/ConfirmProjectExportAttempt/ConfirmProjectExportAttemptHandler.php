@@ -21,17 +21,18 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Generator;
+use PhpOption\Option;
 
 #[AtomicChildren('The folder is asked for in the transaction that confirms its request.')]
+#[Scoped(ProjectExportAttempt::class, [new IdScope(new EntryValue('command.attemptId'))])]
 final readonly class ConfirmProjectExportAttemptHandler implements CommandHandler
 {
     /**
-     * @param  ProjectExportAttemptResolver<mixed> & OptionResolver<ProjectExportAttempt>  $projectExportAttempt
+     * @param  ProjectExportAttemptResolver<Option<ProjectExportAttempt>> & OptionResolver<ProjectExportAttempt>  $projectExportAttempt
      */
     public function __construct(
         private ProjectExportCatalogue $exports,
         #[Locked]
-        #[Scoped([new IdScope(new EntryValue('command.attemptId'))])]
         private ProjectExportAttemptResolver&OptionResolver $projectExportAttempt,
         #[Resolver]
         private HostMachineFolderResolver $hostMachineFolderResolver,

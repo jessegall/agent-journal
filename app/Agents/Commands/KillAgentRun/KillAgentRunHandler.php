@@ -19,15 +19,15 @@ use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use PhpOption\Option;
 
+#[Scoped(AgentRestart::class, [new IdScope(new EntryValue('command.restartId'))])]
 final readonly class KillAgentRunHandler implements CommandHandler
 {
     /**
-     * @param  AgentRestartResolver<mixed> & RecordResolver<AgentRestart>  $agentRestart
+     * @param  AgentRestartResolver<AgentRestart> & RecordResolver<AgentRestart>  $agentRestart
      */
     public function __construct(
         private DriverService $drivers,
         #[Locked]
-        #[Scoped([new IdScope(new EntryValue('command.restartId'))])]
         private AgentRestartResolver&RecordResolver $agentRestart,
         #[Resolver]
         private SessionTurnResolver $sessionTurnResolver,

@@ -18,13 +18,13 @@ use Domain\Chat\Exceptions\ReactionRefused;
 use Domain\Chat\Support\Emoji;
 use Generator;
 
+#[Scoped(Message::class, [new IdScope(new EntryValue('command.messageId'))])]
 final readonly class ReactHandler extends ChatCommandHandler
 {
     /**
-     * @param  MessageResolver<mixed> & RecordResolver<Message>  $message
+     * @param  MessageResolver<Message> & RecordResolver<Message>  $message
      */
     public function __construct(
-        #[Scoped([new IdScope(new EntryValue('command.messageId'))])]
         private MessageResolver&RecordResolver $message
     ) {}
 

@@ -26,16 +26,16 @@ use Generator;
  * so the chat never shows one without the other; with no such chat nothing is shown.
  */
 #[AtomicChildren('The docked restart and its chat mark are shown together.')]
+#[Scoped(AgentRestart::class, [new IdScope(new EntryValue('command.restartId'))])]
 final readonly class DockRestartHandler extends ChatCommandHandler
 {
     /**
-     * @param  AgentRestartResolver<mixed> & RecordResolver<AgentRestart>  $agentRestart
+     * @param  AgentRestartResolver<AgentRestart> & RecordResolver<AgentRestart>  $agentRestart
      */
     public function __construct(
         private ChatCatalogue $chats,
         private CurrentActor $actors,
         #[Locked]
-        #[Scoped([new IdScope(new EntryValue('command.restartId'))])]
         private AgentRestartResolver&RecordResolver $agentRestart,
     ) {}
 

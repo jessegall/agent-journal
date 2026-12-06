@@ -7,15 +7,17 @@ namespace Tests\Architecture\Support;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
+use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\ModelResolver;
+use Illuminate\Support\Str;
 
 /**
- * Judges what ResolverShapeScan found in a file against the fourteen rules on how a model resolver is injected, used
+ * Judges what ResolverShapeScan found in a file against the fifteen rules on how a model resolver is injected, used
  * and defined, and names each fault as "rule n: what".
  */
 final class ResolverShapeRule
@@ -38,6 +40,7 @@ final class ResolverShapeRule
     {
         $faults = [];
         $typed = self::typedValuesOf($facts);
+        $scopedModels = self::scopedModelsOf($facts);
 
         foreach ($facts as $fact) {
             $class = (string) $fact['class'];
@@ -47,7 +50,7 @@ final class ResolverShapeRule
             }
 
             array_push($faults, ...match ($fact['fact']) {
-                'typed' => self::injectionFaults($fact),
+                'typed' => self::injectionFaults($fact, $scopedModels),
                 'call' => self::callFaults($fact, $typed),
                 'static' => self::staticFaults($fact),
                 'scope' => self::scopeFaults($fact),
@@ -88,12 +91,32 @@ final class ResolverShapeRule
     }
 
     /**
-     * Rules 1 to 5: where a model resolver is injected.
+     * The short names of the models each class declares scopes for.
+     *
+     * @param  list<array<string, mixed>>  $facts
+     * @return array<string, list<string>>
+     */
+    private static function scopedModelsOf(array $facts): array
+    {
+        $models = [];
+
+        foreach ($facts as $fact) {
+            if ($fact['fact'] === 'classScope') {
+                $models[$fact['class']][] = class_basename($fact['model']);
+            }
+        }
+
+        return $models;
+    }
+
+    /**
+     * Rules 1 to 5 and 15: where a model resolver is injected and where its scopes stand.
      *
      * @param  array<string, mixed>  $fact
+     * @param  array<string, list<string>>  $scopedModels
      * @return list<string>
      */
-    private static function injectionFaults(array $fact): array
+    private static function injectionFaults(array $fact, array $scopedModels): array
     {
         if (self::isResolverClass($fact['class'])) {
             return [];
@@ -124,6 +147,13 @@ final class ResolverShapeRule
 
         if (str_ends_with(strtolower($fact['name']), 'resolver')) {
             $faults[] = "rule 4: {$short} {$name} ends in Resolver";
+        }
+
+        $model = Str::beforeLast($short, 'Resolver');
+        $isClassScoped = in_array($model, $scopedModels[$fact['class']] ?? [], true);
+
+        if (in_array(Scoped::class, $attributes, true) && ! $isClassScoped) {
+            $faults[] = "rule 15: #[Scoped] on {$short} {$name} replaces no class list";
         }
 
         return $faults;

@@ -23,17 +23,18 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Generator;
+use PhpOption\Option;
 
 #[AtomicChildren('A confirmed editor prompt acknowledges only the messages it carried.')]
+#[Scoped(SessionTurn::class, [new IdScope(new EntryValue('command.turnId'))])]
 final readonly class AcceptTurnPromptHandler implements CommandHandler
 {
     private const int EDITOR_MESSAGE_LIMIT = 20;
 
     /**
-     * @param  SessionTurnResolver<mixed> & OptionResolver<SessionTurn>  $sessionTurn
+     * @param  SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>  $sessionTurn
      */
     public function __construct(
-        #[Scoped([new IdScope(new EntryValue('command.turnId'))])]
         private SessionTurnResolver&OptionResolver $sessionTurn,
         #[Resolver]
         private ScriptEditorBindingResolver $scriptEditorBindingResolver,

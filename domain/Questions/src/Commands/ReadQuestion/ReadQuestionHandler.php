@@ -18,20 +18,21 @@ use Domain\Questions\Resolvers\QuestionAnswerNoticeResolver;
 use Domain\Questions\Resolvers\QuestionResolver;
 use Domain\Questions\Resolvers\Scopes\QuestionScope;
 use Domain\Questions\Support\ShownQuestion;
+use PhpOption\Option;
 
 /**
  * Only the question's sender and its target read it.
  */
+#[Scoped(QuestionAnswerNotice::class, [new QuestionScope(new EntryValue('command.questionId'))])]
+#[Scoped(Question::class, [new IdScope(new EntryValue('command.questionId'))])]
 final readonly class ReadQuestionHandler extends QuestionCommandHandler
 {
     /**
-     * @param  QuestionResolver<mixed> & RecordResolver<Question>  $question
-     * @param  QuestionAnswerNoticeResolver<mixed> & OptionResolver<QuestionAnswerNotice>  $answerNotice
+     * @param  QuestionResolver<Question> & RecordResolver<Question>  $question
+     * @param  QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>> & OptionResolver<QuestionAnswerNotice>  $answerNotice
      */
     public function __construct(
-        #[Scoped([new QuestionScope(new EntryValue('command.questionId'))])]
         private QuestionAnswerNoticeResolver&OptionResolver $answerNotice,
-        #[Scoped([new IdScope(new EntryValue('command.questionId'))])]
         private QuestionResolver&RecordResolver $question,
     ) {}
 

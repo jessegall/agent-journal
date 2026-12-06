@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Support\Resolver\Attributes\Scoped;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\NullsafeMethodCall;
@@ -27,16 +29,18 @@ use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * What a file's classes say about resolvers, for the resolver shape rules to judge: each typed parameter and property,
- * each call made on one, each static call, each scope call and each method a class declares. The scan names every class
+ * each call made on one, each static call, each scope call, each model a class declares scopes for and each method a
+ * class declares. The scan names every class
  * it meets; which of them is a model resolver is decided where the rules are judged.
  *
  * @phpstan-type TypedValue array{fact: 'typed', class: string, line: int, method: string, name: string, place: string, types: list<string>, isIntersection: bool, attributes: list<string>}
  * @phpstan-type CallOnValue array{fact: 'call', class: string, line: int, method: string, name: string, called: string, arguments: int, isLowercased: bool}
  * @phpstan-type StaticCallOn array{fact: 'static', class: string, line: int, target: string, called: string, isLowercased: bool}
  * @phpstan-type ScopeCall array{fact: 'scope', class: string, line: int, called: string}
+ * @phpstan-type ClassScope array{fact: 'classScope', class: string, line: int, model: string}
  * @phpstan-type DeclaredMethod array{fact: 'method', class: string, line: int, name: string, isPublic: bool, isStatic: bool, parameters: list<array{name: string, types: list<string>}>}
  *
- * @implements FileScan<TypedValue|CallOnValue|StaticCallOn|ScopeCall|DeclaredMethod>
+ * @implements FileScan<TypedValue|CallOnValue|StaticCallOn|ScopeCall|ClassScope|DeclaredMethod>
  */
 final readonly class ResolverShapeScan implements FileScan
 {
@@ -48,7 +52,7 @@ final readonly class ResolverShapeScan implements FileScan
 
     public function key(): string
     {
-        return 'resolver-shapes-2';
+        return 'resolver-shapes-3';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -63,12 +67,16 @@ final readonly class ResolverShapeScan implements FileScan
     }
 
     /**
-     * @return list<TypedValue|CallOnValue|StaticCallOn|ScopeCall|DeclaredMethod>
+     * @return list<TypedValue|CallOnValue|StaticCallOn|ScopeCall|ClassScope|DeclaredMethod>
      */
     private function factsOf(Class_ $class): array
     {
         $name = $class->namespacedName?->toString() ?? '';
         $facts = [];
+
+        foreach (self::scopedModelsOf($class) as $model) {
+            $facts[] = ['fact' => 'classScope', 'class' => $name, 'line' => $class->getStartLine(), 'model' => $model];
+        }
 
         foreach ($class->getProperties() as $property) {
             array_push($facts, ...$this->propertyFacts($name, $property));
@@ -81,6 +89,29 @@ final readonly class ResolverShapeScan implements FileScan
         }
 
         return $facts;
+    }
+
+    /**
+     * The models a class declares scopes for with #[Scoped(Model::class, [...])].
+     *
+     * @return list<string>
+     */
+    private static function scopedModelsOf(Class_ $class): array
+    {
+        $models = [];
+
+        foreach ($class->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                $first = $attribute->args[0]->value ?? null;
+                $isScoped = $attribute->name->toString() === Scoped::class;
+
+                if ($isScoped && $first instanceof ClassConstFetch && $first->class instanceof Name) {
+                    $models[] = $first->class->toString();
+                }
+            }
+        }
+
+        return $models;
     }
 
     /**
@@ -105,9 +136,9 @@ final readonly class ResolverShapeScan implements FileScan
         $facts = [];
         $methodName = $method->name->toString();
 
-        foreach ($method->params as $param) {
-            $place = $param->flags !== 0 ? 'promoted' : 'parameter';
-            $facts[] = self::typed($class, $methodName, self::parameterName($param), $place, $param->type, $param->attrGroups, $param->getStartLine());
+        foreach ($method->params as $parameter) {
+            $position = $parameter->flags !== 0 ? 'promoted' : 'parameter';
+            $facts[] = self::typed($class, $methodName, self::parameterName($parameter), $position, $parameter->type, $parameter->attrGroups, $parameter->getStartLine());
         }
 
         return $facts;
@@ -154,8 +185,8 @@ final readonly class ResolverShapeScan implements FileScan
     {
         $parameters = [];
 
-        foreach ($method->params as $param) {
-            $parameters[] = ['name' => self::parameterName($param), 'types' => self::typeNames($param->type)];
+        foreach ($method->params as $parameter) {
+            $parameters[] = ['name' => self::parameterName($parameter), 'types' => self::typeNames($parameter->type)];
         }
 
         return ['fact' => 'method', 'class' => $class, 'line' => $method->getStartLine(), 'name' => $method->name->toString(), 'isPublic' => $method->isPublic(), 'isStatic' => $method->isStatic(), 'parameters' => $parameters];
@@ -165,9 +196,9 @@ final readonly class ResolverShapeScan implements FileScan
      * @param  array<Node\AttributeGroup>  $groups
      * @return TypedValue
      */
-    private static function typed(string $class, string $method, string $name, string $place, Node|null $type, array $groups, int $line): array
+    private static function typed(string $class, string $method, string $name, string $position, Node|null $type, array $groups, int $line): array
     {
-        return ['fact' => 'typed', 'class' => $class, 'line' => $line, 'method' => $method, 'name' => $name, 'place' => $place, 'types' => self::typeNames($type), 'isIntersection' => $type instanceof IntersectionType, 'attributes' => self::attributeNames($groups)];
+        return ['fact' => 'typed', 'class' => $class, 'line' => $line, 'method' => $method, 'name' => $name, 'place' => $position, 'types' => self::typeNames($type), 'isIntersection' => $type instanceof IntersectionType, 'attributes' => self::attributeNames($groups)];
     }
 
     /**
@@ -209,9 +240,9 @@ final readonly class ResolverShapeScan implements FileScan
         return $name->toString();
     }
 
-    private static function parameterName(Param $param): string
+    private static function parameterName(Param $parameter): string
     {
-        return $param->var instanceof Variable && is_string($param->var->name) ? $param->var->name : '';
+        return $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
     }
 
     private static function isNamedCall(Node $node): bool

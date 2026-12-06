@@ -16,14 +16,14 @@ use Domain\Rules\Resolvers\RuleResolver;
 /**
  * Denies the rule once, under its row lock, and notifies listeners once that has committed.
  */
+#[Scoped(Rule::class, [new IdScope(new EntryValue('command.ruleId'))])]
 final readonly class DenyRuleHandler extends RuleCommandHandler
 {
     /**
-     * @param  RuleResolver<mixed> & RecordResolver<Rule>  $rule
+     * @param  RuleResolver<Rule> & RecordResolver<Rule>  $rule
      */
     public function __construct(
         #[Locked]
-        #[Scoped([new IdScope(new EntryValue('command.ruleId'))])]
         private RuleResolver&RecordResolver $rule
     ) {}
 

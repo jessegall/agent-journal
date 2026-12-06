@@ -26,15 +26,15 @@ use Generator;
  * the asking agent's notice and work are written in the same transaction.
  */
 #[AtomicChildren('The notice and work of the asker must agree with the answer.')]
+#[Scoped(Question::class, [new IdScope(new EntryValue('command.questionId'))])]
 final readonly class AnswerQuestionHandler extends QuestionCommandHandler
 {
     /**
-     * @param  QuestionResolver<mixed> & RecordResolver<Question>  $question
+     * @param  QuestionResolver<Question> & RecordResolver<Question>  $question
      */
     public function __construct(
         private ServerClock $clock,
         #[Locked]
-        #[Scoped([new IdScope(new EntryValue('command.questionId'))])]
         private QuestionResolver&RecordResolver $question,
         #[Resolver]
         private InboxMemberResolver $inboxMemberResolver,

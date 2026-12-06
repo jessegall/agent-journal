@@ -15,14 +15,14 @@ use Domain\Tasks\Exceptions\TaskRevisionChanged;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
 
+#[Scoped(Task::class, [new IdScope(new EntryValue('command.taskId'))])]
 final readonly class EditTaskHandler extends TaskCommandHandler
 {
     /**
-     * @param  TaskResolver<mixed> & RecordResolver<Task>  $task
+     * @param  TaskResolver<Task> & RecordResolver<Task>  $task
      */
     public function __construct(
         #[Locked]
-        #[Scoped([new IdScope(new EntryValue('command.taskId'))])]
         private TaskResolver&RecordResolver $task
     ) {}
 

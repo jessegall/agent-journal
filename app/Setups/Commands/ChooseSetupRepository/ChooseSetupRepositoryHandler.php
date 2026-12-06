@@ -19,16 +19,16 @@ use App\Support\Resolver\Scopes\IdScope;
 use Generator;
 
 #[AtomicChildren('The clone starts in the transaction that moves the run on.')]
+#[Scoped(SetupRun::class, [new IdScope(new EntryValue('command.runId'))])]
 final readonly class ChooseSetupRepositoryHandler implements CommandHandler
 {
     /**
-     * @param  SetupRunResolver<mixed> & RecordResolver<SetupRun>  $setupRun
+     * @param  SetupRunResolver<SetupRun> & RecordResolver<SetupRun>  $setupRun
      */
     public function __construct(
         private SetupCatalogue $setups,
         private RepositoryAccountSource $repositories,
         #[Locked]
-        #[Scoped([new IdScope(new EntryValue('command.runId'))])]
         private SetupRunResolver&RecordResolver $setupRun,
     ) {}
 

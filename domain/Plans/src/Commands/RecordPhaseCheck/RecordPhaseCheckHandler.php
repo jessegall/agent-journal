@@ -26,15 +26,15 @@ use Domain\Tasks\Dtos\TaskSummary;
  * Accepts a check result for a phase only through Core's one result gate: a current receipt (never an evidence run,
  * a run without a result or a superseded receipt) published after the phase's tasks last changed.
  */
+#[Scoped(Phase::class, [new IdScope(new EntryValue('command.phaseId'))])]
 final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
 {
     /**
-     * @param  PhaseResolver<mixed> & RecordResolver<Phase>  $phase
+     * @param  PhaseResolver<Phase> & RecordResolver<Phase>  $phase
      */
     public function __construct(
         private ResultReceiptGate $receipts,
         private TaskVisibility $tasks,
-        #[Scoped([new IdScope(new EntryValue('command.phaseId'))])]
         private PhaseResolver&RecordResolver $phase,
         #[Resolver]
         private PhaseTaskResolver $phaseTaskResolver,

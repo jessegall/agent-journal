@@ -17,16 +17,16 @@ use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
+#[Scoped(Agent::class, [new IdScope(new EntryValue('command.agentId'))])]
 final readonly class SetAgentDispatchHandler implements CommandHandler
 {
     /**
-     * @param  AgentResolver<mixed> & RecordResolver<Agent>  $agent
+     * @param  AgentResolver<Agent> & RecordResolver<Agent>  $agent
      */
     public function __construct(
         private AgentProfileProvider $profiles,
         private JournalAdmission $owners,
         #[Locked]
-        #[Scoped([new IdScope(new EntryValue('command.agentId'))])]
         private AgentResolver&RecordResolver $agent,
     ) {}
 

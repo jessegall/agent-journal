@@ -15,14 +15,14 @@ use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
+#[Scoped(AgentSession::class, [new IdScope(new EntryValue('command.request.sessionId'))])]
 final readonly class QueueTurnHandler implements CommandHandler
 {
     /**
-     * @param  AgentSessionResolver<mixed> & RecordResolver<AgentSession>  $agentSession
+     * @param  AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>  $agentSession
      */
     public function __construct(
         private DriverService $drivers,
-        #[Scoped([new IdScope(new EntryValue('command.request.sessionId'))])]
         private AgentSessionResolver&RecordResolver $agentSession,
     ) {}
 

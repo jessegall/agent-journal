@@ -12,14 +12,15 @@ use Domain\Rules\Commands\Support\RuleCommandHandler;
 use Domain\Rules\Exceptions\RuleMissing;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Resolvers\RuleResolver;
+use PhpOption\Option;
 
+#[Scoped(Rule::class, [new IdScope(new EntryValue('command.replacedRuleId'))])]
 final readonly class ProposeRuleHandler extends RuleCommandHandler
 {
     /**
-     * @param  RuleResolver<mixed> & OptionResolver<Rule>  $replacedRule
+     * @param  RuleResolver<Option<Rule>> & OptionResolver<Rule>  $replacedRule
      */
     public function __construct(
-        #[Scoped([new IdScope(new EntryValue('command.replacedRuleId'))])]
         private RuleResolver&OptionResolver $replacedRule,
     ) {}
 

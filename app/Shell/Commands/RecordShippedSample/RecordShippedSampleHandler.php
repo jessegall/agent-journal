@@ -35,10 +35,11 @@ use Generator;
  * stdout as read, and settles the request after it.
  */
 #[AtomicChildren('A shipped sample is recorded, read and settled together.')]
+#[Scoped(ShellRequest::class, [new IdScope(new EntryValue('command.requestId'))])]
 final readonly class RecordShippedSampleHandler implements CommandHandler
 {
     /**
-     * @param  ShellRequestResolver<mixed> & RecordResolver<ShellRequest>  $shellRequest
+     * @param  ShellRequestResolver<ShellRequest> & RecordResolver<ShellRequest>  $shellRequest
      */
     public function __construct(
         private OutputRecorder $recorder,
@@ -46,7 +47,6 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
         private ProcessRunResolver $processRunResolver,
         #[Resolver]
         private RunOutcomeResolver $runOutcomeResolver,
-        #[Scoped([new IdScope(new EntryValue('command.requestId'))])]
         private ShellRequestResolver&RecordResolver $shellRequest,
     ) {}
 

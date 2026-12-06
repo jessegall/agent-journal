@@ -17,19 +17,20 @@ use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
+use PhpOption\Option;
 
 /**
  * Settles this very turn when its container exits, never another: a later turn of the session is its own. A run killed
  * for a restart ends as stopped, not failed.
  */
+#[Scoped(SessionTurn::class, [new IdScope(new EntryValue('command.turnId'))])]
 final readonly class WatchTurnHandler implements CommandHandler
 {
     /**
-     * @param  SessionTurnResolver<mixed> & OptionResolver<SessionTurn>  $sessionTurn
+     * @param  SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>  $sessionTurn
      */
     public function __construct(
         private DriverService $drivers,
-        #[Scoped([new IdScope(new EntryValue('command.turnId'))])]
         private SessionTurnResolver&OptionResolver $sessionTurn,
         #[Resolver]
         private AgentRestartResolver $agentRestartResolver,

@@ -14,19 +14,23 @@ use App\Support\Resolver\Scopes\ActorScope;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\InboxScope;
 use App\Support\Time\Contracts\ServerClock;
+use PhpOption\Option;
 
 /**
  * Attaches the actor to the inbox and moves the inbox's address to its new member set.
  */
+#[Scoped(InboxMember::class, [
+    new ActorScope(new EntryValue('command.actor')),
+    new InboxScope(new EntryValue('command.inboxId')),
+])]
 final readonly class JoinInboxHandler implements CommandHandler
 {
     /**
-     * @param  InboxMemberResolver<mixed> & OptionResolver<InboxMember>  $membership
+     * @param  InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember>  $membership
      */
     public function __construct(
         private ServerClock $clock,
         private InboxMembershipService $addresses,
-        #[Scoped([new ActorScope(new EntryValue('command.actor')), new InboxScope(new EntryValue('command.inboxId'))])]
         private InboxMemberResolver&OptionResolver $membership,
     ) {}
 

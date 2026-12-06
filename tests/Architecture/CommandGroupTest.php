@@ -10,9 +10,7 @@ use App\Entity;
 use App\Projects\ProjectTarget;
 use App\Support\Reflection\Reflector;
 use Illuminate\Support\Str;
-use Symfony\Component\Process\Process;
 use Tests\Architecture\Support\CommandDeclarationScan;
-use Tests\Architecture\Support\CommandGroupBaseline;
 use Tests\Fixtures\CommandGroups\Notes\Commands\DropNote\DropNoteCommand;
 use Tests\Fixtures\CommandGroups\Notes\Commands\MoveNote\MoveNoteCommand;
 use Tests\Fixtures\CommandGroups\Notes\Commands\TagNote\TagNoteCommand;
@@ -32,6 +30,8 @@ final class CommandGroupTest extends TestCase
 {
     private const string FIXTURES = 'tests/Fixtures/CommandGroups';
 
+    private const string BASELINE = 'tests/Architecture/Support/command-group-baseline.json';
+
     public function test_a_command_outside_its_group_entity_or_project_and_a_group_outside_its_entity_are_found(): void
     {
         $faults = self::faultsIn([base_path(self::FIXTURES)]);
@@ -48,22 +48,14 @@ final class CommandGroupTest extends TestCase
     {
         $faults = self::faultsIn([app_path(), ...DomainFileReader::domainCode()]);
 
-        $this->assertSame(CommandGroupBaseline::remaining(), $faults);
+        $this->assertSame(self::baselineAt(self::BASELINE), $faults);
     }
 
     public function test_the_baseline_only_shrinks(): void
     {
-        $committed = new Process(['git', 'show', 'HEAD:tests/Architecture/Support/command-group-baseline.json'], base_path());
-        $committed->run();
+        $message = 'A command was added outside its group: give it its interface instead.';
 
-        if (! $committed->isSuccessful()) {
-            $this->markTestSkipped('The baseline has no committed version yet.');
-        }
-
-        $before = CommandGroupBaseline::decoded($committed->getOutput());
-        $added = array_values(array_diff(CommandGroupBaseline::remaining(), $before));
-
-        $this->assertNoResults($added, 'A command was added outside its group: give it its interface instead.');
+        $this->assertBaselineOnlyShrinks(self::BASELINE, $message);
     }
 
     /**
