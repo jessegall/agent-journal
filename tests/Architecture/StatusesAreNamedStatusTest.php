@@ -19,7 +19,7 @@ final class StatusesAreNamedStatusTest extends TestCase
 
     private const string FIXTURE_FOLDER = 'Fixtures/Architecture/Statuses';
 
-    private const string HOW_TO_FIX = 'Name the value status, with every reader (user message 26393, task 3546).';
+    private const string HOW_TO_FIX = 'Name the value status, with every reader.';
 
     public function test_no_status_is_named_state(): void
     {

@@ -82,7 +82,7 @@ return [
             'replace_placeholders' => true,
         ],
 
-        // Every call the journal makes to the agent Docker daemon, with how long it took (user message 41900).
+        // Every call the journal makes to the agent Docker daemon, with how long it took.
         'docker' => [
             'driver' => 'daily',
             'path' => storage_path('logs/docker.log'),

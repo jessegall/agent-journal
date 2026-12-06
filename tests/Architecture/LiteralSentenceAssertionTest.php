@@ -16,7 +16,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 20, reason: 'It parses every test file it judges, from the scan cache after the first run.')]
 final class LiteralSentenceAssertionTest extends TestCase
 {
-    private const string HOW_TO_FIX = 'Assert the exception class and its fields, or what the code builds (rule 67).';
+    private const string HOW_TO_FIX = 'Assert the exception class and its fields, or what the code builds.';
 
     private const string FIXTURE = 'tests/Fixtures/LiteralSentences';
 

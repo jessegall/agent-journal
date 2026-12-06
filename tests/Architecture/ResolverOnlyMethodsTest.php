@@ -10,7 +10,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * Logic only resolvers use lives with them: a method one resolver alone calls moves into it, and a class whose methods
- * only resolvers call becomes a trait they share (owner 52573, 52578). Seams, repositories and scoped classes stay.
+ * only resolvers call becomes a trait they share. Seams, repositories and scoped classes stay.
  */
 final class ResolverOnlyMethodsTest extends TestCase
 {

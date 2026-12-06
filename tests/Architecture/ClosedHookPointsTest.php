@@ -10,7 +10,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * An abstract method never returns an enum: an abstract class is there to be extended by any domain or plugin, and a
- * subclass that says what it is by picking an enum case picks from a closed list nobody can add to (owner 52539, 52543).
+ * subclass that says what it is by picking an enum case picks from a closed list nobody can add to.
  */
 final class ClosedHookPointsTest extends TestCase
 {

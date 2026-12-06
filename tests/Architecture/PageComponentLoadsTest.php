@@ -10,7 +10,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * A component a page names draws what its page sent and never reads its own data through a loader: every page embeds
- * the data its components need, from its own resolvers (owner 52545, 52547).
+ * the data its components need, from its own resolvers.
  */
 final class PageComponentLoadsTest extends TestCase
 {

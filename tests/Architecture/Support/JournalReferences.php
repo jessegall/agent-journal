@@ -11,11 +11,11 @@ namespace Tests\Architecture\Support;
  */
 final readonly class JournalReferences
 {
-    private const string REFERENCE = '/\buser\s+\d{4,}|\b(?:rules?|user messages?|messages?|tasks?|docs?|documents?|reports?|plans?|phases?|questions?|memor(?:y|ies)|decisions?)\s+\d+|\breports? of \d+/i';
+    private const string REFERENCE = '/\b(?:user|owner)\s+\d{4,}|\b(?:rules?|user messages?|messages?|tasks?|docs?|documents?|reports?|plans?|phases?|questions?|memor(?:y|ies)|decisions?)\s+\d+|\breports? of \d+/i';
 
     private const string EXAMPLE = '/such as|like|e\.g\.|example|users name|users refer|how users|labelled|test user|within|named as/i';
 
-    private const string PHP_COMMENT = '~/\*.*?\*/|//[^\n]*|#(?!\[)[^\n]*~s';
+    private const array PHP_TEXT_TOKENS = [T_COMMENT, T_DOC_COMMENT, T_CONSTANT_ENCAPSED_STRING, T_ENCAPSED_AND_WHITESPACE];
 
     private const string LINE_COMMENT = '~(?:#|//|<!--|^\s*\*)\s.*~';
 
@@ -46,17 +46,18 @@ final readonly class JournalReferences
     }
 
     /**
+     * The file's comments, and a PHP file's strings too, each with the line it starts on; a guideline is all text.
+     *
      * @return list<array{int, string}>
      */
     private static function comments(string $path, string $source): array
     {
         if (str_ends_with($path, '.php')) {
-            preg_match_all(self::PHP_COMMENT, $source, $matches, PREG_OFFSET_CAPTURE);
+            return self::phpTexts($source);
+        }
 
-            return array_map(
-                fn (array $match) => [substr_count($source, "\n", 0, $match[1]) + 1, $match[0]],
-                $matches[0],
-            );
+        if (str_ends_with($path, '.md')) {
+            return [[1, $source]];
         }
 
         $comments = [];
@@ -68,5 +69,23 @@ final readonly class JournalReferences
         }
 
         return $comments;
+    }
+
+    /**
+     * The comments and strings of a PHP file, each with the line it starts on.
+     *
+     * @return list<array{int, string}>
+     */
+    private static function phpTexts(string $source): array
+    {
+        $texts = [];
+
+        foreach (token_get_all($source) as $token) {
+            if (is_array($token) && in_array($token[0], self::PHP_TEXT_TOKENS, true)) {
+                $texts[] = [$token[2], $token[1]];
+            }
+        }
+
+        return $texts;
     }
 }

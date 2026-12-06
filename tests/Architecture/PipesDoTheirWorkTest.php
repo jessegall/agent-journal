@@ -16,7 +16,7 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final class PipesDoTheirWorkTest extends TestCase
 {
-    private const string HOW_TO_FIX = 'Move the work into the pipe, one thing per pipe, and remove the service it forwarded to; work two pipelines share is a pipe both list (rule 98).';
+    private const string HOW_TO_FIX = 'Move the work into the pipe, one thing per pipe, and remove the service it forwarded to; work two pipelines share is a pipe both list.';
 
     #[TimeLimit(seconds: 20, reason: 'A cold run, after its scan changed, reads every file of app and the domains once.')]
     public function test_no_pipe_only_forwards_its_value_to_a_service(): void

@@ -38,12 +38,12 @@ final class CloseReportToolTest extends McpToolEntryTestCase
         return ToolCall::by($start)
             ->arguments([
                 'report_id' => $report->number,
-                'reason' => 'Fixed in task 12.',
+                'reason' => 'Fixed.',
                 'request_key' => 'documents-1',
             ])
             ->expects(CloseReportCommand::class, [
                 'reportReference' => (string) $report->number,
-                'reason' => 'Fixed in task 12.',
+                'reason' => 'Fixed.',
             ]);
     }
 }

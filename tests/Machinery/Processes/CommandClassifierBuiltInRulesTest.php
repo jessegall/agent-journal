@@ -70,7 +70,7 @@ final class CommandClassifierBuiltInRulesTest extends TestCase
 
         yield 'vite build' => ['vite build', [ShellClass::Read, ShellClass::Write, ShellClass::Build]];
 
-        yield 'npx waits for task 770' => ['npx vite build', []];
+        yield 'npx vite build' => ['npx vite build', []];
 
         yield 'git status --short' => ['git status --short', [ShellClass::Read, ShellClass::VersionControl]];
 

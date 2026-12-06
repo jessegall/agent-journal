@@ -9,7 +9,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * The browser code keeps the domain boundary: a domain imports only its own files, other domains' exports and the
- * shared folders, and core imports no domain's files or generated types (owner 52652, 52654).
+ * shared folders, and core imports no domain's files or generated types.
  */
 final class FrontendDomainBoundaryTest extends TestCase
 {

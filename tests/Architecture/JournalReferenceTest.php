@@ -8,15 +8,15 @@ use Tests\Architecture\Support\JournalReferences;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * A comment says its reason in plain words: it never points at this project's own rules, tasks, documents, plans or
- * messages by number, which someone else opening the code does not have.
+ * A comment, a string or a guideline says its reason in plain words: it never points at this project's own rules,
+ * tasks, documents, plans, messages or owner decisions by number, which someone else opening the code does not have.
  */
 #[TimeLimit(seconds: 20, reason: 'It reads every source file of the project.')]
 final class JournalReferenceTest extends TestCase
 {
-    private const array FOLDERS = ['app', 'domain', 'tests', 'tools', 'scripts', '.docker', 'resources'];
+    private const array FOLDERS = ['app', 'domain', 'tests', 'tools', 'scripts', '.docker', 'resources', 'config', 'database', '.ai/guidelines'];
 
-    private const array SOURCE_ENDINGS = ['.php', '.sh', '.ts', '.vue', '.js', '.py', '.css', 'Dockerfile', '.conf'];
+    private const array SOURCE_ENDINGS = ['.php', '.sh', '.ts', '.vue', '.js', '.py', '.css', 'Dockerfile', '.conf', '.md'];
 
     public function test_no_comment_points_at_a_journal_record(): void
     {
@@ -29,11 +29,11 @@ final class JournalReferenceTest extends TestCase
         $this->assertNoResults($found);
     }
 
-    public function test_a_comment_naming_a_rule_is_pointed_out_and_an_example_record_is_not(): void
+    public function test_a_comment_naming_a_rule_and_a_string_naming_an_owner_decision_are_pointed_out_and_an_example_record_is_not(): void
     {
         $path = 'tests/Fixtures/JournalReferences/ReferringComment.php';
 
-        $this->assertSame([$path.':8'], JournalReferences::in($path, (string) file_get_contents(base_path($path))));
+        $this->assertSame([$path.':8', $path.':12'], JournalReferences::in($path, (string) file_get_contents(base_path($path))));
     }
 
     /**

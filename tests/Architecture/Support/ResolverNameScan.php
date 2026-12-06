@@ -20,7 +20,7 @@ use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Each page property filled by #[Resolver(...)], with whether the resolver is named for the property's type without
- * Data, Resource or Dto, or for the property's name, which may open with words of the page's name (owner 52562).
+ * Data, Resource or Dto, or for the property's name, which may open with words of the page's name.
  *
  * @implements FileScan<array{line: int, resolver: string, fits: bool, expected: string}>
  */

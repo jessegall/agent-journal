@@ -46,13 +46,13 @@ describe("MenuTrigger", () => {
     });
 
     it("is the who with a subline that ends in an ellipsis, and only the who shows one", () => {
-        const who = trigger({ variant: "who", subline: "Working on task 12" }).get("button");
-        const pill = trigger({ subline: "Working on task 12" }).get("button");
+        const who = trigger({ variant: "who", subline: "Working on task 7" }).get("button");
+        const pill = trigger({ subline: "Working on task 7" }).get("button");
 
         expect(who.classes()).toEqual(expect.arrayContaining(["rounded-field", "hover:bg-hover"]));
-        expect(who.text()).toContain("Working on task 12");
+        expect(who.text()).toContain("Working on task 7");
         expect(who.get(".text-badge").classes()).toEqual(expect.arrayContaining(["truncate", "text-text-3"]));
-        expect(pill.text()).not.toContain("Working on task 12");
+        expect(pill.text()).not.toContain("Working on task 7");
     });
 
     it("shows a spinner while it is busy", () => {

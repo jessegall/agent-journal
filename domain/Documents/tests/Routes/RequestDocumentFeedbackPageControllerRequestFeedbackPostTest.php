@@ -35,7 +35,7 @@ final class RequestDocumentFeedbackPageControllerRequestFeedbackPostTest extends
     public function test_feedback_on_lines_names_the_lines_in_the_message(): void
     {
         $this->assertReachedAndDispatchesItsCommands(
-            $this->requestFeedback($this->journal, ['first_line' => 2, 'last_line' => 3], 'lines 2-3 of doc 1'),
+            $this->requestFeedback($this->journal, ['first_line' => 2, 'last_line' => 3], 'lines 2-3 of the design'),
         );
     }
 

@@ -16,7 +16,7 @@ final class RecordReferenceTest extends TestCase
 {
     private const string PLAN_LABEL = 'plan 12';
 
-    private const string PHASE_LABEL = 'plan 12, phase 2';
+    private const int PHASE_NUMBER = 2;
 
     public function test_a_reference_reads_and_labels_as_users_say_it(): void
     {
@@ -24,7 +24,9 @@ final class RecordReferenceTest extends TestCase
 
         $this->assertSame(['plan', 12], [$plan->type, $plan->number]);
         $this->assertSame(self::PLAN_LABEL, $plan->label());
-        $this->assertSame(self::PHASE_LABEL, RecordReference::within($plan, 'phase', 2)->label());
+        $phaseLabel = self::PLAN_LABEL.', phase '.self::PHASE_NUMBER;
+
+        $this->assertSame($phaseLabel, RecordReference::within($plan, 'phase', self::PHASE_NUMBER)->label());
     }
 
     /**

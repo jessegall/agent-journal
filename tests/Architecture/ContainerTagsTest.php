@@ -11,7 +11,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 /**
  * A domain never hands core its classes through a container tag: a tag core declares or collects with tagged() is a
  * way around the rule that core never reaches into a domain, so the domain registers with core's registry instead.
- * A tag a domain or core keeps to itself is fine (owner 52645, 52648).
+ * A tag a domain or core keeps to itself is fine.
  */
 final class ContainerTagsTest extends TestCase
 {

@@ -10,7 +10,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * A resolver that fills one property of a page is named for what it fills, the property's type or its name; one that
- * fills more than one property is shared and named for what they share (owner 52562).
+ * fills more than one property is shared and named for what they share.
  */
 final class ResolverNamesTest extends TestCase
 {

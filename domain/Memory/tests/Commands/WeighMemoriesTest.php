@@ -38,7 +38,7 @@ final class WeighMemoriesTest extends TestCase
 
         $memories = $this->journal->fixtures(MemoryFixtures::class);
         $this->first = $memories->createMemory('First', 'Keeper', 'Port 8080 is the gateway.', 4);
-        $this->second = $memories->createMemory('Second', 'Keeper', 'The deploy waits on task 12.', 7);
+        $this->second = $memories->createMemory('Second', 'Keeper', 'The deploy waits on the build.', 7);
     }
 
     public function test_each_memory_takes_its_new_weight_in_one_call_and_nought_is_allowed(): void

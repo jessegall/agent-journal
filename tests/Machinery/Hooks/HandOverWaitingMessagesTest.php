@@ -36,7 +36,7 @@ final class HandOverWaitingMessagesTest extends TestCase
     {
         $this->journal->owner()->agent('Writer');
         $writer = ActorReference::of($this->journal->agentCalled('Writer'));
-        PendingAgentMessage::createMany($writer, AttentionOrigin::guidance('guidance-1'), ['Read task 12 before you go on.']);
+        PendingAgentMessage::createMany($writer, AttentionOrigin::guidance('guidance-1'), ['Read the brief before you go on.']);
 
         $this->journal
             ->pushState('Writer', $this->outputState())

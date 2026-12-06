@@ -72,7 +72,7 @@ final class RouteParametersTest extends TestCase
             $chosenViews = array_intersect($queryKeys, self::CHOSEN_VIEW_KEYS);
 
             if ($chosenViews !== []) {
-                $faults[] = str_replace(base_path().'/', '', $location)." passes {$name} the chosen ".implode(', ', $chosenViews).' as a query value (rule 157)';
+                $faults[] = str_replace(base_path().'/', '', $location)." passes {$name} the chosen ".implode(', ', $chosenViews).' as a query value';
             }
         }
 

@@ -36,10 +36,10 @@ final class SettleReportPageControllerSettleReportPostTest extends GuardedRouteE
 
         return RouteCall::as(Caller::User)
             ->parameters(['report' => $report->number])
-            ->payload(['reason' => 'Fixed in task 12.', 'revision' => 1])
+            ->payload(['reason' => 'Fixed and checked.', 'revision' => 1])
             ->expects(CloseReportCommand::class, [
                 'reportReference' => (string) $report->number,
-                'reason' => 'Fixed in task 12.',
+                'reason' => 'Fixed.',
             ]);
     }
 }

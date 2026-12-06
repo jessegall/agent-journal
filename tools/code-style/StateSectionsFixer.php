@@ -58,7 +58,7 @@ final class StateSectionsFixer implements FixerInterface
     public function getDefinition(): FixerDefinitionInterface
     {
         return new FixerDefinition(
-            "An agent state's methods sit in the sections Lifecycle, Hooks, Events and Internals of rule 94.",
+            "An agent state's methods sit in the sections Lifecycle, Hooks, Events and Internals.",
             [new CodeSample("<?php\nfinal class Waiting extends AgentState\n{\n"
                 ."    private function wait(): void\n    {\n    }\n\n"
                 ."    public function onEnter(): void\n    {\n    }\n}\n")],

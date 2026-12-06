@@ -10,7 +10,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * Every page prop that holds more than a scalar is lazy (ClosureLazy or an Inertia prop type), so a partial reload
- * never works out a prop it does not send; only a string, number, boolean or null may be plain (owner 54634, 54636).
+ * never works out a prop it does not send; only a string, number, boolean or null may be plain.
  */
 final class LazyPageObjectsTest extends TestCase
 {

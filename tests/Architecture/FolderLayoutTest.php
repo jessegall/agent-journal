@@ -26,7 +26,7 @@ final class FolderLayoutTest extends TestCase
 {
     private const string MISPLACED_ROOTS = 'app and a package src hold only role folders and their root files; a class moves into the folder of its type.';
 
-    private const string ACTIONS_FOLDER = 'A domain write is a command with a handler (doc 19); only Access keeps the Actions Fortify calls.';
+    private const string ACTIONS_FOLDER = 'A domain write is a command with a handler; only Access keeps the Actions Fortify calls.';
 
     private const string LOOSE_ENUMS = 'These enums sit outside an Enums folder; move each into the Enums folder of its domain or Core area.';
 

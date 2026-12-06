@@ -10,7 +10,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * A request reads an optional field through ReadsOptionalInput, never with its own filled() guard or empty-string check
- * that gives null (owner 52481, 52482).
+ * that gives null.
  */
 final class OptionalInputReadsTest extends TestCase
 {

@@ -10,7 +10,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * A controller action reads its resolvers and request, runs at most one command and answers; any decision or second
- * step is part of a command (owner 52586).
+ * step is part of a command.
  */
 final class ThinControllersTest extends TestCase
 {

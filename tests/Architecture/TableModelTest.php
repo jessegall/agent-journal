@@ -21,9 +21,9 @@ final class TableModelTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    private const string MODEL_ADVICE = 'Give each of these tables an Eloquent model (rule 25).';
+    private const string MODEL_ADVICE = 'Give each of these tables an Eloquent model.';
 
-    private const string PIVOT_ADVICE = 'Make the model of each of these pivot tables extend Pivot or MorphPivot (rule 33).';
+    private const string PIVOT_ADVICE = 'Make the model of each of these pivot tables extend Pivot or MorphPivot.';
 
     /**
      * Columns every table may carry besides the references that make it a pivot.

@@ -42,7 +42,7 @@ final class ModelSectionsFixer implements FixerInterface
     public function getDefinition(): FixerDefinitionInterface
     {
         return new FixerDefinition(
-            "A model's methods are sorted into the marked sections of rule 50.",
+            "A model's methods are sorted into the marked sections.",
             [new CodeSample("<?php\nclass Task extends Model\n{\n"
                 ."    public function isOpen(): bool\n    {\n        return true;\n"
                 ."    }\n}\n")],

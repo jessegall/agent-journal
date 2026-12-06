@@ -17,7 +17,7 @@ final class CoreTextRulesTest extends TestCase
     private const array RULES = [
         'a service implements Actor (a service is not an actor)' => 'implementsActor',
         'binds an interface with #[Bind]' => 'bindsInterface',
-        'names a domain from Core (rule 26)' => 'namesDomain',
+        'names a domain from Core' => 'namesDomain',
     ];
 
     public function test_core_keeps_every_rule(): void

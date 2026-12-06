@@ -9,7 +9,7 @@ use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * No class constant only repeats another class's constant: callers name the original (owner 53798).
+ * No class constant only repeats another class's constant: callers name the original.
  */
 #[TimeLimit(seconds: 15, reason: 'It parses the project files it judges.')]
 final class ForwardingConstantTest extends TestCase

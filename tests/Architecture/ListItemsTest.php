@@ -10,7 +10,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * A list holds list items: a property that holds a list of *ListItemData is named items, or <subject>Items when a page has
- * several lists, and its resolver is named <subject>ItemsResolver (owner 52625, 52626, 52627).
+ * several lists, and its resolver is named <subject>ItemsResolver.
  */
 final class ListItemsTest extends TestCase
 {

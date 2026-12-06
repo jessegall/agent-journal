@@ -14,7 +14,7 @@ const { default: MenuSeparator } = await import("@components/menu/MenuSeparator.
 function menu() {
     return mount(Menu, {
         attachTo: document.body,
-        props: { label: "Actions for build plan 12" },
+        props: { label: "Actions for build plan 7" },
         slots: {
             default: () => [
                 h(MenuItem, () => "Start plan"),
@@ -36,9 +36,9 @@ describe("Menu", () => {
         const view = menu();
         const button = view.get('button[aria-haspopup="menu"]');
 
-        expect(button.attributes("aria-label")).toBe("Actions for build plan 12");
+        expect(button.attributes("aria-label")).toBe("Actions for build plan 7");
         expect(button.attributes("aria-expanded")).toBe("false");
-        expect(view.get('[role="menu"]').attributes("aria-label")).toBe("Actions for build plan 12");
+        expect(view.get('[role="menu"]').attributes("aria-label")).toBe("Actions for build plan 7");
 
         await button.trigger("click");
 

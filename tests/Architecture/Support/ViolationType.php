@@ -136,11 +136,11 @@ enum ViolationType: string
                 $violation->subject,
             ),
             self::RawRecordAccess => sprintf(
-                "calls %s, which reaches rows past their model; use the model's scopes and methods (rule 25)",
+                "calls %s, which reaches rows past their model; use the model's scopes and methods",
                 $violation->subject,
             ),
             self::ModelNotLinkable => sprintf(
-                'declares model %s, which cannot be linked; use Linkable (rule 29)',
+                'declares model %s, which cannot be linked; use Linkable',
                 $violation->subject,
             ),
             self::EventOutsideListener => sprintf(

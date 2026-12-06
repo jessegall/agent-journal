@@ -6,7 +6,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Auto assignment is removed (task 4925): an installation that made its table loses it.
+ * Auto assignment is removed: an installation that made its table loses it.
  */
 return new class extends Migration
 {

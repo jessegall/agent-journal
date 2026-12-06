@@ -16,7 +16,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 60, reason: 'It reflects every class of app and tests/Support.')]
 final class FluentChainsTest extends TestCase
 {
-    private const string HOW_TO_FIX = 'Open the inner subject in a closure that receives it (rule 115):';
+    private const string HOW_TO_FIX = 'Open the inner subject in a closure that receives it:';
 
     public function test_no_fluent_class_switches_its_chain_or_flattens_an_inner_subject(): void
     {

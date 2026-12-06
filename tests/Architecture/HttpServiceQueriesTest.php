@@ -10,7 +10,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * An HTTP class other than a resolver never asks a service for a value with something it read from the request: that
- * lookup is a resolver (owner 52557, 52559).
+ * lookup is a resolver.
  */
 final class HttpServiceQueriesTest extends TestCase
 {

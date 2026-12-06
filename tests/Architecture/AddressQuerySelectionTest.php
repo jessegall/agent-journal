@@ -12,7 +12,7 @@ use Tests\Architecture\Support\AddressQueryReads;
  */
 final class AddressQuerySelectionTest extends TestCase
 {
-    private const string HOW_TO_FIX = 'Give the selection its own route path and visit it with a generated route (rule 157):';
+    private const string HOW_TO_FIX = 'Give the selection its own route path and visit it with a generated route:';
 
     public function test_no_frontend_code_reads_a_selection_from_the_address_query(): void
     {

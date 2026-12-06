@@ -113,7 +113,7 @@ final class RulesPage extends ListPageLayout
 A list page is abstract, and every address it has is a page class of its own that extends it: the list alone, one
 record beside the list, and each tab of that record. Nothing picks what it shows from a value: a section, tab, view or
 shown record has its own route and its own class, and only a list's search words, filter and page number stay query
-values (rule 157). `tests/Architecture/ChildPagesTest.php` fails on a route with `{tab}`, `{section}`, `{view}` or
+values. `tests/Architecture/ChildPagesTest.php` fails on a route with `{tab}`, `{section}`, `{view}` or
 `{panel}`, on a request that reads a chosen tab, and on a child page that does not extend its provider.
 
 - `TasksPage` (abstract) lists; `TasksIndexPage` is the list alone; `TaskShowPage` (abstract) is one task beside the

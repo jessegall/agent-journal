@@ -11,7 +11,7 @@ Use everyday words, active verbs and short sentences. Address the agent as “yo
 
 ## Instructions
 
-Use short lists. Tell the agent when to act, which action to take and, where needed, which tool to use. Copy each journal tool’s exact MCP name. Refer to a journal record by type and number, for example task 12 or doc 3.
+Use short lists. Tell the agent when to act, which action to take and, where needed, which tool to use. Copy each journal tool’s exact MCP name. Refer to a journal record by type and number, for example task 7 or doc 3.
 
 Keep the judgment the tool cannot supply. For example, tell the agent to name a process “frontend test suite”. Leave the argument list, required fields, allowed values and return fields to the schema. Include script syntax or an example only when the agent needs it to do the work.
 

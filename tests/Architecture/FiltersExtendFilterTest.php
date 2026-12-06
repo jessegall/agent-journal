@@ -11,7 +11,7 @@ use Tests\Architecture\Support\DeclaredClasses;
 use Tests\Fixtures\FiltersExtendFilter\DemoOwnerFilter;
 
 /**
- * Every class or enum named a filter implements the one Filter contract (owner 53894).
+ * Every class or enum named a filter implements the one Filter contract.
  */
 final class FiltersExtendFilterTest extends TestCase
 {

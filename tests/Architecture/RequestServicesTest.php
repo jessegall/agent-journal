@@ -10,7 +10,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * A request reads its input and nothing more: a method that takes a service or a repository to look something up
- * moves that lookup into a resolver (owner 52586).
+ * moves that lookup into a resolver.
  */
 final class RequestServicesTest extends TestCase
 {

@@ -379,7 +379,7 @@ return [
         |--------------------------------------------------------------------------
         |
         | How long after an agent issued a hook call a retry of it is still
-        | accepted, in seconds. Doc 3 caps it at five minutes.
+        | accepted, in seconds; at most five minutes.
         |
         */
 
@@ -542,8 +542,8 @@ return [
         | Revision
         |--------------------------------------------------------------------------
         |
-        | A proposal of the project's profiles, in the shape doc 14 section 63
-        | describes. It is not live authority: an owner activates it with php
+        | A proposal of the project's profiles, in the shape profile:activate
+        | reads. It is not live authority: an owner activates it with php
         | artisan profile:activate, which validates it whole and appends one
         | revision per profile. A profile's tier (1 simplest, 2 general, 3
         | complex, 4 exceptional) names its default model in each driver family,

@@ -11,7 +11,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 /**
  * A live page prop is a property typed Inertia's LiveProp whose #[Resolver] names its events in `live`: no page lists
  * its live props, no extraProps() builds one by hand, and no class makes a LiveProp outside the one place that marks
- * props live (owner 54359, 54361, 54369, 54373).
+ * props live.
  */
 final class LivePagePropsTest extends TestCase
 {

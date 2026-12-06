@@ -36,11 +36,11 @@ final class SettleDocumentPageControllerSettleDocumentPostTest extends GuardedRo
 
         return RouteCall::as(Caller::User)
             ->parameters(['document' => $document->number])
-            ->payload(['reason' => 'Built in task 12.', 'revision' => 1])
+            ->payload(['reason' => 'Built and checked.', 'revision' => 1])
             ->expects(SettleDocumentCommand::class, [
                 'documentNumber' => $document->number,
                 'expectedRevision' => 1,
-                'reason' => 'Built in task 12.',
+                'reason' => 'Built.',
             ]);
     }
 }

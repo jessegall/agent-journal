@@ -25,7 +25,7 @@ final class DriverIdentityChecksTest extends TestCase
     // Making the registered drivers and their adapters reads the settings they start from.
     use RefreshHookDatabase;
 
-    private const string HOW_TO_FIX = "Ask the driver for what differs instead of checking which driver it is (rule 147):\n";
+    private const string HOW_TO_FIX = "Ask the driver for what differs instead of checking which driver it is:\n";
 
     private const string FIXTURES = 'tests/Fixtures/DriverChecks';
 

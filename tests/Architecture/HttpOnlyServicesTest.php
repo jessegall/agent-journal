@@ -10,7 +10,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * A service outside the HTTP code that only HTTP code uses is HTTP code: it becomes a resolver in the HTTP folder.
- * A class outside it never answers with an HTTP response (owner 52555, 52586).
+ * A class outside it never answers with an HTTP response.
  */
 final class HttpOnlyServicesTest extends TestCase
 {
