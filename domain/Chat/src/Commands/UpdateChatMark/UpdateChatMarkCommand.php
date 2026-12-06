@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Commands\ShowChatMark;
+namespace Domain\Chat\Commands\UpdateChatMark;
 
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Support\Data\RecordIdentity;
@@ -10,12 +10,12 @@ use Domain\Chat\ChatCommand;
 use Domain\Chat\Dtos\MarkChange;
 
 /**
- * Shows one change of a chat mark in the chat its fact named; only the chat domain's own mark listener runs it.
+ * Brings one chat's copy of a mark up to date with a change; only the chat domain's own mark listener runs it.
  *
  * @extends ChatCommand<RecordIdentity>
  */
 #[ReadsOneSnapshot]
-final readonly class ShowChatMarkCommand extends ChatCommand
+final readonly class UpdateChatMarkCommand extends ChatCommand
 {
     public function __construct(public MarkChange $change) {}
 

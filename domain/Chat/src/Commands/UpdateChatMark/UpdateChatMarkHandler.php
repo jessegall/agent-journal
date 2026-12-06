@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Commands\ShowChatMark;
+namespace Domain\Chat\Commands\UpdateChatMark;
 
 use App\Bus\Attributes\Atomic;
 use App\Support\Data\RecordIdentity;
@@ -41,7 +41,7 @@ use PhpOption\Some;
  */
 
 #[Atomic]
-final readonly class ShowChatMarkHandler extends ChatCommandHandler implements RequiresActiveChat
+final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements RequiresActiveChat
 {
     /**
      * @param  ChatResolver<Option<Chat>>  $chat
@@ -62,7 +62,7 @@ final readonly class ShowChatMarkHandler extends ChatCommandHandler implements R
     /**
      * @return Generator<int, AutoDockSourceCommand|CreateChatMessageCommand, mixed, Option<RecordIdentity>>
      */
-    public function handle(ShowChatMarkCommand $command): Generator
+    public function handle(UpdateChatMarkCommand $command): Generator
     {
         $change = $command->change;
         $chat = $this->chat->resolve();
