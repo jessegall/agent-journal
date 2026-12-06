@@ -46,8 +46,11 @@ class RuleProposalResolver extends ModelResolver implements ResolvesRecordsContr
      *
      * @return ScopedRecords<RuleProposal, RuleProposalResolver<RuleProposal> & RecordResolver<RuleProposal>, RuleProposalResolver<Option<RuleProposal>> & OptionResolver<RuleProposal>, RuleProposalResolver<Collection<int, RuleProposal>> & CollectionResolver<RuleProposal>, RuleProposalResolver<LengthAwarePaginator<int, RuleProposal>> & PaginatorResolver<RuleProposal>>
      */
-    protected static function scopeRequestedBy(Project $project, ActorReference $author, string $requestId): ScopedRecords
-    {
+    protected static function scopeRequestedBy(
+        Project $project,
+        ActorReference $author,
+        string $requestId,
+    ): ScopedRecords {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->inProject($project->id)
             ->requestedBy($author, $requestId));

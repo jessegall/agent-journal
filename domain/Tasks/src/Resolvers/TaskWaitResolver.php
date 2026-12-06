@@ -97,7 +97,9 @@ class TaskWaitResolver extends ModelResolver implements ResolvesRecordsContract
      */
     public static function prerequisiteIdsOf(array $dependentIds, int $limit): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readPrerequisiteIdsOf($query, $dependentIds, $limit));
+        return new self(
+            static fn (JournalBuilder $query) => self::readPrerequisiteIdsOf($query, $dependentIds, $limit),
+        );
     }
 
     /**

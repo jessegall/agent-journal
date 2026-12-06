@@ -282,7 +282,9 @@ class ShareResolver extends ModelResolver implements ResolvesRecordsContract
      */
     public static function lockedAwaitingGatewayOf(string $configurationId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLockedAwaitingGatewayOf($query, $configurationId));
+        return new self(
+            static fn (JournalBuilder $query) => self::readLockedAwaitingGatewayOf($query, $configurationId),
+        );
     }
 
     /**

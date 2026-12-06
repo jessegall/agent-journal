@@ -42,8 +42,11 @@ class SkillReadEntryResolver extends ModelResolver implements ResolvesRecordsCon
     /**
      * @param  JournalBuilder<SkillReadEntry>  $query
      */
-    private static function readIsOwnedByRecipient(JournalBuilder $query, RecordIdentity $entry, ActorReference $recipient): bool
-    {
+    private static function readIsOwnedByRecipient(
+        JournalBuilder $query,
+        RecordIdentity $entry,
+        ActorReference $recipient,
+    ): bool {
         if ($entry->type !== SkillReadEntry::linkType()) {
             return false;
         }

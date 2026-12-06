@@ -114,8 +114,14 @@ class CommentResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>>
      */
-    protected static function scopePublicExcerptsAfter(string $type, string $id, CarbonImmutable $writtenAt, string $afterId, int $characters, int $limit): ScopedRecords
-    {
+    protected static function scopePublicExcerptsAfter(
+        string $type,
+        string $id,
+        CarbonImmutable $writtenAt,
+        string $afterId,
+        int $characters,
+        int $limit,
+    ): ScopedRecords {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->publiclyOrderedOn($type, $id)
             ->writtenAfter($writtenAt, $afterId)

@@ -150,8 +150,11 @@ class AccountResolver extends ModelResolver implements ResolvesRecordsContract
     /**
      * @param  JournalBuilder<Account>  $query
      */
-    private static function readTerminal(JournalBuilder $query, TerminalDriver $driver, string $hostMachineName): Account|null
-    {
+    private static function readTerminal(
+        JournalBuilder $query,
+        TerminalDriver $driver,
+        string $hostMachineName,
+    ): Account|null {
         $accounts = $query->ofDriver($driver->key())->signedInBy(SignInMethod::Terminal);
 
         return $accounts->labelled($hostMachineName)->first();

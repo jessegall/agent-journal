@@ -65,8 +65,12 @@ class AgentToolCallResolver extends ModelResolver implements ResolvesRecordsCont
      * @param  JournalBuilder<AgentToolCall>  $query
      * @return list<AgentToolCall>
      */
-    private static function readNewestOfDuring(JournalBuilder $query, ActorReference $agent, CarbonImmutable $from, CarbonImmutable $until): array
-    {
+    private static function readNewestOfDuring(
+        JournalBuilder $query,
+        ActorReference $agent,
+        CarbonImmutable $from,
+        CarbonImmutable $until,
+    ): array {
         $calls = $query->ownedBy($agent)->madeBetween($from, $until)->newestFirst()->limit(AgentToolCall::LOG_LIMIT)
             ->get();
 

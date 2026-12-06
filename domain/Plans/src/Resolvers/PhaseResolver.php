@@ -100,8 +100,12 @@ class PhaseResolver extends ModelResolver implements ResolvesRecordsContract
      * @param  JournalBuilder<Phase>  $query
      * @return EloquentCollection<int, Phase>
      */
-    private static function readHeadingsIn(JournalBuilder $query, string $planId, int $after, int $limit): EloquentCollection
-    {
+    private static function readHeadingsIn(
+        JournalBuilder $query,
+        string $planId,
+        int $after,
+        int $limit,
+    ): EloquentCollection {
         return $query->ofPlan($planId)->numberedAfter($after)->inNumberOrder()->limit($limit)->get();
     }
 

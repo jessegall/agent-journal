@@ -65,8 +65,12 @@ class NotificationReceiptResolver extends ModelResolver implements ResolvesRecor
      *
      * @return ScopedRecords<NotificationReceipt, NotificationReceiptResolver<NotificationReceipt> & RecordResolver<NotificationReceipt>, NotificationReceiptResolver<Option<NotificationReceipt>> & OptionResolver<NotificationReceipt>, NotificationReceiptResolver<Collection<int, NotificationReceipt>> & CollectionResolver<NotificationReceipt>, NotificationReceiptResolver<LengthAwarePaginator<int, NotificationReceipt>> & PaginatorResolver<NotificationReceipt>>
      */
-    protected static function scopeUnreadThrough(string $scopeId, int $afterSequence, int $through, int $limit): ScopedRecords
-    {
+    protected static function scopeUnreadThrough(
+        string $scopeId,
+        int $afterSequence,
+        int $through,
+        int $limit,
+    ): ScopedRecords {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->inScope($scopeId)
             ->unread()
@@ -91,8 +95,12 @@ class NotificationReceiptResolver extends ModelResolver implements ResolvesRecor
      *
      * @return ScopedRecords<NotificationReceipt, NotificationReceiptResolver<NotificationReceipt> & RecordResolver<NotificationReceipt>, NotificationReceiptResolver<Option<NotificationReceipt>> & OptionResolver<NotificationReceipt>, NotificationReceiptResolver<Collection<int, NotificationReceipt>> & CollectionResolver<NotificationReceipt>, NotificationReceiptResolver<LengthAwarePaginator<int, NotificationReceipt>> & PaginatorResolver<NotificationReceipt>>
      */
-    protected static function scopeAllForTarget(string $scopeId, string $targetKey, string $targetId, int $limit): ScopedRecords
-    {
+    protected static function scopeAllForTarget(
+        string $scopeId,
+        string $targetKey,
+        string $targetId,
+        int $limit,
+    ): ScopedRecords {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->inScope($scopeId)
             ->ofOccurrences(NotificationOccurrence::query()->subjectTarget($targetKey, $targetId))
@@ -119,7 +127,9 @@ class NotificationReceiptResolver extends ModelResolver implements ResolvesRecor
      */
     public static function visibleWithTargetIn(string $scopeId, string $targetKey, Builder $ids, int $limit): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readVisibleWithTargetIn($query, $scopeId, $targetKey, $ids, $limit));
+        return new self(
+            static fn (JournalBuilder $query) => self::readVisibleWithTargetIn($query, $scopeId, $targetKey, $ids, $limit),
+        );
     }
 
     /**
@@ -127,8 +137,13 @@ class NotificationReceiptResolver extends ModelResolver implements ResolvesRecor
      * @param  Builder<*>  $ids
      * @return list<NotificationReceipt>
      */
-    private static function readVisibleWithTargetIn(JournalBuilder $query, string $scopeId, string $targetKey, Builder $ids, int $limit): array
-    {
+    private static function readVisibleWithTargetIn(
+        JournalBuilder $query,
+        string $scopeId,
+        string $targetKey,
+        Builder $ids,
+        int $limit,
+    ): array {
         $receipts = $query
             ->inScope($scopeId)
             ->visible()

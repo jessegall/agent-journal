@@ -174,8 +174,11 @@ class ChatMessageResolver extends ModelResolver implements ResolvesRecordsContra
      *
      * @return ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>>
      */
-    protected static function scopePageBeforeWithSource(string $inboxId, ChatMessage|null $cursor, int $limit): ScopedRecords
-    {
+    protected static function scopePageBeforeWithSource(
+        string $inboxId,
+        ChatMessage|null $cursor,
+        int $limit,
+    ): ScopedRecords {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->pageBefore($inboxId, $cursor)
             ->withSource()
@@ -189,8 +192,11 @@ class ChatMessageResolver extends ModelResolver implements ResolvesRecordsContra
      * @param  list<string>  $messageIds
      * @return ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>>
      */
-    protected static function scopeEntriesOrMessagesIn(string $inboxId, array $entryIds, array $messageIds): ScopedRecords
-    {
+    protected static function scopeEntriesOrMessagesIn(
+        string $inboxId,
+        array $entryIds,
+        array $messageIds,
+    ): ScopedRecords {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->ofInbox($inboxId)
             ->entriesOrMessages($entryIds, $messageIds)

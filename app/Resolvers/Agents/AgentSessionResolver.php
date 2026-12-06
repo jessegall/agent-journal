@@ -299,8 +299,11 @@ class AgentSessionResolver extends ModelResolver implements ResolvesRecordsContr
     /**
      * @param  JournalBuilder<AgentSession>  $query
      */
-    private static function readLiveSession(JournalBuilder $query, string $agentId, string $sessionId): AgentSession|null
-    {
+    private static function readLiveSession(
+        JournalBuilder $query,
+        string $agentId,
+        string $sessionId,
+    ): AgentSession|null {
         $live = $query->runningFor($agentId)->newestFirst()->first();
 
         if ($live?->id === $sessionId) {
@@ -460,8 +463,11 @@ class AgentSessionResolver extends ModelResolver implements ResolvesRecordsContr
     /**
      * @param  JournalBuilder<AgentSession>  $query
      */
-    private static function readPresentCount(JournalBuilder $query, CarbonImmutable $observedAt, PresenceWindow $window): int
-    {
+    private static function readPresentCount(
+        JournalBuilder $query,
+        CarbonImmutable $observedAt,
+        PresenceWindow $window,
+    ): int {
         return $query->present($observedAt, $window)->count();
     }
 

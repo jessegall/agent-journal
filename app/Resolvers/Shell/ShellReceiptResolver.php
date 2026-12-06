@@ -88,14 +88,20 @@ class ShellReceiptResolver extends ModelResolver implements ResolvesRecordsContr
      */
     public static function hasCommandBySince(string $command, string $authorId, CarbonImmutable $since): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHasCommandBySince($query, $command, $authorId, $since));
+        return new self(
+            static fn (JournalBuilder $query) => self::readHasCommandBySince($query, $command, $authorId, $since),
+        );
     }
 
     /**
      * @param  JournalBuilder<ShellReceipt>  $query
      */
-    private static function readHasCommandBySince(JournalBuilder $query, string $command, string $authorId, CarbonImmutable $since): bool
-    {
+    private static function readHasCommandBySince(
+        JournalBuilder $query,
+        string $command,
+        string $authorId,
+        CarbonImmutable $since,
+    ): bool {
         return $query->withoutGlobalScope('caller')->ofCommandBy($command, $authorId)->createdSince($since)
             ->exists();
     }
@@ -113,8 +119,12 @@ class ShellReceiptResolver extends ModelResolver implements ResolvesRecordsContr
     /**
      * @param  JournalBuilder<ShellReceipt>  $query
      */
-    private static function readReadFor(JournalBuilder $query, ReceiptCaller $caller, string $command, string $requestKey): ShellReceipt|null
-    {
+    private static function readReadFor(
+        JournalBuilder $query,
+        ReceiptCaller $caller,
+        string $command,
+        string $requestKey,
+    ): ShellReceipt|null {
         $query = $query->withoutGlobalScope('caller');
         $caller->limit($query);
 
@@ -129,15 +139,21 @@ class ShellReceiptResolver extends ModelResolver implements ResolvesRecordsContr
      */
     public static function lockedFor(ReceiptCaller $caller, string $command, string $requestKey): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLockedFor($query, $caller, $command, $requestKey));
+        return new self(
+            static fn (JournalBuilder $query) => self::readLockedFor($query, $caller, $command, $requestKey),
+        );
     }
 
     /**
      * @param  JournalBuilder<ShellReceipt>  $query
      * @param  class-string  $command
      */
-    private static function readLockedFor(JournalBuilder $query, ReceiptCaller $caller, string $command, string $requestKey): ShellReceipt|null
-    {
+    private static function readLockedFor(
+        JournalBuilder $query,
+        ReceiptCaller $caller,
+        string $command,
+        string $requestKey,
+    ): ShellReceipt|null {
         $query = $query->withoutGlobalScope('caller');
         $caller->limit($query);
 

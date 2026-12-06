@@ -121,8 +121,11 @@ class ProfileResolver extends ModelResolver implements ResolvesRecordsContract
      * @throws ProfileMissing
      * @throws ProfileDraftRefused when the actor edits through a binding and is not bound to the profile
      */
-    private static function readLockedForScriptWork(JournalBuilder $query, ProfileKey $profile, ActorReference $actor): Profile
-    {
+    private static function readLockedForScriptWork(
+        JournalBuilder $query,
+        ProfileKey $profile,
+        ActorReference $actor,
+    ): Profile {
         $record = $query->locked()->withKey($profile)->firstOr(ProfileMissing::throwing()->for($profile));
 
         if (ActorAbility::EditsScriptsThroughBinding->isHeldBy($actor)) {

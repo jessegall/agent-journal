@@ -57,15 +57,21 @@ class UserPresenceResolver extends ModelResolver implements ResolvesRecordsContr
      */
     public static function countFreshAmong(CarbonImmutable $observedAt, PresenceWindow $window, array $userIds): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readCountFreshAmong($query, $observedAt, $window, $userIds));
+        return new self(
+            static fn (JournalBuilder $query) => self::readCountFreshAmong($query, $observedAt, $window, $userIds),
+        );
     }
 
     /**
      * @param  JournalBuilder<UserPresence>  $query
      * @param  list<string>  $userIds
      */
-    private static function readCountFreshAmong(JournalBuilder $query, CarbonImmutable $observedAt, PresenceWindow $window, array $userIds): int
-    {
+    private static function readCountFreshAmong(
+        JournalBuilder $query,
+        CarbonImmutable $observedAt,
+        PresenceWindow $window,
+        array $userIds,
+    ): int {
         return $query->freshAt($observedAt, $window)->ofUsers($userIds)->count();
     }
 }

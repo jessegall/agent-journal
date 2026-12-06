@@ -93,8 +93,11 @@ class MessageResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>>
      */
-    protected static function scopeGrantedReply(MessageParticipant $reader, string $inboxId, string $messageId): ScopedRecords
-    {
+    protected static function scopeGrantedReply(
+        MessageParticipant $reader,
+        string $inboxId,
+        string $messageId,
+    ): ScopedRecords {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->inInbox($inboxId)
             ->grantedUnansweredBy($reader)
@@ -152,8 +155,12 @@ class MessageResolver extends ModelResolver implements ResolvesRecordsContract
     /**
      * @param  JournalBuilder<Message>  $query
      */
-    private static function readIsRepliedBy(JournalBuilder $query, string $inboxId, int $number, MessageParticipant $sender): bool
-    {
+    private static function readIsRepliedBy(
+        JournalBuilder $query,
+        string $inboxId,
+        int $number,
+        MessageParticipant $sender,
+    ): bool {
         return $query->inInbox($inboxId)->withNumber($number)->repliedToBy($sender)->exists();
     }
 
@@ -173,8 +180,11 @@ class MessageResolver extends ModelResolver implements ResolvesRecordsContract
      * @param  list<string>  $inboxIds
      * @return array<string, int>
      */
-    private static function readUnreadCountsIn(JournalBuilder $query, array $inboxIds, MessageParticipant $reader): array
-    {
+    private static function readUnreadCountsIn(
+        JournalBuilder $query,
+        array $inboxIds,
+        MessageParticipant $reader,
+    ): array {
         return $query->inInboxes($inboxIds)->unreadBy($reader)
             ->countUnreadPerInbox()
             ->limit(count($inboxIds))
@@ -197,8 +207,12 @@ class MessageResolver extends ModelResolver implements ResolvesRecordsContract
      * @param  JournalBuilder<Message>  $query
      * @return list<string>
      */
-    private static function readUnreadInboxIds(JournalBuilder $query, MessageParticipant $reader, string|null $after, int $limit): array
-    {
+    private static function readUnreadInboxIds(
+        JournalBuilder $query,
+        MessageParticipant $reader,
+        string|null $after,
+        int $limit,
+    ): array {
         $inboxes = $query->unreadBy($reader)->unreadInboxPage($after)->limit($limit)
             ->pluck('inbox_id')->all();
 
@@ -210,17 +224,26 @@ class MessageResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return MessageResolver<list<Message>>
      */
-    public static function grantedReplyPage(MessageParticipant $reader, ReplyRecoveryCursor|null $after, int $limit): self
-    {
-        return new self(static fn (JournalBuilder $query) => self::readGrantedReplyPage($query, $reader, $after, $limit));
+    public static function grantedReplyPage(
+        MessageParticipant $reader,
+        ReplyRecoveryCursor|null $after,
+        int $limit,
+    ): self {
+        return new self(
+            static fn (JournalBuilder $query) => self::readGrantedReplyPage($query, $reader, $after, $limit),
+        );
     }
 
     /**
      * @param  JournalBuilder<Message>  $query
      * @return list<Message>
      */
-    private static function readGrantedReplyPage(JournalBuilder $query, MessageParticipant $reader, ReplyRecoveryCursor|null $after, int $limit): array
-    {
+    private static function readGrantedReplyPage(
+        JournalBuilder $query,
+        MessageParticipant $reader,
+        ReplyRecoveryCursor|null $after,
+        int $limit,
+    ): array {
         return array_values($query->grantedUnansweredBy($reader)->replyPage($after)->limit($limit)->get()->all());
     }
 
@@ -256,8 +279,12 @@ class MessageResolver extends ModelResolver implements ResolvesRecordsContract
      * @param  JournalBuilder<Message>  $query
      * @return EloquentCollection<int, Message>
      */
-    private static function readAwaitingFor(JournalBuilder $query, MessageParticipant $reader, string $turnId, int $limit): EloquentCollection
-    {
+    private static function readAwaitingFor(
+        JournalBuilder $query,
+        MessageParticipant $reader,
+        string $turnId,
+        int $limit,
+    ): EloquentCollection {
         return $query->locked()->unreadBy($reader)->awaitingDelivery()
             ->ofTurnOrigins($reader, $turnId)->limit($limit)->get();
     }
@@ -270,7 +297,9 @@ class MessageResolver extends ModelResolver implements ResolvesRecordsContract
      */
     public static function lockedInIdOrder(EloquentCollection $messages): self
     {
-        return new self(static fn (JournalBuilder $query) => $query->locked()->whereKey($messages->modelKeys())->inIdOrder()->get(['id']));
+        return new self(
+            static fn (JournalBuilder $query) => $query->locked()->whereKey($messages->modelKeys())->inIdOrder()->get(['id']),
+        );
     }
 
     /**
@@ -370,7 +399,9 @@ class MessageResolver extends ModelResolver implements ResolvesRecordsContract
      */
     public static function idsRepliedToByOthers(MessageParticipant $reader, array $messageIds): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIdsRepliedToByOthers($query, $reader, $messageIds));
+        return new self(
+            static fn (JournalBuilder $query) => self::readIdsRepliedToByOthers($query, $reader, $messageIds),
+        );
     }
 
     /**
@@ -378,8 +409,11 @@ class MessageResolver extends ModelResolver implements ResolvesRecordsContract
      * @param  list<string>  $messageIds
      * @return list<string>
      */
-    private static function readIdsRepliedToByOthers(JournalBuilder $query, MessageParticipant $reader, array $messageIds): array
-    {
+    private static function readIdsRepliedToByOthers(
+        JournalBuilder $query,
+        MessageParticipant $reader,
+        array $messageIds,
+    ): array {
         $ids = $query->replying($messageIds)->whereNotSender($reader)->pluck('target_message_id')->all();
 
         return array_values(array_map(strval(...), $ids));

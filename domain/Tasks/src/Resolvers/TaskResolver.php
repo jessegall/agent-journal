@@ -84,17 +84,28 @@ class TaskResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return TaskResolver<list<Task>>
      */
-    public static function madeByDuring(ActorReference $creator, CarbonImmutable $from, CarbonImmutable $until, int $limit): self
-    {
-        return new self(static fn (JournalBuilder $query) => self::readMadeByDuring($query, $creator, $from, $until, $limit));
+    public static function madeByDuring(
+        ActorReference $creator,
+        CarbonImmutable $from,
+        CarbonImmutable $until,
+        int $limit,
+    ): self {
+        return new self(
+            static fn (JournalBuilder $query) => self::readMadeByDuring($query, $creator, $from, $until, $limit),
+        );
     }
 
     /**
      * @param  JournalBuilder<Task>  $query
      * @return list<Task>
      */
-    private static function readMadeByDuring(JournalBuilder $query, ActorReference $creator, CarbonImmutable $from, CarbonImmutable $until, int $limit): array
-    {
+    private static function readMadeByDuring(
+        JournalBuilder $query,
+        ActorReference $creator,
+        CarbonImmutable $from,
+        CarbonImmutable $until,
+        int $limit,
+    ): array {
         $tasks = $query
             ->madeBy($creator)
             ->createdBetween($from, $until)

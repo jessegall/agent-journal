@@ -99,7 +99,9 @@ class PhaseTaskResolver extends ModelResolver implements ResolvesRecordsContract
      */
     public static function pageOf(string $phaseId, int $afterPosition, int $limit): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readPageOf($query, $phaseId, $afterPosition, $limit));
+        return new self(
+            static fn (JournalBuilder $query) => self::readPageOf($query, $phaseId, $afterPosition, $limit),
+        );
     }
 
     /**

@@ -65,7 +65,9 @@ class ProfileDraftResolver extends ModelResolver implements ResolvesRecordsContr
      */
     public static function lockedFor(ProfileKey $profile): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readLockedOfProfiles($query, [$profile->key])[$profile->key]);
+        return new self(
+            static fn (JournalBuilder $query) => self::readLockedOfProfiles($query, [$profile->key])[$profile->key],
+        );
     }
 
     /**

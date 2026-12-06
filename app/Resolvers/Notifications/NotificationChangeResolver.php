@@ -43,8 +43,12 @@ class NotificationChangeResolver extends ModelResolver implements ResolvesRecord
      *
      * @return ScopedRecords<NotificationChange, NotificationChangeResolver<NotificationChange> & RecordResolver<NotificationChange>, NotificationChangeResolver<Option<NotificationChange>> & OptionResolver<NotificationChange>, NotificationChangeResolver<Collection<int, NotificationChange>> & CollectionResolver<NotificationChange>, NotificationChangeResolver<LengthAwarePaginator<int, NotificationChange>> & PaginatorResolver<NotificationChange>>
      */
-    protected static function scopeBetween(string $scopeId, int $afterVersion, int $throughVersion, int $limit): ScopedRecords
-    {
+    protected static function scopeBetween(
+        string $scopeId,
+        int $afterVersion,
+        int $throughVersion,
+        int $limit,
+    ): ScopedRecords {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->ofScope($scopeId)
             ->versionedBetween($afterVersion, $throughVersion)

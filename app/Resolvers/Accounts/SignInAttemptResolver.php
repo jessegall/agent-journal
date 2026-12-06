@@ -60,8 +60,11 @@ class SignInAttemptResolver extends ModelResolver implements ResolvesRecordsCont
      *
      * @return ScopedRecords<SignInAttempt, SignInAttemptResolver<SignInAttempt> & RecordResolver<SignInAttempt>, SignInAttemptResolver<Option<SignInAttempt>> & OptionResolver<SignInAttempt>, SignInAttemptResolver<Collection<int, SignInAttempt>> & CollectionResolver<SignInAttempt>, SignInAttemptResolver<LengthAwarePaginator<int, SignInAttempt>> & PaginatorResolver<SignInAttempt>>
      */
-    protected static function scopeLiveFor(DriverKey $driver, SignInMethod $method, string|null $accountId): ScopedRecords
-    {
+    protected static function scopeLiveFor(
+        DriverKey $driver,
+        SignInMethod $method,
+        string|null $accountId,
+    ): ScopedRecords {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->live()
             ->ofSignIn($driver, $method, $accountId)

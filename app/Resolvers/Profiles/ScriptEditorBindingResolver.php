@@ -116,14 +116,20 @@ class ScriptEditorBindingResolver extends ModelResolver implements ResolvesRecor
      */
     public static function hasCurrentInbox(string $position, string $owner, string $inbox): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHasCurrentInbox($query, $position, $owner, $inbox));
+        return new self(
+            static fn (JournalBuilder $query) => self::readHasCurrentInbox($query, $position, $owner, $inbox),
+        );
     }
 
     /**
      * @param  JournalBuilder<ScriptEditorBinding>  $query
      */
-    private static function readHasCurrentInbox(JournalBuilder $query, string $position, string $owner, string $inbox): bool
-    {
+    private static function readHasCurrentInbox(
+        JournalBuilder $query,
+        string $position,
+        string $owner,
+        string $inbox,
+    ): bool {
         return $query->whereKey($position)->current()->ofOwner($owner)->ofInbox($inbox)->exists();
     }
 
@@ -239,8 +245,11 @@ class ScriptEditorBindingResolver extends ModelResolver implements ResolvesRecor
      *
      * @throws ProfileDraftRefused
      */
-    private static function readBoundEditorOf(JournalBuilder $query, ProfileKey $profile, ActorReference $actor): ScriptEditorBinding
-    {
+    private static function readBoundEditorOf(
+        JournalBuilder $query,
+        ProfileKey $profile,
+        ActorReference $actor,
+    ): ScriptEditorBinding {
         $unbound = ProfileDraftRefused::throwing()->scriptEditorNotBound();
 
         return $query->locked()->current()->forProfile($profile)->ofAgent($actor->id)->firstOr($unbound);

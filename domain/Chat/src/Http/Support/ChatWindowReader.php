@@ -133,7 +133,8 @@ final readonly class ChatWindowReader
     {
         $cursor = $this->chatMessageResolver->inInboxWithId($inboxId, $afterId)->one()->resolve();
 
-        $records = $this->chatMessageResolver->pageAfterWithSource($cursor, ChatMessage::PAGE_SIZE + 1)->many()->resolve();
+        $pageSize = ChatMessage::PAGE_SIZE + 1;
+        $records = $this->chatMessageResolver->pageAfterWithSource($cursor, $pageSize)->many()->resolve();
 
         return ChatItemsPageData::from([
             'entries' => $this->entriesOf($records->take(ChatMessage::PAGE_SIZE), $this->viewerModel()),

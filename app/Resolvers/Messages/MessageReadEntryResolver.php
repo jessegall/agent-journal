@@ -67,8 +67,11 @@ class MessageReadEntryResolver extends ModelResolver implements ResolvesRecordsC
      * @param  list<string>  $messageIds
      * @return list<string>
      */
-    private static function readMessageIdsReadBy(JournalBuilder $query, MessageParticipant $reader, array $messageIds): array
-    {
+    private static function readMessageIdsReadBy(
+        JournalBuilder $query,
+        MessageParticipant $reader,
+        array $messageIds,
+    ): array {
         $ids = $query->ofReader($reader)->ofMessages($messageIds)->pluck('message_id')->all();
 
         return array_values(array_map(strval(...), $ids));
@@ -82,7 +85,9 @@ class MessageReadEntryResolver extends ModelResolver implements ResolvesRecordsC
      */
     public static function messageIdsReadByOthers(MessageParticipant $reader, array $messageIds): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readMessageIdsReadByOthers($query, $reader, $messageIds));
+        return new self(
+            static fn (JournalBuilder $query) => self::readMessageIdsReadByOthers($query, $reader, $messageIds),
+        );
     }
 
     /**
@@ -90,8 +95,11 @@ class MessageReadEntryResolver extends ModelResolver implements ResolvesRecordsC
      * @param  list<string>  $messageIds
      * @return list<string>
      */
-    private static function readMessageIdsReadByOthers(JournalBuilder $query, MessageParticipant $reader, array $messageIds): array
-    {
+    private static function readMessageIdsReadByOthers(
+        JournalBuilder $query,
+        MessageParticipant $reader,
+        array $messageIds,
+    ): array {
         $ids = $query->ofMessages($messageIds)->notOfReader($reader)->pluck('message_id')->all();
 
         return array_values(array_map(strval(...), $ids));

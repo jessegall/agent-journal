@@ -110,14 +110,20 @@ class ShareMemberResolver extends ModelResolver implements ResolvesRecordsContra
      */
     public static function isApprovedOverLiveLink(Share $share, RecordIdentity $source, RecordIdentity $target): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readIsApprovedOverLiveLink($query, $share, $source, $target));
+        return new self(
+            static fn (JournalBuilder $query) => self::readIsApprovedOverLiveLink($query, $share, $source, $target),
+        );
     }
 
     /**
      * @param  JournalBuilder<ShareMember>  $query
      */
-    private static function readIsApprovedOverLiveLink(JournalBuilder $query, Share $share, RecordIdentity $source, RecordIdentity $target): bool
-    {
+    private static function readIsApprovedOverLiveLink(
+        JournalBuilder $query,
+        Share $share,
+        RecordIdentity $source,
+        RecordIdentity $target,
+    ): bool {
         $linkIds = $query->ofScope($share)
             ->stillApproved()
             ->fromSource($source)

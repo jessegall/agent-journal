@@ -81,8 +81,12 @@ class TextUploadResolver extends ModelResolver implements ResolvesRecordsContrac
      *
      * @throws UploadExpired
      */
-    private static function readSealedFor(JournalBuilder $query, SessionProvenance $sessions, string $sessionId, string $id): TextUpload
-    {
+    private static function readSealedFor(
+        JournalBuilder $query,
+        SessionProvenance $sessions,
+        string $sessionId,
+        string $id,
+    ): TextUpload {
         $uploads = $query->withoutGlobalScope(TextUpload::SESSION_SCOPE);
 
         return $sessions

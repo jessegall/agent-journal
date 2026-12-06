@@ -187,8 +187,11 @@ class AgentResolver extends ModelResolver implements ResolvesRecordsContract
      * @param  JournalBuilder<Agent>  $query
      * @return LengthAwarePaginator<int, Agent>
      */
-    private static function readListedInProject(JournalBuilder $query, string $projectId, int $page): LengthAwarePaginator
-    {
+    private static function readListedInProject(
+        JournalBuilder $query,
+        string $projectId,
+        int $page,
+    ): LengthAwarePaginator {
         $query = $query->listedWithProject($projectId)->with('projectRecords');
 
         return self::listedPage($query, $page);
@@ -227,8 +230,11 @@ class AgentResolver extends ModelResolver implements ResolvesRecordsContract
      * @param  JournalBuilder<Agent>  $query
      * @return LengthAwarePaginator<int, Agent>
      */
-    private static function readListedOutsideProject(JournalBuilder $query, string $projectId, int $page): LengthAwarePaginator
-    {
+    private static function readListedOutsideProject(
+        JournalBuilder $query,
+        string $projectId,
+        int $page,
+    ): LengthAwarePaginator {
         return self::listedPage($query->outsideProject($projectId), $page);
     }
 

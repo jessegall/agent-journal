@@ -109,8 +109,11 @@ class NotificationScopeResolver extends ModelResolver implements ResolvesRecords
     /**
      * @param  JournalBuilder<NotificationScope>  $query
      */
-    private static function readLockedFor(JournalBuilder $query, string $key, ActorReference $recipient): NotificationScope
-    {
+    private static function readLockedFor(
+        JournalBuilder $query,
+        string $key,
+        ActorReference $recipient,
+    ): NotificationScope {
         return $query->locked()->ofRecipient($key, $recipient)->firstOrFail();
     }
 }

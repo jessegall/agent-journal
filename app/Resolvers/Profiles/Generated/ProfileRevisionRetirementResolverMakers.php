@@ -69,8 +69,10 @@ trait ProfileRevisionRetirementResolverMakers
     /**
      * @return ProfileRevisionRetirementResolver<LengthAwarePaginator<int, ProfileRevisionRetirement>> & PaginatorResolver<ProfileRevisionRetirement>
      */
-    public static function pageById(RecordPage $page, string ...$ids): ProfileRevisionRetirementResolver&PaginatorResolver
-    {
+    public static function pageById(
+        RecordPage $page,
+        string ...$ids,
+    ): ProfileRevisionRetirementResolver&PaginatorResolver {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
 
@@ -87,8 +89,9 @@ trait ProfileRevisionRetirementResolverMakers
      * @param  (callable(JournalBuilder<ProfileRevisionRetirement>): mixed) | RecordScope<ProfileRevisionRetirement>  $scope
      * @return ProfileRevisionRetirementResolver<Option<ProfileRevisionRetirement>> & OptionResolver<ProfileRevisionRetirement>
      */
-    public static function optionalInScope(callable|RecordScope $scope): ProfileRevisionRetirementResolver&OptionResolver
-    {
+    public static function optionalInScope(
+        callable|RecordScope $scope,
+    ): ProfileRevisionRetirementResolver&OptionResolver {
         return self::makeOption(self::optionalInScopeReader($scope));
     }
 
@@ -96,8 +99,9 @@ trait ProfileRevisionRetirementResolverMakers
      * @param  (callable(JournalBuilder<ProfileRevisionRetirement>): mixed) | RecordScope<ProfileRevisionRetirement>  $scope
      * @return ProfileRevisionRetirementResolver<Collection<int, ProfileRevisionRetirement>> & CollectionResolver<ProfileRevisionRetirement>
      */
-    public static function manyInScope(callable|RecordScope $scope): ProfileRevisionRetirementResolver&CollectionResolver
-    {
+    public static function manyInScope(
+        callable|RecordScope $scope,
+    ): ProfileRevisionRetirementResolver&CollectionResolver {
         return self::makeCollection(self::manyInScopeReader($scope));
     }
 
