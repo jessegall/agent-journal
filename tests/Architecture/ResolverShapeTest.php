@@ -47,7 +47,7 @@ final class ResolverShapeTest extends TestCase
     }
 
     /**
-     * Every finding as "path: rule n: what", counted.
+     * Every finding as "path: shape n: what", counted.
      *
      * @param  list<string>  $folders
      * @return array<string, int>
@@ -70,7 +70,7 @@ final class ResolverShapeTest extends TestCase
 
     private static function ruleOf(string $finding): int
     {
-        preg_match('/: rule (\d+):/', $finding, $match);
+        preg_match('/: shape (\d+):/', $finding, $match);
 
         return (int) ($match[1] ?? 0);
     }

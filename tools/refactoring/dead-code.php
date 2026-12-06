@@ -125,6 +125,7 @@ function deadCodeOf(string $root): array
     $scanned = ScanCache::findingsByFile(new DeadCodeFileScan(), [...$files, ...$rootFiles, ...$testFiles]);
     $frontendWords = frontendWordsIn($root);
     $wordsByFile = deadCodeReferences($root, [...$rootFiles, ...$testFiles, ...$files]);
+    $readingGuide = $root.'/'.DeadCodeTextScan::READING_GUIDE;
     $declared = [];
     $names = [];
     $roots = [];
@@ -139,6 +140,7 @@ function deadCodeOf(string $root): array
                 $short = class_basename($type);
                 $startsApplication = preg_match(ROOT_FOLDERS, $file) === 1 || str_ends_with($file, 'Domain.php');
                 $hasFrontendType = isset($frontendWords[$short]) && $facts['isTypeScript'];
+                $isNamedInGuide = isset($wordsByFile[$short][$readingGuide]);
                 $signature = $facts['artisan'][$type] ?? '';
 
                 if ($signature !== '' && ! array_any(
@@ -146,7 +148,7 @@ function deadCodeOf(string $root): array
                     fn (string $reference) => $reference !== $file,
                 )) {
                     $artisan[$file] = $signature;
-                } elseif ($startsApplication || $hasFrontendType || $signature !== '') {
+                } elseif ($startsApplication || $hasFrontendType || $isNamedInGuide || $signature !== '') {
                     $roots[$type] = true;
                 }
             }

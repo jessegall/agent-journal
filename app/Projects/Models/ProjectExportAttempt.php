@@ -260,9 +260,9 @@ final class ProjectExportAttempt extends JournalModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function waitingOnCodeOfAnyActor(Builder $query, string $codeDigest): void
+    protected function waitingOnCodeOfAnyActor(Builder $query, string $digest): void
     {
-        $query->acrossActors()->waitingOn($codeDigest);
+        $query->acrossActors()->waitingOn($digest);
     }
 
     /**

@@ -59,14 +59,14 @@ function main(array $arguments): void
     }
 
     foreach (countsByRule($found) as $rule => $count) {
-        echo "rule {$rule}\t{$count}\n";
+        echo "shape {$rule}\t{$count}\n";
     }
 
     echo 'all'."\t".array_sum($found)."\n";
 }
 
 /**
- * Every finding of the app and the domains as "path: rule n: what", counted.
+ * Every finding of the app and the domains as "path: shape n: what", counted.
  *
  * @return array<string, int>
  */
@@ -112,7 +112,7 @@ function countsByRule(array $found): array
     $counts = [];
 
     foreach ($found as $finding => $count) {
-        preg_match('/: rule (\d+):/', $finding, $match);
+        preg_match('/: shape (\d+):/', $finding, $match);
         $rule = (int) ($match[1] ?? 0);
         $counts[$rule] = ($counts[$rule] ?? 0) + $count;
     }
@@ -123,7 +123,7 @@ function countsByRule(array $found): array
 }
 
 /**
- * Writes the doc type rule 16 asks for on every parameter that lacks it, and returns how many it wrote.
+ * Writes the doc type shape 16 asks for on every parameter that lacks it, and returns how many it wrote.
  */
 function writeDocumentedTypes(string $root): int
 {

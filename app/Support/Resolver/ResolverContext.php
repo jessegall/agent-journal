@@ -43,10 +43,10 @@ final readonly class ResolverContext
      *
      * @param  array<string, object>  $entries
      */
-    public static function signedIn(CurrentActor $signedIn, array $entries): self
+    public static function signedIn(CurrentActor $current, array $entries): self
     {
-        if ($signedIn->hasActor()) {
-            $entries['authentication'] = new Authentication($signedIn->actor());
+        if ($current->hasActor()) {
+            $entries['authentication'] = new Authentication($current->actor());
         }
 
         return new self($entries);

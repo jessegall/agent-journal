@@ -6,6 +6,7 @@ namespace App\Support\Resolver;
 
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Contracts\Scope;
@@ -59,18 +60,34 @@ final readonly class ClassScopeDeclaration
     }
 
     /**
-     * The parameter's own scopes when it declares them, else those the class declares for the target's model.
+     * The scope that loads the relationships the parameter's #[Load] names, none without one.
+     *
+     * @param  class-string<ModelResolver<mixed, Model>>  $target
+     * @return list<Scope>
+     */
+    private static function loadScopesFor(ReflectedParameter $parameter, string $target): array
+    {
+        $loaded = $parameter->attributes(Load::class)->first();
+
+        return $loaded->map(static fn (Load $load) => [$load->scopeFor($target::modelClass())])->getOrElse([]);
+    }
+
+    /**
+     * The parameter's own scopes when it declares them, else those the class declares for the target's model, and
+     * with them the scope that loads what its #[Load] names.
      *
      * @param  class-string<ModelResolver<mixed, Model>>  $target
      * @return list<Scope | class-string<Scope>>
      */
     private function declaredScopesFor(ReflectedParameter $parameter, string $target): array
     {
+        $loading = self::loadScopesFor($parameter, $target);
+
         foreach ($parameter->attributes(Scoped::class)->first() as $scoped) {
-            return $scoped->scopes();
+            return [...$scoped->scopes(), ...$loading];
         }
 
-        return $this->classScopesFor($target);
+        return [...$this->classScopesFor($target), ...$loading];
     }
 
     /**

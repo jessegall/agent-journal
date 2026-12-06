@@ -125,7 +125,7 @@ final readonly class PublicMethodStoryScan implements FileScan
 
     private static function isCountedStatement(Stmt $statement): bool
     {
-        return array_all(self::UNCOUNTED_STATEMENTS, static fn (string $type) => ! $statement instanceof $type);
+        return ! in_array($statement::class, self::UNCOUNTED_STATEMENTS, true);
     }
 
     /**

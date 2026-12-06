@@ -20,7 +20,7 @@ use Tests\TestCase;
  * its relationships for update.
  */
 #[TestsMachinery(JournalBuilder::class)]
-final class RelationshipLockTest extends TestCase
+final class JournalBuilderTest extends TestCase
 {
     use RefreshHookDatabase;
 
