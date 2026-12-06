@@ -260,6 +260,20 @@ final readonly class DomainRegistry
         return new DomainSwitches($groups);
     }
 
+    /**
+     * @return array<string, string>
+     */
+    public function switchDescriptions(): array
+    {
+        $descriptions = [];
+
+        foreach ($this->all() as $entry) {
+            $descriptions[self::switchKeyOf($entry->name)] = $entry->domain->description();
+        }
+
+        return $descriptions;
+    }
+
     public function settingDeclarations(CoreSettings $core): SettingRegistry
     {
         $definitions = [SettingRegistry::CORE => $core];

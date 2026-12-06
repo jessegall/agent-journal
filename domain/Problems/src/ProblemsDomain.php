@@ -18,7 +18,7 @@ final class ProblemsDomain extends Domain implements PolicyProvider
 {
     public function description(): string
     {
-        return 'Finds problems in the installation and shows them to the owner, with a way to ask an agent for help.';
+        return 'Installation problems and alerts';
     }
 
     /**

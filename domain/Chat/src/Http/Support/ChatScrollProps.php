@@ -166,7 +166,7 @@ final readonly class ChatScrollProps
             return $this->failure(ScrollReadStatus::Expired);
         }
 
-        return ScrolledList::make(new ChatHistoryResolver(
+        return new ScrolledList(new ChatHistoryResolver(
             $this->reader,
             $descriptor->inboxId,
             $before,
@@ -205,7 +205,7 @@ final readonly class ChatScrollProps
             return $this->failure(ScrollReadStatus::Expired);
         }
 
-        return ScrolledList::make(new DockCardsResolver(
+        return new ScrolledList(new DockCardsResolver(
             $this->dock,
             $inbox,
             $scope,

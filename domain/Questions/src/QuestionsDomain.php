@@ -26,7 +26,7 @@ final class QuestionsDomain extends Domain implements BaseStateProvider, McpTool
 
     public function description(): string
     {
-        return 'Questions an actor asks another in an inbox, open or with options, and their answers.';
+        return 'Questions and answers';
     }
 
     /**

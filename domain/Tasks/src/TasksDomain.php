@@ -120,7 +120,7 @@ final class TasksDomain extends Domain implements
 
     public function description(): string
     {
-        return 'A task, its state, its log and what it waits on.';
+        return 'Tasks, logs and dependencies';
     }
 
     public function draftBuilders(): array

@@ -60,7 +60,7 @@ final class ChatDomain extends Domain implements
 
     public function description(): string
     {
-        return 'The conversation product: the chat window, composer, chosen agent and the sources docked in a conversation, built on Core messaging.';
+        return 'Conversations and chat tools';
     }
 
     /**

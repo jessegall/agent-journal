@@ -78,7 +78,7 @@ final class RulesDomain extends Domain implements
 
     public function description(): string
     {
-        return 'The standing project rules every agent is told.';
+        return 'Project rules for agents';
     }
 
     /**

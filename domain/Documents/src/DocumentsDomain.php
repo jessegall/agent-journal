@@ -139,7 +139,7 @@ final class DocumentsDomain extends Domain implements
 
     public function description(): string
     {
-        return 'Documents that keep every revision of their text, and reports filed once.';
+        return 'Documents and reports';
     }
 
     public function draftBuilders(): array

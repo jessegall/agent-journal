@@ -3,8 +3,8 @@ includes:
     - vendor/nesbot/carbon/extension.neon
 
 parameters:
-    # Laravel Data's collection keeps the list a JSON column holds a list.
     stubFiles:
+        - stubs/inertia/ScrollProp.stub
         - stubs/laravel-data/DataCollection.stub
     # The refactoring tools' functions the architecture tests call through ToolFileScan.
     scanDirectories:

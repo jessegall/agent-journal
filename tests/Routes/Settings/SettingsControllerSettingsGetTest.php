@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Settings;
 
+use App\Domains\DomainRegistry;
 use App\Http\Pages\Settings\SettingsPage;
+use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -27,8 +29,17 @@ final class SettingsControllerSettingsGetTest extends GuardedRouteEntryTestCase
                 ->where('section', '')
                 ->where('groups.0.key', 'general')
                 ->where('groups.0.items', fn ($records) => collect($records)->contains('key', 'display_name'))
+                ->where('layout.items', $this->domainDescriptionsAreSent(...))
                 ->etc(),
         );
+    }
+
+    private function domainDescriptionsAreSent(Collection $items): bool
+    {
+        $descriptions = $this->app->make(DomainRegistry::class)->switchDescriptions();
+        $lines = $items->pluck('line', 'key')->all();
+
+        return $descriptions !== [] && array_intersect_key($lines, $descriptions) == $descriptions;
     }
 
     protected function arrange(TestJournal $journal): RouteCall

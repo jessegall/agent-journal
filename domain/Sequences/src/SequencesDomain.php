@@ -37,7 +37,7 @@ final class SequencesDomain extends Domain implements
 
     public function description(): string
     {
-        return 'Steps an agent follows one at a time.';
+        return 'Steps agents follow';
     }
 
     public function draftBuilders(): array

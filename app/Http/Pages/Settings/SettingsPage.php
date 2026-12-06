@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
+use App\Domains\DomainRegistry;
 use App\Http\Attributes\Resolver;
 use App\Http\Enums\PageData;
 use App\Http\Layouts\ListPage\ListPageLayout;
@@ -130,6 +131,8 @@ final class SettingsPage extends ListPageLayout
         public readonly ClosureLazy|RequestLogEntryData|null $openedRequest,
         #[Hidden, FromContainer(SettingsGroupsResolver::class)]
         public readonly SettingsGroupsResolver $groupReader,
+        #[Hidden, FromContainer(DomainRegistry::class)]
+        public readonly DomainRegistry $domains,
     ) {}
 
     /**
@@ -175,7 +178,11 @@ final class SettingsPage extends ListPageLayout
     private function listItems(): array
     {
         $groups = $this->groupReader->resolve();
-        $records = array_map($this->itemOf(...), $groups);
+        $descriptions = $this->domains->switchDescriptions();
+        $records = array_map(
+            fn (SettingsGroupView $group) => $this->itemOf($group, $descriptions[$group->key] ?? null),
+            $groups,
+        );
 
         if ($groups !== []) {
             $requestLog = route('settings.request-log', absolute: false);
@@ -217,10 +224,10 @@ final class SettingsPage extends ListPageLayout
         return new PageNoticeData(Icon::Settings, 'No settings', 'There are no settings available.');
     }
 
-    private function itemOf(SettingsGroupView $group): ListPageItemData
+    private function itemOf(SettingsGroupView $group, string|null $description): ListPageItemData
     {
         $name = array_find($group->items, fn (SettingItemView $item) => $item->key === 'display_name');
-        $line = $group->isSwitched ? null : ($name->text ?? $group->description);
+        $line = $group->isSwitched ? $description : ($name->text ?? $group->description);
 
         $heading = $group->owner === SettingRegistry::CORE && ! str_starts_with($group->key, self::DOMAIN_SWITCH)
             ? 'This journal'

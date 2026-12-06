@@ -198,11 +198,7 @@ final readonly class Resolver implements InjectsPropertyValue
             throw ResolverRefused::notScrolled($this->resolver);
         }
 
-        if ($this->scrollIdentity !== null) {
-            return ScrolledList::make($resolver, $this->scrollIdentity);
-        }
-
-        return new ScrollProp($resolver->resolve(...), $resolver->itemsField(), $resolver->pagesAround(...));
+        return new ScrolledList($resolver, $this->scrollIdentity);
     }
 
     /**

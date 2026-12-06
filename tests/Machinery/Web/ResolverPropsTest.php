@@ -86,6 +86,7 @@ final class ResolverPropsTest extends TestCase
         $page = NotePage::from([]);
 
         $this->assertInstanceOf(ScrollProp::class, $page->lines);
+        $this->assertSame(['lines' => ['Milk', 'Bread'], 'next' => 'Bread'], ($page->lines)());
         $this->assertSame(
             ['pageName' => NoteLinesResolver::PAGE_NAME, 'previousPage' => null, 'nextPage' => 'Bread', 'currentPage' => 1],
             $page->lines->metadata(),

@@ -45,7 +45,7 @@ final class CommentsDomain extends Domain implements
 
     public function description(): string
     {
-        return 'Comments on a record, on the whole of it or on lines of one version of its text, and their public pages.';
+        return 'Comments on records';
     }
 
     /**

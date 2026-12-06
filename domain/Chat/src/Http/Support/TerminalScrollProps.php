@@ -161,7 +161,7 @@ final readonly class TerminalScrollProps
             $this->terminalAnchor(),
         );
 
-        return ScrolledList::make($resolver, 'fragmentId');
+        return new ScrolledList($resolver, 'fragmentId');
     }
 
     private function terminalAnchor(): StreamPositionData|null
