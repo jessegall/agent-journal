@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use PhpParser\Node;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Scalar\String_;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
+
+/**
+ * The lines of a file that lock rows with a raw clause: lockForUpdate(), sharedLock(), or lock() given SQL such as
+ * 'for key share'. A read locks through locked() with a ReadLock instead.
+ *
+ * @implements FileScan<int>
+ */
+final readonly class RawLockScan implements FileScan
+{
+    public function key(): string
+    {
+        return 'raw-locks-1';
+    }
+
+    public function resultsIn(ParsedFile $file): array
+    {
+        $calls = new NodeFinder()->find($file->statements, self::isRawLock(...));
+        $lines = array_values(array_unique(array_map(self::lineOf(...), $calls)));
+        sort($lines);
+
+        return $lines;
+    }
+
+    private static function isRawLock(Node $node): bool
+    {
+        if (! $node instanceof MethodCall || ! $node->name instanceof Identifier || $node->isFirstClassCallable()) {
+            return false;
+        }
+
+        $name = $node->name->toString();
+
+        if (in_array($name, ['lockForUpdate', 'sharedLock'], true)) {
+            return true;
+        }
+
+        $first = $node->getArgs()[0]->value ?? null;
+
+        return $name === 'lock' && $first instanceof String_ && str_starts_with(strtolower($first->value), 'for ');
+    }
+
+    private static function lineOf(Node $call): int
+    {
+        return $call->getStartLine();
+    }
+}

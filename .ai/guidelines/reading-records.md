@@ -47,3 +47,7 @@ Entity
 - A reader is the subject in one result shape: `RecordResolver`, `OptionResolver`, `CollectionResolver` or `PaginatorResolver`. Inside a resolver, a maker builds one with `self::reading(static fn (JournalBuilder $query) => ...)`, never with `new self(...)`.
 - A class asks for a reader by its constructor parameter's type alone, the subject and the shape: `private ProjectFolderResolver & CollectionResolver $folders`. A command handler is built with these readers. A parameter typed as a bare subject resolver is refused with `ResolverInjectionRefused::notSubjectAndShape`, which names the parameter.
 - `php artisan make:resolver <model>` writes the subject and its generated `Generated/<Model>ResolverMakers` trait, and running it again rewrites only the generated parts. Never edit a generated trait by hand: change `stubs/resolver-makers.stub` and run it again.
+
+## Locks
+
+- A read locks its records only through the builder's `locked()`, with a `ReadLock`: `ReadLock::Update` (the default, as the model locks), `ReadLock::KeyShare` (others may read, a delete waits) or `ReadLock::SkipLocked` (a worker claiming due records passes over those another holds). No code outside `app/Support/Eloquent` writes a lock clause of its own; `tests/Architecture/RawLockTest.php` fails on one.

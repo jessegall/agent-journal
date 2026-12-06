@@ -13,6 +13,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\ReadLock;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Plans\Models\Phase;
@@ -144,7 +145,7 @@ class PhaseResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeKeyShared(string $id): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id)->lock('for key share'));
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id)->locked(ReadLock::KeyShare));
     }
 
     /**

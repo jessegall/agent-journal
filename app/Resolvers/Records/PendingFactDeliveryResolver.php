@@ -13,6 +13,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\ReadLock;
 use App\Support\Resolver\RecordPage;
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -60,7 +61,7 @@ class PendingFactDeliveryResolver extends ModelResolver implements SubjectResolv
      */
     private static function readLockedDue(JournalBuilder $query, array|null $ids, int $limit): array
     {
-        $query = $query->due(CarbonImmutable::now())->oldestDueFirst()->limit($limit)->lock('for update skip locked');
+        $query = $query->due(CarbonImmutable::now())->oldestDueFirst()->limit($limit)->locked(ReadLock::SkipLocked);
 
         if ($ids !== null) {
             $query->whereKey($ids);

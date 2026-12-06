@@ -13,6 +13,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\ReadLock;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -61,7 +62,7 @@ class TurnDispatchResolver extends ModelResolver implements SubjectResolver
      */
     protected static function scopeNextDue(): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->due()->oldestDueFirst()->lock('for update skip locked'));
+        return self::withScope(static fn (JournalBuilder $query) => $query->due()->oldestDueFirst()->locked(ReadLock::SkipLocked));
     }
 
     /**

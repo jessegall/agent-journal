@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Eloquent;
 
 use App\Support\IdListPage;
+use App\Support\Resolver\ReadLock;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -30,13 +31,17 @@ class JournalBuilder extends Builder
     }
 
     /**
-     * The records this query finds, locked as their model locks them until the transaction ends: the one way a journal
-     * read locks.
+     * The records this query finds, locked until the transaction ends: for update as their model locks them, or in the
+     * other mode asked for. The one way a journal read locks.
      *
      * @return $this
      */
-    public function locked(): static
+    public function locked(ReadLock $mode = ReadLock::Update): static
     {
+        if ($mode !== ReadLock::Update) {
+            return $this->lock($mode->value);
+        }
+
         ($this->lock)($this);
 
         return $this;
