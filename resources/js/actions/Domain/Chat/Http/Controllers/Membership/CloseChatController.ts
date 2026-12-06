@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\CloseChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/CloseChatController.php:28
+* @see domain/Chat/src/Http/Controllers/Membership/CloseChatController.php:29
 * @route '/chat/chats/close'
 */
 const CloseChatController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CloseChatController.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\CloseChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/CloseChatController.php:28
+* @see domain/Chat/src/Http/Controllers/Membership/CloseChatController.php:29
 * @route '/chat/chats/close'
 */
 CloseChatController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ CloseChatController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\CloseChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/CloseChatController.php:28
+* @see domain/Chat/src/Http/Controllers/Membership/CloseChatController.php:29
 * @route '/chat/chats/close'
 */
 CloseChatController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ CloseChatController.post = (options?: RouteQueryOptions): RouteDefinition<'post'
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\CloseChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/CloseChatController.php:28
+* @see domain/Chat/src/Http/Controllers/Membership/CloseChatController.php:29
 * @route '/chat/chats/close'
 */
 const CloseChatControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const CloseChatControllerForm = (options?: RouteQueryOptions): RouteFormDefiniti
 
 /**
 * @see \Domain\Chat\Http\Controllers\Membership\CloseChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/Membership/CloseChatController.php:28
+* @see domain/Chat/src/Http/Controllers/Membership/CloseChatController.php:29
 * @route '/chat/chats/close'
 */
 CloseChatControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

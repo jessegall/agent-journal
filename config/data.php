@@ -7,7 +7,7 @@ use App\Data\Normalizers\PublicPropertiesNormalizer;
 use App\Data\Transformers\StringValueTransformer;
 use App\Data\Validation\DefaultValueRules;
 use App\Data\Validation\TextOrArrayRules;
-use App\Support\Values\StringValue;
+use App\Support\Values\Contracts\StringValue;
 use Illuminate\Contracts\Support\Arrayable;
 use Spatie\LaravelData\Casts\DateTimeInterfaceCast;
 use Spatie\LaravelData\Casts\EnumCast;

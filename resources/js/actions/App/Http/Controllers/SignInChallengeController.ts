@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\SignInChallengeController::__invoke
-* @see Http/Controllers/SignInChallengeController.php:20
+* @see Http/Controllers/SignInChallengeController.php:21
 * @route '/accounts/sign-ins/{attempt}/challenge'
 */
 const SignInChallengeController = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ SignInChallengeController.definition = {
 
 /**
 * @see \App\Http\Controllers\SignInChallengeController::__invoke
-* @see Http/Controllers/SignInChallengeController.php:20
+* @see Http/Controllers/SignInChallengeController.php:21
 * @route '/accounts/sign-ins/{attempt}/challenge'
 */
 SignInChallengeController.url = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ SignInChallengeController.url = (args: { attempt: string | number } | [attempt: 
 
 /**
 * @see \App\Http\Controllers\SignInChallengeController::__invoke
-* @see Http/Controllers/SignInChallengeController.php:20
+* @see Http/Controllers/SignInChallengeController.php:21
 * @route '/accounts/sign-ins/{attempt}/challenge'
 */
 SignInChallengeController.post = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ SignInChallengeController.post = (args: { attempt: string | number } | [attempt:
 
 /**
 * @see \App\Http\Controllers\SignInChallengeController::__invoke
-* @see Http/Controllers/SignInChallengeController.php:20
+* @see Http/Controllers/SignInChallengeController.php:21
 * @route '/accounts/sign-ins/{attempt}/challenge'
 */
 const SignInChallengeControllerForm = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const SignInChallengeControllerForm = (args: { attempt: string | number } | [att
 
 /**
 * @see \App\Http\Controllers\SignInChallengeController::__invoke
-* @see Http/Controllers/SignInChallengeController.php:20
+* @see Http/Controllers/SignInChallengeController.php:21
 * @route '/accounts/sign-ins/{attempt}/challenge'
 */
 SignInChallengeControllerForm.post = (args: { attempt: string | number } | [attempt: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
