@@ -18,6 +18,7 @@ use Domain\Comments\Contracts\PublicCommentRepository;
 use Domain\Documents\Concerns\SharesPublishedRecords;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentRevision;
+use Domain\Documents\Resolvers\DocumentRevisionResolver;
 
 /**
  * Documents for a public share: a document discloses only its last closed revision, never a draft, and its body is
@@ -59,7 +60,7 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
         );
 
         $revisionId = (string) $document->current_revision_id;
-        $bytes = DocumentRevision::bodyBytesOf($revisionId);
+        $bytes = DocumentRevisionResolver::bodyBytesOf($revisionId)->resolve();
 
         if ($bytes > MarkdownText::BODY_BYTES) {
             throw ContentTooLarge::field("body of doc {$document->number}", '1 MiB');

@@ -16,6 +16,7 @@ use App\Support\SharedContent;
 use Domain\Comments\Contracts\PublicCommentRepository;
 use Domain\Documents\Concerns\SharesPublishedRecords;
 use Domain\Documents\Models\Report;
+use Domain\Documents\Resolvers\ReportResolver;
 
 /**
  * Reports for a public share: a filed report discloses its immutable body, measured in the database before it is
@@ -63,7 +64,7 @@ final readonly class ReportShareProvider implements ShareRecordProvider
             RecordUnavailable::throwing()->forActor($read->record),
         );
 
-        $bytes = Report::bodyBytesOf($report->id);
+        $bytes = ReportResolver::bodyBytesOf($report->id)->resolve();
 
         if ($bytes > MarkdownText::BODY_BYTES) {
             throw ContentTooLarge::field("body of report {$report->number}", '1 MiB');
