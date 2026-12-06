@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Access\Commands\EnsureInstallationOwner\EnsureInstallationOwnerCommand;
-use App\Bus\Contracts\JournalCommands;
+use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use Illuminate\Console\Command;
 use Illuminate\Container\Attributes\Config;
@@ -24,7 +24,7 @@ final class ProvisionOwnerCommand extends Command
     public function handle(
         #[Config('journal.access.owner_email')]
         string|null $email,
-        JournalCommands $commands,
+        JournalCommandDispatcher $commands,
     ): int {
         if ($email === null || $email === '') {
             $this->error('No owner email is set, so no owner account is made.');

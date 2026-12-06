@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Tests\Support\RequirePhaseTests;
+use Tests\Support\RequirePhaseTest;
 
 require dirname(__DIR__, 2).'/vendor/autoload.php';
 
@@ -16,14 +16,14 @@ if (! is_string($given) || $given === '') {
 
 $files = explode(',', $given);
 
-$missing = RequirePhaseTests::missingTests($files);
+$missing = RequirePhaseTest::missingTests($files);
 
 if ($missing !== []) {
     fwrite(STDERR, 'These phase test files are missing or hold no test: '.implode(', ', $missing)."\n");
     exit(1);
 }
 
-passthru(implode(' ', array_map(escapeshellarg(...), RequirePhaseTests::command($files))), $exitCode);
+passthru(implode(' ', array_map(escapeshellarg(...), RequirePhaseTest::command($files))), $exitCode);
 
 if ($exitCode !== 0 || ! isset($options['full'])) {
     exit($exitCode);

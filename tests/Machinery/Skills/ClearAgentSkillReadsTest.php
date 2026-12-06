@@ -10,7 +10,7 @@ use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Resolvers\Skills\Scopes\NewestSessionReadsScope;
 use App\Resolvers\Skills\SkillReadEntryResolver;
 use App\Skills\Enums\ReadEvidence;
-use App\Skills\Listeners\ClearAgentSkillReads;
+use App\Skills\Listeners\ClearAgentSkillRead;
 use App\Skills\Models\SkillReadEntry;
 use App\States\Data\StackTarget;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -22,7 +22,7 @@ use Tests\TestCase;
  * A session start leaves its agent with no skill read on record, a clear or a compaction keeps them, and another
  * agent's reads stay.
  */
-#[TestsMachinery(ClearAgentSkillReads::class)]
+#[TestsMachinery(ClearAgentSkillRead::class)]
 final class ClearAgentSkillReadsTest extends TestCase
 {
     use RefreshHookDatabase;
@@ -70,7 +70,7 @@ final class ClearAgentSkillReadsTest extends TestCase
 
     private function boundary(AgentSession $session, ContextStartType $type): void
     {
-        $this->app->make(ClearAgentSkillReads::class)->handle(new ContextStarted(
+        $this->app->make(ClearAgentSkillRead::class)->handle(new ContextStarted(
             new StackTarget($session->agent_id, $session->id),
             'hook-'.bin2hex(random_bytes(4)),
             $type,

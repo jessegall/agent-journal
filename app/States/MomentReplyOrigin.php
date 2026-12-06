@@ -8,7 +8,7 @@ use App\Bus\Contracts\ChildOperation;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\ResultOrigin;
 use App\Bus\Exceptions\HandlerResultRefused;
-use App\Bus\Results\ChildCommands;
+use App\Bus\Results\ChildCommandDeclaration;
 use App\States\Behaviors\Behaviour;
 use App\States\Concerns\NamesReplyMethod;
 use App\States\Contracts\Events\Event;
@@ -31,7 +31,7 @@ final readonly class MomentReplyOrigin implements ResultOrigin
         private StateParticipant $receiver,
         private string $method,
         private StackTarget $target,
-        private ChildCommands $children,
+        private ChildCommandDeclaration $children,
     ) {}
 
     public function isCommand(): bool

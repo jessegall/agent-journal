@@ -7,7 +7,7 @@ namespace Tests\Support;
 use App\Agents\Inputs\StopRequested;
 use App\Bus\Command;
 use App\Drivers\Hooks\Enums\ReplyType;
-use App\Drivers\Inputs\Dtos\StopDetails;
+use App\Drivers\Inputs\Dtos\StopDetail;
 use App\Sessions\States\ProfileState;
 use App\States\Contracts\Events\Event as JournalEvent;
 use App\States\Data\StackTarget;
@@ -38,7 +38,7 @@ trait RequestsTheProfileState
     {
         $hook = new HookIdentity($start->agent->id, $start->session->id, $stopId, 'digest');
         $start->startRequest($this->app);
-        $stop = new StopRequested($hook, new StopDetails('turn', false, ''));
+        $stop = new StopRequested($hook, new StopDetail('turn', false, ''));
         $reply = HookReplyOrigin::replying(
             $this->profileStateOf($start)->onStopRequested($stop),
             ProfileState::class,

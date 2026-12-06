@@ -6,13 +6,13 @@ namespace App\Sharing\Commands\ApproveShareRequest;
 
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Support\Share\ShareDuration;
-use App\Sharing\Support\Share\ShareGrants;
+use App\Sharing\Support\Share\ShareGrantWriter;
 use App\Sharing\Support\ShareSummary;
 
 final readonly class ApproveShareRequestHandler extends SharingCommandHandler
 {
     public function __construct(
-        private ShareGrants $grants,
+        private ShareGrantWriter $grants,
     ) {}
 
     public function handle(ApproveShareRequestCommand $command): ShareSummary

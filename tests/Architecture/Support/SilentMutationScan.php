@@ -39,7 +39,7 @@ final readonly class SilentMutationScan implements FileScan
     public function resultsIn(ParsedFile $file): array
     {
         $silent = [];
-        $sections = ModelSections::of($file->code);
+        $sections = ModelSectionScan::of($file->code);
 
         foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
             $methods = $this->methodsOf($class);

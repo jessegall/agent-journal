@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Domain\Documents\Commands\EditDocument\EditDocumentCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -32,7 +32,7 @@ final class EditDocumentTool extends DraftWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): EditDocumentCommand
+    protected function command(ToolArgumentSet $arguments): EditDocumentCommand
     {
         $draft = $this->target($arguments, $arguments->positiveInteger('expected_revision'));
         $section = $arguments->text('section');

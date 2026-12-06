@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Web;
 
-use App\Http\Middleware\RecordRequests;
+use App\Http\Middleware\RecordRequest;
 use App\Http\Models\RequestLogEntry;
 use App\Http\Requests\Log\RequestMask;
 use Illuminate\Database\QueryException;
@@ -20,7 +20,7 @@ use Tests\TestCase;
  * Every request is kept only once its response has gone out, with what it read, with secret paths, headers and fields
  * masked at any depth, and the log keeps no more than its newest requests.
  */
-#[TestsMachinery(RecordRequests::class)]
+#[TestsMachinery(RecordRequest::class)]
 final class RecordRequestsTest extends TestCase
 {
     use RefreshHookDatabase;
@@ -39,7 +39,7 @@ final class RecordRequestsTest extends TestCase
     public function test_a_request_is_kept_after_its_response_with_its_secrets_masked(): void
     {
         $request = $this->jsonRequest(['title' => 'Plan', 'account' => ['api_key' => 'sk-1', 'label' => 'Main']]);
-        $middleware = $this->app->make(RecordRequests::class);
+        $middleware = $this->app->make(RecordRequest::class);
 
         $response = $middleware->handle($request, fn () => new JsonResponse(['token' => 'tk-1', 'id' => 7], 201));
         $keptBeforeTheResponse = RequestLogEntry::query()->count();
@@ -63,7 +63,7 @@ final class RecordRequestsTest extends TestCase
         Exceptions::fake();
         Schema::drop('request_logs');
         $request = $this->jsonRequest(['title' => 'Plan']);
-        $middleware = $this->app->make(RecordRequests::class);
+        $middleware = $this->app->make(RecordRequest::class);
 
         $middleware->terminate($request, $middleware->handle($request, fn () => new JsonResponse([])));
 
@@ -73,7 +73,7 @@ final class RecordRequestsTest extends TestCase
     public function test_the_log_keeps_only_its_newest_requests(): void
     {
         config(['journal.request_log.limit' => 2]);
-        $middleware = $this->app->make(RecordRequests::class);
+        $middleware = $this->app->make(RecordRequest::class);
 
         foreach (['first', 'second', 'third'] as $title) {
             $request = $this->jsonRequest(['title' => $title]);

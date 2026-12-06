@@ -18,7 +18,7 @@ use Domain\Documents\Tests\TestCase;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * The owner opens a draft that a session left unsaveable as a new draft of its document, holding its text; a draft
@@ -59,7 +59,7 @@ final class RecoverDraftTest extends TestCase
         $subagent = $this->journal->agentCalled('Document editor');
         $this->journal->actAsAgentIds($subagent->id, $editor->session->id);
         $document = $this->journal->run(
-            new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),
+            new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjectFactory::local()->id),
         )->get();
         $opened = $this->journal->run(new OpenDocumentCommand($document->id, 1))->get();
         $target = new DraftTarget($document->id, $opened->token, $opened->version);

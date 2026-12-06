@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http;
 
-use App\Http\Dtos\LiveListeners;
+use App\Http\Dtos\LiveListenerList;
 use Closure;
 use Inertia\AlwaysProp;
 use Inertia\LiveProp;
@@ -57,7 +57,7 @@ final class ContextLazy extends ConditionalLazy
     /**
      * A prop read on a full visit or a partial reload that names it, and read again when one of the events arrives.
      */
-    public static function live(Closure $read, LiveListeners $listeners): self
+    public static function live(Closure $read, LiveListenerList $listeners): self
     {
         return new self(fn () => true, fn () => new LiveProp($read, $listeners->events, $listeners->channel));
     }

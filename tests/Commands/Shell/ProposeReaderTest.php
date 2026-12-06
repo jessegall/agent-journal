@@ -16,7 +16,7 @@ use App\Shell\Exceptions\ReaderDefinitionInvalid;
 use App\Shell\Exceptions\ReaderProposalRefused;
 use App\Shell\Models\ShellRequest;
 use Tests\Fixtures\Agents\TestStart;
-use Tests\Fixtures\Processes\AcmeDeclarations;
+use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Processes\ProcessOutputDisk;
 use Tests\Support\RefreshHookDatabase;
@@ -55,7 +55,7 @@ final class ProposeReaderTest extends TestCase
             RequestPauseReason::UnknownCommand,
         ))->get();
         $this->journal->actAs('Test agent')->run(
-            new ProposeShellRuleCommand($requestId, 'request-1', AcmeDeclarations::proposedVerify()),
+            new ProposeShellRuleCommand($requestId, 'request-1', AcmeDeclaration::proposedVerify()),
         );
         $this->request = ShellRequest::query()->findOrFail($requestId);
     }

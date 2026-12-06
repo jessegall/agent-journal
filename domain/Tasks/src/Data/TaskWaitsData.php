@@ -6,7 +6,7 @@ namespace Domain\Tasks\Data;
 
 use App\Support\ActorNameRegistry;
 use Domain\Tasks\Dtos\TaskWaitLink;
-use Domain\Tasks\Dtos\TaskWaitRelationships;
+use Domain\Tasks\Dtos\TaskWaitRelationship;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -28,7 +28,7 @@ final class TaskWaitsData extends Data
         public readonly array $holdsUp,
     ) {}
 
-    public static function ofWaits(TaskWaitRelationships $waits, ActorNameRegistry $names): self
+    public static function ofWaits(TaskWaitRelationship $waits, ActorNameRegistry $names): self
     {
         $waitsFor = array_map(fn (TaskWaitLink $link) => TaskWaitItemData::ofLink($link, $names), $waits->waitsFor);
         $holdsUp = array_map(fn (TaskWaitLink $link) => TaskWaitItemData::ofLink($link, $names), $waits->holdsUp);

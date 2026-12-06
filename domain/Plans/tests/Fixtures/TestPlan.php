@@ -12,7 +12,7 @@ use Domain\Plans\Enums\PlanStatus;
  */
 final readonly class TestPlan
 {
-    public function __construct(private PlanFixtures $plans, private string $name) {}
+    public function __construct(private PlanFixtureBuilder $plans, private string $name) {}
 
     /**
      * A new phase of the plan under the name, titled as given or by its name.

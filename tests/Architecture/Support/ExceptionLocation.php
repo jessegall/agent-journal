@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\Reflector;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Throwable;
 
@@ -23,7 +23,7 @@ final class ExceptionLocation
     public static function misplacedIn(array $folders): array
     {
         $paths = array_values(
-            array_filter(DomainFiles::in($folders), fn (string $path) => basename(dirname($path)) !== 'Exceptions'),
+            array_filter(DomainFileReader::in($folders), fn (string $path) => basename(dirname($path)) !== 'Exceptions'),
         );
         $misplacedExceptions = array_values(
             array_filter(

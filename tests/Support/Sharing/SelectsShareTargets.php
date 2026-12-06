@@ -7,7 +7,7 @@ namespace Tests\Support\Sharing;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Support\Share\ConsumedPreview;
 use App\Sharing\Support\Share\Data\ShareSelectedTarget;
-use App\Sharing\Support\Share\ShareCandidates;
+use App\Sharing\Support\Share\ShareCandidateReader;
 use App\Sharing\Support\Share\ShareLinkedCandidate;
 use App\Support\Data\RecordIdentity;
 use App\Support\ShareRecordCard;
@@ -31,6 +31,6 @@ trait SelectsShareTargets
 
         $root = new ShareRecordCard($source, 'Source', '1');
 
-        return new ConsumedPreview($configuration, $source, [$target], new ShareCandidates($root, [$candidate]));
+        return new ConsumedPreview($configuration, $source, [$target], new ShareCandidateReader($root, [$candidate]));
     }
 }

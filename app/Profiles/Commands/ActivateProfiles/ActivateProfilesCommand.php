@@ -7,7 +7,7 @@ namespace App\Profiles\Commands\ActivateProfiles;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Profiles\Data\ProfileActivation;
-use App\Profiles\Dtos\DraftExpectations;
+use App\Profiles\Dtos\DraftExpectation;
 use App\Profiles\Policies\ProfilePolicy;
 use App\Profiles\ProfileCommand;
 use App\Profiles\ProfileProposal;
@@ -23,6 +23,6 @@ final readonly class ActivateProfilesCommand extends ProfileCommand
 {
     public function __construct(
         public ProfileProposal $proposal,
-        public DraftExpectations $drafts = new DraftExpectations(),
+        public DraftExpectation $drafts = new DraftExpectation(),
     ) {}
 }

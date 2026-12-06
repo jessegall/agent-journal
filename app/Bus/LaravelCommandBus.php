@@ -27,7 +27,7 @@ final readonly class LaravelCommandBus implements CommandBus, GuardedCommandBus
         private Dispatcher $dispatcher,
         private CommandRegistry $registry,
         private Container $container,
-        private CommandOriginChecks $origins,
+        private CommandOriginCheckSupplier $origins,
     ) {}
 
     /**
@@ -36,7 +36,7 @@ final readonly class LaravelCommandBus implements CommandBus, GuardedCommandBus
     public static function forRequest(
         Container $container,
         CommandRegistry $registry,
-        CommandOriginChecks $origins,
+        CommandOriginCheckSupplier $origins,
         MiddlewareRunner $middleware,
     ): self {
         $dispatcher = new Dispatcher($container);

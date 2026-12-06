@@ -8,11 +8,11 @@ use Domain\Sequences\Commands\ChangeSequence\ChangeSequenceCommand;
 use Domain\Sequences\Dtos\SequenceStep;
 use Domain\Sequences\Exceptions\SequenceChangedMeanwhile;
 use Domain\Sequences\Models\Sequence;
-use Domain\Sequences\Tests\Fixtures\SequenceFixtures;
+use Domain\Sequences\Tests\Fixtures\SequenceFixtureBuilder;
 use Domain\Sequences\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * A user changes a sequence at the version they opened: it goes one version on and a run it already started keeps
@@ -35,13 +35,13 @@ final class ChangeSequenceTest extends TestCase
             'Release',
             'Ship a version',
             [self::step('tests')],
-            TestProjects::localOwner(),
+            TestProjectFactory::localOwner(),
         );
     }
 
     public function test_a_change_goes_one_version_on_and_a_started_run_keeps_its_steps(): void
     {
-        $run = $this->journal->fixtures(SequenceFixtures::class)->createRun('Release', ['tests']);
+        $run = $this->journal->fixtures(SequenceFixtureBuilder::class)->createRun('Release', ['tests']);
         $run->sequence()->associate($this->sequence)->save();
 
         $this->journal->run(

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\ActorCategoryScan;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -31,7 +31,7 @@ final class ActorCategoryRuleTest extends TestCase
 
     public function test_no_code_chooses_behaviour_by_the_type_of_actor(): void
     {
-        $files = DomainFiles::in([app_path(), ...DomainFiles::domainCode()]);
+        $files = DomainFileReader::in([app_path(), ...DomainFileReader::domainCode()]);
         $judged = array_filter($files, self::isJudged(...));
         $results = ScanCache::findings(new ActorCategoryScan(), array_values($judged));
 

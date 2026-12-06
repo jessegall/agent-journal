@@ -9,10 +9,10 @@ use App\Inboxes\Events\InboxOpened;
 use App\States\AgentStack;
 use App\States\Contracts\FrameFactory;
 use App\States\Data\StackTarget;
-use App\States\Declarations\BehaviourTypes;
+use App\States\Declarations\BehaviourTypeRegistry;
 use App\States\Declarations\StateEventDeclaration;
-use App\States\Declarations\StateEvents;
-use App\States\Declarations\StateMethods;
+use App\States\Declarations\StateEventRegistry;
+use App\States\Declarations\StateMethodRegistry;
 use App\States\Frames\Frame;
 use App\States\StateMethodSelector;
 use App\Support\Files\Contracts\FileService;
@@ -27,17 +27,17 @@ final class BehaviourEventSelectionTest extends TestCase
     public function test_the_inherited_declaration_indexes_a_behaviour_only_listener_once(): void
     {
         $files = $this->app->make(FileService::class);
-        $types = new BehaviourTypes(Reflector::factory(), $files);
+        $types = new BehaviourTypeRegistry(Reflector::factory(), $files);
         $state = InheritedInboxBehaviourState::class;
         $event = new InboxOpened('inbox');
-        $methods = new StateMethods();
+        $methods = new StateMethodRegistry();
 
         self::assertSame([InboxBehaviour::class], $types->of($state));
         self::assertTrue($methods->methodFor($state, $event)->isEmpty());
 
         $listener = $methods->methodFor(InboxBehaviour::class, $event)->get();
         $declaration = new StateEventDeclaration(InboxOpened::class, $listener, 'Core', 'inbox.fixture');
-        $events = new StateEvents([$declaration]);
+        $events = new StateEventRegistry([$declaration]);
 
         self::assertSame(['inbox.fixture'], $events->nativeTypesFor($event));
         self::assertTrue($events->contains($event, 'inbox.fixture', $listener));
@@ -46,7 +46,7 @@ final class BehaviourEventSelectionTest extends TestCase
 
     public function test_each_present_instance_receives_the_fact_and_keeps_its_slot(): void
     {
-        $selector = new StateMethodSelector(new StateMethods());
+        $selector = new StateMethodSelector(new StateMethodRegistry());
         $event = new InboxOpened('inbox');
         self::assertSame([], $selector->forEvent($this->stack(false), $event));
 

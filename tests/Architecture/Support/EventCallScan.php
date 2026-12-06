@@ -297,7 +297,7 @@ final readonly class EventCallScan implements FileScan
             return [$made, null];
         }
 
-        $receivers = MethodReceivers::of($type, false, $method);
+        $receivers = MethodReceiverReader::of($type, false, $method);
         $value = $receivers->valueOf($event);
         $isReturned = ($value instanceof Expr\MethodCall || $value instanceof Expr\NullsafeMethodCall)
             && $value->name instanceof Identifier;

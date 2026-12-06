@@ -9,12 +9,12 @@ use Domain\Plans\Commands\RecordPhaseCheck\RecordPhaseCheckCommand;
 use Domain\Plans\Exceptions\PhaseCheckRefused;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseCheck;
-use Domain\Plans\Tests\Fixtures\PlanFixtures;
+use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\Fixtures\TestPhase;
 use Domain\Plans\Tests\Fixtures\TestPlan;
 use Domain\Plans\Tests\TestCase;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Processes\RunsAcmeRequests;
 use Tests\Support\RefreshHookDatabase;
@@ -40,9 +40,9 @@ final class RecordPhaseCheckTest extends TestCase
         parent::setUp();
 
         $this->journal->owner();
-        $this->task = $this->journal->fixtures(TaskFixtures::class)->createTask('Write it');
+        $this->task = $this->journal->fixtures(TaskFixtureBuilder::class)->createTask('Write it');
 
-        $this->phase = $this->journal->fixtures(PlanFixtures::class)
+        $this->phase = $this->journal->fixtures(PlanFixtureBuilder::class)
             ->plan('Checked phase')
             ->withPlan('Checked phase', fn (TestPlan $plan) => $plan
                 ->addPhase('Build')->withPhase('Build', fn (TestPhase $phase) => $phase

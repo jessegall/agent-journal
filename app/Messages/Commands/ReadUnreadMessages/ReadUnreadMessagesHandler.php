@@ -8,11 +8,11 @@ use App\Actors\ActorReference;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Messages\Commands\AssignFirstReadWork\AssignFirstReadWorkCommand;
-use App\Messages\Message\MessageParticipants;
+use App\Messages\Message\MessageParticipantSource;
 use App\Messages\Models\Message;
 use App\Messages\Models\MessageReadEntry;
 use App\Messages\ShownMessage;
-use App\Messages\ShownMessages;
+use App\Messages\ShownMessageList;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Support\Resolver\Attributes\Locked;
@@ -30,7 +30,7 @@ final readonly class ReadUnreadMessagesHandler implements CommandHandler
 {
     public function __construct(
         private ServerClock $clock,
-        private MessageParticipants $participants,
+        private MessageParticipantSource $participants,
         #[Resolver]
         private InboxMemberResolver $inboxMemberResolver,
         #[Resolver]
@@ -40,7 +40,7 @@ final readonly class ReadUnreadMessagesHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, AssignFirstReadWorkCommand, null, ShownMessages>
+     * @return Generator<int, AssignFirstReadWorkCommand, null, ShownMessageList>
      */
     public function handle(ReadUnreadMessagesCommand $command): Generator
     {
@@ -80,10 +80,10 @@ final readonly class ReadUnreadMessagesHandler implements CommandHandler
     }
 
     /** @param Collection<int, Message> $readable */
-    private function shown(Collection $readable): ShownMessages
+    private function shown(Collection $readable): ShownMessageList
     {
         $messages = $readable->map(ShownMessage::of(...))->all();
 
-        return new ShownMessages(array_values($messages));
+        return new ShownMessageList(array_values($messages));
     }
 }

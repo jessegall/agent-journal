@@ -6,7 +6,7 @@ namespace Tests\Machinery\Seeding;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\AgentSession;
-use App\Drivers\Hooks\DriverCapabilities;
+use App\Drivers\Hooks\DriverCapability;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Providers\DomainEventServiceProvider;
@@ -15,8 +15,8 @@ use PHPUnit\Framework\AssertionFailedError;
 use Tests\Fixtures\Domains\Counting\CountingDomain;
 use Tests\Fixtures\Domains\Counting\Events\SubjectSeen;
 use Tests\Fixtures\Domains\Counting\States\CountFactsState;
-use Tests\Fixtures\Hooks\InMemoryTasks;
 use Tests\Fixtures\Hooks\InMemoryTaskState;
+use Tests\Fixtures\Hooks\InMemoryTaskStore;
 use Tests\Fixtures\Hooks\Ticks\ScriptedOccurrenceGuard;
 use Tests\Fixtures\Hooks\Ticks\ScriptedTickState;
 use Tests\Fixtures\Hooks\Ticks\TickScript;
@@ -65,7 +65,7 @@ final class TestJournalStatesTest extends TestCase
         $this->ticks = new TickScript();
         $this->app->instance(TickScript::class, $this->ticks);
         $this->app->instance(ScriptedOccurrenceGuard::class, new ScriptedOccurrenceGuard());
-        $this->app->instance(InMemoryTasks::class, new InMemoryTasks([42]));
+        $this->app->instance(InMemoryTaskStore::class, new InMemoryTaskStore([42]));
         $this->journal->owner()->agent('Writer');
     }
 
@@ -82,7 +82,7 @@ final class TestJournalStatesTest extends TestCase
 
     public function test_a_push_the_engine_keeps_on_one_frame_binds_that_frame(): void
     {
-        $task = new InMemoryTaskState(42, 1, $this->app->make(InMemoryTasks::class));
+        $task = new InMemoryTaskState(42, 1, $this->app->make(InMemoryTaskStore::class));
 
         $this->journal
             ->pushState('Writer', $task)
@@ -106,7 +106,7 @@ final class TestJournalStatesTest extends TestCase
     public function test_a_hook_that_fails_still_puts_the_previous_actor_back(): void
     {
         $this->journal->actAs('Owner');
-        $silent = new DriverCapabilities('Silent driver', 'no replies', [], RewriteSupport::WithoutApproval);
+        $silent = new DriverCapability('Silent driver', 'no replies', [], RewriteSupport::WithoutApproval);
 
         $this->assertThrows(
             fn () => $this->journal
@@ -216,7 +216,7 @@ final class TestJournalStatesTest extends TestCase
     public function test_a_hook_replied_through_the_journal_is_the_reply_of_the_stack(): void
     {
         $this->journal->pushState($this->writerSession(), $this->counting('a', 1));
-        $driver = new DriverCapabilities('Test driver', 'stop replies', ['onStopRequested'], RewriteSupport::WithoutApproval);
+        $driver = new DriverCapability('Test driver', 'stop replies', ['onStopRequested'], RewriteSupport::WithoutApproval);
 
         $reply = $this->journal->replyHook(
             $this->writerSession(),

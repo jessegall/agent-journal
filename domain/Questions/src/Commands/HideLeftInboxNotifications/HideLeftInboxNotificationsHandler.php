@@ -6,7 +6,7 @@ namespace Domain\Questions\Commands\HideLeftInboxNotifications;
 
 use App\Notifications\Contracts\NotificationService as NotificationServiceContract;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
-use Domain\Questions\Dtos\QuestionNotificationKeys;
+use Domain\Questions\Dtos\QuestionNotificationKey;
 use Domain\Questions\Models\Question;
 
 final readonly class HideLeftInboxNotificationsHandler extends QuestionCommandHandler
@@ -21,7 +21,7 @@ final readonly class HideLeftInboxNotificationsHandler extends QuestionCommandHa
             ->ofTarget($recipient->id)->keys();
 
         return $this->notifications->cancelTargets(
-            QuestionNotificationKeys::target(),
+            QuestionNotificationKey::target(),
             $questions,
             $recipient,
             HideLeftInboxNotificationsCommand::BATCH,

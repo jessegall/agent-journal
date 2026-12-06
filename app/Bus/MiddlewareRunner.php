@@ -11,7 +11,7 @@ use App\Bus\Contracts\CommandEnd as CommandEndContract;
 use App\Bus\Contracts\CommandMiddleware;
 use App\Bus\Exceptions\DomainDisabled;
 use App\Domains\Contracts\DomainAvailability;
-use App\Domains\DependedDomains;
+use App\Domains\DependedDomainCheck;
 use App\States\Engine\Enums\CommandAdmissionStage;
 use App\States\Engine\Enums\MiddlewareStage;
 use App\Support\CommandRegistry;
@@ -34,7 +34,7 @@ final readonly class MiddlewareRunner
         private CommandAdmission $admission,
         private Publication $publication,
         private CommandEndContract $end,
-        private DependedDomains $dependedDomains,
+        private DependedDomainCheck $dependedDomains,
     ) {}
 
     /**

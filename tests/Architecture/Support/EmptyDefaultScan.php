@@ -90,10 +90,10 @@ final readonly class EmptyDefaultScan implements FileScan
             return false;
         }
 
-        $types = new DeclaredTypes(static fn () => null)->typesOf($call->var);
+        $types = new DeclaredTypeReader(static fn () => null)->typesOf($call->var);
 
         if ($call->var instanceof Expr\Variable && $call->var->name === 'this') {
-            $class = DeclaredTypes::enclosing($call, Class_::class);
+            $class = DeclaredTypeReader::enclosing($call, Class_::class);
             $types = $class instanceof Class_ && $class->extends !== null ? [$class->extends->toString()] : [];
         }
 
@@ -102,7 +102,7 @@ final readonly class EmptyDefaultScan implements FileScan
 
     private static function readsAssignedInput(Expr\Variable $variable, int $depth): bool
     {
-        $scope = DeclaredTypes::enclosing($variable, FunctionLike::class);
+        $scope = DeclaredTypeReader::enclosing($variable, FunctionLike::class);
 
         if (! $scope instanceof FunctionLike || ! is_string($variable->name)) {
             return false;
@@ -123,6 +123,6 @@ final readonly class EmptyDefaultScan implements FileScan
         return $assignment->var instanceof Expr\Variable
             && $assignment->var->name === $variable->name
             && $assignment->getEndFilePos() < $variable->getStartFilePos()
-            && DeclaredTypes::enclosing($assignment, FunctionLike::class) === $scope;
+            && DeclaredTypeReader::enclosing($assignment, FunctionLike::class) === $scope;
     }
 }

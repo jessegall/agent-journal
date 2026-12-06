@@ -18,7 +18,7 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class SignInReceiptQuery
 {
     public function __construct(
-        private CallerReceipts $receipts,
+        private CallerReceiptReader $receipts,
         #[Resolver]
         private SignInAttemptResolver $signInAttemptResolver,
     ) {}

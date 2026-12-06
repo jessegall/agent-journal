@@ -38,7 +38,7 @@ use PhpOption\Some;
  */
 abstract class ModelResolver extends DelegatingResolver implements RecordsResolver, ScopeSource
 {
-    private ResolverOptions $options;
+    private ReadRestriction $options;
 
     /**
      * How a made resolver reads its records from the subject's query; a bare subject, made only for its scopes, has none.
@@ -58,7 +58,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      */
     final public function __construct(public readonly array $scopes = [])
     {
-        $this->options = ResolverOptions::unlocked();
+        $this->options = ReadRestriction::unlocked();
         $this->selection = None::create();
     }
 
@@ -83,7 +83,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     {
         $made = static::__callStatic($scopeName, $arguments);
 
-        if ($made instanceof ScopedRecords) {
+        if ($made instanceof ScopedRecordSelection) {
             return $made->withOptions($this->options);
         }
 
@@ -98,7 +98,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      * This resolver, reading inside the options' scopes and under their lock: what an injected resolver hands the
      * readers its makers make.
      */
-    final public function carrying(ResolverOptions $options): static
+    final public function carrying(ReadRestriction $options): static
     {
         return clone ($this, ['options' => $options]);
     }
@@ -106,7 +106,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     /**
      * The subject as an attribute injects it: a resolver whose makers carry the attribute's options.
      */
-    public static function injected(ResolverOptions $options): static
+    public static function injected(ReadRestriction $options): static
     {
         return clone (new static(), ['options' => $options]);
     }
@@ -117,7 +117,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      */
     public static function locking(): static
     {
-        $options = ResolverOptions::lockedAs(ReadLock::Update);
+        $options = ReadRestriction::lockedAs(ReadLock::Update);
 
         return static::injected($options);
     }
@@ -326,7 +326,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      */
     final protected static function scopedQuery(JournalBuilder $query, callable|RecordScope $scope): JournalBuilder
     {
-        ScopedRecords::apply($query, $scope);
+        ScopedRecordSelection::apply($query, $scope);
 
         if ($query->getQuery()->orders === null || $query->getQuery()->orders === []) {
             $query->orderBy($query->getModel()->getQualifiedKeyName());

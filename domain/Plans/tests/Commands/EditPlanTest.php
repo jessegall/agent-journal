@@ -9,7 +9,7 @@ use Domain\Plans\Commands\EditPlan\EditPlanCommand;
 use Domain\Plans\Enums\PlanType;
 use Domain\Plans\Exceptions\PlanRevisionChanged;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Tests\Fixtures\PlanFixtures;
+use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -32,7 +32,7 @@ final class EditPlanTest extends TestCase
 
         $this->journal->owner();
 
-        $this->plan = $this->journal->fixtures(PlanFixtures::class)
+        $this->plan = $this->journal->fixtures(PlanFixtureBuilder::class)
             ->createPlan('First', 'First brief', PlanType::Build);
     }
 

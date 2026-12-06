@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware\Sharing;
 
-use App\Http\Responses\PrivateResponseHeaders;
+use App\Http\Responses\PrivateResponseHeaderSet;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,7 +23,7 @@ final readonly class SecureShareResponse
             $response->headers->removeCookie($cookie->getName(), $cookie->getPath(), $cookie->getDomain());
         }
 
-        $response->headers->add(PrivateResponseHeaders::HEADERS);
+        $response->headers->add(PrivateResponseHeaderSet::HEADERS);
 
         return $response;
     }

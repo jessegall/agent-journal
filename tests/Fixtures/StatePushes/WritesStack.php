@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Fixtures\StatePushes;
 
 use App\Agents\Models\AgentStackRecord;
-use App\Bus\Contracts\StatePushes as Pushes;
+use App\Bus\Contracts\StatePushOwner as Pushes;
 use App\States\AgentStack;
 use App\States\AgentState;
 use App\States\Data\StackTarget;
-use App\Support\Storage\FrameRecords;
-use App\Support\Ticks\TickingTypes;
+use App\Support\Storage\FrameRecordList;
+use App\Support\Ticks\TickingTypeList;
 use Illuminate\Support\Collection;
 
 final readonly class WritesStack
@@ -32,7 +32,7 @@ final readonly class WritesStack
         $items->push($state);
     }
 
-    public function store(StackTarget $target, FrameRecords $records, TickingTypes $ticking): void
+    public function store(StackTarget $target, FrameRecordList $records, TickingTypeList $ticking): void
     {
         AgentStackRecord::create($target, $records, $ticking);
     }

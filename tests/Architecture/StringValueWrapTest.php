@@ -7,7 +7,7 @@ namespace Tests\Architecture;
 use App\Support\Reflection\Reflector;
 use App\Support\Values\Contracts\StringValue;
 use Tests\Architecture\Support\StringValueWrapScan;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -27,7 +27,7 @@ final class StringValueWrapTest extends TestCase
 
     public function test_no_caller_wraps_a_property_in_its_string_value(): void
     {
-        $folders = [app_path(), ...DomainFiles::domainCode()];
+        $folders = [app_path(), ...DomainFileReader::domainCode()];
 
         $this->assertNoResults(self::wrapsIn($folders), 'Type the property as its value object through a cast.');
     }

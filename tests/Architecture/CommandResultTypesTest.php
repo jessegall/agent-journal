@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\CommandResultTypeScan;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -31,7 +31,7 @@ final class CommandResultTypesTest extends TestCase
 
     public function test_every_command_declares_a_result_that_holds_no_null(): void
     {
-        $this->assertNoResults(self::faultsIn([app_path(), ...DomainFiles::domainCode()]));
+        $this->assertNoResults(self::faultsIn([app_path(), ...DomainFileReader::domainCode()]));
     }
 
     private static function finding(string $file, int $line, string $fault): string

@@ -1,0 +1,89 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Drivers\ScriptTest;
+
+use App\Drivers\Contracts\DriverAdapterRegistry;
+use App\Drivers\Hooks\Dtos\HookPayload;
+use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Scripts\Data\ScriptScenario;
+use App\Scripts\Data\ScriptScenarioStep;
+use App\Support\Files\Contracts\FileService;
+use App\Support\Files\Dtos\FilePath;
+use App\Support\Files\Enums\RootFolder;
+
+final readonly class ScriptRecordingStore
+{
+    private const array EDITABLE = [
+        'prompt' => true,
+        'last_assistant_message' => true,
+        'stop_hook_active' => true,
+    ];
+
+    public function __construct(private FileService $files, private DriverAdapterRegistry $adapters) {}
+
+    /**
+     * @return array<string, array<string, string>>
+     */
+    public function playInputs(): array
+    {
+        $inputs = [];
+
+        foreach ($this->adapters->all() as $adapter) {
+            $protocol = $adapter::hookProtocol();
+            $inputs[$protocol] = array_map($this->editableInput(...), $this->recordingsOf($protocol));
+        }
+
+        return $inputs;
+    }
+
+    /**
+     * @param  array<string, mixed>  $recorded
+     */
+    private function editableInput(array $recorded): string
+    {
+        $payload = array_intersect_key($recorded, self::EDITABLE);
+
+        return json_encode((object) $payload, JSON_THROW_ON_ERROR);
+    }
+
+    public function pin(ScriptScenario $scenario): ScriptScenario
+    {
+        if (! $this->adapters->supports($scenario->protocol)) {
+            throw ProfileDraftRefused::invalidScenario();
+        }
+
+        $recordings = $this->recordingsOf($scenario->protocol);
+        $steps = array_map(fn (ScriptScenarioStep $step) => $this->pinStep($step, $recordings), $scenario->steps);
+
+        return $scenario->withSteps($steps);
+    }
+
+    /**
+     * @param  array<string, array<string, mixed>>  $recordings
+     */
+    private function pinStep(ScriptScenarioStep $step, array $recordings): ScriptScenarioStep
+    {
+        if (str_starts_with($step->trigger, 'EVENT ')) {
+            return $step;
+        }
+
+        $recorded = $recordings[$step->trigger] ?? throw ProfileDraftRefused::invalidScenario();
+        $overrides = array_intersect_key($step->payloadFields(), self::EDITABLE);
+        $payload = array_replace($recorded, $overrides);
+        HookPayload::validate($payload);
+
+        return $step->withPayloadFields($payload);
+    }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    private function recordingsOf(string $protocol): array
+    {
+        $path = FilePath::in(RootFolder::Project, "app/Drivers/ScriptTest/recordings/{$protocol}.json");
+
+        return $this->files->readJson($path);
+    }
+}

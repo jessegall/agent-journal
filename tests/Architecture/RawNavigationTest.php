@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\FrontendFiles;
+use Tests\Architecture\Support\FrontendFileList;
 use Tests\Architecture\Support\RawNavigationScan;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -14,7 +14,7 @@ final class RawNavigationTest extends TestCase
     #[TimeLimit(seconds: 15, reason: 'It scans frontend sources in the core and its domains.')]
     public function test_pages_navigate_and_reload_through_inertia(): void
     {
-        $files = new FrontendFiles(base_path());
+        $files = new FrontendFileList(base_path());
         $paths = $files->paths(['js', 'ts', 'vue']);
         $sources = [];
 

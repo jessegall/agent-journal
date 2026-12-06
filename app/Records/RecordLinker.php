@@ -10,7 +10,7 @@ use App\Records\Contracts\RecordLinker as RecordLinkerContract;
 use App\Records\Contracts\RecordRepository;
 use App\Records\Models\Link;
 use App\Resolvers\Records\LinkResolver;
-use App\Support\ActiveEventUnits;
+use App\Support\ActiveEventUnitRegistry;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\Resolver\Attributes\Resolver;
@@ -23,7 +23,7 @@ final readonly class RecordLinker implements RecordLinkerContract
         private RecordRepository $records,
         private CommandTransaction $transaction,
         private LinkRemoval $removal,
-        private ActiveEventUnits $units,
+        private ActiveEventUnitRegistry $units,
         private ConnectionInterface $database,
         #[Resolver]
         private LinkResolver $linkResolver,

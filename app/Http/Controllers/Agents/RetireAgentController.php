@@ -9,7 +9,7 @@ use App\Assignments\Data\AssignmentResultData;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Agents\RetireAgentRequest;
-use App\Support\AssignmentHolders;
+use App\Support\AssignmentHolderReader;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -24,7 +24,7 @@ final readonly class RetireAgentController
 
         $assignmentResultData = AssignmentResultData::of(
             $change,
-            new AssignmentHolders([]),
+            new AssignmentHolderReader([]),
         );
 
         return new JsonResponse(

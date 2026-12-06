@@ -6,8 +6,8 @@ namespace Domain\Rules\Contracts;
 
 use Domain\Rules\Data\RuleList;
 use Domain\Rules\Data\RuleView;
-use Domain\Rules\Dtos\RuleDetails;
-use Domain\Rules\Dtos\RuleFilters;
+use Domain\Rules\Dtos\RuleDetail;
+use Domain\Rules\Dtos\RuleFilter;
 use Domain\Rules\Exceptions\RuleMissing;
 use PhpOption\Option;
 
@@ -19,7 +19,7 @@ interface RuleRepository
     /**
      * The rules that match the filters.
      */
-    public function list(RuleFilters $filters): RuleList;
+    public function list(RuleFilter $filters): RuleList;
 
     /**
      * The rule as a list shows it, none when it is gone.
@@ -36,7 +36,7 @@ interface RuleRepository
     /**
      * @throws RuleMissing
      */
-    public function rule(string $ruleId): RuleDetails;
+    public function rule(string $ruleId): RuleDetail;
 
     /**
      * How many rules hold now.

@@ -16,7 +16,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -36,8 +36,8 @@ use PhpOption\Option;
  * @method static RunOutcomeResolver<Option<RunOutcome>> & OptionResolver<RunOutcome> optionalById(string $id)
  * @method static RunOutcomeResolver<Collection<int, RunOutcome>> & CollectionResolver<RunOutcome> manyById(string ...$ids)
  * @method static RunOutcomeResolver<LengthAwarePaginator<int, RunOutcome>> & PaginatorResolver<RunOutcome> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<RunOutcome, RunOutcomeResolver<RunOutcome> & RecordResolver<RunOutcome>, RunOutcomeResolver<Option<RunOutcome>> & OptionResolver<RunOutcome>, RunOutcomeResolver<Collection<int, RunOutcome>> & CollectionResolver<RunOutcome>, RunOutcomeResolver<LengthAwarePaginator<int, RunOutcome>> & PaginatorResolver<RunOutcome>> forRun(ProcessRun $run)
- * @method static ScopedRecords<RunOutcome, RunOutcomeResolver<RunOutcome> & RecordResolver<RunOutcome>, RunOutcomeResolver<Option<RunOutcome>> & OptionResolver<RunOutcome>, RunOutcomeResolver<Collection<int, RunOutcome>> & CollectionResolver<RunOutcome>, RunOutcomeResolver<LengthAwarePaginator<int, RunOutcome>> & PaginatorResolver<RunOutcome>> forAttempt(string $attemptId)
+ * @method static ScopedRecordSelection<RunOutcome, RunOutcomeResolver<RunOutcome> & RecordResolver<RunOutcome>, RunOutcomeResolver<Option<RunOutcome>> & OptionResolver<RunOutcome>, RunOutcomeResolver<Collection<int, RunOutcome>> & CollectionResolver<RunOutcome>, RunOutcomeResolver<LengthAwarePaginator<int, RunOutcome>> & PaginatorResolver<RunOutcome>> forRun(ProcessRun $run)
+ * @method static ScopedRecordSelection<RunOutcome, RunOutcomeResolver<RunOutcome> & RecordResolver<RunOutcome>, RunOutcomeResolver<Option<RunOutcome>> & OptionResolver<RunOutcome>, RunOutcomeResolver<Collection<int, RunOutcome>> & CollectionResolver<RunOutcome>, RunOutcomeResolver<LengthAwarePaginator<int, RunOutcome>> & PaginatorResolver<RunOutcome>> forAttempt(string $attemptId)
  * @method static RunOutcomeResolver<int> versionFor(string $runId)
  * @method static RunOutcomeResolver<CarbonImmutable|null> newestNumberedForActor(string $actorId)
  */
@@ -51,9 +51,9 @@ class RunOutcomeResolver extends ModelResolver implements SubjectResolver
     /**
      * The result of the run's current attempt, when one was recorded.
      *
-     * @return ScopedRecords<RunOutcome, RunOutcomeResolver<RunOutcome> & RecordResolver<RunOutcome>, RunOutcomeResolver<Option<RunOutcome>> & OptionResolver<RunOutcome>, RunOutcomeResolver<Collection<int, RunOutcome>> & CollectionResolver<RunOutcome>, RunOutcomeResolver<LengthAwarePaginator<int, RunOutcome>> & PaginatorResolver<RunOutcome>>
+     * @return ScopedRecordSelection<RunOutcome, RunOutcomeResolver<RunOutcome> & RecordResolver<RunOutcome>, RunOutcomeResolver<Option<RunOutcome>> & OptionResolver<RunOutcome>, RunOutcomeResolver<Collection<int, RunOutcome>> & CollectionResolver<RunOutcome>, RunOutcomeResolver<LengthAwarePaginator<int, RunOutcome>> & PaginatorResolver<RunOutcome>>
      */
-    protected static function scopeForRun(ProcessRun $run): ScopedRecords
+    protected static function scopeForRun(ProcessRun $run): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofAttempt($run->attempt_id));
     }
@@ -61,9 +61,9 @@ class RunOutcomeResolver extends ModelResolver implements SubjectResolver
     /**
      * The attempt's result under its row lock, when one was recorded.
      *
-     * @return ScopedRecords<RunOutcome, RunOutcomeResolver<RunOutcome> & RecordResolver<RunOutcome>, RunOutcomeResolver<Option<RunOutcome>> & OptionResolver<RunOutcome>, RunOutcomeResolver<Collection<int, RunOutcome>> & CollectionResolver<RunOutcome>, RunOutcomeResolver<LengthAwarePaginator<int, RunOutcome>> & PaginatorResolver<RunOutcome>>
+     * @return ScopedRecordSelection<RunOutcome, RunOutcomeResolver<RunOutcome> & RecordResolver<RunOutcome>, RunOutcomeResolver<Option<RunOutcome>> & OptionResolver<RunOutcome>, RunOutcomeResolver<Collection<int, RunOutcome>> & CollectionResolver<RunOutcome>, RunOutcomeResolver<LengthAwarePaginator<int, RunOutcome>> & PaginatorResolver<RunOutcome>>
      */
-    protected static function scopeForAttempt(string $attemptId): ScopedRecords
+    protected static function scopeForAttempt(string $attemptId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofAttempt($attemptId));
     }

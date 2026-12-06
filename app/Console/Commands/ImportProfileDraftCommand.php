@@ -7,7 +7,7 @@ namespace App\Console\Commands;
 use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
 use App\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
-use App\Profiles\Dtos\DraftExpectations;
+use App\Profiles\Dtos\DraftExpectation;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\ProfileKey;
 use App\Scripts\Data\ScriptSource;
@@ -68,7 +68,7 @@ final class ImportProfileDraftCommand extends Command
     private function importDraft(CommandBus $commands, FileService $files): int
     {
         $profile = ProfileKey::fromString((string) $this->argument('profile'));
-        $expected = DraftExpectations::fromOptions([$profile->key.'='.(string) $this->argument('expected')]);
+        $expected = DraftExpectation::fromOptions([$profile->key.'='.(string) $this->argument('expected')]);
         $source = self::read($files, (string) $this->argument('source'));
         $definitions = self::readCommands($files, (string) $this->argument('commands'));
 

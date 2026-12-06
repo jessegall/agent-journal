@@ -12,7 +12,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Documents\Models\RetainedDraft;
 use Domain\Documents\Resolvers\Generated\RetainedDraftResolverMakers;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -33,7 +33,7 @@ use PhpOption\Option;
  * @method static RetainedDraftResolver<Option<RetainedDraft>> & OptionResolver<RetainedDraft> optionalById(string $id)
  * @method static RetainedDraftResolver<Collection<int, RetainedDraft>> & CollectionResolver<RetainedDraft> manyById(string ...$ids)
  * @method static RetainedDraftResolver<LengthAwarePaginator<int, RetainedDraft>> & PaginatorResolver<RetainedDraft> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<RetainedDraft, RetainedDraftResolver<RetainedDraft> & RecordResolver<RetainedDraft>, RetainedDraftResolver<Option<RetainedDraft>> & OptionResolver<RetainedDraft>, RetainedDraftResolver<Collection<int, RetainedDraft>> & CollectionResolver<RetainedDraft>, RetainedDraftResolver<LengthAwarePaginator<int, RetainedDraft>> & PaginatorResolver<RetainedDraft>> recoverableWithId(string $id)
+ * @method static ScopedRecordSelection<RetainedDraft, RetainedDraftResolver<RetainedDraft> & RecordResolver<RetainedDraft>, RetainedDraftResolver<Option<RetainedDraft>> & OptionResolver<RetainedDraft>, RetainedDraftResolver<Collection<int, RetainedDraft>> & CollectionResolver<RetainedDraft>, RetainedDraftResolver<LengthAwarePaginator<int, RetainedDraft>> & PaginatorResolver<RetainedDraft>> recoverableWithId(string $id)
  */
 class RetainedDraftResolver extends ModelResolver implements SubjectResolver
 {
@@ -45,9 +45,9 @@ class RetainedDraftResolver extends ModelResolver implements SubjectResolver
     /**
      * The draft with this id, its own discarded state included, as recovery reads it.
      *
-     * @return ScopedRecords<RetainedDraft, RetainedDraftResolver<RetainedDraft> & RecordResolver<RetainedDraft>, RetainedDraftResolver<Option<RetainedDraft>> & OptionResolver<RetainedDraft>, RetainedDraftResolver<Collection<int, RetainedDraft>> & CollectionResolver<RetainedDraft>, RetainedDraftResolver<LengthAwarePaginator<int, RetainedDraft>> & PaginatorResolver<RetainedDraft>>
+     * @return ScopedRecordSelection<RetainedDraft, RetainedDraftResolver<RetainedDraft> & RecordResolver<RetainedDraft>, RetainedDraftResolver<Option<RetainedDraft>> & OptionResolver<RetainedDraft>, RetainedDraftResolver<Collection<int, RetainedDraft>> & CollectionResolver<RetainedDraft>, RetainedDraftResolver<LengthAwarePaginator<int, RetainedDraft>> & PaginatorResolver<RetainedDraft>>
      */
-    protected static function scopeRecoverableWithId(string $id): ScopedRecords
+    protected static function scopeRecoverableWithId(string $id): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->forRecovery()->whereKey($id));
     }

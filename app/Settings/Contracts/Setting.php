@@ -62,5 +62,5 @@ interface Setting
     /**
      * The setting's limits as the settings catalogue shows them; a setting without limits shows none.
      */
-    public function catalogueConstraints(): CatalogueConstraints|Optional;
+    public function catalogueConstraints(): CatalogueConstraint|Optional;
 }

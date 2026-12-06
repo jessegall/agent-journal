@@ -9,7 +9,7 @@ use App\Resolvers\Agents\AgentStackRecordResolver;
 use App\States\Data\StackTarget;
 use App\States\Mutations\StatePush;
 use App\States\StackTransaction;
-use App\States\StateTypes;
+use App\States\StateTypeRegistryCache;
 use Carbon\CarbonImmutable;
 
 /**
@@ -21,9 +21,9 @@ final readonly class SessionStateLifecycle
 {
     public function __construct(
         private StackTransaction $transaction,
-        private StateTypes $types,
+        private StateTypeRegistryCache $types,
         private StatePush $push,
-        private SessionBaseStates $baseStates,
+        private SessionBaseStateFactory $baseStates,
     ) {}
 
     /**

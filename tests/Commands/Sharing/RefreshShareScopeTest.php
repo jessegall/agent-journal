@@ -23,14 +23,14 @@ use App\Sharing\Support\Share\ShareDuration;
 use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Sharing\Support\ShareSummary;
 use App\Support\Data\RecordIdentity;
-use Tests\Fixtures\Domains\Binders\BinderPublications;
+use Tests\Fixtures\Domains\Binders\BinderPublication;
 use Tests\Fixtures\Domains\Binders\BindersDomain;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Sharing\FakeShareGateway;
 use Tests\Support\Sharing\RegistersShareDomains;
-use Tests\Support\TestActors;
-use Tests\Support\TestIds;
+use Tests\Support\TestActorFactory;
+use Tests\Support\TestId;
 
 /**
  * A refresh replaces a share's members at the next scope version and keeps its token and deadline; a preview of
@@ -55,9 +55,9 @@ final class RefreshShareScopeTest extends SharingTestCase
         $this->registerShareDomain(BindersDomain::class);
         $this->app->make(ShareRecordRegistry::class)->checkRelations();
         $this->journal->owner();
-        $this->app->instance(BinderPublications::class, new BinderPublications());
+        $this->app->instance(BinderPublication::class, new BinderPublication());
         $this->configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());
-        $this->root = TestActors::record('binders.binder', 1);
+        $this->root = TestActorFactory::record('binders.binder', 1);
 
         foreach ([
             101,
@@ -67,7 +67,7 @@ final class RefreshShareScopeTest extends SharingTestCase
                 $this->root->type,
                 $this->root->id,
                 'binders.sheet',
-                TestIds::of($number),
+                TestId::of($number),
                 ProjectOwner::global(),
             );
         }
@@ -75,8 +75,8 @@ final class RefreshShareScopeTest extends SharingTestCase
 
     public function test_a_refresh_replaces_the_members_at_the_next_scope_version_and_keeps_token_and_deadline(): void
     {
-        $share = $this->share([TestIds::of(101)]);
-        $saved = $this->preview($this->root, [TestIds::of(102)]);
+        $share = $this->share([TestId::of(101)]);
+        $saved = $this->preview($this->root, [TestId::of(102)]);
 
         $summary = $this->runOwner(
             fn (string $key) => new RefreshShareScopeCommand($share->id, $saved->previewId, $saved->digest, $key),
@@ -88,7 +88,7 @@ final class RefreshShareScopeTest extends SharingTestCase
         $this->assertSame(Share::FIRST_SCOPE_VERSION + 1, $refreshed->scope_version);
 
         $this->assertSame(
-            [[TestIds::of(102), Share::FIRST_SCOPE_VERSION + 1]],
+            [[TestId::of(102), Share::FIRST_SCOPE_VERSION + 1]],
             ShareMember::query()->get()->map(
                 fn (ShareMember $member) => [
                     $member->target_id,
@@ -110,8 +110,8 @@ final class RefreshShareScopeTest extends SharingTestCase
 
     public function test_a_refresh_from_a_preview_of_another_root_is_refused(): void
     {
-        $share = $this->share([TestIds::of(101)]);
-        $saved = $this->preview(TestActors::record('binders.binder', 2), []);
+        $share = $this->share([TestId::of(101)]);
+        $saved = $this->preview(TestActorFactory::record('binders.binder', 2), []);
 
         $this->assertThrows(
             fn () => $this->runOwner(

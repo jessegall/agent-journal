@@ -13,7 +13,7 @@ use App\Profiles\Dtos\ProfileScript;
 use App\Profiles\Enums\ProfileRunStatus;
 use App\Profiles\Models\ProfileRun;
 use App\Profiles\Models\ProfileStepResult;
-use App\Scripts\Contracts\ProfileScripts;
+use App\Scripts\Contracts\ProfileScriptReader;
 use App\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\Instruction;
@@ -43,7 +43,7 @@ final readonly class ScriptStopPreparation implements StopPlanner
     private const string ENTRY_READ = 'entry';
 
     public function __construct(
-        private ProfileScripts $profiles,
+        private ProfileScriptReader $profiles,
         private ScriptCheckerContract $checks,
         private ScriptKeywordRegistry $keywords,
         private ObjectReader $reader,

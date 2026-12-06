@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Settings\Declarations;
 
-use App\Settings\Contracts\CatalogueConstraints;
+use App\Settings\Contracts\CatalogueConstraint;
 use App\Settings\Contracts\CatalogueValue;
 use App\Settings\Contracts\Setting;
 use App\Settings\Data\StringConstraintsData;
@@ -109,7 +109,7 @@ final readonly class StringSetting implements Setting
         return StringValueData::from(['value' => $input]);
     }
 
-    public function catalogueConstraints(): CatalogueConstraints|Optional
+    public function catalogueConstraints(): CatalogueConstraint|Optional
     {
         return StringConstraintsData::from(
             ['minimumLength' => $this->minimumLength, 'maximumLength' => $this->maximumLength],

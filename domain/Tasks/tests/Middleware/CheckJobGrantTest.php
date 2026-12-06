@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Middleware;
 
-use App\Access\AccessSettings;
+use App\Access\AccessConfiguration;
 use App\Access\Contracts\ReadAdmission;
 use App\Access\Dtos\AccessDecision;
 use App\Access\ReadGrant;
@@ -25,7 +25,7 @@ use Tests\Fixtures\Agents\TestStart;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMiddleware;
-use Tests\Support\TestActors;
+use Tests\Support\TestActorFactory;
 use Tests\TestCase;
 
 /**
@@ -132,6 +132,6 @@ final class CheckJobGrantTest extends TestCase
      */
     private function prepareJobGrantGuard(): void
     {
-        $this->app->instance(AccessSettings::class, TestActors::accessSettings(7));
+        $this->app->instance(AccessConfiguration::class, TestActorFactory::accessSettings(7));
     }
 }

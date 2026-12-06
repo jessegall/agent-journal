@@ -7,12 +7,12 @@ namespace App\Profiles\Data;
 use App\Access\Data\AccessPolicy;
 use App\Agents\Enums\AccessType;
 use App\Agents\Enums\ExecutionModeType;
-use App\Processes\Data\ExecutionBudgets;
+use App\Processes\Data\ExecutionBudget;
 use App\Profiles\Enums\ModelTier;
 use App\Profiles\Exceptions\BuiltInProfileMissing;
 use App\Profiles\ProfileKey;
 use App\Scripts\Data\StopCondition;
-use App\Sessions\Data\ProcessGrants;
+use App\Sessions\Data\ProcessGrant;
 use App\Sessions\Enums\OfflineReplyMode;
 use Spatie\LaravelData\Data;
 
@@ -41,7 +41,7 @@ final class ProfileBase extends Data
         public readonly OfflineReplyMode $offlineReply,
         public readonly bool $isMain,
         // What its sessions may use in a container on a server; locally every start keeps the defaults.
-        public readonly ExecutionBudgets $containedBudgets,
+        public readonly ExecutionBudget $containedBudgets,
         // Whether its driver is its container's own terminal process, which the host attaches to, again after a
         // restart: the agent's is; a subagent runs without a terminal.
         public readonly bool $isAttachable,
@@ -67,7 +67,7 @@ final class ProfileBase extends Data
             [],
             OfflineReplyMode::Neutral,
             true,
-            ExecutionBudgets::agent(),
+            ExecutionBudget::agent(),
             true,
         );
     }
@@ -89,7 +89,7 @@ final class ProfileBase extends Data
             [],
             OfflineReplyMode::Refuse,
             false,
-            ExecutionBudgets::defaults(),
+            ExecutionBudget::defaults(),
             false,
         );
     }
@@ -111,7 +111,7 @@ final class ProfileBase extends Data
             [],
             OfflineReplyMode::Refuse,
             false,
-            ExecutionBudgets::defaults(),
+            ExecutionBudget::defaults(),
             false,
         );
     }
@@ -144,7 +144,7 @@ final class ProfileBase extends Data
             [],
             OfflineReplyMode::Refuse,
             false,
-            ExecutionBudgets::defaults(),
+            ExecutionBudget::defaults(),
             true,
             isSystem: true,
         );
@@ -168,7 +168,7 @@ final class ProfileBase extends Data
             [],
             OfflineReplyMode::Refuse,
             false,
-            ExecutionBudgets::defaults(),
+            ExecutionBudget::defaults(),
             true,
             isSystem: true,
         );
@@ -257,7 +257,7 @@ final class ProfileBase extends Data
     public function defaultAccess(): AccessPolicy
     {
         if ($this->isScriptEditor()) {
-            return AccessPolicy::forPaths([], ProcessGrants::none());
+            return AccessPolicy::forPaths([], ProcessGrant::none());
         }
 
         $processes = $this->processGrants();
@@ -382,12 +382,12 @@ final class ProfileBase extends Data
         return HostAccess::root('.', $access);
     }
 
-    private function processGrants(): ProcessGrants
+    private function processGrants(): ProcessGrant
     {
         if ($this->canChangeWorkspaceFiles()) {
-            return ProcessGrants::everything();
+            return ProcessGrant::everything();
         }
 
-        return ProcessGrants::readingOnly();
+        return ProcessGrant::readingOnly();
     }
 }

@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Skills;
+
+use App\Skills\Data\SkillAvailability;
+use App\Skills\Data\SkillRecipient;
+use App\Skills\Dtos\ConditionResult;
+use App\Skills\Dtos\ExcludedSkill;
+use App\Skills\Dtos\SkillEntry;
+use App\Skills\Dtos\SkillSelection;
+
+/**
+ * Selects the skills of one context: only skills whose condition matches, that are switched on and that the start
+ * profile has. A profile never makes a skill eligible that its condition does not match; a mandatory skill that is not
+ * selected is left out, never refused.
+ */
+final readonly class SelectedSkillList
+{
+    /**
+     * @param  list<SkillEntry>  $skills
+     */
+    public function select(array $skills, SkillRecipient $recipient): SkillSelection
+    {
+        $availability = $recipient->profile->availability;
+        $selected = [];
+        $excluded = [];
+
+        foreach ($skills as $skill) {
+            $evaluation = $skill->condition->evaluate($recipient);
+
+            $reason = $this->reason($evaluation, $availability, $skill);
+
+            if ($reason === null) {
+                $selected[] = $skill;
+            } else {
+                $excluded[$skill->key->key] = new ExcludedSkill($skill->key, $reason);
+            }
+        }
+
+        return new SkillSelection($selected, array_values($excluded), $this->digestOf($selected, $recipient));
+    }
+
+    /**
+     * @param  list<SkillEntry>  $selected
+     */
+    private function digestOf(array $selected, SkillRecipient $recipient): string
+    {
+        $encodedSelection = (string) json_encode([
+            'session' => $recipient->sessionId,
+            'environment' => $recipient->environment,
+            'profile' => $recipient->profile->revisionText(),
+            'driver' => $recipient->driver?->key,
+            'provider' => $recipient->provider?->key,
+            'skills' => array_map(fn (SkillEntry $skill) => [
+                $skill->key->key,
+                $skill->rendered->digest,
+                $skill->condition->toArray(),
+            ], $selected),
+        ], JSON_THROW_ON_ERROR);
+
+        return hash('sha256', $encodedSelection);
+    }
+
+    private function reason(
+        ConditionResult $evaluation,
+        SkillAvailability $availability,
+        SkillEntry $skill,
+    ): string|null {
+        if (! $evaluation->isMatch()) {
+            return $evaluation->outcome->value.':'.$evaluation->reason;
+        }
+
+        return $availability->exclusionOf($skill->key);
+    }
+}

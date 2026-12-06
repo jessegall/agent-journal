@@ -9,7 +9,7 @@ use Domain\Tasks\Commands\AbandonTaskWait\AbandonTaskWaitCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Enums\TaskStartWaitEnd;
 use Domain\Tasks\Exceptions\TaskWaitsUnmet;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\Fixtures\TestTask;
 use Domain\Tasks\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
@@ -48,14 +48,14 @@ final class AbandonTaskWaitTest extends TestCase
         'settings_records',
     ];
 
-    private TaskFixtures $tasks;
+    private TaskFixtureBuilder $tasks;
 
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->journal->owner()->agent('Ada')->agent('Grace');
-        $this->tasks = $this->journal->fixtures(TaskFixtures::class)->task('Design')->task('Ship')->waitFor('Ship', 'Design');
+        $this->tasks = $this->journal->fixtures(TaskFixtureBuilder::class)->task('Design')->task('Ship')->waitFor('Ship', 'Design');
 
         $this->journal->actAs('Ada')->assertRefused(
             TaskWaitsUnmet::class,

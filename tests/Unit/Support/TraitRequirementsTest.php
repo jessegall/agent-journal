@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Support;
 
-use App\Domains\Bootstrap\TraitRequirements;
+use App\Domains\Bootstrap\TraitRequirementCheck;
 use App\Domains\DomainEntry;
 use App\Domains\Exceptions\TraitInterfaceMissing;
 use Tests\Fixtures\Domains\Stateless\StatelessDomain;
@@ -41,7 +41,7 @@ final class TraitRequirementsTest extends TestCase
 
     public function test_a_class_is_checked_once_and_then_replied_from_what_was_checked(): void
     {
-        $requirements = $this->app->make(TraitRequirements::class);
+        $requirements = $this->app->make(TraitRequirementCheck::class);
         $requirements->assertMetBy(PoliteGreeter::class);
 
         $this->assertTrue($requirements->hasChecked(PoliteGreeter::class));

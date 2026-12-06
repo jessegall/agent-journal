@@ -15,7 +15,7 @@ use App\States\HookReply;
 use App\Support\Storage\Data\WalkStep;
 use Illuminate\Container\Container;
 use PHPUnit\Framework\Assert as PHPUnit;
-use Tests\Support\Assertions\Facts\StateFacts;
+use Tests\Support\Assertions\Facts\StateFact;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 use Tests\Support\TestText;
 
@@ -34,7 +34,7 @@ final class StateAssert extends Assert
         private readonly HookReply|null $reply,
         private readonly string $lastStep,
     ) {
-        parent::__construct(new StateFacts($after, $frameId), self::frameOf($state)->typeKey, false);
+        parent::__construct(new StateFact($after, $frameId), self::frameOf($state)->typeKey, false);
     }
 
     /**

@@ -6,11 +6,11 @@ namespace App\Sessions\Dtos;
 
 use App\Access\Data\AccessPolicy;
 use App\Agents\Enums\ExecutionModeType;
-use App\Processes\Data\ExecutionBudgets;
+use App\Processes\Data\ExecutionBudget;
 use App\Profiles\ProfileKey;
 use App\Sessions\Data\ExecutionPolicy;
-use App\Sessions\Data\ProcessGrants;
-use App\Sessions\Data\StopConditions;
+use App\Sessions\Data\ProcessGrant;
+use App\Sessions\Data\StopConditionList;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -22,7 +22,7 @@ final class StartPolicy extends Dto
 {
     public function __construct(
         public readonly AccessPolicy $access,
-        public readonly StopConditions $stopConditions,
+        public readonly StopConditionList $stopConditions,
         public readonly ExecutionPolicy $execution,
         public readonly ProfileKey|null $profileKey,
         public readonly int|null $profileRevision,
@@ -35,8 +35,8 @@ final class StartPolicy extends Dto
     public static function withoutProfile(ExecutionPolicy $execution): self
     {
         return new self(
-            AccessPolicy::forPaths([], ProcessGrants::everything()),
-            new StopConditions([]),
+            AccessPolicy::forPaths([], ProcessGrant::everything()),
+            new StopConditionList([]),
             $execution,
             null,
             null,
@@ -64,7 +64,7 @@ final class StartPolicy extends Dto
 
     private static function mainAt(ExecutionModeType $mode, string|null $imageReference): self
     {
-        return self::withoutProfile(self::executionAt($mode, $imageReference, ExecutionBudgets::defaults()));
+        return self::withoutProfile(self::executionAt($mode, $imageReference, ExecutionBudget::defaults()));
     }
 
     /**
@@ -73,7 +73,7 @@ final class StartPolicy extends Dto
     private static function executionAt(
         ExecutionModeType $mode,
         string|null $imageReference,
-        ExecutionBudgets $budgets,
+        ExecutionBudget $budgets,
     ): ExecutionPolicy {
         return ExecutionPolicy::from([
             'mode' => $mode,

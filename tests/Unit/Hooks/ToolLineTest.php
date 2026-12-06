@@ -10,7 +10,7 @@ use App\Agents\Dtos\ShownShellLine;
 use App\Agents\Dtos\ToolLine;
 use App\Agents\Enums\AccessType;
 use App\Agents\Inputs\Dtos\FileChange;
-use App\Agents\Inputs\Dtos\FileChanges;
+use App\Agents\Inputs\Dtos\FileChangeList;
 use App\Support\Files\Enums\FileOperation;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -58,12 +58,12 @@ final class ToolLineTest extends TestCase
         ];
 
         yield 'an edit of one file' => [
-            ToolLine::files(new FileChanges([new FileChange('/Users/x/p/a.php', FileOperation::Edit)])),
+            ToolLine::files(new FileChangeList([new FileChange('/Users/x/p/a.php', FileOperation::Edit)])),
             'Edit …/a.php',
         ];
 
         yield 'a patch of two files' => [
-            ToolLine::files(new FileChanges([
+            ToolLine::files(new FileChangeList([
                 new FileChange('src/a.php', FileOperation::Edit),
                 new FileChange('src/b.php', FileOperation::Create),
             ])),

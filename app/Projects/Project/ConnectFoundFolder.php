@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Project;
 
-use App\Bus\Contracts\JournalCommands;
+use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use App\Projects\Commands\ConnectProjectFolder\ConnectProjectFolderCommand;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
@@ -20,7 +20,7 @@ final class ConnectFoundFolder implements ShouldQueueAfterCommit
 
     public function __construct(public readonly string $exportId, public readonly string $label) {}
 
-    public function handle(ProjectExportCatalogue $exports, JournalCommands $commands): void
+    public function handle(ProjectExportCatalogue $exports, JournalCommandDispatcher $commands): void
     {
         if ($exports->find($this->exportId)->isEmpty()) {
             $this->release(10);

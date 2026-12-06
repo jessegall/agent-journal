@@ -6,7 +6,7 @@ namespace Domain\Documents\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalWriteTool;
 use Domain\Documents\Commands\CommentOnDocument\CommentOnDocumentCommand;
 use Domain\Documents\Support\Mcp\Concerns\PublicationArguments;
@@ -34,7 +34,7 @@ final class CommentOnDocumentTool extends JournalWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): CommentOnDocumentCommand
+    protected function command(ToolArgumentSet $arguments): CommentOnDocumentCommand
     {
         return new CommentOnDocumentCommand($arguments->recordReferenceText('doc_id'), $arguments->text('body'));
     }

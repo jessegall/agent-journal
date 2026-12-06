@@ -8,7 +8,7 @@ use App\States\Contracts\StateBuilder;
 use Domain\Plans\Commands\RequestPlanReview\RequestPlanReviewCommand;
 use Domain\Plans\Support\States\PlanRootState;
 use Domain\Plans\Support\States\StartPayloads\PlanReviewStart;
-use Domain\Plans\Tests\Fixtures\PlanFixtures;
+use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
@@ -27,7 +27,7 @@ final class PlanRootStateTest extends TestCase
     public function test_an_agent_reviewer_gets_the_review_and_a_user_reviewer_nothing(): void
     {
         $this->journal->owner()->agent('Reviewer')->user('Ada');
-        $plan = $this->journal->fixtures(PlanFixtures::class)->createPlan('Release');
+        $plan = $this->journal->fixtures(PlanFixtureBuilder::class)->createPlan('Release');
         $reviewer = $this->journal->actorCalled('Reviewer');
         $user = $this->journal->actorCalled('Ada');
 

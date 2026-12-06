@@ -10,7 +10,7 @@ use Domain\Reminders\Commands\FinishReminder\FinishReminderCommand;
 use Domain\Reminders\Enums\ReminderStatus;
 use Domain\Reminders\Exceptions\ReminderEnded;
 use Domain\Reminders\Models\Reminder;
-use Domain\Reminders\Tests\Fixtures\ReminderFixtures;
+use Domain\Reminders\Tests\Fixtures\ReminderFixtureBuilder;
 use Domain\Reminders\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -32,7 +32,7 @@ final class FinishReminderTest extends TestCase
 
         $this->journal->user('Colleague')->owner();
 
-        $this->reminder = $this->journal->fixtures(ReminderFixtures::class)
+        $this->reminder = $this->journal->fixtures(ReminderFixtureBuilder::class)
             ->createReminder('Book the room', 'Owner', CarbonImmutable::parse('2026-11-30 09:00'));
     }
 

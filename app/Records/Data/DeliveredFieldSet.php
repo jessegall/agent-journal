@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Records\Data;
+
+use Spatie\LaravelData\Data;
+
+/**
+ * The fields a producer's codec wrote for one recorded change, kept with its delivery until the change is taken.
+ */
+final class DeliveredFieldSet extends Data
+{
+    /**
+     * @param  array<string, mixed>  $values
+     */
+    public function __construct(public readonly array $values) {}
+}

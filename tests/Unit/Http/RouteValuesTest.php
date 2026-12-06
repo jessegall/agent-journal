@@ -6,7 +6,7 @@ namespace Tests\Unit\Http;
 
 use App\Http\Requests\Agents\AgentsRequest;
 use App\Http\Requests\Web\Exceptions\RouteValueMissing;
-use App\Http\Requests\Web\RouteValues;
+use App\Http\Requests\Web\RouteValueReader;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Tests\TestCase;
@@ -21,7 +21,7 @@ final class RouteValuesTest extends TestCase
     {
         $request = $this->requestOn('tasks/{task}', 'tasks.task', ['task' => '12']);
 
-        $this->assertSame('12', RouteValues::textOf($request, 'task'));
+        $this->assertSame('12', RouteValueReader::textOf($request, 'task'));
     }
 
     public function test_a_route_without_the_value_throws_naming_the_value_and_the_route(): void
@@ -29,7 +29,7 @@ final class RouteValuesTest extends TestCase
         $request = $this->requestOn('tasks', 'tasks.list', []);
 
         try {
-            RouteValues::textOf($request, 'task');
+            RouteValueReader::textOf($request, 'task');
             $this->fail('A missing route value was read.');
         } catch (RouteValueMissing $missing) {
             $this->assertSame(['task', 'tasks.list'], [$missing->parameter, $missing->routeName]);

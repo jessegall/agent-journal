@@ -7,7 +7,7 @@ namespace App\Skills\Shipped;
 use App\Skills\Conditions\SkillConditionFactory;
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Dtos\SkillSections;
+use App\Skills\Dtos\SkillSectionList;
 
 /**
  * Core's skill for writing the reader of a classified program, written in resources/skills/core/shell-readers.md.
@@ -34,8 +34,8 @@ final class ShellReadersSkill implements Skill
         return SkillConditionFactory::everyone();
     }
 
-    public function sections(): SkillSections
+    public function sections(): SkillSectionList
     {
-        return SkillSections::fromFile('core/shell-readers.md');
+        return SkillSectionList::fromFile('core/shell-readers.md');
     }
 }

@@ -12,7 +12,7 @@ use Domain\Tasks\TasksDomain;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 use Tests\TestCase;
 
 /**
@@ -41,14 +41,14 @@ final class UnlinkRecordsTest extends TestCase
             'First',
             'One.',
             $this->journal->ownerUser(),
-            TestProjects::ownerOf($this->journal->ownerUser()),
+            TestProjectFactory::ownerOf($this->journal->ownerUser()),
         )->assignmentIdentity();
 
         $second = Task::create(
             'Second',
             'Two.',
             $this->journal->ownerUser(),
-            TestProjects::ownerOf($this->journal->ownerUser()),
+            TestProjectFactory::ownerOf($this->journal->ownerUser()),
         )->assignmentIdentity();
 
         $this->journal->run(new LinkRecordsCommand($first, $second));

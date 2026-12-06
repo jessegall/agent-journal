@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support\Gateways;
 
-use App\Sharing\Support\Gateways\Data\GatewaySettings;
+use App\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
 
 /**
  * One claimed gateway operation the supervisor carries out: under which run, for which endpoint version, with which
@@ -21,7 +21,7 @@ final readonly class GatewayOperation
         public GatewayConfiguration $configuration,
     ) {}
 
-    public function settings(): GatewaySettings
+    public function settings(): GatewayConfigurationPin
     {
         return $this->configuration->settings;
     }

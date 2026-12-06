@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Processes;
 
 use App\Processes\Exceptions\WatchedStartFailed;
-use App\Processes\Support\Docker\ExecFrames;
+use App\Processes\Support\Docker\ExecFrameCollector;
 use App\Processes\Watched\WatchedHandshake;
 use Tests\TestCase;
 
@@ -62,7 +62,7 @@ final class WatchedOutputTest extends TestCase
      */
     private function readInPieces(string $recording, int $pieceLength): array
     {
-        $frames = new ExecFrames();
+        $frames = new ExecFrameCollector();
         $handshake = new WatchedHandshake();
         $groups = [];
         $output = ['', ''];

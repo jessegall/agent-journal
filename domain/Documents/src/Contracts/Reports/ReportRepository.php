@@ -7,7 +7,7 @@ namespace Domain\Documents\Contracts\Reports;
 use App\Records\Pages\Data\RecordCard;
 use App\Support\Data\TextSelection;
 use App\Support\Text\Exceptions\SectionMissing;
-use Domain\Documents\Data\DocumentFilters;
+use Domain\Documents\Data\DocumentFilter;
 use Domain\Documents\Data\PublicationCard;
 use Domain\Documents\Data\PublicationList;
 use Domain\Documents\Data\RecordInspection;
@@ -23,7 +23,7 @@ interface ReportRepository
     /**
      * The reports that match the filters.
      */
-    public function list(DocumentFilters $filters): PublicationList;
+    public function list(DocumentFilter $filters): PublicationList;
 
     /**
      * The cards of these published reports by id, or with words given each as a search result that shows where they

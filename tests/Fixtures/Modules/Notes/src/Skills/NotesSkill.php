@@ -7,7 +7,7 @@ namespace Tests\Fixtures\Modules\Notes\Skills;
 use App\Skills\Conditions\SkillConditionFactory;
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Dtos\SkillSections;
+use App\Skills\Dtos\SkillSectionList;
 use App\Skills\Data\SkillSection;
 
 /**
@@ -35,9 +35,9 @@ final class NotesSkill implements Skill
         return SkillConditionFactory::everyone();
     }
 
-    public function sections(): SkillSections
+    public function sections(): SkillSectionList
     {
-        return SkillSections::listed(
+        return SkillSectionList::listed(
             SkillSection::text('purpose', 'Notes', 'A note keeps what an agent learned while it works.'),
         );
     }

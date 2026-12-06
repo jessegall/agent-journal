@@ -12,7 +12,7 @@ use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * The writer of an open draft replaces its whole body; a save on a version older than the draft's is refused and the
@@ -41,7 +41,7 @@ final class ReplaceDocumentBodyTest extends TestCase
             'Design',
             'What we build',
             "# Goal\nShip it.\n",
-            TestProjects::local()->id,
+            TestProjectFactory::local()->id,
         ));
 
         $opened = $this->journal->run(new OpenDocumentCommand('1'))->get();

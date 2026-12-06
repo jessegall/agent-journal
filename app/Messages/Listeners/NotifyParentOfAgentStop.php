@@ -9,7 +9,7 @@ use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
 use App\Bus\Contracts\RequestKey;
 use App\Bus\Enums\CommandEntry;
-use App\Bus\JournalCommands;
+use App\Bus\JournalCommandDispatcher;
 use App\Messages\Commands\NotifyParentOfStop\NotifyParentOfStopCommand;
 
 /**
@@ -19,7 +19,7 @@ use App\Messages\Commands\NotifyParentOfStop\NotifyParentOfStopCommand;
 #[InCommandTransaction]
 final readonly class NotifyParentOfAgentStop implements Listener
 {
-    public function __construct(private JournalCommands $commands, private RequestKey $keys) {}
+    public function __construct(private JournalCommandDispatcher $commands, private RequestKey $keys) {}
 
     public function handle(AgentStopped $event): void
     {

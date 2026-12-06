@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * A model knows nothing of commands: no class in a Models folder imports from the bus, its contracts or a Commands
@@ -20,7 +20,7 @@ final class ModelCommandBoundaryTest extends TestCase
     public function test_no_model_imports_from_the_bus_or_a_commands_namespace(): void
     {
         $models = array_filter(
-            DomainFiles::in([...glob(app_path('*/Models')) ?: [], ...glob(base_path('domain/*/src/Models')) ?: []]),
+            DomainFileReader::in([...glob(app_path('*/Models')) ?: [], ...glob(base_path('domain/*/src/Models')) ?: []]),
             fn (string $file) => ! str_contains($file, self::COMMAND_RECORDS),
         );
         $offending = array_values(array_filter(

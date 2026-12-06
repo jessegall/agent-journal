@@ -22,7 +22,7 @@ use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\DependentFileScan;
 use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Support\ScanCache\ParsedTrees;
+use Tests\Support\ScanCache\ParsedTreeCache;
 
 /**
  * The places an architecture test does the costly part of reading the project's code itself instead of through
@@ -46,7 +46,7 @@ final readonly class CodeReadScan implements FileScan
      * The classes that parse or tokenize one file: a scan when they run file after file, unless they read code
      * written in the test itself.
      */
-    private const array FILE_PARSING_CLASSES = ['PhpToken', ParsedFile::class, ParsedTrees::class];
+    private const array FILE_PARSING_CLASSES = ['PhpToken', ParsedFile::class, ParsedTreeCache::class];
 
     /**
      * The interfaces of a scan ScanCache runs on a file whose findings it does not keep yet.

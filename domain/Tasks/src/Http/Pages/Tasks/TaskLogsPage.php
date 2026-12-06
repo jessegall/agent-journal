@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Http\Pages\Tasks;
 
 use App\Http\Attributes\Resolver;
-use App\Http\LiveEvents;
+use App\Http\LiveEventList;
 use Domain\Tasks\Data\SelectedTaskLogData;
 use Domain\Tasks\Data\TaskLogsData;
 use Domain\Tasks\Data\TaskStreamPageData;
@@ -26,7 +26,7 @@ final class TaskLogsPage extends TaskShowPageLayout
 {
     public const string ROUTE = 'tasks.logs';
 
-    #[Resolver(TaskLogsResolver::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]
+    #[Resolver(TaskLogsResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
     public LiveProp|TaskLogsData $logs;
 
     /**

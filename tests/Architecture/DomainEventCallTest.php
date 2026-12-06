@@ -8,14 +8,14 @@ use App\Domains\DomainRegistry;
 use Tests\Architecture\Support\BoundaryChecker;
 use Tests\Architecture\Support\BoundaryReport;
 use Tests\Architecture\Support\EventCallScan;
-use Tests\Architecture\Support\ProjectRoots;
+use Tests\Architecture\Support\ProjectRootList;
 use Tests\Architecture\Support\Violation;
 use Tests\Architecture\Support\ViolationType;
 use Tests\Fixtures\Boundary\EventCalls\Plans\Events\PlanStarted;
 use Tests\Fixtures\Boundary\EventCalls\Plans\PlansDomain;
 use Tests\Fixtures\Boundary\EventCalls\Tasks\TasksDomain;
 use Tests\Support\JudgesFixtureFiles;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -87,8 +87,8 @@ final class DomainEventCallTest extends TestCase
     public function test_no_domain_of_the_real_app_names_or_raises_an_event_it_can_not(): void
     {
         $registry = $this->app->make(DomainRegistry::class);
-        $folders = [app_path(), ...DomainFiles::domainCode()];
-        $calls = ScanCache::findings(new EventCallScan(), DomainFiles::in($folders));
+        $folders = [app_path(), ...DomainFileReader::domainCode()];
+        $calls = ScanCache::findings(new EventCallScan(), DomainFileReader::in($folders));
 
         $violations = $this->checker($registry)->eventCallViolations($calls);
 
@@ -117,7 +117,7 @@ final class DomainEventCallTest extends TestCase
     {
         return new BoundaryChecker(
             $registry->all(),
-            ProjectRoots::fromComposer(base_path('composer.json')),
+            ProjectRootList::fromComposer(base_path('composer.json')),
         );
     }
 }

@@ -20,7 +20,7 @@ use App\Projects\Exceptions\CrossProjectEdge;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Resolvers\Agents\AgentSessionResolver;
 use Carbon\CarbonImmutable;
-use Domain\Chat\Tests\Fixtures\ChatFixtures;
+use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Communication\FailingMessageListener;
@@ -171,7 +171,7 @@ final class SendMessageTest extends TestCase
 
         $agent = $this->journal->agentCalled('Chat builder');
 
-        $this->chatInboxId = $this->journal->fixtures(ChatFixtures::class)->pairChat(
+        $this->chatInboxId = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChat(
             ActorReference::of($this->journal->ownerUser()),
             ActorReference::of($agent),
         )->id;
@@ -296,7 +296,7 @@ final class SendMessageTest extends TestCase
 
     private function pairInboxId(): string
     {
-        return $this->journal->fixtures(ChatFixtures::class)->pairChat(
+        return $this->journal->fixtures(ChatFixtureBuilder::class)->pairChat(
             ActorReference::of($this->journal->ownerUser()),
             ActorReference::of($this->journal->agentCalled('Builder')),
         )->id;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Sharing;
 
-use App\Http\Responses\Sharing\SharingAssets;
+use App\Http\Responses\Sharing\SharingAssetManifest;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  */
 final readonly class SharingAssetController
 {
-    public function __invoke(string $file, SharingAssets $assets): BinaryFileResponse
+    public function __invoke(string $file, SharingAssetManifest $assets): BinaryFileResponse
     {
         return $assets->fileResponse($file);
     }

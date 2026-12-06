@@ -10,7 +10,7 @@ use App\Docker\Enums\GroupSignal;
 use App\Docker\ExecOutput;
 use App\Drivers\AgentImageService;
 use App\Processes\Support\Docker\Dtos\ExecFrame;
-use App\Processes\Support\Docker\ExecFrames;
+use App\Processes\Support\Docker\ExecFrameCollector;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Docker\Fixtures\TestDriver;
@@ -39,8 +39,8 @@ final class ExecLifecycleTest extends DockerTestCase
         $this->started($container);
         [$stoppedRun, $stoppedOutput] = $this->watched($container->id, 'a');
         [$siblingRun, $siblingOutput] = $this->watched($container->id, 'b');
-        $siblingFrames = new ExecFrames();
-        $stoppedGroup = $this->firstLineOf($stoppedOutput, new ExecFrames());
+        $siblingFrames = new ExecFrameCollector();
+        $stoppedGroup = $this->firstLineOf($stoppedOutput, new ExecFrameCollector());
         $siblingGroup = $this->firstLineOf($siblingOutput, $siblingFrames);
 
         $signal = $this->docker()->createExec(
@@ -70,7 +70,7 @@ final class ExecLifecycleTest extends DockerTestCase
         return [$run, $this->docker()->streamExec($run)];
     }
 
-    private function firstLineOf(ExecOutput $output, ExecFrames $frames): string
+    private function firstLineOf(ExecOutput $output, ExecFrameCollector $frames): string
     {
         $text = '';
 
@@ -84,7 +84,7 @@ final class ExecLifecycleTest extends DockerTestCase
     /**
      * The bytes of the next whole frames the output brings.
      */
-    private function nextTextOf(ExecOutput $output, ExecFrames $frames): string
+    private function nextTextOf(ExecOutput $output, ExecFrameCollector $frames): string
     {
         $whole = [];
 

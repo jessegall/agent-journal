@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Tests\Architecture\TestCase;
-use Tests\Support\AffectedTests;
+use Tests\Support\AffectedTestPicker;
 
 /*
  * Runs the tests nearest to the changed files, found through the code's syntax trees, up to the most test methods an
@@ -74,7 +74,7 @@ if ($files === []) {
     exit(0);
 }
 
-$selection = new AffectedTests($root)->for($files);
+$selection = new AffectedTestPicker($root)->for($files);
 
 if ($selection->runFiles() === []) {
     fwrite(STDOUT, "No test reaches the changed code.\n");

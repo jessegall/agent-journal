@@ -7,7 +7,7 @@ namespace App\Console\Commands;
 use App\Bus\ConsoleOwner;
 use App\Bus\Exceptions\ConsoleOwnerMissing;
 use App\Console\Concerns\ReadsProjectOption;
-use App\Shell\Dtos\ToolVersions;
+use App\Shell\Dtos\ToolVersionReader;
 use App\Shell\ShippedReaderInstaller;
 use Illuminate\Console\Command;
 
@@ -35,7 +35,7 @@ final class InstallShippedReadersCommand extends Command
     {
         $project = $this->project();
 
-        $installed = $installer->install(ToolVersions::ofProject(base_path()), base_path(), $project);
+        $installed = $installer->install(ToolVersionReader::ofProject(base_path()), base_path(), $project);
 
         if ($installed === []) {
             $this->line('No installed tool matches a shipped reader.');

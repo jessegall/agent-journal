@@ -12,7 +12,7 @@ use App\Search\Dtos\SearchBatch;
 use App\Search\Dtos\SearchQuery;
 use App\Search\Dtos\SearchReader;
 use App\Search\Dtos\SearchRequest;
-use App\Search\Dtos\SearchWords;
+use App\Search\Dtos\SearchText;
 use App\Search\Enums\ScopeOutput;
 use App\Search\Enums\SearchSurface;
 use App\Search\Exceptions\SearchRequestInvalid;
@@ -27,7 +27,7 @@ use Tests\Fixtures\Domains\Searching\Logs\LogsDomain;
 use Tests\Fixtures\Domains\Searching\Tasks\TasksDomain;
 use Tests\Fixtures\Search\NamedReadGrant;
 use Tests\Fixtures\Search\OpenSearchAccess;
-use Tests\Fixtures\Search\SwitchedOffDomains;
+use Tests\Fixtures\Search\SwitchedOffDomainSource;
 
 /**
  * Stories 9 to 15, 33, 34 and 38: the request and its scope are settled from declarations alone, and every
@@ -81,7 +81,7 @@ final class SearchRequestTest extends TestCase
             SearchRequest::parse(query: ' d ');
             $this->fail('One character was accepted.');
         } catch (SearchWordsInvalid $refusal) {
-            $this->assertSame(SearchWordsInvalid::tooShort(SearchWords::CHARACTER_MINIMUM)->getMessage(), $refusal->getMessage());
+            $this->assertSame(SearchWordsInvalid::tooShort(SearchText::CHARACTER_MINIMUM)->getMessage(), $refusal->getMessage());
         }
 
         $this->assertSame('dr', SearchRequest::parse(query: 'dr')->words?->text);
@@ -95,7 +95,7 @@ final class SearchRequestTest extends TestCase
             SearchRequest::parse(query: str_repeat('secret', 34));
             $this->fail('201 characters were accepted.');
         } catch (SearchWordsInvalid $refusal) {
-            $this->assertSame(SearchWordsInvalid::tooLong(SearchWords::CHARACTER_LIMIT)->getMessage(), $refusal->getMessage());
+            $this->assertSame(SearchWordsInvalid::tooLong(SearchText::CHARACTER_LIMIT)->getMessage(), $refusal->getMessage());
             $this->assertStringNotContainsString('secret', $refusal->getMessage());
         }
     }
@@ -167,7 +167,7 @@ final class SearchRequestTest extends TestCase
 
         return new SearchSourceCatalogue(
             SearchSourceRegistry::publishing($declarations),
-            new SwitchedOffDomains(),
+            new SwitchedOffDomainSource(),
             new NamedReadGrant(['tasks_read', 'logs_read']),
             new Container(),
         );

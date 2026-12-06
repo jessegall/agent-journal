@@ -9,7 +9,7 @@ use App\Messages\Events\MessageSent;
 use App\Messages\Models\Message;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
-use Tests\Fixtures\Domains\Reviews\Messaging\ReviewRequests;
+use Tests\Fixtures\Domains\Reviews\Messaging\ReviewRequest;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\MessagingTestCase;
 
@@ -28,7 +28,7 @@ final class RequestKeyDomainConsumerTest extends MessagingTestCase
         $inboxId = $this->ownerInboxId();
         $this->app->make(RequestKey::class)->set((string) Str::ulid());
 
-        $messageId = $this->app->make(ReviewRequests::class)->post($inboxId, self::REVIEW_QUESTION);
+        $messageId = $this->app->make(ReviewRequest::class)->post($inboxId, self::REVIEW_QUESTION);
 
         $message = Message::query()->findOrFail($messageId);
         $this->assertSame(self::REVIEW_QUESTION, $message->body);

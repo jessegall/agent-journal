@@ -6,14 +6,14 @@ namespace Tests\Unit\Settings;
 
 use App\Domains\DomainRegistry;
 use App\Http\Navigation\Contracts\GroupDeclaration;
-use App\Settings\CoreSettings;
+use App\Settings\CoreSettingCatalogue;
 use App\Settings\Exceptions\SettingDeclarationInvalid;
 use App\Settings\Setting\SettingRegistry;
 use Tests\Fixtures\Domains\BadSettings\BadSettingsDomain;
 use Tests\Fixtures\Domains\Library\LibraryDomain;
-use Tests\Fixtures\Domains\Library\LibrarySettings;
+use Tests\Fixtures\Domains\Library\LibrarySetting;
 use Tests\Fixtures\Domains\Reviews\ReviewsDomain;
-use Tests\Fixtures\Domains\Reviews\Settings\ReviewSettings;
+use Tests\Fixtures\Domains\Reviews\Settings\ReviewSetting;
 use Tests\TestCase;
 
 /**
@@ -24,20 +24,20 @@ final class DomainSettingsTest extends TestCase
 {
     public function test_a_domain_declaring_settings_is_registered_under_its_name_built_once(): void
     {
-        LibrarySettings::$built = 0;
-        $registry = DomainRegistry::from([LibraryDomain::class])->settingDeclarations(new CoreSettings());
+        LibrarySetting::$built = 0;
+        $registry = DomainRegistry::from([LibraryDomain::class])->settingDeclarations(new CoreSettingCatalogue());
 
         $this->assertSame(['Core', 'Library'], array_keys($registry->definitions()));
-        $this->assertInstanceOf(LibrarySettings::class, $registry->definition('Library'));
-        $this->assertSame(1, LibrarySettings::$built);
+        $this->assertInstanceOf(LibrarySetting::class, $registry->definition('Library'));
+        $this->assertSame(1, LibrarySetting::$built);
     }
 
     public function test_a_domain_declaring_every_type_registers_both_types_of_group(): void
     {
-        $registry = DomainRegistry::from([ReviewsDomain::class])->settingDeclarations(new CoreSettings());
+        $registry = DomainRegistry::from([ReviewsDomain::class])->settingDeclarations(new CoreSettingCatalogue());
         $reviews = $registry->definition('Reviews');
 
-        $this->assertInstanceOf(ReviewSettings::class, $reviews);
+        $this->assertInstanceOf(ReviewSetting::class, $reviews);
 
         $this->assertSame(
             ['general', 'review'],
@@ -60,7 +60,7 @@ final class DomainSettingsTest extends TestCase
     public function test_the_container_hands_out_the_registered_core_definition(): void
     {
         $registry = $this->app->make(SettingRegistry::class);
-        $core = $this->app->make(CoreSettings::class);
+        $core = $this->app->make(CoreSettingCatalogue::class);
 
         $this->assertSame($registry->definition('Core'), $core);
         $this->assertSame('display_name', $registry->ownerOf($core->displayName)->key);

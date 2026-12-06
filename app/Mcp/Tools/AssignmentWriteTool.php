@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Actors\Contracts\ActorTypes;
+use App\Actors\Contracts\ActorTypeRegistry;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\Concerns\ReadsAssignmentArguments;
 use App\Support\AssignmentResult;
 use App\Support\Data\RecordIdentity;
@@ -24,7 +24,7 @@ abstract class AssignmentWriteTool extends JournalWriteTool
     /**
      * Takes the registered actor types, which the arguments are read against.
      */
-    public function __construct(protected readonly ActorTypes $actorTypes) {}
+    public function __construct(protected readonly ActorTypeRegistry $actorTypes) {}
 
     /**
      * @return array<string, Type>
@@ -40,7 +40,7 @@ abstract class AssignmentWriteTool extends JournalWriteTool
     /**
      * The record the tool's record type and id name.
      */
-    final protected function record(ToolArguments $arguments): RecordIdentity
+    final protected function record(ToolArgumentSet $arguments): RecordIdentity
     {
         return RecordIdentity::read($arguments->text('record_type'), $arguments->ulid('record_id'));
     }

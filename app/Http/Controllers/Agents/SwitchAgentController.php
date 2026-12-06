@@ -8,7 +8,7 @@ use App\Agents\Commands\SwitchAgent\SwitchAgentCommand;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Agents\SwitchAgentRequest;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
 
 final readonly class SwitchAgentController
@@ -18,7 +18,7 @@ final readonly class SwitchAgentController
         SwitchAgentRequest $request,
         string $agent,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $commands->run($request->command($agent));
 

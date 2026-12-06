@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Routes;
 
 use Domain\Tasks\TasksDomain;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -25,7 +25,7 @@ final class TasksControllerTaskEntryGetTest extends GuardedRouteEntryTestCase
     public function test_the_logs_open_at_the_line_its_address_names_and_mark_a_line_that_is_gone(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $task = $journal->fixtures(TaskFixtures::class)->createTask('Ship the dock');
+        $task = $journal->fixtures(TaskFixtureBuilder::class)->createTask('Ship the dock');
 
         $this->actingAs($journal->ownerUser())
             ->get(route('tasks.task-entry', ['task' => $task->number, 'entry' => self::GONE_LINE]))
@@ -42,7 +42,7 @@ final class TasksControllerTaskEntryGetTest extends GuardedRouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $task = $journal->owner()->installProfiles()->fixtures(TaskFixtures::class)->createTask('Ship the dock');
+        $task = $journal->owner()->installProfiles()->fixtures(TaskFixtureBuilder::class)->createTask('Ship the dock');
 
         return RouteCall::as(Caller::User)
             ->parameters(['task' => $task->number, 'entry' => self::GONE_LINE]);

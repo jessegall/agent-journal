@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Routes;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\React\ReactCommand;
-use Domain\Chat\Tests\Fixtures\ChatFixtures;
+use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -29,7 +29,7 @@ final class ReactControllerReactPostTest extends GuardedRouteEntryTestCase
     protected function arrange(TestJournal $journal): RouteCall
     {
         $start = $journal->owner()->signedStart('Ada');
-        $chats = $journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Ada');
+        $chats = $journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Ada');
         $inbox = $chats->pairChatOf('Owner', 'Ada');
 
         $messageId = $journal->actAsAgentIds($start->agent->id, $start->session->id)

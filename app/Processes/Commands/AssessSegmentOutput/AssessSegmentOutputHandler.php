@@ -6,14 +6,14 @@ namespace App\Processes\Commands\AssessSegmentOutput;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Models\SegmentRun;
-use App\Processes\SegmentAssessments;
+use App\Processes\SegmentAssessor;
 
 /**
  * Assesses an ended segment with its operation's approved pair; a segment with no approved proven reader awaits its reader.
  */
 final readonly class AssessSegmentOutputHandler implements CommandHandler
 {
-    public function __construct(private SegmentAssessments $assessments) {}
+    public function __construct(private SegmentAssessor $assessments) {}
 
     public function handle(AssessSegmentOutputCommand $command): string
     {

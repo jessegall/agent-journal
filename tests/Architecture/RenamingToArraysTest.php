@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\RenamingToArrays;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Architecture\Support\RenamingToArrayRule;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -18,12 +18,12 @@ final class RenamingToArraysTest extends TestCase
     {
         $this->assertSame(
             ['tests/Fixtures/RenamingToArray/HandRenamedCard.php:19'],
-            RenamingToArrays::in([base_path('tests/Fixtures/RenamingToArray')]),
+            RenamingToArrayRule::in([base_path('tests/Fixtures/RenamingToArray')]),
         );
     }
 
     public function test_no_value_of_the_project_renames_its_output_by_hand(): void
     {
-        $this->assertNoResults(RenamingToArrays::in([app_path(), ...DomainFiles::domainCode()]));
+        $this->assertNoResults(RenamingToArrayRule::in([app_path(), ...DomainFileReader::domainCode()]));
     }
 }

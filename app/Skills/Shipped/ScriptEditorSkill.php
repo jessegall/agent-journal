@@ -8,7 +8,7 @@ use App\Profiles\Data\ProfileBase;
 use App\Skills\Conditions\SkillConditionFactory;
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Dtos\SkillSections;
+use App\Skills\Dtos\SkillSectionList;
 
 final class ScriptEditorSkill implements Skill
 {
@@ -32,8 +32,8 @@ final class ScriptEditorSkill implements Skill
         return SkillConditionFactory::profileBases(ProfileBase::scriptEditor());
     }
 
-    public function sections(): SkillSections
+    public function sections(): SkillSectionList
     {
-        return SkillSections::fromFile('core/script-editor.md');
+        return SkillSectionList::fromFile('core/script-editor.md');
     }
 }

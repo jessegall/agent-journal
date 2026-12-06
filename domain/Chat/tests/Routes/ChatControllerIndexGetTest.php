@@ -6,7 +6,7 @@ namespace Domain\Chat\Tests\Routes;
 
 use App\Inboxes\Models\Inbox;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Tests\Fixtures\ChatFixtures;
+use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -25,7 +25,7 @@ final class ChatControllerIndexGetTest extends GuardedRouteEntryTestCase
     {
         $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent')->idleAgent('Agent 3', 'agent');
 
-        $chats = $this->journal->fixtures(ChatFixtures::class)
+        $chats = $this->journal->fixtures(ChatFixtureBuilder::class)
             ->pairChatBetween('Owner', 'Agent 2')
             ->pairChatBetween('Owner', 'Agent 3');
 

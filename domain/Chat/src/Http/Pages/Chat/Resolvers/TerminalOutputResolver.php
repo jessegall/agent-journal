@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 
-use App\Http\Contracts\ScrollPages;
+use App\Http\Contracts\ScrollPageResolver;
 use App\Http\Pages\PageDataResolver;
 use App\Processes\Contracts\StoredOutput;
 use App\Processes\Enums\OutputStream;
@@ -24,10 +24,10 @@ use Inertia\ScrollMetadata;
 /**
  * @extends PageDataResolver<TerminalLinesPageData>
  *
- * @implements ScrollPages<TerminalLinesPageData>
+ * @implements ScrollPageResolver<TerminalLinesPageData>
  */
 #[Scoped]
-final class TerminalOutputResolver extends PageDataResolver implements ScrollPages
+final class TerminalOutputResolver extends PageDataResolver implements ScrollPageResolver
 {
     private const int BLOCK_SIZE = 4096;
 

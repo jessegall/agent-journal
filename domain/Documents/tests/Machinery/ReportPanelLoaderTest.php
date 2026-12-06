@@ -12,7 +12,7 @@ use Domain\Documents\Tests\TestCase;
 use Illuminate\Validation\ValidationException;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * A report reads for a side panel by its number, with its text as safe HTML; an unknown number is missing and a key
@@ -27,7 +27,7 @@ final class ReportPanelLoaderTest extends TestCase
     {
         $this->journal->owner();
         $created = $this->journal->asOwner(
-            new CreateReportCommand('Update', 'What changed', "# Update\n\nAll good.", TestProjects::local()->id),
+            new CreateReportCommand('Update', 'What changed', "# Update\n\nAll good.", TestProjectFactory::local()->id),
         )->get();
         $loader = $this->app->make(ReportPanelLoader::class);
 

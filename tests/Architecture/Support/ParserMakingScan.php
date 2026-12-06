@@ -10,10 +10,10 @@ use PhpParser\Node\Name;
 use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Support\ScanCache\ParsedTrees;
+use Tests\Support\ScanCache\ParsedTreeCache;
 
 /**
- * Where a file makes a PHP parser of its own, as "<path>:<line>", so a tree is made only by ParsedTrees.
+ * Where a file makes a PHP parser of its own, as "<path>:<line>", so a tree is made only by ParsedTreeCache.
  *
  * @implements FileScan<string>
  */

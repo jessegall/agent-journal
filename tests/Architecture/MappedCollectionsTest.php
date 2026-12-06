@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\MappedCollections;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Architecture\Support\MappedCollectionRule;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -19,12 +19,12 @@ final class MappedCollectionsTest extends TestCase
     {
         $this->assertSame(
             ['tests/Fixtures/MappedCollections/Bookcase.php:31', 'tests/Fixtures/MappedCollections/Bookcase.php:39'],
-            MappedCollections::in([base_path('tests/Fixtures/MappedCollections')]),
+            MappedCollectionRule::in([base_path('tests/Fixtures/MappedCollections')]),
         );
     }
 
     public function test_no_value_of_the_project_is_handed_a_collection_mapped_by_hand(): void
     {
-        $this->assertNoResults(MappedCollections::in([app_path(), ...DomainFiles::domainCode()]));
+        $this->assertNoResults(MappedCollectionRule::in([app_path(), ...DomainFileReader::domainCode()]));
     }
 }

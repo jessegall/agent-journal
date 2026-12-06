@@ -36,9 +36,9 @@ use App\Shell\Models\RuleProposal;
 use App\Shell\Models\ShellRequest;
 use Carbon\CarbonImmutable;
 use Tests\Fixtures\Agents\TestStart;
-use Tests\Fixtures\Processes\AcmeDeclarations;
-use Tests\Support\TestIds;
-use Tests\Support\TestRunAdmissions;
+use Tests\Fixtures\Processes\AcmeDeclaration;
+use Tests\Support\TestId;
+use Tests\Support\TestRunAdmissionFactory;
 
 /**
  * Walks an acme verify command request through its workflow in a test: an agent's request and declaration,
@@ -78,7 +78,7 @@ trait RunsAcmeRequests
         ))->get();
         $this->journal->runAsStart(
             $this->start,
-            new ProposeShellRuleCommand($this->requestId, 'request-1', AcmeDeclarations::proposedVerify()),
+            new ProposeShellRuleCommand($this->requestId, 'request-1', AcmeDeclaration::proposedVerify()),
         );
     }
 
@@ -104,7 +104,7 @@ trait RunsAcmeRequests
      */
     private function sample(int $status, string $output, bool $isRead): string
     {
-        $permit = $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new ApproveSampleCommand($this->requestId, 1, $this->request()->source_digest))->get();
+        $permit = $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(new ApproveSampleCommand($this->requestId, 1, $this->request()->source_digest))->get();
         $runId = $this->journal->runAsStart(
             $this->start,
             new StartSampleCommand($this->requestId, $permit, "sample-{$status}"),
@@ -161,13 +161,13 @@ trait RunsAcmeRequests
         )->get();
         $approval = new OwnerApproval(1, 0, [new ReaderApproval($reader, $proof)], 'proven');
 
-        $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new ApproveRuleProposalCommand(RuleProposal::query()->sole()->id, $approval));
+        $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(new ApproveRuleProposalCommand(RuleProposal::query()->sole()->id, $approval));
     }
 
     private function normalRun(int $status, string $output, RunMode $mode = RunMode::Normal): SegmentRun
     {
         $actor = ActorReference::ofClass(Agent::class, $this->start->agent->id);
-        $run = ProcessRun::create($actor, TestRunAdmissions::of(mode: $mode));
+        $run = ProcessRun::create($actor, TestRunAdmissionFactory::of(mode: $mode));
         $segment = SegmentRun::create($run, new SegmentKey(1, 1, 'acme verify'));
         $segment->start('host', 1);
         $recorder = $this->app->make(OutputRecorder::class);

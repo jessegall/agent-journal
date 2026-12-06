@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Contracts\Work;
 
-use App\Bus\Dtos\TransactionOptions;
+use App\Bus\Dtos\TransactionSetup;
 use Closure;
 use Illuminate\Database\ConnectionInterface;
 
@@ -24,7 +24,7 @@ interface UnitOfWork
         ConnectionInterface $connection,
         string $owner,
         Closure $work,
-        TransactionOptions $options,
+        TransactionSetup $options,
     ): mixed;
 
     /**

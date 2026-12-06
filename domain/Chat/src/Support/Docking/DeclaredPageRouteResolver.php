@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Support\Docking;
+
+use App\Http\Navigation\Contracts\AddressRouteMatcher;
+use App\Http\Navigation\Contracts\DeclaredPageCatalogue;
+use Domain\Chat\Support\Cards\DestinationArgument;
+use Domain\Chat\Support\Cards\DockDestination;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+
+/**
+ * Turns an address a record card names into the declared page it serves, with its route arguments; an address that
+ * serves no declared page, or none at all, opens nothing.
+ */
+final readonly class DeclaredPageRouteResolver
+{
+    public function __construct(private AddressRouteMatcher $addresses, private DeclaredPageCatalogue $declarations) {}
+
+    /**
+     * @return Option<DockDestination>
+     */
+    public function destinationOf(string|null $address): Option
+    {
+        if ($address === null) {
+            return None::create();
+        }
+
+        $matched = $this->addresses->routeAt($address);
+
+        if ($matched->isEmpty()) {
+            return None::create();
+        }
+
+        $route = $matched->get();
+
+        $arguments = array_map(
+            fn (string $name) => new DestinationArgument($name, (string) $route->originalParameter($name)),
+            $route->parameterNames(),
+        );
+
+        $name = $route->getName();
+
+        if ($name === null || ! $this->declarations->declares($name)) {
+            return None::create();
+        }
+
+        return new Some(new DockDestination($name, ...$arguments));
+    }
+}

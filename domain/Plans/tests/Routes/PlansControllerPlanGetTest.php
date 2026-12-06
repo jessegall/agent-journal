@@ -6,7 +6,7 @@ namespace Domain\Plans\Tests\Routes;
 
 use Domain\Plans\Http\Layouts\Plans\PlansPageLayout;
 use Domain\Plans\PlansDomain;
-use Domain\Plans\Tests\Fixtures\PlanFixtures;
+use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -24,7 +24,7 @@ final class PlansControllerPlanGetTest extends GuardedRouteEntryTestCase
     public function test_the_plan_opens_in_the_reader_beside_the_list_at_its_tasks(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $plan = $journal->fixtures(PlanFixtures::class)->createPlan('Release');
+        $plan = $journal->fixtures(PlanFixtureBuilder::class)->createPlan('Release');
 
         $this->actingAs($journal->ownerUser())
             ->get(route('plans.plan', ['plan' => $plan->number]))
@@ -46,7 +46,7 @@ final class PlansControllerPlanGetTest extends GuardedRouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $plan = $journal->owner()->installProfiles()->fixtures(PlanFixtures::class)->createPlan('Release');
+        $plan = $journal->owner()->installProfiles()->fixtures(PlanFixtureBuilder::class)->createPlan('Release');
 
         return RouteCall::as(Caller::User)
             ->parameters(['plan' => $plan->number]);

@@ -14,7 +14,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 60, reason: 'It parses every PHP file of app and domain.')]
 final class ModelAccessorsTest extends TestCase
 {
-    private const string FIXTURE = 'tests/Fixtures/ModelAccessors/RepliesAndAccessors.php';
+    private const string FIXTURE = 'tests/Fixtures/ModelAccessors/ReplyAndAccessor.php';
 
     private const string HOW_TO_FIX = 'Rewrite these with --fix: ';
 

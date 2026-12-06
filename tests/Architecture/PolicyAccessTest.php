@@ -8,7 +8,7 @@ use Tests\Architecture\Support\AccessNeedleScan;
 use Tests\Architecture\Support\PolicyModelScan;
 use Tests\Fixtures\PolicyAccess\ArchivePolicy;
 use Tests\Fixtures\PolicyAccess\NotebookPolicy;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -45,7 +45,7 @@ final class PolicyAccessTest extends TestCase
     /** @return list<string> */
     private function codeFolders(): array
     {
-        $domains = DomainFiles::domainCode();
+        $domains = DomainFileReader::domainCode();
 
         return [app_path(), ...$domains];
     }

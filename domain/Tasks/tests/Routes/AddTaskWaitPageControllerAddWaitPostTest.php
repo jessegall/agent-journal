@@ -6,7 +6,7 @@ namespace Domain\Tasks\Tests\Routes;
 
 use Domain\Tasks\Commands\AddTaskWait\AddTaskWaitCommand;
 use Domain\Tasks\TasksDomain;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -28,7 +28,7 @@ final class AddTaskWaitPageControllerAddWaitPostTest extends GuardedRouteEntryTe
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $tasks = $journal->owner()->fixtures(TaskFixtures::class);
+        $tasks = $journal->owner()->fixtures(TaskFixtureBuilder::class);
         $task = $tasks->createTask('Ship the dock');
         $prerequisite = $tasks->createTask('Review the dock');
 

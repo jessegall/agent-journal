@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Rules\Mcp\Resources;
 
 use App\Mcp\Resources\JournalResource;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Domain\Rules\Support\Mcp\RulesListResult;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -24,7 +24,7 @@ final class RulesResource extends JournalResource
 
     protected function read(Request $request): Response
     {
-        $arguments = ToolArguments::query($this->name(), $request, ['page', 'continuation']);
+        $arguments = ToolArgumentSet::query($this->name(), $request, ['page', 'continuation']);
 
         $content = $this->rules->read($arguments)->structuredContent();
         $json = json_encode($content, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);

@@ -9,7 +9,7 @@ use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunResultSource;
 use App\Processes\Exceptions\StopRefused;
 use App\Processes\ProcessAdministration;
-use App\Processes\RunOutcomes;
+use App\Processes\RunOutcomeRecorder;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Locked;
 
@@ -21,7 +21,7 @@ final readonly class StopProcessRunHandler implements CommandHandler
 {
     public function __construct(
         private ProcessAdministration $administration,
-        private RunOutcomes $outcomes,
+        private RunOutcomeRecorder $outcomes,
         #[Locked]
         private ProcessRunResolver $processRunResolver,
     ) {}

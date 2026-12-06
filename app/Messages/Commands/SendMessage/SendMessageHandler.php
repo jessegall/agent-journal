@@ -14,7 +14,7 @@ use App\Inboxes\Models\Inbox;
 use App\Messages\Commands\RequestMessageAttention\RequestMessageAttentionCommand;
 use App\Messages\Contracts\MessageSender;
 use App\Messages\Exceptions\InboxUnavailable;
-use App\Messages\Message\MessageParticipants;
+use App\Messages\Message\MessageParticipantSource;
 use App\Messages\Models\Message;
 use App\Projects\Contracts\ProjectJoinValidator as ProjectJoinValidatorContract;
 use App\Projects\Exceptions\CrossProjectEdge;
@@ -35,7 +35,7 @@ use PhpOption\Option;
 final readonly class SendMessageHandler implements CommandHandler
 {
     public function __construct(
-        private MessageParticipants $participants,
+        private MessageParticipantSource $participants,
         private ProjectJoinValidatorContract $edges,
         #[Locked]
         private InboxResolver $inboxResolver,

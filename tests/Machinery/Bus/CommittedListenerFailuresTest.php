@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Bus;
 
-use App\Bus\CommittedListenerFailures;
-use App\Bus\Contracts\CommittedListenerFailures as CommittedListenerFailuresContract;
+use App\Bus\CommittedListenerFailureReporter;
+use App\Bus\Contracts\CommittedListenerFailureReporter as CommittedListenerFailuresContract;
 use App\Bus\Exceptions\CommittedFactListenerFailed;
 use App\Bus\Publication;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -20,7 +20,7 @@ use Tests\TestCase;
  * A listener that fails on a committed fact is one incident: reported once, naming the fact and the listener, with
  * no second log line repeating it.
  */
-#[TestsMachinery(CommittedListenerFailures::class)]
+#[TestsMachinery(CommittedListenerFailureReporter::class)]
 final class CommittedListenerFailuresTest extends TestCase
 {
     public function test_one_failing_listener_is_reported_once_naming_its_event_and_listener(): void
@@ -31,7 +31,7 @@ final class CommittedListenerFailuresTest extends TestCase
         $this->app->instance(LoggerInterface::class, $log);
         $this->app->instance(
             CommittedListenerFailuresContract::class,
-            $this->app->make(CommittedListenerFailures::class),
+            $this->app->make(CommittedListenerFailureReporter::class),
         );
         $this->app->forgetInstance(Publication::class);
         $listener = function (): void {

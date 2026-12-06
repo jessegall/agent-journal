@@ -7,7 +7,7 @@ namespace Domain\Problems\Dtos;
 use App\Actors\ActorReference;
 use Domain\Problems\Contracts\ProblemChange;
 use Domain\Problems\Enums\ProblemItemActionType;
-use Domain\Problems\Support\ProblemPreferences;
+use Domain\Problems\Support\ProblemPreferenceSet;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -20,7 +20,7 @@ final class ProblemItemAction extends Dto implements ProblemChange
         public readonly ProblemVersion $version,
     ) {}
 
-    public function apply(ProblemPreferences $preferences, ActorReference $owner): void
+    public function apply(ProblemPreferenceSet $preferences, ActorReference $owner): void
     {
         match ($this->action) {
             ProblemItemActionType::Ignore => $preferences->ignore($owner, $this->version),

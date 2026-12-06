@@ -20,13 +20,13 @@ final class RuleFixturesTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    private RuleFixtures $rules;
+    private RuleFixtureBuilder $rules;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->rules = $this->journal->agent('Planner')->user('Colleague')->owner()->fixtures(RuleFixtures::class)
+        $this->rules = $this->journal->agent('Planner')->user('Colleague')->owner()->fixtures(RuleFixtureBuilder::class)
             ->holdingRule('Held', 'Held rule.', proposer: 'Colleague', approver: 'Owner');
     }
 

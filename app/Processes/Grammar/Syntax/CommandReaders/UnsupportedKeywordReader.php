@@ -9,7 +9,7 @@ use App\Bus\Contracts\CommandReader;
 use App\Bus\Contracts\Pipe;
 use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\NodeRead;
-use App\Processes\Grammar\Syntax\UnsupportedConstructs;
+use App\Processes\Grammar\Syntax\UnsupportedConstructRefusal;
 use App\Processes\Grammar\Unparsed\UnparsedCommand;
 use App\Shell\Enums\UnsupportedKeyword;
 use App\Support\Syntax\TokenCursor;
@@ -20,7 +20,7 @@ use App\Support\Syntax\TokenCursor;
  */
 final readonly class UnsupportedKeywordReader implements CommandReader, Pipe
 {
-    public function __construct(private UnsupportedConstructs $unsupported) {}
+    public function __construct(private UnsupportedConstructRefusal $unsupported) {}
 
     public static function reads(TokenCursor $cursor): bool
     {

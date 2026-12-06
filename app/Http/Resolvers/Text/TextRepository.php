@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resolvers\Text;
 
 use App\Records\Contracts\RecordRepository;
-use App\Records\Data\TextSections;
+use App\Records\Data\TextSectionPage;
 use App\Records\Data\TextVersionSummary;
 use App\Records\Exceptions\TargetHasNoText;
 use App\Records\Exceptions\TextSelectionRefused;
@@ -35,7 +35,7 @@ final readonly class TextRepository
         ]);
     }
 
-    public function sections(RecordIdentity $target, string $version, int $afterSection, PageSize $size): TextSections
+    public function sections(RecordIdentity $target, string $version, int $afterSection, PageSize $size): TextSectionPage
     {
         $versionSections = $this->textVersion($target, $version)->sections;
 
@@ -50,7 +50,7 @@ final readonly class TextRepository
 
         $page = array_slice($after, 0, $size->records);
 
-        return TextSections::from(
+        return TextSectionPage::from(
             [
                 'items' => $page,
                 'nextAfterSection' => count($after) > $size->records ? $page[$size->records - 1]->number : null,

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\Seeding;
 
 use App\Agents\Contracts\HookInput;
-use App\Drivers\Hooks\DriverCapabilities;
+use App\Drivers\Hooks\DriverCapability;
 use App\Projects\Contracts\Work\StackTransaction;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
@@ -27,11 +27,11 @@ final class StateHandle
 {
     public function __construct(
         private readonly Application $app,
-        private readonly FixtureRequests $requests,
+        private readonly FixtureRequest $requests,
         private readonly StateStack $stack,
         private readonly AgentState $state,
         private readonly string $frameId,
-        private DriverCapabilities $driver,
+        private DriverCapability $driver,
     ) {}
 
     /**
@@ -154,7 +154,7 @@ final class StateHandle
     /**
      * The same state answers hooks for another driver from here on.
      */
-    public function repliedFor(DriverCapabilities $driver): self
+    public function repliedFor(DriverCapability $driver): self
     {
         $this->driver = $driver;
 

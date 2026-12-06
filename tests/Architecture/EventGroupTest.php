@@ -7,12 +7,12 @@ namespace Tests\Architecture;
 use App\Bus\ListenerOwnership;
 use App\Domains\DomainRegistry;
 use App\States\Contracts\Events\Event;
-use App\Support\Bootstrap\CoreListenerFolders;
+use App\Support\Bootstrap\CoreListenerFolderList;
 use App\Support\ProjectCode;
 use App\Support\Reflection\CatalogueReflectorFactory;
 use App\Support\Reflection\Reflector;
 use Illuminate\Contracts\Events\Dispatcher;
-use Tests\Architecture\Support\EventGroups;
+use Tests\Architecture\Support\EventGroupCheck;
 use Tests\Fixtures\EventGroups\Billing\Events\InvoiceSent;
 use Tests\Fixtures\EventGroups\Contracts\LonelyGroup;
 use Tests\Fixtures\EventGroups\Empty\Events\ItemHappened;
@@ -21,7 +21,7 @@ use Tests\Fixtures\EventGroups\Orders\Events\OrderEvent;
 use Tests\Fixtures\EventGroups\Orders\Events\OrderLinePosted;
 use Tests\Fixtures\EventGroups\Orders\Events\OrderShipped;
 use Tests\Fixtures\EventGroups\Orders\Listeners\RecordShipment;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -35,22 +35,22 @@ final class EventGroupTest extends TestCase
     {
         $ownership = new ListenerOwnership(
             $this->app->make(DomainRegistry::class),
-            CoreListenerFolders::all(),
+            CoreListenerFolderList::all(),
             new CatalogueReflectorFactory(),
             app_path(),
         );
         $domainFolders = array_values(array_filter(
-            array_map(fn (string $code) => "{$code}/Events", DomainFiles::domainCode()),
+            array_map(fn (string $code) => "{$code}/Events", DomainFileReader::domainCode()),
             is_dir(...),
         ));
-        $groups = new EventGroups($ownership->eventClasses(), $domainFolders, self::groupsIn([app_path(), ...DomainFiles::domainCode()]));
+        $groups = new EventGroupCheck($ownership->eventClasses(), $domainFolders, self::groupsIn([app_path(), ...DomainFileReader::domainCode()]));
 
         $this->assertNoResults($groups->baseFaults());
         $this->assertNoResults($groups->domainBaseFaults());
         $this->assertNoResults($groups->emptyGroupFaults());
         $this->assertNoResults($groups->stemFaults());
         $this->assertNoResults($groups->sharedPropertyFaults());
-        $this->assertNoResults(EventGroups::wiringFaults(self::wiring()));
+        $this->assertNoResults(EventGroupCheck::wiringFaults(self::wiring()));
     }
 
     public function test_each_fault_of_a_group_is_pointed_out(): void
@@ -58,7 +58,7 @@ final class EventGroupTest extends TestCase
         $root = base_path('tests/Fixtures/EventGroups');
         $folders = ["{$root}/Orders/Events", "{$root}/Billing/Events", "{$root}/Empty/Events"];
         $events = array_merge(...array_map(fn (string $folder) => ProjectCode::in($folder, Event::class), $folders));
-        $groups = new EventGroups($events, $folders, self::groupsIn([$root]));
+        $groups = new EventGroupCheck($events, $folders, self::groupsIn([$root]));
 
         $this->assertSame(
             [OrderBilled::class, OrderShipped::class, ItemHappened::class],
@@ -70,7 +70,7 @@ final class EventGroupTest extends TestCase
         $this->assertSame([OrderEvent::class.':'], self::locationsOf($groups->sharedPropertyFaults()));
         $this->assertSame(
             [InvoiceSent::class],
-            self::named(EventGroups::wiringFaults([InvoiceSent::class => [RecordShipment::class.'@handle']]), [InvoiceSent::class]),
+            self::named(EventGroupCheck::wiringFaults([InvoiceSent::class => [RecordShipment::class.'@handle']]), [InvoiceSent::class]),
         );
     }
 
@@ -107,7 +107,7 @@ final class EventGroupTest extends TestCase
     {
         $groups = [];
 
-        foreach (DomainFiles::in($roots) as $file) {
+        foreach (DomainFileReader::in($roots) as $file) {
             $source = (string) file_get_contents($file);
             $isContract = str_contains($file, '/Contracts/');
 

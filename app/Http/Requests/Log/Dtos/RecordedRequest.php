@@ -8,7 +8,7 @@ use App\Actors\ActorReference;
 use App\Http\Requests\Log\Data\RequestHeaderData;
 use App\Http\Requests\Log\RequestMask;
 use App\Shell\Attributes\DecodesAnyJson;
-use App\Support\Reads\Dtos\ReadCounts;
+use App\Support\Reads\Dtos\ReadCount;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Spatie\LaravelData\Dto;
@@ -29,7 +29,7 @@ final class RecordedRequest extends Dto
         public readonly string|null $routeName,
         public readonly int $status,
         public readonly int $durationMs,
-        public readonly ReadCounts $reads,
+        public readonly ReadCount $reads,
         public readonly ActorReference|null $actor,
         public readonly array $requestHeaders,
         public readonly CutText|null $requestBody,
@@ -41,7 +41,7 @@ final class RecordedRequest extends Dto
         Request $request,
         Response $response,
         int $durationMs,
-        ReadCounts $reads,
+        ReadCount $reads,
         ActorReference|null $actor,
         RequestMask $mask,
         int $bodyLimit,

@@ -6,7 +6,7 @@ namespace Tests\Unit\Http;
 
 use App\Http\Enums\InstallationUpdateStep;
 use App\Http\Exceptions\InstallationUpdateInvalid;
-use App\Http\InstallationUpdates;
+use App\Http\InstallationUpdateReader;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
@@ -79,8 +79,8 @@ final class InstallationUpdatesTest extends TestCase
         $this->files->write(FilePath::in(RootFolder::Project, self::UPDATE), $text);
     }
 
-    private function updates(): InstallationUpdates
+    private function updates(): InstallationUpdateReader
     {
-        return new InstallationUpdates($this->files, self::UPDATE);
+        return new InstallationUpdateReader($this->files, self::UPDATE);
     }
 }

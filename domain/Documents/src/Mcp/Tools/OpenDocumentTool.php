@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -28,7 +28,7 @@ final class OpenDocumentTool extends DraftWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): OpenDocumentCommand
+    protected function command(ToolArgumentSet $arguments): OpenDocumentCommand
     {
         $documentNumber = $arguments->recordReferenceText('doc_id');
         $expectedRevision = $arguments->positiveInteger('expected_revision');

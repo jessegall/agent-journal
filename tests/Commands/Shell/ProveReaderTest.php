@@ -20,7 +20,7 @@ use App\Shell\Enums\RequestStatus;
 use App\Shell\Exceptions\ReaderProofFailed;
 use App\Shell\Models\ClassificationRule;
 use App\Shell\Models\RuleProposal;
-use Tests\Fixtures\Processes\AcmeDeclarations;
+use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Processes\RunsAcmeRequests;
 use Tests\Support\RefreshHookDatabase;
@@ -116,7 +116,7 @@ final class ProveReaderTest extends TestCase
             ))->get();
         $this->journal->runAsStart(
             $this->start,
-            new ProposeShellRuleCommand($this->requestId, 'request-2', AcmeDeclarations::proposedVerify()),
+            new ProposeShellRuleCommand($this->requestId, 'request-2', AcmeDeclaration::proposedVerify()),
         );
         $passed = $this->ownedReadRun(0, self::PASSED_OUTPUT);
         $results = $this->ownedReadRun(1, self::RESULTS_OUTPUT);

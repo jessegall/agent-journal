@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\VerbNamedTypes;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Architecture\Support\VerbNamedTypeScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -19,14 +19,14 @@ final class TypeNameTest extends TestCase
     public function test_a_type_opening_with_a_verb_is_named_and_a_noun_a_trait_and_an_attribute_pass(): void
     {
         $this->assertSame(
-            ['Tests\\Fixtures\\TypeNames\\RunsLaps'],
+            ['Tests\\Fixtures\\TypeNames\\RunsLap'],
             $this->verbNamedIn([base_path('tests/Fixtures/TypeNames')]),
         );
     }
 
     public function test_no_type_of_the_core_or_the_domains_opens_with_a_verb(): void
     {
-        $this->assertNoResults($this->verbNamedIn([app_path(), ...DomainFiles::domainCode()]));
+        $this->assertNoResults($this->verbNamedIn([app_path(), ...DomainFileReader::domainCode()]));
     }
 
     /**
@@ -35,7 +35,7 @@ final class TypeNameTest extends TestCase
      */
     private function verbNamedIn(array $folders): array
     {
-        $found = ScanCache::findings(new VerbNamedTypes(), DomainFiles::in($folders));
+        $found = ScanCache::findings(new VerbNamedTypeScan(), DomainFileReader::in($folders));
         sort($found);
 
         return $found;

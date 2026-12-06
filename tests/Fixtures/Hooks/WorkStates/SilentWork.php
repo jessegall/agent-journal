@@ -7,7 +7,7 @@ namespace Tests\Fixtures\Hooks\WorkStates;
 use App\States\AgentState;
 use App\States\Contracts\Work\WorkState;
 use App\Support\Data\RecordIdentity;
-use Tests\Fixtures\Hooks\SubjectIds;
+use Tests\Fixtures\Hooks\SubjectId;
 
 /**
  * A work state with a work record but no instruction, which the work state contract check refuses.
@@ -16,7 +16,7 @@ final class SilentWork extends AgentState implements WorkState
 {
     public function stateSubject(): RecordIdentity
     {
-        return new RecordIdentity('tests.work', SubjectIds::of('silent'));
+        return new RecordIdentity('tests.work', SubjectId::of('silent'));
     }
 
 }

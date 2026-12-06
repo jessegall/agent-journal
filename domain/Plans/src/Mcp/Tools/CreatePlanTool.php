@@ -7,7 +7,7 @@ namespace Domain\Plans\Mcp\Tools;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Concerns\CreatesInSelectedProject;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Projects\Contracts\ProjectDestination;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Enums\PlanTextLimit;
@@ -39,7 +39,7 @@ final class CreatePlanTool extends PlanWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): CreatePlanCommand
+    protected function command(ToolArgumentSet $arguments): CreatePlanCommand
     {
         $title = $arguments->text('title');
         $brief = $arguments->text('brief');

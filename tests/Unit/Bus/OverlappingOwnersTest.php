@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Bus;
 
-use App\Support\ActiveEventUnits;
+use App\Support\ActiveEventUnitRegistry;
 use App\Support\Exceptions\OverlappingTransactionOwner;
 use Illuminate\Database\DatabaseManager;
 use Tests\TestCase;
@@ -19,7 +19,7 @@ final class OverlappingOwnersTest extends TestCase
     {
         $database = $this->app->make(DatabaseManager::class);
         $this->app->make('config')->set('database.connections.second', [...$database->connection()->getConfig(), 'name' => 'second']);
-        $units = $this->app->make(ActiveEventUnits::class);
+        $units = $this->app->make(ActiveEventUnitRegistry::class);
         $this->expectExceptionObject(OverlappingTransactionOwner::on('second', $database->getDefaultConnection()));
 
         try {
@@ -32,10 +32,10 @@ final class OverlappingOwnersTest extends TestCase
     public function test_the_next_scope_starts_with_no_unit_and_a_closed_owner_lets_another_open(): void
     {
         $database = $this->app->make(DatabaseManager::class);
-        $units = $this->app->make(ActiveEventUnits::class);
+        $units = $this->app->make(ActiveEventUnitRegistry::class);
         $units->within($database->connection(), function () use ($database): void {
             $this->app->forgetScopedInstances();
-            $next = $this->app->make(ActiveEventUnits::class);
+            $next = $this->app->make(ActiveEventUnitRegistry::class);
 
             $this->assertTrue($next->activeFor($database->connection())->isEmpty());
         });

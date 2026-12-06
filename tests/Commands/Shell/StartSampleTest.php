@@ -11,7 +11,7 @@ use App\Shell\Enums\RequestPauseReason;
 use App\Shell\Enums\RequestStatus;
 use App\Shell\Exceptions\SampleRefused;
 use Tests\Fixtures\Agents\TestStart;
-use Tests\Fixtures\Processes\AcmeDeclarations;
+use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Processes\ProcessOutputDisk;
 use Tests\Support\RefreshHookDatabase;
@@ -47,7 +47,7 @@ final class StartSampleTest extends TestCase
         ))->get();
         $this->journal->runAsStart(
             $this->start,
-            new ProposeShellRuleCommand($this->requestId, 'request-1', AcmeDeclarations::proposedVerify()),
+            new ProposeShellRuleCommand($this->requestId, 'request-1', AcmeDeclaration::proposedVerify()),
         );
     }
 

@@ -16,7 +16,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Exception;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -36,8 +36,8 @@ use PhpOption\Option;
  * @method static ShareGatewayOperationResolver<Option<ShareGatewayOperation>> & OptionResolver<ShareGatewayOperation> optionalById(string $id)
  * @method static ShareGatewayOperationResolver<Collection<int, ShareGatewayOperation>> & CollectionResolver<ShareGatewayOperation> manyById(string ...$ids)
  * @method static ShareGatewayOperationResolver<LengthAwarePaginator<int, ShareGatewayOperation>> & PaginatorResolver<ShareGatewayOperation> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<ShareGatewayOperation, ShareGatewayOperationResolver<ShareGatewayOperation> & RecordResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<Option<ShareGatewayOperation>> & OptionResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<Collection<int, ShareGatewayOperation>> & CollectionResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<LengthAwarePaginator<int, ShareGatewayOperation>> & PaginatorResolver<ShareGatewayOperation>> unfinishedOpensFor(string $configurationId)
- * @method static ScopedRecords<ShareGatewayOperation, ShareGatewayOperationResolver<ShareGatewayOperation> & RecordResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<Option<ShareGatewayOperation>> & OptionResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<Collection<int, ShareGatewayOperation>> & CollectionResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<LengthAwarePaginator<int, ShareGatewayOperation>> & PaginatorResolver<ShareGatewayOperation>> unfinishedClaimedByOtherThan(string $runId)
+ * @method static ScopedRecordSelection<ShareGatewayOperation, ShareGatewayOperationResolver<ShareGatewayOperation> & RecordResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<Option<ShareGatewayOperation>> & OptionResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<Collection<int, ShareGatewayOperation>> & CollectionResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<LengthAwarePaginator<int, ShareGatewayOperation>> & PaginatorResolver<ShareGatewayOperation>> unfinishedOpensFor(string $configurationId)
+ * @method static ScopedRecordSelection<ShareGatewayOperation, ShareGatewayOperationResolver<ShareGatewayOperation> & RecordResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<Option<ShareGatewayOperation>> & OptionResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<Collection<int, ShareGatewayOperation>> & CollectionResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<LengthAwarePaginator<int, ShareGatewayOperation>> & PaginatorResolver<ShareGatewayOperation>> unfinishedClaimedByOtherThan(string $runId)
  * @method static ShareGatewayOperationResolver<Option<string>> nextClaimable()
  * @method static ShareGatewayOperationResolver<list<string>> configurationsWaitingToOpen(list<string> $ids)
  */
@@ -51,9 +51,9 @@ class ShareGatewayOperationResolver extends ModelResolver implements SubjectReso
     /**
      * The unfinished requests to open the configuration's endpoint, locked for a change.
      *
-     * @return ScopedRecords<ShareGatewayOperation, ShareGatewayOperationResolver<ShareGatewayOperation> & RecordResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<Option<ShareGatewayOperation>> & OptionResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<Collection<int, ShareGatewayOperation>> & CollectionResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<LengthAwarePaginator<int, ShareGatewayOperation>> & PaginatorResolver<ShareGatewayOperation>>
+     * @return ScopedRecordSelection<ShareGatewayOperation, ShareGatewayOperationResolver<ShareGatewayOperation> & RecordResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<Option<ShareGatewayOperation>> & OptionResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<Collection<int, ShareGatewayOperation>> & CollectionResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<LengthAwarePaginator<int, ShareGatewayOperation>> & PaginatorResolver<ShareGatewayOperation>>
      */
-    protected static function scopeUnfinishedOpensFor(string $configurationId): ScopedRecords
+    protected static function scopeUnfinishedOpensFor(string $configurationId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->unfinished()
@@ -64,9 +64,9 @@ class ShareGatewayOperationResolver extends ModelResolver implements SubjectReso
     /**
      * The unfinished operations another run holds, locked for a change.
      *
-     * @return ScopedRecords<ShareGatewayOperation, ShareGatewayOperationResolver<ShareGatewayOperation> & RecordResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<Option<ShareGatewayOperation>> & OptionResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<Collection<int, ShareGatewayOperation>> & CollectionResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<LengthAwarePaginator<int, ShareGatewayOperation>> & PaginatorResolver<ShareGatewayOperation>>
+     * @return ScopedRecordSelection<ShareGatewayOperation, ShareGatewayOperationResolver<ShareGatewayOperation> & RecordResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<Option<ShareGatewayOperation>> & OptionResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<Collection<int, ShareGatewayOperation>> & CollectionResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<LengthAwarePaginator<int, ShareGatewayOperation>> & PaginatorResolver<ShareGatewayOperation>>
      */
-    protected static function scopeUnfinishedClaimedByOtherThan(string $runId): ScopedRecords
+    protected static function scopeUnfinishedClaimedByOtherThan(string $runId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->unfinished()->claimedByOtherThan($runId));
     }

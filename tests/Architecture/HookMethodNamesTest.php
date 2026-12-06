@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\HookMethodNames;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Architecture\Support\HookMethodNameScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -22,7 +22,7 @@ final class HookMethodNamesTest extends TestCase
 
     public function test_every_hook_method_is_named_after_its_input(): void
     {
-        $this->assertNoResults($this->misnamedIn([app_path(), ...DomainFiles::domainCode()]), self::HOW_TO_FIX);
+        $this->assertNoResults($this->misnamedIn([app_path(), ...DomainFileReader::domainCode()]), self::HOW_TO_FIX);
     }
 
     public function test_a_hook_method_named_otherwise_is_found(): void
@@ -41,7 +41,7 @@ final class HookMethodNamesTest extends TestCase
     {
         $misnamed = [];
 
-        foreach (ScanCache::findingsInFolders(new HookMethodNames(), $folders) as $path => $names) {
+        foreach (ScanCache::findingsInFolders(new HookMethodNameScan(), $folders) as $path => $names) {
             foreach ($names as $name) {
                 $misnamed[] = sprintf(
                     '%s:%d:%s:%s',

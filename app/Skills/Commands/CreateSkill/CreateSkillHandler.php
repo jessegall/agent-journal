@@ -14,12 +14,12 @@ use App\Skills\Dtos\SkillOwner;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillKeyTaken;
 use App\Skills\Models\Skill;
-use App\Skills\StoredSkillWrites;
+use App\Skills\StoredSkillWriter;
 use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class CreateSkillHandler implements CommandHandler
 {
-    public function __construct(private StoredSkillWrites $writes, #[Resolver]
+    public function __construct(private StoredSkillWriter $writes, #[Resolver]
         private SkillResolver $skillResolver) {}
 
     public function handle(CreateSkillCommand $command): SkillRevisionResult

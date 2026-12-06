@@ -7,7 +7,7 @@ namespace App\Inboxes;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\Inboxes\Contracts\InboxRepository;
-use App\Inboxes\Dtos\InboxMembers;
+use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Inboxes\Models\InboxMemberSet;
@@ -41,7 +41,7 @@ final readonly class InboxMembershipService
      * The inbox these members reach together: the one holding their address, else the oldest inbox with exactly these
      * members, else a new one under the title or the members' names. A title never makes a new inbox nor renames one.
      */
-    public function open(InboxMembers $members, string|null $title): Inbox
+    public function open(InboxMemberGroup $members, string|null $title): Inbox
     {
         $key = $members->key();
         $found = InboxMemberSetResolver::locking()->optionalById($key)->resolve();
@@ -83,14 +83,14 @@ final readonly class InboxMembershipService
             return;
         }
 
-        $key = InboxMembers::of($actors)->key();
+        $key = InboxMemberGroup::of($actors)->key();
 
         if (! $this->inboxMemberSetResolver->isHeld($key)->resolve()) {
             InboxMemberSet::create($key, $inbox);
         }
     }
 
-    private function labelOf(InboxMembers $members): string
+    private function labelOf(InboxMemberGroup $members): string
     {
         $names = $this->labels->labelsFor($members->actors);
 
@@ -102,7 +102,7 @@ final readonly class InboxMembershipService
         return implode(', ', $labels);
     }
 
-    private function createInbox(InboxMembers $members, string|null $title, string $key): Inbox
+    private function createInbox(InboxMemberGroup $members, string|null $title, string $key): Inbox
     {
         $inbox = Inbox::create($title ?? $this->labelOf($members));
 

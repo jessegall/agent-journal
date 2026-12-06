@@ -23,7 +23,7 @@ use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueState;
 use App\States\Contracts\Work\WaitingState;
 use App\States\Data\PendingSkillRead;
-use App\States\Data\PendingSkillReads;
+use App\States\Data\PendingSkillReadList;
 use App\States\Decisions\StateReplyDecision;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\SessionStart;
@@ -52,7 +52,7 @@ final class ReadSkillState extends AgentState implements FinishingState, Instruc
     /**
      * Each request still waiting for its read, in the order it was made.
      */
-    private PendingSkillReads $pendingRequests;
+    private PendingSkillReadList $pendingRequests;
 
     /**
      * The asks already fulfilled, so a late copy of one never asks again.
@@ -73,7 +73,7 @@ final class ReadSkillState extends AgentState implements FinishingState, Instruc
     public function __construct(SessionStart $start)
     {
         $this->sessionId = $start->target->sessionId;
-        $this->pendingRequests = new PendingSkillReads();
+        $this->pendingRequests = new PendingSkillReadList();
     }
 
     public function subject(): SubjectReference

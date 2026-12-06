@@ -7,7 +7,7 @@ namespace App\Skills\Shipped;
 use App\Skills\Conditions\SkillConditionFactory;
 use App\Skills\Contracts\MandatorySkill;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Dtos\SkillSections;
+use App\Skills\Dtos\SkillSectionList;
 
 /**
  * Core's skill for starting processes the user watches, written in resources/skills/core/processes.md; every agent
@@ -35,8 +35,8 @@ final class ProcessesSkill implements MandatorySkill
         return SkillConditionFactory::everyone();
     }
 
-    public function sections(): SkillSections
+    public function sections(): SkillSectionList
     {
-        return SkillSections::fromFile('core/processes.md');
+        return SkillSectionList::fromFile('core/processes.md');
     }
 }

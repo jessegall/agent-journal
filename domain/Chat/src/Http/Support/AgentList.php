@@ -7,9 +7,9 @@ namespace Domain\Chat\Http\Support;
 use App\Access\Contracts\JournalAdmission;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
-use App\Http\Projects\ProjectChoices;
+use App\Http\Projects\ProjectChoiceReader;
 use App\Inboxes\Models\InboxMember;
-use App\Messages\Contracts\MessageParticipants;
+use App\Messages\Contracts\MessageParticipantSource;
 use App\Projects\ConnectionsOwnerAccess;
 use App\Resolvers\Agents\AgentRestartResolver;
 use App\Resolvers\Messages\MessageResolver;
@@ -23,7 +23,7 @@ use Domain\Chat\Dtos\Support\ChatAgent;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Resolvers\ChatMessageResolver;
 use Domain\Chat\Support\AgentChatSummary;
-use Domain\Chat\Support\ChatAgents;
+use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\ChatCatalogue;
 use Domain\Questions\Contracts\QuestionSummaryReader;
 use Domain\Questions\Support\ShownQuestion;
@@ -49,12 +49,12 @@ final readonly class AgentList
     public const int PAGE_SIZE = 20;
 
     public function __construct(
-        private ChatAgents $agents,
+        private ChatAgentReader $agents,
         private ChatCatalogue $chats,
         private CurrentActor $actors,
-        private MessageParticipants $participants,
+        private MessageParticipantSource $participants,
         private QuestionSummaryReader $questions,
-        private ProjectChoices $projects,
+        private ProjectChoiceReader $projects,
         private JournalAdmission $admission,
         private ConnectionsOwnerAccess $projectAccess,
         #[Resolver]

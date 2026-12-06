@@ -6,17 +6,17 @@ namespace Tests\Fixtures\Pipelines\Merged;
 
 use App\Bus\Contracts\PipelineDefinition;
 use Tests\Fixtures\Pipelines\Counted;
-use Tests\Fixtures\Pipelines\CountWords;
-use Tests\Fixtures\Pipelines\Words;
+use Tests\Fixtures\Pipelines\CountWord;
+use Tests\Fixtures\Pipelines\WordText;
 
 /**
  * Counts the words after the first two, through a small pipeline that only it runs.
  *
- * @implements PipelineDefinition<Words, Counted>
+ * @implements PipelineDefinition<WordText, Counted>
  */
 final readonly class CountAfterTwoWordsPipeline implements PipelineDefinition
 {
-    public string $input = Words::class;
+    public string $input = WordText::class;
 
     public string $output = Counted::class;
 
@@ -24,7 +24,7 @@ final readonly class CountAfterTwoWordsPipeline implements PipelineDefinition
     {
         return [
             DropTwoWordsPipeline::class,
-            CountWords::class,
+            CountWord::class,
         ];
     }
 }

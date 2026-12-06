@@ -14,7 +14,7 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskWait;
 use Domain\Tasks\Models\TaskWaitHistory;
 use Domain\Tasks\Support\TaskGraphVersion;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -158,8 +158,8 @@ final class ApplyTaskWaitsTest extends TestCase
             ])->all();
     }
 
-    private function tasks(): TaskFixtures
+    private function tasks(): TaskFixtureBuilder
     {
-        return $this->journal->fixtures(TaskFixtures::class);
+        return $this->journal->fixtures(TaskFixtureBuilder::class);
     }
 }

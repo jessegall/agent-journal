@@ -6,7 +6,7 @@ namespace Domain\Questions\Tests\Commands;
 
 use Domain\Questions\Commands\RecordQuestionAnswerNotice\RecordQuestionAnswerNoticeCommand;
 use Domain\Questions\Models\QuestionAnswerNotice;
-use Domain\Questions\Tests\Fixtures\QuestionFixtures;
+use Domain\Questions\Tests\Fixtures\QuestionFixtureBuilder;
 use Domain\Questions\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -25,7 +25,7 @@ final class RecordQuestionAnswerNoticeTest extends TestCase
     {
         $this->journal->owner()->agent('Planner')->sharedInbox('Owner', 'Planner');
         $inbox = $this->journal->sharedInboxOf('Owner', 'Planner');
-        $fixtures = $this->journal->fixtures(QuestionFixtures::class);
+        $fixtures = $this->journal->fixtures(QuestionFixtureBuilder::class);
         $ofAgent = $fixtures->createQuestion('Database', $inbox, 'Planner', 'Owner');
         $ofUser = $fixtures->createQuestion('Port', $inbox, 'Owner', 'Planner');
 

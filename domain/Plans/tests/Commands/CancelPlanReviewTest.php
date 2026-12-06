@@ -12,7 +12,7 @@ use Domain\Plans\Enums\PlanType;
 use Domain\Plans\Exceptions\PlanReviewRefused;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Models\PlanReviewEdition;
-use Domain\Plans\Tests\Fixtures\PlanFixtures;
+use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -41,7 +41,7 @@ final class CancelPlanReviewTest extends TestCase
 
         $this->journal->owner();
 
-        $this->plan = $this->journal->fixtures(PlanFixtures::class)
+        $this->plan = $this->journal->fixtures(PlanFixtureBuilder::class)
             ->createPlan('Release', 'Ship it.', PlanType::Build);
     }
 

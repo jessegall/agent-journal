@@ -13,9 +13,9 @@ use Closure;
 final readonly class CountNothingOfEmptyText implements Pipe
 {
     /**
-     * @param  Closure(Words): Counted  $next
+     * @param  Closure(WordText): Counted  $next
      */
-    public function handle(Words $words, Closure $next): Counted
+    public function handle(WordText $words, Closure $next): Counted
     {
         if ($words->text === '') {
             return new Counted(0);

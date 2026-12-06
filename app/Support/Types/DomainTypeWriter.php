@@ -27,7 +27,7 @@ final readonly class DomainTypeWriter implements Writer
      */
     public const string TYPE_OWNERS_FILE = 'generated/type-owners.json';
 
-    public function __construct(private TypeOwners $owners) {}
+    public function __construct(private TypeOwnerResolver $owners) {}
 
     public function output(array $transformed, TransformedCollection $transformedCollection): array
     {

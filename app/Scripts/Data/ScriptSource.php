@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Scripts\Data;
 
 use App\Bus\Support\Validation\ValidationOnRead;
-use App\Data\Attributes\Rules\MaxBytes;
+use App\Data\Attributes\Rules\MaxByteCount;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Data;
@@ -21,7 +21,7 @@ final class ScriptSource extends Data
      * @param  list<NamedCommand>  $commands
      */
     public function __construct(
-        #[MaxBytes(self::BYTE_LIMIT)]
+        #[MaxByteCount(self::BYTE_LIMIT)]
         public readonly string $text,
         #[Max(self::COMMAND_LIMIT)]
         public readonly array $commands = [],

@@ -9,7 +9,7 @@ use App\Shell\Data\RuleExample;
 use App\Shell\Declarations\Data\RuleDeclaration;
 use App\Shell\Enums\RequestPauseReason;
 use Tests\Fixtures\Agents\TestStart;
-use Tests\Fixtures\Processes\AcmeDeclarations;
+use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Support\Seeding\TestJournal;
 
 /**
@@ -34,7 +34,7 @@ trait HoldsShellRequests
 
     private function declarationFile(string $requestKey): string
     {
-        $proposed = AcmeDeclarations::proposedVerify();
+        $proposed = AcmeDeclaration::proposedVerify();
         $declaration = RuleDeclaration::from([
             'request_id' => $requestKey,
             'evidence' => $proposed->evidence,

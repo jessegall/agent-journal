@@ -61,7 +61,7 @@ abstract class RouteEntryTestCase extends TestCase
         }
 
         $this->journal->assertDispatchedOnlyDeclared(
-            DeclaredCommands::ofRoute($this->route()),
+            DeclaredCommandReader::ofRoute($this->route()),
             (string) $this->route()->getControllerClass(),
         )
             ->assertDispatchedExactly($call->expected);

@@ -8,7 +8,7 @@ use App\Assignments\AssignmentSet;
 use App\Assignments\CursorPage;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssigneeName;
-use App\Support\AssignmentHolders;
+use App\Support\AssignmentHolderReader;
 use App\Support\Data\RecordIdentity;
 use App\Support\IdListPage;
 
@@ -33,12 +33,12 @@ interface AssigneeRepository
     /**
      * The holders of a set of assignments with their names, read with one call per actor type.
      */
-    public function holdersOf(AssignmentSet $assignments): AssignmentHolders;
+    public function holdersOf(AssignmentSet $assignments): AssignmentHolderReader;
 
     /**
      * The holders of the visible assignments of at most 100 records, with their names.
      *
      * @param  list<RecordIdentity>  $records
      */
-    public function holdersOfRecords(array $records): AssignmentHolders;
+    public function holdersOfRecords(array $records): AssignmentHolderReader;
 }

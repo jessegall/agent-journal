@@ -8,7 +8,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Agents\Commands\DispatchSubagent\DispatchSubagentCommand;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Agents\Models\Agent;
-use App\Agents\Support\AgentProfiles;
+use App\Agents\Support\AgentProfileProvider;
 use App\Bus\CommandNesting;
 use App\Bus\Contracts\CommandCreationAccess;
 use App\Resolvers\Agents\AgentResolver;
@@ -22,7 +22,7 @@ final readonly class AgentCreationAccess implements CommandCreationAccess
 {
     public function __construct(
         private CurrentActor $actors,
-        private AgentProfiles $profiles,
+        private AgentProfileProvider $profiles,
         private CommandNesting $nesting,
         #[Resolver]
         private AgentResolver $agentResolver,

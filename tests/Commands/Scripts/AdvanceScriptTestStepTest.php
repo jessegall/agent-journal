@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Scripts;
 
-use App\Bus\Contracts\JournalCommands;
+use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use App\Profiles\ProfileKey;
 use App\Scripts\Commands\AdvanceScriptTestStep\AdvanceScriptTestStepCommand;
@@ -32,7 +32,7 @@ final class AdvanceScriptTestStepTest extends TestCase
         $run = $this->journal->asOwner(new RunScriptTestCommand(ProfileKey::fromString('agent'), 0, $scenario))->get();
         $pending = ScriptTestRun::locked()->findOrFail($run->id);
         $target = $pending->frame->target();
-        $journal = $this->app->make(JournalCommands::class);
+        $journal = $this->app->make(JournalCommandDispatcher::class);
 
         $first = new AdvanceScriptTestStepCommand($run->id);
         $this->assertTrue($journal->runAsJournal(CommandEntry::DriverWorker, 'script rehearsal', $first)->get());
@@ -71,7 +71,7 @@ final class AdvanceScriptTestStepTest extends TestCase
         ]);
         $scenario = new ScriptScenario('claude-code', [$first, $second]);
         $run = $this->journal->asOwner(new RunScriptTestCommand($profile, 1, $scenario))->get();
-        $journal = $this->app->make(JournalCommands::class);
+        $journal = $this->app->make(JournalCommandDispatcher::class);
         $step = new AdvanceScriptTestStepCommand($run->id);
 
         $this->assertTrue($journal->runAsJournal(CommandEntry::DriverWorker, 'script rehearsal', $step)->get());

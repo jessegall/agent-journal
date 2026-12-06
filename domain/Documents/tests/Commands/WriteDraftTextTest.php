@@ -14,7 +14,7 @@ use Domain\Documents\Support\DraftText;
 use Domain\Documents\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * A whole draft text is written into an open draft as one edit; a write on a version older than the draft's is refused
@@ -39,7 +39,7 @@ final class WriteDraftTextTest extends TestCase
     {
         $abstract = 'The kept abstract';
         $this->journal->owner();
-        $localId = TestProjects::local()->id;
+        $localId = TestProjectFactory::local()->id;
         $this->journal->run(new CreateDocumentCommand('Design', 'What we build', "# Goal\nShip it.\n", $localId));
         $opened = $this->journal->run(new OpenDocumentCommand('1'))->get();
         $kept = new DraftText('Kept', $abstract, MarkdownText::workingBody(self::BODY));

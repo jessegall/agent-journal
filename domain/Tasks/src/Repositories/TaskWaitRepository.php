@@ -11,7 +11,7 @@ use Carbon\CarbonImmutable;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Contracts\TaskWaitRepository as TaskWaitResolverContract;
 use Domain\Tasks\Dtos\TaskWaitLink;
-use Domain\Tasks\Dtos\TaskWaitRelationships;
+use Domain\Tasks\Dtos\TaskWaitRelationship;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskWait;
 use Domain\Tasks\Resolvers\TaskResolver;
@@ -35,7 +35,7 @@ final readonly class TaskWaitRepository implements TaskWaitResolverContract
         private TaskResolver $taskResolver,
     ) {}
 
-    public function waitsOf(string $taskId): TaskWaitRelationships
+    public function waitsOf(string $taskId): TaskWaitRelationship
     {
         $this->visibility->requireVisible($taskId);
         $waits = $this->taskWaitResolver->forDependent($taskId, self::MOST_WAITS_SHOWN)->many()->resolve();
@@ -48,7 +48,7 @@ final readonly class TaskWaitRepository implements TaskWaitResolverContract
         $waitsFor = self::prerequisiteLinks($waits, $others);
         $holdsUp = self::dependentLinks($holds, $others, $self);
 
-        return new TaskWaitRelationships(
+        return new TaskWaitRelationship(
             $waitsFor,
             $holdsUp,
         );

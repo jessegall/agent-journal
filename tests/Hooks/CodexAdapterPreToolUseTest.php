@@ -15,7 +15,7 @@ use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsHook;
 use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\ProgramFixture;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 use Tests\TestCase;
 
 /**
@@ -38,7 +38,7 @@ final class CodexAdapterPreToolUseTest extends TestCase
         $payload['tool_name'] = BoostDocumentationServer::TOOL_CALL;
         $payload['tool_input'] = ['queries' => ['deferred props']];
         $input = HookPayload::from($payload);
-        $hook = new HookIdentity(TestIds::of(1), TestIds::of(2), 'hook', 'digest');
+        $hook = new HookIdentity(TestId::of(1), TestId::of(2), 'hook', 'digest');
 
         $call = $this->journal->service(CodexAdapter::class)->callFor($input, $hook);
 

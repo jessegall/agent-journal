@@ -6,7 +6,7 @@ namespace Domain\Plans\Tests\Routes;
 
 use Domain\Plans\Http\Layouts\Plans\PlansPageLayout;
 use Domain\Plans\PlansDomain;
-use Domain\Plans\Tests\Fixtures\PlanFixtures;
+use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\Fixtures\TestPlan;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
@@ -71,7 +71,7 @@ final class PlansControllerPhaseGetTest extends GuardedRouteEntryTestCase
     protected function arrange(TestJournal $journal): RouteCall
     {
         $plans = $journal->owner()->fixtures(
-            PlanFixtures::class,
+            PlanFixtureBuilder::class,
         )->plan('Release')->withPlan('Release', fn (TestPlan $plan) => $plan
             ->addPhase('Design'));
 

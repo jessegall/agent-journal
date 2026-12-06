@@ -9,7 +9,7 @@ use App\Agents\Contracts\RunningToolTracker;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Drivers\Hooks\Enums\ReplyType;
-use App\Drivers\Inputs\Dtos\CompactionDetails;
+use App\Drivers\Inputs\Dtos\CompactionDetail;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
 use App\States\Data\StackTarget;
@@ -25,7 +25,7 @@ final readonly class ContextCompacted implements HookInput
 {
     public function __construct(
         public HookIdentity $hook,
-        public CompactionDetails $compaction,
+        public CompactionDetail $compaction,
     ) {}
 
     public function compactionId(): string

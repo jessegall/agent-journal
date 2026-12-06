@@ -6,7 +6,7 @@ namespace Domain\Tasks\Tests\Fixtures;
 
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\TasksDomain;
-use Tests\Support\Seeding\ScenarioRequirements;
+use Tests\Support\Seeding\ScenarioRequirement;
 use Tests\Support\Seeding\StartScenario;
 use Tests\Support\Seeding\TestJournal;
 
@@ -19,9 +19,9 @@ final readonly class StartNamedTask implements StartScenario
 {
     public function __construct(private string $owner, private string $worker, private string $task) {}
 
-    public function requirements(): ScenarioRequirements
+    public function requirements(): ScenarioRequirement
     {
-        return new ScenarioRequirements(
+        return new ScenarioRequirement(
             domains: [TasksDomain::class],
             names: [$this->owner, $this->worker],
             sessions: [$this->worker],
@@ -35,7 +35,7 @@ final readonly class StartNamedTask implements StartScenario
 
     public function start(TestJournal $journal): RunningTask
     {
-        $tasks = $journal->fixtures(TaskFixtures::class)->task(
+        $tasks = $journal->fixtures(TaskFixtureBuilder::class)->task(
             $this->task,
             creator: $journal->userCalled($this->owner),
         );

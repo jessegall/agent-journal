@@ -20,7 +20,7 @@ export function useDockFolds(): DockFolds {
     const folds = inject(key);
 
     if (folds === undefined) {
-        throw MissingDockFolds.here();
+        throw DockStackMissing.here();
     }
 
     return folds;
@@ -29,8 +29,8 @@ export function useDockFolds(): DockFolds {
 /**
  * A dock part was drawn outside a dock stack, which holds the folds.
  */
-class MissingDockFolds extends Error {
-    static here(): MissingDockFolds {
-        return new MissingDockFolds("A dock part is drawn outside its dock stack.");
+class DockStackMissing extends Error {
+    static here(): DockStackMissing {
+        return new DockStackMissing("A dock part is drawn outside its dock stack.");
     }
 }

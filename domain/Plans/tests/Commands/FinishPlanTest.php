@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Commands;
 
-use App\Access\AccessSettings;
+use App\Access\AccessConfiguration;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActorSetter;
@@ -15,10 +15,10 @@ use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Events\PlanCancelled;
 use Domain\Plans\Events\PlanFinished;
 use Domain\Plans\Events\PlanStarted;
-use Domain\Plans\Exceptions\PlanHasUnfinishedTasks;
+use Domain\Plans\Exceptions\PlanUnfinishedTaskRefusal;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\PlansDomain;
-use Domain\Plans\Tests\Fixtures\PlanFixtures;
+use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\Fixtures\TestPhase;
 use Domain\Plans\Tests\Fixtures\TestPlan;
 use Domain\Plans\Tests\TestCase;
@@ -54,17 +54,17 @@ final class FinishPlanTest extends TestCase
 
     private User $owner;
 
-    private PlanFixtures $plans;
+    private PlanFixtureBuilder $plans;
 
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->owner = $this->journal->owner()->ownerUser();
-        $this->plans = $this->journal->fixtures(PlanFixtures::class);
+        $this->plans = $this->journal->fixtures(PlanFixtureBuilder::class);
 
         $this->journal->observeEvents(
-            AccessSettings::class,
+            AccessConfiguration::class,
             CurrentActorSetter::class,
             PlanStarted::class,
             PlanFinished::class,
@@ -78,8 +78,8 @@ final class FinishPlanTest extends TestCase
 
         $this->assertThrows(
             fn () => $this->bus()->run(new FinishPlanCommand($plan->id, 1, 'Done.')),
-            PlanHasUnfinishedTasks::class,
-            PlanHasUnfinishedTasks::for($plan->number, 2)->getMessage(),
+            PlanUnfinishedTaskRefusal::class,
+            PlanUnfinishedTaskRefusal::for($plan->number, 2)->getMessage(),
         );
 
         $this->assertSame(PlanStatus::Started, $plan->fresh()?->status);
@@ -124,7 +124,7 @@ final class FinishPlanTest extends TestCase
 
         $this->assertThrows(
             fn () => $this->bus()->run(new FinishPlanCommand($planned->id, 1, 'Done.')),
-            PlanHasUnfinishedTasks::class,
+            PlanUnfinishedTaskRefusal::class,
         );
 
         $this->assertSame(PlanStatus::Started, $plan->fresh()?->status);

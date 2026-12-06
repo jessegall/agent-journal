@@ -7,7 +7,7 @@ namespace Domain\Documents\Mcp\Tools;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Concerns\CreatesInSelectedProject;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalWriteTool;
 use App\Projects\Contracts\ProjectDestination;
 use Domain\Documents\Commands\CreateReport\CreateReportCommand;
@@ -36,7 +36,7 @@ final class CreateReportTool extends JournalWriteTool
         return $this->newPublicationSchema($schema);
     }
 
-    protected function command(ToolArguments $arguments): CreateReportCommand
+    protected function command(ToolArgumentSet $arguments): CreateReportCommand
     {
         $title = $arguments->text('title');
         $abstract = $arguments->text('abstract');

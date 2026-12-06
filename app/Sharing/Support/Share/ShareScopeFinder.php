@@ -41,7 +41,7 @@ final readonly class ShareScopeFinder
      * @throws RecordUnavailable when the root is missing or may not be disclosed
      * @throws ShareScopeTooLarge when finding the candidates would pass the budget
      */
-    public function discover(RecordIdentity $root, ShareBudget $budget): ShareCandidates
+    public function discover(RecordIdentity $root, ShareBudget $budget): ShareCandidateReader
     {
         $provider = $this->records->provider($root->type);
         $reach = ProjectSelection::reachableFrom($provider->ownerOf($root));
@@ -57,7 +57,7 @@ final readonly class ShareScopeFinder
         RecordIdentity $root,
         ShareRecordProvider $provider,
         ShareBudget $budget,
-    ): ShareCandidates {
+    ): ShareCandidateReader {
         try {
             if (! $budget->run(fn () => $provider->canDisclose($root))) {
                 throw RecordUnavailable::forActor($root);
@@ -65,7 +65,7 @@ final readonly class ShareScopeFinder
 
             $card = $budget->run(fn () => $provider->preview(new ShareSelection($root, []), $budget));
 
-            return new ShareCandidates($card, $this->linkedFrom($root, $budget));
+            return new ShareCandidateReader($card, $this->linkedFrom($root, $budget));
         } catch (ShareBudgetExceeded $exceeded) {
             throw ShareScopeTooLarge::because($exceeded);
         }

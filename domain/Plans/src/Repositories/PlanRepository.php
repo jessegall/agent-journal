@@ -15,12 +15,12 @@ use App\Support\Data\RecordIdentity;
 use App\Support\NumberedPage;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Contracts\PlanRepository as PlanResolverContract;
-use Domain\Plans\Dtos\AssignedPlanFilters;
+use Domain\Plans\Dtos\AssignedPlanFilter;
 use Domain\Plans\Dtos\AssignedPlanList;
-use Domain\Plans\Dtos\PhaseDetails;
+use Domain\Plans\Dtos\PhaseDetail;
 use Domain\Plans\Dtos\PlanCard;
-use Domain\Plans\Dtos\PlanDetails;
-use Domain\Plans\Dtos\PlanFilters;
+use Domain\Plans\Dtos\PlanDetail;
+use Domain\Plans\Dtos\PlanFilter;
 use Domain\Plans\Dtos\PlanList;
 use Domain\Plans\Dtos\PlanSelection;
 use Domain\Plans\Exceptions\PhaseMissing;
@@ -58,7 +58,7 @@ final readonly class PlanRepository implements PlanResolverContract
         private PhaseTaskResolver $phaseTaskResolver,
     ) {}
 
-    public function list(PlanFilters $filters): PlanList
+    public function list(PlanFilter $filters): PlanList
     {
         $focused = $this->focusedPlanId();
         $total = $this->planResolver->countListed($filters->search, $filters->states)->resolve();
@@ -87,7 +87,7 @@ final readonly class PlanRepository implements PlanResolverContract
         return Plan::query()->listOrder($this->focusedPlanId());
     }
 
-    public function assignedToCaller(AssignedPlanFilters $filters): AssignedPlanList
+    public function assignedToCaller(AssignedPlanFilter $filters): AssignedPlanList
     {
         $holder = AssigneeIdentity::of($this->actors->actor());
         $focused = $this->focusedPlanId();
@@ -114,7 +114,7 @@ final readonly class PlanRepository implements PlanResolverContract
         return $this->cardsOf($plans, $this->focusedPlanId());
     }
 
-    public function plan(string $planId, ReadView $view, int $taskOffset = 0): PlanDetails
+    public function plan(string $planId, ReadView $view, int $taskOffset = 0): PlanDetail
     {
         $this->actors->actor();
         $missing = PlanMissing::withId($planId);
@@ -125,7 +125,7 @@ final readonly class PlanRepository implements PlanResolverContract
         return $plan->details($card, $phases, $nextTaskOffset, $view->includesText());
     }
 
-    public function phase(string $phaseId): PhaseDetails
+    public function phase(string $phaseId): PhaseDetail
     {
         $this->actors->actor();
         $missing = PhaseMissing::withId($phaseId);
@@ -150,7 +150,7 @@ final readonly class PlanRepository implements PlanResolverContract
     /**
      * @param  Option<string>  $focused
      */
-    private function selection(PlanFilters $filters, Option $focused): PlanSelection
+    private function selection(PlanFilter $filters, Option $focused): PlanSelection
     {
         if ($filters->selectedPlanId === null && $filters->selectedPlanNumber === null) {
             return PlanSelection::none();
@@ -206,7 +206,7 @@ final readonly class PlanRepository implements PlanResolverContract
      * The plan's phases with the task references from the offset, at most 50 in all, and the offset after them while
      * more remain.
      *
-     * @return array{0: list<PhaseDetails>, 1: int|null}
+     * @return array{0: list<PhaseDetail>, 1: int|null}
      */
     private function phaseWindow(Plan $plan, int $taskOffset): array
     {
@@ -236,7 +236,7 @@ final readonly class PlanRepository implements PlanResolverContract
     /**
      * @return Option<Plan>
      */
-    private function selectedPlan(PlanFilters $filters): Option
+    private function selectedPlan(PlanFilter $filters): Option
     {
         if ($filters->selectedPlanId !== null) {
             return $this->planResolver->optionalById($filters->selectedPlanId)->resolve();
@@ -249,7 +249,7 @@ final readonly class PlanRepository implements PlanResolverContract
      * @param  Option<string>  $focused
      * @return list<PlanCard>
      */
-    private function listedCards(PlanFilters $filters, Option $focused, int $page, int $size): array
+    private function listedCards(PlanFilter $filters, Option $focused, int $page, int $size): array
     {
         $listed = $this->planResolver->listedPage($filters->search, $filters->states, $focused, $page, $size);
         $plans = $listed->many()->resolve();
@@ -260,7 +260,7 @@ final readonly class PlanRepository implements PlanResolverContract
     /**
      * @param  Option<string>  $focused
      */
-    private function heldPlans(AssignedPlanFilters $filters, AssigneeIdentity $holder, Option $focused): AssignedPlanList
+    private function heldPlans(AssignedPlanFilter $filters, AssigneeIdentity $holder, Option $focused): AssignedPlanList
     {
         $heldIds = $this->assignments->allRecordIdsFor(Plan::linkType(), $holder);
         $total = $this->planResolver->countHeld($heldIds, $filters->search, $filters->states)->resolve();

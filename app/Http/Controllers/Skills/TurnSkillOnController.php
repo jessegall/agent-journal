@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Skills;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use App\Skills\Commands\EnableSkill\EnableSkillCommand;
 use Illuminate\Http\RedirectResponse;
 
@@ -16,7 +16,7 @@ use Illuminate\Http\RedirectResponse;
 final readonly class TurnSkillOnController
 {
     #[DispatchesCommand(EnableSkillCommand::class)]
-    public function __invoke(string $skill, CommandBus $commands, PageActionResponses $responses): RedirectResponse
+    public function __invoke(string $skill, CommandBus $commands, PageActionResponder $responses): RedirectResponse
     {
         $commands->run(new EnableSkillCommand($skill));
 

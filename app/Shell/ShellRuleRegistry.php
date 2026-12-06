@@ -7,7 +7,7 @@ namespace App\Shell;
 use App\Agents\Data\AgentText;
 use App\Processes\Data\Word;
 use App\Processes\Dtos\ProgramIdentity;
-use App\Shell\Data\ProgramSpellings;
+use App\Shell\Data\ProgramSpelling;
 use App\Shell\Data\ShellRule;
 use App\Shell\Dtos\RuleBundle;
 use App\Shell\Dtos\UnresolvedFact;
@@ -199,11 +199,11 @@ final readonly class ShellRuleRegistry
     /**
      * The declared spellings of every program with an active rule, one per family.
      *
-     * @return list<ProgramSpellings>
+     * @return list<ProgramSpelling>
      */
     public function spellings(): array
     {
-        $spellings = array_map(fn (array $rules): ProgramSpellings => $rules[0]->program, $this->active);
+        $spellings = array_map(fn (array $rules): ProgramSpelling => $rules[0]->program, $this->active);
 
         return array_values($spellings);
     }

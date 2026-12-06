@@ -10,7 +10,7 @@ use Domain\Integrations\Enums\GitRead;
 use Domain\Integrations\Exceptions\GitRelayRefused;
 use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Resolvers\GithubImportResolver;
-use Domain\Integrations\Support\GithubRepositories;
+use Domain\Integrations\Support\GithubRepositoryReader;
 use Domain\Integrations\Support\GitResponseStream;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -27,7 +27,7 @@ final readonly class GithubCloneRelay
     private const int BODY_LIMIT = 8 * 1024 * 1024;
 
     public function __construct(
-        private GithubRepositories $repositories,
+        private GithubRepositoryReader $repositories,
         #[Resolver]
         private GithubImportResolver $githubImportResolver,
     ) {}

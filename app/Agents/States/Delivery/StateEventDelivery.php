@@ -13,10 +13,10 @@ use App\Agents\Exceptions\StateEventCommandRefused;
 use App\Agents\Exceptions\StateEventMethodUnregistered;
 use App\Agents\References\Exceptions\ActivationRefused;
 use App\Agents\States\EventDelivery\RecoveredWork;
-use App\Agents\States\EventDelivery\StateEventEffects;
+use App\Agents\States\EventDelivery\StateEventEffectRunner;
 use App\Agents\States\EventDelivery\StateEventResult;
-use App\Agents\States\EventDelivery\StateEventResults;
-use App\Agents\States\EventDelivery\StateEventStacks;
+use App\Agents\States\EventDelivery\StateEventResultList;
+use App\Agents\States\EventDelivery\StateEventStackRestorer;
 use App\Bus\Contracts\Command;
 use App\Bus\Dtos\ListenerRun;
 use App\Bus\Exceptions\CommandNotRegistered;
@@ -24,7 +24,7 @@ use App\Bus\Exceptions\CommittedFactListenerFailed;
 use App\Bus\Exceptions\HandlerResultRefused;
 use App\Bus\Publication;
 use App\Drivers\Hooks\StateEvents\StateEventActivity;
-use App\Scripts\Contracts\ScriptedMoments;
+use App\Scripts\Contracts\ScriptedMomentRunner;
 use App\States\AgentStack;
 use App\States\AgentState;
 use App\States\Behaviors\Behaviour;
@@ -33,12 +33,12 @@ use App\States\Contracts\Work\RecordsWorkAcceptance;
 use App\States\Contracts\Work\StackWork;
 use App\States\Data\StackTarget;
 use App\States\Decisions\RecoveryOffer;
-use App\States\Decisions\RecoveryOffers;
+use App\States\Decisions\RecoveryOfferList;
 use App\States\Decisions\WorkPush;
-use App\States\Declarations\StateEvents;
+use App\States\Declarations\StateEventRegistry;
 use App\States\Engine\Enums\StackMoment;
 use App\States\Engine\Enums\StateEventStage;
-use App\States\EngineStacks;
+use App\States\EngineStackPusher;
 use App\States\Enums\PushMode;
 use App\States\Exceptions\StackTargetRefused;
 use App\States\Exceptions\StateReplyRefused;
@@ -70,12 +70,12 @@ final readonly class StateEventDelivery
 
     public function __construct(
         private StackTransaction $transaction,
-        private StateEventStacks $stacks,
-        private EngineStacks $engineStacks,
+        private StateEventStackRestorer $stacks,
+        private EngineStackPusher $engineStacks,
         private StateMethodSelector $selector,
-        private StateEvents $declarations,
+        private StateEventRegistry $declarations,
         private CommandRegistry $commands,
-        private StateEventEffects $effects,
+        private StateEventEffectRunner $effects,
         private StateEventActivity $activity,
         private LoggerInterface $log,
         private StateEventScope $scope,
@@ -185,14 +185,14 @@ final readonly class StateEventDelivery
         }
     }
 
-    private function collect(StateEventDispatch $dispatch, StackTarget $target): StateEventResults
+    private function collect(StateEventDispatch $dispatch, StackTarget $target): StateEventResultList
     {
         $this->activity->assertNotReentered($target);
 
         return $this->activity->evaluate($target, fn () => $this->evaluate($dispatch, $target));
     }
 
-    private function evaluate(StateEventDispatch $dispatch, StackTarget $target): StateEventResults
+    private function evaluate(StateEventDispatch $dispatch, StackTarget $target): StateEventResultList
     {
         $stack = $this->stacks->restoreActive($dispatch, $target);
 
@@ -203,7 +203,7 @@ final readonly class StateEventDelivery
                 throw StackTargetRefused::forTarget($target->description());
             }
 
-            return new StateEventResults($target, []);
+            return new StateEventResultList($target, []);
         }
 
         $listenerResults = [];
@@ -213,7 +213,7 @@ final readonly class StateEventDelivery
         $before = $stackAfter->snapshot();
 
         foreach ($this->selector->forEvent($stackAfter, $dispatch->event) as $selection) {
-            if ($selection->receiver instanceof ScriptedMoments
+            if ($selection->receiver instanceof ScriptedMomentRunner
                 && ! $this->canScriptHear($dispatch, $target, $selection)) {
                 continue;
             }
@@ -231,7 +231,7 @@ final readonly class StateEventDelivery
                 }
             }
 
-            if ($result->work instanceof RecoveryOffers) {
+            if ($result->work instanceof RecoveryOfferList) {
                 $recovered = $this->recover($stackAfter, $result->work, $selection);
                 $stackAfter = $recovered->stack;
 
@@ -266,7 +266,7 @@ final readonly class StateEventDelivery
 
         $this->engineStacks->keepValues($target, $stackAfter);
 
-        return new StateEventResults($target, $listenerResults);
+        return new StateEventResultList($target, $listenerResults);
     }
 
     private function canScriptHear(
@@ -282,7 +282,7 @@ final readonly class StateEventDelivery
 
     private function recover(
         AgentStack $stack,
-        RecoveryOffers $offers,
+        RecoveryOfferList $offers,
         SelectedStateMethod $selection,
     ): RecoveredWork {
         $candidate = $offers->steps;
@@ -452,7 +452,7 @@ final readonly class StateEventDelivery
 
     /**
      * @param  list<StackTarget>  $targets
-     * @return list<StateEventResults>
+     * @return list<StateEventResultList>
      */
     private function collectedForTargets(StateEventDispatch $dispatch, array $targets): array
     {

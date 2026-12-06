@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Domain\Plans\Commands\ReassignPlanWork\ReassignPlanWorkCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -29,7 +29,7 @@ final class ReassignPlanWorkTool extends PlanCascadeTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): ReassignPlanWorkCommand
+    protected function command(ToolArgumentSet $arguments): ReassignPlanWorkCommand
     {
         $root = $this->root($arguments);
         $expectedRoot = $this->expected($arguments);

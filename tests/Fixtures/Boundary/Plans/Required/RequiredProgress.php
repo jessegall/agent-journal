@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Boundary\Plans\Required;
 
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Attributes\Listeners\TransactionListenerConsent;
-use App\Bus\Contracts\CommandFacts;
+use App\Bus\Contracts\CommandFactCollector;
 use App\Bus\Exceptions\RaisedOutsideUnit;
 use App\Records\Exceptions\RecordWriteRefused;
 
@@ -16,7 +16,7 @@ use App\Records\Exceptions\RecordWriteRefused;
 #[InCommandTransaction]
 final readonly class RequiredProgress
 {
-    public function __construct(private CommandFacts $lifecycle) {}
+    public function __construct(private CommandFactCollector $lifecycle) {}
 
     /**
      * @return list<class-string>

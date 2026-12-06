@@ -7,7 +7,7 @@ namespace Domain\Memory\Support\Skills;
 use App\Skills\Conditions\SkillConditionFactory;
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Dtos\SkillSections;
+use App\Skills\Dtos\SkillSectionList;
 
 /**
  * The Memory domain's skill, written in resources/skills/memory.md.
@@ -34,8 +34,8 @@ final class MemorySkill implements Skill
         return SkillConditionFactory::everyone();
     }
 
-    public function sections(): SkillSections
+    public function sections(): SkillSectionList
     {
-        return SkillSections::fromFile('memory.md');
+        return SkillSectionList::fromFile('memory.md');
     }
 }

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Support;
 
-use App\Http\Contracts\LivePageProps;
-use App\Http\LiveEvents;
+use App\Http\Contracts\LivePagePropMarker;
+use App\Http\LiveEventList;
 use App\Http\Pages\ChildPages\Contracts\PagePanel;
 use App\Http\Pages\ChildPages\Data\PagePanelData;
 use Domain\Chat\Http\Pages\Scripts\Resolvers\ScriptEditorChatResolver;
@@ -15,9 +15,9 @@ final readonly class ScriptEditorChatPanel implements PagePanel
 {
     public function __construct(
         private ScriptEditorChatResolver $editor,
-        private LivePageProps $live,
-        private ChatScrollProps $scroll,
-        private AgentChoiceProps $choices,
+        private LivePagePropMarker $live,
+        private ChatScrollReader $scroll,
+        private AgentChoiceReader $choices,
     ) {}
 
     public static function descriptor(): PagePanelData
@@ -34,7 +34,7 @@ final readonly class ScriptEditorChatPanel implements PagePanel
         $editor = new OptionalProp($this->editor->resolve(...));
 
         return [
-            'scriptEditorChat' => $this->live->markOn($editor, LiveEvents::PAGE_CHANGES),
+            'scriptEditorChat' => $this->live->markOn($editor, LiveEventList::PAGE_CHANGES),
             'agentChoices' => $this->choices->choices(),
             'chatScrollScopes' => $this->scroll->scopes(...),
             ...$this->scroll->properties(),

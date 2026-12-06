@@ -7,7 +7,7 @@ namespace Tests\Architecture;
 use App\Http\Pages\ListPage\Contracts\Filter;
 use App\Support\Reflection\Reflector;
 use PHPUnit\Framework\TestCase;
-use Tests\Architecture\Support\DeclaredClasses;
+use Tests\Architecture\Support\DeclaredClassScan;
 use Tests\Fixtures\FiltersExtendFilter\DemoOwnerFilter;
 
 /**
@@ -33,7 +33,7 @@ final class FiltersExtendFilterTest extends TestCase
      */
     private function faults(array $folders): array
     {
-        $classes = array_keys(DeclaredClasses::in($folders));
+        $classes = array_keys(DeclaredClassScan::in($folders));
         $faults = array_values(array_filter($classes, $this->isFilterOutsideContract(...)));
         sort($faults);
 

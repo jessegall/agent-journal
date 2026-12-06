@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Data;
 
-use App\Records\Data\TextSections;
+use App\Records\Data\TextSectionPage;
 use App\Support\Data\TextExcerpt;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
@@ -19,7 +19,7 @@ final class RecordReadsData extends Data
 {
     public function __construct(
         public readonly RecordCommentLocation|TextCommentLocation|Optional $commentLocation = new Optional(),
-        public readonly TextSections|Optional $textSections = new Optional(),
+        public readonly TextSectionPage|Optional $textSections = new Optional(),
         public readonly TextExcerpt|Optional $textPiece = new Optional(),
     ) {}
 }

@@ -20,7 +20,7 @@ use Domain\Documents\Repositories\ReportRepository;
 use Domain\Documents\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 #[TestsCommand(DiscardUploadCommand::class)]
 final class DiscardUploadTest extends TestCase
@@ -75,7 +75,7 @@ final class DiscardUploadTest extends TestCase
                 UploadType::DocumentBody,
                 strlen($text),
                 hash('sha256', $text),
-                TestProjects::local()->id,
+                TestProjectFactory::local()->id,
             ),
         )->get();
     }
@@ -86,7 +86,7 @@ final class DiscardUploadTest extends TestCase
     private function consume(string $id, UploadType $type): string
     {
         $bus = $this->app->make(CommandBus::class);
-        $projectId = TestProjects::local()->id;
+        $projectId = TestProjectFactory::local()->id;
 
         if ($type === UploadType::ReportBody) {
             $created = $bus->run(new CreateReportCommand('Findings', 'What was found', null, $projectId, [], $id))->get();

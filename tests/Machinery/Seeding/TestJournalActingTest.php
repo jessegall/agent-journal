@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Seeding;
 
-use App\Access\AccessSettings;
+use App\Access\AccessConfiguration;
 use App\Access\Dtos\OwnerAuthority;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
@@ -20,7 +20,7 @@ use App\Support\CommandRegistry;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Seeding\TestJournal;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 use Tests\TestCase;
 
 /**
@@ -48,7 +48,7 @@ final class TestJournalActingTest extends TestCase
         $this->journal->actAsUserId('user-1');
 
         $this->assertActor(ActorReference::forUser('user-1'));
-        $this->assertSame('user-1', $this->app->make(AccessSettings::class)->ownerId);
+        $this->assertSame('user-1', $this->app->make(AccessConfiguration::class)->ownerId);
     }
 
     public function test_an_agent_known_by_id_acts_with_or_without_its_session(): void
@@ -70,7 +70,7 @@ final class TestJournalActingTest extends TestCase
         $this->journal->putBareAgentsInLocalProject()->actAsAgentId('agent-1');
 
         $this->assertEquals(
-            ProjectSelection::of(TestProjects::local()->id),
+            ProjectSelection::of(TestProjectFactory::local()->id),
             $this->app->make(CurrentProject::class)->selection(),
         );
     }

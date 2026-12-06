@@ -4,28 +4,28 @@ declare(strict_types=1);
 
 namespace Tests\Support\Settings;
 
-use App\Access\AccessSettings;
-use App\Domains\Bootstrap\Domain\DomainSwitches;
+use App\Access\AccessConfiguration;
+use App\Domains\Bootstrap\Domain\DomainSwitchSetting;
 use App\Domains\DomainRegistry;
-use App\Settings\Contracts\SettingCommands as SettingCommandsContract;
-use App\Settings\CoreSettings;
-use App\Settings\Setting\SettingCommands;
+use App\Settings\Contracts\SettingCommandFactory as SettingCommandsContract;
+use App\Settings\CoreSettingCatalogue;
+use App\Settings\Setting\SettingCommandFactory;
 use App\Settings\Setting\SettingRegistry;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Reflection\CatalogueReflectorFactory;
 use Tests\Fixtures\Domains\Reviews\ReviewsDomain;
-use Tests\Fixtures\Domains\Reviews\Settings\ReviewSettings;
+use Tests\Fixtures\Domains\Reviews\Settings\ReviewSetting;
 use Tests\Fixtures\Modules\Cards\CardsDomain;
 use Tests\Fixtures\Modules\Ledger\LedgerDomain;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 
 /**
  * The settings of the Reviews fixture domain alone, their commands, and test user 7 acting as the owner.
  */
 trait UsesReviewsSettings
 {
-    private ReviewSettings $reviews;
+    private ReviewSetting $reviews;
 
     private SettingCommandsContract $commands;
 
@@ -33,9 +33,9 @@ trait UsesReviewsSettings
 
     protected function setUpUsesReviewsSettings(): void
     {
-        $this->holdSettings(DomainRegistry::from([ReviewsDomain::class])->settingDeclarations(new CoreSettings()));
-        $this->ownerId = TestIds::of(7);
-        $this->app->instance(AccessSettings::class, new AccessSettings($this->ownerId));
+        $this->holdSettings(DomainRegistry::from([ReviewsDomain::class])->settingDeclarations(new CoreSettingCatalogue()));
+        $this->ownerId = TestId::of(7);
+        $this->app->instance(AccessConfiguration::class, new AccessConfiguration($this->ownerId));
         $this->journal->actAsUserId(($this->ownerId));
     }
 
@@ -53,8 +53,8 @@ trait UsesReviewsSettings
             NotesDomain::class,
         ]);
         $switches = $domains->domainSwitches($this->app->make(FileService::class));
-        $this->app->instance(DomainSwitches::class, $switches);
-        $this->holdSettings($domains->settingDeclarations(new CoreSettings($switches->groups())));
+        $this->app->instance(DomainSwitchSetting::class, $switches);
+        $this->holdSettings($domains->settingDeclarations(new CoreSettingCatalogue($switches->groups())));
     }
 
     /**
@@ -64,6 +64,6 @@ trait UsesReviewsSettings
     {
         $this->app->instance(SettingRegistry::class, $registry);
         $this->reviews = $registry->definition('Reviews');
-        $this->commands = new SettingCommands($registry, new CatalogueReflectorFactory());
+        $this->commands = new SettingCommandFactory($registry, new CatalogueReflectorFactory());
     }
 }

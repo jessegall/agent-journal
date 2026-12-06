@@ -6,7 +6,7 @@ namespace App\Http\Pages\Accounts;
 
 use App\Http\Attributes\Resolver;
 use App\Http\Layouts\Accounts\AccountsPageLayout;
-use App\Http\LiveEvents;
+use App\Http\LiveEventList;
 use App\Http\Pages\Accounts\Resolvers\AccountPageTargetResolver;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use App\Http\View\Accounts\AccountPageTargetData;
@@ -23,7 +23,7 @@ final class AccountShowPage extends AccountsPageLayout
 {
     public const string ROUTE = 'accounts.account';
 
-    #[Resolver(AccountPageTargetResolver::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]
+    #[Resolver(AccountPageTargetResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
     public LiveProp|AccountPageTargetData $target;
 
     #[Hidden, FromContainer(AccountPageTargetResolver::class)]

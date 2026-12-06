@@ -8,7 +8,7 @@ use App\Actors\Contracts\AgentTextRenderer;
 use App\Actors\Exceptions\AgentTextUnknown;
 use App\Actors\Exceptions\AgentTextValuesMismatch;
 use App\Agents\Data\AgentText;
-use Tests\Support\RegisteredAgentTexts;
+use Tests\Support\RegisteredAgentTextList;
 use Tests\TestCase;
 
 /**
@@ -26,7 +26,7 @@ final class AgentTextsRenderTest extends TestCase
         $renderer = $this->app->make(AgentTextRenderer::class);
         $rendered = 0;
 
-        foreach (RegisteredAgentTexts::in($this->app) as $key => $line) {
+        foreach (RegisteredAgentTextList::in($this->app) as $key => $line) {
             preg_match_all(self::PLACEHOLDER, $line, $placeholders);
             $values = array_fill_keys(array_unique($placeholders[1]), 'value');
 

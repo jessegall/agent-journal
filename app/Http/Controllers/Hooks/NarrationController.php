@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Hooks;
 
 use App\Agents\Inputs\AgentNarrated;
 use App\Drivers\Hooks\Data\HookResponse;
-use App\Drivers\Hooks\DriverCapabilities;
+use App\Drivers\Hooks\DriverCapability;
 use App\Drivers\Hooks\DriverReply;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Http\Hooks\AgentStateMachine;
@@ -27,7 +27,7 @@ final readonly class NarrationController
     ): JsonResponse {
         $input = new AgentNarrated($access->hookIdentity(), $request->text());
 
-        $capabilities = new DriverCapabilities(
+        $capabilities = new DriverCapability(
             self::PROTOCOL,
             'journal/narration-v1',
             [$input->methodName()],

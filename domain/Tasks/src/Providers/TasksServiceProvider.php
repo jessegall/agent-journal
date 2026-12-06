@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Providers;
 
-use App\Access\Contracts\ReadEntitlements;
-use App\Access\Contracts\SystemEntryPolicies;
+use App\Access\Contracts\ReadEntitlementRegistry;
+use App\Access\Contracts\SystemEntryPolicyRegistry;
 use App\Access\Dtos\ReadEntitlement;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Home\HomeSourceRegistry;
@@ -28,8 +28,8 @@ use Domain\Tasks\Http\Pages\Tasks\TaskLogsPage;
 use Domain\Tasks\Http\Pages\Tasks\TaskProofsPage;
 use Domain\Tasks\Http\Pages\Tasks\TaskWaitsPage;
 use Domain\Tasks\Http\Support\TasksHomeSource;
-use Domain\Tasks\Http\TasksReadProps;
-use Domain\Tasks\Listeners\BindTaskCheckResults;
+use Domain\Tasks\Http\TaskPanelReader;
+use Domain\Tasks\Listeners\BindTaskCheckResult;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\Queries\TaskGraphQuery;
@@ -39,8 +39,8 @@ use Domain\Tasks\Repositories\TaskActivityRepository;
 use Domain\Tasks\Repositories\TaskAssignmentRepository;
 use Domain\Tasks\Repositories\TaskRepository;
 use Domain\Tasks\Repositories\TaskWaitRepository;
-use Domain\Tasks\Support\TaskChanges;
-use Domain\Tasks\Support\TaskSummaries;
+use Domain\Tasks\Support\TaskChangeReader;
+use Domain\Tasks\Support\TaskSummaryReader;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -63,17 +63,17 @@ final class TasksServiceProvider extends ServiceProvider
     public function boot(
         ShellPropsRegistry $shellProps,
         ChildPageRegistry $children,
-        ReadEntitlements $reads,
+        ReadEntitlementRegistry $reads,
         RecordSummaryRegistryContract $summaries,
-        SystemEntryPolicies $systemEntries,
+        SystemEntryPolicyRegistry $systemEntries,
         HomeSourceRegistry $homeSources,
         ChangeFeed $changes,
     ): void {
-        $shellProps->add(TasksReadProps::class);
-        $changes->register(TaskChanges::class);
+        $shellProps->add(TaskPanelReader::class);
+        $changes->register(TaskChangeReader::class);
 
         $this->registerRecordReads($reads, $summaries);
-        $systemEntries->allowAccesses(BindTaskCheckResults::ENTRY, TaskPolicy::class, TaskPolicy::AUTHOR_ACCESSES);
+        $systemEntries->allowAccesses(BindTaskCheckResult::ENTRY, TaskPolicy::class, TaskPolicy::AUTHOR_ACCESSES);
         $homeSources->add(TasksHomeSource::class);
         $this->registerChildPages($children);
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
@@ -82,14 +82,14 @@ final class TasksServiceProvider extends ServiceProvider
     /**
      * Who may read a task and how a task is summed up where it is linked.
      */
-    private function registerRecordReads(ReadEntitlements $reads, RecordSummaryRegistryContract $summaries): void
+    private function registerRecordReads(ReadEntitlementRegistry $reads, RecordSummaryRegistryContract $summaries): void
     {
         $readGrant = ReadEntitlement::grant(TaskPolicy::class);
-        $summaries->register(Task::linkType(), TaskSummaries::class);
+        $summaries->register(Task::linkType(), TaskSummaryReader::class);
         $this->declareReads($reads, $readGrant);
     }
 
-    private function declareReads(ReadEntitlements $reads, ReadEntitlement $grant): void
+    private function declareReads(ReadEntitlementRegistry $reads, ReadEntitlement $grant): void
     {
         $reads->declare('tasks_read', $grant);
         $reads->declare('tasks_list', $grant);

@@ -7,7 +7,7 @@ namespace Domain\Memory\Mcp\Resources;
 use App\Access\Contracts\ReadGrant;
 use App\Mcp\Contracts\JobPermissionReader;
 use App\Mcp\Resources\JournalResource;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Support\Reads\Data\ReadRequest;
 use Domain\Memory\Mcp\Tools\MemoryReadTool;
 use Domain\Memory\Support\Mcp\MemoryReadResult;
@@ -38,8 +38,8 @@ final class MemoryResource extends JournalResource implements HasUriTemplate
 
     protected function read(Request $request): Response
     {
-        $id = ToolArguments::uriId($request);
-        $arguments = ToolArguments::query($this->name(), $request, ['continuation']);
+        $id = ToolArgumentSet::uriId($request);
+        $arguments = ToolArgumentSet::query($this->name(), $request, ['continuation']);
 
         $this->reads->assertAllowed(new ReadRequest(
             MemoryReadResult::TOOL,

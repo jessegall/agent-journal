@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Unit\Files;
 
 use App\Agents\Exceptions\FileUnwritable;
-use App\Processes\Exceptions\FileExists;
+use App\Processes\Exceptions\ExistingFileRefusal;
 use App\Skills\Navigation\Exceptions\FolderClosed;
 use App\Skills\Navigation\Exceptions\LinkLeavesRootFolder;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Permissions;
+use App\Support\Files\Enums\Permission;
 use App\Support\Files\Enums\RootFolder;
 use Carbon\CarbonImmutable;
 use Tests\Support\Files\UsesTemporaryRootFolders;
@@ -71,7 +71,7 @@ final class LocalFilesWriteTest extends TestCase
 
     public function test_a_secret_is_written_readable_by_its_owner_only(): void
     {
-        $this->files()->write(FilePath::in(RootFolder::SharingSecrets, 'gateway-token'), 'secret', Permissions::OwnerOnly);
+        $this->files()->write(FilePath::in(RootFolder::SharingSecrets, 'gateway-token'), 'secret', Permission::OwnerOnly);
 
         $this->assertSame(0o600, fileperms("{$this->secrets}/gateway-token") & 0o777);
     }
@@ -83,8 +83,8 @@ final class LocalFilesWriteTest extends TestCase
         try {
             $this->files()->create($this->path('chunk'), 'second');
             $this->fail('An existing file was overwritten.');
-        } catch (FileExists $refusal) {
-            $this->assertEquals(FileExists::at($this->path('chunk')->label()), $refusal);
+        } catch (ExistingFileRefusal $refusal) {
+            $this->assertEquals(ExistingFileRefusal::at($this->path('chunk')->label()), $refusal);
         }
 
         $this->assertSame('first', file_get_contents("{$this->project}/chunk"));
@@ -100,8 +100,8 @@ final class LocalFilesWriteTest extends TestCase
 
     public function test_missing_folders_are_made_with_the_root_folder_mode(): void
     {
-        $this->files()->write(FilePath::in(RootFolder::SharingSecrets, 'tunnels/ngrok/token'), 'x', Permissions::OwnerOnly);
-        $this->files()->makeFolder($this->path('public/build'), Permissions::Shared);
+        $this->files()->write(FilePath::in(RootFolder::SharingSecrets, 'tunnels/ngrok/token'), 'x', Permission::OwnerOnly);
+        $this->files()->makeFolder($this->path('public/build'), Permission::Shared);
 
         $this->assertSame(0o700, fileperms("{$this->secrets}/tunnels") & 0o777);
         $this->assertSame(0o755, fileperms("{$this->project}/public/build") & 0o777);
@@ -110,7 +110,7 @@ final class LocalFilesWriteTest extends TestCase
     public function test_a_private_folder_is_its_owner_s_and_the_folders_made_above_it_can_be_passed_through(): void
     {
         $folder = FilePath::in(RootFolder::SharingSecrets, 'sign-ins/attempt-1/config');
-        $this->files()->makeFolder($folder, Permissions::OwnerOnly);
+        $this->files()->makeFolder($folder, Permission::OwnerOnly);
 
         $this->assertSame(0o700, fileperms("{$this->secrets}/sign-ins/attempt-1/config") & 0o777);
         $this->assertSame(0o711, fileperms("{$this->secrets}/sign-ins/attempt-1") & 0o777);

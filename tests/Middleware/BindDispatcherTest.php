@@ -17,7 +17,7 @@ use Tests\Fixtures\Modules\Notes\CommandMiddleware\UppercasesText;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
 use Tests\Support\Bus\RunsModuleCommands;
 use Tests\Support\Entries\Attributes\TestsMiddleware;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 use Tests\TestCase;
 
 /**
@@ -51,12 +51,12 @@ final class BindDispatcherTest extends TestCase
         $steps = $this->installCommandModules(
             MiddlewareDeclaration::inside(RecordDispatcher::class, CommandScope::command(WriteNoteCommand::class)),
         );
-        $this->journal->actAsUserId(TestIds::of(1));
+        $this->journal->actAsUserId(TestId::of(1));
         $note = new WriteNoteCommand('bound');
 
         $this->app->make(CommandBus::class)->run($note);
 
-        $this->assertContains(sprintf(self::DISPATCH_STEP, TestIds::of(1)), $steps->steps);
+        $this->assertContains(sprintf(self::DISPATCH_STEP, TestId::of(1)), $steps->steps);
         $this->expectException(CommandDispatcherMissing::class);
         $note->dispatchedBy();
     }
@@ -67,11 +67,11 @@ final class BindDispatcherTest extends TestCase
             MiddlewareDeclaration::around(UppercasesText::class, CommandScope::command(WriteNoteCommand::class)),
             MiddlewareDeclaration::inside(RecordDispatcher::class, CommandScope::command(WriteNoteCommand::class)),
         );
-        $this->journal->actAsUserId(TestIds::of(1));
+        $this->journal->actAsUserId(TestId::of(1));
 
         $this->app->make(CommandBus::class)->run(new WriteNoteCommand('loud'));
 
-        $this->assertContains(sprintf(self::DISPATCH_STEP, TestIds::of(1)), $steps->steps);
+        $this->assertContains(sprintf(self::DISPATCH_STEP, TestId::of(1)), $steps->steps);
     }
 
     public function test_a_call_without_an_actor_is_refused_where_the_dispatcher_is_bound_before_the_stack(): void

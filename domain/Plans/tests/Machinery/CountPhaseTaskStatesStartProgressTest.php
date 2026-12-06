@@ -6,7 +6,7 @@ namespace Domain\Plans\Tests\Machinery;
 
 use App\Agents\Models\AgentSession;
 use Domain\Plans\Events\PlanProgressChanged;
-use Domain\Plans\Listeners\CountPhaseTaskStates;
+use Domain\Plans\Listeners\CountPhaseTaskState;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\PlansDomain;
 use Domain\Plans\Support\Plan\PlanStructureEditor;
@@ -15,7 +15,7 @@ use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Illuminate\Events\Dispatcher;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
@@ -26,7 +26,7 @@ use Tests\Support\Settings\SwitchesDomainsOff;
  * A task's start notifies the plan that holds it, after the commit: a task in no phase notifies no plan, and with Plans
  * switched off the start still works and notifies none.
  */
-#[TestsMachinery(CountPhaseTaskStates::class)]
+#[TestsMachinery(CountPhaseTaskState::class)]
 final class CountPhaseTaskStatesStartProgressTest extends TestCase
 {
     use CommitsHookRecords;
@@ -105,9 +105,9 @@ final class CountPhaseTaskStatesStartProgressTest extends TestCase
         $this->assertSame([], $progress());
     }
 
-    private function tasks(): TaskFixtures
+    private function tasks(): TaskFixtureBuilder
     {
-        return $this->journal->fixtures(TaskFixtures::class);
+        return $this->journal->fixtures(TaskFixtureBuilder::class);
     }
 
     private function planStructure(): PlanStructureEditor

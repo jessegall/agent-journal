@@ -10,9 +10,9 @@ use App\Processes\Commands\AssessSegmentOutput\AssessSegmentOutputCommand;
 use App\Processes\Data\RunEvent;
 use App\Processes\Data\RunEventBatch;
 use App\Processes\Enums\RunEventType;
-use App\Processes\Execution\RunEvents;
+use App\Processes\Execution\RunEventSink;
 use App\Processes\Models\ProcessRun;
-use App\Processes\RunUpdates;
+use App\Processes\RunUpdateSender;
 use App\Processes\Support\Reads\Contracts\OutputRecorder;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Processes\SegmentRunResolver;
@@ -24,7 +24,7 @@ final readonly class RecordRunEventsHandler implements CommandHandler
 {
     public function __construct(
         private OutputRecorder $recorder,
-        private RunUpdates $updates,
+        private RunUpdateSender $updates,
         #[Resolver]
         private ProcessRunResolver $processRunResolver,
         #[Resolver]
@@ -37,7 +37,7 @@ final readonly class RecordRunEventsHandler implements CommandHandler
     public function handle(RecordRunEventsCommand $command): Generator
     {
         $processRun = $this->processRunResolver->forAnyoneWithId($command->processRunId)->one()->resolve();
-        $events = new RunEvents($processRun, $this->recorder);
+        $events = new RunEventSink($processRun, $this->recorder);
         $batch = RunEventBatch::from(json_decode($command->events, true, flags: JSON_THROW_ON_ERROR))->events;
 
         foreach ($batch as $event) {

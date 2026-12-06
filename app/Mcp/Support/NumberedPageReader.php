@@ -23,35 +23,35 @@ final readonly class NumberedPageReader implements NumberedPageReaderContract
 
     public function __construct(
         private ResultBudget $budget,
-        private RetainedPages $retained,
+        private RetainedPageStore $retained,
         private ContinuationCodec $continuations,
     ) {}
 
     /**
-     * @param  Closure(ToolArguments): array<string, mixed>  $filtersOf  the first-page filters, with the page number
-     *                                                                   under page
-     * @param  Closure(ToolArguments): ListedPage  $read  the owner's reader for those filters
+     * @param  Closure(ToolArgumentSet): array<string, mixed>  $filtersOf  the first-page filters, with the page number
+     *                                                                     under page
+     * @param  Closure(ToolArgumentSet): ListedPage  $read  the owner's reader for those filters
      *
      * @throws ContinuationInvalid
      * @throws ContinuationStale
      */
-    public function reply(string $tool, ToolArguments $arguments, Closure $filtersOf, Closure $read): ToolResult
+    public function reply(string $tool, ToolArgumentSet $arguments, Closure $filtersOf, Closure $read): ToolResult
     {
         $cursor = $arguments->continuation();
 
         if ($cursor === null) {
             $filters = $filtersOf($arguments);
-            $page = $read(ToolArguments::fromPageFilters($filters));
+            $page = $read(ToolArgumentSet::fromPageFilters($filters));
 
             $firstContinuation = new McpReadContinuation($tool, self::SELECTOR, $filters, 0);
-            $entries = RetainedEntries::wholePage($page->cards);
+            $entries = RetainedEntryReader::wholePage($page->cards);
 
             return $this->fit($firstContinuation, $page, $entries);
         }
 
         $continuation = $this->continuations->open($cursor, $tool, self::SELECTOR);
         $retainedPageId = $continuation->retainedPageId ?? throw ContinuationInvalid::unreadable();
-        $page = $read(ToolArguments::fromPageFilters($continuation->filters));
+        $page = $read(ToolArgumentSet::fromPageFilters($continuation->filters));
 
         $retainedCards = $this->retained->resolve(
             $retainedPageId,
@@ -70,12 +70,12 @@ final readonly class NumberedPageReader implements NumberedPageReaderContract
      * The cards from the continuation's offset that fit the budget, and the call that goes on: the rest of this page
      * when the budget cut it, else the next numbered page when there is one.
      *
-     * @param  RetainedEntries<array<string, mixed>>  $retainedCards
+     * @param  RetainedEntryReader<array<string, mixed>>  $retainedCards
      */
     private function fit(
         McpReadContinuation $continuation,
         ListedPage $page,
-        RetainedEntries $retainedCards,
+        RetainedEntryReader $retainedCards,
     ): ToolResult {
         $cards = $retainedCards->records;
         $count = count($cards);

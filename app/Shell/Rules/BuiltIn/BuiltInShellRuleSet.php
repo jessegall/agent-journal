@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Shell\Rules\BuiltIn;
+
+use App\Shell\Data\ShellRule;
+
+/**
+ * Core's built-in command rules, active from the start: readers, file tools, network
+ * tools, process control, package managers, tests and checks, builds and Git. Wrappers are declared apart, in
+ * WrapperShellRuleSet, because they run a child rather than act alone.
+ */
+final readonly class BuiltInShellRuleSet
+{
+    public function __construct(
+        private ReadingShellRuleSet $reading = new ReadingShellRuleSet(),
+        private FileShellRuleSet $files = new FileShellRuleSet(),
+        private NetworkShellRuleSet $network = new NetworkShellRuleSet(),
+        private ProcessShellRuleSet $processes = new ProcessShellRuleSet(),
+        private PackageShellRuleSet $packages = new PackageShellRuleSet(),
+        private CheckShellRuleSet $checks = new CheckShellRuleSet(),
+        private BuildShellRuleSet $builds = new BuildShellRuleSet(),
+        private GitShellRuleSet $git = new GitShellRuleSet(),
+        private ToolShellRuleSet $tools = new ToolShellRuleSet(),
+    ) {}
+
+    /**
+     * @return list<ShellRule>
+     */
+    public function rules(): array
+    {
+        $foundation = $this->foundationRules();
+        $applications = $this->applicationRules();
+
+        return [
+            ...$foundation,
+            ...$applications,
+        ];
+    }
+
+    /** @return list<ShellRule> */
+    private function foundationRules(): array
+    {
+        return [
+            ...$this->reading->rules(),
+            ...$this->files->rules(),
+            ...$this->network->rules(),
+            ...$this->processes->rules(),
+        ];
+    }
+
+    /** @return list<ShellRule> */
+    private function applicationRules(): array
+    {
+        return [
+            ...$this->packages->rules(),
+            ...$this->checks->rules(),
+            ...$this->builds->rules(),
+            ...$this->git->rules(),
+            ...$this->tools->rules(),
+        ];
+    }
+}

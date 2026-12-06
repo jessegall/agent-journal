@@ -8,7 +8,7 @@ use App\Support\Files\Enums\RootFolder;
 use Domain\Integrations\Enums\GitBodyEncoding;
 use Domain\Integrations\IntegrationsDomain;
 use Domain\Integrations\Models\GithubImport;
-use Domain\Integrations\Tests\Fixtures\IntegrationFixtures;
+use Domain\Integrations\Tests\Fixtures\IntegrationFixtureBuilder;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
@@ -46,7 +46,7 @@ final class GithubCloneRelayControllerGithubClonePackPostTest extends RouteEntry
         $response->assertOk();
         $this->assertSame('PACK-bytes', $response->streamedContent());
         Http::assertSent(fn (Request $request) => $request->url() === 'https://github.com/octo-owner/shop.git/git-upload-pack' && $request->body() === '0032want'
-            && $request->hasHeader('Authorization', 'Basic '.base64_encode('x-access-token:'.IntegrationFixtures::TOKEN)));
+            && $request->hasHeader('Authorization', 'Basic '.base64_encode('x-access-token:'.IntegrationFixtureBuilder::TOKEN)));
     }
 
     public function test_a_gzipped_request_reaches_github_marked_as_gzipped(): void
@@ -97,7 +97,7 @@ final class GithubCloneRelayControllerGithubClonePackPostTest extends RouteEntry
 
     private function cloningImport(): GithubImport
     {
-        $integrations = $this->journal->owner()->fixtures(IntegrationFixtures::class)->githubAccount('Owner');
+        $integrations = $this->journal->owner()->fixtures(IntegrationFixtureBuilder::class)->githubAccount('Owner');
 
         return $integrations->githubImport('Owner', 'octo-owner/shop', self::CREDENTIAL);
     }

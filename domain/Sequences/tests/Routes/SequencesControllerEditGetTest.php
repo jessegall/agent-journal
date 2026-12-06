@@ -15,7 +15,7 @@ use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * The owner opens the step editor of a sequence.
@@ -29,7 +29,7 @@ final class SequencesControllerEditGetTest extends GuardedRouteEntryTestCase
 
         $sequenceId = $journal->run(new DefineSequenceCommand('Release', [
             new SequenceStep(id: 'build', title: 'Build', runsWhen: 'held', doneWhen: 'green'),
-        ], TestProjects::localOwner()->key()))->get();
+        ], TestProjectFactory::localOwner()->key()))->get();
 
         $this->actingAs($journal->ownerUser())->get(route('sequences.edit', ['sequence' => $sequenceId]))
             ->assertInertia(fn (AssertableInertia $page) => $page->component(SequencesPage::COMPONENT)
@@ -50,7 +50,7 @@ final class SequencesControllerEditGetTest extends GuardedRouteEntryTestCase
 
         $sequenceId = $journal->run(new DefineSequenceCommand('Release', [
             new SequenceStep(id: 'build', title: 'Build', runsWhen: 'held', doneWhen: 'green'),
-        ], TestProjects::localOwner()->key()))->get();
+        ], TestProjectFactory::localOwner()->key()))->get();
 
         return RouteCall::as(Caller::User)
             ->parameters(['sequence' => $sequenceId]);

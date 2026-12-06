@@ -16,7 +16,7 @@ use Domain\Documents\Tests\TestCase;
 use Illuminate\Support\Str;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * A comment about a section of a document's text is posted once per submission key, so a retry returns the first
@@ -51,7 +51,7 @@ final class PostTextCommentTest extends TestCase
         ## Risks
         None.
 
-        TEXT, TestProjects::local()->id));
+        TEXT, TestProjectFactory::local()->id));
     }
 
     public function test_a_retry_with_the_same_key_returns_the_first_comment(): void

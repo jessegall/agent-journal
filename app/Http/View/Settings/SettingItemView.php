@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\View\Settings;
 
-use App\Settings\Contracts\CatalogueConstraints;
+use App\Settings\Contracts\CatalogueConstraint;
 use App\Settings\Data\IntegerChoiceConstraintsData;
 use App\Settings\Data\IntegerChoiceOptionData;
 use App\Settings\Data\IntegerChoiceValueData;
@@ -76,7 +76,7 @@ final class SettingItemView extends Data
      *
      * @return list<StringChoiceOptionData>
      */
-    private static function choiceOptions(CatalogueConstraints|Optional $constraints): array
+    private static function choiceOptions(CatalogueConstraint|Optional $constraints): array
     {
         if ($constraints instanceof IntegerChoiceConstraintsData) {
             return array_map(self::textOption(...), $constraints->options);

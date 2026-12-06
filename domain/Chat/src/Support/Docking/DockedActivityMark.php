@@ -12,7 +12,7 @@ use Domain\Chat\Support\Cards\DockCard;
 use Domain\Chat\Support\Cards\DockHeader;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Cards\StateLabel;
-use Domain\Chat\Support\Marks\MarkContents;
+use Domain\Chat\Support\Marks\MarkContent;
 
 /**
  * An agent's activity mark as its chat shows it: one line saying what it did, in its icon and tone, with a spinner while
@@ -20,7 +20,7 @@ use Domain\Chat\Support\Marks\MarkContents;
  */
 final readonly class DockedActivityMark implements Dockable
 {
-    public function __construct(private ActivityMark $mark, private MarkContents $contents) {}
+    public function __construct(private ActivityMark $mark, private MarkContent $contents) {}
 
     public function identifyFor(DockDefinition $definition): DockIdentity
     {

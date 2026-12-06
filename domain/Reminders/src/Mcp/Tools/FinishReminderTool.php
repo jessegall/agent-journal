@@ -6,7 +6,7 @@ namespace Domain\Reminders\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalWriteTool;
 use Domain\Reminders\Commands\FinishReminder\FinishReminderCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -28,7 +28,7 @@ final class FinishReminderTool extends JournalWriteTool
         return ['reminder_id' => $schema->string()->required()];
     }
 
-    protected function command(ToolArguments $arguments): FinishReminderCommand
+    protected function command(ToolArgumentSet $arguments): FinishReminderCommand
     {
         return new FinishReminderCommand($arguments->ulid('reminder_id'));
     }

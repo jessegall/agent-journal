@@ -14,8 +14,8 @@ use App\Bus\CommandMiddleware\GuardCommandProject;
 use App\Bus\CommandMiddleware\LogCommand;
 use App\Bus\CommandMiddleware\RecordReceipt;
 use App\Bus\CommandMiddleware\RecordRefusalReceipt;
-use App\Bus\CommandMiddleware\RefuseMissingModels;
-use App\Bus\CommandMiddleware\RefuseWritesDuringReads;
+use App\Bus\CommandMiddleware\RefuseMissingModel;
+use App\Bus\CommandMiddleware\RefuseWriteDuringRead;
 use App\Bus\CommandMiddleware\RunInTransaction;
 use App\Bus\CommandMiddleware\ValidateCommand;
 use App\Bus\Contracts\CommandMiddleware;
@@ -32,13 +32,13 @@ final class CommandFrame
      */
     public const array FIRST = [
         LogCommand::class,
-        RefuseWritesDuringReads::class,
+        RefuseWriteDuringRead::class,
         CheckEntry::class,
         BindDispatcher::class,
         ValidateCommand::class,
         AdmitStack::class,
         RecordRefusalReceipt::class,
-        RefuseMissingModels::class,
+        RefuseMissingModel::class,
         GuardCommandProject::class,
     ];
 

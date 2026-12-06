@@ -7,7 +7,7 @@ namespace Tests\Architecture;
 use App\Support\Eloquent\HasUlidKey;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Reflection\Reflector;
-use Tests\Architecture\Support\ProjectModels;
+use Tests\Architecture\Support\ProjectModelList;
 use Tests\Fixtures\JournalModels\Models\LooseRecord;
 use Tests\TestCase;
 
@@ -21,12 +21,12 @@ final class JournalModelTest extends TestCase
 
     public function test_every_model_of_app_and_the_domains_is_a_journal_model(): void
     {
-        $this->assertSame([], self::looseModels(ProjectModels::all()), self::HOW_TO_FIX);
+        $this->assertSame([], self::looseModels(ProjectModelList::all()), self::HOW_TO_FIX);
     }
 
     public function test_a_model_on_eloquents_base_is_named(): void
     {
-        $models = ProjectModels::in([base_path('tests/Fixtures/JournalModels')]);
+        $models = ProjectModelList::in([base_path('tests/Fixtures/JournalModels')]);
 
         $this->assertSame([LooseRecord::class], self::looseModels($models));
     }

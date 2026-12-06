@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Sharing;
 
-use App\Http\Responses\Sharing\SharingAssets;
+use App\Http\Responses\Sharing\SharingAssetManifest;
 use App\Sharing\Exceptions\SharedAddressMissing;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
@@ -28,7 +28,7 @@ final class SharingAssetsTest extends SharingTestCase
         parent::setUp();
 
         $this->project = $this->useTemporaryFolderFor(RootFolder::Project);
-        mkdir("{$this->project}/public/".SharingAssets::FOLDER, 0o755, true);
+        mkdir("{$this->project}/public/".SharingAssetManifest::FOLDER, 0o755, true);
         CarbonImmutable::setTestNow(CarbonImmutable::now()->addMinute());
     }
 
@@ -42,7 +42,7 @@ final class SharingAssetsTest extends SharingTestCase
     public function test_an_unchanged_manifest_is_read_once_and_a_rebuilt_one_is_seen_at_once(): void
     {
         $this->build('assets/reader-1.css');
-        $assets = $this->app->make(SharingAssets::class);
+        $assets = $this->app->make(SharingAssetManifest::class);
 
         $this->assertSame('text/css', $assets->fileResponse('assets/reader-1.css')->headers->get('Content-Type'));
         $this->assertSame('assets/reader-1.css', $assets->stylesheet());
@@ -56,7 +56,7 @@ final class SharingAssetsTest extends SharingTestCase
 
     public function test_before_the_reader_was_built_no_file_is_listed(): void
     {
-        $assets = $this->app->make(SharingAssets::class);
+        $assets = $this->app->make(SharingAssetManifest::class);
 
         $this->assertThrows(fn () => $assets->fileResponse('assets/reader-1.css'), SharedAddressMissing::class);
         $this->assertNull($assets->stylesheet());
@@ -64,11 +64,11 @@ final class SharingAssetsTest extends SharingTestCase
 
     private function build(string $stylesheet): void
     {
-        $folder = "{$this->project}/public/".SharingAssets::FOLDER;
+        $folder = "{$this->project}/public/".SharingAssetManifest::FOLDER;
         $this->makeFolder(dirname("{$folder}/{$stylesheet}"));
         file_put_contents("{$folder}/{$stylesheet}", 'body {}');
         file_put_contents(
-            "{$this->project}/public/".SharingAssets::FOLDER.'/manifest.json',
+            "{$this->project}/public/".SharingAssetManifest::FOLDER.'/manifest.json',
             json_encode(['resources/css/sharing.css' => ['file' => $stylesheet]], JSON_THROW_ON_ERROR),
         );
     }
@@ -82,6 +82,6 @@ final class SharingAssetsTest extends SharingTestCase
 
     private function manifest(): FilePath
     {
-        return FilePath::in(RootFolder::Project, 'public/'.SharingAssets::FOLDER.'/manifest.json');
+        return FilePath::in(RootFolder::Project, 'public/'.SharingAssetManifest::FOLDER.'/manifest.json');
     }
 }

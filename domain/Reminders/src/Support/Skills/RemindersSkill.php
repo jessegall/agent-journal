@@ -7,7 +7,7 @@ namespace Domain\Reminders\Support\Skills;
 use App\Skills\Conditions\SkillConditionFactory;
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Dtos\SkillSections;
+use App\Skills\Dtos\SkillSectionList;
 
 /**
  * The Reminders domain's skill, written in resources/skills/reminders.md.
@@ -34,8 +34,8 @@ final class RemindersSkill implements Skill
         return SkillConditionFactory::dispatchesWork();
     }
 
-    public function sections(): SkillSections
+    public function sections(): SkillSectionList
     {
-        return SkillSections::fromFile('reminders.md');
+        return SkillSectionList::fromFile('reminders.md');
     }
 }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Memory\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Domain\Memory\Commands\RemoveMemory\RemoveMemoryCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -27,7 +27,7 @@ final class RemoveMemoryTool extends MemoryWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): RemoveMemoryCommand
+    protected function command(ToolArgumentSet $arguments): RemoveMemoryCommand
     {
         return new RemoveMemoryCommand($arguments->ulid('memory_id'));
     }

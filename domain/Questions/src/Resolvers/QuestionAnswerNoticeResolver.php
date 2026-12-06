@@ -13,7 +13,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Models\QuestionAnswerNotice;
 use Domain\Questions\Resolvers\Generated\QuestionAnswerNoticeResolverMakers;
@@ -35,8 +35,8 @@ use PhpOption\Option;
  * @method static QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>> & OptionResolver<QuestionAnswerNotice> optionalById(string $id)
  * @method static QuestionAnswerNoticeResolver<Collection<int, QuestionAnswerNotice>> & CollectionResolver<QuestionAnswerNotice> manyById(string ...$ids)
  * @method static QuestionAnswerNoticeResolver<LengthAwarePaginator<int, QuestionAnswerNotice>> & PaginatorResolver<QuestionAnswerNotice> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<QuestionAnswerNotice, QuestionAnswerNoticeResolver<QuestionAnswerNotice> & RecordResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>> & OptionResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<Collection<int, QuestionAnswerNotice>> & CollectionResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<LengthAwarePaginator<int, QuestionAnswerNotice>> & PaginatorResolver<QuestionAnswerNotice>> forQuestion(Question $question)
- * @method static ScopedRecords<QuestionAnswerNotice, QuestionAnswerNoticeResolver<QuestionAnswerNotice> & RecordResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>> & OptionResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<Collection<int, QuestionAnswerNotice>> & CollectionResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<LengthAwarePaginator<int, QuestionAnswerNotice>> & PaginatorResolver<QuestionAnswerNotice>> undeliveredFor(ActorReference $recipient, int $limit)
+ * @method static ScopedRecordSelection<QuestionAnswerNotice, QuestionAnswerNoticeResolver<QuestionAnswerNotice> & RecordResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>> & OptionResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<Collection<int, QuestionAnswerNotice>> & CollectionResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<LengthAwarePaginator<int, QuestionAnswerNotice>> & PaginatorResolver<QuestionAnswerNotice>> forQuestion(Question $question)
+ * @method static ScopedRecordSelection<QuestionAnswerNotice, QuestionAnswerNoticeResolver<QuestionAnswerNotice> & RecordResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>> & OptionResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<Collection<int, QuestionAnswerNotice>> & CollectionResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<LengthAwarePaginator<int, QuestionAnswerNotice>> & PaginatorResolver<QuestionAnswerNotice>> undeliveredFor(ActorReference $recipient, int $limit)
  */
 class QuestionAnswerNoticeResolver extends ModelResolver implements SubjectResolver
 {
@@ -48,9 +48,9 @@ class QuestionAnswerNoticeResolver extends ModelResolver implements SubjectResol
     /**
      * The question's answer notice; none before it.
      *
-     * @return ScopedRecords<QuestionAnswerNotice, QuestionAnswerNoticeResolver<QuestionAnswerNotice> & RecordResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>> & OptionResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<Collection<int, QuestionAnswerNotice>> & CollectionResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<LengthAwarePaginator<int, QuestionAnswerNotice>> & PaginatorResolver<QuestionAnswerNotice>>
+     * @return ScopedRecordSelection<QuestionAnswerNotice, QuestionAnswerNoticeResolver<QuestionAnswerNotice> & RecordResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>> & OptionResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<Collection<int, QuestionAnswerNotice>> & CollectionResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<LengthAwarePaginator<int, QuestionAnswerNotice>> & PaginatorResolver<QuestionAnswerNotice>>
      */
-    protected static function scopeForQuestion(Question $question): ScopedRecords
+    protected static function scopeForQuestion(Question $question): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofQuestion($question->id));
     }
@@ -58,9 +58,9 @@ class QuestionAnswerNoticeResolver extends ModelResolver implements SubjectResol
     /**
      * The answer notices not yet delivered to the recipient, at most the limit.
      *
-     * @return ScopedRecords<QuestionAnswerNotice, QuestionAnswerNoticeResolver<QuestionAnswerNotice> & RecordResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>> & OptionResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<Collection<int, QuestionAnswerNotice>> & CollectionResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<LengthAwarePaginator<int, QuestionAnswerNotice>> & PaginatorResolver<QuestionAnswerNotice>>
+     * @return ScopedRecordSelection<QuestionAnswerNotice, QuestionAnswerNoticeResolver<QuestionAnswerNotice> & RecordResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>> & OptionResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<Collection<int, QuestionAnswerNotice>> & CollectionResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<LengthAwarePaginator<int, QuestionAnswerNotice>> & PaginatorResolver<QuestionAnswerNotice>>
      */
-    protected static function scopeUndeliveredFor(ActorReference $recipient, int $limit): ScopedRecords
+    protected static function scopeUndeliveredFor(ActorReference $recipient, int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->undeliveredFor($recipient)->limit($limit));
     }

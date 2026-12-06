@@ -11,7 +11,7 @@ use Domain\Plans\Data\PlanPhasePageTargetData;
 use Domain\Plans\Http\Layouts\Plans\PlansPageLayout;
 use Domain\Plans\Http\Pages\Plans\Resolvers\PlanPhasePageTargetResolver;
 use Domain\Plans\Http\Requests\PhaseRequest;
-use Domain\Plans\Http\Support\PhaseTaskProps;
+use Domain\Plans\Http\Support\PhaseTaskPageReader;
 use Inertia\ScrollProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -33,8 +33,8 @@ final class PlanPhasePage extends PlansPageLayout
     #[Hidden, FromContainer(PhaseRequest::class)]
     public PhaseRequest $request;
 
-    #[Hidden, FromContainer(PhaseTaskProps::class)]
-    public PhaseTaskProps $phaseTaskReader;
+    #[Hidden, FromContainer(PhaseTaskPageReader::class)]
+    public PhaseTaskPageReader $phaseTaskReader;
 
     /** @var ClosureLazy|array<string, PhaseTaskPageData|ScrollProp<PhaseTaskPageData>> */
     #[Computed, LiteralTypeScriptType('Record<string, %Page%>', references: ['Page' => PhaseTaskPageData::class])]

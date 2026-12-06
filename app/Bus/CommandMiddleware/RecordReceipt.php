@@ -12,7 +12,7 @@ use App\Bus\Exceptions\RequestKeyMissing;
 use App\Bus\RequestKey;
 use App\Resolvers\Shell\ShellReceiptResolver;
 use App\Shell\Models\ShellReceipt;
-use App\Shell\ReceiptCallers;
+use App\Shell\ReceiptCallerFinder;
 use App\Skills\Exceptions\RequestKeyConflict;
 use App\Support\CommandRegistry;
 use App\Support\Resolver\Attributes\Resolver;
@@ -27,7 +27,7 @@ final readonly class RecordReceipt implements CommandMiddleware
 {
     public function __construct(
         private RequestKey $key,
-        private ReceiptCallers $callers,
+        private ReceiptCallerFinder $callers,
         private CommandRegistry $registry,
         private AcceptedReceipt $accepted,
         #[Resolver]

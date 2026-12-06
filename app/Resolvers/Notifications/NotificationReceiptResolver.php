@@ -15,7 +15,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -36,11 +36,11 @@ use PhpOption\Option;
  * @method static NotificationReceiptResolver<Option<NotificationReceipt>> & OptionResolver<NotificationReceipt> optionalById(string $id)
  * @method static NotificationReceiptResolver<Collection<int, NotificationReceipt>> & CollectionResolver<NotificationReceipt> manyById(string ...$ids)
  * @method static NotificationReceiptResolver<LengthAwarePaginator<int, NotificationReceipt>> & PaginatorResolver<NotificationReceipt> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<NotificationReceipt, NotificationReceiptResolver<NotificationReceipt> & RecordResolver<NotificationReceipt>, NotificationReceiptResolver<Option<NotificationReceipt>> & OptionResolver<NotificationReceipt>, NotificationReceiptResolver<Collection<int, NotificationReceipt>> & CollectionResolver<NotificationReceipt>, NotificationReceiptResolver<LengthAwarePaginator<int, NotificationReceipt>> & PaginatorResolver<NotificationReceipt>> visibleInScope(string $scopeId, int|null $beforeSequence, int $limit)
- * @method static ScopedRecords<NotificationReceipt, NotificationReceiptResolver<NotificationReceipt> & RecordResolver<NotificationReceipt>, NotificationReceiptResolver<Option<NotificationReceipt>> & OptionResolver<NotificationReceipt>, NotificationReceiptResolver<Collection<int, NotificationReceipt>> & CollectionResolver<NotificationReceipt>, NotificationReceiptResolver<LengthAwarePaginator<int, NotificationReceipt>> & PaginatorResolver<NotificationReceipt>> unreadThrough(string $scopeId, int $afterSequence, int $through, int $limit)
- * @method static ScopedRecords<NotificationReceipt, NotificationReceiptResolver<NotificationReceipt> & RecordResolver<NotificationReceipt>, NotificationReceiptResolver<Option<NotificationReceipt>> & OptionResolver<NotificationReceipt>, NotificationReceiptResolver<Collection<int, NotificationReceipt>> & CollectionResolver<NotificationReceipt>, NotificationReceiptResolver<LengthAwarePaginator<int, NotificationReceipt>> & PaginatorResolver<NotificationReceipt>> inScopeWithId(string $scopeId, string $id)
- * @method static ScopedRecords<NotificationReceipt, NotificationReceiptResolver<NotificationReceipt> & RecordResolver<NotificationReceipt>, NotificationReceiptResolver<Option<NotificationReceipt>> & OptionResolver<NotificationReceipt>, NotificationReceiptResolver<Collection<int, NotificationReceipt>> & CollectionResolver<NotificationReceipt>, NotificationReceiptResolver<LengthAwarePaginator<int, NotificationReceipt>> & PaginatorResolver<NotificationReceipt>> allForTarget(string $scopeId, string $targetKey, string $targetId, int $limit)
- * @method static ScopedRecords<NotificationReceipt, NotificationReceiptResolver<NotificationReceipt> & RecordResolver<NotificationReceipt>, NotificationReceiptResolver<Option<NotificationReceipt>> & OptionResolver<NotificationReceipt>, NotificationReceiptResolver<Collection<int, NotificationReceipt>> & CollectionResolver<NotificationReceipt>, NotificationReceiptResolver<LengthAwarePaginator<int, NotificationReceipt>> & PaginatorResolver<NotificationReceipt>> forTarget(string $scopeId, string $targetKey, string $targetId)
+ * @method static ScopedRecordSelection<NotificationReceipt, NotificationReceiptResolver<NotificationReceipt> & RecordResolver<NotificationReceipt>, NotificationReceiptResolver<Option<NotificationReceipt>> & OptionResolver<NotificationReceipt>, NotificationReceiptResolver<Collection<int, NotificationReceipt>> & CollectionResolver<NotificationReceipt>, NotificationReceiptResolver<LengthAwarePaginator<int, NotificationReceipt>> & PaginatorResolver<NotificationReceipt>> visibleInScope(string $scopeId, int|null $beforeSequence, int $limit)
+ * @method static ScopedRecordSelection<NotificationReceipt, NotificationReceiptResolver<NotificationReceipt> & RecordResolver<NotificationReceipt>, NotificationReceiptResolver<Option<NotificationReceipt>> & OptionResolver<NotificationReceipt>, NotificationReceiptResolver<Collection<int, NotificationReceipt>> & CollectionResolver<NotificationReceipt>, NotificationReceiptResolver<LengthAwarePaginator<int, NotificationReceipt>> & PaginatorResolver<NotificationReceipt>> unreadThrough(string $scopeId, int $afterSequence, int $through, int $limit)
+ * @method static ScopedRecordSelection<NotificationReceipt, NotificationReceiptResolver<NotificationReceipt> & RecordResolver<NotificationReceipt>, NotificationReceiptResolver<Option<NotificationReceipt>> & OptionResolver<NotificationReceipt>, NotificationReceiptResolver<Collection<int, NotificationReceipt>> & CollectionResolver<NotificationReceipt>, NotificationReceiptResolver<LengthAwarePaginator<int, NotificationReceipt>> & PaginatorResolver<NotificationReceipt>> inScopeWithId(string $scopeId, string $id)
+ * @method static ScopedRecordSelection<NotificationReceipt, NotificationReceiptResolver<NotificationReceipt> & RecordResolver<NotificationReceipt>, NotificationReceiptResolver<Option<NotificationReceipt>> & OptionResolver<NotificationReceipt>, NotificationReceiptResolver<Collection<int, NotificationReceipt>> & CollectionResolver<NotificationReceipt>, NotificationReceiptResolver<LengthAwarePaginator<int, NotificationReceipt>> & PaginatorResolver<NotificationReceipt>> allForTarget(string $scopeId, string $targetKey, string $targetId, int $limit)
+ * @method static ScopedRecordSelection<NotificationReceipt, NotificationReceiptResolver<NotificationReceipt> & RecordResolver<NotificationReceipt>, NotificationReceiptResolver<Option<NotificationReceipt>> & OptionResolver<NotificationReceipt>, NotificationReceiptResolver<Collection<int, NotificationReceipt>> & CollectionResolver<NotificationReceipt>, NotificationReceiptResolver<LengthAwarePaginator<int, NotificationReceipt>> & PaginatorResolver<NotificationReceipt>> forTarget(string $scopeId, string $targetKey, string $targetId)
  * @method static NotificationReceiptResolver<list<NotificationReceipt>> visibleWithTargetIn(string $scopeId, string $targetKey, Builder<*> $ids, int $limit)
  * @method static NotificationReceiptResolver<array<string, NotificationReceipt>> amongWithOccurrences(list<string> $ids)
  */
@@ -54,9 +54,9 @@ class NotificationReceiptResolver extends ModelResolver implements SubjectResolv
     /**
      * The scope's visible receipts newest first by sequence, older than the given sequence when one is given, with their occurrences; at most the given number.
      *
-     * @return ScopedRecords<NotificationReceipt, NotificationReceiptResolver<NotificationReceipt> & RecordResolver<NotificationReceipt>, NotificationReceiptResolver<Option<NotificationReceipt>> & OptionResolver<NotificationReceipt>, NotificationReceiptResolver<Collection<int, NotificationReceipt>> & CollectionResolver<NotificationReceipt>, NotificationReceiptResolver<LengthAwarePaginator<int, NotificationReceipt>> & PaginatorResolver<NotificationReceipt>>
+     * @return ScopedRecordSelection<NotificationReceipt, NotificationReceiptResolver<NotificationReceipt> & RecordResolver<NotificationReceipt>, NotificationReceiptResolver<Option<NotificationReceipt>> & OptionResolver<NotificationReceipt>, NotificationReceiptResolver<Collection<int, NotificationReceipt>> & CollectionResolver<NotificationReceipt>, NotificationReceiptResolver<LengthAwarePaginator<int, NotificationReceipt>> & PaginatorResolver<NotificationReceipt>>
      */
-    protected static function scopeVisibleInScope(string $scopeId, int|null $beforeSequence, int $limit): ScopedRecords
+    protected static function scopeVisibleInScope(string $scopeId, int|null $beforeSequence, int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->inScope($scopeId)
@@ -70,14 +70,14 @@ class NotificationReceiptResolver extends ModelResolver implements SubjectResolv
     /**
      * The scope's unread visible receipts after one sequence up to the watermark, oldest first, at most the limit: a seek on the scope's unread index that never reads read or hidden history.
      *
-     * @return ScopedRecords<NotificationReceipt, NotificationReceiptResolver<NotificationReceipt> & RecordResolver<NotificationReceipt>, NotificationReceiptResolver<Option<NotificationReceipt>> & OptionResolver<NotificationReceipt>, NotificationReceiptResolver<Collection<int, NotificationReceipt>> & CollectionResolver<NotificationReceipt>, NotificationReceiptResolver<LengthAwarePaginator<int, NotificationReceipt>> & PaginatorResolver<NotificationReceipt>>
+     * @return ScopedRecordSelection<NotificationReceipt, NotificationReceiptResolver<NotificationReceipt> & RecordResolver<NotificationReceipt>, NotificationReceiptResolver<Option<NotificationReceipt>> & OptionResolver<NotificationReceipt>, NotificationReceiptResolver<Collection<int, NotificationReceipt>> & CollectionResolver<NotificationReceipt>, NotificationReceiptResolver<LengthAwarePaginator<int, NotificationReceipt>> & PaginatorResolver<NotificationReceipt>>
      */
     protected static function scopeUnreadThrough(
         string $scopeId,
         int $afterSequence,
         int $through,
         int $limit,
-    ): ScopedRecords {
+    ): ScopedRecordSelection {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->inScope($scopeId)
             ->unread()
@@ -90,9 +90,9 @@ class NotificationReceiptResolver extends ModelResolver implements SubjectResolv
     /**
      * The receipt of this id, only when it belongs to the scope.
      *
-     * @return ScopedRecords<NotificationReceipt, NotificationReceiptResolver<NotificationReceipt> & RecordResolver<NotificationReceipt>, NotificationReceiptResolver<Option<NotificationReceipt>> & OptionResolver<NotificationReceipt>, NotificationReceiptResolver<Collection<int, NotificationReceipt>> & CollectionResolver<NotificationReceipt>, NotificationReceiptResolver<LengthAwarePaginator<int, NotificationReceipt>> & PaginatorResolver<NotificationReceipt>>
+     * @return ScopedRecordSelection<NotificationReceipt, NotificationReceiptResolver<NotificationReceipt> & RecordResolver<NotificationReceipt>, NotificationReceiptResolver<Option<NotificationReceipt>> & OptionResolver<NotificationReceipt>, NotificationReceiptResolver<Collection<int, NotificationReceipt>> & CollectionResolver<NotificationReceipt>, NotificationReceiptResolver<LengthAwarePaginator<int, NotificationReceipt>> & PaginatorResolver<NotificationReceipt>>
      */
-    protected static function scopeInScopeWithId(string $scopeId, string $id): ScopedRecords
+    protected static function scopeInScopeWithId(string $scopeId, string $id): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->inScope($scopeId)->whereKey($id));
     }
@@ -100,14 +100,14 @@ class NotificationReceiptResolver extends ModelResolver implements SubjectResolv
     /**
      * The scope's receipts that lead to this target, at most the given number.
      *
-     * @return ScopedRecords<NotificationReceipt, NotificationReceiptResolver<NotificationReceipt> & RecordResolver<NotificationReceipt>, NotificationReceiptResolver<Option<NotificationReceipt>> & OptionResolver<NotificationReceipt>, NotificationReceiptResolver<Collection<int, NotificationReceipt>> & CollectionResolver<NotificationReceipt>, NotificationReceiptResolver<LengthAwarePaginator<int, NotificationReceipt>> & PaginatorResolver<NotificationReceipt>>
+     * @return ScopedRecordSelection<NotificationReceipt, NotificationReceiptResolver<NotificationReceipt> & RecordResolver<NotificationReceipt>, NotificationReceiptResolver<Option<NotificationReceipt>> & OptionResolver<NotificationReceipt>, NotificationReceiptResolver<Collection<int, NotificationReceipt>> & CollectionResolver<NotificationReceipt>, NotificationReceiptResolver<LengthAwarePaginator<int, NotificationReceipt>> & PaginatorResolver<NotificationReceipt>>
      */
     protected static function scopeAllForTarget(
         string $scopeId,
         string $targetKey,
         string $targetId,
         int $limit,
-    ): ScopedRecords {
+    ): ScopedRecordSelection {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->inScope($scopeId)
             ->ofOccurrences(NotificationOccurrence::query()->subjectTarget($targetKey, $targetId))
@@ -117,9 +117,9 @@ class NotificationReceiptResolver extends ModelResolver implements SubjectResolv
     /**
      * The scope's receipt of the occurrence that leads to this target, when the scope holds one.
      *
-     * @return ScopedRecords<NotificationReceipt, NotificationReceiptResolver<NotificationReceipt> & RecordResolver<NotificationReceipt>, NotificationReceiptResolver<Option<NotificationReceipt>> & OptionResolver<NotificationReceipt>, NotificationReceiptResolver<Collection<int, NotificationReceipt>> & CollectionResolver<NotificationReceipt>, NotificationReceiptResolver<LengthAwarePaginator<int, NotificationReceipt>> & PaginatorResolver<NotificationReceipt>>
+     * @return ScopedRecordSelection<NotificationReceipt, NotificationReceiptResolver<NotificationReceipt> & RecordResolver<NotificationReceipt>, NotificationReceiptResolver<Option<NotificationReceipt>> & OptionResolver<NotificationReceipt>, NotificationReceiptResolver<Collection<int, NotificationReceipt>> & CollectionResolver<NotificationReceipt>, NotificationReceiptResolver<LengthAwarePaginator<int, NotificationReceipt>> & PaginatorResolver<NotificationReceipt>>
      */
-    protected static function scopeForTarget(string $scopeId, string $targetKey, string $targetId): ScopedRecords
+    protected static function scopeForTarget(string $scopeId, string $targetKey, string $targetId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->inScope($scopeId)

@@ -11,7 +11,7 @@ use App\Bus\Contracts\Pipe;
  */
 final readonly class CountNothing implements Pipe
 {
-    public function handle(Words $words): Counted
+    public function handle(WordText $words): Counted
     {
         return new Counted(-1);
     }

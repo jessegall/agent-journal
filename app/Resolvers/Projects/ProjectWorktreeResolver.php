@@ -15,7 +15,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -34,8 +34,8 @@ use PhpOption\Option;
  * @method static ProjectWorktreeResolver<Option<ProjectWorktree>> & OptionResolver<ProjectWorktree> optionalById(string $id)
  * @method static ProjectWorktreeResolver<Collection<int, ProjectWorktree>> & CollectionResolver<ProjectWorktree> manyById(string ...$ids)
  * @method static ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> & PaginatorResolver<ProjectWorktree> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<ProjectWorktree, ProjectWorktreeResolver<ProjectWorktree> & RecordResolver<ProjectWorktree>, ProjectWorktreeResolver<Option<ProjectWorktree>> & OptionResolver<ProjectWorktree>, ProjectWorktreeResolver<Collection<int, ProjectWorktree>> & CollectionResolver<ProjectWorktree>, ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> & PaginatorResolver<ProjectWorktree>> forAgentIn(string $projectId, string $agentId)
- * @method static ScopedRecords<ProjectWorktree, ProjectWorktreeResolver<ProjectWorktree> & RecordResolver<ProjectWorktree>, ProjectWorktreeResolver<Option<ProjectWorktree>> & OptionResolver<ProjectWorktree>, ProjectWorktreeResolver<Collection<int, ProjectWorktree>> & CollectionResolver<ProjectWorktree>, ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> & PaginatorResolver<ProjectWorktree>> removingByOperation(string $treeId, string $operationId)
+ * @method static ScopedRecordSelection<ProjectWorktree, ProjectWorktreeResolver<ProjectWorktree> & RecordResolver<ProjectWorktree>, ProjectWorktreeResolver<Option<ProjectWorktree>> & OptionResolver<ProjectWorktree>, ProjectWorktreeResolver<Collection<int, ProjectWorktree>> & CollectionResolver<ProjectWorktree>, ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> & PaginatorResolver<ProjectWorktree>> forAgentIn(string $projectId, string $agentId)
+ * @method static ScopedRecordSelection<ProjectWorktree, ProjectWorktreeResolver<ProjectWorktree> & RecordResolver<ProjectWorktree>, ProjectWorktreeResolver<Option<ProjectWorktree>> & OptionResolver<ProjectWorktree>, ProjectWorktreeResolver<Collection<int, ProjectWorktree>> & CollectionResolver<ProjectWorktree>, ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> & PaginatorResolver<ProjectWorktree>> removingByOperation(string $treeId, string $operationId)
  * @method static ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> pageForProject(string $projectId, int $page)
  * @method static ProjectWorktreeResolver<bool> hasRetainedIn(string $projectId)
  * @method static ProjectWorktreeResolver<list<ProjectWorktree>> pendingRemovals()
@@ -57,9 +57,9 @@ class ProjectWorktreeResolver extends ModelResolver implements SubjectResolver
     /**
      * The agent's worktree of the project, once it is reserved.
      *
-     * @return ScopedRecords<ProjectWorktree, ProjectWorktreeResolver<ProjectWorktree> & RecordResolver<ProjectWorktree>, ProjectWorktreeResolver<Option<ProjectWorktree>> & OptionResolver<ProjectWorktree>, ProjectWorktreeResolver<Collection<int, ProjectWorktree>> & CollectionResolver<ProjectWorktree>, ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> & PaginatorResolver<ProjectWorktree>>
+     * @return ScopedRecordSelection<ProjectWorktree, ProjectWorktreeResolver<ProjectWorktree> & RecordResolver<ProjectWorktree>, ProjectWorktreeResolver<Option<ProjectWorktree>> & OptionResolver<ProjectWorktree>, ProjectWorktreeResolver<Collection<int, ProjectWorktree>> & CollectionResolver<ProjectWorktree>, ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> & PaginatorResolver<ProjectWorktree>>
      */
-    protected static function scopeForAgentIn(string $projectId, string $agentId): ScopedRecords
+    protected static function scopeForAgentIn(string $projectId, string $agentId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofAgentIn($projectId, $agentId));
     }
@@ -67,9 +67,9 @@ class ProjectWorktreeResolver extends ModelResolver implements SubjectResolver
     /**
      * The ProjectWorktree records named removal.
      *
-     * @return ScopedRecords<ProjectWorktree, ProjectWorktreeResolver<ProjectWorktree> & RecordResolver<ProjectWorktree>, ProjectWorktreeResolver<Option<ProjectWorktree>> & OptionResolver<ProjectWorktree>, ProjectWorktreeResolver<Collection<int, ProjectWorktree>> & CollectionResolver<ProjectWorktree>, ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> & PaginatorResolver<ProjectWorktree>>
+     * @return ScopedRecordSelection<ProjectWorktree, ProjectWorktreeResolver<ProjectWorktree> & RecordResolver<ProjectWorktree>, ProjectWorktreeResolver<Option<ProjectWorktree>> & OptionResolver<ProjectWorktree>, ProjectWorktreeResolver<Collection<int, ProjectWorktree>> & CollectionResolver<ProjectWorktree>, ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> & PaginatorResolver<ProjectWorktree>>
      */
-    protected static function scopeRemovingByOperation(string $treeId, string $operationId): ScopedRecords
+    protected static function scopeRemovingByOperation(string $treeId, string $operationId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->whereKey($treeId)

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Routes;
 
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Tests\Fixtures\ChatFixtures;
+use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
-use Domain\Questions\Tests\Fixtures\QuestionFixtures;
+use Domain\Questions\Tests\Fixtures\QuestionFixtureBuilder;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -29,9 +29,9 @@ final class AnswerQuestionControllerReplyToQuestionPostTest extends GuardedRoute
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner()->signedStart('Planner');
-        $chats = $journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Planner');
+        $chats = $journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Planner');
 
-        $question = $journal->fixtures(QuestionFixtures::class)->createQuestion(
+        $question = $journal->fixtures(QuestionFixtureBuilder::class)->createQuestion(
             'Database',
             $chats->pairChatOf('Owner', 'Planner'),
             'Planner',

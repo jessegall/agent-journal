@@ -7,7 +7,7 @@ namespace Tests\States;
 use App\Agents\Data\AgentText;
 use App\Agents\Enums\ActivityType;
 use App\Agents\Models\ActivityEntry;
-use App\Drivers\Hooks\DriverCapabilities;
+use App\Drivers\Hooks\DriverCapability;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Sessions\Events\SessionSkillsHanded;
@@ -104,7 +104,7 @@ final class RootStateTest extends TestCase
 
     public function test_narration_is_recorded_as_activity(): void
     {
-        $driver = new DriverCapabilities('journal', 'journal/narration-v1', ['onAgentNarrated'], RewriteSupport::NeedsApproval);
+        $driver = new DriverCapability('journal', 'journal/narration-v1', ['onAgentNarrated'], RewriteSupport::NeedsApproval);
 
         $this->journal->stateOn('Writer', $this->rootState(), fn (StateHandle $root) => $root
             ->repliedFor($driver)

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Data;
 
-use App\Processes\Contracts\Events\RunEvents;
+use App\Processes\Contracts\Events\RunEventSink;
 use App\Processes\Dtos\SegmentEnd;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\RunEventType;
@@ -34,7 +34,7 @@ final class RunEvent extends Data
     /**
      * Applies the event to where the run's events go; a heartbeat carries no segment change.
      */
-    public function applyTo(RunEvents $events): void
+    public function applyTo(RunEventSink $events): void
     {
         match ($this->type) {
             RunEventType::SegmentQueued => $events->queued($this->segmentKey()),

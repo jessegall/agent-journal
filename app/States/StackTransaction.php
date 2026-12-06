@@ -8,7 +8,7 @@ use App\Access\Contracts\StackAdmission;
 use App\Access\Exceptions\StackLockTimedOut;
 use App\Access\StateEvents\StateEventScope;
 use App\Bus\Contracts\Work\UnitOfWork;
-use App\Bus\Dtos\TransactionOptions;
+use App\Bus\Dtos\TransactionSetup;
 use App\Bus\Exceptions\CommandTransactionMismatch;
 use App\Bus\OuterTransactionOwner;
 use App\Bus\Transaction;
@@ -16,7 +16,7 @@ use App\Projects\Contracts\Work\StackTransaction as StackTransactionContract;
 use App\Skills\Contracts\Work\StackTransactionRunner;
 use App\States\Data\StackTarget;
 use App\States\Exceptions\StackTransactionRequired;
-use App\Support\ActiveEventUnits;
+use App\Support\ActiveEventUnitRegistry;
 use App\Support\StackOperationDeadline;
 use Closure;
 use Illuminate\Database\ConnectionInterface;
@@ -38,7 +38,7 @@ final readonly class StackTransaction implements StackTransactionContract, Stack
         private StackAdmission $admission,
         private StateEventScope $eventScope,
         private UnitOfWork $lifecycle,
-        private ActiveEventUnits $units,
+        private ActiveEventUnitRegistry $units,
         private OuterTransactionOwner $outerOwner,
         private Transaction $transaction,
     ) {}
@@ -131,7 +131,7 @@ final readonly class StackTransaction implements StackTransactionContract, Stack
         }
 
         try {
-            $options = TransactionOptions::limitedBy($deadline);
+            $options = TransactionSetup::limitedBy($deadline);
 
             return $this->lifecycle->run(
                 $this->database,

@@ -6,7 +6,7 @@ namespace App\Http\Pages\Projects\Resolvers;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Pages\PageDataResolver;
-use App\Projects\Contracts\RepositoryAccounts;
+use App\Projects\Contracts\RepositoryAccountSource;
 use App\Projects\Data\ProjectExportListItemData;
 use App\Projects\Dtos\ProjectExport;
 use App\Projects\Models\ProjectFolder;
@@ -26,7 +26,7 @@ final class ProjectExportItemsResolver extends PageDataResolver
     public function __construct(
         private readonly ProjectExportCatalogue $catalogue,
         private readonly CurrentActor $actors,
-        private readonly RepositoryAccounts $repositories,
+        private readonly RepositoryAccountSource $repositories,
     ) {}
 
     /**

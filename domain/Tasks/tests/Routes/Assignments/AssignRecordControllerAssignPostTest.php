@@ -12,7 +12,7 @@ use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
 use App\Support\Data\RecordIdentity;
 use Domain\Tasks\TasksDomain;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -34,7 +34,7 @@ final class AssignRecordControllerAssignPostTest extends GuardedRouteEntryTestCa
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner();
-        $task = $journal->fixtures(TaskFixtures::class)->createTask('Ship the dock');
+        $task = $journal->fixtures(TaskFixtureBuilder::class)->createTask('Ship the dock');
         $builder = $journal->signedStart('Builder');
         $record = new RecordIdentity('tasks.task', $task->id);
 

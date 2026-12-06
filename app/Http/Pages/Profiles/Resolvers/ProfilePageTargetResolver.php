@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Profiles\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
-use App\Http\Pages\Profiles\Contracts\ProfileRules;
+use App\Http\Pages\Profiles\Contracts\ProfileRuleSource;
 use App\Http\Requests\Profiles\ProfilesRequest;
 use App\Http\View\Profiles\ProfilePageTargetData;
 use App\Profiles\Models\Profile;
@@ -26,7 +26,7 @@ final class ProfilePageTargetResolver extends PageDataResolver
     public function __construct(
         private readonly ProfilesRequest $request,
         private readonly ProfileRepository $profiles,
-        private readonly ProfileRules $rules,
+        private readonly ProfileRuleSource $rules,
     ) {}
 
     protected function resolveValue(): ProfilePageTargetData

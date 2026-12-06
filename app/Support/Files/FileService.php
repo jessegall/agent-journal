@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Support\Files;
 
-use App\Skills\Navigation\Exceptions\FileOutsideRootFolders;
+use App\Skills\Navigation\Exceptions\FileOutsideRootFolder;
 use App\Skills\Navigation\Exceptions\LinkLeavesRootFolder;
 use App\Support\Files\Contracts\FileService as FilesContract;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Dtos\FileStat;
-use App\Support\Files\Dtos\FolderEntries;
-use App\Support\Files\Enums\Permissions;
+use App\Support\Files\Dtos\FolderEntryList;
+use App\Support\Files\Enums\Permission;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Exceptions\FileJsonInvalid;
 use App\Support\Files\Exceptions\FileMissing;
@@ -37,9 +37,9 @@ final class FileService implements FilesContract
     private FilePath|null $reading = null;
 
     public function __construct(
-        private readonly RootFolderPaths $roots,
+        private readonly RootFolderPathReader $roots,
         private readonly PathConfinement $confinement,
-        private readonly FileContents $contents,
+        private readonly FileContentCache $contents,
         private readonly FolderWalker $walker,
         private readonly ProjectCode $code,
         private readonly FileWriter $writer,
@@ -78,7 +78,7 @@ final class FileService implements FilesContract
     {
         try {
             $file = $this->roots->filePathOf($path);
-        } catch (FileOutsideRootFolders) {
+        } catch (FileOutsideRootFolder) {
             return $this->readOutsideRootFolders($path, null);
         }
 
@@ -89,7 +89,7 @@ final class FileService implements FilesContract
     {
         try {
             $file = $this->roots->filePathOf($path);
-        } catch (FileOutsideRootFolders) {
+        } catch (FileOutsideRootFolder) {
             return $this->readOutsideRootFolders($path, $bytes);
         }
 
@@ -146,7 +146,7 @@ final class FileService implements FilesContract
             $absolute = $this->absolute($target, $path);
 
             return $this->roots->pathIn($link->rootFolder, $absolute);
-        } catch (FileOutsideRootFolders $outside) {
+        } catch (FileOutsideRootFolder $outside) {
             throw LinkLeavesRootFolder::from($link->label(), $outside);
         }
     }
@@ -163,17 +163,17 @@ final class FileService implements FilesContract
         return FileStat::of($file, $this->confinement->resolved($file));
     }
 
-    public function list(FilePath $folder, Depth $depth = new Depth(1), string $pattern = '*'): FolderEntries
+    public function list(FilePath $folder, Depth $depth = new Depth(1), string $pattern = '*'): FolderEntryList
     {
         return $this->whileReading($folder, fn () => $this->walker->walk($folder, $depth, $pattern));
     }
 
-    public function matching(FilePath $pattern): FolderEntries
+    public function matching(FilePath $pattern): FolderEntryList
     {
         return $this->whileReading($pattern, fn () => $this->walker->expand($pattern));
     }
 
-    public function codeFolder(FilePath $pattern): FolderEntries
+    public function codeFolder(FilePath $pattern): FolderEntryList
     {
         return $this->code->folder($pattern);
     }
@@ -183,7 +183,7 @@ final class FileService implements FilesContract
         return $this->code->file($file);
     }
 
-    public function write(FilePath $file, string $bytes, Permissions $permissions = Permissions::Shared): void
+    public function write(FilePath $file, string $bytes, Permission $permissions = Permission::Shared): void
     {
         $this->writeThrough($file, fn (string $real) => $this->writer->replace(
             $real,
@@ -193,7 +193,7 @@ final class FileService implements FilesContract
         ));
     }
 
-    public function create(FilePath $file, string $bytes, Permissions $permissions = Permissions::Shared): void
+    public function create(FilePath $file, string $bytes, Permission $permissions = Permission::Shared): void
     {
         $this->writeThrough($file, fn (string $real) => $this->writer->create(
             $real,
@@ -205,12 +205,12 @@ final class FileService implements FilesContract
 
     public function append(FilePath $file, string $line): void
     {
-        $mode = Permissions::of($file->rootFolder)->mode();
+        $mode = Permission::of($file->rootFolder)->mode();
 
         $this->writeThrough($file, fn (string $real) => $this->writer->append($real, $line, $mode, $file->label()));
     }
 
-    public function makeFolder(FilePath $folder, Permissions $permissions): void
+    public function makeFolder(FilePath $folder, Permission $permissions): void
     {
         $real = $this->confinement->resolvedForWrite($folder);
         $mode = $permissions->folderMode();
@@ -275,7 +275,7 @@ final class FileService implements FilesContract
      */
     private function underLock(FilePath $lock, Closure $work, int $operation): mixed
     {
-        $mode = Permissions::of($lock->rootFolder)->mode();
+        $mode = Permission::of($lock->rootFolder)->mode();
         $path = $this->writablePath($lock);
         $handle = $this->writer->lockOpened($path, $mode, $lock->label(), $operation);
 
@@ -301,7 +301,7 @@ final class FileService implements FilesContract
     public function scratchFolder(Closure $work): mixed
     {
         $folder = FilePath::in(RootFolder::Temporary, 'journal-scratch-'.bin2hex(random_bytes(8)));
-        $this->makeFolder($folder, Permissions::Shared);
+        $this->makeFolder($folder, Permission::Shared);
 
         try {
             return $work($folder);
@@ -310,7 +310,7 @@ final class FileService implements FilesContract
         }
     }
 
-    public function writtenFor(FilePath $file, string $bytes, Permissions $permissions, Closure $work): mixed
+    public function writtenFor(FilePath $file, string $bytes, Permission $permissions, Closure $work): mixed
     {
         $this->write($file, $bytes, $permissions);
 

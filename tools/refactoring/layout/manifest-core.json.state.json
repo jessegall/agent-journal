@@ -715,7 +715,7 @@
         "app/Processes/Listeners/NotifyRunOutcome.php": "1e6509caee5d2aa541bc3f0759ad49772e161973",
         "app/Processes/Listeners/ReadOutputLive.php": "6674f92ebe5002a47fbabe928401867a29c1049f",
         "app/Processes/Listeners/RefreshRunActivity.php": "9f3d456a65521b71cbfbb05db03419fc89fab733",
-        "app/Processes/Listeners/RefuseStaleRuns.php": "a1e98d4a5b7dc8cbd9721177474d7ff53bbf0310",
+        "app/Processes/Listeners/RefuseStaleRun.php": "a1e98d4a5b7dc8cbd9721177474d7ff53bbf0310",
         "app/Processes/Pages/ProcessPages.php": "eeb15102a1a79d79f85f0887de80bda57b59fe2f",
         "app/Processes/Providers/ProcessesServiceProvider.php": "644858cbede3400cad68e0e838f07480f06776fb",
         "app/Profiles/Commands/ActivateProfiles/ActivateProfilesCommand.php": "fd32cb7bb6d23196ffb30ce2c4ccdb57149ed803",
@@ -944,7 +944,7 @@
         "app/Sharing/Http/Controllers/RevealShareLinkController.php": "b22ab7a897326ea033470f43400266577fa5ab0d",
         "app/Sharing/Http/Controllers/RevokeShareController.php": "2e37fa65412dd84bb0caaba93f67a9d5e1f07320",
         "app/Sharing/Http/Controllers/SharePreviewController.php": "3f991253be847c438e7a51bff8fa3dbd33d84535",
-        "app/Sharing/Listeners/InvalidateRemovedLinkMembers.php": "268e7db0e667d07ceab84201d9d8d9f40483102e",
+        "app/Sharing/Listeners/InvalidateRemovedLinkMember.php": "268e7db0e667d07ceab84201d9d8d9f40483102e",
         "app/Sharing/Pages/SharingPages.php": "ccb94a8f348a50a6052c5207baf3bc86e0d38731",
         "app/Sharing/Providers/SharingServiceProvider.php": "941d401c5ae27664528c4ddfa89ef9403868134b",
         "app/Skills/CommandMiddleware/RefuseWritesDuringEvaluation.php": "7dcb9775f8f833b58746b503a60b2c211946779e",
@@ -1368,12 +1368,12 @@
             "result": "ad2d5cd6979e744ef85faacb4497b7c08e2f90d0",
             "move": "batch"
         },
-        "app/CoreCommands.php": {
+        "app/CoreCommandCatalogue.php": {
             "prior": "b40cb78a48b6161abf37a199d3456a7ddd3aaeb4",
             "result": "dc14eef3151e962e644d0be8a7e7da51e4578f55",
             "move": "batch"
         },
-        "app/CorePages.php": {
+        "app/CorePageCatalogue.php": {
             "prior": "f489a87dff7364ecba89710dc4cb5c9bd8adc243",
             "result": "7b404f141130def12d0164881c4152ce7e688ce1",
             "move": "batch"
@@ -2033,7 +2033,7 @@
             "result": "765b47ce4b22660e3bc5b53ccb50b8e395c99800",
             "move": "batch"
         },
-        "app/Processes/OutputSummaries.php": {
+        "app/Processes/OutputSummaryWriter.php": {
             "prior": "c3cc46b19ed471ccb45e9c595d86fb1c75d76151",
             "result": "093177332dff549ecd79f3357069208b75195aed",
             "move": "batch"

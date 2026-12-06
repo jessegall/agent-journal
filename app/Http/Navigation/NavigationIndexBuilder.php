@@ -6,7 +6,7 @@ namespace App\Http\Navigation;
 
 use App\Http\Navigation\Contracts\NavigationChildren;
 use App\Http\Navigation\Support\ClientOwnerAvailability;
-use App\Support\ClientDeclarations;
+use App\Support\ClientDeclarationSet;
 use App\Support\Declarations\RegisteredNavigation;
 use Illuminate\Contracts\Container\Container;
 use Psr\Log\LoggerInterface;
@@ -19,7 +19,7 @@ use Psr\Log\LoggerInterface;
 final readonly class NavigationIndexBuilder
 {
     public function __construct(
-        private ClientDeclarations $declarations,
+        private ClientDeclarationSet $declarations,
         private VisibilityCheckRunner $visibility,
         private Container $container,
         private LoggerInterface $log,

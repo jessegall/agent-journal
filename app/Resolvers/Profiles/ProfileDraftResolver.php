@@ -15,7 +15,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -34,7 +34,7 @@ use PhpOption\Option;
  * @method static ProfileDraftResolver<Option<ProfileDraft>> & OptionResolver<ProfileDraft> optionalById(string $id)
  * @method static ProfileDraftResolver<Collection<int, ProfileDraft>> & CollectionResolver<ProfileDraft> manyById(string ...$ids)
  * @method static ProfileDraftResolver<LengthAwarePaginator<int, ProfileDraft>> & PaginatorResolver<ProfileDraft> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<ProfileDraft, ProfileDraftResolver<ProfileDraft> & RecordResolver<ProfileDraft>, ProfileDraftResolver<Option<ProfileDraft>> & OptionResolver<ProfileDraft>, ProfileDraftResolver<Collection<int, ProfileDraft>> & CollectionResolver<ProfileDraft>, ProfileDraftResolver<LengthAwarePaginator<int, ProfileDraft>> & PaginatorResolver<ProfileDraft>> forProfile(ProfileKey $profile)
+ * @method static ScopedRecordSelection<ProfileDraft, ProfileDraftResolver<ProfileDraft> & RecordResolver<ProfileDraft>, ProfileDraftResolver<Option<ProfileDraft>> & OptionResolver<ProfileDraft>, ProfileDraftResolver<Collection<int, ProfileDraft>> & CollectionResolver<ProfileDraft>, ProfileDraftResolver<LengthAwarePaginator<int, ProfileDraft>> & PaginatorResolver<ProfileDraft>> forProfile(ProfileKey $profile)
  * @method static ProfileDraftResolver<ProfileDraft> forProfileOrNew(ProfileKey $profile)
  * @method static ProfileDraftResolver<ProfileDraft> lockedFor(ProfileKey $profile)
  * @method static ProfileDraftResolver<array<string, ProfileDraft>> lockedForProfiles(list<string> $profiles)
@@ -49,9 +49,9 @@ class ProfileDraftResolver extends ModelResolver implements SubjectResolver
     /**
      * The profile's draft with its current revision; none before the first.
      *
-     * @return ScopedRecords<ProfileDraft, ProfileDraftResolver<ProfileDraft> & RecordResolver<ProfileDraft>, ProfileDraftResolver<Option<ProfileDraft>> & OptionResolver<ProfileDraft>, ProfileDraftResolver<Collection<int, ProfileDraft>> & CollectionResolver<ProfileDraft>, ProfileDraftResolver<LengthAwarePaginator<int, ProfileDraft>> & PaginatorResolver<ProfileDraft>>
+     * @return ScopedRecordSelection<ProfileDraft, ProfileDraftResolver<ProfileDraft> & RecordResolver<ProfileDraft>, ProfileDraftResolver<Option<ProfileDraft>> & OptionResolver<ProfileDraft>, ProfileDraftResolver<Collection<int, ProfileDraft>> & CollectionResolver<ProfileDraft>, ProfileDraftResolver<LengthAwarePaginator<int, ProfileDraft>> & PaginatorResolver<ProfileDraft>>
      */
-    protected static function scopeForProfile(ProfileKey $profile): ScopedRecords
+    protected static function scopeForProfile(ProfileKey $profile): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->with('currentRevision')->ofProfile($profile));
     }

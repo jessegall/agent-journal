@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Machinery;
 
-use App\Domains\DependedDomains;
+use App\Domains\DependedDomainCheck;
 use Domain\Questions\Tests\Fixtures\DependedDomains\MailListener;
 use Domain\Questions\Tests\Fixtures\DependedDomains\PlainListener;
 use Domain\Questions\Tests\Fixtures\DependedDomains\QuestionsListener;
@@ -16,7 +16,7 @@ use Tests\Support\Settings\SwitchesDomainsOff;
 /**
  * A handler or listener marked #[DependsOn] runs only while every domain it names is installed and on.
  */
-#[TestsMachinery(DependedDomains::class)]
+#[TestsMachinery(DependedDomainCheck::class)]
 final class DependedDomainsTest extends TestCase
 {
     use RefreshHookDatabase;
@@ -24,23 +24,23 @@ final class DependedDomainsTest extends TestCase
 
     public function test_an_unmarked_class_always_runs(): void
     {
-        $this->assertTrue($this->app->make(DependedDomains::class)->isRunnable(PlainListener::class));
+        $this->assertTrue($this->app->make(DependedDomainCheck::class)->isRunnable(PlainListener::class));
     }
 
     public function test_a_class_marked_on_an_installed_domain_that_is_on_runs(): void
     {
-        $this->assertTrue($this->app->make(DependedDomains::class)->isRunnable(QuestionsListener::class));
+        $this->assertTrue($this->app->make(DependedDomainCheck::class)->isRunnable(QuestionsListener::class));
     }
 
     public function test_a_class_marked_on_a_switched_off_domain_is_skipped(): void
     {
         $this->switchDomainOff('questions');
 
-        $this->assertFalse($this->app->make(DependedDomains::class)->isRunnable(QuestionsListener::class));
+        $this->assertFalse($this->app->make(DependedDomainCheck::class)->isRunnable(QuestionsListener::class));
     }
 
     public function test_a_class_marked_on_a_domain_that_is_not_installed_is_skipped(): void
     {
-        $this->assertFalse($this->app->make(DependedDomains::class)->isRunnable(MailListener::class));
+        $this->assertFalse($this->app->make(DependedDomainCheck::class)->isRunnable(MailListener::class));
     }
 }

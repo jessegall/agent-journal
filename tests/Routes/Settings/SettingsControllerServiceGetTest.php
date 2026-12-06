@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Settings;
 
 use App\Http\Pages\Settings\SettingsPage;
-use App\Http\Requests\Services\ServiceLogs;
+use App\Http\Requests\Services\ServiceLogReader;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -32,7 +32,7 @@ final class SettingsControllerServiceGetTest extends GuardedRouteEntryTestCase
                 ->where('service', 'scheduler')
                 ->missing('serviceLog')
                 ->reloadOnly('serviceLog', fn (AssertableInertia $partial) => $partial
-                    ->where('serviceLog.lineLimit', ServiceLogs::LINE_LIMIT)
+                    ->where('serviceLog.lineLimit', ServiceLogReader::LINE_LIMIT)
                     ->missing('serviceReports')
                     ->etc())
                 ->etc(),

@@ -23,10 +23,10 @@ return [
         'role' => EventRole::Projection,
         'migrated' => false,
         'builders' => [
-            'app/Accounts/Listeners/NotifySignInReceipts.php',
+            'app/Accounts/Listeners/NotifySignInReceipt.php',
             'app/Agents/AgentToolCallLogService.php',
-            'app/Http/InstallationChanges.php',
-            'app/Http/Middleware/RecordRequests.php',
+            'app/Http/InstallationChangePublisher.php',
+            'app/Http/Middleware/RecordRequest.php',
         ],
     ],
     LiveValueInvalidated::class => [
@@ -66,7 +66,7 @@ return [
         'role' => EventRole::Projection,
         'migrated' => false,
         'builders' => [
-            'app/Messages/Listeners/BroadcastNotificationChanges.php',
+            'app/Messages/Listeners/BroadcastNotificationChange.php',
         ],
     ],
     ProtectedViewInvalidated::class => [

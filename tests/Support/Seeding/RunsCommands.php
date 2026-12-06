@@ -8,10 +8,10 @@ use App\Actors\ActorStore;
 use App\Bus\CommandEntrance;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
-use App\Bus\Contracts\CommittedListenerFailures;
-use App\Bus\Contracts\JournalCommands as JournalCommandsContract;
+use App\Bus\Contracts\CommittedListenerFailureReporter;
+use App\Bus\Contracts\JournalCommandDispatcher as JournalCommandsContract;
 use App\Bus\Enums\CommandEntry;
-use App\Bus\JournalCommands;
+use App\Bus\JournalCommandDispatcher;
 use App\Bus\OutsideCommandAllowance;
 use App\Bus\RequestKey;
 use App\Support\CommandRegistry;
@@ -20,7 +20,7 @@ use Illuminate\Support\Str;
 use PhpOption\Option;
 use PHPUnit\Framework\Assert;
 use Tests\Fixtures\Agents\TestStart;
-use Tests\Support\Bus\RecordedListenerFailures;
+use Tests\Support\Bus\RecordedListenerFailureSink;
 
 /**
  * How the journal fixture sends a command: on the bus as the actor in place, keyed or not, or as the journal itself
@@ -122,7 +122,7 @@ trait RunsCommands
     public function throughEntry(Command $command): Option
     {
         $entry = $this->app->make(CommandRegistry::class)->entryOf($command::class);
-        $dispatcher = $this->app->make(JournalCommands::class)->for($entry);
+        $dispatcher = $this->app->make(JournalCommandDispatcher::class)->for($entry);
         $actors = $this->app->make(ActorStore::class);
 
         return $this->refusingOutsideWrites(
@@ -138,8 +138,8 @@ trait RunsCommands
      */
     public function expectListenerFailure(string|Closure $listener, int $times = 1): self
     {
-        $failures = $this->app->make(CommittedListenerFailures::class);
-        Assert::assertInstanceOf(RecordedListenerFailures::class, $failures);
+        $failures = $this->app->make(CommittedListenerFailureReporter::class);
+        Assert::assertInstanceOf(RecordedListenerFailureSink::class, $failures);
         $failures->expect($listener, $times);
 
         return $this;

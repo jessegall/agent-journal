@@ -12,7 +12,7 @@ use Domain\Tasks\Events\StartWaitReviewed;
 use Domain\Tasks\Exceptions\TaskWaitsUnmet;
 use Domain\Tasks\Support\States\StartPayloads\TaskStartWaitStart;
 use Domain\Tasks\Support\States\WaitForTaskStartState;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\TestCase;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRecords;
@@ -53,14 +53,14 @@ final class WaitForTaskStartStateTest extends TestCase
         'settings_records',
     ];
 
-    private TaskFixtures $tasks;
+    private TaskFixtureBuilder $tasks;
 
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->journal->owner()->agent('Ada');
-        $this->tasks = $this->journal->fixtures(TaskFixtures::class)->task('Design')->task('Ship')->waitFor('Ship', 'Design');
+        $this->tasks = $this->journal->fixtures(TaskFixtureBuilder::class)->task('Design')->task('Ship')->waitFor('Ship', 'Design');
 
         $this->journal->actAs('Ada')->assertRefused(
             TaskWaitsUnmet::class,

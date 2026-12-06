@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Connections;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use App\Projects\Commands\ReattachProjectFolder\ReattachProjectFolderCommand;
 use Illuminate\Http\RedirectResponse;
 
@@ -19,7 +19,7 @@ final readonly class ReattachProjectFolderController
     public function __invoke(
         string $project,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $commands->run(new ReattachProjectFolderCommand($project));
 

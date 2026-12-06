@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Mcp\Tools;
 
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Domain\Documents\Contracts\Attachments\AttachmentReader;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -27,7 +27,7 @@ final class ReadAttachmentTool extends PublicationReadTool
         ];
     }
 
-    protected function read(ToolArguments $arguments): ToolResult
+    protected function read(ToolArgumentSet $arguments): ToolResult
     {
         return $this->attachments->attachment($arguments->ulid('attachment_id'), $arguments->continuation());
     }

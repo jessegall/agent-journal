@@ -6,7 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Http\Requests\Processes\RunPageRequest;
-use App\Http\Responses\Processes\ReviewResponses;
+use App\Http\Responses\Processes\ReviewResponder;
 use App\Processes\Commands\CleanProcessOutput\CleanProcessOutputCommand;
 use Illuminate\Http\RedirectResponse;
 
@@ -16,7 +16,7 @@ use Illuminate\Http\RedirectResponse;
 final readonly class CleanRunPageController
 {
     #[DispatchesCommand(CleanProcessOutputCommand::class)]
-    public function __invoke(RunPageRequest $request, ReviewResponses $review): RedirectResponse
+    public function __invoke(RunPageRequest $request, ReviewResponder $review): RedirectResponse
     {
         return $review->run(new CleanProcessOutputCommand([$request->runId()], false));
     }

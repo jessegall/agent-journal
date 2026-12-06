@@ -21,7 +21,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -40,10 +40,10 @@ use PhpOption\Option;
  * @method static StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck> optionalById(string $id)
  * @method static StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck> manyById(string ...$ids)
  * @method static StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>> passedUncertified(int $limit)
- * @method static ScopedRecords<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>> forStop(StopIdentity $stop)
+ * @method static ScopedRecordSelection<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>> passedUncertified(int $limit)
+ * @method static ScopedRecordSelection<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>> forStop(StopIdentity $stop)
  * @method static StopCheckResolver<ActorReference> agentFor(StopCheckReference $attempt)
- * @method static ScopedRecords<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>> withIdAndResults(string $attemptId)
+ * @method static ScopedRecordSelection<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>> withIdAndResults(string $attemptId)
  */
 class StopCheckResolver extends ModelResolver implements SubjectResolver
 {
@@ -55,9 +55,9 @@ class StopCheckResolver extends ModelResolver implements SubjectResolver
     /**
      * Attempts whose final checks passed and whose work is not yet certified, oldest first: their stop was answered before the host reported, or never came back.
      *
-     * @return ScopedRecords<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>>
+     * @return ScopedRecordSelection<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>>
      */
-    protected static function scopePassedUncertified(int $limit): ScopedRecords
+    protected static function scopePassedUncertified(int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->withoutGlobalScope(AgentSessionScope::class)
@@ -70,9 +70,9 @@ class StopCheckResolver extends ModelResolver implements SubjectResolver
     /**
      * The check of this stop, whichever session's.
      *
-     * @return ScopedRecords<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>>
+     * @return ScopedRecordSelection<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>>
      */
-    protected static function scopeForStop(StopIdentity $stop): ScopedRecords
+    protected static function scopeForStop(StopIdentity $stop): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->withoutGlobalScope(AgentSessionScope::class)
@@ -103,9 +103,9 @@ class StopCheckResolver extends ModelResolver implements SubjectResolver
     /**
      * The stop check with this id and its results.
      *
-     * @return ScopedRecords<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>>
+     * @return ScopedRecordSelection<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>>
      */
-    protected static function scopeWithIdAndResults(string $attemptId): ScopedRecords
+    protected static function scopeWithIdAndResults(string $attemptId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withResults()->whereKey($attemptId));
     }

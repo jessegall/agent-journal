@@ -6,7 +6,7 @@ namespace Domain\Tasks\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Support\Mcp\TaskReadResult;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -28,7 +28,7 @@ final class StartTaskTool extends TaskWriteTool
         return [TaskReadResult::ID_ARGUMENT => $this->recordIdArgument($schema)];
     }
 
-    protected function command(ToolArguments $arguments): StartTaskCommand
+    protected function command(ToolArgumentSet $arguments): StartTaskCommand
     {
         return new StartTaskCommand($arguments->ulid(TaskReadResult::ID_ARGUMENT));
     }

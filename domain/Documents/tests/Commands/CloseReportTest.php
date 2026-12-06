@@ -24,8 +24,8 @@ use Domain\Documents\Models\Report;
 use Domain\Documents\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestIds;
-use Tests\Support\TestProjects;
+use Tests\Support\TestId;
+use Tests\Support\TestProjectFactory;
 
 /**
  * An agent closes only the reports it created.
@@ -66,25 +66,25 @@ final class CloseReportTest extends TestCase
 
         $this->journal->putBareAgentsInLocalProject();
 
-        $this->journal->actAsUserId(TestIds::of(1));
+        $this->journal->actAsUserId(TestId::of(1));
 
         $this->bus()->run(new CreateDocumentCommand('Design', 'What we build', <<<'TEXT'
         # Goal
         Ship it.
 
-        TEXT, TestProjects::local()->id));
+        TEXT, TestProjectFactory::local()->id));
     }
 
     public function test_an_agent_settles_only_the_reports_it_created(): void
     {
-        $this->journal->actAsAgentIds(TestIds::of(9), TestIds::of(90));
-        $this->bus()->run(new CreateReportCommand('Check', 'What we found', "All good\n", TestProjects::local()->id));
+        $this->journal->actAsAgentIds(TestId::of(9), TestId::of(90));
+        $this->bus()->run(new CreateReportCommand('Check', 'What we found', "All good\n", TestProjectFactory::local()->id));
         $this->bus()->run(new CloseReportCommand('1', 'Checked.'));
         $this->assertSame(AttentionStatus::Settled, Report::query()->sole()->attention);
 
-        $this->journal->actAsUserId(TestIds::of(1));
-        $this->bus()->run(new CreateReportCommand('Other', 'By a user', "Text\n", TestProjects::local()->id));
-        $this->journal->actAsAgentIds(TestIds::of(8), TestIds::of(80));
+        $this->journal->actAsUserId(TestId::of(1));
+        $this->bus()->run(new CreateReportCommand('Other', 'By a user', "Text\n", TestProjectFactory::local()->id));
+        $this->journal->actAsAgentIds(TestId::of(8), TestId::of(80));
         $this->expectException(ActorNotAllowed::class);
 
         $this->bus()->run(new CloseReportCommand('2', 'Not mine.'));
@@ -100,7 +100,7 @@ final class CloseReportTest extends TestCase
             'Source',
             'Design under review.',
             'Published design.',
-            TestProjects::local()->id,
+            TestProjectFactory::local()->id,
         ))->get();
 
         $reviewer = $this->journal->signedStart('Reader', 'read-only-subagent');
@@ -112,7 +112,7 @@ final class CloseReportTest extends TestCase
                 UploadType::ReportBody,
                 strlen($results),
                 hash('sha256', $results),
-                TestProjects::local()->id,
+                TestProjectFactory::local()->id,
             ),
         )->get();
 
@@ -126,7 +126,7 @@ final class CloseReportTest extends TestCase
             'Review',
             'Evidence and observations.',
             null,
-            TestProjects::local()->id,
+            TestProjectFactory::local()->id,
             [new RecordIdentity(Document::linkType(), $source->id)],
             $upload,
         ))->get();

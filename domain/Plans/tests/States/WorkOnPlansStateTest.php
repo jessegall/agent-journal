@@ -19,9 +19,9 @@ use Domain\Plans\Events\PlanProgressChanged;
 use Domain\Plans\Events\PlanWorkAccepted;
 use Domain\Plans\Support\States\StartPayloads\PlanWorkStart;
 use Domain\Plans\Support\States\WorkOnPlansState;
-use Domain\Plans\Tests\Fixtures\PlanFixtures;
+use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\TestCase;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
@@ -51,14 +51,14 @@ final class WorkOnPlansStateTest extends TestCase
 
     private const string PLAN = 'Build the release page';
 
-    private PlanFixtures $plans;
+    private PlanFixtureBuilder $plans;
 
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->journal->owner()->agent('Planner');
-        $this->plans = $this->journal->fixtures(PlanFixtures::class)->plan(self::PLAN);
+        $this->plans = $this->journal->fixtures(PlanFixtureBuilder::class)->plan(self::PLAN);
     }
 
     #[TimeLimit(seconds: 3, reason: 'It starts a plan through the bus twice, each with its stack transaction.')]
@@ -135,7 +135,7 @@ final class WorkOnPlansStateTest extends TestCase
     public function test_placing_a_task_notifies_the_plans_new_counts(): void
     {
         $phase = $this->plans->addPhaseTo(self::PLAN, 'Work')->phaseCalled('Work');
-        $task = $this->journal->fixtures(TaskFixtures::class)->createTask('Write it');
+        $task = $this->journal->fixtures(TaskFixtureBuilder::class)->createTask('Write it');
         $this->journal->observeEvents(PlanProgressChanged::class);
 
         $this->journal->actAs('Owner')->run(new AddPhaseTasksCommand($phase->id, $phase->revision, [$task->id]));

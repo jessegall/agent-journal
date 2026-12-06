@@ -7,7 +7,7 @@ namespace App\Skills\Shipped;
 use App\Skills\Conditions\SkillConditionFactory;
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Dtos\SkillSections;
+use App\Skills\Dtos\SkillSectionList;
 
 /**
  * The Access domain's skill, written in resources/skills/access.md.
@@ -34,8 +34,8 @@ final class AccessSkill implements Skill
         return SkillConditionFactory::dispatchesWork();
     }
 
-    public function sections(): SkillSections
+    public function sections(): SkillSectionList
     {
-        return SkillSections::fromFile('core/access.md');
+        return SkillSectionList::fromFile('core/access.md');
     }
 }

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\PageComponentFiles;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Architecture\Support\PageComponentFileScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -14,7 +14,7 @@ final class PageComponentPathsTest extends TestCase
     #[TimeLimit(seconds: 20, reason: 'It scans the page files of the app and its domains.')]
     public function test_every_component_named_by_a_page_exists(): void
     {
-        $folders = [app_path('Http/Pages'), app_path('Http/Layouts'), ...DomainFiles::domainCode()];
+        $folders = [app_path('Http/Pages'), app_path('Http/Layouts'), ...DomainFileReader::domainCode()];
         $faults = $this->missingComponentsIn($folders);
 
         $this->assertNoResults($faults);
@@ -38,7 +38,7 @@ final class PageComponentPathsTest extends TestCase
     {
         $faults = [];
         $prefix = base_path().'/';
-        $componentsByFile = ScanCache::findingsInFolders(new PageComponentFiles(), $folders);
+        $componentsByFile = ScanCache::findingsInFolders(new PageComponentFileScan(), $folders);
 
         foreach ($componentsByFile as $path => $components) {
             $pageFile = str_replace($prefix, '', $path);

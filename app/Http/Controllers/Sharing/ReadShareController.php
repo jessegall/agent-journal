@@ -6,11 +6,11 @@ namespace App\Http\Controllers\Sharing;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Enums\CommandEntry;
-use App\Bus\JournalCommands;
+use App\Bus\JournalCommandDispatcher;
 use App\Http\Requests\Sharing\ReadShareRequest;
 use App\Http\Resolvers\Sharing\ReadPermitResolver;
-use App\Http\Responses\Sharing\SharedPageResponses;
-use App\Http\Sharing\ShareReadLimits;
+use App\Http\Responses\Sharing\SharedPageResponder;
+use App\Http\Sharing\ShareReadLimiter;
 use App\Sharing\Commands\ReadShare\ReadShareCommand;
 use Illuminate\Http\Response;
 
@@ -25,9 +25,9 @@ final readonly class ReadShareController
     public function __invoke(
         ReadShareRequest $request,
         ReadPermitResolver $permit,
-        ShareReadLimits $limits,
-        JournalCommands $dispatchers,
-        SharedPageResponses $responses,
+        ShareReadLimiter $limits,
+        JournalCommandDispatcher $dispatchers,
+        SharedPageResponder $responses,
     ): Response {
         $issued = $permit->resolve();
         $limits->admitRead($issued->shareId);

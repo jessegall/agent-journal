@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\BindTaskCheck;
 
-use App\Bus\Contracts\ResultReceipts;
+use App\Bus\Contracts\ResultReceiptGate;
 use App\Processes\Dtos\PublishedResult;
 use App\Processes\Enums\ResultOutcome;
 use App\Support\Resolver\Attributes\Resolver;
@@ -14,7 +14,7 @@ use Domain\Tasks\Resolvers\TaskCheckResolver;
 final readonly class BindTaskCheckHandler extends TaskCommandHandler
 {
     public function __construct(
-        private ResultReceipts $receipts,
+        private ResultReceiptGate $receipts,
         #[Resolver]
         private TaskCheckResolver $taskCheckResolver,
     ) {}

@@ -9,14 +9,14 @@ use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareGatewayConfiguration;
-use App\Sharing\Support\Gateways\Data\GatewaySettings;
+use App\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
 use App\Sharing\Support\Share\ShareGrant;
 use App\Sharing\Support\Share\ShareToken;
 use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
 use PHPUnit\Framework\Assert;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * Shares the journal's owner granted, kept under the names a test gives them: each grant has a token of its own and
@@ -32,7 +32,7 @@ trait ArrangesShares
     /**
      * A new revision of the gateway's settings, numbered after its earlier ones.
      */
-    public function gatewayRevision(GatewaySettings $settings): ShareGatewayConfiguration
+    public function gatewayRevision(GatewayConfigurationPin $settings): ShareGatewayConfiguration
     {
         $version = ShareGatewayConfigurationResolver::nextVersionFor($settings->gatewayKey)->resolve();
 
@@ -56,7 +56,7 @@ trait ArrangesShares
             ShareToken::generate(),
         );
 
-        $this->shareIds[$name] = Share::create($root, TestProjects::localOwner(), $expiresAt, $grant)->id;
+        $this->shareIds[$name] = Share::create($root, TestProjectFactory::localOwner(), $expiresAt, $grant)->id;
 
         return $this;
     }

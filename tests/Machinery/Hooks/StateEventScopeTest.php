@@ -20,7 +20,7 @@ use Tests\Fixtures\Modules\Notes\Events\NoteWritten;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Exceptions\SimulatedFailure;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestActors;
+use Tests\Support\TestActorFactory;
 use Tests\TestCase;
 
 #[TestsMachinery(StateEventScope::class)]
@@ -37,8 +37,8 @@ final class StateEventScopeTest extends TestCase
 
     public function test_the_same_object_dispatched_twice_carries_distinct_occurrences_through_outer_commit(): void
     {
-        $original = TestActors::stack(1, 10);
-        $surrounding = TestActors::stack(2, 20);
+        $original = TestActorFactory::stack(1, 10);
+        $surrounding = TestActorFactory::stack(2, 20);
         $this->journal->actAsAgentId($original->agentId);
         $dispatcher = $this->app->make(Dispatcher::class);
         $scope = $this->app->make(StateEventScope::class);
@@ -80,7 +80,7 @@ final class StateEventScopeTest extends TestCase
 
     public function test_a_rollback_drops_deferred_delivery_and_a_plain_dispatch_still_reaches_listeners(): void
     {
-        $target = TestActors::stack(1, 10);
+        $target = TestActorFactory::stack(1, 10);
         $this->journal->actAsAgentId($target->agentId);
         $dispatcher = $this->app->make(Dispatcher::class);
         $scope = $this->app->make(StateEventScope::class);
@@ -116,7 +116,7 @@ final class StateEventScopeTest extends TestCase
         $dispatcher->listen(NoteWritten::class, function () use ($scope, &$seen): void {
             $seen[] = $scope->currentDispatch()->get();
         });
-        $target = TestActors::stack(1, 10);
+        $target = TestActorFactory::stack(1, 10);
         $dispatch = fn () => $dispatcher->dispatch(new NoteWritten());
 
         $access->grantFrame($target, 'frame-id');
@@ -133,7 +133,7 @@ final class StateEventScopeTest extends TestCase
     public function test_a_failing_nested_frame_grant_restores_the_surrounding_grant(): void
     {
         $access = $this->app->make(EngineAccess::class);
-        $target = TestActors::stack(1, 10);
+        $target = TestActorFactory::stack(1, 10);
 
         $access->withinCleanup('outer', function () use ($access, $target): void {
             try {

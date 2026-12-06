@@ -6,7 +6,7 @@ namespace App\Bus\Results;
 
 use App\Bus\Contracts\ChildOperation;
 use App\Bus\Contracts\ResultOrigin;
-use App\Bus\Contracts\StatePushes;
+use App\Bus\Contracts\StatePushOwner;
 use App\Bus\Dtos\QueuedCommand;
 use App\Bus\Dtos\QueuedPush;
 use App\Bus\EventUnit;
@@ -175,7 +175,7 @@ final class ResultWork
     /**
      * Prepares the oldest pending push on its target's working stack, if one waits, and answers whether it did.
      */
-    public function prepareNextPush(StatePushes $pushes): bool
+    public function prepareNextPush(StatePushOwner $pushes): bool
     {
         $next = $this->takeNextPush();
 
@@ -191,7 +191,7 @@ final class ResultWork
     /**
      * Saves the attempt's oldest prepared working stack, if one waits, and answers whether it did.
      */
-    public function persistNextPreparedPush(StatePushes $pushes): bool
+    public function persistNextPreparedPush(StatePushOwner $pushes): bool
     {
         return $pushes->persistNext($this->attempt);
     }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Routes\Assignments;
 
 use Domain\Tasks\TasksDomain;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -27,7 +27,7 @@ final class ShowAssignmentControllerShowGetTest extends GuardedRouteEntryTestCas
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner();
-        $task = $journal->fixtures(TaskFixtures::class)->createTask('Ship the dock');
+        $task = $journal->fixtures(TaskFixtureBuilder::class)->createTask('Ship the dock');
 
         return RouteCall::as(Caller::User)
             ->query(['recordType' => 'tasks.task', 'recordId' => $task->id]);

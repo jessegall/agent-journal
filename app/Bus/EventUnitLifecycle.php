@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
-use App\Bus\Contracts\CommandFacts;
-use App\Bus\Contracts\StatePushes;
+use App\Bus\Contracts\CommandFactCollector;
+use App\Bus\Contracts\StatePushOwner;
 use App\Bus\Contracts\Work\UnitOfWork;
-use App\Bus\Dtos\TransactionOptions;
+use App\Bus\Dtos\TransactionSetup;
 use App\Bus\Exceptions\EventUnitRefused;
-use App\Bus\Results\ResultFrames;
+use App\Bus\Results\ResultFrameFactory;
 use App\Bus\Results\ResultWork;
-use App\Support\ActiveEventUnits;
+use App\Support\ActiveEventUnitRegistry;
 use Closure;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\ConnectionInterface;
@@ -22,10 +22,10 @@ use Throwable;
  * and required work, refuse a failed unit before commit, mark the batch ready after commit, erase it on rollback and
  * detach it on every exit; a joining command runs the listeners of its own facts before it returns.
  */
-final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
+final readonly class EventUnitLifecycle implements CommandFactCollector, UnitOfWork
 {
     public function __construct(
-        private ActiveEventUnits $units,
+        private ActiveEventUnitRegistry $units,
         private TransactionListenerRunner $listenerRunner,
         private Publication $publication,
         private ConnectionInterface $database,
@@ -47,7 +47,7 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
         ConnectionInterface $connection,
         string $owner,
         Closure $work,
-        TransactionOptions $options,
+        TransactionSetup $options,
     ): mixed {
         return $this->runUnit(
             $connection,
@@ -152,7 +152,7 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
 
         $unit = $active->get();
         // Resolved here, not in the constructor: the frames' children run through the bus, whose middleware needs this.
-        $results = $this->container->make(ResultFrames::class);
+        $results = $this->container->make(ResultFrameFactory::class);
         $result = $unit->hold(fn (): mixed => $results->driveScoped($work));
         $this->listenerRunner->runTransactionListeners($unit);
 
@@ -162,9 +162,9 @@ final readonly class EventUnitLifecycle implements CommandFacts, UnitOfWork
     /**
      * The owner of the attempt's stack pushes, resolved when a push is prepared or saved: Stacks implements it.
      */
-    private function pushes(): StatePushes
+    private function pushes(): StatePushOwner
     {
-        return $this->container->make(StatePushes::class);
+        return $this->container->make(StatePushOwner::class);
     }
 
     /**

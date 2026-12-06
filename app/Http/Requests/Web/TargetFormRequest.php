@@ -50,7 +50,7 @@ abstract class TargetFormRequest extends FormRequest
      */
     protected function target(): string
     {
-        return RouteValues::textOf($this, $this->targetParameter());
+        return RouteValueReader::textOf($this, $this->targetParameter());
     }
 
     /**

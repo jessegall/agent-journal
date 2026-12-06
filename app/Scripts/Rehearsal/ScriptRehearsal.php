@@ -8,7 +8,7 @@ use App\Profiles\Data\ProfileAuthorization;
 use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\ScriptScenarioStep;
 use App\Scripts\Data\ScriptTestReceipt;
-use App\Scripts\Dtos\RehearsedEffects;
+use App\Scripts\Dtos\RehearsedEffectList;
 use App\Scripts\ScriptCatalogue;
 use App\Scripts\ScriptMomentExecution;
 use App\Support\CommandRegistry;
@@ -24,7 +24,7 @@ final readonly class ScriptRehearsal
         ProfileAuthorization $authorization,
         ScriptScenarioStep $step,
         ScriptTrace $trace,
-    ): RehearsedEffects {
+    ): RehearsedEffectList {
         $allowed = [];
         $refused = [];
         $receipts = [];
@@ -45,6 +45,6 @@ final readonly class ScriptRehearsal
             }
         }
 
-        return new RehearsedEffects($allowed, $refused, $receipts, $run->getReturn());
+        return new RehearsedEffectList($allowed, $refused, $receipts, $run->getReturn());
     }
 }

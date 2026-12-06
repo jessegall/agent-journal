@@ -14,7 +14,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -34,7 +34,7 @@ use PhpOption\Option;
  * @method static SettingsRecordResolver<Option<SettingsRecord>> & OptionResolver<SettingsRecord> optionalById(string $id)
  * @method static SettingsRecordResolver<Collection<int, SettingsRecord>> & CollectionResolver<SettingsRecord> manyById(string ...$ids)
  * @method static SettingsRecordResolver<LengthAwarePaginator<int, SettingsRecord>> & PaginatorResolver<SettingsRecord> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<SettingsRecord, SettingsRecordResolver<SettingsRecord> & RecordResolver<SettingsRecord>, SettingsRecordResolver<Option<SettingsRecord>> & OptionResolver<SettingsRecord>, SettingsRecordResolver<Collection<int, SettingsRecord>> & CollectionResolver<SettingsRecord>, SettingsRecordResolver<LengthAwarePaginator<int, SettingsRecord>> & PaginatorResolver<SettingsRecord>> sharedRuntimeForOwner(string $owner)
+ * @method static ScopedRecordSelection<SettingsRecord, SettingsRecordResolver<SettingsRecord> & RecordResolver<SettingsRecord>, SettingsRecordResolver<Option<SettingsRecord>> & OptionResolver<SettingsRecord>, SettingsRecordResolver<Collection<int, SettingsRecord>> & CollectionResolver<SettingsRecord>, SettingsRecordResolver<LengthAwarePaginator<int, SettingsRecord>> & PaginatorResolver<SettingsRecord>> sharedRuntimeForOwner(string $owner)
  * @method static SettingsRecordResolver<bool> isStorageReady()
  * @method static SettingsRecordResolver<array<string, SettingsRecord>> sharedRuntimeForOwners(list<string> $owners)
  * @method static SettingsRecordResolver<SettingsRecord> forOwner(string $owner)
@@ -49,9 +49,9 @@ class SettingsRecordResolver extends ModelResolver implements SubjectResolver
     /**
      * The owner's record, read for the runtime of the whole installation and not for any one actor; none while the owner has never stored an override.
      *
-     * @return ScopedRecords<SettingsRecord, SettingsRecordResolver<SettingsRecord> & RecordResolver<SettingsRecord>, SettingsRecordResolver<Option<SettingsRecord>> & OptionResolver<SettingsRecord>, SettingsRecordResolver<Collection<int, SettingsRecord>> & CollectionResolver<SettingsRecord>, SettingsRecordResolver<LengthAwarePaginator<int, SettingsRecord>> & PaginatorResolver<SettingsRecord>>
+     * @return ScopedRecordSelection<SettingsRecord, SettingsRecordResolver<SettingsRecord> & RecordResolver<SettingsRecord>, SettingsRecordResolver<Option<SettingsRecord>> & OptionResolver<SettingsRecord>, SettingsRecordResolver<Collection<int, SettingsRecord>> & CollectionResolver<SettingsRecord>, SettingsRecordResolver<LengthAwarePaginator<int, SettingsRecord>> & PaginatorResolver<SettingsRecord>>
      */
-    protected static function scopeSharedRuntimeForOwner(string $owner): ScopedRecords
+    protected static function scopeSharedRuntimeForOwner(string $owner): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($owner));
     }

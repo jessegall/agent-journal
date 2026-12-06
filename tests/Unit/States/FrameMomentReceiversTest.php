@@ -6,7 +6,7 @@ namespace Tests\Unit\States;
 
 use App\Agents\States\EventDelivery\StateEventResult;
 use App\Bus\Exceptions\HandlerResultRefused;
-use App\Bus\Results\ChildCommands;
+use App\Bus\Results\ChildCommandDeclaration;
 use App\Inboxes\Events\InboxOpened;
 use App\States\AgentState;
 use App\States\Behaviors\Behaviour;
@@ -83,7 +83,7 @@ final class FrameMomentReceiversTest extends TestCase
         $behaviour = new class extends Behaviour {};
         $state = new class extends AgentState {};
         $target = new StackTarget('agent', 'session');
-        $children = $this->app->make(ChildCommands::class);
+        $children = $this->app->make(ChildCommandDeclaration::class);
         $origin = new MomentReplyOrigin($behaviour, 'onEnter', $target, $children);
 
         $this->expectException(HandlerResultRefused::class);

@@ -13,11 +13,11 @@ use App\Support\Data\RecordIdentity;
 use Domain\Plans\Commands\AssignPlanWork\AssignPlanWorkCommand;
 use Domain\Plans\Commands\ReassignPlanWork\ReassignPlanWorkCommand;
 use Domain\Plans\Models\Phase;
-use Domain\Plans\Tests\Fixtures\PlanFixtures;
+use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\Fixtures\TestPhase;
 use Domain\Plans\Tests\Fixtures\TestPlan;
 use Domain\Plans\Tests\TestCase;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Illuminate\Support\Str;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -57,12 +57,12 @@ final class ReassignPlanWorkTest extends TestCase
         $this->journal->owner()->idleAgent('Builder', 'read-only-subagent');
         $this->builder = AssigneeIdentity::of($this->journal->agentCalled('Builder'));
 
-        $tasks = $this->journal->fixtures(TaskFixtures::class)
+        $tasks = $this->journal->fixtures(TaskFixtureBuilder::class)
             ->task('Open')
             ->finishedTask('Finished')
             ->cancelledTask('Cancelled');
 
-        $plans = $this->journal->fixtures(PlanFixtures::class)
+        $plans = $this->journal->fixtures(PlanFixtureBuilder::class)
             ->plan('Release')
             ->withPlan('Release', fn (TestPlan $plan) => $plan
                 ->addPhase('Working')->withPhase('Working', fn (TestPhase $phase) => $phase

@@ -7,7 +7,7 @@ namespace Domain\Tasks\Tests\Machinery;
 use App\Http\Palette\Data\PaletteHitData;
 use App\Http\Palette\Data\SearchInput;
 use App\Http\Palette\PaletteSearch;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
@@ -45,8 +45,8 @@ final class PaletteSearchTest extends TestCase
         $this->assertNotNull($found->reason);
     }
 
-    private function tasks(): TaskFixtures
+    private function tasks(): TaskFixtureBuilder
     {
-        return $this->journal->fixtures(TaskFixtures::class);
+        return $this->journal->fixtures(TaskFixtureBuilder::class);
     }
 }

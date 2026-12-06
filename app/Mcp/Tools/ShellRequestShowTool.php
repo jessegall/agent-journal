@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Mcp\Tools;
 
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
-use App\Shell\ShellRequestViews;
+use App\Mcp\Support\ToolArgumentSet;
+use App\Shell\ShellRequestView;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -22,14 +22,14 @@ final class ShellRequestShowTool extends JournalReadTool
 {
     public const string NAME = 'shell_requests_show';
 
-    public function __construct(private readonly ShellRequestViews $requests) {}
+    public function __construct(private readonly ShellRequestView $requests) {}
 
     public function schema(JsonSchema $schema): array
     {
         return ['request' => $this->recordIdArgument($schema)];
     }
 
-    protected function read(ToolArguments $arguments): ToolResult
+    protected function read(ToolArgumentSet $arguments): ToolResult
     {
         return ToolResult::succeeded($this->requests->show($arguments->ulid('request')));
     }

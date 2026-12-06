@@ -17,7 +17,7 @@ final class NoteOpener
     }
 }
 
-final class NoteTitles
+final class NoteTitle
 {
     public function titles(): array
     {

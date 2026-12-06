@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Commands;
 use App\Messages\Models\Message;
 use Domain\Chat\Commands\React\ReactCommand;
 use Domain\Chat\Exceptions\ReactionRefused;
-use Domain\Chat\Tests\Fixtures\ChatFixtures;
+use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -30,11 +30,11 @@ final class ReactTest extends TestCase
         parent::setUp();
 
         $this->journal->owner()->agent('Planner');
-        $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Planner');
+        $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Planner');
 
         $this->message = $this->journal->postMessage(
             'Planner',
-            $this->journal->fixtures(ChatFixtures::class)->pairChatOf('Owner', 'Planner'),
+            $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatOf('Owner', 'Planner'),
             'The build is green.',
         );
     }

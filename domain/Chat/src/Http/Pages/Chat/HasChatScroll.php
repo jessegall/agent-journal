@@ -10,8 +10,8 @@ use Domain\Chat\Data\AgentPageData;
 use Domain\Chat\Data\ChatScrollScopesData;
 use Domain\Chat\Data\ScrollReadFailureData;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ChatScrollScopesResolver;
-use Domain\Chat\Http\Support\AgentChoiceProps;
-use Domain\Chat\Http\Support\ChatScrollProps;
+use Domain\Chat\Http\Support\AgentChoiceReader;
+use Domain\Chat\Http\Support\ChatScrollReader;
 use Inertia\OptionalProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -23,11 +23,11 @@ use Spatie\TypeScriptTransformer\Attributes\Optional as TypeScriptOptional;
 
 trait HasChatScroll
 {
-    #[Hidden, FromContainer(ChatScrollProps::class)]
-    public ChatScrollProps $scroll;
+    #[Hidden, FromContainer(ChatScrollReader::class)]
+    public ChatScrollReader $scroll;
 
-    #[Hidden, FromContainer(AgentChoiceProps::class)]
-    public AgentChoiceProps $choiceProps;
+    #[Hidden, FromContainer(AgentChoiceReader::class)]
+    public AgentChoiceReader $choiceProps;
 
     #[Computed, TypeScriptOptional]
     public OptionalProp|AgentPageData|ScrollReadFailureData $agentChoices {

@@ -6,15 +6,15 @@ namespace App\Support\Reflection;
 
 use App\Support\Reflection\Contracts\Reflector as ReflectorContract;
 use App\Support\Reflection\Contracts\ReflectorFactory;
-use App\Support\Reflection\Contracts\TypeReflections;
+use App\Support\Reflection\Contracts\TypeReflector;
 use PhpOption\Option;
 use PhpOption\Some;
 
 /**
  * The ReflectorFactory over the process's one catalogue, the same Reflectors Reflector::of() answers; to a domain it
- * answers only what TypeReflections lets it ask.
+ * answers only what TypeReflector lets it ask.
  */
-final readonly class CatalogueReflectorFactory implements ReflectorFactory, TypeReflections
+final readonly class CatalogueReflectorFactory implements ReflectorFactory, TypeReflector
 {
     public function of(string|object $type): ReflectorContract
     {

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Domain\Plans\Commands\AssignPlanWork\AssignPlanWorkCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -28,7 +28,7 @@ final class AssignPlanWorkTool extends PlanCascadeTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): AssignPlanWorkCommand
+    protected function command(ToolArgumentSet $arguments): AssignPlanWorkCommand
     {
         return new AssignPlanWorkCommand($this->root($arguments), $this->recipient($arguments));
     }

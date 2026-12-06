@@ -22,7 +22,7 @@ final class SearchRequest extends Dto
 
     private function __construct(
         public readonly SearchRequestType $type,
-        public readonly SearchWords|null $words,
+        public readonly SearchText|null $words,
         public readonly string|null $within,
         public readonly int $limit,
         public readonly string|null $continuation,
@@ -71,7 +71,7 @@ final class SearchRequest extends Dto
 
         $scope = self::scope($within);
 
-        return new self(SearchRequestType::Fresh, SearchWords::fromInput($query), $scope, $checkedLimit, null, null);
+        return new self(SearchRequestType::Fresh, SearchText::fromInput($query), $scope, $checkedLimit, null, null);
     }
 
     public function isFresh(): bool

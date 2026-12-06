@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Sharing;
 
 use App\Http\Resolvers\Sharing\ShareLinkResolver;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -21,7 +21,7 @@ final readonly class RevealShareLinkController
 
     public function __invoke(
         ShareLinkResolver $link,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         return $responses->backWith(self::REVEALED_LINK, $link->resolve());
     }

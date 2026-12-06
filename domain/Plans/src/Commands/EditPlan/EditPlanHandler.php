@@ -8,12 +8,12 @@ use App\Support\Resolver\Attributes\Locked;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PlanRevisionChanged;
 use Domain\Plans\Resolvers\PlanResolver;
-use Domain\Plans\Support\Plan\PlanReviewChecks;
+use Domain\Plans\Support\Plan\PlanReviewCheck;
 
 final readonly class EditPlanHandler extends PlanCommandHandler
 {
     public function __construct(
-        private PlanReviewChecks $approvals,
+        private PlanReviewCheck $approvals,
         #[Locked]
         private PlanResolver $planResolver,
     ) {}

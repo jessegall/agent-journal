@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Bus;
 
-use App\Bus\Dtos\TransactionOptions;
+use App\Bus\Dtos\TransactionSetup;
 use App\Bus\Enums\TransactionIsolation;
 use App\Bus\Transaction;
 use App\Support\StackOperationDeadline;
@@ -27,7 +27,7 @@ final class TransactionTest extends TestCase
     {
         $transaction = $this->app->make(Transaction::class);
         $database = $this->app->make(ConnectionInterface::class);
-        $options = TransactionOptions::within(new StackOperationDeadline(2000), TransactionIsolation::RepeatableRead);
+        $options = TransactionSetup::within(new StackOperationDeadline(2000), TransactionIsolation::RepeatableRead);
 
         $inside = $transaction->run(fn (): array => [
             $transaction->isolation(),
@@ -45,7 +45,7 @@ final class TransactionTest extends TestCase
         $database = $this->app->make(ConnectionInterface::class);
         $readOnly = $this->app->make(Transaction::class)->run(
             fn (): string => (string) $database->scalar("SELECT current_setting('transaction_read_only')"),
-            TransactionOptions::forReading(),
+            TransactionSetup::forReading(),
         );
 
         $this->assertSame('on', $readOnly);

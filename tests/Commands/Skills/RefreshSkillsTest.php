@@ -13,7 +13,7 @@ use App\Resolvers\Skills\Scopes\ReadyGenerationScope;
 use App\Resolvers\Skills\SkillGenerationResolver;
 use App\Skills\Commands\CreateSkill\CreateSkillCommand;
 use App\Skills\Commands\RefreshSkills\RefreshSkillsCommand;
-use App\Skills\CoreSkills;
+use App\Skills\CoreSkillCatalogue;
 use App\Skills\Data\RefreshResult;
 use App\Skills\Dtos\SectionDraft;
 use App\Skills\Dtos\SkillDraft;
@@ -26,7 +26,7 @@ use Illuminate\Database\DatabaseManager;
 use Tests\Fixtures\Skills\Guide\BrokenGuideSkill;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 use Tests\TestCase;
 
 /**
@@ -99,7 +99,7 @@ final class RefreshSkillsTest extends TestCase
         $this->refresh();
         $before = self::attributesOf(AgentSessionResolver::oneById($session->id)->resolve());
 
-        $this->journal->actAsUserId(TestIds::of(7));
+        $this->journal->actAsUserId(TestId::of(7));
         $this->app->make(CommandBus::class)->run(
             new CreateSkillCommand(
                 'user-review-notes',
@@ -116,7 +116,7 @@ final class RefreshSkillsTest extends TestCase
 
     public function test_only_the_system_refreshes(): void
     {
-        $this->journal->actAsUserId(TestIds::of(7));
+        $this->journal->actAsUserId(TestId::of(7));
 
         $this->expectException(CommandNotRegistered::class);
 
@@ -160,7 +160,7 @@ final class RefreshSkillsTest extends TestCase
      */
     private function installedOwners(): array
     {
-        return $this->app->make(DomainRegistry::class)->skillDeclarations(CoreSkills::owner());
+        return $this->app->make(DomainRegistry::class)->skillDeclarations(CoreSkillCatalogue::owner());
     }
 
     private function useOwners(SkillOwner ...$owners): void

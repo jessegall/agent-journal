@@ -14,7 +14,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -33,7 +33,7 @@ use PhpOption\Option;
  * @method static AgentRunningToolResolver<Option<AgentRunningTool>> & OptionResolver<AgentRunningTool> optionalById(string $id)
  * @method static AgentRunningToolResolver<Collection<int, AgentRunningTool>> & CollectionResolver<AgentRunningTool> manyById(string ...$ids)
  * @method static AgentRunningToolResolver<LengthAwarePaginator<int, AgentRunningTool>> & PaginatorResolver<AgentRunningTool> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<AgentRunningTool, AgentRunningToolResolver<AgentRunningTool> & RecordResolver<AgentRunningTool>, AgentRunningToolResolver<Option<AgentRunningTool>> & OptionResolver<AgentRunningTool>, AgentRunningToolResolver<Collection<int, AgentRunningTool>> & CollectionResolver<AgentRunningTool>, AgentRunningToolResolver<LengthAwarePaginator<int, AgentRunningTool>> & PaginatorResolver<AgentRunningTool>> shownFor(string $agentId)
+ * @method static ScopedRecordSelection<AgentRunningTool, AgentRunningToolResolver<AgentRunningTool> & RecordResolver<AgentRunningTool>, AgentRunningToolResolver<Option<AgentRunningTool>> & OptionResolver<AgentRunningTool>, AgentRunningToolResolver<Collection<int, AgentRunningTool>> & CollectionResolver<AgentRunningTool>, AgentRunningToolResolver<LengthAwarePaginator<int, AgentRunningTool>> & PaginatorResolver<AgentRunningTool>> shownFor(string $agentId)
  */
 class AgentRunningToolResolver extends ModelResolver implements SubjectResolver
 {
@@ -45,9 +45,9 @@ class AgentRunningToolResolver extends ModelResolver implements SubjectResolver
     /**
      * The agent's running-tool row; none before its first tool call.
      *
-     * @return ScopedRecords<AgentRunningTool, AgentRunningToolResolver<AgentRunningTool> & RecordResolver<AgentRunningTool>, AgentRunningToolResolver<Option<AgentRunningTool>> & OptionResolver<AgentRunningTool>, AgentRunningToolResolver<Collection<int, AgentRunningTool>> & CollectionResolver<AgentRunningTool>, AgentRunningToolResolver<LengthAwarePaginator<int, AgentRunningTool>> & PaginatorResolver<AgentRunningTool>>
+     * @return ScopedRecordSelection<AgentRunningTool, AgentRunningToolResolver<AgentRunningTool> & RecordResolver<AgentRunningTool>, AgentRunningToolResolver<Option<AgentRunningTool>> & OptionResolver<AgentRunningTool>, AgentRunningToolResolver<Collection<int, AgentRunningTool>> & CollectionResolver<AgentRunningTool>, AgentRunningToolResolver<LengthAwarePaginator<int, AgentRunningTool>> & PaginatorResolver<AgentRunningTool>>
      */
-    protected static function scopeShownFor(string $agentId): ScopedRecords
+    protected static function scopeShownFor(string $agentId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofAgent($agentId));
     }

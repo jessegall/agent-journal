@@ -7,7 +7,7 @@ namespace Domain\Documents\Tests\Routes;
 use Domain\Documents\Commands\CreateReport\CreateReportCommand;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Http\Layouts\Documents\DocumentsPageLayout;
-use Domain\Documents\Tests\Fixtures\DocumentFixtures;
+use Domain\Documents\Tests\Fixtures\DocumentFixtureBuilder;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -15,7 +15,7 @@ use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * The owner opens the library of documents and reports.
@@ -31,8 +31,8 @@ final class DocumentsControllerLibraryGetTest extends GuardedRouteEntryTestCase
     public function test_the_page_lays_out_documents_and_reports_as_one_list_newest_first(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $journal->fixtures(DocumentFixtures::class)->publishedDocument('Design', 'Owner', 'The text');
-        $journal->runAs('Owner', new CreateReportCommand('Trace', 'The cause.', "# Trace\nFound it.", TestProjects::local()->id));
+        $journal->fixtures(DocumentFixtureBuilder::class)->publishedDocument('Design', 'Owner', 'The text');
+        $journal->runAs('Owner', new CreateReportCommand('Trace', 'The cause.', "# Trace\nFound it.", TestProjectFactory::local()->id));
 
         $this->actingAs($journal->ownerUser())->get(route('documents.library'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(DocumentsPageLayout::COMPONENT)
@@ -48,8 +48,8 @@ final class DocumentsControllerLibraryGetTest extends GuardedRouteEntryTestCase
     public function test_a_search_from_outside_finds_records_by_their_text_and_says_where(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $journal->fixtures(DocumentFixtures::class)->publishedDocument('Design', 'Owner', 'The text');
-        $journal->runAs('Owner', new CreateReportCommand('Trace', 'The cause.', "# Trace\nFound it.", TestProjects::local()->id));
+        $journal->fixtures(DocumentFixtureBuilder::class)->publishedDocument('Design', 'Owner', 'The text');
+        $journal->runAs('Owner', new CreateReportCommand('Trace', 'The cause.', "# Trace\nFound it.", TestProjectFactory::local()->id));
 
         $this->actingAs($journal->ownerUser())->get(route('documents.library', ['q' => 'Found']))->assertInertia(
             fn (AssertableInertia $page) => $page
@@ -65,7 +65,7 @@ final class DocumentsControllerLibraryGetTest extends GuardedRouteEntryTestCase
     public function test_the_settled_filter_leaves_out_records_that_still_request_for_attention(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $journal->fixtures(DocumentFixtures::class)->publishedDocument('Design', 'Owner', 'The text');
+        $journal->fixtures(DocumentFixtureBuilder::class)->publishedDocument('Design', 'Owner', 'The text');
 
         $this->actingAs($journal->ownerUser())->get(route('documents.library', ['filter' => 'settled']))->assertInertia(
             fn (AssertableInertia $page) => $page->where('layout.total', 0)->etc(),

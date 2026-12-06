@@ -8,7 +8,7 @@ use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Contracts\TextFieldPager as TextFieldPagerContract;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\McpReadContinuation;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalReadTool;
 use App\Support\Reads\Data\ReadRequest;
 use Domain\Rules\Contracts\RuleRepository;
@@ -40,12 +40,12 @@ final class RuleReadTool extends JournalReadTool
         ];
     }
 
-    public function readRequest(ToolArguments $arguments): ReadRequest
+    public function readRequest(ToolArgumentSet $arguments): ReadRequest
     {
         return $this->recordReadRequest($arguments, self::ID_ARGUMENT);
     }
 
-    protected function read(ToolArguments $arguments): ToolResult
+    protected function read(ToolArgumentSet $arguments): ToolResult
     {
         $rule = $this->rules->rule($arguments->ulid('rule_id'));
 

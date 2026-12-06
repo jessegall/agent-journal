@@ -53,7 +53,7 @@ final class TimeLimitExtension implements Extension
                     TestAlarm::disarm();
 
                     if (TestAlarm::hasRung()) {
-                        InterruptedModelBoots::forget();
+                        InterruptedModelBoot::forget();
                     }
                 }
             },

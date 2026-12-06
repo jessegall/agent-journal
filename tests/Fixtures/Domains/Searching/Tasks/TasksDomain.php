@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Domains\Searching\Tasks;
 
 use App\Http\Navigation\Enums\Icon;
-use App\Search\Dtos\RefreshCandidates;
+use App\Search\Dtos\RefreshCandidateQuery;
 use App\Search\Dtos\SearchBatch;
 use App\Search\Dtos\SearchQuery;
 use App\Domains\Domain;
@@ -35,7 +35,7 @@ final class TasksDomain extends Domain
                 'Tasks',
                 Icon::Tasks,
                 OpenSearchAccess::class,
-                fn (SearchQuery|RefreshCandidates $query): SearchBatch => SearchBatch::exhausted('1', []),
+                fn (SearchQuery|RefreshCandidateQuery $query): SearchBatch => SearchBatch::exhausted('1', []),
             ),
         ];
     }

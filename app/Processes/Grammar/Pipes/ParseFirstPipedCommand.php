@@ -6,15 +6,15 @@ namespace App\Processes\Grammar\Pipes;
 
 use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\Pipelines\ReadCommandPipeline;
-use App\Processes\Grammar\Unparsed\PipedCommands;
+use App\Processes\Grammar\Unparsed\PipedCommandList;
 use App\Processes\Grammar\Unparsed\UnparsedCommand;
-use App\Processes\Grammar\Unparsed\UnparsedPipedCommands;
+use App\Processes\Grammar\Unparsed\UnparsedPipedCommandList;
 use App\Processes\Support\PipelineAdapter;
 
 /**
  * Reads the first command of a shell pipeline through the command pipeline.
  *
- * @extends PipelineAdapter<UnparsedPipedCommands, NodeRead>
+ * @extends PipelineAdapter<UnparsedPipedCommandList, NodeRead>
  */
 final readonly class ParseFirstPipedCommand extends PipelineAdapter
 {
@@ -33,7 +33,7 @@ final readonly class ParseFirstPipedCommand extends PipelineAdapter
         return $input->toParse->command();
     }
 
-    protected function back(object $parsedCommand, object $input): PipedCommands
+    protected function back(object $parsedCommand, object $input): PipedCommandList
     {
         return $input->withFirst($parsedCommand->node);
     }

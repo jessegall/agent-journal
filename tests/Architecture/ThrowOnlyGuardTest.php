@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\ThrowOnlyGuards;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Architecture\Support\ThrowOnlyGuardScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -26,7 +26,7 @@ final class ThrowOnlyGuardTest extends TestCase
 
     public function test_no_throw_only_method_of_the_core_or_the_domains_is_named_as_a_guard(): void
     {
-        $folders = [app_path(), ...DomainFiles::domainCode(), base_path('tests/Support')];
+        $folders = [app_path(), ...DomainFileReader::domainCode(), base_path('tests/Support')];
 
         $this->assertNoResults($this->guardsIn($folders));
     }
@@ -37,7 +37,7 @@ final class ThrowOnlyGuardTest extends TestCase
      */
     private function guardsIn(array $folders): array
     {
-        $found = ScanCache::findings(new ThrowOnlyGuards(), DomainFiles::in($folders));
+        $found = ScanCache::findings(new ThrowOnlyGuardScan(), DomainFileReader::in($folders));
         sort($found);
 
         return $found;

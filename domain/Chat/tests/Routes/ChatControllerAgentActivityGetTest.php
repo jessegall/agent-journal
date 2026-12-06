@@ -6,7 +6,7 @@ namespace Domain\Chat\Tests\Routes;
 
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Pages\Chat\ChatPage;
-use Domain\Chat\Tests\Fixtures\ChatFixtures;
+use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -25,7 +25,7 @@ final class ChatControllerAgentActivityGetTest extends GuardedRouteEntryTestCase
     {
         $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
         $agent = $this->journal->agentCalled('Agent 2');
-        $inbox = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Agent 2')
+        $inbox = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Agent 2')
             ->pairChatOf('Owner', 'Agent 2');
         $values = ['chat' => $inbox->id, 'agent' => $agent->id];
 
@@ -46,7 +46,7 @@ final class ChatControllerAgentActivityGetTest extends GuardedRouteEntryTestCase
     {
         $this->journal->mcpTool($this->journal->owner()->installProfiles()->signedStart('Agent 2'), 'projects_list', []);
         $agent = $this->journal->agentCalled('Agent 2');
-        $inbox = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Agent 2')
+        $inbox = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Agent 2')
             ->pairChatOf('Owner', 'Agent 2');
         $values = ['chat' => $inbox->id, 'agent' => $agent->id];
         $callId = $this->actingAs($this->journal->ownerUser())
@@ -69,7 +69,7 @@ final class ChatControllerAgentActivityGetTest extends GuardedRouteEntryTestCase
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
-        $inbox = $journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Agent 2')->pairChatOf('Owner', 'Agent 2');
+        $inbox = $journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Agent 2')->pairChatOf('Owner', 'Agent 2');
         $values = ['chat' => $inbox->id, 'agent' => $journal->agentCalled('Agent 2')->id];
 
         return RouteCall::as(Caller::User)->parameters($values);

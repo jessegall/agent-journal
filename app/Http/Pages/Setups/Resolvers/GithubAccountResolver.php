@@ -6,7 +6,7 @@ namespace App\Http\Pages\Setups\Resolvers;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Pages\PageDataResolver;
-use App\Projects\Contracts\RepositoryAccounts;
+use App\Projects\Contracts\RepositoryAccountSource;
 use App\Projects\Data\RepositoryAccountData;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -19,7 +19,7 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class GithubAccountResolver extends PageDataResolver
 {
-    public function __construct(private readonly RepositoryAccounts $accounts, private readonly CurrentActor $actors) {}
+    public function __construct(private readonly RepositoryAccountSource $accounts, private readonly CurrentActor $actors) {}
 
     protected function resolveValue(): RepositoryAccountData
     {

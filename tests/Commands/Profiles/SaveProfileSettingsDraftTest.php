@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Profiles;
 
 use App\Profiles\Commands\SaveProfileSettingsDraft\SaveProfileSettingsDraftCommand;
-use App\Profiles\Data\ProfileDriverDefaults;
+use App\Profiles\Data\ProfileDriverDefaultSet;
 use App\Profiles\Data\ProfileSettingsData;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\ProfileKey;
@@ -26,7 +26,7 @@ final class SaveProfileSettingsDraftTest extends TestCase
         $this->journal->owner()->installProfiles();
         $key = ProfileKey::fromString('agent');
         $active = ProfileRevisionResolver::currentFor(ProfileResolver::byKey($key)->one()->resolve())->one()->resolve()->revision;
-        $settings = new ProfileSettingsData('Writer', '', new ProfileDriverDefaults(), [], []);
+        $settings = new ProfileSettingsData('Writer', '', new ProfileDriverDefaultSet(), [], []);
 
         $command = new SaveProfileSettingsDraftCommand($key, 0, $active, $settings);
 
@@ -36,7 +36,7 @@ final class SaveProfileSettingsDraftTest extends TestCase
             $key,
             0,
             $active,
-            new ProfileSettingsData('Editor', '', new ProfileDriverDefaults(), [], []),
+            new ProfileSettingsData('Editor', '', new ProfileDriverDefaultSet(), [], []),
         );
         $this->assertThrows(fn () => $this->journal->asOwner($stale), ProfileDraftRefused::class);
     }

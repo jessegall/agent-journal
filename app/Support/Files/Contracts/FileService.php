@@ -7,8 +7,8 @@ namespace App\Support\Files\Contracts;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Dtos\FileStat;
-use App\Support\Files\Dtos\FolderEntries;
-use App\Support\Files\Enums\Permissions;
+use App\Support\Files\Dtos\FolderEntryList;
+use App\Support\Files\Enums\Permission;
 use App\Support\Files\Enums\RootFolder;
 use Closure;
 use PhpOption\Option;
@@ -112,18 +112,18 @@ interface FileService
      * The entries of a folder down to the depth asked, one level unless more is asked, whose names match the
      * pattern; links are listed and never entered, closed folders left out.
      */
-    public function list(FilePath $folder, Depth $depth = new Depth(1), string $pattern = '*'): FolderEntries;
+    public function list(FilePath $folder, Depth $depth = new Depth(1), string $pattern = '*'): FolderEntryList;
 
     /**
      * The entries a pattern names, each '*' matching within one name.
      */
-    public function matching(FilePath $pattern): FolderEntries;
+    public function matching(FilePath $pattern): FolderEntryList;
 
     /**
      * The entries of the project's code a pattern names, listed once per process and kept with no stat afterwards:
      * code cannot change while a process runs.
      */
-    public function codeFolder(FilePath $pattern): FolderEntries;
+    public function codeFolder(FilePath $pattern): FolderEntryList;
 
     /**
      * A file of the project's code, read once per process and kept with no stat afterwards.
@@ -134,12 +134,12 @@ interface FileService
      * Replaces the whole file atomically, making missing folders with the root folder's mode; a reader sees the old file
      * or the new, and a read after the write sees the new.
      */
-    public function write(FilePath $file, string $bytes, Permissions $permissions = Permissions::Shared): void;
+    public function write(FilePath $file, string $bytes, Permission $permissions = Permission::Shared): void;
 
     /**
      * Creates the file only when none is there; FileExists otherwise, and the old file stays untouched.
      */
-    public function create(FilePath $file, string $bytes, Permissions $permissions = Permissions::Shared): void;
+    public function create(FilePath $file, string $bytes, Permission $permissions = Permission::Shared): void;
 
     /**
      * Adds a line at the end of the file under an exclusive lock; a new file is its owner's in a private root folder.
@@ -150,7 +150,7 @@ interface FileService
      * Makes the folder and the missing folders above it, entered by everyone or by the owner alone, and gives the folder
      * itself exactly that mode.
      */
-    public function makeFolder(FilePath $folder, Permissions $permissions): void;
+    public function makeFolder(FilePath $folder, Permission $permissions): void;
 
     /**
      * Makes the user of the id the owner of the file or folder, as a container that runs as that user must own what it
@@ -228,7 +228,7 @@ interface FileService
      * @param  Closure(): T  $work
      * @return T
      */
-    public function writtenFor(FilePath $file, string $bytes, Permissions $permissions, Closure $work): mixed;
+    public function writtenFor(FilePath $file, string $bytes, Permission $permissions, Closure $work): mixed;
 
     /**
      * The bytes free on the disk that holds the root folder's root.

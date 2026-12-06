@@ -13,7 +13,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Problems\Data\ProblemSubject;
 use Domain\Problems\Enums\ProblemStatus;
 use Domain\Problems\Models\Problem;
@@ -36,7 +36,7 @@ use PhpOption\Option;
  * @method static ProblemResolver<Option<Problem>> & OptionResolver<Problem> optionalById(string $id)
  * @method static ProblemResolver<Collection<int, Problem>> & CollectionResolver<Problem> manyById(string ...$ids)
  * @method static ProblemResolver<LengthAwarePaginator<int, Problem>> & PaginatorResolver<Problem> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<Problem, ProblemResolver<Problem> & RecordResolver<Problem>, ProblemResolver<Option<Problem>> & OptionResolver<Problem>, ProblemResolver<Collection<int, Problem>> & CollectionResolver<Problem>, ProblemResolver<LengthAwarePaginator<int, Problem>> & PaginatorResolver<Problem>> active(ProblemSubject $subject)
+ * @method static ScopedRecordSelection<Problem, ProblemResolver<Problem> & RecordResolver<Problem>, ProblemResolver<Option<Problem>> & OptionResolver<Problem>, ProblemResolver<Collection<int, Problem>> & CollectionResolver<Problem>, ProblemResolver<LengthAwarePaginator<int, Problem>> & PaginatorResolver<Problem>> active(ProblemSubject $subject)
  * @method static ProblemResolver<bool> isHandoffMessage(ActorReference $reader, string $messageId)
  * @method static ProblemResolver<int> countClosedAs(ProblemStatus $status)
  * @method static ProblemResolver<int> countHiddenFrom(ActorReference $owner)
@@ -52,9 +52,9 @@ class ProblemResolver extends ModelResolver implements SubjectResolver
     /**
      * The subject's active occurrence, locked for update; none when the subject has no open problem.
      *
-     * @return ScopedRecords<Problem, ProblemResolver<Problem> & RecordResolver<Problem>, ProblemResolver<Option<Problem>> & OptionResolver<Problem>, ProblemResolver<Collection<int, Problem>> & CollectionResolver<Problem>, ProblemResolver<LengthAwarePaginator<int, Problem>> & PaginatorResolver<Problem>>
+     * @return ScopedRecordSelection<Problem, ProblemResolver<Problem> & RecordResolver<Problem>, ProblemResolver<Option<Problem>> & OptionResolver<Problem>, ProblemResolver<Collection<int, Problem>> & CollectionResolver<Problem>, ProblemResolver<LengthAwarePaginator<int, Problem>> & PaginatorResolver<Problem>>
      */
-    protected static function scopeActive(ProblemSubject $subject): ScopedRecords
+    protected static function scopeActive(ProblemSubject $subject): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->activeFor($subject));
     }

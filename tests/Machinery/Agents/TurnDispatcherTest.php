@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Agents;
 
+use App\Agents\TurnDispatchConfiguration;
 use App\Agents\TurnDispatcher;
-use App\Agents\TurnDispatchSettings;
-use App\Bus\Contracts\JournalCommands;
+use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Models\TurnDispatch;
@@ -93,10 +93,10 @@ final class TurnDispatcherTest extends TestCase
 
             $dispatcher?->stop();
         });
-        $commands = $this->app->make(JournalCommands::class);
+        $commands = $this->app->make(JournalCommandDispatcher::class);
         $processes = $this->app->make(Factory::class);
         $log = $this->app->make(LoggerInterface::class);
-        $settings = $this->app->make(TurnDispatchSettings::class);
+        $settings = $this->app->make(TurnDispatchConfiguration::class);
         $heartbeat = $this->app->make(WorkerHeartbeat::class);
         $dispatcher = new TurnDispatcher($commands, $processes, $log, $sleeper, $clock, $settings, $heartbeat);
 

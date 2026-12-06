@@ -6,11 +6,11 @@ namespace Tests\Architecture;
 
 use App\Support\Reflection\Reflector;
 use Tests\Architecture\Support\ClassesDeclared;
-use Tests\Architecture\Support\ImportedNames;
-use Tests\Architecture\Support\TraitInterfaces;
+use Tests\Architecture\Support\ImportedNameScan;
+use Tests\Architecture\Support\TraitInterfaceScan;
 use Tests\Fixtures\TraitInterfaces\Labelled;
 use Tests\Fixtures\TraitInterfaces\UnmarkedLabel;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -26,7 +26,7 @@ final class TraitInterfacesTest extends TestCase
 
     public function test_traits_declare_the_interfaces_they_implement(): void
     {
-        $this->assertNoResults(self::missingRequirements([app_path(), ...DomainFiles::domainCode()]));
+        $this->assertNoResults(self::missingRequirements([app_path(), ...DomainFileReader::domainCode()]));
     }
 
     /**
@@ -35,10 +35,10 @@ final class TraitInterfacesTest extends TestCase
      */
     private static function missingRequirements(array $folders): array
     {
-        $classes = ScanCache::findings(new ClassesDeclared(), DomainFiles::in($folders));
+        $classes = ScanCache::findings(new ClassesDeclared(), DomainFileReader::in($folders));
         $findings = [];
 
-        foreach (TraitInterfaces::requiredBy($classes) as $trait => $interfaces) {
+        foreach (TraitInterfaceScan::requiredBy($classes) as $trait => $interfaces) {
             $type = Reflector::of($trait);
             $file = $type->fileName()->getOrElse('');
 
@@ -74,7 +74,7 @@ final class TraitInterfacesTest extends TestCase
     {
         $imported = [];
 
-        foreach (ScanCache::findings(new ImportedNames(), [$file]) as $import) {
+        foreach (ScanCache::findings(new ImportedNameScan(), [$file]) as $import) {
             [$alias, $name] = explode('|', $import, 2);
             $imported[$alias] = $name;
         }

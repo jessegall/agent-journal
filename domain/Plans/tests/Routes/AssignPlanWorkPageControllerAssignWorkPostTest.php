@@ -11,7 +11,7 @@ use App\Support\AssignmentResult;
 use App\Support\Data\RecordIdentity;
 use Domain\Plans\Commands\AssignPlanWork\AssignPlanWorkCommand;
 use Domain\Plans\PlansDomain;
-use Domain\Plans\Tests\Fixtures\PlanFixtures;
+use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -32,7 +32,7 @@ final class AssignPlanWorkPageControllerAssignWorkPostTest extends GuardedRouteE
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $plan = $journal->owner()->fixtures(PlanFixtures::class)->createPlan('Release');
+        $plan = $journal->owner()->fixtures(PlanFixtureBuilder::class)->createPlan('Release');
         $builder = $journal->signedStart('Builder');
         $journal->actAs('Owner');
         $root = new RecordIdentity('plans.plan', $plan->id);

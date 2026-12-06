@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Search;
 
 use App\Http\Palette\Data\SearchSourcesInput;
-use App\Http\Palette\PaletteSources;
+use App\Http\Palette\PaletteSourcePage;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -13,7 +13,7 @@ use Illuminate\Http\JsonResponse;
  */
 final readonly class SearchSourcesController
 {
-    public function __invoke(SearchSourcesInput $input, PaletteSources $sources): JsonResponse
+    public function __invoke(SearchSourcesInput $input, PaletteSourcePage $sources): JsonResponse
     {
         return new JsonResponse($sources($input));
     }

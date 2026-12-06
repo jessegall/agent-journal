@@ -14,13 +14,13 @@ use App\Skills\Dtos\SkillOwner;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
 use App\Skills\Exceptions\SkillKeyTaken;
 use App\Skills\Models\Skill;
-use App\Skills\StoredSkillWrites;
+use App\Skills\StoredSkillWriter;
 use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class CopySkillHandler implements CommandHandler
 {
     public function __construct(
-        private StoredSkillWrites $writes,
+        private StoredSkillWriter $writes,
         private SkillRepository $skills,
         #[Resolver]
         private SkillResolver $skillResolver,

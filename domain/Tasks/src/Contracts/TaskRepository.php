@@ -7,8 +7,8 @@ namespace Domain\Tasks\Contracts;
 use App\Shell\Enums\ReadView;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Exceptions\AgentActorRequired;
-use Domain\Tasks\Data\TaskDetails;
-use Domain\Tasks\Dtos\TaskFilters;
+use Domain\Tasks\Data\TaskDetail;
+use Domain\Tasks\Dtos\TaskFilter;
 use Domain\Tasks\Dtos\TaskList;
 use Domain\Tasks\Exceptions\TaskMissing;
 
@@ -21,14 +21,14 @@ interface TaskRepository
     /**
      * The tasks that match the filters.
      */
-    public function list(TaskFilters $filters): TaskList;
+    public function list(TaskFilter $filters): TaskList;
 
     /**
      * One task in the view asked for; a task the actor may not see reads like a missing one.
      *
      * @throws TaskMissing
      */
-    public function details(string $taskId, ReadView $view): TaskDetails;
+    public function details(string $taskId, ReadView $view): TaskDetail;
 
     /**
      * The tasks the calling agent holds directly, terminal ones included, read in one snapshot; running, creating or
@@ -36,10 +36,10 @@ interface TaskRepository
      *
      * @throws AgentActorRequired
      */
-    public function assignedToCaller(TaskFilters $filters): TaskList;
+    public function assignedToCaller(TaskFilter $filters): TaskList;
 
     /**
      * The tasks this holder holds directly, terminal ones included, read in one snapshot.
      */
-    public function assignedTo(AssigneeIdentity $holder, TaskFilters $filters): TaskList;
+    public function assignedTo(AssigneeIdentity $holder, TaskFilter $filters): TaskList;
 }

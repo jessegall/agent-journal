@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Pages\Plans\Resolvers;
 
-use App\Http\Contracts\ScrollPages;
+use App\Http\Contracts\ScrollPageResolver;
 use App\Http\Pages\PageDataResolver;
 use Domain\Plans\Data\PlanOutlineData;
 use Domain\Plans\Http\Requests\PlanRequest;
@@ -16,10 +16,10 @@ use Inertia\ScrollMetadata;
 /**
  * @extends PageDataResolver<PlanOutlineData>
  *
- * @implements ScrollPages<PlanOutlineData>
+ * @implements ScrollPageResolver<PlanOutlineData>
  */
 #[Scoped]
-final class PhaseHeadingsResolver extends PageDataResolver implements ScrollPages
+final class PhaseHeadingsResolver extends PageDataResolver implements ScrollPageResolver
 {
     public function __construct(
         private readonly PlanRequest $request,

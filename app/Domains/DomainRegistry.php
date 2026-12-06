@@ -6,7 +6,7 @@ namespace App\Domains;
 
 use App\Bus\CommandOwner;
 use App\Bus\Contracts\PipelineRunner;
-use App\Domains\Bootstrap\Domain\DomainSwitches;
+use App\Domains\Bootstrap\Domain\DomainSwitchSetting;
 use App\Domains\Exceptions\AmbiguousDomainRoot;
 use App\Domains\Exceptions\DomainCycle;
 use App\Domains\Exceptions\DomainListedTwice;
@@ -14,7 +14,7 @@ use App\Domains\Exceptions\DomainNotFound;
 use App\Domains\Exceptions\RequiredDomainMissing;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Mcp\Contracts\McpRegistration;
-use App\Settings\CoreSettings;
+use App\Settings\CoreSettingCatalogue;
 use App\Settings\Declarations\ToggleGroup;
 use App\Settings\Exceptions\SettingDeclarationInvalid;
 use App\Settings\Setting\SettingRegistry;
@@ -22,7 +22,7 @@ use App\Shell\Data\ShellRule;
 use App\Shell\ShellRuleRegistry;
 use App\Skills\Dtos\SkillConditionDefinition;
 use App\Skills\Dtos\SkillOwner;
-use App\Support\ClientDeclarations;
+use App\Support\ClientDeclarationSet;
 use App\Support\CommandRegistry;
 use App\Support\Files\Contracts\FileService;
 use App\Support\SearchSource;
@@ -143,9 +143,9 @@ final readonly class DomainRegistry
      * The navigation, menus and loaders every domain declares, checked together with Core's own; a domain that
      * declares none of them adds nothing.
      */
-    public function clientDeclarations(DomainClient ...$coreDeclarations): ClientDeclarations
+    public function clientDeclarations(DomainClient ...$coreDeclarations): ClientDeclarationSet
     {
-        return ClientDeclarations::check($this->clientOwners(...$coreDeclarations));
+        return ClientDeclarationSet::check($this->clientOwners(...$coreDeclarations));
     }
 
     /**
@@ -258,7 +258,7 @@ final readonly class DomainRegistry
      *
      * @throws SettingDeclarationInvalid
      */
-    public function domainSwitches(FileService $files): DomainSwitches
+    public function domainSwitches(FileService $files): DomainSwitchSetting
     {
         $groups = [];
 
@@ -276,7 +276,7 @@ final readonly class DomainRegistry
             );
         }
 
-        return new DomainSwitches($groups);
+        return new DomainSwitchSetting($groups);
     }
 
     /**
@@ -293,7 +293,7 @@ final readonly class DomainRegistry
         return $descriptions;
     }
 
-    public function settingDeclarations(CoreSettings $core): SettingRegistry
+    public function settingDeclarations(CoreSettingCatalogue $core): SettingRegistry
     {
         $definitions = [SettingRegistry::CORE => $core];
 

@@ -8,9 +8,9 @@ use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\Contracts\DriverAdapter;
 use App\Drivers\Contracts\DriverAdapterRegistry as DriverAdapterRegistryContract;
 use App\Support\Reflection\Reflector;
-use Tests\Architecture\Support\ComparedValues;
+use Tests\Architecture\Support\ComparedValueScan;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -31,7 +31,7 @@ final class DriverIdentityChecksTest extends TestCase
 
     public function test_no_code_checks_which_driver_it_runs_on(): void
     {
-        $this->assertNoResults($this->checksIn([app_path(), ...DomainFiles::domainCode()]), self::HOW_TO_FIX);
+        $this->assertNoResults($this->checksIn([app_path(), ...DomainFileReader::domainCode()]), self::HOW_TO_FIX);
     }
 
     public function test_a_check_by_label_key_or_class_is_found_and_matching_two_records_passes(): void
@@ -52,7 +52,7 @@ final class DriverIdentityChecksTest extends TestCase
         [$names, $namespaces] = $this->driverIdentities();
         $checks = [];
 
-        foreach (ScanCache::findingsInFolders(new ComparedValues(), $folders) as $path => $values) {
+        foreach (ScanCache::findingsInFolders(new ComparedValueScan(), $folders) as $path => $values) {
             $isSameFolder = array_any($namespaces, fn (string $folder, string $namespace) => str_starts_with($path, $folder.'/'));
 
             foreach ($isSameFolder ? [] : $values as $compared) {

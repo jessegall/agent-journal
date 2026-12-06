@@ -8,7 +8,7 @@ use App\Agents\Contracts\HookInput;
 use App\Agents\Data\AgentText;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\NativeHookObservation;
-use App\Scripts\Contracts\ScriptedMoments;
+use App\Scripts\Contracts\ScriptedMomentRunner;
 use App\Scripts\ScriptMomentExecution;
 use App\Sessions\Contracts\SessionFact;
 use App\Sessions\Events\TurnWorkArrived;
@@ -26,7 +26,7 @@ use Generator;
 use Illuminate\Support\Str;
 
 #[StateType('core.profiles.script', schemaVersion: 1)]
-final class ProfileScriptState extends AgentState implements PassiveState, ScriptedMoments, SubjectState, UniqueState
+final class ProfileScriptState extends AgentState implements PassiveState, ScriptedMomentRunner, SubjectState, UniqueState
 {
     private readonly StackTarget $target;
 

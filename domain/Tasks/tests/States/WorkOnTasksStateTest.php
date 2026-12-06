@@ -16,7 +16,7 @@ use Domain\Tasks\Data\TaskInHand;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\States\StartPayloads\TaskWorkStart;
 use Domain\Tasks\Support\States\WorkOnTasksState;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\TestCase;
 use PhpOption\Option;
 use Tests\Support\Assertions\StateAssert;
@@ -120,8 +120,8 @@ final class WorkOnTasksStateTest extends TestCase
         return $this->app->make(StateBuilder::class)->make(new TaskWorkStart($this->first));
     }
 
-    private function tasks(): TaskFixtures
+    private function tasks(): TaskFixtureBuilder
     {
-        return $this->journal->fixtures(TaskFixtures::class);
+        return $this->journal->fixtures(TaskFixtureBuilder::class);
     }
 }

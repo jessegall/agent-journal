@@ -9,7 +9,7 @@ use Domain\Integrations\Enums\GithubImportStatus;
 use Domain\Integrations\Exceptions\IntegrationNotConnected;
 use Domain\Integrations\Jobs\CloneGithubRepository;
 use Domain\Integrations\Models\GithubImport;
-use Domain\Integrations\Tests\Fixtures\IntegrationFixtures;
+use Domain\Integrations\Tests\Fixtures\IntegrationFixtureBuilder;
 use Domain\Integrations\Tests\TestCase;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
@@ -24,7 +24,7 @@ final class ImportGithubRepositoryTest extends TestCase
     public function test_a_picked_repository_requests_its_managed_folder_and_queues_its_clone(): void
     {
         Queue::fake();
-        $this->journal->owner()->fixtures(IntegrationFixtures::class)->githubAccount('Owner');
+        $this->journal->owner()->fixtures(IntegrationFixtureBuilder::class)->githubAccount('Owner');
 
         $first = $this->journal->asOwner(new ImportGithubRepositoryCommand('9000', 'octo-owner/shop'))->get();
         $second = $this->journal->asOwner(new ImportGithubRepositoryCommand('9000', 'octo-owner/shop'))->get();

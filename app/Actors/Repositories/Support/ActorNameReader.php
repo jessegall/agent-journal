@@ -6,14 +6,14 @@ namespace App\Actors\Repositories\Support;
 
 use App\Assignments\AssignmentSet;
 use App\Assignments\Contracts\AssigneeRepository as AssigneeResolverContract;
-use App\Assignments\Contracts\AssignmentProviders;
+use App\Assignments\Contracts\AssignmentProviderRegistry;
 use App\Assignments\Contracts\AssignmentRepository;
 use App\Assignments\CursorPage;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssigneeName;
 use App\Support\Assign\Assignment;
 use App\Support\Assign\AssignmentHolder;
-use App\Support\AssignmentHolders;
+use App\Support\AssignmentHolderReader;
 use App\Support\Data\RecordIdentity;
 use App\Support\IdListPage;
 
@@ -22,7 +22,7 @@ use App\Support\IdListPage;
  */
 final readonly class ActorNameReader implements AssigneeResolverContract
 {
-    public function __construct(private AssignmentProviders $providers, private AssignmentRepository $assignments) {}
+    public function __construct(private AssignmentProviderRegistry $providers, private AssignmentRepository $assignments) {}
 
     /**
      * @param  list<AssigneeIdentity>  $actors
@@ -55,12 +55,12 @@ final readonly class ActorNameReader implements AssigneeResolverContract
     /**
      * @param  list<RecordIdentity>  $records
      */
-    public function holdersOfRecords(array $records): AssignmentHolders
+    public function holdersOfRecords(array $records): AssignmentHolderReader
     {
         return $this->holdersOf($this->assignments->assignmentsFor($records));
     }
 
-    public function holdersOf(AssignmentSet $assignments): AssignmentHolders
+    public function holdersOf(AssignmentSet $assignments): AssignmentHolderReader
     {
         $names = $this->names(
             array_map(fn (Assignment $assignment) => $assignment->holder(), $assignments->assignments),
@@ -76,6 +76,6 @@ final readonly class ActorNameReader implements AssigneeResolverContract
             }
         }
 
-        return new AssignmentHolders($holders);
+        return new AssignmentHolderReader($holders);
     }
 }

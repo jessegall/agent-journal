@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Mcp;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalWriteTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
@@ -19,7 +19,7 @@ final class DuplicateCommandTool extends JournalWriteTool
         return ['text' => $schema->string()->required()];
     }
 
-    protected function command(ToolArguments $arguments): WriteNoteCommand
+    protected function command(ToolArgumentSet $arguments): WriteNoteCommand
     {
         $first = new WriteNoteCommand($arguments->text('text'));
         strlen($first->text); // @phpstan-ignore function.resultUnused (the unrelated call the rule must find)

@@ -9,7 +9,7 @@ use App\States\StateLoading\RegisteredStateType;
 use App\States\StateLoading\StatePropertyAccess;
 use App\States\Support\StateLoading\StateBuilder;
 use Tests\Fixtures\Hooks\StateLoading\KeptValuesState;
-use Tests\Fixtures\Hooks\States\FinishedSubjects;
+use Tests\Fixtures\Hooks\States\FinishedSubjectList;
 use Tests\Fixtures\Web\Types\BookcaseStatus;
 use Tests\TestCase;
 
@@ -19,14 +19,14 @@ use Tests\TestCase;
  */
 final class StateBuilderTest extends TestCase
 {
-    private FinishedSubjects $finished;
+    private FinishedSubjectList $finished;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->finished = new FinishedSubjects();
-        $this->app->instance(FinishedSubjects::class, $this->finished);
+        $this->finished = new FinishedSubjectList();
+        $this->app->instance(FinishedSubjectList::class, $this->finished);
     }
 
     public function test_a_saved_state_is_built_again_with_every_value_it_kept(): void

@@ -23,7 +23,7 @@ final class ChatFixturesTest extends TestCase
     public function test_a_pair_chat_is_the_one_its_members_reach_with_both_attached(): void
     {
         $this->journal->owner()->agent('Planner');
-        $chats = $this->journal->fixtures(ChatFixtures::class);
+        $chats = $this->journal->fixtures(ChatFixtureBuilder::class);
 
         $chat = $chats->pairChat($this->journal->actorCalled('Owner'), $this->journal->actorCalled('Planner'));
 
@@ -38,12 +38,12 @@ final class ChatFixturesTest extends TestCase
         $this->journal->owner()->agent('Planner');
 
         $chat = $this->journal->fixtures(
-            ChatFixtures::class,
+            ChatFixtureBuilder::class,
         )->pairChatBetween('Owner', 'Planner')->pairChatOf('Owner', 'Planner');
 
         $message = $this->journal->postMessage('Planner', $chat, 'Keep this.');
 
-        $pins = $this->journal->fixtures(ChatFixtures::class)
+        $pins = $this->journal->fixtures(ChatFixtureBuilder::class)
             ->pin($chat, $message, 'Owner')
             ->pin($chat, $message, 'Planner');
 

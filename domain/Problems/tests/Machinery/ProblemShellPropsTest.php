@@ -6,7 +6,7 @@ namespace Domain\Problems\Tests\Machinery;
 
 use Domain\Problems\Commands\RecordBrowserErrors\RecordBrowserErrorsCommand;
 use Domain\Problems\Dtos\BrowserError;
-use Domain\Problems\Http\ProblemShellProps;
+use Domain\Problems\Http\ProblemPillReader;
 use Domain\Problems\Tests\TestCase;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -16,7 +16,7 @@ use Tests\Support\RefreshHookDatabase;
  * The owner's pages carry the problems summary; the console is read only when a reload asks for it, as a list
  * Inertia's infinite scroll adds further pages to.
  */
-#[TestsMachinery(ProblemShellProps::class)]
+#[TestsMachinery(ProblemPillReader::class)]
 final class ProblemShellPropsTest extends TestCase
 {
     use RefreshHookDatabase;

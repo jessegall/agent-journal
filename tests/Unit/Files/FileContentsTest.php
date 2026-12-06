@@ -7,7 +7,7 @@ namespace Tests\Unit\Files;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Dtos\FileStat;
 use App\Support\Files\Enums\RootFolder;
-use App\Support\Files\FileContents;
+use App\Support\Files\FileContentCache;
 use Carbon\CarbonImmutable;
 use Illuminate\Filesystem\Filesystem;
 use JsonException;
@@ -44,7 +44,7 @@ final class FileContentsTest extends TestCase
 
     public function test_the_same_digest_gives_the_kept_bytes_without_loading_again(): void
     {
-        $contents = new FileContents(100, 50);
+        $contents = new FileContentCache(100, 50);
         $this->write('a.txt', 'first');
 
         $this->assertSame('first', $this->read($contents, 'a.txt'));
@@ -55,7 +55,7 @@ final class FileContentsTest extends TestCase
 
     public function test_a_rewritten_file_is_loaded_again(): void
     {
-        $contents = new FileContents(100, 50);
+        $contents = new FileContentCache(100, 50);
         $this->write('a.txt', 'first');
         $this->read($contents, 'a.txt');
         $this->write('a.txt', self::LONGER_BYTES);
@@ -66,7 +66,7 @@ final class FileContentsTest extends TestCase
 
     public function test_a_file_replaced_by_rename_at_the_same_size_and_time_is_loaded_again(): void
     {
-        $contents = new FileContents(100, 50);
+        $contents = new FileContentCache(100, 50);
         $this->write('a.txt', 'first');
         $this->read($contents, 'a.txt');
         $this->write('b.txt', 'other');
@@ -78,7 +78,7 @@ final class FileContentsTest extends TestCase
 
     public function test_a_file_changed_within_the_last_second_is_never_kept(): void
     {
-        $contents = new FileContents(100, 50);
+        $contents = new FileContentCache(100, 50);
         $this->write('a.txt', 'first', CarbonImmutable::now()->getTimestamp());
 
         $this->read($contents, 'a.txt');
@@ -89,7 +89,7 @@ final class FileContentsTest extends TestCase
 
     public function test_the_byte_limit_drops_the_least_recently_read_first(): void
     {
-        $contents = new FileContents(10, 8);
+        $contents = new FileContentCache(10, 8);
         $this->write('a.txt', 'aaaa');
         $this->write('b.txt', 'bbbb');
         $this->write('c.txt', 'cccc');
@@ -108,7 +108,7 @@ final class FileContentsTest extends TestCase
 
     public function test_a_file_past_the_configured_file_limit_is_returned_but_never_kept(): void
     {
-        $contents = $this->app->make(FileContents::class);
+        $contents = $this->app->make(FileContentCache::class);
         $this->write('large.bin', str_repeat('x', 2 * 1024 * 1024));
 
         $this->assertSame(2 * 1024 * 1024, strlen($this->read($contents, 'large.bin')));
@@ -118,7 +118,7 @@ final class FileContentsTest extends TestCase
 
     public function test_two_paths_to_one_real_file_share_one_kept_copy(): void
     {
-        $contents = new FileContents(100, 50);
+        $contents = new FileContentCache(100, 50);
         $this->write('a.txt', 'first');
         symlink("{$this->folder}/a.txt", "{$this->folder}/link.txt");
 
@@ -130,7 +130,7 @@ final class FileContentsTest extends TestCase
 
     public function test_decoded_json_is_kept_and_a_parse_failure_keeps_nothing(): void
     {
-        $contents = new FileContents(100, 50);
+        $contents = new FileContentCache(100, 50);
         $this->write('good.json', '{"a": 1}');
         $this->write('bad.json', '{"a": ');
 
@@ -150,7 +150,7 @@ final class FileContentsTest extends TestCase
 
     public function test_a_dropped_file_is_loaded_again(): void
     {
-        $contents = new FileContents(100, 50);
+        $contents = new FileContentCache(100, 50);
         $this->write('a.txt', 'first');
         $this->read($contents, 'a.txt');
         $contents->drop($this->real('a.txt'));
@@ -161,7 +161,7 @@ final class FileContentsTest extends TestCase
 
     public function test_a_read_of_a_kept_file_keeps_its_digest(): void
     {
-        $contents = new FileContents(100, 50);
+        $contents = new FileContentCache(100, 50);
         $this->write('a.txt', 'first');
         $hashes = 0;
         $hasher = function () use (&$hashes) {
@@ -194,7 +194,7 @@ final class FileContentsTest extends TestCase
         return FileStat::of(FilePath::in(RootFolder::Temporary, $name), $this->real($name));
     }
 
-    private function read(FileContents $contents, string $name): string
+    private function read(FileContentCache $contents, string $name): string
     {
         return $contents->kept($this->digest($name), function () use ($name) {
             $this->loads++;
@@ -206,7 +206,7 @@ final class FileContentsTest extends TestCase
     /**
      * @return array<array-key, mixed>
      */
-    private function decode(FileContents $contents, string $name): array
+    private function decode(FileContentCache $contents, string $name): array
     {
         return $contents->decoded(
             $this->digest($name),

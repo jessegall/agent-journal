@@ -6,7 +6,7 @@ namespace App\Scripts\Data;
 
 use App\Profiles\Dtos\ProfileDefinition;
 use App\Profiles\Enums\ScriptOperandType;
-use App\Scripts\Contracts\InstructionRefusals;
+use App\Scripts\Contracts\InstructionRefusalCheck;
 
 /**
  * A text an instruction says.
@@ -24,7 +24,7 @@ final class TextOperand extends ScriptOperand
     }
 
     public function refusalFor(
-        InstructionRefusals $refusals,
+        InstructionRefusalCheck $refusals,
         ProfileDefinition $profile,
         string $keyword,
     ): string|null {

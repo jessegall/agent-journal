@@ -15,7 +15,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -33,9 +33,9 @@ use PhpOption\Option;
  * @method static SkillResolver<Option<Skill>> & OptionResolver<Skill> optionalById(string $id)
  * @method static SkillResolver<Collection<int, Skill>> & CollectionResolver<Skill> manyById(string ...$ids)
  * @method static SkillResolver<LengthAwarePaginator<int, Skill>> & PaginatorResolver<Skill> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<Skill, SkillResolver<Skill> & RecordResolver<Skill>, SkillResolver<Option<Skill>> & OptionResolver<Skill>, SkillResolver<Collection<int, Skill>> & CollectionResolver<Skill>, SkillResolver<LengthAwarePaginator<int, Skill>> & PaginatorResolver<Skill>> activeIn(string $environment, int $limit)
+ * @method static ScopedRecordSelection<Skill, SkillResolver<Skill> & RecordResolver<Skill>, SkillResolver<Option<Skill>> & OptionResolver<Skill>, SkillResolver<Collection<int, Skill>> & CollectionResolver<Skill>, SkillResolver<LengthAwarePaginator<int, Skill>> & PaginatorResolver<Skill>> activeIn(string $environment, int $limit)
  * @method static SkillResolver<bool> isKeyTaken(SkillKey $key)
- * @method static ScopedRecords<Skill, SkillResolver<Skill> & RecordResolver<Skill>, SkillResolver<Option<Skill>> & OptionResolver<Skill>, SkillResolver<Collection<int, Skill>> & CollectionResolver<Skill>, SkillResolver<LengthAwarePaginator<int, Skill>> & PaginatorResolver<Skill>> numbered(int $number)
+ * @method static ScopedRecordSelection<Skill, SkillResolver<Skill> & RecordResolver<Skill>, SkillResolver<Option<Skill>> & OptionResolver<Skill>, SkillResolver<Collection<int, Skill>> & CollectionResolver<Skill>, SkillResolver<LengthAwarePaginator<int, Skill>> & PaginatorResolver<Skill>> numbered(int $number)
  */
 class SkillResolver extends ModelResolver implements SubjectResolver
 {
@@ -47,9 +47,9 @@ class SkillResolver extends ModelResolver implements SubjectResolver
     /**
      * Every unretired skill visible in the environment, by key.
      *
-     * @return ScopedRecords<Skill, SkillResolver<Skill> & RecordResolver<Skill>, SkillResolver<Option<Skill>> & OptionResolver<Skill>, SkillResolver<Collection<int, Skill>> & CollectionResolver<Skill>, SkillResolver<LengthAwarePaginator<int, Skill>> & PaginatorResolver<Skill>>
+     * @return ScopedRecordSelection<Skill, SkillResolver<Skill> & RecordResolver<Skill>, SkillResolver<Option<Skill>> & OptionResolver<Skill>, SkillResolver<Collection<int, Skill>> & CollectionResolver<Skill>, SkillResolver<LengthAwarePaginator<int, Skill>> & PaginatorResolver<Skill>>
      */
-    protected static function scopeActiveIn(string $environment, int $limit): ScopedRecords
+    protected static function scopeActiveIn(string $environment, int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->visibleIn($environment)
@@ -79,9 +79,9 @@ class SkillResolver extends ModelResolver implements SubjectResolver
     /**
      * The skill with this journal number.
      *
-     * @return ScopedRecords<Skill, SkillResolver<Skill> & RecordResolver<Skill>, SkillResolver<Option<Skill>> & OptionResolver<Skill>, SkillResolver<Collection<int, Skill>> & CollectionResolver<Skill>, SkillResolver<LengthAwarePaginator<int, Skill>> & PaginatorResolver<Skill>>
+     * @return ScopedRecordSelection<Skill, SkillResolver<Skill> & RecordResolver<Skill>, SkillResolver<Option<Skill>> & OptionResolver<Skill>, SkillResolver<Collection<int, Skill>> & CollectionResolver<Skill>, SkillResolver<LengthAwarePaginator<int, Skill>> & PaginatorResolver<Skill>>
      */
-    protected static function scopeNumbered(int $number): ScopedRecords
+    protected static function scopeNumbered(int $number): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->numberedInJournal($number));
     }

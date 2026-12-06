@@ -12,9 +12,9 @@ use App\Agents\Inputs\ToolFinished;
 use App\Agents\Models\AgentSession;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Drivers\Hooks\Enums\ToolOutcome;
-use App\Drivers\Hooks\FinishedToolCalls;
-use App\Drivers\Inputs\Data\SessionStartDetails;
-use App\Drivers\Inputs\Dtos\CompactionDetails;
+use App\Drivers\Hooks\FinishedToolCallNotifier;
+use App\Drivers\Inputs\Data\SessionStartDetail;
+use App\Drivers\Inputs\Dtos\CompactionDetail;
 use App\Sessions\SessionTokenService;
 use App\States\Data\StackTarget;
 use App\Support\Inputs\Data\DriverToolInput;
@@ -96,8 +96,8 @@ final class TestSession
             hash('sha256', $type->value),
         );
         $input = $type === ContextStartType::Compact
-            ? new ContextCompacted($identity, new CompactionDetails('compaction-'.bin2hex(random_bytes(4))))
-            : new SessionStarted($identity, new SessionStartDetails('vendor-session', $type, null));
+            ? new ContextCompacted($identity, new CompactionDetail('compaction-'.bin2hex(random_bytes(4))))
+            : new SessionStarted($identity, new SessionStartDetail('vendor-session', $type, null));
         $target = new StackTarget($this->session->agent_id, $this->session->id);
         $this->context = $this->journal->replyHook($target, $input, TestJournal::testDriver())->context;
 
@@ -122,7 +122,7 @@ final class TestSession
             ),
             new ToolResult($tool, $outcome, new DriverToolInput($arguments)),
         );
-        $this->journal->service(FinishedToolCalls::class)->announce(
+        $this->journal->service(FinishedToolCallNotifier::class)->announce(
             new StackTarget($this->session->agent_id, $this->session->id),
             $input,
         );

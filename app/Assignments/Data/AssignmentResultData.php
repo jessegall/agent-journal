@@ -6,7 +6,7 @@ namespace App\Assignments\Data;
 
 use App\Assignments\AssignmentOutcome;
 use App\Assignments\Contracts\AssigneeRepository;
-use App\Support\AssignmentHolders;
+use App\Support\AssignmentHolderReader;
 use App\Support\AssignmentResult;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
@@ -34,7 +34,7 @@ final class AssignmentResultData extends Data
         return self::of($change, $assignees->holdersOf($change->currentAssignments()));
     }
 
-    public static function of(AssignmentResult $change, AssignmentHolders $holders): self
+    public static function of(AssignmentResult $change, AssignmentHolderReader $holders): self
     {
         $outcomes = array_map(
             fn (AssignmentOutcome $outcome) => self::outcomeData($outcome, $holders),
@@ -49,7 +49,7 @@ final class AssignmentResultData extends Data
         );
     }
 
-    private static function outcomeData(AssignmentOutcome $outcome, AssignmentHolders $holders): AssignmentOutcomeData
+    private static function outcomeData(AssignmentOutcome $outcome, AssignmentHolderReader $holders): AssignmentOutcomeData
     {
         $record = RecordHolder::of($outcome->record, $holders->forRecord($outcome->record));
 

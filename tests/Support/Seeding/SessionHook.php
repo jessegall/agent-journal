@@ -8,7 +8,7 @@ use App\Agents\Contracts\HookInput;
 use App\Agents\Inputs\AgentNarrated;
 use App\Agents\Inputs\ContextCompacted;
 use App\Agents\Inputs\Dtos\FileChange;
-use App\Agents\Inputs\Dtos\FileChanges;
+use App\Agents\Inputs\Dtos\FileChangeList;
 use App\Agents\Inputs\FileEditRequested;
 use App\Agents\Inputs\PromptSubmitted;
 use App\Agents\Inputs\SessionStarted;
@@ -18,10 +18,10 @@ use App\Agents\Inputs\StopRequested;
 use App\Agents\Inputs\ToolFinished;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Drivers\Hooks\Enums\ToolOutcome;
-use App\Drivers\Inputs\Data\SessionStartDetails;
-use App\Drivers\Inputs\Dtos\CompactionDetails;
-use App\Drivers\Inputs\Dtos\PromptDetails;
-use App\Drivers\Inputs\Dtos\StopDetails;
+use App\Drivers\Inputs\Data\SessionStartDetail;
+use App\Drivers\Inputs\Dtos\CompactionDetail;
+use App\Drivers\Inputs\Dtos\PromptDetail;
+use App\Drivers\Inputs\Dtos\StopDetail;
 use App\Processes\Enums\ShellDialect;
 use App\Skills\Enums\ReadEvidence;
 use App\States\Data\StackTarget;
@@ -75,7 +75,7 @@ final readonly class SessionHook
     {
         return new self('', 'hook-input', fn (HookIdentity $identity) => new SessionStarted(
             $identity,
-            new SessionStartDetails('vendor-session-1', ContextStartType::Start, null),
+            new SessionStartDetail('vendor-session-1', ContextStartType::Start, null),
         ));
     }
 
@@ -86,7 +86,7 @@ final readonly class SessionHook
     {
         return new self('', 'hook-input', fn (HookIdentity $identity) => new ContextCompacted(
             $identity,
-            new CompactionDetails('compaction-1'),
+            new CompactionDetail('compaction-1'),
         ));
     }
 
@@ -97,7 +97,7 @@ final readonly class SessionHook
     {
         return new self($text, 'hook-input', fn (HookIdentity $identity) => new PromptSubmitted(
             $identity,
-            new PromptDetails('prompt-1', $text, null),
+            new PromptDetail('prompt-1', $text, null),
         ));
     }
 
@@ -111,7 +111,7 @@ final readonly class SessionHook
         return new self(
             implode(',', $paths),
             'hook-input',
-            fn (HookIdentity $identity) => new FileEditRequested($identity, new FileChanges($changes)),
+            fn (HookIdentity $identity) => new FileEditRequested($identity, new FileChangeList($changes)),
         );
     }
 
@@ -140,7 +140,7 @@ final readonly class SessionHook
         return new self(
             'stop',
             "stop-{$turn}",
-            fn (HookIdentity $identity) => new StopRequested($identity, new StopDetails($turn, false, $closingWords)),
+            fn (HookIdentity $identity) => new StopRequested($identity, new StopDetail($turn, false, $closingWords)),
         );
     }
 
@@ -152,7 +152,7 @@ final readonly class SessionHook
         return new self(
             'stop again',
             'stop-again',
-            fn (HookIdentity $identity) => new StopRequested($identity, new StopDetails('turn-1', true, '')),
+            fn (HookIdentity $identity) => new StopRequested($identity, new StopDetail('turn-1', true, '')),
         );
     }
 

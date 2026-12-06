@@ -7,7 +7,7 @@ namespace App\Access;
 use App\Access\Models\User;
 use App\Actors\Contracts\ActiveActorCounter;
 use App\Agents\Status\Contracts\UserPresenceCounter;
-use App\Messages\Contracts\AdmittedRecipients;
+use App\Messages\Contracts\AdmittedAudience;
 use Carbon\CarbonImmutable;
 
 /**
@@ -17,7 +17,7 @@ use Carbon\CarbonImmutable;
 final readonly class PresentUserCounter implements ActiveActorCounter
 {
     public function __construct(
-        private AdmittedRecipients $recipients,
+        private AdmittedAudience $recipients,
         private UserPresenceCounter $presences,
     ) {}
 

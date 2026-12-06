@@ -7,7 +7,7 @@ namespace Tests\Machinery\Hooks;
 use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
 use App\Agents\Models\PendingAgentMessage;
-use App\Drivers\Hooks\Pipes\Answer\HandOverWaitingMessages;
+use App\Drivers\Hooks\Pipes\Answer\HandOverWaitingMessage;
 use App\Resolvers\Agents\PendingAgentMessageResolver;
 use App\States\AgentState;
 use App\States\StartPayloads\OutputStart;
@@ -22,7 +22,7 @@ use Tests\TestCase;
  * A message that waited for the agent is handed over at its next hook and stops waiting only once the saved reply
  * held its lines.
  */
-#[TestsMachinery(HandOverWaitingMessages::class)]
+#[TestsMachinery(HandOverWaitingMessage::class)]
 final class HandOverWaitingMessagesTest extends TestCase
 {
     use CommitsHookRecords;

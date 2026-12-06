@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use App\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
-use App\Profiles\Dtos\DraftExpectations;
+use App\Profiles\Dtos\DraftExpectation;
 use App\Profiles\Enums\CommandFolder;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\ProfileDraft;
@@ -20,7 +20,7 @@ use App\Scripts\Data\ScriptSource;
 use App\Scripts\Exceptions\InvalidScript;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 use Tests\TestCase;
 
 #[TestsCommand(SaveProfileDraftCommand::class)]
@@ -46,7 +46,7 @@ final class SaveProfileDraftTest extends TestCase
 
     public function test_numbered_saves_keep_one_revision_counter_and_refuse_invalid_source(): void
     {
-        $this->journal->actAsUserId(TestIds::of(1));
+        $this->journal->actAsUserId(TestId::of(1));
         $commands = $this->app->make(CommandBus::class);
         $profile = ProfileKey::fromString('draft-test');
 
@@ -67,11 +67,11 @@ final class SaveProfileDraftTest extends TestCase
         $this->assertSame(1, ProfileDraft::query()->count());
         $this->assertSame(2, ProfileDraftRevision::query()->count());
         $latest = ProfileDraftRevision::query()->where('revision', 2)->sole();
-        $this->assertSame(TestIds::of(1), $latest->getAttribute('author_id'));
+        $this->assertSame(TestId::of(1), $latest->getAttribute('author_id'));
         $this->assertSame($draft->toArray(), $latest->script_source->toArray());
         $this->assertSame(CommandFolder::Workspace, $latest->script_source->definitions()['tests']->folder);
         $actor = $this->journal->idleAgent('Editor', 'writing-subagent')->agentCalled('Editor');
-        $this->journal->actAsAgentIds($actor->id, TestIds::of(87));
+        $this->journal->actAsAgentIds($actor->id, TestId::of(87));
         $this->assertThrows(
             fn () => $commands->run(new ActivateProfilesCommand($this->proposal())),
             CommandAdmissionRefused::class,
@@ -80,12 +80,12 @@ final class SaveProfileDraftTest extends TestCase
 
     public function test_activation_refuses_the_whole_proposal_if_a_saved_draft_changed(): void
     {
-        $this->journal->actAsUserId(TestIds::of(1));
+        $this->journal->actAsUserId(TestId::of(1));
         $commands = $this->app->make(CommandBus::class);
         $profile = ProfileKey::fromString('draft-test');
 
         $commands->run(new SaveProfileDraftCommand($profile, 0, ScriptSource::none()));
-        $activation = new ActivateProfilesCommand($this->proposal(), DraftExpectations::fromOptions(['draft-test=1']));
+        $activation = new ActivateProfilesCommand($this->proposal(), DraftExpectation::fromOptions(['draft-test=1']));
         $first = $commands->run($activation)->get();
         $this->assertTrue($first->profiles[0]->script->after->isEmpty());
 

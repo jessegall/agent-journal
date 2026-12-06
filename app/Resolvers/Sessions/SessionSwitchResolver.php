@@ -15,7 +15,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -34,7 +34,7 @@ use PhpOption\Option;
  * @method static SessionSwitchResolver<Option<SessionSwitch>> & OptionResolver<SessionSwitch> optionalById(string $id)
  * @method static SessionSwitchResolver<Collection<int, SessionSwitch>> & CollectionResolver<SessionSwitch> manyById(string ...$ids)
  * @method static SessionSwitchResolver<LengthAwarePaginator<int, SessionSwitch>> & PaginatorResolver<SessionSwitch> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<SessionSwitch, SessionSwitchResolver<SessionSwitch> & RecordResolver<SessionSwitch>, SessionSwitchResolver<Option<SessionSwitch>> & OptionResolver<SessionSwitch>, SessionSwitchResolver<Collection<int, SessionSwitch>> & CollectionResolver<SessionSwitch>, SessionSwitchResolver<LengthAwarePaginator<int, SessionSwitch>> & PaginatorResolver<SessionSwitch>> for(AgentSession $session)
+ * @method static ScopedRecordSelection<SessionSwitch, SessionSwitchResolver<SessionSwitch> & RecordResolver<SessionSwitch>, SessionSwitchResolver<Option<SessionSwitch>> & OptionResolver<SessionSwitch>, SessionSwitchResolver<Collection<int, SessionSwitch>> & CollectionResolver<SessionSwitch>, SessionSwitchResolver<LengthAwarePaginator<int, SessionSwitch>> & PaginatorResolver<SessionSwitch>> for(AgentSession $session)
  */
 class SessionSwitchResolver extends ModelResolver implements SubjectResolver
 {
@@ -46,9 +46,9 @@ class SessionSwitchResolver extends ModelResolver implements SubjectResolver
     /**
      * The SessionSwitch records named for.
      *
-     * @return ScopedRecords<SessionSwitch, SessionSwitchResolver<SessionSwitch> & RecordResolver<SessionSwitch>, SessionSwitchResolver<Option<SessionSwitch>> & OptionResolver<SessionSwitch>, SessionSwitchResolver<Collection<int, SessionSwitch>> & CollectionResolver<SessionSwitch>, SessionSwitchResolver<LengthAwarePaginator<int, SessionSwitch>> & PaginatorResolver<SessionSwitch>>
+     * @return ScopedRecordSelection<SessionSwitch, SessionSwitchResolver<SessionSwitch> & RecordResolver<SessionSwitch>, SessionSwitchResolver<Option<SessionSwitch>> & OptionResolver<SessionSwitch>, SessionSwitchResolver<Collection<int, SessionSwitch>> & CollectionResolver<SessionSwitch>, SessionSwitchResolver<LengthAwarePaginator<int, SessionSwitch>> & PaginatorResolver<SessionSwitch>>
      */
-    protected static function scopeFor(AgentSession $session): ScopedRecords
+    protected static function scopeFor(AgentSession $session): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofSession($session->id));
     }

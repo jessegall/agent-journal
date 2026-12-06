@@ -9,12 +9,12 @@ use App\Domains\DomainRegistry;
 use Domain\Plans\Support\Plan\PlanStructureEditor;
 use Tests\Architecture\Support\BoundaryChecker;
 use Tests\Architecture\Support\BoundaryReport;
-use Tests\Architecture\Support\BoundaryRoots;
+use Tests\Architecture\Support\BoundaryRootList;
 use Tests\Architecture\Support\CompositionSite;
 use Tests\Architecture\Support\NamesUsedAnywhere;
-use Tests\Architecture\Support\ProjectRoots;
+use Tests\Architecture\Support\ProjectRootList;
 use Tests\Architecture\Support\Violation;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -29,7 +29,7 @@ final class DomainBoundaryTest extends TestCase
     public function test_no_domain_crosses_its_boundary(): void
     {
         $registry = $this->app->make(DomainRegistry::class);
-        $roots = ProjectRoots::fromComposer(base_path('composer.json'));
+        $roots = ProjectRootList::fromComposer(base_path('composer.json'));
         $violations = $this->checker($registry)->violations(NamesUsedAnywhere::usesIn($this->scannedFiles($registry), $roots));
 
         $this->assertNoResults($violations, BoundaryReport::of($violations, base_path()));
@@ -38,7 +38,7 @@ final class DomainBoundaryTest extends TestCase
     public function test_the_root_seeder_can_call_seeders_only(): void
     {
         $registry = $this->app->make(DomainRegistry::class);
-        $roots = ProjectRoots::fromComposer(base_path('composer.json'));
+        $roots = ProjectRootList::fromComposer(base_path('composer.json'));
         $seeder = base_path(CompositionSite::Seeders->value);
         $original = (string) file_get_contents($seeder);
         $planted = PlanStructureEditor::class;
@@ -66,7 +66,7 @@ final class DomainBoundaryTest extends TestCase
         file_put_contents($seeder, "<?php\n\nnamespace Database\\Seeders;\n\nuse {$private};\n");
 
         try {
-            $roots = ProjectRoots::fromComposer(base_path('composer.json'));
+            $roots = ProjectRootList::fromComposer(base_path('composer.json'));
             $files = $this->scannedFiles($registry);
             $violations = $this->checker($registry)->violations(NamesUsedAnywhere::usesIn([$route, $seeder], $roots));
             $flagged = array_values(array_unique(array_map(fn (Violation $violation) => $violation->file, $violations)));
@@ -91,25 +91,25 @@ final class DomainBoundaryTest extends TestCase
      */
     private function scannedFiles(DomainRegistry $registry): array
     {
-        $extra = new BoundaryRoots($registry->all(), base_path());
-        $folders = [app_path(), ...DomainFiles::domainCode(), ...$extra->folders()];
+        $extra = new BoundaryRootList($registry->all(), base_path());
+        $folders = [app_path(), ...DomainFileReader::domainCode(), ...$extra->folders()];
 
-        return array_values(array_diff(DomainFiles::in($folders), CompositionSite::files(base_path())));
+        return array_values(array_diff(DomainFileReader::in($folders), CompositionSite::files(base_path())));
     }
 
     private function checker(DomainRegistry $registry): BoundaryChecker
     {
         return new BoundaryChecker(
             $registry->all(),
-            ProjectRoots::fromComposer(base_path('composer.json')),
-            new BoundaryRoots($registry->all(), base_path()),
+            ProjectRootList::fromComposer(base_path('composer.json')),
+            new BoundaryRootList($registry->all(), base_path()),
         );
     }
 
     public function test_the_composition_files_name_only_what_they_compose(): void
     {
         $registry = $this->app->make(DomainRegistry::class);
-        $roots = ProjectRoots::fromComposer(base_path('composer.json'));
+        $roots = ProjectRootList::fromComposer(base_path('composer.json'));
 
         $violations = new BoundaryChecker($registry->all(), $roots)
             ->compositionViolations(NamesUsedAnywhere::usesIn(CompositionSite::files(base_path()), $roots), base_path());

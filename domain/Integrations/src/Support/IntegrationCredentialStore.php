@@ -7,7 +7,7 @@ namespace Domain\Integrations\Support;
 use App\Actors\ActorReference;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Permissions;
+use App\Support\Files\Enums\Permission;
 use App\Support\Files\Enums\RootFolder;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Exceptions\CredentialKeyMissing;
@@ -48,7 +48,7 @@ final readonly class IntegrationCredentialStore
         $boundTo = $this->boundTo($reference, $owner, $provider);
         $sealed = sodium_crypto_aead_xchacha20poly1305_ietf_encrypt($credential, $boundTo, $randomPrefix, $this->key());
 
-        $this->files->create($this->fileOf($reference), $randomPrefix.$sealed, Permissions::OwnerOnly);
+        $this->files->create($this->fileOf($reference), $randomPrefix.$sealed, Permission::OwnerOnly);
 
         return $reference;
     }

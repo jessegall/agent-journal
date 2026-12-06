@@ -6,7 +6,7 @@ namespace Domain\Plans\Mcp\Resources;
 
 use App\Access\Contracts\ReadGrant;
 use App\Mcp\Resources\JournalResource;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Support\Reads\Data\ReadRequest;
 use Domain\Plans\Support\Mcp\PlanReadResult;
 use Laravel\Mcp\Request;
@@ -33,9 +33,9 @@ final class PlanResource extends JournalResource implements HasUriTemplate
 
     protected function read(Request $request): Response
     {
-        $planId = ToolArguments::uriId($request);
+        $planId = ToolArgumentSet::uriId($request);
 
-        $view = ToolArguments::query($this->name(), $request, ['view', 'continuation']);
+        $view = ToolArgumentSet::query($this->name(), $request, ['view', 'continuation']);
 
         $this->reads->assertAllowed(ReadRequest::forRecord(PlanReadResult::TOOL, PlanReadResult::ID_ARGUMENT, $planId));
 

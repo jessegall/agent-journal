@@ -10,7 +10,7 @@ use PHPUnit\Framework\AssertionFailedError;
 use RuntimeException;
 use Tests\Fixtures\Communication\FailingMessageListener;
 use Tests\Fixtures\Contracts\RecordRenamed;
-use Tests\Support\Bus\RecordedListenerFailures;
+use Tests\Support\Bus\RecordedListenerFailureSink;
 use Tests\TestCase;
 
 /**
@@ -71,11 +71,11 @@ final class RecordedListenerFailuresTest extends TestCase
         $recorder->assertAllExpected();
     }
 
-    private function recorder(): RecordedListenerFailures
+    private function recorder(): RecordedListenerFailureSink
     {
         Exceptions::fake();
 
-        return new RecordedListenerFailures($this->app);
+        return new RecordedListenerFailureSink($this->app);
     }
 
     private function failureOf(string $listener): CommittedFactListenerFailed

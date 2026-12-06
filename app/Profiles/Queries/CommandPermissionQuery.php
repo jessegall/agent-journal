@@ -15,9 +15,9 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Agents\Scopes\LiveSessionScope;
 use App\Resolvers\Profiles\PermissionRevocationResolver;
 use App\Sessions\Contracts\ProfileRepository;
-use App\Sessions\Data\ProcessGrants;
+use App\Sessions\Data\ProcessGrant;
 use App\Sessions\Exceptions\ProfileRetired;
-use App\Shell\Dtos\ShellPermissions;
+use App\Shell\Dtos\ShellPermission;
 use App\Support\Resolver\Attributes\Resolver;
 
 /**
@@ -36,13 +36,13 @@ final readonly class CommandPermissionQuery implements CommandPermissionResolver
         private AgentSessionResolver $agentSessionResolver,
     ) {}
 
-    public function forCurrentSession(): ShellPermissions
+    public function forCurrentSession(): ShellPermission
     {
         $authority = $this->actors->authority();
 
         if (! $authority instanceof StartProfileAuthority) {
             return $this->permissionRevocationResolver->afterRevocations(
-                ShellPermissions::granted($authority->description(), ProcessGrants::everything()),
+                ShellPermission::granted($authority->description(), ProcessGrant::everything()),
             )->resolve();
         }
 
@@ -52,7 +52,7 @@ final readonly class CommandPermissionQuery implements CommandPermissionResolver
     /**
      * @throws ActorNotAllowed
      */
-    public function forActor(ActorReference $actor): ShellPermissions
+    public function forActor(ActorReference $actor): ShellPermission
     {
         if ($this->actors->hasActor() && $this->actors->actor()->isSameAs($actor)) {
             return $this->forCurrentSession();
@@ -80,11 +80,11 @@ final readonly class CommandPermissionQuery implements CommandPermissionResolver
         return $this->grantedBy($profile);
     }
 
-    private function grantedBy(ProfileSnapshot $profile): ShellPermissions
+    private function grantedBy(ProfileSnapshot $profile): ShellPermission
     {
         $source = "profile:{$profile->key}@{$profile->revision}";
 
-        $granted = ShellPermissions::granted($source, $profile->processGrants());
+        $granted = ShellPermission::granted($source, $profile->processGrants());
 
         return $this->permissionRevocationResolver->afterRevocations($granted)->resolve();
     }

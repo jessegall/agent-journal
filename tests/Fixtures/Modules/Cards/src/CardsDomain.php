@@ -12,7 +12,7 @@ use App\Bus\Contracts\CommandMiddlewareProvider;
 use App\Bus\Contracts\CommandProvider;
 use App\Bus\MiddlewareDeclaration;
 use App\Domains\Domain;
-use Tests\Fixtures\Modules\Cards\CommandMiddleware\RecordCards;
+use Tests\Fixtures\Modules\Cards\CommandMiddleware\RecordCard;
 use Tests\Fixtures\Modules\Cards\Commands\DealCards\DealCardsCommand;
 use Tests\Fixtures\Modules\Cards\Commands\DrawCard\DrawCardCommand;
 use Tests\Fixtures\Modules\Cards\Commands\QueueCard\QueueCardCommand;
@@ -52,7 +52,7 @@ final class CardsDomain extends Domain implements CommandMiddlewareProvider, Com
 
     public function commandMiddleware(): array
     {
-        return [MiddlewareDeclaration::around(RecordCards::class, CommandScope::all())];
+        return [MiddlewareDeclaration::around(RecordCard::class, CommandScope::all())];
     }
 
     public function policies(): array

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Seeding;
 
-use App\Access\AccessSettings;
+use App\Access\AccessConfiguration;
 use App\Actors\Contracts\CurrentActor;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
@@ -34,7 +34,7 @@ final class TestJournalActorsTest extends TestCase
     {
         $this->journal->owner()->user('Sam')->actAs('Sam');
 
-        $this->assertSame($this->journal->ownerUser()->id, $this->app->make(AccessSettings::class)->ownerId);
+        $this->assertSame($this->journal->ownerUser()->id, $this->app->make(AccessConfiguration::class)->ownerId);
         $this->assertSame($this->journal->userCalled('Sam')->id, $this->app->make('auth')->guard()->id());
     }
 

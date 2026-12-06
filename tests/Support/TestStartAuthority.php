@@ -8,13 +8,13 @@ use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Dtos\PolicyDefinition;
 use App\Access\Dtos\StartProfileAuthority;
 use App\Agents\Models\Agent;
-use App\Profiles\BuiltInAuthorizations;
+use App\Profiles\BuiltInAuthorizationCatalogue;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Enums\ModelTier;
 use App\Sessions\Contracts\ProfileRepository;
 use Illuminate\Container\Container;
-use Tests\Fixtures\Profiles\TestStartPolicies;
+use Tests\Fixtures\Profiles\TestStartPolicy;
 
 /**
  * The authority an agent acts under in a test that sets it by hand: the pinned built-in profile of its kind, with the
@@ -72,8 +72,8 @@ final class TestStartAuthority
             'base' => $type,
             'instructions' => 'Work as the test asks.',
             'preferredTier' => ModelTier::Inventive,
-            'start' => TestStartPolicies::for($type),
-            'authorization' => BuiltInAuthorizations::for($type, $definitions),
+            'start' => TestStartPolicy::for($type),
+            'authorization' => BuiltInAuthorizationCatalogue::for($type, $definitions),
         ]));
     }
 }

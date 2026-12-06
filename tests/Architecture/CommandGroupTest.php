@@ -19,7 +19,7 @@ use Tests\Fixtures\CommandGroups\Notes\Commands\TagNote\TagNoteCommand;
 use Tests\Fixtures\CommandGroups\Notes\NoteCommand;
 use Tests\Fixtures\CommandGroups\Pins\PinCommand;
 use Tests\Fixtures\CommandGroups\Tags\TagEntity;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -46,7 +46,7 @@ final class CommandGroupTest extends TestCase
 
     public function test_only_the_commands_in_the_baseline_are_outside_their_group(): void
     {
-        $faults = self::faultsIn([app_path(), ...DomainFiles::domainCode()]);
+        $faults = self::faultsIn([app_path(), ...DomainFileReader::domainCode()]);
 
         $this->assertSame(CommandGroupBaseline::remaining(), $faults);
     }

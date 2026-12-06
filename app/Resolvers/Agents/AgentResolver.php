@@ -17,7 +17,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -44,12 +44,12 @@ use PhpOption\Option;
  * @method static AgentResolver<list<Agent>> workingIn(string $projectId)
  * @method static AgentResolver<LengthAwarePaginator<int, Agent>> listedOutsideProject(string $projectId, int $page)
  * @method static AgentResolver<list<string>> namesFor(list<string> $ids)
- * @method static ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> unretiredWithId(string $id)
- * @method static ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> oldestFirstAmong(list<string> $ids)
+ * @method static ScopedRecordSelection<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> unretiredWithId(string $id)
+ * @method static ScopedRecordSelection<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> oldestFirstAmong(list<string> $ids)
  * @method static AgentResolver<list<string>> childIdsFor(string $agentId)
  * @method static AgentResolver<array<string, string>> namesById(list<string> $ids)
- * @method static ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> holdingDefaultInbox(string $inboxId)
- * @method static ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> unretiredOnPage(IdListPage $page)
+ * @method static ScopedRecordSelection<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> holdingDefaultInbox(string $inboxId)
+ * @method static ScopedRecordSelection<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> unretiredOnPage(IdListPage $page)
  */
 class AgentResolver extends ModelResolver implements SubjectResolver
 {
@@ -271,9 +271,9 @@ class AgentResolver extends ModelResolver implements SubjectResolver
     /**
      * The agent when it is not retired.
      *
-     * @return ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>>
+     * @return ScopedRecordSelection<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>>
      */
-    protected static function scopeUnretiredWithId(string $id): ScopedRecords
+    protected static function scopeUnretiredWithId(string $id): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id)->unretired());
     }
@@ -282,9 +282,9 @@ class AgentResolver extends ModelResolver implements SubjectResolver
      * These agents, oldest first.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>>
+     * @return ScopedRecordSelection<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>>
      */
-    protected static function scopeOldestFirstAmong(array $ids): ScopedRecords
+    protected static function scopeOldestFirstAmong(array $ids): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->oldestFirst());
     }
@@ -334,9 +334,9 @@ class AgentResolver extends ModelResolver implements SubjectResolver
     /**
      * The agent whose default inbox this is.
      *
-     * @return ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>>
+     * @return ScopedRecordSelection<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>>
      */
-    protected static function scopeHoldingDefaultInbox(string $inboxId): ScopedRecords
+    protected static function scopeHoldingDefaultInbox(string $inboxId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->holdingDefaultInbox($inboxId));
     }
@@ -344,9 +344,9 @@ class AgentResolver extends ModelResolver implements SubjectResolver
     /**
      * The agents not retired on this id page, oldest first.
      *
-     * @return ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>>
+     * @return ScopedRecordSelection<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>>
      */
-    protected static function scopeUnretiredOnPage(IdListPage $page): ScopedRecords
+    protected static function scopeUnretiredOnPage(IdListPage $page): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->unretired()->oldestFirst()->onIdPage($page));
     }

@@ -10,7 +10,7 @@ use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Exceptions\ChatSourceRefused;
 use Domain\Chat\Models\ChatMessage;
-use Domain\Chat\Tests\Fixtures\ChatFixtures;
+use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -36,8 +36,8 @@ final class CreateChatMessageTest extends TestCase
         parent::setUp();
 
         $this->journal->owner()->agent('Planner');
-        $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Planner');
-        $this->chat = $this->journal->fixtures(ChatFixtures::class)->pairChatOf('Owner', 'Planner');
+        $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Planner');
+        $this->chat = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatOf('Owner', 'Planner');
     }
 
     public function test_an_authored_record_shows_in_the_chat_as_a_message_of_its_type(): void

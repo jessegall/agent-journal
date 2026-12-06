@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Shell\Commands\ApproveSample;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Processes\EvidenceRuns;
+use App\Processes\EvidenceRunIssuer;
 use App\Resolvers\Shell\RuleProposalResolver;
 use App\Resolvers\Shell\RuleProposalRevisionResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
@@ -24,7 +24,7 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class ApproveSampleHandler implements CommandHandler
 {
     public function __construct(
-        private EvidenceRuns $evidence,
+        private EvidenceRunIssuer $evidence,
         #[Locked]
         private ShellRequestResolver $shellRequestResolver,
         #[Resolver]

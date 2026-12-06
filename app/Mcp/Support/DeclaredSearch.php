@@ -39,7 +39,7 @@ final readonly class DeclaredSearch
         private SearchOwnerService $owners,
     ) {}
 
-    public function search(ToolArguments $arguments): ToolResult
+    public function search(ToolArgumentSet $arguments): ToolResult
     {
         $continuation = $arguments->optionalString('continuation');
 
@@ -176,7 +176,7 @@ final readonly class DeclaredSearch
         return substr_count($continuation, '.') === 1;
     }
 
-    private function requestFrom(ToolArguments $arguments, string|null $continuation): SearchRequest
+    private function requestFrom(ToolArgumentSet $arguments, string|null $continuation): SearchRequest
     {
         $query = $arguments->optionalString('query');
         $within = $arguments->optionalString('within');

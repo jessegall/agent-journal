@@ -6,7 +6,7 @@ namespace Domain\Reminders\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalWriteTool;
 use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -33,7 +33,7 @@ final class CreateReminderTool extends JournalWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): CreateReminderCommand
+    protected function command(ToolArgumentSet $arguments): CreateReminderCommand
     {
         return new CreateReminderCommand($arguments->text('title'), $arguments->text('due_at'));
     }

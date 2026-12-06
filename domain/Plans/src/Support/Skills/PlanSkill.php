@@ -7,7 +7,7 @@ namespace Domain\Plans\Support\Skills;
 use App\Skills\Conditions\SkillConditionFactory;
 use App\Skills\Contracts\MandatorySkill;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Dtos\SkillSections;
+use App\Skills\Dtos\SkillSectionList;
 
 /**
  * The Plans domain's skill: what a plan is and how its work is held.
@@ -34,8 +34,8 @@ final class PlanSkill implements MandatorySkill
         return SkillConditionFactory::everyone();
     }
 
-    public function sections(): SkillSections
+    public function sections(): SkillSectionList
     {
-        return SkillSections::fromFile('plans.md');
+        return SkillSectionList::fromFile('plans.md');
     }
 }

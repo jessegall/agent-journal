@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Accounts\AccountOwnerCheck;
 use App\Http\Handover\OneTimeCode;
-use App\Http\Navigation\DeclaredPages;
+use App\Http\Navigation\DeclaredPageCatalogue;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Http\Controllers\CancelGithubCloneController;
 use Domain\Integrations\Http\Controllers\ConnectGithubTokenController;
@@ -21,7 +21,7 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Integrations']
     Route::get('integrations', IntegrationsController::class)
         ->name('integrations.list')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
     Route::get('integrations/{integration}', IntegrationsController::class)
         ->whereIn('integration', array_column(IntegrationProvider::cases(), 'value'))

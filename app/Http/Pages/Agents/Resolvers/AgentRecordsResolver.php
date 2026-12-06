@@ -7,7 +7,7 @@ namespace App\Http\Pages\Agents\Resolvers;
 use App\Agents\Contracts\AgentRecordList;
 use App\Agents\Data\AgentItemPageData;
 use App\Http\ChildPages\ChildPageRegistry;
-use App\Http\Contracts\ScrollPages;
+use App\Http\Contracts\ScrollPageResolver;
 use App\Http\Layouts\Agents\AgentRecordsPageLayout;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
 use App\Http\Pages\PageDataResolver;
@@ -23,10 +23,10 @@ use Inertia\ScrollMetadata;
  *
  * @extends PageDataResolver<AgentItemPageData>
  *
- * @implements ScrollPages<AgentItemPageData>
+ * @implements ScrollPageResolver<AgentItemPageData>
  */
 #[Scoped]
-final class AgentRecordsResolver extends PageDataResolver implements ScrollPages
+final class AgentRecordsResolver extends PageDataResolver implements ScrollPageResolver
 {
     public function __construct(
         private readonly ChildPageRegistry $children,

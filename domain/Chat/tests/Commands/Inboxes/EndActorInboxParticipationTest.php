@@ -8,7 +8,7 @@ use App\Actors\ActorReference;
 use App\Inboxes\Commands\EndActorInboxParticipation\EndActorInboxParticipationCommand;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Tests\Fixtures\ChatFixtures;
+use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
@@ -31,7 +31,7 @@ final class EndActorInboxParticipationTest extends TestCase
 
     public function test_the_actor_leaves_its_chats_once(): void
     {
-        $chats = $this->journal->owner()->user('Guest')->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Guest');
+        $chats = $this->journal->owner()->user('Guest')->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Guest');
         $chat = $chats->pairChatOf('Owner', 'Guest');
         $guest = ActorReference::of($this->journal->userCalled('Guest'));
 

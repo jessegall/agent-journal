@@ -15,21 +15,21 @@ use App\Settings\Commands\SetIntegerChoice\SetIntegerChoiceCommand;
 use App\Settings\Commands\SetIntegerSetting\SetIntegerSettingCommand;
 use App\Settings\Commands\SetStringChoice\SetStringChoiceCommand;
 use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
-use App\Settings\Contracts\SettingCommands as SettingCommandsContract;
-use App\Settings\CoreSettings;
+use App\Settings\Contracts\SettingCommandFactory as SettingCommandsContract;
+use App\Settings\CoreSettingCatalogue;
 use App\Settings\Declarations\IntegerSetting;
 use App\Settings\Dtos\Decimal;
 use App\Settings\Dtos\GroupReference;
 use App\Settings\Dtos\SettingReference;
 use App\Settings\Exceptions\SettingHandleUnknown;
 use App\Settings\Exceptions\SettingValueInvalid;
-use App\Settings\Setting\SettingCommands;
+use App\Settings\Setting\SettingCommandFactory;
 use App\Support\Reflection\CatalogueReflectorFactory;
 use Illuminate\Validation\ValidationException;
 use Tests\Fixtures\Domains\Reviews\Enums\ReviewLevel;
 use Tests\Fixtures\Domains\Reviews\Enums\ReviewMode;
 use Tests\Fixtures\Domains\Reviews\ReviewsDomain;
-use Tests\Fixtures\Domains\Reviews\Settings\ReviewSettings;
+use Tests\Fixtures\Domains\Reviews\Settings\ReviewSetting;
 use Tests\TestCase;
 
 /**
@@ -40,14 +40,14 @@ final class SettingCommandsTest extends TestCase
 {
     private SettingCommandsContract $commands;
 
-    private ReviewSettings $reviews;
+    private ReviewSetting $reviews;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $registry = DomainRegistry::from([ReviewsDomain::class])->settingDeclarations(new CoreSettings());
-        $this->commands = new SettingCommands($registry, new CatalogueReflectorFactory());
+        $registry = DomainRegistry::from([ReviewsDomain::class])->settingDeclarations(new CoreSettingCatalogue());
+        $this->commands = new SettingCommandFactory($registry, new CatalogueReflectorFactory());
         $this->reviews = $registry->definition('Reviews');
     }
 

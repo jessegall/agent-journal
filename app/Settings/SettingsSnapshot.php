@@ -29,7 +29,7 @@ final readonly class SettingsSnapshot implements SettingsSnapshotContract
 
     public int $revision;
 
-    public function __construct(private StoredSettings $stored)
+    public function __construct(private StoredSettingSet $stored)
     {
         $this->owner = $stored->owner;
         $this->revision = $stored->revision;

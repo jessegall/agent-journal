@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\ModelWrite;
-use Tests\Architecture\Support\ModelWrites;
+use Tests\Architecture\Support\ModelWriteRule;
 use Tests\Architecture\Support\ModelWriteScan;
 use Tests\Support\JudgesFixtureFiles;
 use Tests\Support\ScanCache\ParsedFile;
@@ -63,7 +63,7 @@ final class ModelSameRecordTest extends TestCase
 
     public function test_every_model_writes_only_its_record_or_waits_on_its_frozen_list(): void
     {
-        $found = ModelWrites::across(base_path());
+        $found = ModelWriteRule::across(base_path());
 
         $this->assertSame(
             $found->frozenMethods(),
@@ -96,7 +96,7 @@ final class ModelSameRecordTest extends TestCase
     private function violationLines(string $fixture): array
     {
         $folders = [base_path(self::FIXTURES.'/Models'), base_path(self::RAW_FIXTURES)];
-        $found = ModelWrites::in(base_path(), $folders)->writes();
+        $found = ModelWriteRule::in(base_path(), $folders)->writes();
         $inFixture = array_filter($found, fn (ModelWrite $write) => $write->path === $fixture);
 
         return array_values(array_map(

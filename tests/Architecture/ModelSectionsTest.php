@@ -67,7 +67,7 @@ final class ModelSectionsTest extends TestCase
 
     public function test_an_accessor_outside_accessors_and_a_plain_method_inside_it_are_flagged(): void
     {
-        $output = $this->checkOutput('tests/Fixtures/ModelSections/AccessorOutsideAccessors.php');
+        $output = $this->checkOutput('tests/Fixtures/ModelSections/AccessorOutsideAccessorSection.php');
 
         $this->assertStringContainsString(self::MISPLACED_ACCESSOR, $output);
         $this->assertStringContainsString(self::PLAIN_METHOD_IN_ACCESSORS, $output);
@@ -84,7 +84,7 @@ final class ModelSectionsTest extends TestCase
 
     public function test_an_assert_outside_asserts_and_a_plain_method_inside_it_are_flagged(): void
     {
-        $output = $this->checkOutput('tests/Fixtures/ModelSections/AssertOutsideAsserts.php');
+        $output = $this->checkOutput('tests/Fixtures/ModelSections/AssertOutsideAssertSection.php');
 
         $this->assertStringContainsString(self::MISPLACED_ASSERT, $output);
         $this->assertStringContainsString(self::PLAIN_METHOD_IN_ASSERTS, $output);
@@ -107,7 +107,7 @@ final class ModelSectionsTest extends TestCase
 
     public function test_an_assert_judging_a_read_and_an_assert_after_the_work_are_flagged(): void
     {
-        $output = $this->checkOutput('tests/Fixtures/ModelSections/AssertsThatJudgeReads.php');
+        $output = $this->checkOutput('tests/Fixtures/ModelSections/AssertThatJudgesRead.php');
 
         $this->assertStringContainsString(self::NULLABLE_ASSERT, $output);
         $this->assertStringContainsString(self::JUDGED_READ, $output);
@@ -136,7 +136,7 @@ final class ModelSectionsTest extends TestCase
 
     public function test_an_accessor_in_accessors_is_clean(): void
     {
-        $this->assertNoResults(trim($this->checkOutput('tests/Fixtures/ModelSections/AccessorInAccessors.php')));
+        $this->assertNoResults(trim($this->checkOutput('tests/Fixtures/ModelSections/AccessorInAccessorSection.php')));
     }
 
     private function checkOutput(string $path): string

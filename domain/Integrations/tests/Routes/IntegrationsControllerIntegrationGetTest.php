@@ -7,7 +7,7 @@ namespace Domain\Integrations\Tests\Routes;
 use App\Support\Files\Enums\RootFolder;
 use Domain\Integrations\Http\Pages\Integrations\IntegrationsPage;
 use Domain\Integrations\IntegrationsDomain;
-use Domain\Integrations\Tests\Fixtures\IntegrationFixtures;
+use Domain\Integrations\Tests\Fixtures\IntegrationFixtureBuilder;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia;
@@ -42,7 +42,7 @@ final class IntegrationsControllerIntegrationGetTest extends GuardedRouteEntryTe
             fn (AssertableInertia $page) => $page->component(IntegrationsPage::COMPONENT)->where('github', null)->etc(),
         );
 
-        $journal->fixtures(IntegrationFixtures::class)->githubAccount('Owner', 'octo-owner');
+        $journal->fixtures(IntegrationFixtureBuilder::class)->githubAccount('Owner', 'octo-owner');
 
         $journal->get('integrations.integration', ['integration' => 'github'])->assertInertia(
             fn (AssertableInertia $page) => $page->where('github.login', 'octo-owner')->has('github.source')->where('layout.selectedKey', 'github')->etc(),
@@ -52,7 +52,7 @@ final class IntegrationsControllerIntegrationGetTest extends GuardedRouteEntryTe
     public function test_the_connected_account_lists_the_repositories_it_reads_after_the_page_shows(): void
     {
         $journal = $this->journal->owner();
-        $journal->fixtures(IntegrationFixtures::class)->githubAccount('Owner', 'octo-owner');
+        $journal->fixtures(IntegrationFixtureBuilder::class)->githubAccount('Owner', 'octo-owner');
         $listed = (string) file_get_contents(dirname(__DIR__).'/Fixtures/Github/repositories.json');
         Http::fake(['api.github.com/user/repos*' => Http::response($listed, 200, ['Content-Type' => 'application/json'])]);
 
@@ -65,7 +65,7 @@ final class IntegrationsControllerIntegrationGetTest extends GuardedRouteEntryTe
                     ->where('repositories.hasNextPage', false),
             ),
         );
-        Http::assertSent(fn (Request $request) => $request->hasHeader('Authorization', 'Bearer '.IntegrationFixtures::TOKEN));
+        Http::assertSent(fn (Request $request) => $request->hasHeader('Authorization', 'Bearer '.IntegrationFixtureBuilder::TOKEN));
     }
 
     protected static function bootedDomains(): array

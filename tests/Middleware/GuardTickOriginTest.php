@@ -15,8 +15,8 @@ use App\Resolvers\Agents\EngineFrameTimeResolver;
 use App\Sessions\Commands\CertifyPassedStops\CertifyPassedStopsCommand;
 use App\States\Data\StackTarget;
 use App\States\Engine\Engine\EnginePass;
-use App\States\Engine\FrameBaselines;
-use App\States\Engine\Support\Ticks\TickCommands;
+use App\States\Engine\FrameBaselineClock;
+use App\States\Engine\Support\Ticks\TickCommandList;
 use App\States\Engine\TickDelivery;
 use App\States\Engine\Ticks\TickContext;
 use App\States\StateLoading\RegisteredStateType;
@@ -83,7 +83,7 @@ final class GuardTickOriginTest extends TestCase
     {
         $stack = $this->tickingStack('test.ticking', ['a'], $this->entry);
         $target = new StackTarget($stack->agent_id, $stack->session_id);
-        $this->script->scripts['a'] = fn (TickContext $tick) => TickCommands::of(
+        $this->script->scripts['a'] = fn (TickContext $tick) => TickCommandList::of(
             new SaveFrameTimesCommand([FrameSettlement::at($target, $stack->id, 'effect-of-a', $tick->now)]),
             new CertifyPassedStopsCommand(),
         );
@@ -92,14 +92,14 @@ final class GuardTickOriginTest extends TestCase
 
         $this->assertArrayHasKey('effect-of-a', EngineFrameTimeResolver::settledAtFor(['effect-of-a'])->resolve());
         $this->assertSame([], EngineFrameTimeResolver::settledAtFor(['a'])->resolve());
-        $this->assertFalse($this->app->make(FrameBaselines::class)->has('a'));
+        $this->assertFalse($this->app->make(FrameBaselineClock::class)->has('a'));
     }
 
     public function test_a_tick_of_finished_work_commits_none_of_its_commands_and_settles(): void
     {
         $stack = $this->tickingStack('test.ticking', ['a'], $this->entry);
         $target = new StackTarget($stack->agent_id, $stack->session_id);
-        $this->script->scripts['a'] = fn (TickContext $tick) => TickCommands::of(
+        $this->script->scripts['a'] = fn (TickContext $tick) => TickCommandList::of(
             new SaveFrameTimesCommand([FrameSettlement::at($target, $stack->id, 'effect-of-a', $tick->now)]),
         );
         $this->guard->finishedSubjects = ['a'];
@@ -108,17 +108,17 @@ final class GuardTickOriginTest extends TestCase
 
         $this->assertSame([], EngineFrameTimeResolver::settledAtFor(['effect-of-a'])->resolve());
         $this->assertSame(['a'], array_map(fn ($subject) => $subject->subjectId(), $this->guard->checked));
-        $this->assertTrue($this->app->make(FrameBaselines::class)->has('a'));
+        $this->assertTrue($this->app->make(FrameBaselineClock::class)->has('a'));
     }
 
     public function test_a_ticks_commands_are_judged_under_its_target_agents_project(): void
     {
         $stack = $this->tickingStack('test.ticking', ['a'], $this->entry);
         $seen = [];
-        $this->script->scripts['a'] = function () use (&$seen): TickCommands {
+        $this->script->scripts['a'] = function () use (&$seen): TickCommandList {
             $seen[] = $this->app->make(CurrentProject::class)->selection();
 
-            return TickCommands::of(new CertifyPassedStopsCommand());
+            return TickCommandList::of(new CertifyPassedStopsCommand());
         };
 
         $this->passAt(0.0);

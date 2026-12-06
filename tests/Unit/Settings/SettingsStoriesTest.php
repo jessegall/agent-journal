@@ -4,25 +4,25 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Settings;
 
-use App\Access\AccessSettings;
+use App\Access\AccessConfiguration;
 use App\Access\Dtos\OwnerAuthority;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Domains\DomainRegistry;
-use App\Settings\Contracts\SettingCommands as SettingCommandsContract;
+use App\Settings\Contracts\SettingCommandFactory as SettingCommandsContract;
 use App\Settings\Contracts\SettingsDefinition;
-use App\Settings\CoreSettings;
+use App\Settings\CoreSettingCatalogue;
 use App\Settings\Declarations\SettingGroup;
 use App\Settings\Declarations\StringSetting;
 use App\Settings\Exceptions\SettingDeclarationInvalid;
-use App\Settings\Setting\SettingCommands;
+use App\Settings\Setting\SettingCommandFactory;
 use App\Settings\Setting\SettingRegistry;
 use App\Support\Reflection\CatalogueReflectorFactory;
 use Tests\Fixtures\Domains\Books\BooksDomain;
 use Tests\Fixtures\Domains\Reviews\ReviewsDomain;
-use Tests\Fixtures\Domains\Reviews\Settings\ReviewSettings;
+use Tests\Fixtures\Domains\Reviews\Settings\ReviewSetting;
 use Tests\Support\Settings\ChangesReviewsSettings;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 use Tests\Support\UsesSecondConnection;
 use Tests\TestCase;
 
@@ -39,7 +39,7 @@ final class SettingsStoriesTest extends TestCase
     /**
      * The bus commits the settings commands for real, so this table is emptied around each test.
      */
-    private ReviewSettings $reviews;
+    private ReviewSetting $reviews;
 
     private SettingCommandsContract $commands;
 
@@ -49,13 +49,13 @@ final class SettingsStoriesTest extends TestCase
 
         $registry = DomainRegistry::from(
             [ReviewsDomain::class, BooksDomain::class],
-        )->settingDeclarations(new CoreSettings());
+        )->settingDeclarations(new CoreSettingCatalogue());
 
         $this->app->instance(SettingRegistry::class, $registry);
         $this->reviews = $registry->definition('Reviews');
-        $this->commands = new SettingCommands($registry, new CatalogueReflectorFactory());
-        $ownerId = TestIds::of(7);
-        $this->app->instance(AccessSettings::class, new AccessSettings($ownerId));
+        $this->commands = new SettingCommandFactory($registry, new CatalogueReflectorFactory());
+        $ownerId = TestId::of(7);
+        $this->app->instance(AccessConfiguration::class, new AccessConfiguration($ownerId));
         $this->app->make(CurrentActorSetter::class)->set(ActorReference::forUser($ownerId), new OwnerAuthority('test'));
     }
 
@@ -79,7 +79,7 @@ final class SettingsStoriesTest extends TestCase
             SettingDeclarationInvalid::tooManyGroups('Many', SettingRegistry::GROUPS_PER_OWNER)->getMessage(),
         );
 
-        SettingRegistry::from(['Core' => new CoreSettings(), 'Many' => $this->definitionOf($groups)]);
+        SettingRegistry::from(['Core' => new CoreSettingCatalogue(), 'Many' => $this->definitionOf($groups)]);
     }
 
     /**

@@ -8,7 +8,7 @@ use App\Records\Commands\LinkRecords\LinkRecordsCommand;
 use App\Support\Data\RecordIdentity;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Models\Document;
-use Domain\Documents\Tests\Fixtures\DocumentFixtures;
+use Domain\Documents\Tests\Fixtures\DocumentFixtureBuilder;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -31,7 +31,7 @@ final class LinkRecordsControllerAddPostTest extends GuardedRouteEntryTestCase
     {
         $journal->owner();
 
-        $documents = $journal->fixtures(DocumentFixtures::class)
+        $documents = $journal->fixtures(DocumentFixtureBuilder::class)
             ->publishedDocument('Design', 'Owner', 'The design.')
             ->publishedDocument('Spec', 'Owner', 'The spec.');
 

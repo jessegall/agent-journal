@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Connections;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use App\Projects\Commands\RemoveProjectWorktree\RemoveProjectWorktreeCommand;
 use Illuminate\Http\RedirectResponse;
 
@@ -16,7 +16,7 @@ use Illuminate\Http\RedirectResponse;
 final readonly class RemoveProjectWorktreeController
 {
     #[DispatchesCommand(RemoveProjectWorktreeCommand::class)]
-    public function __invoke(string $tree, CommandBus $commands, PageActionResponses $responses): RedirectResponse
+    public function __invoke(string $tree, CommandBus $commands, PageActionResponder $responses): RedirectResponse
     {
         $commands->run(new RemoveProjectWorktreeCommand($tree));
 

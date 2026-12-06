@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Access\Commands\DisableUser\DisableUserCommand as DisableUser;
-use App\Bus\Contracts\OwnerCommands;
+use App\Bus\Contracts\OwnerCommandDispatcher;
 use App\Resolvers\Access\UserResolver;
 use Illuminate\Console\Command;
 
@@ -17,7 +17,7 @@ final class DisableUserCommand extends Command
 
     protected $description = 'Disable a user account so it is admitted nowhere, or enable it again';
 
-    public function handle(OwnerCommands $commands): int
+    public function handle(OwnerCommandDispatcher $commands): int
     {
         $email = (string) $this->argument('email');
         $user = UserResolver::withEmail($email)->one()->resolve();

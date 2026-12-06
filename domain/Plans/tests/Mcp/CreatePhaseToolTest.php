@@ -7,7 +7,7 @@ namespace Domain\Plans\Tests\Mcp;
 use Domain\Plans\Commands\AddPhase\AddPhaseCommand;
 use Domain\Plans\Mcp\Tools\CreatePhaseTool;
 use Domain\Plans\PlansDomain;
-use Domain\Plans\Tests\Fixtures\PlanFixtures;
+use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
@@ -29,7 +29,7 @@ final class CreatePhaseToolTest extends McpToolEntryTestCase
     protected function arrange(TestJournal $journal): ToolCall
     {
         $start = $journal->owner()->signedStart('Planner');
-        $plan = $journal->fixtures(PlanFixtures::class)->createPlan('Release');
+        $plan = $journal->fixtures(PlanFixtureBuilder::class)->createPlan('Release');
 
         return ToolCall::by($start)
             ->arguments(['plan_id' => $plan->id, 'title' => 'Design', 'request_key' => 'plans-1'])

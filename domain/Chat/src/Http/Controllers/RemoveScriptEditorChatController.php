@@ -6,7 +6,7 @@ namespace Domain\Chat\Http\Controllers;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use App\Profiles\ProfileKey;
 use Domain\Chat\Commands\RemoveScriptEditorChat\RemoveScriptEditorChatCommand;
 use Illuminate\Http\RedirectResponse;
@@ -18,7 +18,7 @@ final readonly class RemoveScriptEditorChatController
         string $profile,
         string $position,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $commands->run(new RemoveScriptEditorChatCommand(ProfileKey::fromString($profile), $position));
 

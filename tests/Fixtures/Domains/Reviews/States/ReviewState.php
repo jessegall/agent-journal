@@ -10,7 +10,7 @@ use App\Http\Pages\Resolvers\CurrentSettingsResolver;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Work\ConditionalState;
-use Tests\Fixtures\Domains\Reviews\Settings\ReviewSettings;
+use Tests\Fixtures\Domains\Reviews\Settings\ReviewSetting;
 
 /**
  * A review state that runs only while the review settings group is switched on, read from the settings each time.
@@ -19,7 +19,7 @@ use Tests\Fixtures\Domains\Reviews\Settings\ReviewSettings;
 final class ReviewState extends AgentState implements ConditionalState
 {
     public function __construct(
-        private readonly ReviewSettings $settings,
+        private readonly ReviewSetting $settings,
         private readonly CurrentSettingsResolver $currentSettings,
     ) {}
 

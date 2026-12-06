@@ -15,7 +15,7 @@ use App\Shell\Dtos\OwnerApproval;
 use App\Shell\Enums\ProposalStatus;
 use App\Shell\Exceptions\ApprovalRefused;
 use App\Shell\Models\RuleProposal;
-use App\Shell\ProposalChecks;
+use App\Shell\ProposalCheck;
 use App\Shell\ShellRuleProposalService;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
@@ -24,7 +24,7 @@ use Generator;
 final readonly class SaveShellRuleHandler implements CommandHandler
 {
     public function __construct(
-        private ProposalChecks $checks,
+        private ProposalCheck $checks,
         private SelectedProject $projects,
         private ShellRuleProposalService $proposals,
         #[Resolver]

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Search;
 
 use App\Search\Contracts\SearchProvider;
-use App\Search\Dtos\RefreshCandidates;
+use App\Search\Dtos\RefreshCandidateQuery;
 use App\Search\Dtos\SearchBatch;
 use App\Search\Dtos\SearchQuery;
 use Closure;
@@ -17,7 +17,7 @@ final readonly class ClosureSearchProvider implements SearchProvider
 {
     public function __construct(private Closure $search) {}
 
-    public function search(SearchQuery|RefreshCandidates $query): SearchBatch
+    public function search(SearchQuery|RefreshCandidateQuery $query): SearchBatch
     {
         return ($this->search)($query);
     }

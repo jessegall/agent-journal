@@ -25,11 +25,11 @@ use App\Shell\Enums\RequestPauseReason;
 use App\Shell\Models\ShellRequest;
 use Carbon\CarbonImmutable;
 use Tests\Fixtures\Agents\TestStart;
-use Tests\Fixtures\Processes\AcmeDeclarations;
+use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Processes\ProcessOutputDisk;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestRunAdmissions;
+use Tests\Support\TestRunAdmissionFactory;
 use Tests\TestCase;
 
 /**
@@ -63,7 +63,7 @@ final class RecordEvidenceReadsTest extends TestCase
             RequestPauseReason::UnknownCommand,
         ))->get();
         $this->journal->actAs('Test agent')->run(
-            new ProposeShellRuleCommand($requestId, 'request-1', AcmeDeclarations::proposedVerify()),
+            new ProposeShellRuleCommand($requestId, 'request-1', AcmeDeclaration::proposedVerify()),
         );
         $this->request = ShellRequest::query()->findOrFail($requestId);
     }
@@ -108,7 +108,7 @@ final class RecordEvidenceReadsTest extends TestCase
     {
         $run = ProcessRun::create(
             ActorReference::ofClass(Agent::class, $this->start->agent->id),
-            TestRunAdmissions::of(
+            TestRunAdmissionFactory::of(
                 admissionId: 'sample',
                 mode: RunMode::Evidence,
                 projectId: $this->request->project_id,

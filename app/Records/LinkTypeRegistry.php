@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
 /**
- * The stable names links store for models, such as tasks.task, instead of their class names: the morph map MorphAliases
+ * The stable names links store for models, such as tasks.task, instead of their class names: the morph map MorphAliasMap
  * works out. Links are written only with names the map holds.
  */
 final class LinkTypeRegistry

@@ -8,7 +8,7 @@ use App\Bus\ListenerOwnership;
 use App\Domains\DomainRegistry;
 use App\Http\Listeners\BroadcastPageChange;
 use App\Http\Navigation\Contracts\ClientUpdate;
-use App\Support\Bootstrap\CoreListenerFolders;
+use App\Support\Bootstrap\CoreListenerFolderList;
 use App\Support\Reflection\CatalogueReflectorFactory;
 use Illuminate\Contracts\Events\Dispatcher;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -25,7 +25,7 @@ final class PageFactListenerTest extends TestCase
         $listeners = $this->app->make(Dispatcher::class)->getRawListeners();
         $ownership = new ListenerOwnership(
             $this->app->make(DomainRegistry::class),
-            CoreListenerFolders::all(),
+            CoreListenerFolderList::all(),
             new CatalogueReflectorFactory(),
             app_path(),
         );

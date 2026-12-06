@@ -34,7 +34,7 @@ use Tests\Architecture\Support\NamesUsed;
 use Tests\Architecture\Support\NameUse;
 use Tests\Fixtures\Mcp\DuplicateCommandTool;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -99,7 +99,7 @@ final class McpToolRulesTest extends TestCase
                 ['tests/Fixtures/Mcp/Leaky/LeakyReadTool.php:8', 'App\Mcp\Models\RetainedPage'],
                 ['tests/Fixtures/Mcp/Leaky/LeakyReadTool.php:21', 'App\Mcp\Models\RetainedPage'],
             ],
-            $this->forbiddenUsesIn(DomainFiles::in([base_path('tests/Fixtures/Mcp/Leaky')])),
+            $this->forbiddenUsesIn(DomainFileReader::in([base_path('tests/Fixtures/Mcp/Leaky')])),
         );
     }
 
@@ -243,7 +243,7 @@ final class McpToolRulesTest extends TestCase
             app_path('Mcp/Resources'),
         ];
 
-        return DomainFiles::in($folders);
+        return DomainFileReader::in($folders);
     }
 
     /**

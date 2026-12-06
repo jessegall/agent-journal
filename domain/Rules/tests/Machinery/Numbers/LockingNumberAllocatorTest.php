@@ -28,7 +28,7 @@ use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\InstallsCommandModules;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -63,7 +63,7 @@ final class LockingNumberAllocatorTest extends TestCase
         $this->bootModules(LedgerDomain::class);
         $this->app->make(OutsideCommandAllowance::class)->forbid();
         GlobalGroup::create();
-        $this->journal->actAsUserId(TestIds::of(1));
+        $this->journal->actAsUserId(TestId::of(1));
         $this->commands = $this->app->make(CommandBus::class);
     }
 
@@ -125,7 +125,7 @@ final class LockingNumberAllocatorTest extends TestCase
 
         try {
             $this->app->forgetScopedInstances();
-            $this->journal->actAsUserId(TestIds::of(1));
+            $this->journal->actAsUserId(TestId::of(1));
             $this->app->make(CommandBus::class)->run(new WriteEntryCommand($ledger, 'waits'));
             $this->fail('The write did not wait on the held lock.');
         } catch (StackLockTimedOut) {

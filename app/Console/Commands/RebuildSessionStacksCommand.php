@@ -11,7 +11,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\ConsoleOwnerMissing;
 use App\Resolvers\Agents\AgentStackRecordResolver;
 use App\Sessions\States\ProfileState;
-use App\States\StateTypes;
+use App\States\StateTypeRegistryCache;
 use Illuminate\Console\Command;
 
 /**
@@ -35,7 +35,7 @@ final class RebuildSessionStacksCommand extends Command
 
     private function rebuildStacks(CommandBus $commands, AgentStopService $stops): int
     {
-        $targets = AgentStackRecordResolver::targetsWithBottomOtherThan(StateTypes::keyOf(ProfileState::class))->resolve();
+        $targets = AgentStackRecordResolver::targetsWithBottomOtherThan(StateTypeRegistryCache::keyOf(ProfileState::class))->resolve();
 
         foreach ($targets as $target) {
             $commands->run(new StopAgentCommand($target->agentId));

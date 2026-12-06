@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Responses;
 
-use App\Http\Contracts\ScrollPages;
+use App\Http\Contracts\ScrollPageResolver;
 use Inertia\ScrollProp;
 
 /**
@@ -17,9 +17,9 @@ use Inertia\ScrollProp;
 final class ScrolledList extends ScrollProp
 {
     /**
-     * @param  ScrollPages<TPage>  $reader
+     * @param  ScrollPageResolver<TPage>  $reader
      */
-    public function __construct(ScrollPages $reader, string|null $identity = null)
+    public function __construct(ScrollPageResolver $reader, string|null $identity = null)
     {
         $items = $reader->itemsField();
 

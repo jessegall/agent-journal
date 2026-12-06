@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Machinery\Palette;
 
 use App\Http\Palette\Data\SearchSourcesInput;
-use App\Http\Palette\PaletteSources;
+use App\Http\Palette\PaletteSourcePage;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -13,7 +13,7 @@ use Tests\TestCase;
 /**
  * The sources the palette's scope picker offers the owner, before any word is typed and by a prefix.
  */
-#[TestsMachinery(PaletteSources::class)]
+#[TestsMachinery(PaletteSourcePage::class)]
 final class PaletteSourcesTest extends TestCase
 {
     use RefreshHookDatabase;
@@ -21,7 +21,7 @@ final class PaletteSourcesTest extends TestCase
     public function test_the_picker_offers_sources_before_a_word_is_typed_and_by_their_prefix(): void
     {
         $this->journal->owner();
-        $loader = $this->app->make(PaletteSources::class);
+        $loader = $this->app->make(PaletteSourcePage::class);
 
         $all = $loader(SearchSourcesInput::validateAndCreate([]));
         $none = $loader(SearchSourcesInput::validateAndCreate(['prefix' => 'zzqx']));

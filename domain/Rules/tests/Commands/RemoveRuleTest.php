@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\Commands;
 
-use App\Access\AccessSettings;
+use App\Access\AccessConfiguration;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Http\Events\PageChanged;
@@ -13,7 +13,7 @@ use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Events\RuleRemoved;
 use Domain\Rules\Exceptions\RuleMissing;
 use Domain\Rules\Models\Rule;
-use Domain\Rules\Tests\Fixtures\RuleFixtures;
+use Domain\Rules\Tests\Fixtures\RuleFixtureBuilder;
 use Domain\Rules\Tests\TestCase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
@@ -43,7 +43,7 @@ final class RemoveRuleTest extends TestCase
         Event::fake([RuleRemoved::class]);
         $this->journal->agent('Planner')->owner();
 
-        $this->active = $this->journal->fixtures(RuleFixtures::class)
+        $this->active = $this->journal->fixtures(RuleFixtureBuilder::class)
             ->holdingRule('Held', 'Held rule.', proposer: 'Planner', approver: 'Owner')
             ->ruleCalled('Held');
     }
@@ -94,7 +94,7 @@ final class RemoveRuleTest extends TestCase
     {
         Event::fake([PageChanged::class]);
 
-        $this->app->instance(AccessSettings::class, new AccessSettings(null));
+        $this->app->instance(AccessConfiguration::class, new AccessConfiguration(null));
 
         $this->app->make(CommandBus::class)->run(
             new RemoveRuleCommand($this->oldRule()->id),
@@ -105,7 +105,7 @@ final class RemoveRuleTest extends TestCase
 
     private function oldRule(): Rule
     {
-        return $this->journal->user('Proposer')->user('Approver')->fixtures(RuleFixtures::class)
+        return $this->journal->user('Proposer')->user('Approver')->fixtures(RuleFixtureBuilder::class)
             ->holdingRule('Old rule', 'Old rule.', 'Proposer', 'Approver')
             ->ruleCalled('Old rule');
     }

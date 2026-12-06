@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Access\AccessSettings;
+use App\Access\AccessConfiguration;
 use App\Access\Actions\CreateNewUser;
 use App\Access\Actions\ResetUserPassword;
-use App\Access\AdmittedRecipients;
+use App\Access\AdmittedAudience;
 use App\Access\Contracts\AuthorizerProviderRegistry;
 use App\Access\Contracts\JournalAdmission as JournalAdmissionContract;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Dtos\PolicyDefinition;
 use App\Access\InboxEligibility;
-use App\Access\InboxMemberRoutes;
+use App\Access\InboxMemberRouteRegistry;
 use App\Access\JournalAdmission;
 use App\Access\Models\Passkey;
 use App\Access\Models\User;
@@ -31,10 +31,10 @@ use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignmentRegistration;
 use App\Http\Responses\SignOutResponse;
 use App\Inboxes\Contracts\InboxEligibility as InboxEligibilityContract;
-use App\Inboxes\Contracts\InboxMemberRoutes as InboxMemberRoutesContract;
-use App\Messages\Contracts\AdmittedRecipients as AdmittedRecipientsContract;
+use App\Inboxes\Contracts\InboxMemberRouteRegistry as InboxMemberRoutesContract;
+use App\Messages\Contracts\AdmittedAudience as AdmittedRecipientsContract;
 use App\Resolvers\Access\UserResolver;
-use App\Support\Reflection\Contracts\TypeReflections;
+use App\Support\Reflection\Contracts\TypeReflector;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -52,13 +52,13 @@ class AccessServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(JournalAdmissionContract::class, JournalAdmission::class);
-        $this->app->bind(AdmittedRecipientsContract::class, AdmittedRecipients::class);
+        $this->app->bind(AdmittedRecipientsContract::class, AdmittedAudience::class);
         $this->app->bind(InboxEligibilityContract::class, InboxEligibility::class);
-        $this->app->singleton(InboxMemberRoutesContract::class, InboxMemberRoutes::class);
+        $this->app->singleton(InboxMemberRoutesContract::class, InboxMemberRouteRegistry::class);
         $this->app->bind(LogoutResponse::class, SignOutResponse::class);
 
         // The owner's row is read on the first use of the settings, never while a service that holds them is built.
-        $this->app->scoped(AccessSettings::class, $this->lazyAccessSettings(...));
+        $this->app->scoped(AccessConfiguration::class, $this->lazyAccessSettings(...));
 
         $this->app->scoped(UserAssigneeProvider::class);
     }
@@ -115,14 +115,14 @@ class AccessServiceProvider extends ServiceProvider
         return UserResolver::ownerIdFor($email)->resolve();
     }
 
-    private function lazyAccessSettings(): AccessSettings
+    private function lazyAccessSettings(): AccessConfiguration
     {
-        return $this->app->make(TypeReflections::class)
-            ->of(AccessSettings::class)
+        return $this->app->make(TypeReflector::class)
+            ->of(AccessConfiguration::class)
             ->newLazyGhost($this->initializeAccessSettings(...));
     }
 
-    private function initializeAccessSettings(AccessSettings $settings): void
+    private function initializeAccessSettings(AccessConfiguration $settings): void
     {
         $ownerEmail = $this->app->make('config')->get('journal.access.owner_email');
         $settings->__construct($this->ownerId($ownerEmail));

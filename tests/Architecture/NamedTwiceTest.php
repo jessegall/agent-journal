@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\NamedTwiceScan;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 use Tests\TestCase;
@@ -19,7 +19,7 @@ final class NamedTwiceTest extends TestCase
 {
     private const string HOW_TO_FIX = 'Make the record with the create verb, which gives it back; add the verb when the fixture has none.';
 
-    private const string FIXTURE = 'tests/Fixtures/Architecture/NamedTwice/NamedTwiceChains.php';
+    private const string FIXTURE = 'tests/Fixtures/Architecture/NamedTwice/NamedTwiceChain.php';
 
     public function test_no_test_names_a_record_twice_to_make_and_read_it(): void
     {
@@ -55,7 +55,7 @@ final class NamedTwiceTest extends TestCase
      */
     private static function foldersWithTests(): array
     {
-        $domainTests = array_map(fn (string $code) => dirname($code).'/tests', DomainFiles::domainCode());
+        $domainTests = array_map(fn (string $code) => dirname($code).'/tests', DomainFileReader::domainCode());
 
         return array_values(array_filter([base_path('tests'), ...$domainTests], is_dir(...)));
     }

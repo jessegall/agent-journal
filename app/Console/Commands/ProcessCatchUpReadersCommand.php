@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Bus\Enums\CommandEntry;
-use App\Bus\JournalCommands;
+use App\Bus\JournalCommandDispatcher;
 use App\Processes\Commands\CatchUpLiveReaders\CatchUpLiveReadersCommand;
 use Illuminate\Console\Command;
 
@@ -19,7 +19,7 @@ final class ProcessCatchUpReadersCommand extends Command
 
     protected $description = 'Read on every recently written output whose live reader may have missed a chunk';
 
-    public function handle(JournalCommands $dispatchers): int
+    public function handle(JournalCommandDispatcher $dispatchers): int
     {
         $looked = $dispatchers->runAsJournal(
             CommandEntry::HostControl,

@@ -6,10 +6,10 @@ namespace Domain\Plans\Tests\Routes;
 
 use Domain\Plans\Http\Layouts\Plans\PlansPageLayout;
 use Domain\Plans\PlansDomain;
-use Domain\Plans\Tests\Fixtures\PlanFixtures;
+use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\Fixtures\TestPhase;
 use Domain\Plans\Tests\Fixtures\TestPlan;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -47,9 +47,9 @@ final class PlansControllerPlanTaskGetTest extends GuardedRouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $task = $journal->owner()->fixtures(TaskFixtures::class)->createTask('Ship the dock');
+        $task = $journal->owner()->fixtures(TaskFixtureBuilder::class)->createTask('Ship the dock');
 
-        $plans = $journal->fixtures(PlanFixtures::class)
+        $plans = $journal->fixtures(PlanFixtureBuilder::class)
             ->plan('Release')
             ->withPlan('Release', fn (TestPlan $plan) => $plan
                 ->addPhase('Working')->withPhase('Working', fn (TestPhase $phase) => $phase

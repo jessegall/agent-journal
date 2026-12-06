@@ -7,7 +7,7 @@ namespace App\Http\Sharing;
 use App\Domains\Contracts\DomainAvailability;
 use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
-use App\Http\Pages\AppContext\Contracts\ShellProps;
+use App\Http\Pages\AppContext\Contracts\ShellPropProvider;
 use Illuminate\Contracts\Container\Container;
 
 /**
@@ -40,7 +40,7 @@ final readonly class ShellPropsBuilder
     /**
      * Whether the domain that adds the source is on; a core source always is.
      *
-     * @param  class-string<ShellProps>  $source
+     * @param  class-string<ShellPropProvider>  $source
      */
     private function isOwnerOn(string $source): bool
     {
@@ -50,9 +50,9 @@ final readonly class ShellPropsBuilder
     }
 
     /**
-     * @param  class-string<ShellProps>  $source
+     * @param  class-string<ShellPropProvider>  $source
      */
-    private function make(string $source): ShellProps
+    private function make(string $source): ShellPropProvider
     {
         return $this->container->make($source);
     }
@@ -60,7 +60,7 @@ final readonly class ShellPropsBuilder
     /**
      * @return array<string, mixed>
      */
-    private function propsOf(ShellProps $source): array
+    private function propsOf(ShellPropProvider $source): array
     {
         return $source->props();
     }

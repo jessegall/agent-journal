@@ -9,7 +9,7 @@ use App\Bus\Pipelines\Support\PipelineRunner;
 use App\Processes\Dtos\ProgramIdentity;
 use App\Processes\Enums\ShellDialect;
 use App\Shell\Data\ArgumentGrammar;
-use App\Shell\Data\ProgramSpellings;
+use App\Shell\Data\ProgramSpelling;
 use App\Shell\Data\RuleReference;
 use App\Shell\Data\RuleScope;
 use App\Shell\Data\ShellClassSet;
@@ -76,7 +76,7 @@ final class ShellRuleRegistryTest extends TestCase
     {
         $alsoList = ShellRule::forProgram(
             'core.git.branch-show',
-            new ProgramSpellings('git'),
+            new ProgramSpelling('git'),
             ['branch'],
             ArgumentGrammar::options(['--list']),
             ShellClassSet::of(ShellClass::Read),
@@ -118,7 +118,7 @@ final class ShellRuleRegistryTest extends TestCase
     {
         return ShellRule::forProgram(
             'core.git.branch-list',
-            new ProgramSpellings('git'),
+            new ProgramSpelling('git'),
             ['branch'],
             ArgumentGrammar::options(['--list', '--show-current']),
             ShellClassSet::of(ShellClass::Read, ShellClass::VersionControl),
@@ -129,7 +129,7 @@ final class ShellRuleRegistryTest extends TestCase
     {
         return ShellRule::forProgram(
             'core.git.branch-delete',
-            new ProgramSpellings('git'),
+            new ProgramSpelling('git'),
             ['branch'],
             ArgumentGrammar::optionWithOperands('-D', OperandType::Branch),
             ShellClassSet::of(ShellClass::Read, ShellClass::Delete, ShellClass::VersionControl),

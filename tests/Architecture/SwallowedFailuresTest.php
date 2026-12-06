@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\SwallowedFailureScan;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 
 final class SwallowedFailuresTest extends TestCase
 {
     public function test_catches_keep_failures_visible(): void
     {
-        $folders = [app_path(), ...DomainFiles::domainCode()];
-        $findings = ScanCache::findings(new SwallowedFailureScan(), DomainFiles::in($folders));
+        $folders = [app_path(), ...DomainFileReader::domainCode()];
+        $findings = ScanCache::findings(new SwallowedFailureScan(), DomainFileReader::in($folders));
 
         $this->assertNoResults($findings, implode("\n", $findings));
     }

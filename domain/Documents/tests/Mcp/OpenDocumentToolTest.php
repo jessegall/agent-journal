@@ -14,7 +14,7 @@ use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
 use Tests\Support\Entries\ToolCall;
 use Tests\Support\Seeding\TestJournal;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * An agent opens a draft of a document at the revision it read.
@@ -33,7 +33,7 @@ final class OpenDocumentToolTest extends McpToolEntryTestCase
 
         $document = $journal->runAs(
             'Writer',
-            new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),
+            new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjectFactory::local()->id),
         )->get();
 
         return ToolCall::by($start)

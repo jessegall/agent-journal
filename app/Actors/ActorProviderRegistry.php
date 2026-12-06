@@ -10,7 +10,7 @@ use App\Actors\Contracts\ActorLabelProvider;
 use App\Actors\Contracts\ActorProvider;
 use App\Actors\Contracts\ActorProviderRegistration;
 use App\Actors\Contracts\ActorRepository;
-use App\Actors\Contracts\ActorTypes;
+use App\Actors\Contracts\ActorTypeRegistry;
 use App\Actors\Contracts\ActorVisibility;
 use App\Actors\Contracts\ActorVisibilityProvider;
 use App\Actors\Contracts\CurrentActor;
@@ -21,7 +21,7 @@ use App\Actors\Exceptions\ActorProviderRepeated;
 use App\Actors\Exceptions\ActorUnavailable;
 use App\Actors\Exceptions\CrossOwnerReadRefused;
 use App\States\Contracts\Work\ActorStackSessionProvider;
-use App\States\Contracts\Work\ActorStackSessions;
+use App\States\Contracts\Work\ActorStackSessionReader;
 use App\Support\ActorNameRegistry;
 use App\Support\Reflection\Reflector;
 use App\Support\Registry;
@@ -40,8 +40,8 @@ final class ActorProviderRegistry implements
     ActorBatchLabelProvider,
     ActorProviderRegistration,
     ActorRepository,
-    ActorStackSessions,
-    ActorTypes,
+    ActorStackSessionReader,
+    ActorTypeRegistry,
     ActorVisibility
 {
     /**

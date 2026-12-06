@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Projects\Jobs;
 
 use App\Bus\Enums\CommandEntry;
-use App\Bus\JournalCommands;
+use App\Bus\JournalCommandDispatcher;
 use App\Projects\Commands\SettleProjectFolder\SettleProjectFolderCommand;
 use App\Projects\Data\ProjectFolderReceiptData;
 use App\Projects\Enums\ProjectFolderOperationType;
@@ -30,7 +30,7 @@ final class PrepareProjectFolder implements ShouldQueueAfterCommit
     public function handle(
         ProjectFolderService $service,
         ProjectExportCatalogue $exports,
-        JournalCommands $commands,
+        JournalCommandDispatcher $commands,
     ): void {
         $folder = ProjectFolderResolver::oneById($this->folderId)->resolve();
         $source = $exports->find($folder->export_id)->get()->daemonPath;

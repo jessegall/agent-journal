@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Http\Navigation\Contracts\DeclaredPages;
-use App\Support\ClientDeclarations;
+use App\Http\Navigation\Contracts\DeclaredPageCatalogue;
+use App\Support\ClientDeclarationSet;
 use App\Support\Declarations\RegisteredNavigation;
 
 /**
@@ -21,10 +21,10 @@ final class DesignComparisonPagesTest extends TestCase
 
     public function test_every_sidebar_page_is_listed_and_every_listed_page_exists(): void
     {
-        $pages = $this->app->make(DeclaredPages::class);
+        $pages = $this->app->make(DeclaredPageCatalogue::class);
         $sidebarPages = array_values(array_filter(array_map(
             fn (RegisteredNavigation $item) => $item->routeName,
-            $this->app->make(ClientDeclarations::class)->navigation(),
+            $this->app->make(ClientDeclarationSet::class)->navigation(),
         )));
         $listed = array_keys($this->pages());
 

@@ -27,7 +27,7 @@ final class TextCommentView extends Data implements CommentView
 
     public function __construct(
         public readonly RecordCard $target,
-        public readonly CommentDetails $comment,
+        public readonly CommentDetail $comment,
         public readonly TextAnchor $anchor,
     ) {}
 }

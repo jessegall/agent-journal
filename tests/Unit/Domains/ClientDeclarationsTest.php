@@ -10,9 +10,9 @@ use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Declarations\SidebarGroup;
 use App\Http\Navigation\Exceptions\ClientKeyInvalid;
 use App\Http\Navigation\Exceptions\InvalidNavigationDeclaration;
-use App\Support\ClientDeclarations;
+use App\Support\ClientDeclarationSet;
 use PHPUnit\Framework\TestCase;
-use Tests\Fixtures\ClientDeclarations\Library\BookcaseItems;
+use Tests\Fixtures\ClientDeclarations\Library\BookcaseItem;
 use Tests\Fixtures\ClientDeclarations\Library\LibraryDomain;
 use Tests\Fixtures\Domains\Books\BooksDomain;
 
@@ -45,7 +45,7 @@ final class ClientDeclarationsTest extends TestCase
         $declarations = DomainRegistry::from([LibraryDomain::class])->clientDeclarations();
         $shelves = $declarations->navigation()[0]->children[1];
 
-        $children = $declarations->childrenOf($shelves, new BookcaseItems()->children());
+        $children = $declarations->childrenOf($shelves, new BookcaseItem()->children());
 
         $this->assertSame(['library.bookcase-1'], array_map(fn ($child) => $child->key, $children));
     }
@@ -68,7 +68,7 @@ final class ClientDeclarationsTest extends TestCase
             $this->assertEquals(InvalidNavigationDeclaration::groupMissing('library.books', 'library.work'), $refusal);
         }
 
-        $declarations = ClientDeclarations::check([
+        $declarations = ClientDeclarationSet::check([
             DomainEntry::fromClass(LibraryDomain::class)->declaring(
                 navigation: [$books],
                 sidebarGroups: [SidebarGroup::make('work', 'Work')],
@@ -81,8 +81,8 @@ final class ClientDeclarationsTest extends TestCase
     /**
      * @param  list<NavigationItem>  $navigation
      */
-    private function check(array $navigation = []): ClientDeclarations
+    private function check(array $navigation = []): ClientDeclarationSet
     {
-        return ClientDeclarations::check([DomainEntry::fromClass(LibraryDomain::class)->declaring(navigation: $navigation)]);
+        return ClientDeclarationSet::check([DomainEntry::fromClass(LibraryDomain::class)->declaring(navigation: $navigation)]);
     }
 }

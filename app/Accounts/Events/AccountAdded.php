@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Accounts\Events;
 
-use App\Accounts\Contracts\ShownOnAccounts;
+use App\Accounts\Contracts\AccountsPageFact;
 use App\Bus\Results\DefersUntilCommit;
 use App\Drivers\DriverKey;
 
 /**
  * The owner added an account.
  */
-final readonly class AccountAdded implements AccountEvent, ShownOnAccounts
+final readonly class AccountAdded implements AccountEvent, AccountsPageFact
 {
     use DefersUntilCommit;
 

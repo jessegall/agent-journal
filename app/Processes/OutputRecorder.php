@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Processes;
 
 use App\Agents\Exceptions\FileUnwritable;
-use App\Bus\Results\ResultFrames;
+use App\Bus\Results\ResultFrameFactory;
 use App\Processes\Dtos\CapturedChunk;
 use App\Processes\Dtos\SegmentEnd;
 use App\Processes\Events\OutputChunkCommitted;
-use App\Processes\Exceptions\FileExists;
+use App\Processes\Exceptions\ExistingFileRefusal;
 use App\Processes\Exceptions\OutputStorageFailed;
 use App\Processes\Models\OutputChunk;
 use App\Processes\Models\SegmentRun;
@@ -17,7 +17,7 @@ use App\Processes\Support\Reads\Contracts\OutputRecorder as OutputRecorderContra
 use App\Processes\Support\Reads\Dtos\OutputPosition;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Permissions;
+use App\Support\Files\Enums\Permission;
 use App\Support\Files\Enums\RootFolder;
 use PhpOption\Option;
 
@@ -32,7 +32,7 @@ final readonly class OutputRecorder implements OutputRecorderContract
 
     public function __construct(
         private FileService $files,
-        private ResultFrames $replies,
+        private ResultFrameFactory $replies,
         private ManifestCheck $manifest,
     ) {}
 
@@ -70,9 +70,9 @@ final readonly class OutputRecorder implements OutputRecorderContract
     private function write(FilePath $chunk, string $bytes): void
     {
         try {
-            $this->files->makeFolder($chunk->parent(), Permissions::OwnerOnly);
+            $this->files->makeFolder($chunk->parent(), Permission::OwnerOnly);
             $this->files->create($chunk, $bytes);
-        } catch (FileExists $failure) {
+        } catch (ExistingFileRefusal $failure) {
             if ($this->files->read($chunk) !== $bytes) {
                 throw OutputStorageFailed::forChunk($chunk, $bytes, $failure);
             }

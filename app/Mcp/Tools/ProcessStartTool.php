@@ -7,7 +7,7 @@ namespace App\Mcp\Tools;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\Command;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Processes\Commands\StartProcess\StartProcessCommand;
 use App\Processes\Data\ProcessRefusalData;
 use App\Processes\Exceptions\StartProcessRefused;
@@ -48,7 +48,7 @@ final class ProcessStartTool extends JournalWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): Command
+    protected function command(ToolArgumentSet $arguments): Command
     {
         $line = $arguments->text('command');
         $folder = $arguments->optionalString('folder');

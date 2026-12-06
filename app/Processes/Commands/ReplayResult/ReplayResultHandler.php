@@ -12,7 +12,7 @@ use App\Processes\Exceptions\ReplayRefused;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\ProcessAdministration;
-use App\Processes\SegmentAssessments;
+use App\Processes\SegmentAssessor;
 use App\Resolvers\Processes\OutputAssessmentResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Shell\RuleRevisionResolver;
@@ -26,7 +26,7 @@ final readonly class ReplayResultHandler implements CommandHandler
 {
     public function __construct(
         private ProcessAdministration $administration,
-        private SegmentAssessments $assessments,
+        private SegmentAssessor $assessments,
         #[Resolver]
         private ProcessRunResolver $processRunResolver,
         #[Resolver]

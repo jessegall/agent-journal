@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Settings\Declarations;
 
-use App\Settings\Contracts\CatalogueConstraints;
+use App\Settings\Contracts\CatalogueConstraint;
 use App\Settings\Contracts\CatalogueValue;
 use App\Settings\Contracts\Setting;
 use App\Settings\Data\BooleanValueData;
@@ -77,7 +77,7 @@ final readonly class BooleanSetting implements Setting
         return BooleanValueData::from(['value' => $input]);
     }
 
-    public function catalogueConstraints(): CatalogueConstraints|Optional
+    public function catalogueConstraints(): CatalogueConstraint|Optional
     {
         return Optional::create();
     }

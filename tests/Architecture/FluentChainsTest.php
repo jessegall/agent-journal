@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\FluentChains;
+use Tests\Architecture\Support\FluentChainScan;
 use Tests\Fixtures\FluentChains\SampleHost;
 use Tests\Fixtures\FluentChains\SampleJournal;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -20,7 +20,7 @@ final class FluentChainsTest extends TestCase
 
     public function test_no_fluent_class_switches_its_chain_or_flattens_an_inner_subject(): void
     {
-        $chains = FluentChains::inFolders([
+        $chains = FluentChainScan::inFolders([
             base_path('app') => 'App\\',
             base_path('tests/Support') => 'Tests\\Support\\',
         ]);
@@ -30,7 +30,7 @@ final class FluentChainsTest extends TestCase
 
     public function test_a_flattened_verb_and_a_switching_call_are_found_by_name(): void
     {
-        $faults = new FluentChains([SampleHost::class, SampleJournal::class])->faults();
+        $faults = new FluentChainScan([SampleHost::class, SampleJournal::class])->faults();
 
         $this->assertCount(2, $faults);
         $this->assertStringStartsWith('SampleJournal::releaseTurnsOnTestHost', $faults[0]);

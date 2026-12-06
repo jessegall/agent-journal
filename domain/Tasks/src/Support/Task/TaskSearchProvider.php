@@ -6,15 +6,15 @@ namespace Domain\Tasks\Support\Task;
 
 use App\Search\Contracts\SearchProvider;
 use App\Search\Contracts\TieredSearch;
-use App\Search\Dtos\AdmittedConstraints;
+use App\Search\Dtos\AdmittedConstraint;
 use App\Search\Dtos\BodyMatch;
 use App\Search\Dtos\HitIdentity;
-use App\Search\Dtos\RefreshCandidates;
+use App\Search\Dtos\RefreshCandidateQuery;
 use App\Search\Dtos\SearchableBody;
 use App\Search\Dtos\SearchBatch;
 use App\Search\Dtos\SearchQuery;
 use App\Search\Dtos\SearchResult;
-use App\Search\Dtos\SearchWords;
+use App\Search\Dtos\SearchText;
 use App\Search\Dtos\TieredSearchSource;
 use App\Search\Enums\ScoreTier;
 use App\Support\Data\RecordIdentity;
@@ -37,7 +37,7 @@ final readonly class TaskSearchProvider implements SearchProvider
         private TieredSearch $tiers,
     ) {}
 
-    public function search(SearchQuery|RefreshCandidates $query): SearchBatch
+    public function search(SearchQuery|RefreshCandidateQuery $query): SearchBatch
     {
         $constraints = $this->access->constraints($query->reader);
 
@@ -64,7 +64,7 @@ final readonly class TaskSearchProvider implements SearchProvider
      *
      * @return JournalBuilder<Task>
      */
-    private function admitted(AdmittedConstraints $constraints): JournalBuilder
+    private function admitted(AdmittedConstraint $constraints): JournalBuilder
     {
         return $constraints->applyTo(Task::query());
     }
@@ -103,7 +103,7 @@ final readonly class TaskSearchProvider implements SearchProvider
         Task $task,
         string $brief,
         HitIdentity $held,
-        SearchWords $words,
+        SearchText $words,
     ): SearchResult|null {
         if ($held->locationId === null || ! TaskBriefLocation::isId($held->locationId)) {
             return null;

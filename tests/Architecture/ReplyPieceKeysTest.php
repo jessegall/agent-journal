@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\ReplyPieceTexts;
-use Tests\Support\RegisteredAgentTexts;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Architecture\Support\ReplyPieceTextScan;
+use Tests\Support\RegisteredAgentTextList;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -23,7 +23,7 @@ final class ReplyPieceKeysTest extends TestCase
 
     public function test_every_reply_line_given_a_string_names_a_registered_text(): void
     {
-        $this->assertNoResults($this->strayIn([app_path(), ...DomainFiles::domainCode()]), self::HOW_TO_FIX);
+        $this->assertNoResults($this->strayIn([app_path(), ...DomainFileReader::domainCode()]), self::HOW_TO_FIX);
     }
 
     public function test_an_unknown_key_and_words_put_together_are_found(): void
@@ -39,10 +39,10 @@ final class ReplyPieceKeysTest extends TestCase
      */
     private function strayIn(array $folders): array
     {
-        $keys = RegisteredAgentTexts::in($this->app);
+        $keys = RegisteredAgentTextList::in($this->app);
         $stray = [];
 
-        foreach (ScanCache::findingsInFolders(new ReplyPieceTexts(), $folders) as $path => $texts) {
+        foreach (ScanCache::findingsInFolders(new ReplyPieceTextScan(), $folders) as $path => $texts) {
             foreach ($texts as $text) {
                 if ($text['key'] === null || ! array_key_exists($text['key'], $keys)) {
                     $stray[] = substr($path, strlen(base_path()) + 1).':'.$text['line'];

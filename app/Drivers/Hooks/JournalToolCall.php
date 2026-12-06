@@ -21,7 +21,7 @@ final readonly class JournalToolCall implements DriverCall
      */
     public static function starting(ToolAllowance $allowance): self
     {
-        return new self(DriverReplies::allowTool([], $allowance));
+        return new self(DriverReplyShape::allowTool([], $allowance));
     }
 
     /**

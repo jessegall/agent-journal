@@ -10,9 +10,9 @@ use App\Sessions\States\ProfileState;
 use App\States\Data\StackTarget;
 use App\States\Engine\Enums\NoSubject;
 use App\States\References\SubjectReference;
-use App\States\StateTypes;
+use App\States\StateTypeRegistryCache;
 use App\Support\Storage\FrameRecord;
-use App\Support\Storage\FrameRecords;
+use App\Support\Storage\FrameRecordList;
 use Carbon\CarbonImmutable;
 
 /**
@@ -40,7 +40,7 @@ trait BuildsTickingStacks
             // The profile state is saved with its agent and session, as a session's opening writes them.
             new FrameRecord(
                 "{$session->id}-profile",
-                StateTypes::keyOf(ProfileState::class),
+                StateTypeRegistryCache::keyOf(ProfileState::class),
                 NoSubject::None,
                 true,
                 1,
@@ -72,8 +72,8 @@ trait BuildsTickingStacks
         $stackRecord = new AgentStackRecord();
         $stackRecord->startFor(
             new StackTarget($agent->id, $session->id),
-            new FrameRecords($records),
-            $this->app->make(StateTypes::class)->ticking(),
+            new FrameRecordList($records),
+            $this->app->make(StateTypeRegistryCache::class)->ticking(),
         );
 
         return $stackRecord;

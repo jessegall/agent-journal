@@ -6,7 +6,7 @@ namespace App\Console\Commands;
 
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Permissions;
+use App\Support\Files\Enums\Permission;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -14,7 +14,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -46,7 +46,7 @@ final class MakeResolverCommand extends Command
      * The classes a scope maker's method line names.
      */
     private const array METHOD_LINE_IMPORTS = [
-        ScopedRecords::class,
+        ScopedRecordSelection::class,
         RecordResolver::class,
         OptionResolver::class,
         CollectionResolver::class,
@@ -85,7 +85,7 @@ final class MakeResolverCommand extends Command
     private function writeMakers(FileService $files, string $model): void
     {
         $makersPath = FilePath::in(RootFolder::Project, $this->makersPathOf($model));
-        $files->makeFolder($makersPath->parent(), Permissions::Shared);
+        $files->makeFolder($makersPath->parent(), Permission::Shared);
         $files->write($makersPath, $this->fromStub($files, self::MAKERS_STUB, $model));
         $this->info("Wrote {$this->makersPathOf($model)}.");
     }

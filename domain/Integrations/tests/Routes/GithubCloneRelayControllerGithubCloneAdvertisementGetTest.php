@@ -7,7 +7,7 @@ namespace Domain\Integrations\Tests\Routes;
 use App\Support\Files\Enums\RootFolder;
 use Domain\Integrations\IntegrationsDomain;
 use Domain\Integrations\Models\GithubImport;
-use Domain\Integrations\Tests\Fixtures\IntegrationFixtures;
+use Domain\Integrations\Tests\Fixtures\IntegrationFixtureBuilder;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
@@ -44,7 +44,7 @@ final class GithubCloneRelayControllerGithubCloneAdvertisementGetTest extends Ro
         $response->assertOk();
         $this->assertSame('001e-advertised-refs', $response->streamedContent());
         Http::assertSent(fn (Request $request) => str_starts_with($request->url(), 'https://github.com/octo-owner/shop.git/info/refs')
-            && $request->hasHeader('Authorization', 'Basic '.base64_encode('x-access-token:'.IntegrationFixtures::TOKEN)));
+            && $request->hasHeader('Authorization', 'Basic '.base64_encode('x-access-token:'.IntegrationFixtureBuilder::TOKEN)));
     }
 
     public function test_another_credential_reads_nothing(): void
@@ -74,7 +74,7 @@ final class GithubCloneRelayControllerGithubCloneAdvertisementGetTest extends Ro
 
     private function cloningImport(): GithubImport
     {
-        $integrations = $this->journal->owner()->fixtures(IntegrationFixtures::class)->githubAccount('Owner');
+        $integrations = $this->journal->owner()->fixtures(IntegrationFixtureBuilder::class)->githubAccount('Owner');
 
         return $integrations->githubImport('Owner', 'octo-owner/shop', self::CREDENTIAL);
     }

@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Records;
 
 use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
 use App\Http\Navigation\Support\RecordMenuLoader;
-use App\Http\Responses\PrivateResponseHeaders;
+use App\Http\Responses\PrivateResponseHeaderSet;
 use Illuminate\Http\JsonResponse;
 
 final readonly class RecordMenuController
@@ -15,6 +15,6 @@ final readonly class RecordMenuController
 
     public function __invoke(RecordMenuTargetData $input): JsonResponse
     {
-        return new JsonResponse(($this->reader)($input), headers: ['Cache-Control' => PrivateResponseHeaders::NOT_STORED]);
+        return new JsonResponse(($this->reader)($input), headers: ['Cache-Control' => PrivateResponseHeaderSet::NOT_STORED]);
     }
 }

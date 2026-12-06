@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Projects\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
-use App\Http\Projects\ProjectChoices;
+use App\Http\Projects\ProjectChoiceReader;
 use App\Projects\Data\ProjectData;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -17,7 +17,7 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class ProjectsResolver extends PageDataResolver
 {
-    public function __construct(private readonly ProjectChoices $choices) {}
+    public function __construct(private readonly ProjectChoiceReader $choices) {}
 
     /**
      * @return list<ProjectData>

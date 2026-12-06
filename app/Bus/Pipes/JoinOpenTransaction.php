@@ -13,7 +13,7 @@ use App\Bus\EventUnitLifecycle;
 use App\Bus\Exceptions\CommandTransactionMismatch;
 use App\Bus\OuterTransactionOwner;
 use App\Bus\Transaction;
-use App\Support\ActiveEventUnits;
+use App\Support\ActiveEventUnitRegistry;
 use Closure;
 use Illuminate\Database\ConnectionInterface;
 
@@ -28,7 +28,7 @@ final readonly class JoinOpenTransaction implements Pipe
         private ConnectionInterface $database,
         private CurrentTransaction $currentTransaction,
         private EventUnitLifecycle $lifecycle,
-        private ActiveEventUnits $units,
+        private ActiveEventUnitRegistry $units,
         private OuterTransactionOwner $outerOwner,
         private Transaction $transaction,
     ) {}

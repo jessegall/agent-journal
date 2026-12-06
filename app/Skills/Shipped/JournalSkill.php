@@ -7,7 +7,7 @@ namespace App\Skills\Shipped;
 use App\Skills\Conditions\SkillConditionFactory;
 use App\Skills\Contracts\MandatorySkill;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Dtos\SkillSections;
+use App\Skills\Dtos\SkillSectionList;
 
 /**
  * Core's journal skill, written in resources/skills/core/journal.md.
@@ -34,8 +34,8 @@ final class JournalSkill implements MandatorySkill
         return SkillConditionFactory::everyone();
     }
 
-    public function sections(): SkillSections
+    public function sections(): SkillSectionList
     {
-        return SkillSections::fromFile('core/journal.md');
+        return SkillSectionList::fromFile('core/journal.md');
     }
 }

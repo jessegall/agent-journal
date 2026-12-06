@@ -8,7 +8,7 @@ use Domain\Memory\Commands\FadeMemories\FadeMemoriesCommand;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
 use Domain\Memory\Dtos\MemoryWeight;
 use Domain\Memory\Enums\MemoryWeightLimit;
-use Domain\Memory\Tests\Fixtures\MemoryFixtures;
+use Domain\Memory\Tests\Fixtures\MemoryFixtureBuilder;
 use Domain\Memory\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -25,7 +25,7 @@ final class FadeMemoriesTest extends TestCase
     public function test_each_memory_is_one_lighter_and_the_lightest_and_the_forgotten_are_removed(): void
     {
         $this->journal->owner()->agent('Keeper', 'read-only-subagent')->agent('Other', 'read-only-subagent')->actAs('Keeper');
-        $memories = $this->journal->fixtures(MemoryFixtures::class);
+        $memories = $this->journal->fixtures(MemoryFixtureBuilder::class);
         $heavy = $memories->createMemory('Heavy', 'Keeper', 'The release is on Friday.', 6);
         $light = $memories->createMemory('Light', 'Keeper', 'A tab is open on the docs.', MemoryWeightLimit::Lightest->value);
         $forgotten = $memories->createMemory('Forgotten', 'Keeper', 'An old port number.', 3);

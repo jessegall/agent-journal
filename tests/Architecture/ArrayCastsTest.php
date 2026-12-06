@@ -18,7 +18,7 @@ final class ArrayCastsTest extends TestCase
 
     private const string HOW_TO_FIX = 'Cast each to a Data class or DataCollection::class.\':\'.ItemData::class: ';
 
-    private const string FIXTURE = 'tests/Fixtures/ArrayCasts/ShapedArrayCasts.php';
+    private const string FIXTURE = 'tests/Fixtures/ArrayCasts/ShapedArrayCast.php';
 
     public function test_no_model_casts_structured_values_to_an_array(): void
     {

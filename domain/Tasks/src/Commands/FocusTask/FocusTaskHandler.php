@@ -6,7 +6,7 @@ namespace Domain\Tasks\Commands\FocusTask;
 
 use App\Agents\Exceptions\FrameNotHeld;
 use App\States\Contracts\Work\AgentFocusStore;
-use App\States\Contracts\Work\CallerStackTargets;
+use App\States\Contracts\Work\CallerStackTargetReader;
 use App\States\Contracts\Work\CurrentState;
 use App\States\Frames\Frame;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
@@ -19,7 +19,7 @@ use Illuminate\Contracts\Events\Dispatcher;
 final readonly class FocusTaskHandler extends TaskCommandHandler
 {
     public function __construct(
-        private CallerStackTargets $targets,
+        private CallerStackTargetReader $targets,
         private AgentFocusStore $focuses,
         private CurrentState $states,
         private Dispatcher $events,

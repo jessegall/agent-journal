@@ -17,7 +17,7 @@ use Spatie\LaravelData\Support\Lazy\InertiaDeferred;
 use Spatie\LaravelData\Support\Lazy\InertiaLazy;
 use Tests\Fixtures\ResolverProps\NoteLinesResolver;
 use Tests\Fixtures\ResolverProps\NotePage;
-use Tests\Fixtures\ResolverProps\ResolverCalls;
+use Tests\Fixtures\ResolverProps\ResolverCallCounter;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
@@ -105,6 +105,6 @@ final class ResolverPropsTest extends TestCase
 
     private function resolverCount(): int
     {
-        return $this->app->make(ResolverCalls::class)->count;
+        return $this->app->make(ResolverCallCounter::class)->count;
     }
 }

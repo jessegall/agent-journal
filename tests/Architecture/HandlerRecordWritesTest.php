@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\HandlerRecordWriteScan;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -26,7 +26,7 @@ final class HandlerRecordWritesTest extends TestCase
     #[TimeLimit(seconds: 20, reason: 'A cold run, after the scan changed, reads every handler and support class once.')]
     public function test_no_handler_or_support_class_writes_a_record_itself(): void
     {
-        $files = array_filter(DomainFiles::in([app_path(), ...DomainFiles::domainCode()]), self::isHandlerOrSupport(...));
+        $files = array_filter(DomainFileReader::in([app_path(), ...DomainFileReader::domainCode()]), self::isHandlerOrSupport(...));
         $faults = ScanCache::findingsByFile(new HandlerRecordWriteScan(), array_values($files));
 
         $this->assertNoResults(array_filter($faults));

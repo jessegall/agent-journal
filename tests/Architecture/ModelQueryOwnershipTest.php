@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Symfony\Component\Process\Process;
 use Tests\Architecture\Support\ModelQueryBaseline;
 use Tests\Architecture\Support\ModelQueryOwnershipScan;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -77,7 +77,7 @@ final class ModelQueryOwnershipTest extends TestCase
      */
     private static function projectFindings(): array
     {
-        $folders = [app_path(), base_path('tests'), database_path('seeders'), ...DomainFiles::domainCode()];
+        $folders = [app_path(), base_path('tests'), database_path('seeders'), ...DomainFileReader::domainCode()];
 
         return self::findingsIn($folders);
     }

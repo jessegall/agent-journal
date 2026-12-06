@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Records\Models;
 
 use App\Mcp\Concerns\Linkable;
-use App\Records\Data\DeliveredFields;
+use App\Records\Data\DeliveredFieldSet;
 use App\Records\Enums\FactDeliveryStatus;
 use App\Support\Eloquent\Concerns\BuildsJournalQueries;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
@@ -30,7 +30,7 @@ use Throwable;
  * @property string $fact_type
  * @property int $fact_version
  * @property string $occurrence_id
- * @property DeliveredFields|null $fields
+ * @property DeliveredFieldSet|null $fields
  * @property FactDeliveryStatus $status
  * @property int $attempts
  * @property CarbonImmutable $due_at
@@ -69,7 +69,7 @@ final class PendingFactDelivery extends Model implements Identifiable, LockingMo
     protected function casts(): array
     {
         return [
-            'fields' => DeliveredFields::class,
+            'fields' => DeliveredFieldSet::class,
             'status' => FactDeliveryStatus::class,
             'fact_version' => 'integer',
             'attempts' => 'integer',
@@ -169,7 +169,7 @@ final class PendingFactDelivery extends Model implements Identifiable, LockingMo
         $this->fact_type = $factType;
         $this->fact_version = $version;
         $this->occurrence_id = $occurrenceId;
-        $this->fields = new DeliveredFields($fields);
+        $this->fields = new DeliveredFieldSet($fields);
         $this->status = FactDeliveryStatus::Pending;
         $this->attempts = 0;
         $this->due_at = CarbonImmutable::now();

@@ -17,7 +17,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static ProfileSkillResolver<Option<ProfileSkill>> & OptionResolver<ProfileSkill> optionalById(string $id)
  * @method static ProfileSkillResolver<Collection<int, ProfileSkill>> & CollectionResolver<ProfileSkill> manyById(string ...$ids)
  * @method static ProfileSkillResolver<LengthAwarePaginator<int, ProfileSkill>> & PaginatorResolver<ProfileSkill> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<ProfileSkill, ProfileSkillResolver<ProfileSkill> & RecordResolver<ProfileSkill>, ProfileSkillResolver<Option<ProfileSkill>> & OptionResolver<ProfileSkill>, ProfileSkillResolver<Collection<int, ProfileSkill>> & CollectionResolver<ProfileSkill>, ProfileSkillResolver<LengthAwarePaginator<int, ProfileSkill>> & PaginatorResolver<ProfileSkill>> of(Profile $profile, SkillKey $key)
+ * @method static ScopedRecordSelection<ProfileSkill, ProfileSkillResolver<ProfileSkill> & RecordResolver<ProfileSkill>, ProfileSkillResolver<Option<ProfileSkill>> & OptionResolver<ProfileSkill>, ProfileSkillResolver<Collection<int, ProfileSkill>> & CollectionResolver<ProfileSkill>, ProfileSkillResolver<LengthAwarePaginator<int, ProfileSkill>> & PaginatorResolver<ProfileSkill>> of(Profile $profile, SkillKey $key)
  * @method static ProfileSkillResolver<array<string, SkillAccess>> accessesFor(string $profileId)
  * @method static ProfileSkillResolver<array<string, SkillAccess>> accessesTo(SkillKey $key)
  * @method static ProfileSkillResolver<array<string, int>> noAccessCounts()
@@ -50,9 +50,9 @@ class ProfileSkillResolver extends ModelResolver implements SubjectResolver
     /**
      * The ProfileSkill records named of.
      *
-     * @return ScopedRecords<ProfileSkill, ProfileSkillResolver<ProfileSkill> & RecordResolver<ProfileSkill>, ProfileSkillResolver<Option<ProfileSkill>> & OptionResolver<ProfileSkill>, ProfileSkillResolver<Collection<int, ProfileSkill>> & CollectionResolver<ProfileSkill>, ProfileSkillResolver<LengthAwarePaginator<int, ProfileSkill>> & PaginatorResolver<ProfileSkill>>
+     * @return ScopedRecordSelection<ProfileSkill, ProfileSkillResolver<ProfileSkill> & RecordResolver<ProfileSkill>, ProfileSkillResolver<Option<ProfileSkill>> & OptionResolver<ProfileSkill>, ProfileSkillResolver<Collection<int, ProfileSkill>> & CollectionResolver<ProfileSkill>, ProfileSkillResolver<LengthAwarePaginator<int, ProfileSkill>> & PaginatorResolver<ProfileSkill>>
      */
-    protected static function scopeOf(Profile $profile, SkillKey $key): ScopedRecords
+    protected static function scopeOf(Profile $profile, SkillKey $key): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofProfile($profile->id)->ofSkill($key->key));
     }

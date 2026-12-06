@@ -69,7 +69,7 @@ final class ScanCache
      */
     public static function findingsInFolders(FileScan $scan, array $folders): array
     {
-        return self::findingsByFile($scan, DomainFiles::in($folders));
+        return self::findingsByFile($scan, DomainFileReader::in($folders));
     }
 
     /**

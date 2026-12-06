@@ -24,9 +24,9 @@ use App\Support\Eloquent\Concerns\HasNumber;
 use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
-use App\Support\OrderedRecordIds;
+use App\Support\OrderedRecordIdList;
 use Carbon\CarbonImmutable;
-use Domain\Tasks\Data\TaskDetails;
+use Domain\Tasks\Data\TaskDetail;
 use Domain\Tasks\Data\TaskExecution;
 use Domain\Tasks\Database\Factories\TaskFactory;
 use Domain\Tasks\Dtos\TaskCard;
@@ -306,7 +306,7 @@ final class Task extends JournalModel implements
      *
      * @param  Option<AssignmentHolder>  $holder
      */
-    public function details(Option $holder, TaskExecution|null $execution): TaskDetails
+    public function details(Option $holder, TaskExecution|null $execution): TaskDetail
     {
         return TaskDetailsFactory::details($this, $holder, $execution);
     }
@@ -316,9 +316,9 @@ final class Task extends JournalModel implements
      *
      * @param  Option<AssignmentHolder>  $holder
      */
-    public function detailsWithText(Option $holder, TaskExecution|null $execution): TaskDetails
+    public function detailsWithText(Option $holder, TaskExecution|null $execution): TaskDetail
     {
-        return TaskDetails::from([
+        return TaskDetail::from([
             ...$this->details($holder, $execution)->all(),
             'text' => TaskDetailsFactory::text($this),
         ]);
@@ -468,7 +468,7 @@ final class Task extends JournalModel implements
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function inListedOrder(Builder $query, OrderedRecordIds $ids): void
+    protected function inListedOrder(Builder $query, OrderedRecordIdList $ids): void
     {
         $cases = $ids->ids
                 |> count(...)

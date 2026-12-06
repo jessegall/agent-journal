@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Providers;
 
-use App\Access\Contracts\ReadEntitlements;
+use App\Access\Contracts\ReadEntitlementRegistry;
 use App\Access\Dtos\ReadEntitlement;
 use App\Agents\Enums\AccessType;
 use App\Http\ChildPages\ChildPageRegistry;
@@ -44,10 +44,10 @@ use Domain\Documents\Repositories\Support\AttachmentReader;
 use Domain\Documents\Repositories\Support\DocumentReader;
 use Domain\Documents\Repositories\Support\DraftReader;
 use Domain\Documents\Repositories\Support\ReportReader;
-use Domain\Documents\Support\DocumentChanges;
-use Domain\Documents\Support\DocumentSummaries;
-use Domain\Documents\Support\ReportChanges;
-use Domain\Documents\Support\ReportSummaries;
+use Domain\Documents\Support\DocumentChangeReader;
+use Domain\Documents\Support\DocumentSummaryReader;
+use Domain\Documents\Support\ReportChangeReader;
+use Domain\Documents\Support\ReportSummaryReader;
 use Domain\Documents\Support\UploadStore;
 use Illuminate\Console\Scheduling\CallbackEvent;
 use Illuminate\Console\Scheduling\Schedule;
@@ -72,7 +72,7 @@ final class DocumentsServiceProvider extends ServiceProvider
 
     public function boot(
         ChildPageRegistry $children,
-        ReadEntitlements $reads,
+        ReadEntitlementRegistry $reads,
         RecordSummaryRegistryContract $summaries,
         NotificationTargetRegistryContract $notificationTargets,
         ChangeFeed $changes,
@@ -119,8 +119,8 @@ final class DocumentsServiceProvider extends ServiceProvider
 
     private function registerChangeFeeds(ChangeFeed $changes): void
     {
-        $changes->register(DocumentChanges::class);
-        $changes->register(ReportChanges::class);
+        $changes->register(DocumentChangeReader::class);
+        $changes->register(ReportChangeReader::class);
     }
 
     private function registerRecordReaders(
@@ -128,8 +128,8 @@ final class DocumentsServiceProvider extends ServiceProvider
         RecordSummaryRegistryContract $summaries,
     ): void {
         $notificationTargets->register(ReportNotificationTargetQuery::KEY, ReportNotificationTargetQuery::class);
-        $summaries->register(Document::linkType(), DocumentSummaries::class);
-        $summaries->register(Report::linkType(), ReportSummaries::class);
+        $summaries->register(Document::linkType(), DocumentSummaryReader::class);
+        $summaries->register(Report::linkType(), ReportSummaryReader::class);
     }
 
     private function registerUploadScopes(): void

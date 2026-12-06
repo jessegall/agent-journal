@@ -9,11 +9,11 @@ use App\Access\Dtos\AccessDecision;
 use App\Access\Dtos\AccessOperationDeclaration;
 use App\Agents\Enums\ExecutionModeType;
 use App\Drivers\DriverKey;
-use App\Processes\Data\ExecutionBudgets;
+use App\Processes\Data\ExecutionBudget;
 use App\Profiles\Enums\PolicyOriginType;
 use App\Profiles\ProfileKey;
 use App\Sessions\Data\ExecutionPolicy;
-use App\Sessions\Data\StopConditions;
+use App\Sessions\Data\StopConditionList;
 use App\Sessions\Dtos\StartPolicy;
 use App\Support\AgentImage;
 use Spatie\LaravelData\Attributes\MapName;
@@ -43,7 +43,7 @@ final class ProfileStartPolicy extends Data
     public function __construct(
         public readonly DriverKey|null $preferredDriver,
         public readonly AccessPolicy $access,
-        public readonly StopConditions $stopConditions,
+        public readonly StopConditionList $stopConditions,
         public readonly ExecutionPolicy $execution,
         public readonly ProfileProvenance $provenance,
     ) {}
@@ -59,7 +59,7 @@ final class ProfileStartPolicy extends Data
         AgentImage $image,
     ): self {
         $access = $type->defaultAccess();
-        $stopConditions = StopConditions::of($type->defaultStopConditions());
+        $stopConditions = StopConditionList::of($type->defaultStopConditions());
         $execution = self::defaultExecution($type, $image);
 
         $provenance = ProfileProvenance::from([
@@ -87,7 +87,7 @@ final class ProfileStartPolicy extends Data
         $mode = $type->defaultExecutionMode();
         $reference = $mode === ExecutionModeType::RequiredContainer ? $image->reference : null;
 
-        return new ExecutionPolicy($mode, $reference, ExecutionBudgets::defaults(), []);
+        return new ExecutionPolicy($mode, $reference, ExecutionBudget::defaults(), []);
     }
 
     public function withPreferredDriver(DriverKey|null $driver): self

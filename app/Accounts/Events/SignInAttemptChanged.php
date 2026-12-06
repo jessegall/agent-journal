@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounts\Events;
 
-use App\Accounts\Contracts\ShownOnAccounts;
+use App\Accounts\Contracts\AccountsPageFact;
 use App\Accounts\Enums\SignInStatus;
 use App\Bus\Results\DefersUntilCommit;
 use App\Drivers\DriverKey;
@@ -12,7 +12,7 @@ use App\Drivers\DriverKey;
 /**
  * A sign-in moved on: it started, showed its challenge, is checking, or ended as it says.
  */
-final readonly class SignInAttemptChanged implements AccountEvent, ShownOnAccounts
+final readonly class SignInAttemptChanged implements AccountEvent, AccountsPageFact
 {
     use DefersUntilCommit;
 

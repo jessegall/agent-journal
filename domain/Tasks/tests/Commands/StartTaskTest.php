@@ -33,7 +33,7 @@ use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Support\States\StartPayloads\TaskWorkStart;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\Fixtures\StartNamedTask;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\Fixtures\TestTask;
 use Domain\Tasks\Tests\TestCase;
 use Illuminate\Events\Dispatcher;
@@ -82,7 +82,7 @@ final class StartTaskTest extends TestCase
 
     private const string START_KEY = '01JD8X0G9M3QZ6V4K2STARTKEY1';
 
-    private TaskFixtures $tasks;
+    private TaskFixtureBuilder $tasks;
 
     private Task $dependent;
 
@@ -95,7 +95,7 @@ final class StartTaskTest extends TestCase
         parent::setUp();
 
         $this->journal->owner()->agent('First')->agent('Second', 'read-only-subagent');
-        $this->tasks = $this->journal->fixtures(TaskFixtures::class)->task('Owned work', 'Build it.');
+        $this->tasks = $this->journal->fixtures(TaskFixtureBuilder::class)->task('Owned work', 'Build it.');
     }
 
     public function test_a_start_opens_one_run_held_by_the_agent_and_a_keyed_retry_gets_it(): void
@@ -284,9 +284,9 @@ final class StartTaskTest extends TestCase
         $this->assertSame($stackRecords, $agentStackRecord);
     }
 
-    private function tasks(): TaskFixtures
+    private function tasks(): TaskFixtureBuilder
     {
-        return $this->journal->fixtures(TaskFixtures::class);
+        return $this->journal->fixtures(TaskFixtureBuilder::class);
     }
 
     /**

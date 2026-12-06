@@ -320,7 +320,7 @@ final readonly class DataExitScan implements FileScan
 
         array_push($types, ...self::serializedIn($class), ...self::renderedPagesIn($class));
 
-        $requests = HttpRequestCalls::in($class);
+        $requests = HttpRequestCallScan::in($class);
 
         // A value handed to a response's constructor is sent as the answer, such as new JsonResponse($inspection).
         foreach ($class->getMethods() as $method) {
@@ -338,7 +338,7 @@ final readonly class DataExitScan implements FileScan
             $callsOfMethod = $finder->findInstanceOf([$method], MethodCall::class);
 
             foreach ($requests as $request) {
-                $body = HttpRequestCalls::bodyOf($request);
+                $body = HttpRequestCallScan::bodyOf($request);
 
                 if ($body !== null && in_array($request, $callsOfMethod, true)) {
                     array_push($types, ...self::typesOf($body, $known, self::propertyTypesOf($class), self::returnTypesOf($class)));

@@ -21,7 +21,7 @@ use Domain\Sequences\Http\Pages\Sequences\Runs\Resolvers\SequenceRunItemResolver
 use Domain\Sequences\Http\Pages\Sequences\Runs\Resolvers\SequenceRunResolver;
 use Domain\Sequences\Http\Requests\SequenceRunsRequest;
 use Domain\Sequences\Http\View\SequenceRunItem;
-use Domain\Sequences\Http\View\SequenceViews;
+use Domain\Sequences\Http\View\SequenceViewList;
 use Domain\Sequences\Models\SequenceRun;
 use Domain\Sequences\Resolvers\FollowerRunQueryResolver;
 use Domain\Sequences\Resolvers\SequenceFollowerResolver;
@@ -100,7 +100,7 @@ final class SequenceRunsPage extends ListPageLayout
 
     protected function views(): array
     {
-        return SequenceViews::of(true, SequenceViews::RUNS);
+        return SequenceViewList::of(true, SequenceViewList::RUNS);
     }
 
     protected function selectedKey(): string|null

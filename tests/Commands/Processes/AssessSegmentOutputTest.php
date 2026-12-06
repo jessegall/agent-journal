@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Processes;
 
-use App\Bus\Contracts\ResultReceipts;
+use App\Bus\Contracts\ResultReceiptGate;
 use App\Processes\Commands\AssessSegmentOutput\AssessSegmentOutputCommand;
 use App\Processes\Data\OutputProblem;
 use App\Processes\Enums\ProblemCode;
@@ -42,7 +42,7 @@ final class AssessSegmentOutputTest extends TestCase
         $receipt = ResultReceipt::query()->findOrFail($receiptId);
         $this->assertSame(ResultOutcome::Passed, $receipt->outcome);
         $this->assertSame($segment->id, $receipt->segment_run_id);
-        $this->assertSame($receiptId, $this->app->make(ResultReceipts::class)->forSegment($segment->id)->get()->receiptId);
+        $this->assertSame($receiptId, $this->app->make(ResultReceiptGate::class)->forSegment($segment->id)->get()->receiptId);
     }
 
     public function test_unrecognized_bytes_give_no_receipt_and_the_invalid_evidence_is_notified(): void

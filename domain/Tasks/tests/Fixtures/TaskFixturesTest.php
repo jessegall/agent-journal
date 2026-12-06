@@ -22,14 +22,14 @@ final class TaskFixturesTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    private TaskFixtures $tasks;
+    private TaskFixtureBuilder $tasks;
 
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->journal->owner()->agent('Ada')->agent('Grace', 'read-only-subagent');
-        $this->tasks = $this->journal->fixtures(TaskFixtures::class);
+        $this->tasks = $this->journal->fixtures(TaskFixtureBuilder::class);
     }
 
     public function test_a_task_is_open_and_owned_by_the_owner_until_it_is_started(): void

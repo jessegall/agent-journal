@@ -7,7 +7,7 @@ namespace App\Assignments\Storage;
 use App\Assignments\Contracts\AssignmentTransaction as AssignmentTransactionContract;
 use App\Assignments\Exceptions\AssignmentRetryExhausted;
 use App\Assignments\Exceptions\AssignmentTransactionRequired;
-use App\Bus\Dtos\TransactionOptions;
+use App\Bus\Dtos\TransactionSetup;
 use App\Bus\Enums\TransactionIsolation;
 use App\Bus\Transaction;
 use Closure;
@@ -52,7 +52,7 @@ final readonly class AssignmentTransaction implements AssignmentTransactionContr
             try {
                 return $this->transaction->run(
                     $work,
-                    TransactionOptions::isolated(TransactionIsolation::RepeatableRead),
+                    TransactionSetup::isolated(TransactionIsolation::RepeatableRead),
                 );
             } catch (QueryException $failure) {
                 if (! in_array($failure->getCode(), self::RETRYABLE_STATES, true)) {

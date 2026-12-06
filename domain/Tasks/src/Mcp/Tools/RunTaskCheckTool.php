@@ -6,7 +6,7 @@ namespace Domain\Tasks\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Domain\Tasks\Commands\RunTaskCheck\RunTaskCheckCommand;
 use Domain\Tasks\Support\Mcp\TaskReadResult;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -32,7 +32,7 @@ final class RunTaskCheckTool extends TaskWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): RunTaskCheckCommand
+    protected function command(ToolArgumentSet $arguments): RunTaskCheckCommand
     {
         $taskId = $arguments->ulid(TaskReadResult::ID_ARGUMENT);
         $runNumber = $arguments->positiveInteger('run_number');

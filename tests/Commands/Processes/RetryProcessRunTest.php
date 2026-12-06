@@ -21,7 +21,7 @@ use App\Processes\Models\SegmentRun;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestActors;
+use Tests\Support\TestActorFactory;
 use Tests\TestCase;
 
 /**
@@ -58,7 +58,7 @@ final class RetryProcessRunTest extends TestCase
     {
         $this->silence();
         $this->artisan('process:reconcile');
-        $this->setActor(TestActors::user(7));
+        $this->setActor(TestActorFactory::user(7));
         $bus = $this->app->make(CommandBus::class);
 
         $other = new RetryProcessRunCommand($this->run->id, 'cat README.md', 'key-2');

@@ -28,9 +28,9 @@ final class ResolverOnlyMethodsTest extends TestCase
         $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
 
         $this->assertSame([
-            'tests/Fixtures/ResolverOnlyMethods/Notes.php:21',
-            'tests/Fixtures/ResolverOnlyMethods/Notes.php:31',
-            'tests/Fixtures/ResolverOnlyMethods/Notes.php:39',
+            'tests/Fixtures/ResolverOnlyMethods/NoteList.php:21',
+            'tests/Fixtures/ResolverOnlyMethods/NoteList.php:31',
+            'tests/Fixtures/ResolverOnlyMethods/NoteList.php:39',
         ], $locations);
     }
 

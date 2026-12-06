@@ -6,7 +6,7 @@ namespace App\Processes\Grammar\Pipes;
 
 use App\Bus\Contracts\Pipe;
 use App\Processes\Grammar\Unparsed\UnparsedNode;
-use App\Processes\Grammar\Unparsed\UnparsedPipedCommands;
+use App\Processes\Grammar\Unparsed\UnparsedPipedCommandList;
 use App\Shell\Enums\TokenType;
 
 /**
@@ -14,17 +14,17 @@ use App\Shell\Enums\TokenType;
  */
 final readonly class NoteNegation implements Pipe
 {
-    public function handle(UnparsedNode $toParse): UnparsedPipedCommands
+    public function handle(UnparsedNode $toParse): UnparsedPipedCommandList
     {
         $cursor = $toParse->cursor();
 
         if (! $cursor->is(TokenType::Bang)) {
-            return new UnparsedPipedCommands($toParse, null);
+            return new UnparsedPipedCommandList($toParse, null);
         }
 
         $start = $cursor->position();
         $cursor->advance();
 
-        return new UnparsedPipedCommands($toParse, $start);
+        return new UnparsedPipedCommandList($toParse, $start);
     }
 }

@@ -12,7 +12,7 @@ use App\Bus\Contracts\Refusals\RefusalRecovery;
 use App\Bus\RequestKey;
 use App\Resolvers\Shell\ShellReceiptResolver;
 use App\Shell\Models\ShellReceipt;
-use App\Shell\ReceiptCallers;
+use App\Shell\ReceiptCallerFinder;
 use App\Skills\Contracts\Work\StackTransactionRunner;
 use App\States\Engine\Enums\RefusalCode;
 use App\Support\CommandRegistry;
@@ -29,7 +29,7 @@ final readonly class RecordRefusalReceipt implements CommandMiddleware
 {
     public function __construct(
         private RequestKey $key,
-        private ReceiptCallers $callers,
+        private ReceiptCallerFinder $callers,
         private CommandRegistry $registry,
         private StackTransactionRunner $transaction,
         #[Resolver]

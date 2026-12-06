@@ -15,7 +15,7 @@ use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * The owner files a new report from the library.
@@ -33,7 +33,7 @@ final class CreateReportPageControllerCreateReportPostTest extends GuardedRouteE
         $journal->owner();
 
         return RouteCall::as(Caller::User)
-            ->headers([SelectProject::HEADER => TestProjects::local()->id])
+            ->headers([SelectProject::HEADER => TestProjectFactory::local()->id])
             ->payload(['title' => 'Design', 'abstract' => 'The plan.', 'body' => '# Design'])
             ->reply(CreateReportCommand::class, new CreatedRecord(
                 strtolower((string) Str::ulid()),

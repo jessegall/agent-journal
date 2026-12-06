@@ -10,7 +10,7 @@ use App\Support\Reflection\Reflector;
 use RuntimeException;
 use Tests\Fixtures\Reflection\Attributes\BaseMarker;
 use Tests\Fixtures\Reflection\Attributes\DerivedMarker;
-use Tests\Fixtures\Reflection\Attributes\Describes;
+use Tests\Fixtures\Reflection\Attributes\Describe;
 use Tests\Fixtures\Reflection\Attributes\FailingMarker;
 use Tests\Fixtures\Reflection\Attributes\Marker;
 use Tests\Fixtures\Reflection\Attributes\SelfReadingMarker;
@@ -102,9 +102,9 @@ final class ReflectorAttributesTest extends ReflectionTestCase
 
         $this->assertCount(0, $reflector->attributes(BaseMarker::class));
         $this->assertCount(1, $reflector->attributesImplementing(BaseMarker::class));
-        $this->assertInstanceOf(DerivedMarker::class, $reflector->attributesImplementing(Describes::class)->first()->get());
+        $this->assertInstanceOf(DerivedMarker::class, $reflector->attributesImplementing(Describe::class)->first()->get());
         $this->assertSame(
-            $reflector->attributesImplementing(Describes::class)->first()->get(),
+            $reflector->attributesImplementing(Describe::class)->first()->get(),
             $reflector->attribute(DerivedMarker::class),
         );
     }

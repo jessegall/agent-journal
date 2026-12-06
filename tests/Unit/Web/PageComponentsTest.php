@@ -6,7 +6,7 @@ namespace Tests\Unit\Web;
 
 use App\Domains\DomainEntry;
 use App\Http\Pages\Login\LoginPage;
-use App\Support\ClientDeclarations;
+use App\Support\ClientDeclarationSet;
 use InvalidArgumentException;
 use Tests\Fixtures\ClientDeclarations\Library\LibraryDomain;
 use Tests\TestCase;
@@ -21,7 +21,7 @@ final class PageComponentsTest extends TestCase
     {
         parent::setUp();
 
-        $this->app->instance(ClientDeclarations::class, ClientDeclarations::check([
+        $this->app->instance(ClientDeclarationSet::class, ClientDeclarationSet::check([
             DomainEntry::fromClass(LibraryDomain::class)->declaring(),
         ]));
     }

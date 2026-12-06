@@ -10,7 +10,7 @@ use App\States\Contracts\Events\Event;
 use App\Support\Reflection\Reflector;
 use PhpOption\None;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -44,8 +44,8 @@ final class EventMarkerTest extends TestCase
         $unmarked = [];
         $misplaced = [];
 
-        foreach (DomainFiles::in(
-            [app_path(), ...DomainFiles::domainCode(), base_path('tests/Fixtures/Modules')],
+        foreach (DomainFileReader::in(
+            [app_path(), ...DomainFileReader::domainCode(), base_path('tests/Fixtures/Modules')],
         ) as $file) {
             $class = self::classIn($file);
 

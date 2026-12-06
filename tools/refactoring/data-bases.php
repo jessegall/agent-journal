@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 require_once __DIR__.'/../../vendor/autoload.php';
 
-use Tests\Architecture\Support\DataExits;
+use Tests\Architecture\Support\DataExitRule;
 
 // The kind folder of each base inside a subject.
 const FOLDERS = [
@@ -29,12 +29,12 @@ $folders = [
     "{$root}/app",
     ...glob("{$root}/domain/*/src", GLOB_ONLYDIR) ?: [],
 ];
-$faults = DataExits::wrongBaseIn($folders);
+$faults = DataExitRule::wrongBaseIn($folders);
 
 $moves = [];
 $takenNames = takenNamesIn($folders);
 
-foreach (DataExits::basesIn($folders) as $class => $bases) {
+foreach (DataExitRule::basesIn($folders) as $class => $bases) {
     $target = homeOf($class, $bases['needed'], $takenNames);
 
     if ($target !== $class) {

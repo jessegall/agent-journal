@@ -7,7 +7,7 @@ namespace Tests\Commands\Profiles;
 use App\Profiles\Commands\ApplyProfileSettings\ApplyProfileSettingsCommand;
 use App\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
 use App\Profiles\Commands\SaveProfileSettingsDraft\SaveProfileSettingsDraftCommand;
-use App\Profiles\Data\ProfileDriverDefaults;
+use App\Profiles\Data\ProfileDriverDefaultSet;
 use App\Profiles\Data\ProfileDriverPreference;
 use App\Profiles\Data\ProfileSettingsData;
 use App\Profiles\Dtos\DraftReplacement;
@@ -35,7 +35,7 @@ final class ApplyProfileSettingsTest extends TestCase
         $settings = ProfileSettingsData::from([
             'label' => 'Writer',
             'description' => '',
-            'defaults' => new ProfileDriverDefaults(),
+            'defaults' => new ProfileDriverDefaultSet(),
             'grants' => $current->authorization->grants,
             'skills' => [],
             'preferredTier' => ModelTier::Exceptional,

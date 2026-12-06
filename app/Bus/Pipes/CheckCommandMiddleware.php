@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Pipes;
 
-use App\Bus\CommandDeclarations;
+use App\Bus\CommandDeclarationSet;
 use App\Bus\CommandOwner;
 use App\Bus\Contracts\CommandMiddleware;
 use App\Bus\Contracts\Pipe;
@@ -22,7 +22,7 @@ use App\Support\Reflection\Reflector;
  */
 final readonly class CheckCommandMiddleware implements Pipe
 {
-    public function handle(CommandDeclarations $declarations): CommandDeclarations
+    public function handle(CommandDeclarationSet $declarations): CommandDeclarationSet
     {
         $registered = [];
         $seen = [];

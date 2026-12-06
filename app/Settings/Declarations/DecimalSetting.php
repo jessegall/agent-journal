@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Settings\Declarations;
 
-use App\Settings\Contracts\CatalogueConstraints;
+use App\Settings\Contracts\CatalogueConstraint;
 use App\Settings\Contracts\CatalogueValue;
 use App\Settings\Contracts\Setting;
 use App\Settings\Data\DecimalConstraintsData;
@@ -144,7 +144,7 @@ final readonly class DecimalSetting implements Setting
         return DecimalValueData::from(['value' => $input instanceof Decimal ? $input->text : $input]);
     }
 
-    public function catalogueConstraints(): CatalogueConstraints|Optional
+    public function catalogueConstraints(): CatalogueConstraint|Optional
     {
         $limits = [
             'precision' => $this->precision,

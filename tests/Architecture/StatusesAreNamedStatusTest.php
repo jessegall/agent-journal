@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\StatusNamedStateScan;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\ScanCache\ScanCache;
 
@@ -23,8 +23,8 @@ final class StatusesAreNamedStatusTest extends TestCase
 
     public function test_no_status_is_named_state(): void
     {
-        $folders = [app_path(), base_path('tests'), ...DomainFiles::domainCode(), ...self::domainTestFolders()];
-        $files = array_filter(DomainFiles::in($folders), self::isJudged(...));
+        $folders = [app_path(), base_path('tests'), ...DomainFileReader::domainCode(), ...self::domainTestFolders()];
+        $files = array_filter(DomainFileReader::in($folders), self::isJudged(...));
         $named = ScanCache::findings(new StatusNamedStateScan(), array_values($files));
 
         $this->assertNoResults($named, self::HOW_TO_FIX);

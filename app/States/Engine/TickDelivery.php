@@ -16,7 +16,7 @@ use App\States\Engine\Dtos\TickBatch;
 use App\States\Engine\Dtos\TickCandidate;
 use App\States\Engine\Dtos\WorkLockSet;
 use App\States\Engine\Engine\EngineAccess;
-use App\States\Engine\Engine\EngineSettings;
+use App\States\Engine\Engine\EngineConfiguration;
 use App\States\Engine\References\Exceptions\WorkOccurrenceStale;
 use App\States\Engine\Ticks\ElapsedTime;
 use App\States\Engine\Ticks\TickContext;
@@ -42,14 +42,14 @@ final readonly class TickDelivery
     private const int NANOSECONDS_PER_MICROSECOND = 1_000;
 
     public function __construct(
-        private TickCandidates $candidates,
-        private FrameBaselines $baselines,
+        private TickCandidateSelector $candidates,
+        private FrameBaselineClock $baselines,
         private MonotonicClock $clock,
         private ServerClock $serverClock,
         private EngineAccess $access,
         private CommandBus $commands,
-        private EngineSettings $settings,
-        private TickOrigins $origins,
+        private EngineConfiguration $settings,
+        private TickOriginLock $origins,
         private CommandEntrance $entrance,
         private LoggerInterface $log,
     ) {}

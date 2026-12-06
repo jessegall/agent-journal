@@ -6,7 +6,7 @@ namespace Tests\Support\Sharing;
 
 use App\Sharing\Contracts\ShareGateway;
 use App\Sharing\Exceptions\GatewayOpenFailed;
-use App\Sharing\Support\Gateways\Data\GatewaySettings;
+use App\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewayEndpoint;
 use App\Sharing\Support\Gateways\GatewayHealth;
@@ -43,9 +43,9 @@ final class FakeShareGateway implements ShareGateway
     /**
      * Settings for a configuration of this gateway.
      */
-    public static function settings(): GatewaySettings
+    public static function settings(): GatewayConfigurationPin
     {
-        return new GatewaySettings(self::KEY, '1.0.0', 'fake.test', self::PUBLIC_ORIGIN, 8100, []);
+        return new GatewayConfigurationPin(self::KEY, '1.0.0', 'fake.test', self::PUBLIC_ORIGIN, 8100, []);
     }
 
     public function refuseToOpen(): void

@@ -12,12 +12,12 @@ use App\Profiles\Models\ProfileDraft;
 use App\Profiles\Models\ProfileDraftEdit;
 use App\Profiles\ProfileDraftService;
 use App\Scripts\Enums\TemplateInsertion;
-use App\Scripts\ScriptTemplates;
+use App\Scripts\ScriptTemplateCatalogue;
 
 final readonly class LoadScriptTemplateHandler implements CommandHandler
 {
     public function __construct(
-        private ScriptTemplates $templates,
+        private ScriptTemplateCatalogue $templates,
         private ProfileDraftReader $drafts,
         private ProfileDraftService $profileDrafts,
     ) {}

@@ -12,7 +12,7 @@ use App\Profiles\Data\ScopedRead;
 use App\Profiles\Enums\AuthorizationType;
 use App\Search\Dtos\SearchReader;
 use App\Search\Enums\SearchSurface;
-use App\Shell\Dtos\AllowedNames;
+use App\Shell\Dtos\AllowedNameList;
 use App\Support\Reads\Data\ReadRequest;
 use Domain\Tasks\Support\Mcp\TaskReadResult;
 use Domain\Tasks\Support\Task\TaskSearchAccess;
@@ -117,9 +117,9 @@ final class TaskSearchAccessTest extends TestCase
                 }
             }
 
-            public function allowedTargets(string $name): AllowedNames
+            public function allowedTargets(string $name): AllowedNameList
             {
-                return AllowedNames::only($this->held ? ['01ARZ3NDEKTSV4RRFFQ69G5FAA'] : []);
+                return AllowedNameList::only($this->held ? ['01ARZ3NDEKTSV4RRFFQ69G5FAA'] : []);
             }
         };
 
@@ -147,7 +147,7 @@ final class TaskSearchAccessTest extends TestCase
     private function grantFor(array $ids): ReadGrant
     {
         $grant = $this->createStub(ReadGrant::class);
-        $grant->method('allowedTargets')->willReturn(AllowedNames::only($ids));
+        $grant->method('allowedTargets')->willReturn(AllowedNameList::only($ids));
 
         $grant->method('allows')->willReturnCallback(
             fn (ReadRequest $request): bool => $request->target !== null && in_array($request->target, $ids, true),

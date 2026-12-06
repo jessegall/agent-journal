@@ -16,7 +16,7 @@ use App\Http\Events\RunOutputChanged;
 use App\Http\Navigation\Contracts\AgentActivityUpdate;
 use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Http\Navigation\Support\Contracts\Events\InboxScopedFact;
-use App\Messages\Contracts\AdmittedRecipients;
+use App\Messages\Contracts\AdmittedAudience;
 use App\Processes\Events\RunChanged;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Scripts\Events\ScriptTestProgressed;
@@ -31,7 +31,7 @@ use Psr\Log\LoggerInterface;
 final readonly class BroadcastPageChange implements Listener
 {
     public function __construct(
-        private AdmittedRecipients $recipients,
+        private AdmittedAudience $recipients,
         private Dispatcher $events,
         private LoggerInterface $log,
         #[Resolver]

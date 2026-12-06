@@ -8,7 +8,7 @@ use App\Accounts\Commands\RenameAccount\RenameAccountCommand;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Profiles\RenameAccountRequest;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -20,7 +20,7 @@ final readonly class RenameAccountController
     public function __invoke(
         RenameAccountRequest $request,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $commands->run(new RenameAccountCommand($request->accountId(), $request->label()));
 

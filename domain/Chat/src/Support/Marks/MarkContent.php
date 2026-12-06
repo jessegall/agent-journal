@@ -1,0 +1,92 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Support\Marks;
+
+use App\Skills\Contracts\SkillRepository;
+use App\Skills\Dtos\SkillEntry;
+use App\Skills\FrontMatter;
+use App\Support\MarkdownText;
+use Domain\Chat\Contracts\Docking\DockElement;
+use Domain\Chat\Data\MarkSnapshot;
+use Domain\Chat\Data\MarkSubject;
+use Domain\Chat\Enums\MarkSubjectType;
+use Domain\Chat\Support\Cards\DestinationArgument;
+use Domain\Chat\Support\Cards\DockDestination;
+use Domain\Chat\Support\Cards\RichText;
+use Domain\Chat\Support\Cards\Subtitle;
+
+/**
+ * What a chat mark's dialog shows under its header: the text of the skill it names with a button to open the skill,
+ * else the detail its snapshot keeps.
+ */
+final readonly class MarkContent
+{
+    private const string SKILL_PAGE = 'accounts.skill';
+
+    public function __construct(private SkillRepository $skills) {}
+
+    /**
+     * @return list<DockElement>
+     */
+    public function elementsOf(MarkSnapshot $shown): array
+    {
+        $skill = $this->skillOf($shown->subject);
+
+        if ($skill !== null) {
+            return $this->skillElements($skill);
+        }
+
+        if ($shown->detail === '') {
+            return [];
+        }
+
+        return [new Subtitle('detail', $shown->detail)];
+    }
+
+    /**
+     * The skill a mark names, while the journal still has it.
+     */
+    private function skillOf(MarkSubject|null $subject): SkillEntry|null
+    {
+        if ($subject?->type !== MarkSubjectType::Skill) {
+            return null;
+        }
+
+        foreach ($this->skills->all() as $skill) {
+            if ($skill->key->key === $subject->key) {
+                return $skill;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @return list<DockElement>
+     */
+    private function skillElements(SkillEntry $skill): array
+    {
+        $body = FrontMatter::without($skill->rendered->markdown);
+        $html = MarkdownText::body($body)->toSafeHtml();
+
+        return [new RichText('skill', $html)];
+    }
+
+    /**
+     * The page a mark's dialog links to with Inspect: the skill it loaded, while the journal still has it.
+     */
+    public function destinationOf(MarkSnapshot $shown): DockDestination|null
+    {
+        $skill = $this->skillOf($shown->subject);
+
+        if ($skill === null) {
+            return null;
+        }
+
+        $argument = new DestinationArgument('skill', $skill->key->key);
+
+        return new DockDestination(self::SKILL_PAGE, $argument);
+    }
+}

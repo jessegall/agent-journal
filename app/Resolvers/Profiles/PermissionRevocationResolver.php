@@ -7,7 +7,7 @@ namespace App\Resolvers\Profiles;
 use App\Profiles\Models\PermissionRevocation;
 use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Profiles\Generated\PermissionRevocationResolverMakers;
-use App\Shell\Dtos\ShellPermissions;
+use App\Shell\Dtos\ShellPermission;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -33,7 +33,7 @@ use PhpOption\Option;
  * @method static PermissionRevocationResolver<Option<PermissionRevocation>> & OptionResolver<PermissionRevocation> optionalById(string $id)
  * @method static PermissionRevocationResolver<Collection<int, PermissionRevocation>> & CollectionResolver<PermissionRevocation> manyById(string ...$ids)
  * @method static PermissionRevocationResolver<LengthAwarePaginator<int, PermissionRevocation>> & PaginatorResolver<PermissionRevocation> pageById(RecordPage $page, string ...$ids)
- * @method static PermissionRevocationResolver<ShellPermissions> afterRevocations(ShellPermissions $permissions)
+ * @method static PermissionRevocationResolver<ShellPermission> afterRevocations(ShellPermission $permissions)
  */
 class PermissionRevocationResolver extends ModelResolver implements SubjectResolver
 {
@@ -45,9 +45,9 @@ class PermissionRevocationResolver extends ModelResolver implements SubjectResol
     /**
      * The permissions narrowed by every revocation of their source.
      *
-     * @return PermissionRevocationResolver<ShellPermissions>
+     * @return PermissionRevocationResolver<ShellPermission>
      */
-    protected static function scopeAfterRevocations(ShellPermissions $permissions): self
+    protected static function scopeAfterRevocations(ShellPermission $permissions): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readAfterRevocations($query, $permissions));
     }
@@ -55,7 +55,7 @@ class PermissionRevocationResolver extends ModelResolver implements SubjectResol
     /**
      * @param  JournalBuilder<PermissionRevocation>  $query
      */
-    private static function readAfterRevocations(JournalBuilder $query, ShellPermissions $permissions): ShellPermissions
+    private static function readAfterRevocations(JournalBuilder $query, ShellPermission $permissions): ShellPermission
     {
         $revocations = [];
 

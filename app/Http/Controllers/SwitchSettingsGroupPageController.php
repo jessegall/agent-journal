@@ -7,7 +7,7 @@ namespace App\Http\Controllers;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Settings\SwitchSettingsGroupRequest;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use App\Settings\Commands\DisableSettingGroup\DisableSettingGroupCommand;
 use App\Settings\Commands\EnableSettingGroup\EnableSettingGroupCommand;
 use App\Settings\Dtos\GroupReference;
@@ -24,7 +24,7 @@ final readonly class SwitchSettingsGroupPageController
     public function __invoke(
         SwitchSettingsGroupRequest $request,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $group = GroupReference::read($request->owner(), $request->group());
         $revision = $request->expectedRevision();

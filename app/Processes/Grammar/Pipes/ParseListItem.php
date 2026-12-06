@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Pipes;
 
 use App\Processes\Grammar\ListItem;
-use App\Processes\Grammar\ListItems;
+use App\Processes\Grammar\ListItemReading;
 use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\Pipelines\ReadAndOrPipeline;
 use App\Processes\Grammar\Unparsed\UnparsedNode;
@@ -14,7 +14,7 @@ use App\Processes\Support\PipelineAdapter;
 /**
  * Reads the next item of a list through the and-or pipeline.
  *
- * @extends PipelineAdapter<ListItems, NodeRead>
+ * @extends PipelineAdapter<ListItemReading, NodeRead>
  */
 final readonly class ParseListItem extends PipelineAdapter
 {

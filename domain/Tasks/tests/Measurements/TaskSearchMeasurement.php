@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Measurements;
 
 use App\Actors\ActorReference;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Search\Dtos\SearchOutput;
 use App\Search\Dtos\SearchOwner;
 use App\Search\Dtos\SearchReader;
@@ -13,12 +13,12 @@ use App\Search\Dtos\SearchRequest;
 use App\Search\Enums\SearchStatus;
 use App\Search\Enums\SearchSurface;
 use App\Search\RecordSearch;
-use App\Search\SearchDiagnostics;
+use App\Search\SearchDiagnosticWriter;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\Mcp\TaskReadResult;
 use Tests\Fixtures\Search\CollectingLogger;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 use Tests\Support\TimeLimits\TimeLimit;
 use Tests\TestCase;
 
@@ -52,7 +52,7 @@ final class TaskSearchMeasurement extends TestCase
 
         $tasks = new Task();
         $tasks->getConnection()->statement('ANALYZE '.$tasks->getTable());
-        $this->journal->actAsAgentIds(TestIds::of(1), TestIds::of(1));
+        $this->journal->actAsAgentIds(TestId::of(1), TestId::of(1));
         $measurements = [];
 
         foreach (self::SCENARIOS as $name => $words) {
@@ -77,7 +77,7 @@ final class TaskSearchMeasurement extends TestCase
     private function measure(string $words): array
     {
         $log = new CollectingLogger();
-        $this->app->instance(SearchDiagnostics::class, new SearchDiagnostics($log));
+        $this->app->instance(SearchDiagnosticWriter::class, new SearchDiagnosticWriter($log));
         $main = $this->app->make(RecordSearch::class);
         $user = ActorReference::forUser(self::AGENT_ID);
         $owner = new SearchOwner('measure', $user, 'all', 'search', SearchSurface::Palette);
@@ -98,7 +98,7 @@ final class TaskSearchMeasurement extends TestCase
         $toOpen = null;
 
         if ($first !== null) {
-            $this->app->make(TaskReadResult::class)->read($first->reference->id, ToolArguments::fromPageFilters([]));
+            $this->app->make(TaskReadResult::class)->read($first->reference->id, ToolArgumentSet::fromPageFilters([]));
             $toOpen = (hrtime(true) - $started) / 1_000_000;
         }
 

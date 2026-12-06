@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Jobs;
 
-use App\Bus\Contracts\JournalCommands;
+use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use App\Docker\Exceptions\ImageBuildFailed;
 use App\Docker\Exceptions\MountsRefused;
-use App\Projects\Contracts\ProjectCheckouts;
+use App\Projects\Contracts\ProjectCheckoutStore;
 use App\Projects\Data\CloneProgressData;
 use App\Projects\Exceptions\ProjectFolderReceiptMissing;
 use App\Projects\Exceptions\ProjectFolderRefused;
@@ -24,7 +24,7 @@ use Domain\Integrations\Exceptions\GithubTokenRefused;
 use Domain\Integrations\Exceptions\IntegrationNotConnected;
 use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Resolvers\GithubImportResolver;
-use Domain\Integrations\Support\GithubRepositories;
+use Domain\Integrations\Support\GithubRepositoryReader;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;
 
@@ -50,9 +50,9 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
     public function __construct(public readonly string $importId) {}
 
     public function handle(
-        ProjectCheckouts $checkouts,
-        GithubRepositories $repositories,
-        JournalCommands $commands,
+        ProjectCheckoutStore $checkouts,
+        GithubRepositoryReader $repositories,
+        JournalCommandDispatcher $commands,
     ): void {
         $found = GithubImportResolver::forAnyoneWithId($this->importId)->optional()->resolve();
 
@@ -90,8 +90,8 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
     private function cloneRepository(
         GithubImport $import,
         GithubRepository $repository,
-        ProjectCheckouts $checkouts,
-        JournalCommands $commands,
+        ProjectCheckoutStore $checkouts,
+        JournalCommandDispatcher $commands,
     ): void {
         $random = random_bytes(32);
         $credential = bin2hex($random);
@@ -131,7 +131,7 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
         $this->settle($commands, new FinishGithubCloneCommand($import->id));
     }
 
-    private function observe(JournalCommands $commands, string $output): bool
+    private function observe(JournalCommandDispatcher $commands, string $output): bool
     {
         $foundImport = GithubImportResolver::forAnyoneWithId($this->importId)->optional()->resolve();
 
@@ -166,7 +166,7 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
     }
 
     private function settle(
-        JournalCommands $commands,
+        JournalCommandDispatcher $commands,
         StartGithubCloneCommand|FinishGithubCloneCommand|FailGithubCloneCommand $command,
     ): GithubImportRefused|null {
         try {

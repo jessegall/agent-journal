@@ -16,7 +16,7 @@ use PhpOption\Option;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Sharing\FakeShareGateway;
-use Tests\Support\TestActors;
+use Tests\Support\TestActorFactory;
 
 /**
  * A gateway run claims the next operation under a ninety second lease on a new endpoint version.
@@ -41,7 +41,7 @@ final class ClaimGatewayOperationTest extends SharingTestCase
         $this->journal->owner();
 
         $this->configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());
-        $this->share = $this->grantForADay(TestActors::record('binders.binder', 1), $this->configuration);
+        $this->share = $this->grantForADay(TestActorFactory::record('binders.binder', 1), $this->configuration);
         ShareGatewayOperation::create($this->configuration, GatewayOperationType::Open);
     }
 

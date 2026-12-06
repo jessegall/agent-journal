@@ -11,7 +11,7 @@ use Spatie\LaravelData\Dto;
 /**
  * What one provider call is asked: who reads, the words, the scope the caller chose, the source being asked, how
  * many hits it may return, the work it may still do and where it stopped last time, when it has run before.
- * RefreshCandidates is the query that rereads hits the search already holds.
+ * RefreshCandidateQuery is the query that rereads hits the search already holds.
  */
 final class SearchQuery extends Dto
 {
@@ -19,7 +19,7 @@ final class SearchQuery extends Dto
 
     public function __construct(
         public readonly SearchReader $reader,
-        public readonly SearchWords $words,
+        public readonly SearchText $words,
         public readonly SearchScope $scope,
         public readonly string $sourceKey,
         #[Between(1, self::HIT_LIMIT)]
@@ -47,10 +47,10 @@ final class SearchQuery extends Dto
     /**
      * @param  list<HitIdentity>  $candidates
      */
-    public function refreshing(array $candidates): RefreshCandidates
+    public function refreshing(array $candidates): RefreshCandidateQuery
     {
-        RefreshCandidates::validate(['original' => $this, 'candidates' => $candidates]);
+        RefreshCandidateQuery::validate(['original' => $this, 'candidates' => $candidates]);
 
-        return new RefreshCandidates($this, $candidates);
+        return new RefreshCandidateQuery($this, $candidates);
     }
 }

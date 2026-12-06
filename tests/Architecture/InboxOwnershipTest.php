@@ -27,7 +27,7 @@ final class InboxOwnershipTest extends TestCase
 
     public function test_actor_specific_names_are_found_and_the_label_passes(): void
     {
-        $fixture = base_path('tests/Fixtures/InboxOwnership/InboxNames.php');
+        $fixture = base_path('tests/Fixtures/InboxOwnership/InboxName.php');
 
         $this->assertSame(
             [$fixture => [9, 11]],

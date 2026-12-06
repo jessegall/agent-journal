@@ -8,7 +8,7 @@ use App\Bus\Contracts\Pipe;
 use App\States\AgentState;
 use App\States\Exceptions\StateValuesRefused;
 use App\States\StateLoading\StatePropertyAccess;
-use App\States\Support\StateLoading\StateArguments;
+use App\States\Support\StateLoading\StateArgumentList;
 use App\Support\Reflection\Reflector;
 use Illuminate\Container\Container;
 use TypeError;
@@ -23,7 +23,7 @@ final readonly class RestoreState implements Pipe
     /**
      * @throws StateValuesRefused when a saved value is not of its declared type
      */
-    public function handle(StateArguments $arguments): AgentState
+    public function handle(StateArgumentList $arguments): AgentState
     {
         $class = $arguments->type->stateClass;
         $state = Reflector::of($class)->newInstanceWithoutConstructor();

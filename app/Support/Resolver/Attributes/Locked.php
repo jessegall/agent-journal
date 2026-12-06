@@ -8,8 +8,8 @@ use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ReadLock;
+use App\Support\Resolver\ReadRestriction;
 use App\Support\Resolver\ResolverFactory;
-use App\Support\Resolver\ResolverOptions;
 use Attribute;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Container\ContextualAttribute;
@@ -42,7 +42,7 @@ final readonly class Locked implements ContextualAttribute
          * @var class-string<ModelResolver<mixed>> $subject isSubjectResolver has just checked it
          */
         $subject = $type->name();
-        $options = ResolverOptions::lockedAs($attribute->mode);
+        $options = ReadRestriction::lockedAs($attribute->mode);
 
         return $subject::injected($options);
     }

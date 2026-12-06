@@ -7,7 +7,7 @@ namespace App\Http\Controllers;
 use App\Accounts\Commands\CancelSignIn\CancelSignInCommand;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -16,7 +16,7 @@ use Illuminate\Http\RedirectResponse;
 final readonly class CancelSignInController
 {
     #[DispatchesCommand(CancelSignInCommand::class)]
-    public function __invoke(string $attempt, CommandBus $commands, PageActionResponses $responses): RedirectResponse
+    public function __invoke(string $attempt, CommandBus $commands, PageActionResponder $responses): RedirectResponse
     {
         $commands->run(new CancelSignInCommand($attempt));
 

@@ -6,9 +6,9 @@ namespace Tests\Machinery\Sessions;
 
 use App\Domains\DomainRegistry;
 use App\Resolvers\Agents\AgentStackRecordResolver;
-use App\Sessions\States\Support\SessionBaseStates;
+use App\Sessions\States\Support\SessionBaseStateFactory;
 use App\Support\Storage\FrameRecord;
-use App\Support\Storage\FrameRecords;
+use App\Support\Storage\FrameRecordList;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -17,7 +17,7 @@ use Tests\TestCase;
  * A stack stored before the root was its bottom gains the root under it and the base states its enabled domains
  * contribute right above, every frame it had kept as it was; a stack that has them all is given back as it is.
  */
-#[TestsMachinery(SessionBaseStates::class)]
+#[TestsMachinery(SessionBaseStateFactory::class)]
 final class SessionBaseStatesTest extends TestCase
 {
     use RefreshHookDatabase;
@@ -49,8 +49,8 @@ final class SessionBaseStatesTest extends TestCase
             $withoutRoot[0]->values,
         );
 
-        $baseStates = $this->app->make(SessionBaseStates::class);
-        $upgraded = $baseStates->rooted(new FrameRecords($withoutRoot), $session->target);
+        $baseStates = $this->app->make(SessionBaseStateFactory::class);
+        $upgraded = $baseStates->rooted(new FrameRecordList($withoutRoot), $session->target);
 
         $this->assertSame(
             array_map(fn (FrameRecord $record) => $record->typeKey, $opened),

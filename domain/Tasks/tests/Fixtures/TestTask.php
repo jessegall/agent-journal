@@ -16,7 +16,7 @@ use PHPUnit\Framework\Assert;
  */
 final readonly class TestTask
 {
-    public function __construct(private TaskFixtures $tasks, private string $name) {}
+    public function __construct(private TaskFixtureBuilder $tasks, private string $name) {}
 
     public function assertRunCount(int $count): self
     {

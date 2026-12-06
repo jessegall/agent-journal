@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\ConstructorChecks;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Architecture\Support\ConstructorCheckScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -23,12 +23,12 @@ final class ConstructorChecksTest extends TestCase
                 'tests/Fixtures/ConstructorChecks/CheckedInConstructor.php:12',
                 'tests/Fixtures/ConstructorChecks/CheckedThroughMethod.php:11',
             ],
-            ConstructorChecks::in([base_path('tests/Fixtures/ConstructorChecks')]),
+            ConstructorCheckScan::in([base_path('tests/Fixtures/ConstructorChecks')]),
         );
     }
 
     public function test_no_value_of_the_project_checks_its_fields_in_its_constructor(): void
     {
-        $this->assertNoResults(ConstructorChecks::in([app_path(), ...DomainFiles::domainCode()]));
+        $this->assertNoResults(ConstructorCheckScan::in([app_path(), ...DomainFileReader::domainCode()]));
     }
 }

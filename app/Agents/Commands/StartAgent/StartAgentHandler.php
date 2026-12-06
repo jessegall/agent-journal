@@ -11,7 +11,7 @@ use App\Agents\AgentProjectAssignment;
 use App\Agents\Dtos\AgentStart;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
-use App\Agents\Support\AgentProfiles;
+use App\Agents\Support\AgentProfileProvider;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\CommandRefusal;
@@ -37,7 +37,7 @@ final readonly class StartAgentHandler implements CommandHandler
         private DriverService $drivers,
         private AgentSessionService $sessions,
         private ProfileRepository $profiles,
-        private AgentProfiles $agentProfiles,
+        private AgentProfileProvider $agentProfiles,
         private AgentProjectAssignment $projects,
         private CurrentActor $actors,
         #[Resolver]

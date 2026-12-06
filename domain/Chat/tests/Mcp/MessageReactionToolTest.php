@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Mcp;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\React\ReactCommand;
 use Domain\Chat\Mcp\Tools\MessageReactionTool;
-use Domain\Chat\Tests\Fixtures\ChatFixtures;
+use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
@@ -29,7 +29,7 @@ final class MessageReactionToolTest extends McpToolEntryTestCase
     protected function arrange(TestJournal $journal): ToolCall
     {
         $start = $journal->owner()->signedStart('Builder');
-        $chats = $journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Builder');
+        $chats = $journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Builder');
         $message = $journal->postMessage('Owner', $chats->pairChatOf('Owner', 'Builder'), 'The build is green.');
 
         return ToolCall::by($start)

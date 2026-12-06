@@ -21,7 +21,7 @@ final class ReminderFixturesTest extends TestCase
 
     public function test_a_created_reminder_is_given_back_and_still_found_by_its_name(): void
     {
-        $reminders = $this->journal->owner()->fixtures(ReminderFixtures::class);
+        $reminders = $this->journal->owner()->fixtures(ReminderFixtureBuilder::class);
         $reminder = $reminders->createReminder('Room', 'Owner', CarbonImmutable::parse('2026-11-30 09:00'));
 
         $this->assertTrue($reminder->is($reminders->reminderCalled('Room')));
@@ -31,7 +31,7 @@ final class ReminderFixturesTest extends TestCase
     {
         $due = CarbonImmutable::parse('2026-11-30 09:00');
 
-        $reminders = $this->journal->user('Colleague')->owner()->fixtures(ReminderFixtures::class)
+        $reminders = $this->journal->user('Colleague')->owner()->fixtures(ReminderFixtureBuilder::class)
             ->reminder('Room', 'Owner', $due)
             ->reminder('Coffee', 'Colleague', $due);
 

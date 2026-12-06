@@ -17,7 +17,7 @@ use Tests\Fixtures\Modules\Notes\Models\Note;
 final readonly class HasNotesCondition implements SkillConditionEvaluator
 {
     /**
-     * @param  HasNotesParameters  $parameters
+     * @param  HasNoteParameter  $parameters
      */
     public function evaluate(SkillRecipient $recipient, Data $parameters): ConditionResult
     {

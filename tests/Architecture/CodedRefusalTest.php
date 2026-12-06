@@ -8,7 +8,7 @@ use App\Sharing\Concerns\RendersRefusal;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
 use App\Support\Reflection\Reflector;
 use Tests\Fixtures\Architecture\Refusals\UncodedRefusal;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * Every refusal a route renders carries a refusal code, so a caller can act on it without
@@ -35,7 +35,7 @@ final class CodedRefusalTest extends TestCase
     {
         $classes = [];
 
-        foreach (DomainFiles::in([app_path(), ...DomainFiles::domainCode()]) as $file) {
+        foreach (DomainFileReader::in([app_path(), ...DomainFileReader::domainCode()]) as $file) {
             $source = (string) file_get_contents($file);
             $namespace = preg_match('/^namespace ([^;]+);/m', $source, $namespaceMatch) === 1;
             $name = preg_match('/^(?:final |abstract )?(?:readonly )?class (\w+)/m', $source, $nameMatch) === 1;

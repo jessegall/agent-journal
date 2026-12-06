@@ -13,7 +13,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resolvers\Generated\IntegrationAccountResolverMakers;
@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static IntegrationAccountResolver<Option<IntegrationAccount>> & OptionResolver<IntegrationAccount> optionalById(string $id)
  * @method static IntegrationAccountResolver<Collection<int, IntegrationAccount>> & CollectionResolver<IntegrationAccount> manyById(string ...$ids)
  * @method static IntegrationAccountResolver<LengthAwarePaginator<int, IntegrationAccount>> & PaginatorResolver<IntegrationAccount> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<IntegrationAccount, IntegrationAccountResolver<IntegrationAccount> & RecordResolver<IntegrationAccount>, IntegrationAccountResolver<Option<IntegrationAccount>> & OptionResolver<IntegrationAccount>, IntegrationAccountResolver<Collection<int, IntegrationAccount>> & CollectionResolver<IntegrationAccount>, IntegrationAccountResolver<LengthAwarePaginator<int, IntegrationAccount>> & PaginatorResolver<IntegrationAccount>> githubFor(ActorReference $owner)
+ * @method static ScopedRecordSelection<IntegrationAccount, IntegrationAccountResolver<IntegrationAccount> & RecordResolver<IntegrationAccount>, IntegrationAccountResolver<Option<IntegrationAccount>> & OptionResolver<IntegrationAccount>, IntegrationAccountResolver<Collection<int, IntegrationAccount>> & CollectionResolver<IntegrationAccount>, IntegrationAccountResolver<LengthAwarePaginator<int, IntegrationAccount>> & PaginatorResolver<IntegrationAccount>> githubFor(ActorReference $owner)
  */
 class IntegrationAccountResolver extends ModelResolver implements SubjectResolver
 {
@@ -47,9 +47,9 @@ class IntegrationAccountResolver extends ModelResolver implements SubjectResolve
     /**
      * The owner's GitHub account, when one is connected.
      *
-     * @return ScopedRecords<IntegrationAccount, IntegrationAccountResolver<IntegrationAccount> & RecordResolver<IntegrationAccount>, IntegrationAccountResolver<Option<IntegrationAccount>> & OptionResolver<IntegrationAccount>, IntegrationAccountResolver<Collection<int, IntegrationAccount>> & CollectionResolver<IntegrationAccount>, IntegrationAccountResolver<LengthAwarePaginator<int, IntegrationAccount>> & PaginatorResolver<IntegrationAccount>>
+     * @return ScopedRecordSelection<IntegrationAccount, IntegrationAccountResolver<IntegrationAccount> & RecordResolver<IntegrationAccount>, IntegrationAccountResolver<Option<IntegrationAccount>> & OptionResolver<IntegrationAccount>, IntegrationAccountResolver<Collection<int, IntegrationAccount>> & CollectionResolver<IntegrationAccount>, IntegrationAccountResolver<LengthAwarePaginator<int, IntegrationAccount>> & PaginatorResolver<IntegrationAccount>>
      */
-    protected static function scopeGithubFor(ActorReference $owner): ScopedRecords
+    protected static function scopeGithubFor(ActorReference $owner): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($owner)->of(IntegrationProvider::Github));
     }

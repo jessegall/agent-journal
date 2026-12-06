@@ -28,7 +28,7 @@ final class QuestionFixturesTest extends TestCase
             'Planner',
         )->sharedInboxOf('Owner', 'Planner');
 
-        $questions = $this->journal->fixtures(QuestionFixtures::class);
+        $questions = $this->journal->fixtures(QuestionFixtureBuilder::class);
 
         $question = $questions->createQuestion('Database', $chat, 'Planner', 'Owner');
 
@@ -42,7 +42,7 @@ final class QuestionFixturesTest extends TestCase
             'Planner',
         )->sharedInboxOf('Owner', 'Planner');
 
-        $questions = $this->journal->fixtures(QuestionFixtures::class)
+        $questions = $this->journal->fixtures(QuestionFixtureBuilder::class)
             ->question('Database', $chat, asker: 'Planner', target: 'Owner')
             ->assertOpen('Database');
 

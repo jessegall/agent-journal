@@ -15,12 +15,12 @@ final class ReflectedEnumCase
 {
     use ReadsDeclaredAttributes;
 
-    private readonly DeclarationAttributes $declaredAttributes;
+    private readonly DeclarationAttributeList $declaredAttributes;
 
     public function __construct(private readonly ReflectionEnumUnitCase $case)
     {
         $label = "enum case {$case->getDeclaringClass()->getName()}::{$case->getName()}";
-        $this->declaredAttributes = new DeclarationAttributes(fn () => $case->getAttributes(), $label);
+        $this->declaredAttributes = new DeclarationAttributeList(fn () => $case->getAttributes(), $label);
     }
 
     public function name(): string
@@ -33,7 +33,7 @@ final class ReflectedEnumCase
         return $this->case->getValue();
     }
 
-    private function declaredAttributes(): DeclarationAttributes
+    private function declaredAttributes(): DeclarationAttributeList
     {
         return $this->declaredAttributes;
     }

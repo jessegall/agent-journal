@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Domain\Documents\Commands\RecoverDraft\RecoverDraftCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -28,7 +28,7 @@ final class RecoverDraftTool extends DraftWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): RecoverDraftCommand
+    protected function command(ToolArgumentSet $arguments): RecoverDraftCommand
     {
         return new RecoverDraftCommand($arguments->ulid('draft_id'), $arguments->positiveInteger('expected_revision'));
     }

@@ -84,7 +84,7 @@ final readonly class FileFunctionScan implements FileScan
     /**
      * The attribute that marks a method whose file access the user settled as outside the root folders.
      */
-    private const string EXEMPTION_MARK = 'App\Shell\Attributes\OutsideTheRootFolders';
+    private const string EXEMPTION_MARK = 'App\Shell\Attributes\OutsideTheRootFolder';
 
     public function key(): string
     {

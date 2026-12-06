@@ -27,21 +27,21 @@ return [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'builders' => [
-            'app/Drivers/Hooks/Pipes/Answer/PublishHookEffects.php',
+            'app/Drivers/Hooks/Pipes/Answer/PublishHookEffect.php',
         ],
     ],
     StateTypesRequested::class => [
         'role' => EventRole::Request,
         'migrated' => false,
         'builders' => [
-            'app/States/StateTypes.php',
+            'app/States/StateTypeRegistry.php',
         ],
     ],
     ToolCallFinished::class => [
         'role' => EventRole::Request,
         'migrated' => false,
         'builders' => [
-            'app/Drivers/Hooks/FinishedToolCalls.php',
+            'app/Drivers/Hooks/FinishedToolCallNotifier.php',
         ],
     ],
     HookCallRecorded::class => [

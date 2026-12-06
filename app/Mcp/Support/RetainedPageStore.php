@@ -1,0 +1,80 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Mcp\Support;
+
+use App\Agents\AgentContext;
+use App\Mcp\Exceptions\ContinuationStale;
+use App\Mcp\Models\RetainedPage;
+use App\Resolvers\Mcp\RetainedPageResolver;
+use App\Support\Resolver\Attributes\Resolver;
+use Carbon\CarbonImmutable;
+use Closure;
+
+/**
+ * Keeps the ordered references of a numbered page the byte budget shortened, and resolves the omitted ones again under
+ * the caller's current authorization when its continuation comes back. A retained page is walked to its end before
+ * the next numbered page, which is a new live read.
+ */
+final readonly class RetainedPageStore
+{
+    public function __construct(
+        private AgentContext $agent,
+        #[Resolver]
+        private RetainedPageResolver $retainedPageResolver,
+    ) {}
+
+    /**
+     * @param  list<string>  $references
+     */
+    public function keep(array $references): string
+    {
+        return RetainedPage::create(
+            $this->agent,
+            $references,
+            CarbonImmutable::now()->addMinutes(ContinuationCodec::LIFETIME_MINUTES),
+        )->id;
+    }
+
+    /**
+     * The entries from the offset on, each read by the reader, which returns only those the caller may still see,
+     * keyed by reference.
+     *
+     * @template T
+     *
+     * @param  Closure(list<string>): array<string, T>  $read
+     * @return RetainedEntryReader<T>
+     *
+     * @throws ContinuationStale
+     */
+    public function resolve(string $pageId, int $offset, Closure $read): RetainedEntryReader
+    {
+        $references = array_slice($this->unexpiredPage($pageId)->references, $offset);
+        $found = $read($references);
+        $visibleRecords = [];
+        $offsets = [];
+
+        foreach ($references as $index => $reference) {
+            if (! array_key_exists($reference, $found)) {
+                continue;
+            }
+
+            $visibleRecords[$reference] = $found[$reference];
+            $offsets[$reference] = $offset + $index;
+        }
+
+        return new RetainedEntryReader($visibleRecords, $offsets, count($references) - count($visibleRecords));
+    }
+
+    /**
+     * @throws ContinuationStale when the page expired or was never kept
+     */
+    private function unexpiredPage(string $pageId): RetainedPage
+    {
+        $now = CarbonImmutable::now();
+        $stale = ContinuationStale::expired();
+
+        return $this->retainedPageResolver->unexpiredWithId($pageId, $now)->refusing($stale)->one()->resolve();
+    }
+}

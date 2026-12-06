@@ -6,7 +6,7 @@ namespace App\Actors;
 
 use App\Actors\Contracts\ActorInboxQuery;
 use App\Actors\Contracts\ActorRepository;
-use App\Assignments\Contracts\AssignmentProviders;
+use App\Assignments\Contracts\AssignmentProviderRegistry;
 use App\Inboxes\Models\Inbox;
 use App\Records\AssignmentDestination;
 use App\Records\Contracts\AssignmentDestination as AssignmentDestinationContract;
@@ -22,7 +22,7 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class ActorDestinationProvider implements DestinationProvider
 {
     public function __construct(
-        private AssignmentProviders $providers,
+        private AssignmentProviderRegistry $providers,
         private ActorRepository $actors,
         private ActorInboxQuery $inboxes,
         #[Resolver]

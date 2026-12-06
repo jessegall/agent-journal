@@ -9,7 +9,7 @@ use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Exceptions\TaskWaitsUnmet;
 use Domain\Tasks\Support\States\StartPayloads\TaskStartWaitStart;
 use Domain\Tasks\Support\States\TaskRootState;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
@@ -28,7 +28,7 @@ final class TaskRootStateTest extends TestCase
     public function test_the_wait_is_on_the_agents_stack(): void
     {
         $this->journal->owner()->agent('Ada');
-        $tasks = $this->journal->fixtures(TaskFixtures::class)->task('Design')->task('Ship')->waitFor('Ship', 'Design');
+        $tasks = $this->journal->fixtures(TaskFixtureBuilder::class)->task('Design')->task('Ship')->waitFor('Ship', 'Design');
         $ship = $tasks->taskCalled('Ship');
         $this->journal->actAs('Ada')->assertRefused(
             TaskWaitsUnmet::class,

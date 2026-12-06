@@ -13,16 +13,16 @@ declare(strict_types=1);
 use App\Mcp\Support\McpCatalogue;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Permissions;
+use App\Support\Files\Enums\Permission;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Routing\Router;
-use Tests\Architecture\Support\EntryPoints\EntryAttributes;
+use Tests\Architecture\Support\EntryPoints\EntryAttributeReader;
 use Tests\Architecture\Support\EntryPoints\EntryTestFile;
-use Tests\Architecture\Support\EntryPoints\EntryTestFiles;
+use Tests\Architecture\Support\EntryPoints\EntryTestFileList;
 use Tests\Architecture\Support\EntryPoints\EntryType;
 use Tests\Architecture\Support\EntryPoints\NamedEntry;
-use Tests\Architecture\Support\EntryPoints\RouteEntries;
+use Tests\Architecture\Support\EntryPoints\RouteEntryList;
 
 require __DIR__.'/../../vendor/autoload.php';
 
@@ -32,14 +32,14 @@ $app->make(Kernel::class)->bootstrap();
 $files = $app->make(FileService::class);
 $mode = $argv[1] ?? '';
 $router = $app->make(Router::class);
-$expected = new EntryTestFiles(
-    new RouteEntries($router),
+$expected = new EntryTestFileList(
+    new RouteEntryList($router),
     $router,
     $app->make(McpCatalogue::class),
     $files,
 )->all();
 $named = array_values(array_filter(
-    new EntryAttributes(base_path())->named(),
+    new EntryAttributeReader(base_path())->named(),
     fn (NamedEntry $entry) => $entry->type === EntryType::Route || $entry->type === EntryType::McpTool,
 ));
 $missing = array_filter(
@@ -60,7 +60,7 @@ foreach ($missing as $file) {
         echo "taken {$file->path}: it names another entry, so {$file->entry} is not written\n";
     } else {
         if (! $files->isFolder($path->parent())) {
-            $files->makeFolder($path->parent(), Permissions::Shared);
+            $files->makeFolder($path->parent(), Permission::Shared);
         }
 
         $files->write($path, $file->text);

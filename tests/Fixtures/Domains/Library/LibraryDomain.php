@@ -19,8 +19,8 @@ final class LibraryDomain extends Domain implements SettingsProvider
         return [];
     }
 
-    public function settings(): LibrarySettings
+    public function settings(): LibrarySetting
     {
-        return new LibrarySettings();
+        return new LibrarySetting();
     }
 }

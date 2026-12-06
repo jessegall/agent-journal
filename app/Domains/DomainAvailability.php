@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domains;
 
 use App\Domains\Bootstrap\Domain\DomainStatus;
-use App\Domains\Bootstrap\Domain\DomainSwitches;
+use App\Domains\Bootstrap\Domain\DomainSwitchSetting;
 use App\Domains\Contracts\DomainAvailability as DomainAvailabilityContract;
 use App\Domains\Exceptions\DomainNotFound;
 use App\Http\Pages\Resolvers\CurrentSettingsResolver;
@@ -24,7 +24,7 @@ final readonly class DomainAvailability implements DomainAvailabilityContract
 {
     public function __construct(
         private DomainRegistry $domains,
-        private DomainSwitches $switches,
+        private DomainSwitchSetting $switches,
         private SettingRegistry $settings,
         private CurrentSettingsResolver $currentSettings,
     ) {}

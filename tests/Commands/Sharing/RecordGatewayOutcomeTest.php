@@ -28,7 +28,7 @@ use Illuminate\Support\Facades\Event;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Sharing\FakeShareGateway;
-use Tests\Support\TestActors;
+use Tests\Support\TestActorFactory;
 
 /**
  * A gateway run reports how its operation went: an outcome under an expired lease or from a run that was taken over
@@ -74,7 +74,7 @@ final class RecordGatewayOutcomeTest extends SharingTestCase
         $this->journal->owner();
 
         $this->configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());
-        $this->share = $this->grantForADay(TestActors::record('binders.binder', 1), $this->configuration);
+        $this->share = $this->grantForADay(TestActorFactory::record('binders.binder', 1), $this->configuration);
         ShareGatewayOperation::create($this->configuration, GatewayOperationType::Open);
     }
 

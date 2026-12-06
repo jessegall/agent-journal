@@ -14,7 +14,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -33,7 +33,7 @@ use PhpOption\Option;
  * @method static AgentStartChoiceResolver<Option<AgentStartChoice>> & OptionResolver<AgentStartChoice> optionalById(string $id)
  * @method static AgentStartChoiceResolver<Collection<int, AgentStartChoice>> & CollectionResolver<AgentStartChoice> manyById(string ...$ids)
  * @method static AgentStartChoiceResolver<LengthAwarePaginator<int, AgentStartChoice>> & PaginatorResolver<AgentStartChoice> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<AgentStartChoice, AgentStartChoiceResolver<AgentStartChoice> & RecordResolver<AgentStartChoice>, AgentStartChoiceResolver<Option<AgentStartChoice>> & OptionResolver<AgentStartChoice>, AgentStartChoiceResolver<Collection<int, AgentStartChoice>> & CollectionResolver<AgentStartChoice>, AgentStartChoiceResolver<LengthAwarePaginator<int, AgentStartChoice>> & PaginatorResolver<AgentStartChoice>> for(string $agentId)
+ * @method static ScopedRecordSelection<AgentStartChoice, AgentStartChoiceResolver<AgentStartChoice> & RecordResolver<AgentStartChoice>, AgentStartChoiceResolver<Option<AgentStartChoice>> & OptionResolver<AgentStartChoice>, AgentStartChoiceResolver<Collection<int, AgentStartChoice>> & CollectionResolver<AgentStartChoice>, AgentStartChoiceResolver<LengthAwarePaginator<int, AgentStartChoice>> & PaginatorResolver<AgentStartChoice>> for(string $agentId)
  * @method static AgentStartChoiceResolver<array<string, AgentStartChoice>> forAgents(array<int, int|string> $ids)
  */
 class AgentStartChoiceResolver extends ModelResolver implements SubjectResolver
@@ -46,9 +46,9 @@ class AgentStartChoiceResolver extends ModelResolver implements SubjectResolver
     /**
      * The choice the agent's next start runs on; none while nothing was chosen.
      *
-     * @return ScopedRecords<AgentStartChoice, AgentStartChoiceResolver<AgentStartChoice> & RecordResolver<AgentStartChoice>, AgentStartChoiceResolver<Option<AgentStartChoice>> & OptionResolver<AgentStartChoice>, AgentStartChoiceResolver<Collection<int, AgentStartChoice>> & CollectionResolver<AgentStartChoice>, AgentStartChoiceResolver<LengthAwarePaginator<int, AgentStartChoice>> & PaginatorResolver<AgentStartChoice>>
+     * @return ScopedRecordSelection<AgentStartChoice, AgentStartChoiceResolver<AgentStartChoice> & RecordResolver<AgentStartChoice>, AgentStartChoiceResolver<Option<AgentStartChoice>> & OptionResolver<AgentStartChoice>, AgentStartChoiceResolver<Collection<int, AgentStartChoice>> & CollectionResolver<AgentStartChoice>, AgentStartChoiceResolver<LengthAwarePaginator<int, AgentStartChoice>> & PaginatorResolver<AgentStartChoice>>
      */
-    protected static function scopeFor(string $agentId): ScopedRecords
+    protected static function scopeFor(string $agentId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofAgent($agentId));
     }

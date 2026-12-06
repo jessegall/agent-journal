@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Connections;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Projects\Contracts\RepositoryAccounts;
+use App\Projects\Contracts\RepositoryAccountSource;
 use App\Projects\Data\RepositoryPageInput;
 use Illuminate\Http\JsonResponse;
 
@@ -15,7 +15,7 @@ use Illuminate\Http\JsonResponse;
  */
 final readonly class GithubRepositoriesController
 {
-    public function __construct(private RepositoryAccounts $accounts, private CurrentActor $actors) {}
+    public function __construct(private RepositoryAccountSource $accounts, private CurrentActor $actors) {}
 
     public function __invoke(RepositoryPageInput $input): JsonResponse
     {

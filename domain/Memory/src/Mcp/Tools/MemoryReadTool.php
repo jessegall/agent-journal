@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Memory\Mcp\Tools;
 
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalReadTool;
 use App\Support\Reads\Data\ReadRequest;
 use Domain\Memory\Support\Mcp\MemoryReadResult;
@@ -29,7 +29,7 @@ final class MemoryReadTool extends JournalReadTool
         ];
     }
 
-    public function readRequest(ToolArguments $arguments): ReadRequest
+    public function readRequest(ToolArgumentSet $arguments): ReadRequest
     {
         return new ReadRequest(
             $this->name(),
@@ -37,7 +37,7 @@ final class MemoryReadTool extends JournalReadTool
         );
     }
 
-    protected function read(ToolArguments $arguments): ToolResult
+    protected function read(ToolArgumentSet $arguments): ToolResult
     {
         return $this->memories->read($arguments->ulid('memory_id'), $arguments->continuation());
     }

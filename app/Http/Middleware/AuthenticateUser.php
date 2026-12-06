@@ -13,7 +13,7 @@ use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Http\Exceptions\JournalAccessRefused;
 use App\Inboxes\Contracts\InboxEligibility;
-use App\Inboxes\Contracts\InboxMemberRoutes;
+use App\Inboxes\Contracts\InboxMemberRouteRegistry;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -27,7 +27,7 @@ final readonly class AuthenticateUser
     public function __construct(
         private JournalAdmission $admission,
         private InboxEligibility $inboxes,
-        private InboxMemberRoutes $memberRoutes,
+        private InboxMemberRouteRegistry $memberRoutes,
         private CurrentActorSetter $actors,
     ) {}
 

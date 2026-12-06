@@ -5,19 +5,19 @@ declare(strict_types=1);
 namespace App\Processes\Grammar;
 
 use App\Processes\Grammar\Data\WordSegment;
-use App\Processes\Grammar\Unparsed\UnparsedSubstitutions;
+use App\Processes\Grammar\Unparsed\UnparsedSubstitutionWord;
 
 /**
  * One segment of a word still to search for substitutions, with the reading it belongs to.
  */
 final readonly class PendingSegment
 {
-    public function __construct(public UnparsedSubstitutions $toParse, public WordSegment $segment) {}
+    public function __construct(public UnparsedSubstitutionWord $toParse, public WordSegment $segment) {}
 
     /**
      * @return list<self>
      */
-    public static function allOf(UnparsedSubstitutions $toParse): array
+    public static function allOf(UnparsedSubstitutionWord $toParse): array
     {
         return array_map(fn (WordSegment $segment) => new self($toParse, $segment), $toParse->word->segments);
     }

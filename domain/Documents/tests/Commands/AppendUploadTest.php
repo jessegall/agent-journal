@@ -13,7 +13,7 @@ use Domain\Documents\Models\TextUploadChunk;
 use Domain\Documents\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * A chunk is appended to an upload once by its index: sending the same chunk again keeps one, and other text at a
@@ -43,7 +43,7 @@ final class AppendUploadTest extends TestCase
         $text = str_repeat($piece, 2);
         $bus = $this->app->make(CommandBus::class);
         $digest = hash('sha256', $text);
-        $projectId = TestProjects::local()->id;
+        $projectId = TestProjectFactory::local()->id;
         $begin = new BeginUploadCommand(UploadType::DocumentBody, strlen($text), $digest, $projectId);
         $id = $bus->run($begin)->get();
         $append = new AppendUploadCommand($id, 0, $piece, hash('sha256', $piece));

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Profiles\Queries;
 
-use App\Access\Contracts\OperationNames;
+use App\Access\Contracts\OperationNameCatalogue;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Data\AccessPolicy;
 use App\Access\Data\OperationGrant;
 use App\Agents\Enums\ExecutionModeType;
 use App\Bus\Contracts\Command;
-use App\Profiles\BuiltInAuthorizations;
+use App\Profiles\BuiltInAuthorizationCatalogue;
 use App\Profiles\Data\HostAccess;
 use App\Profiles\Data\ProfileProvenance;
 use App\Profiles\Data\ProfileStartPolicy;
@@ -25,7 +25,7 @@ use App\Profiles\ProposedProfile;
 use App\Profiles\RootRule;
 use App\Scripts\Data\StopCondition;
 use App\Sessions\Data\ExecutionPolicy;
-use App\Sessions\Data\StopConditions;
+use App\Sessions\Data\StopConditionList;
 use App\Support\AgentImage;
 use App\Support\CommandRegistry;
 
@@ -37,7 +37,7 @@ use App\Support\CommandRegistry;
 final readonly class PolicyQuery
 {
     public function __construct(
-        private OperationNames $operations,
+        private OperationNameCatalogue $operations,
         private PolicyCatalogue $policies,
         private CommandRegistry $commands,
         private AgentImage $image,
@@ -56,7 +56,7 @@ final readonly class PolicyQuery
 
         $start = $this->startPolicy($profile, $project, $configurationDigest);
 
-        $authorization = BuiltInAuthorizations::for($profile->base, $this->policies->grantable())
+        $authorization = BuiltInAuthorizationCatalogue::for($profile->base, $this->policies->grantable())
             ->without($profile->refusedGrants)
             ->denying($this->applicationCommands($profile->key, $profile->refusedCommands))
             ->withDispatch($profile->key, $profile->canDispatchSubagents, $profile->canDispatchNativeSubagents);
@@ -132,7 +132,7 @@ final readonly class PolicyQuery
      *
      * @throws ProfilePolicyRefused
      */
-    private function stopConditions(ProposedProfile $profile): StopConditions
+    private function stopConditions(ProposedProfile $profile): StopConditionList
     {
         $conditions = $profile->base->defaultStopConditions();
 
@@ -150,7 +150,7 @@ final readonly class PolicyQuery
             }
         }
 
-        return StopConditions::of($conditions);
+        return StopConditionList::of($conditions);
     }
 
     /**

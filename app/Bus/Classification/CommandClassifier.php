@@ -29,10 +29,10 @@ use App\Shell\Enums\ShellClass;
 use App\Shell\Enums\ShellType;
 use App\Shell\Enums\UnresolvedType;
 use App\Shell\Enums\WordSegmentType;
-use App\Shell\PackageScripts;
-use App\Shell\ProgramClassifiers;
-use App\Shell\ProgramNames;
-use App\Shell\Rules\BuiltIn\WrapperShellRules;
+use App\Shell\PackageScriptFinder;
+use App\Shell\ProgramClassifierRegistry;
+use App\Shell\ProgramNameResolver;
+use App\Shell\Rules\BuiltIn\WrapperShellRuleSet;
 use App\Shell\ShellRuleRegistry;
 use App\Support\Syntax\TreeParser;
 use PhpOption\None;
@@ -107,12 +107,12 @@ final readonly class CommandClassifier implements CommandClassifierContract
 
     public function __construct(
         private ShellRuleRegistry $rules,
-        private ProgramNames $names,
-        private RedirectFacts $redirects,
-        private WrapperShellRules $wrappers,
+        private ProgramNameResolver $names,
+        private RedirectFact $redirects,
+        private WrapperShellRuleSet $wrappers,
         private TreeParser $syntax,
-        private ProgramClassifiers $programClassifiers,
-        private PackageScripts $scripts,
+        private ProgramClassifierRegistry $programClassifiers,
+        private PackageScriptFinder $scripts,
     ) {}
 
     public function classify(ShellTree $tree, ExecutionContext $context): Classification
@@ -439,7 +439,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
             );
         }
 
-        return WrapperChildFacts::join($node, $program, [], [], $children);
+        return WrapperChildFact::join($node, $program, [], [], $children);
     }
 
     /**
@@ -569,7 +569,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
             );
         }
 
-        return WrapperChildFacts::join(
+        return WrapperChildFact::join(
             $node,
             $program,
             $wrapperFacts,
@@ -595,12 +595,12 @@ final readonly class CommandClassifier implements CommandClassifierContract
         ExecutionContext $context,
     ): SegmentClassification {
         if ($wrapper->family !== 'xargs') {
-            return WrapperChildFacts::join($node, $program, $wrapperFacts, $unresolved, []);
+            return WrapperChildFact::join($node, $program, $wrapperFacts, $unresolved, []);
         }
 
         $echo = new Word([new WordSegment(WordSegmentType::Literal, 'echo', $programWord->range)], $programWord->range);
 
-        return WrapperChildFacts::join(
+        return WrapperChildFact::join(
             $node,
             $program,
             $wrapperFacts,
@@ -672,7 +672,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
             $program,
         );
 
-        return WrapperChildFacts::join($node, $program, [], [], [$source]);
+        return WrapperChildFact::join($node, $program, [], [], [$source]);
     }
 
     /**
@@ -729,7 +729,7 @@ final readonly class CommandClassifier implements CommandClassifierContract
             ];
         }
 
-        return WrapperChildFacts::join($node, $program, $wrapperFacts, [], $children);
+        return WrapperChildFact::join($node, $program, $wrapperFacts, [], $children);
     }
 
     /**

@@ -12,7 +12,7 @@ use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
 use Tests\Support\Entries\ToolCall;
 use Tests\Support\Seeding\TestJournal;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * An agent lists the published documents a page at a time, and the continuation a full page gives reads the next.
@@ -31,7 +31,7 @@ final class DocumentsListToolTest extends McpToolEntryTestCase
 
         for ($number = 1; $number <= self::MORE_THAN_A_PAGE; $number++) {
             $title = "Design {$number}";
-            $create = new CreateDocumentCommand($title, 'The plan.', "# Design\nText.", TestProjects::local()->id);
+            $create = new CreateDocumentCommand($title, 'The plan.', "# Design\nText.", TestProjectFactory::local()->id);
             $this->journal->runAs('Writer', $create);
         }
 

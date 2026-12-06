@@ -24,7 +24,7 @@ use App\Support\Reflection\ReflectedProperty;
 use App\Support\Reflection\Reflector;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\TestCase;
 
 /**
@@ -115,7 +115,7 @@ final class SettingsCatalogueDataTest extends TestCase
 
     public function test_no_catalogue_property_is_mixed_or_an_untyped_array(): void
     {
-        foreach (DomainFiles::in([app_path('Settings/Data')]) as $file) {
+        foreach (DomainFileReader::in([app_path('Settings/Data')]) as $file) {
             $class = Reflector::of('App\\Settings\\Data\\'.basename($file, '.php'));
             $this->assertTrue($class->isFinal(), $class->name());
 

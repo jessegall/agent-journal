@@ -6,7 +6,7 @@ namespace Domain\Documents\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalWriteTool;
 use Domain\Documents\Commands\CloseDocument\CloseDocumentCommand;
 use Domain\Documents\Support\Mcp\Concerns\PublicationArguments;
@@ -34,7 +34,7 @@ final class CloseDocumentTool extends JournalWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): CloseDocumentCommand
+    protected function command(ToolArgumentSet $arguments): CloseDocumentCommand
     {
         return new CloseDocumentCommand($this->target($arguments));
     }

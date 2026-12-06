@@ -6,7 +6,7 @@ namespace Tests\Unit\Sharing;
 
 use App\Sharing\Exceptions\GatewayOpenFailed;
 use App\Sharing\Support\Gateways\ChallengeProbe;
-use App\Sharing\Support\Gateways\Data\GatewaySettings;
+use App\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewayEndpoint;
 use App\Sharing\Support\Gateways\GatewayOperation;
@@ -167,7 +167,7 @@ final class TunlerGatewayTest extends SharingTestCase
         return new GatewayConfiguration(
             'configuration-1',
             1,
-            new GatewaySettings('tunler', '1.4.0', 'example.test', self::ORIGIN, 8090, []),
+            new GatewayConfigurationPin('tunler', '1.4.0', 'example.test', self::ORIGIN, 8090, []),
         );
     }
 

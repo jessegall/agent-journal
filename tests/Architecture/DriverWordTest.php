@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\WordLines;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Architecture\Support\WordLineScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -34,7 +34,7 @@ final class DriverWordTest extends TestCase
         'app/Profiles/Data/Pages/DeclarationData.php',
         'app/Processes/Data/ExplainedNodeData.php',
         'app/Shell/Data/SegmentSummaryData.php',
-        'app/Shell/Declarations/RuleDeclarations.php',
+        'app/Shell/Declarations/RuleDeclarationReader.php',
         'app/Sharing/Enums/GatewayAddressCheck.php',
         'app/Sharing/Enums/GatewayOutcome.php',
         'app/Support/Files/Enums/RootFolderExemption.php',
@@ -62,7 +62,7 @@ final class DriverWordTest extends TestCase
         'app/States/StartPayloads/ReaderStart.php',
         'app/Shell/Models/ShellCommandClassification.php',
         'app/Resolvers/Shell/ShellCommandClassificationResolver.php',
-        'app/Shell/ProgramNames.php',
+        'app/Shell/ProgramNameResolver.php',
         'app/Shell/Resources/ShellCommandClassificationResource.php',
         'app/Shell/Enums/ShellCommandGroup.php',
         'app/Shell/Events/ShellCommandClassified.php',
@@ -80,32 +80,32 @@ final class DriverWordTest extends TestCase
         'app/States/ClassifyShellCommandState.php',
         'app/States/ToolWorkRootState.php',
         'database/migrations/2026_12_04_020000_create_shell_command_classifications_table.php',
-        'app/Bus/Classification/WrapperChildFacts.php',
+        'app/Bus/Classification/WrapperChildFact.php',
         'app/Bus/Classification/CommandClassifier.php',
         'app/Shell/ShellRuleRegistry.php',
         'app/Processes/ExecutableCheck.php',
         'app/Processes/Explanations.php',
         'app/Sharing/Support/Gateways/GatewayEndpoint.php',
-        'app/Sharing/Support/Gateways/Data/GatewaySettings.php',
+        'app/Sharing/Support/Gateways/Data/GatewayConfigurationPin.php',
         'app/Sharing/Support/Gateways/NgrokGateway.php',
         'app/Sharing/Support/Gateways/GatewayChildren.php',
         'app/Sharing/Support/Gateways/GatewayStarter.php',
         'app/Sharing/Support/Gateways/TunlerGateway.php',
-        'app/Shell/PackageScripts.php',
+        'app/Shell/PackageScriptFinder.php',
         'app/Processes/PlanBuilder.php',
-        'app/Shell/ProgramClassifiers.php',
+        'app/Shell/ProgramClassifierRegistry.php',
         'app/Shell/ProgramNameLookup.php',
-        'app/Shell/Rules/BuiltIn/BuildShellRules.php',
-        'app/Shell/Rules/BuiltIn/CheckShellRules.php',
-        'app/Shell/Rules/BuiltIn/FileShellRules.php',
-        'app/Shell/Rules/BuiltIn/GitShellRules.php',
+        'app/Shell/Rules/BuiltIn/BuildShellRuleSet.php',
+        'app/Shell/Rules/BuiltIn/CheckShellRuleSet.php',
+        'app/Shell/Rules/BuiltIn/FileShellRuleSet.php',
+        'app/Shell/Rules/BuiltIn/GitShellRuleSet.php',
         'app/Processes/ProgramClassifier.php',
-        'app/Shell/Rules/BuiltIn/NetworkShellRules.php',
-        'app/Shell/Rules/BuiltIn/PackageShellRules.php',
-        'app/Shell/Rules/BuiltIn/ProcessShellRules.php',
-        'app/Shell/Rules/BuiltIn/ReadingShellRules.php',
-        'app/Shell/Rules/BuiltIn/ToolShellRules.php',
-        'app/Shell/Rules/BuiltIn/WrapperShellRules.php',
+        'app/Shell/Rules/BuiltIn/NetworkShellRuleSet.php',
+        'app/Shell/Rules/BuiltIn/PackageShellRuleSet.php',
+        'app/Shell/Rules/BuiltIn/ProcessShellRuleSet.php',
+        'app/Shell/Rules/BuiltIn/ReadingShellRuleSet.php',
+        'app/Shell/Rules/BuiltIn/ToolShellRuleSet.php',
+        'app/Shell/Rules/BuiltIn/WrapperShellRuleSet.php',
         'app/Sharing/Support/SharingSupervisor.php',
         'app/Processes/ShellOperations.php',
         'app/Processes/ShellCommandParser.php',
@@ -121,7 +121,7 @@ final class DriverWordTest extends TestCase
         'app/Processes/Dtos/ExecutionContext.php',
         'app/Shell/Dtos/SegmentClassification.php',
         'app/Processes/Dtos/ProgramIdentity.php',
-        'app/Shell/Data/ProgramSpellings.php',
+        'app/Shell/Data/ProgramSpelling.php',
         'app/Bus/Dtos/WrapperRule.php',
         'resources/js/pages/sharing/partials/GatewayConfigureForm.vue',
     ];
@@ -135,13 +135,13 @@ final class DriverWordTest extends TestCase
     {
         $folders = [
             app_path(),
-            ...DomainFiles::domainCode(),
+            ...DomainFileReader::domainCode(),
             resource_path('js'),
             ...(glob(base_path('domain/*/resources/js'), GLOB_ONLYDIR) ?: []),
         ];
 
         $found = array_values(array_filter(
-            WordLines::in(WordLines::DRIVER_WORDS, $folders),
+            WordLineScan::in(WordLineScan::DRIVER_WORDS, $folders),
             fn (string $line): bool => ! in_array(self::relativePath($line), self::EXECUTABLE_SENSE, true)
                 && preg_match(self::EXECUTABLE_LINE, self::text($line)) !== 1,
         ));
@@ -151,9 +151,9 @@ final class DriverWordTest extends TestCase
 
     public function test_the_driver_scan_keeps_flagging_words_beside_terminal_variables(): void
     {
-        $this->assertDoesNotMatchRegularExpression(WordLines::DRIVER_WORDS, 'TERM_PROGRAM|TERM_PROGRAM_VERSION');
-        $this->assertMatchesRegularExpression(WordLines::DRIVER_WORDS, 'TERM_PROGRAM|driver_program');
-        $this->assertMatchesRegularExpression(WordLines::DRIVER_WORDS, 'TERM_PROGRAM_DRIVER');
+        $this->assertDoesNotMatchRegularExpression(WordLineScan::DRIVER_WORDS, 'TERM_PROGRAM|TERM_PROGRAM_VERSION');
+        $this->assertMatchesRegularExpression(WordLineScan::DRIVER_WORDS, 'TERM_PROGRAM|driver_program');
+        $this->assertMatchesRegularExpression(WordLineScan::DRIVER_WORDS, 'TERM_PROGRAM_DRIVER');
     }
 
     /**

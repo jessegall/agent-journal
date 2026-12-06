@@ -21,6 +21,6 @@ final class ShellCorpusManifest extends Data
     public function __construct(
         public readonly int $schemaVersion,
         public readonly array $fixtures,
-        public readonly ShellCorpusCounts $counts,
+        public readonly ShellCorpusCount $counts,
     ) {}
 }

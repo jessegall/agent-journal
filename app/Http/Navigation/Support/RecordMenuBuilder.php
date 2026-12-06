@@ -18,9 +18,9 @@ use App\Http\Navigation\Layout\Data\MenuDialogData;
 use App\Http\Navigation\Layout\Data\MenuRouteData;
 use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
 use App\Http\Navigation\VisibilityCheckRunner;
-use App\Inboxes\Contracts\InboxMemberRoutes;
+use App\Inboxes\Contracts\InboxMemberRouteRegistry;
 use App\Settings\Enums\ActionMethod;
-use App\Support\ClientDeclarations;
+use App\Support\ClientDeclarationSet;
 use App\Support\Declarations\Exceptions\InvalidMenuDeclaration;
 use App\Support\Declarations\RegisteredMenu;
 use App\Support\Declarations\RegisteredMenuItem;
@@ -38,14 +38,14 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 final readonly class RecordMenuBuilder implements RecordMenusContract
 {
     public function __construct(
-        private ClientDeclarations $declarations,
+        private ClientDeclarationSet $declarations,
         private VisibilityCheckRunner $visibility,
         private ClientOwnerAvailability $owners,
         private UrlGenerator $urls,
         private Router $router,
         private CurrentActor $actors,
         private Container $container,
-        private InboxMemberRoutes $memberRoutes,
+        private InboxMemberRouteRegistry $memberRoutes,
     ) {}
 
     public function onRecord(string $menuKey, string $record): LayoutMenuData

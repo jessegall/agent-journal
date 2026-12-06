@@ -8,7 +8,7 @@ use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Tools\MessageReadUnreadTool;
 use App\Messages\Commands\ReadUnreadMessages\ReadUnreadMessagesCommand;
 use App\Messages\ShownMessage;
-use App\Messages\ShownMessages;
+use App\Messages\ShownMessageList;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
 use Tests\Support\Entries\ToolCall;
@@ -29,7 +29,7 @@ final class MessageReadUnreadToolTest extends McpToolEntryTestCase
 
         return ToolCall::by($start)
             ->arguments(['request_key' => 'unread-1'])
-            ->reply(ReadUnreadMessagesCommand::class, new ShownMessages([ShownMessage::of($message)]))
+            ->reply(ReadUnreadMessagesCommand::class, new ShownMessageList([ShownMessage::of($message)]))
             ->expects(ReadUnreadMessagesCommand::class);
     }
 
@@ -37,7 +37,7 @@ final class MessageReadUnreadToolTest extends McpToolEntryTestCase
     {
         $start = $this->journal->owner()->signedStart('Counter', DiscoveryProfile::ReadOnlySubagent->value);
         $this->journal->heartbeatOf($start)->recordCommands()->recorderReplies([
-            ReadUnreadMessagesCommand::class => new ShownMessages([]),
+            ReadUnreadMessagesCommand::class => new ShownMessageList([]),
         ]);
 
         $response = $this->journal->mcpTool($start, 'messages_read_unread', ['request_key' => 'unread-2']);

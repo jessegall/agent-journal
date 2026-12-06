@@ -7,7 +7,7 @@ namespace App\Drivers\Claude;
 use App\Access\Dtos\AccessOperationDeclaration;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Inputs\Dtos\FileChange;
-use App\Agents\Inputs\Dtos\FileChanges;
+use App\Agents\Inputs\Dtos\FileChangeList;
 use App\Agents\Inputs\FileEditRequested;
 use App\Agents\Inputs\PromptSubmitted;
 use App\Agents\Inputs\SessionEnded;
@@ -21,22 +21,22 @@ use App\Drivers\Contracts\DriverAdapter;
 use App\Drivers\Contracts\DriverCall;
 use App\Drivers\Exceptions\UnsupportedHook;
 use App\Drivers\Hooks\Concerns\JudgesFinishedTools;
-use App\Drivers\Hooks\DriverCapabilities;
-use App\Drivers\Hooks\DriverReplies;
+use App\Drivers\Hooks\DriverCapability;
 use App\Drivers\Hooks\DriverReply;
+use App\Drivers\Hooks\DriverReplyShape;
 use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Drivers\Hooks\Enums\HookEvent;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Drivers\Hooks\Enums\ToolAllowance;
 use App\Drivers\Hooks\Enums\ToolOutcome;
 use App\Drivers\Hooks\GuardedCall;
-use App\Drivers\Hooks\GuardedFiles;
+use App\Drivers\Hooks\GuardedFileCheck;
 use App\Drivers\Hooks\JournalToolCall;
-use App\Drivers\Hooks\JournalTools;
+use App\Drivers\Hooks\JournalToolRecognizer;
 use App\Drivers\Hooks\UnguardedCall;
-use App\Drivers\Inputs\Dtos\PromptDetails;
-use App\Drivers\Inputs\Dtos\SessionEndDetails;
-use App\Drivers\Inputs\Dtos\StopDetails;
+use App\Drivers\Inputs\Dtos\PromptDetail;
+use App\Drivers\Inputs\Dtos\SessionEndDetail;
+use App\Drivers\Inputs\Dtos\StopDetail;
 use App\Processes\Contracts\ShellCommandParser;
 use App\Processes\Enums\ShellDialect;
 use App\Skills\Enums\ReadEvidence;
@@ -87,8 +87,8 @@ final readonly class ClaudeAdapter implements DriverAdapter
 
     public function __construct(
         private ShellCommandParser $parser,
-        private JournalTools $journalTools,
-        private GuardedFiles $files,
+        private JournalToolRecognizer $journalTools,
+        private GuardedFileCheck $files,
     ) {}
 
     public static function hookProtocol(): string
@@ -131,9 +131,9 @@ final readonly class ClaudeAdapter implements DriverAdapter
         return self::NATIVE_CHILD_TOOLS;
     }
 
-    public function capabilities(): DriverCapabilities
+    public function capabilities(): DriverCapability
     {
-        return new DriverCapabilities(
+        return new DriverCapability(
             self::DRIVER,
             'Claude Code 2.1.323, hook payloads captured on 2026-11-17',
             [
@@ -153,7 +153,7 @@ final readonly class ClaudeAdapter implements DriverAdapter
         );
     }
 
-    public function withFileGuard(GuardedFiles $files): self
+    public function withFileGuard(GuardedFileCheck $files): self
     {
         return clone ($this, ['files' => $files]);
     }
@@ -171,31 +171,31 @@ final readonly class ClaudeAdapter implements DriverAdapter
             HookEvent::UserPromptSubmit => new GuardedCall(
                 new PromptSubmitted(
                     $measuredHook,
-                    new PromptDetails(
+                    new PromptDetail(
                         $hookInput->nativePromptId() ?? $measuredHook->hookId,
                         $hookInput->promptText(),
                         $hookInput->nativePromptId(),
                     ),
                 ),
-                fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplies::prompt($reply, $texts),
+                fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplyShape::prompt($reply, $texts),
             ),
             HookEvent::PreToolUse => $this->toolCall($hookInput, $measuredHook),
             HookEvent::PostToolUse => $this->finishedCall($hookInput, $measuredHook),
             HookEvent::Stop => new GuardedCall(
-                new StopRequested($measuredHook, new StopDetails(
+                new StopRequested($measuredHook, new StopDetail(
                     $measuredHook->hookId,
                     $hookInput->isAfterRefusedStop(),
                     $hookInput->closingWords(),
                 )),
-                fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplies::stop($reply, $texts),
+                fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplyShape::stop($reply, $texts),
             ),
             HookEvent::StopFailure => new GuardedCall(
                 new StopFailed($measuredHook, $hookInput->errorText()),
                 DriverReply::emptyObject(...),
             ),
             HookEvent::SessionEnd => new GuardedCall(
-                new SessionEnded($measuredHook, new SessionEndDetails($hookInput->endReason())),
-                fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplies::observation(
+                new SessionEnded($measuredHook, new SessionEndDetail($hookInput->endReason())),
+                fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplyShape::observation(
                     HookEvent::SessionEnd,
                     $reply,
                     $texts,
@@ -206,7 +206,7 @@ final readonly class ClaudeAdapter implements DriverAdapter
 
     public function renderShell(HookReply $reply, DriverToolInput $original, AgentTextRenderer $texts): DriverReply
     {
-        return DriverReplies::shell(
+        return DriverReplyShape::shell(
             $reply,
             $original,
             RewriteSupport::WithoutApproval,
@@ -217,7 +217,7 @@ final readonly class ClaudeAdapter implements DriverAdapter
 
     public function renderStop(HookReply $reply, AgentTextRenderer $texts): DriverReply
     {
-        return DriverReplies::stop($reply, $texts);
+        return DriverReplyShape::stop($reply, $texts);
     }
 
     /**
@@ -273,7 +273,7 @@ final readonly class ClaudeAdapter implements DriverAdapter
             $original = $hookInput->toolArguments();
             $path = $hookInput->argument('file_path', 'notebook_path');
 
-            $edit = new FileEditRequested($hook, new FileChanges([new FileChange($path, $tool->fileOperation())]));
+            $edit = new FileEditRequested($hook, new FileChangeList([new FileChange($path, $tool->fileOperation())]));
 
             return $this->files->callUnlessRefused(
                 $hook,
@@ -284,7 +284,7 @@ final readonly class ClaudeAdapter implements DriverAdapter
         }
 
         if ($tool->hasSeparateTaskList() || $tool->loadsSkill()) {
-            return new UnguardedCall(DriverReplies::allowTool([], ToolAllowance::AllowDecision));
+            return new UnguardedCall(DriverReplyShape::allowTool([], ToolAllowance::AllowDecision));
         }
 
         return $this->guardedTool($hook, $tool->operation($hookInput->toolArguments()), $hookInput);
@@ -308,7 +308,7 @@ final readonly class ClaudeAdapter implements DriverAdapter
 
         return new GuardedCall(
             $loaded,
-            fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplies::observation(
+            fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplyShape::observation(
                 HookEvent::PostToolUse,
                 $reply,
                 $texts,

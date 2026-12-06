@@ -6,7 +6,7 @@ namespace Domain\Chat\Http\Controllers;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use App\Projects\Commands\ChangeAgentProjects\ChangeAgentProjectsCommand;
 use Domain\Chat\Http\Requests\ChangeAgentProjectsRequest;
 use Illuminate\Http\RedirectResponse;
@@ -18,7 +18,7 @@ final readonly class ChangeAgentProjectsController
         ChangeAgentProjectsRequest $request,
         string $agent,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $commands->run($request->toData()->command($agent));
 

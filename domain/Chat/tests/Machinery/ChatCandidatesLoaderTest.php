@@ -9,7 +9,7 @@ use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Data\ChatCandidatesData;
 use Domain\Chat\Data\ChatInput;
 use Domain\Chat\Http\Loaders\ChatCandidatesLoader;
-use Domain\Chat\Tests\Fixtures\ChatFixtures;
+use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -43,7 +43,7 @@ final class ChatCandidatesLoaderTest extends TestCase
     {
         $this->journal->owner()->agent('Planner');
 
-        $chat = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Planner')
+        $chat = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Planner')
             ->pairChatOf('Owner', 'Planner');
 
         $this->journal->actAs('Owner');

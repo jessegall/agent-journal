@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Storage;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Processes\ProcessOutputDisk;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestRunAdmissions;
+use Tests\Support\TestRunAdmissionFactory;
 use Tests\Support\TimeLimits\TimeLimit;
 use Tests\TestCase;
 
@@ -97,7 +97,7 @@ final class OutputRecorderCaptureTest extends TestCase
 
     private function segment(): SegmentRun
     {
-        $run = ProcessRun::create(ActorReference::system(), TestRunAdmissions::of());
+        $run = ProcessRun::create(ActorReference::system(), TestRunAdmissionFactory::of());
         $segment = SegmentRun::create($run, new SegmentKey(1, 1, 'head'));
         $segment->start('host', 1);
         $segment->finishProcess(SegmentEnd::exited(0));

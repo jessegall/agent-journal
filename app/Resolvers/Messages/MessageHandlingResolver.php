@@ -15,7 +15,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -34,7 +34,7 @@ use PhpOption\Option;
  * @method static MessageHandlingResolver<Option<MessageHandling>> & OptionResolver<MessageHandling> optionalById(string $id)
  * @method static MessageHandlingResolver<Collection<int, MessageHandling>> & CollectionResolver<MessageHandling> manyById(string ...$ids)
  * @method static MessageHandlingResolver<LengthAwarePaginator<int, MessageHandling>> & PaginatorResolver<MessageHandling> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<MessageHandling, MessageHandlingResolver<MessageHandling> & RecordResolver<MessageHandling>, MessageHandlingResolver<Option<MessageHandling>> & OptionResolver<MessageHandling>, MessageHandlingResolver<Collection<int, MessageHandling>> & CollectionResolver<MessageHandling>, MessageHandlingResolver<LengthAwarePaginator<int, MessageHandling>> & PaginatorResolver<MessageHandling>> forMessageAndReader(string $messageId, ActorReference $reader)
+ * @method static ScopedRecordSelection<MessageHandling, MessageHandlingResolver<MessageHandling> & RecordResolver<MessageHandling>, MessageHandlingResolver<Option<MessageHandling>> & OptionResolver<MessageHandling>, MessageHandlingResolver<Collection<int, MessageHandling>> & CollectionResolver<MessageHandling>, MessageHandlingResolver<LengthAwarePaginator<int, MessageHandling>> & PaginatorResolver<MessageHandling>> forMessageAndReader(string $messageId, ActorReference $reader)
  */
 class MessageHandlingResolver extends ModelResolver implements SubjectResolver
 {
@@ -46,9 +46,9 @@ class MessageHandlingResolver extends ModelResolver implements SubjectResolver
     /**
      * The reader's grant of the message; none before one was made.
      *
-     * @return ScopedRecords<MessageHandling, MessageHandlingResolver<MessageHandling> & RecordResolver<MessageHandling>, MessageHandlingResolver<Option<MessageHandling>> & OptionResolver<MessageHandling>, MessageHandlingResolver<Collection<int, MessageHandling>> & CollectionResolver<MessageHandling>, MessageHandlingResolver<LengthAwarePaginator<int, MessageHandling>> & PaginatorResolver<MessageHandling>>
+     * @return ScopedRecordSelection<MessageHandling, MessageHandlingResolver<MessageHandling> & RecordResolver<MessageHandling>, MessageHandlingResolver<Option<MessageHandling>> & OptionResolver<MessageHandling>, MessageHandlingResolver<Collection<int, MessageHandling>> & CollectionResolver<MessageHandling>, MessageHandlingResolver<LengthAwarePaginator<int, MessageHandling>> & PaginatorResolver<MessageHandling>>
      */
-    protected static function scopeForMessageAndReader(string $messageId, ActorReference $reader): ScopedRecords
+    protected static function scopeForMessageAndReader(string $messageId, ActorReference $reader): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofMessage($messageId)->ofReader($reader));
     }

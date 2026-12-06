@@ -7,7 +7,7 @@ namespace App\Mcp\Tools;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ProposalReceived;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Shell\Commands\ProposeRuleDeclaration\ProposeRuleDeclarationCommand;
 use App\Shell\Data\ProposalReceipt;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -37,7 +37,7 @@ final class ShellTypeProposeTool extends JournalWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): ProposeRuleDeclarationCommand
+    protected function command(ToolArgumentSet $arguments): ProposeRuleDeclarationCommand
     {
         $shellRequestId = $arguments->ulid('request');
         $declarationFile = $arguments->text('declaration_file');

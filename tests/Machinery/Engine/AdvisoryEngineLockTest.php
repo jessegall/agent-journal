@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Machinery\Engine;
 
 use App\States\Engine\Engine\AdvisoryEngineLock;
-use App\States\Engine\Engine\EngineSettings;
+use App\States\Engine\Engine\EngineConfiguration;
 use App\States\Engine\Exceptions\EngineConnectionLost;
 use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
@@ -79,7 +79,7 @@ final class AdvisoryEngineLockTest extends TestCase
     {
         return (bool) $this->rival()->scalar(
             'select pg_try_advisory_lock(?)',
-            [$this->app->make(EngineSettings::class)->lockKey],
+            [$this->app->make(EngineConfiguration::class)->lockKey],
         );
     }
 

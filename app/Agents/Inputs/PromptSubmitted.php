@@ -8,7 +8,7 @@ use App\Agents\Contracts\HookInput;
 use App\Agents\Contracts\RunningToolTracker;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\Enums\ReplyType;
-use App\Drivers\Inputs\Dtos\PromptDetails;
+use App\Drivers\Inputs\Dtos\PromptDetail;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
 use App\States\Data\StackTarget;
@@ -24,7 +24,7 @@ final readonly class PromptSubmitted implements HookInput
 {
     public function __construct(
         public HookIdentity $hook,
-        public PromptDetails $prompt,
+        public PromptDetail $prompt,
     ) {}
 
     public function identity(): HookIdentity

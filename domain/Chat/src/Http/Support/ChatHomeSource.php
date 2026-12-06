@@ -8,7 +8,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Http\Pages\Home\Contracts\HomeUnreadSource;
 use App\Http\Pages\Home\Data\HomeNeedData;
 use App\Http\Pages\Home\Data\HomeUnreadData;
-use App\Messages\Contracts\MessageParticipants;
+use App\Messages\Contracts\MessageParticipantSource;
 use App\Processes\Enums\Tone;
 use App\Resolvers\Messages\MessageResolver;
 use App\Support\Resolver\Attributes\Resolver;
@@ -25,7 +25,7 @@ final readonly class ChatHomeSource implements HomeUnreadSource
 
     public function __construct(
         private QuestionSummaryReader $questions,
-        private MessageParticipants $participants,
+        private MessageParticipantSource $participants,
         private CurrentActor $actors,
         #[Resolver]
         private MessageResolver $messageResolver,

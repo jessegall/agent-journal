@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Watched;
 
 use App\Bus\Enums\CommandEntry;
-use App\Bus\JournalCommands;
+use App\Bus\JournalCommandDispatcher;
 use App\Docker\Dtos\ExecState;
 use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
 use App\Processes\Commands\RecordRunEvents\RecordRunEventsCommand;
@@ -48,7 +48,7 @@ final class WatchedRunReport
     private array $offsets = [];
 
     public function __construct(
-        private readonly JournalCommands $commands,
+        private readonly JournalCommandDispatcher $commands,
         private readonly string $runId,
         private readonly SegmentKey $segment,
     ) {}

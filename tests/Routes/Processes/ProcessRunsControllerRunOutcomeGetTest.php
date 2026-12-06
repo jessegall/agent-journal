@@ -7,7 +7,7 @@ namespace Tests\Routes\Processes;
 use App\Http\Pages\RunOutcome\RunOutcomePage;
 use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunResultSource;
-use App\Processes\RunOutcomes;
+use App\Processes\RunOutcomeRecorder;
 use App\Resolvers\Processes\ProcessRunResolver;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -30,7 +30,7 @@ final class ProcessRunsControllerRunOutcomeGetTest extends GuardedRouteEntryTest
         $this->journal->owner()->installProfiles();
         $this->openAcmeRequest();
         $run = $this->normalRun(0, self::PASSED_OUTPUT)->process_run_id;
-        $this->app->make(RunOutcomes::class)
+        $this->app->make(RunOutcomeRecorder::class)
             ->record(ProcessRunResolver::forAnyoneWithId($run)->one()->resolve(), RunLogicalResult::Succeeded, RunResultSource::Signed);
 
         $this->actingAs($this->journal->ownerUser())->get(route('processes.run-outcome', ['run' => $run]).'?run=ignored')

@@ -7,7 +7,7 @@ namespace App\Http\Controllers;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Settings\SettingsGroupRequest;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use App\Settings\Commands\ResetSettingsOverrides\ResetSettingsOverridesCommand;
 use Illuminate\Http\RedirectResponse;
 
@@ -21,7 +21,7 @@ final readonly class ResetSettingsPageController
     public function __invoke(
         SettingsGroupRequest $request,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $reset = new ResetSettingsOverridesCommand($request->owner(), $request->group(), $request->expectedRevision());
         $commands->run($reset);

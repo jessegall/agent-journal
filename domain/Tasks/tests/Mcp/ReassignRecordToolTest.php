@@ -13,7 +13,7 @@ use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
 use App\Support\Data\RecordIdentity;
 use Domain\Tasks\TasksDomain;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
@@ -35,7 +35,7 @@ final class ReassignRecordToolTest extends McpToolEntryTestCase
     protected function arrange(TestJournal $journal): ToolCall
     {
         $journal->owner();
-        $task = $journal->fixtures(TaskFixtures::class)->createTask('Ship the dock');
+        $task = $journal->fixtures(TaskFixtureBuilder::class)->createTask('Ship the dock');
         $start = $journal->signedStart('Planner');
         $first = $journal->signedStart('Builder');
         $second = $journal->signedStart('Reviewer');

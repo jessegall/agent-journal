@@ -17,7 +17,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -37,8 +37,8 @@ use PhpOption\Option;
  * @method static RuleRevisionResolver<Collection<int, RuleRevision>> & CollectionResolver<RuleRevision> manyById(string ...$ids)
  * @method static RuleRevisionResolver<LengthAwarePaginator<int, RuleRevision>> & PaginatorResolver<RuleRevision> pageById(RecordPage $page, string ...$ids)
  * @method static RuleRevisionResolver<int> nextRevisionFor(Project $project, ShellRule $rule)
- * @method static ScopedRecords<RuleRevision, RuleRevisionResolver<RuleRevision> & RecordResolver<RuleRevision>, RuleRevisionResolver<Option<RuleRevision>> & OptionResolver<RuleRevision>, RuleRevisionResolver<Collection<int, RuleRevision>> & CollectionResolver<RuleRevision>, RuleRevisionResolver<LengthAwarePaginator<int, RuleRevision>> & PaginatorResolver<RuleRevision>> forProposalRevision(string $revisionId)
- * @method static ScopedRecords<RuleRevision, RuleRevisionResolver<RuleRevision> & RecordResolver<RuleRevision>, RuleRevisionResolver<Option<RuleRevision>> & OptionResolver<RuleRevision>, RuleRevisionResolver<Collection<int, RuleRevision>> & CollectionResolver<RuleRevision>, RuleRevisionResolver<LengthAwarePaginator<int, RuleRevision>> & PaginatorResolver<RuleRevision>> numberedForRule(ClassificationRule $rule, int $revision)
+ * @method static ScopedRecordSelection<RuleRevision, RuleRevisionResolver<RuleRevision> & RecordResolver<RuleRevision>, RuleRevisionResolver<Option<RuleRevision>> & OptionResolver<RuleRevision>, RuleRevisionResolver<Collection<int, RuleRevision>> & CollectionResolver<RuleRevision>, RuleRevisionResolver<LengthAwarePaginator<int, RuleRevision>> & PaginatorResolver<RuleRevision>> forProposalRevision(string $revisionId)
+ * @method static ScopedRecordSelection<RuleRevision, RuleRevisionResolver<RuleRevision> & RecordResolver<RuleRevision>, RuleRevisionResolver<Option<RuleRevision>> & OptionResolver<RuleRevision>, RuleRevisionResolver<Collection<int, RuleRevision>> & CollectionResolver<RuleRevision>, RuleRevisionResolver<LengthAwarePaginator<int, RuleRevision>> & PaginatorResolver<RuleRevision>> numberedForRule(ClassificationRule $rule, int $revision)
  */
 class RuleRevisionResolver extends ModelResolver implements SubjectResolver
 {
@@ -68,9 +68,9 @@ class RuleRevisionResolver extends ModelResolver implements SubjectResolver
     /**
      * The approved rule revision made from this declaration revision.
      *
-     * @return ScopedRecords<RuleRevision, RuleRevisionResolver<RuleRevision> & RecordResolver<RuleRevision>, RuleRevisionResolver<Option<RuleRevision>> & OptionResolver<RuleRevision>, RuleRevisionResolver<Collection<int, RuleRevision>> & CollectionResolver<RuleRevision>, RuleRevisionResolver<LengthAwarePaginator<int, RuleRevision>> & PaginatorResolver<RuleRevision>>
+     * @return ScopedRecordSelection<RuleRevision, RuleRevisionResolver<RuleRevision> & RecordResolver<RuleRevision>, RuleRevisionResolver<Option<RuleRevision>> & OptionResolver<RuleRevision>, RuleRevisionResolver<Collection<int, RuleRevision>> & CollectionResolver<RuleRevision>, RuleRevisionResolver<LengthAwarePaginator<int, RuleRevision>> & PaginatorResolver<RuleRevision>>
      */
-    protected static function scopeForProposalRevision(string $revisionId): ScopedRecords
+    protected static function scopeForProposalRevision(string $revisionId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofRuleProposalRevision($revisionId));
     }
@@ -78,9 +78,9 @@ class RuleRevisionResolver extends ModelResolver implements SubjectResolver
     /**
      * The rule's approved revision with this number.
      *
-     * @return ScopedRecords<RuleRevision, RuleRevisionResolver<RuleRevision> & RecordResolver<RuleRevision>, RuleRevisionResolver<Option<RuleRevision>> & OptionResolver<RuleRevision>, RuleRevisionResolver<Collection<int, RuleRevision>> & CollectionResolver<RuleRevision>, RuleRevisionResolver<LengthAwarePaginator<int, RuleRevision>> & PaginatorResolver<RuleRevision>>
+     * @return ScopedRecordSelection<RuleRevision, RuleRevisionResolver<RuleRevision> & RecordResolver<RuleRevision>, RuleRevisionResolver<Option<RuleRevision>> & OptionResolver<RuleRevision>, RuleRevisionResolver<Collection<int, RuleRevision>> & CollectionResolver<RuleRevision>, RuleRevisionResolver<LengthAwarePaginator<int, RuleRevision>> & PaginatorResolver<RuleRevision>>
      */
-    protected static function scopeNumberedForRule(ClassificationRule $rule, int $revision): ScopedRecords
+    protected static function scopeNumberedForRule(ClassificationRule $rule, int $revision): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->inProject($rule->project_id)

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Commands\StartPlan;
 
 use App\Bus\Attributes\AtomicChildren;
-use App\States\Contracts\Work\CallerStackTargets;
+use App\States\Contracts\Work\CallerStackTargetReader;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Events\PlanWorkAccepted;
@@ -22,7 +22,7 @@ use Illuminate\Contracts\Events\Dispatcher;
 final readonly class StartPlanHandler extends PlanCommandHandler
 {
     public function __construct(
-        private CallerStackTargets $targets,
+        private CallerStackTargetReader $targets,
         private Dispatcher $events,
         #[Resolver]
         private PlanResolver $planResolver,

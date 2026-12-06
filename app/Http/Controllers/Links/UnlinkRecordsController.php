@@ -9,7 +9,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Links\LinkRecordsRequest;
 use App\Http\Resolvers\Links\LinkSourceResolver;
 use App\Http\Resolvers\Links\LinkTargetResolver;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use App\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
 use Illuminate\Http\RedirectResponse;
 
@@ -21,7 +21,7 @@ final readonly class UnlinkRecordsController
         CommandBus $commands,
         LinkSourceResolver $source,
         LinkTargetResolver $target,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $commands->run(new UnlinkRecordsCommand($source->resolve(), $target->resolve()));
 

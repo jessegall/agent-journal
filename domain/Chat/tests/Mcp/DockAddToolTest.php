@@ -14,7 +14,7 @@ use Domain\Chat\Enums\DockOutcome;
 use Domain\Chat\Mcp\Tools\DockAddTool;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Docking\OutputDockableProvider;
-use Domain\Chat\Tests\Fixtures\ChatFixtures;
+use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
@@ -37,7 +37,7 @@ final class DockAddToolTest extends McpToolEntryTestCase
     {
         $start = $journal->owner()->signedStart('Builder');
 
-        $journal->fixtures(ChatFixtures::class)->pairChat(
+        $journal->fixtures(ChatFixtureBuilder::class)->pairChat(
             ActorReference::of($journal->ownerUser()),
             ActorReference::of($start->agent),
         );

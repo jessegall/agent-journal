@@ -10,7 +10,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\CommandOwner;
 use App\Bus\Contracts\PipelineRunner;
 use App\Bus\MiddlewareDeclaration;
-use App\CoreCommands;
+use App\CoreCommandCatalogue;
 use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
 use App\Records\Numbers\NumberedTypeRegistry;
@@ -111,7 +111,7 @@ trait InstallsCommandModules
 
         $this->registerPoliciesOf($domains, self::MODULES);
         $this->app->instance(CommandRegistry::class, CommandRegistry::from(
-            [CoreCommands::owner(), ...$owners],
+            [CoreCommandCatalogue::owner(), ...$owners],
             $this->app->make(PipelineRunner::class),
         ));
         $this->app->forgetScopedInstances();
@@ -162,7 +162,7 @@ trait InstallsCommandModules
         $this->app->instance(DomainRegistry::class, $domains);
         $this->registerPoliciesOf($domains, $moduleClasses);
         $this->app->instance(CommandRegistry::class, $domains->commandDeclarations(
-            CoreCommands::owner(),
+            CoreCommandCatalogue::owner(),
             $this->app->make(PipelineRunner::class),
         ));
 

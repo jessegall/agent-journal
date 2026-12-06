@@ -8,7 +8,7 @@ use App\Access\Exceptions\ActorNotAllowed;
 use App\Access\JournalAdmission;
 use App\Agents\Exceptions\DispatchSettingRefused;
 use App\Agents\Models\Agent;
-use App\Agents\Support\AgentProfiles;
+use App\Agents\Support\AgentProfileProvider;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\Attributes\Locked;
@@ -16,7 +16,7 @@ use App\Support\Resolver\Attributes\Locked;
 final readonly class SetAgentDispatchHandler implements CommandHandler
 {
     public function __construct(
-        private AgentProfiles $profiles,
+        private AgentProfileProvider $profiles,
         private JournalAdmission $owners,
         #[Locked]
         private AgentResolver $agentResolver,

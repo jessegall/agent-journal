@@ -71,7 +71,7 @@ final class SearchBatch extends Dto
      *
      * @param  list<SearchResult>  $matches
      */
-    public static function refreshed(string $observedVersion, RefreshCandidates $query, array $matches): self
+    public static function refreshed(string $observedVersion, RefreshCandidateQuery $query, array $matches): self
     {
         foreach ($matches as $match) {
             $identity = $match->identity($query->sourceKey());

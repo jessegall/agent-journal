@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support;
 
 use App\Support\Assign\AssignmentHolder;
-use Domain\Tasks\Data\TaskDetails;
+use Domain\Tasks\Data\TaskDetail;
 use Domain\Tasks\Data\TaskExecution;
 use Domain\Tasks\Data\TaskText;
 use Domain\Tasks\Models\Task;
@@ -21,11 +21,11 @@ final readonly class TaskDetailsFactory
      *
      * @param  Option<AssignmentHolder>  $holder
      */
-    public static function details(Task $task, Option $holder, TaskExecution|null $execution): TaskDetails
+    public static function details(Task $task, Option $holder, TaskExecution|null $execution): TaskDetail
     {
         $taskResource = $task->asResource();
 
-        return TaskDetails::from([
+        return TaskDetail::from([
             'id' => $taskResource->id,
             'number' => $taskResource->number,
             'title' => $taskResource->title,

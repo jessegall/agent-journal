@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Http\Navigation\DeclaredPages;
+use App\Http\Navigation\DeclaredPageCatalogue;
 use App\Support\Reflection\Reflector;
 use Illuminate\Routing\Router;
 use Tests\Architecture\Support\PageDeclarationScan;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -60,7 +60,7 @@ final class DeclaredPagesTest extends TestCase
     private function pagesPastTheDeclarations(): array
     {
         $entries = [];
-        $folders = [app_path(), ...DomainFiles::domainCode()];
+        $folders = [app_path(), ...DomainFileReader::domainCode()];
         $allowed = [...self::ALLOWED, ...$this->pageRouteRenders()];
 
         foreach (ScanCache::findingsInFolders(new PageDeclarationScan(), $folders) as $path => $findings) {
@@ -92,7 +92,7 @@ final class DeclaredPagesTest extends TestCase
         foreach ($this->app->make(Router::class)->getRoutes()->getRoutes() as $route) {
             $controller = $route->getControllerClass();
 
-            $isPage = array_key_exists(DeclaredPages::PAGE_MARK, $route->defaults);
+            $isPage = array_key_exists(DeclaredPageCatalogue::PAGE_MARK, $route->defaults);
 
             if ($isPage && $controller !== null && Reflector::isExistingClass($controller)) {
                 $file = Reflector::of($controller)->fileName()->get();

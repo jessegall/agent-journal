@@ -18,7 +18,7 @@ use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\Seeding\SessionHook;
 use Tests\Support\Seeding\StateHandle;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 
 /**
  * The log-due state on the real engine: work passes while its budget of tool uses lasts and is refused once it is
@@ -67,15 +67,15 @@ final class LogDueStateTest extends TestCase
     public function test_a_log_on_its_task_ends_it_and_a_log_on_another_does_not(): void
     {
         $this->journal->stateOn('Writer', $this->logDue(), fn (StateHandle $logDue) => $logDue
-            ->event(new TaskLogged(TestIds::of(43), 'entry-1'), fn (StateAssert $state) => $state->isLive())
+            ->event(new TaskLogged(TestId::of(43), 'entry-1'), fn (StateAssert $state) => $state->isLive())
             ->event(
-                new TaskLogged(TestIds::of(42), 'entry-2'),
+                new TaskLogged(TestId::of(42), 'entry-2'),
                 fn (StateAssert $state) => $state->isFinished(),
             ));
     }
 
     private function logDue(): AgentState
     {
-        return $this->app->make(StateBuilder::class)->make(new TaskLogStart(TestIds::of(42), 42));
+        return $this->app->make(StateBuilder::class)->make(new TaskLogStart(TestId::of(42), 42));
     }
 }

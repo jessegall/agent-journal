@@ -10,7 +10,7 @@ use App\Resolvers\Processes\ProcessRunResolver;
 use Domain\Chat\Data\AgentTerminalData;
 use Domain\Chat\Data\TerminalCommandData;
 use Domain\Chat\Http\Requests\ChatAgentPageRequest;
-use Domain\Chat\Support\ChatAgents;
+use Domain\Chat\Support\ChatAgentReader;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -28,7 +28,7 @@ final class AgentTerminalResolver extends PageDataResolver
 
     public function __construct(
         private readonly ChatAgentPageRequest $request,
-        private readonly ChatAgents $agents,
+        private readonly ChatAgentReader $agents,
     ) {}
 
     protected function resolveValue(): AgentTerminalData

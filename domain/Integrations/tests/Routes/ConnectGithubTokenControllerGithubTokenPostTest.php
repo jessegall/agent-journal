@@ -8,7 +8,7 @@ use App\Support\Files\Enums\RootFolder;
 use Domain\Integrations\Commands\ConnectGithubAccount\ConnectGithubAccountCommand;
 use Domain\Integrations\IntegrationsDomain;
 use Domain\Integrations\Resolvers\IntegrationAccountResolver;
-use Domain\Integrations\Support\GithubRepositories;
+use Domain\Integrations\Support\GithubRepositoryReader;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -44,7 +44,7 @@ final class ConnectGithubTokenControllerGithubTokenPostTest extends GuardedRoute
             ->assertRedirect()
             ->assertSessionHasNoErrors();
 
-        $account = $this->app->make(GithubRepositories::class)->connectedAccountOf($journal->actorCalled('Owner'));
+        $account = $this->app->make(GithubRepositoryReader::class)->connectedAccountOf($journal->actorCalled('Owner'));
         $this->assertSame(['octo-owner', '4242424'], [$account->login, $account->remote_id]);
         $this->assertDatabaseMissing('integration_accounts', ['credential_ref' => self::TOKEN]);
     }

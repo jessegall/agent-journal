@@ -9,7 +9,7 @@ use Domain\Integrations\Commands\FailGithubClone\FailGithubCloneCommand;
 use Domain\Integrations\Commands\StartGithubClone\StartGithubCloneCommand;
 use Domain\Integrations\Enums\GithubImportStatus;
 use Domain\Integrations\Exceptions\GithubImportRefused;
-use Domain\Integrations\Tests\Fixtures\IntegrationFixtures;
+use Domain\Integrations\Tests\Fixtures\IntegrationFixtureBuilder;
 use Domain\Integrations\Tests\TestCase;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -23,7 +23,7 @@ final class StartGithubCloneTest extends TestCase
     public function test_the_clone_starts_admitting_only_its_credentials_digest(): void
     {
         Queue::fake();
-        $import = $this->journal->owner()->fixtures(IntegrationFixtures::class)->githubAccount('Owner')->githubImport('Owner');
+        $import = $this->journal->owner()->fixtures(IntegrationFixtureBuilder::class)->githubAccount('Owner')->githubImport('Owner');
 
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'repository clone', new StartGithubCloneCommand($import->id, 'digest-1'));
 
@@ -33,7 +33,7 @@ final class StartGithubCloneTest extends TestCase
     public function test_an_ended_clone_is_refused(): void
     {
         Queue::fake();
-        $import = $this->journal->owner()->fixtures(IntegrationFixtures::class)->githubAccount('Owner')->githubImport('Owner');
+        $import = $this->journal->owner()->fixtures(IntegrationFixtureBuilder::class)->githubAccount('Owner')->githubImport('Owner');
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'repository clone', new FailGithubCloneCommand($import->id, 'clone_failed'));
 
         $this->expectExceptionObject(GithubImportRefused::ended($import->id));

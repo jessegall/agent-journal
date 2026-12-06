@@ -16,7 +16,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\None;
@@ -45,8 +45,8 @@ use PhpOption\Some;
  * @method static AgentStackRecordResolver<Option<AgentStackRecord>> activeAuthorizedFor(StackTarget $target)
  * @method static AgentStackRecordResolver<AgentStackRecord> forTargetOfAnyAgent(StackTarget $target)
  * @method static AgentStackRecordResolver<AgentStackRecord> authorizedRecordFor(StackTarget $target)
- * @method static ScopedRecords<AgentStackRecord, AgentStackRecordResolver<AgentStackRecord> & RecordResolver<AgentStackRecord>, AgentStackRecordResolver<Option<AgentStackRecord>> & OptionResolver<AgentStackRecord>, AgentStackRecordResolver<Collection<int, AgentStackRecord>> & CollectionResolver<AgentStackRecord>, AgentStackRecordResolver<LengthAwarePaginator<int, AgentStackRecord>> & PaginatorResolver<AgentStackRecord>> authorizedFor(StackTarget $target)
- * @method static ScopedRecords<AgentStackRecord, AgentStackRecordResolver<AgentStackRecord> & RecordResolver<AgentStackRecord>, AgentStackRecordResolver<Option<AgentStackRecord>> & OptionResolver<AgentStackRecord>, AgentStackRecordResolver<Collection<int, AgentStackRecord>> & CollectionResolver<AgentStackRecord>, AgentStackRecordResolver<LengthAwarePaginator<int, AgentStackRecord>> & PaginatorResolver<AgentStackRecord>> tickingOpenFrom(string $stackId, int $limit)
+ * @method static ScopedRecordSelection<AgentStackRecord, AgentStackRecordResolver<AgentStackRecord> & RecordResolver<AgentStackRecord>, AgentStackRecordResolver<Option<AgentStackRecord>> & OptionResolver<AgentStackRecord>, AgentStackRecordResolver<Collection<int, AgentStackRecord>> & CollectionResolver<AgentStackRecord>, AgentStackRecordResolver<LengthAwarePaginator<int, AgentStackRecord>> & PaginatorResolver<AgentStackRecord>> authorizedFor(StackTarget $target)
+ * @method static ScopedRecordSelection<AgentStackRecord, AgentStackRecordResolver<AgentStackRecord> & RecordResolver<AgentStackRecord>, AgentStackRecordResolver<Option<AgentStackRecord>> & OptionResolver<AgentStackRecord>, AgentStackRecordResolver<Collection<int, AgentStackRecord>> & CollectionResolver<AgentStackRecord>, AgentStackRecordResolver<LengthAwarePaginator<int, AgentStackRecord>> & PaginatorResolver<AgentStackRecord>> tickingOpenFrom(string $stackId, int $limit)
  */
 class AgentStackRecordResolver extends ModelResolver implements SubjectResolver
 {
@@ -263,9 +263,9 @@ class AgentStackRecordResolver extends ModelResolver implements SubjectResolver
     /**
      * The stack the target is authorized for.
      *
-     * @return ScopedRecords<AgentStackRecord, AgentStackRecordResolver<AgentStackRecord> & RecordResolver<AgentStackRecord>, AgentStackRecordResolver<Option<AgentStackRecord>> & OptionResolver<AgentStackRecord>, AgentStackRecordResolver<Collection<int, AgentStackRecord>> & CollectionResolver<AgentStackRecord>, AgentStackRecordResolver<LengthAwarePaginator<int, AgentStackRecord>> & PaginatorResolver<AgentStackRecord>>
+     * @return ScopedRecordSelection<AgentStackRecord, AgentStackRecordResolver<AgentStackRecord> & RecordResolver<AgentStackRecord>, AgentStackRecordResolver<Option<AgentStackRecord>> & OptionResolver<AgentStackRecord>, AgentStackRecordResolver<Collection<int, AgentStackRecord>> & CollectionResolver<AgentStackRecord>, AgentStackRecordResolver<LengthAwarePaginator<int, AgentStackRecord>> & PaginatorResolver<AgentStackRecord>>
      */
-    protected static function scopeAuthorizedFor(StackTarget $target): ScopedRecords
+    protected static function scopeAuthorizedFor(StackTarget $target): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->authorizedFor($target));
     }
@@ -273,9 +273,9 @@ class AgentStackRecordResolver extends ModelResolver implements SubjectResolver
     /**
      * The open stacks that tick, from this stack on, oldest first, at most this many.
      *
-     * @return ScopedRecords<AgentStackRecord, AgentStackRecordResolver<AgentStackRecord> & RecordResolver<AgentStackRecord>, AgentStackRecordResolver<Option<AgentStackRecord>> & OptionResolver<AgentStackRecord>, AgentStackRecordResolver<Collection<int, AgentStackRecord>> & CollectionResolver<AgentStackRecord>, AgentStackRecordResolver<LengthAwarePaginator<int, AgentStackRecord>> & PaginatorResolver<AgentStackRecord>>
+     * @return ScopedRecordSelection<AgentStackRecord, AgentStackRecordResolver<AgentStackRecord> & RecordResolver<AgentStackRecord>, AgentStackRecordResolver<Option<AgentStackRecord>> & OptionResolver<AgentStackRecord>, AgentStackRecordResolver<Collection<int, AgentStackRecord>> & CollectionResolver<AgentStackRecord>, AgentStackRecordResolver<LengthAwarePaginator<int, AgentStackRecord>> & PaginatorResolver<AgentStackRecord>>
      */
-    protected static function scopeTickingOpenFrom(string $stackId, int $limit): ScopedRecords
+    protected static function scopeTickingOpenFrom(string $stackId, int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->tickingOpen()

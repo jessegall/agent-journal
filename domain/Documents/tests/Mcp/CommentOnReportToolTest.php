@@ -14,7 +14,7 @@ use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
 use Tests\Support\Entries\ToolCall;
 use Tests\Support\Seeding\TestJournal;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * An agent comments on a report and is given the comment.
@@ -33,7 +33,7 @@ final class CommentOnReportToolTest extends McpToolEntryTestCase
 
         $report = $journal->runAs(
             'Writer',
-            new CreateReportCommand('Trace', 'The cause.', "# Trace\nFound it.", TestProjects::local()->id),
+            new CreateReportCommand('Trace', 'The cause.', "# Trace\nFound it.", TestProjectFactory::local()->id),
         )->get();
 
         return ToolCall::by($start)

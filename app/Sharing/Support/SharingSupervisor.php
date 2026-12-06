@@ -6,7 +6,7 @@ namespace App\Sharing\Support;
 
 use App\Bus\Contracts\Command;
 use App\Bus\Enums\CommandEntry;
-use App\Bus\JournalCommands;
+use App\Bus\JournalCommandDispatcher;
 use App\Bus\Transaction;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Resolvers\Sharing\ShareGatewayEndpointResolver;
@@ -40,7 +40,7 @@ final class SharingSupervisor
     public readonly string $runId;
 
     public function __construct(
-        private readonly JournalCommands $dispatchers,
+        private readonly JournalCommandDispatcher $dispatchers,
         private readonly ShareGatewayRegistry $gateways,
         private readonly LoggerInterface $log,
         private readonly Transaction $transaction,

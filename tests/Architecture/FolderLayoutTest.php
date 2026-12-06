@@ -9,10 +9,10 @@ use App\Processes\Queries\RunNotificationTargetQuery;
 use App\Processes\Repositories\ProcessRunRepository;
 use App\Support\Reflection\Reflector;
 use Tests\Architecture\Support\FolderType;
-use Tests\Architecture\Support\LayoutRoots;
+use Tests\Architecture\Support\LayoutRootList;
 use Tests\Architecture\Support\TypesDeclared;
 use Tests\Fixtures\Bus\Layouts\Commands\Plant\PlantCommand;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -32,11 +32,11 @@ final class FolderLayoutTest extends TestCase
 
     public function test_app_and_each_package_src_hold_only_role_folders_and_their_root_files(): void
     {
-        $misplaced = self::misplacedUnder(app_path(), LayoutRoots::core(), LayoutRoots::coreRootFiles());
+        $misplaced = self::misplacedUnder(app_path(), LayoutRootList::core(), LayoutRootList::coreRootFiles());
 
         foreach (glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: [] as $source) {
             $name = basename(dirname($source));
-            $misplaced = [...$misplaced, ...self::misplacedUnder($source, LayoutRoots::package(), ["{$name}Domain.php"])];
+            $misplaced = [...$misplaced, ...self::misplacedUnder($source, LayoutRootList::package(), ["{$name}Domain.php"])];
         }
 
         $this->assertNoResults($misplaced, self::MISPLACED_ROOTS);
@@ -44,11 +44,11 @@ final class FolderLayoutTest extends TestCase
 
     public function test_a_new_old_area_folder_is_reported_and_its_move_to_a_role_clears_it(): void
     {
-        $roots = LayoutRoots::core();
+        $roots = LayoutRootList::core();
 
         $this->assertSame(['Gardening'], $roots->misplaced(['Models', 'Gardening'], [], []));
         $this->assertNoResults($roots->misplaced(['Models'], [], []));
-        $this->assertSame(['Loose.php'], $roots->misplaced([], ['CoreCommands.php', 'Loose.php'], LayoutRoots::coreRootFiles()));
+        $this->assertSame(['Loose.php'], $roots->misplaced([], ['CoreCommands.php', 'Loose.php'], LayoutRootList::coreRootFiles()));
     }
 
     /**
@@ -57,7 +57,7 @@ final class FolderLayoutTest extends TestCase
      * @param  list<string>  $rootFiles
      * @return list<string>
      */
-    private static function misplacedUnder(string $root, LayoutRoots $roots, array $rootFiles): array
+    private static function misplacedUnder(string $root, LayoutRootList $roots, array $rootFiles): array
     {
         $folders = array_map(basename(...), glob("{$root}/*", GLOB_ONLYDIR) ?: []);
         $files = array_map(basename(...), glob("{$root}/*.php") ?: []);
@@ -110,7 +110,7 @@ final class FolderLayoutTest extends TestCase
 
         foreach (ScanCache::findingsInFolders(
             new TypesDeclared(),
-            [app_path(), ...DomainFiles::domainCode()],
+            [app_path(), ...DomainFileReader::domainCode()],
         ) as $file => $types) {
             $declaresEnum = array_any($types, fn (array $type) => $type['enum']);
 
@@ -157,7 +157,7 @@ final class FolderLayoutTest extends TestCase
 
         foreach (ScanCache::findingsInFolders(
             new TypesDeclared(),
-            [app_path(), ...DomainFiles::domainCode()],
+            [app_path(), ...DomainFileReader::domainCode()],
         ) as $file => $declarations) {
             $type = FolderType::ofFile($file);
 

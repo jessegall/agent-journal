@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\PagePolls;
+use Tests\Architecture\Support\PagePollScan;
 
 final class NoPagePollsTest extends TestCase
 {
     public function test_browser_pages_do_not_poll_for_server_data(): void
     {
-        $this->assertNoResults(new PagePolls(base_path())->findings());
+        $this->assertNoResults(new PagePollScan(base_path())->findings());
     }
 
     public function test_polls_and_timed_page_reads_are_found_in_core_and_domains(): void
@@ -23,7 +23,7 @@ final class NoPagePollsTest extends TestCase
                 'resources/js/Refresh.ts:10',
                 'resources/js/Refresh.ts:5',
             ],
-            new PagePolls(base_path('tests/Fixtures/PagePolls'))->findings(),
+            new PagePollScan(base_path('tests/Fixtures/PagePolls'))->findings(),
         );
     }
 }

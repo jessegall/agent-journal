@@ -11,7 +11,7 @@ use App\Assignments\Enums\AssignmentOutcomeType;
 use App\Assignments\Events\AssignmentsEnded;
 use App\Assignments\Exceptions\AssignmentConflict;
 use App\Assignments\Exceptions\AssignmentTransactionRequired;
-use App\Bus\Results\ResultFrames;
+use App\Bus\Results\ResultFrameFactory;
 use App\Bus\Transaction;
 use App\Records\Models\AssignmentRecord;
 use App\Resolvers\Records\AssignmentRecordResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
 final readonly class AssignmentStorage implements AssignmentStorageContract
 {
     public function __construct(
-        private ResultFrames $replies,
+        private ResultFrameFactory $replies,
         private Transaction $transaction,
         #[Locked]
         private AssignmentRecordResolver $assignmentRecordResolver,

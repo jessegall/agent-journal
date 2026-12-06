@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support;
 
-use App\Http\Drafts\DraftReplies;
+use App\Http\Drafts\DraftReply;
 use App\Http\Navigation\Contracts\DraftBuilder;
 use App\Http\Pages\Data\DraftedRecordData;
 use App\Messages\Data\DraftQuestionData;
@@ -39,7 +39,7 @@ final readonly class PlanDraftBuilder implements DraftBuilder
 
     public function draft(array $replies): DraftedRecordData
     {
-        $draft = DraftReplies::of($replies);
+        $draft = DraftReply::of($replies);
 
         return DraftedRecordData::from([
             'fields' => [

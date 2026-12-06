@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Codex;
 
 use App\Actors\Contracts\AgentTextRenderer;
-use App\Agents\Inputs\Dtos\FileChanges;
+use App\Agents\Inputs\Dtos\FileChangeList;
 use App\Agents\Inputs\FileEditRequested;
 use App\Agents\Inputs\PromptSubmitted;
 use App\Agents\Inputs\SessionEnded;
@@ -17,26 +17,26 @@ use App\Drivers\Contracts\DriverAdapter;
 use App\Drivers\Contracts\DriverCall;
 use App\Drivers\Exceptions\UnsupportedHook;
 use App\Drivers\Hooks\Concerns\JudgesFinishedTools;
-use App\Drivers\Hooks\DriverCapabilities;
-use App\Drivers\Hooks\DriverReplies;
+use App\Drivers\Hooks\DriverCapability;
 use App\Drivers\Hooks\DriverReply;
+use App\Drivers\Hooks\DriverReplyShape;
 use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Drivers\Hooks\Enums\HookEvent;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Drivers\Hooks\Enums\ToolAllowance;
 use App\Drivers\Hooks\Enums\ToolOutcome;
 use App\Drivers\Hooks\GuardedCall;
-use App\Drivers\Hooks\GuardedFiles;
+use App\Drivers\Hooks\GuardedFileCheck;
 use App\Drivers\Hooks\JournalToolCall;
-use App\Drivers\Hooks\JournalTools;
-use App\Drivers\Inputs\Dtos\PromptDetails;
-use App\Drivers\Inputs\Dtos\SessionEndDetails;
-use App\Drivers\Inputs\Dtos\StopDetails;
+use App\Drivers\Hooks\JournalToolRecognizer;
+use App\Drivers\Inputs\Dtos\PromptDetail;
+use App\Drivers\Inputs\Dtos\SessionEndDetail;
+use App\Drivers\Inputs\Dtos\StopDetail;
 use App\Mcp\Servers\BoostDocumentationServer;
 use App\Processes\Contracts\ShellCommandParser;
 use App\Processes\Enums\ShellDialect;
 use App\Skills\Enums\ReadEvidence;
-use App\Skills\SkillFileReads;
+use App\Skills\SkillFileReadCheck;
 use App\States\HookReply;
 use App\Support\Files\Enums\FileAccess;
 use App\Support\Inputs\Data\DriverToolInput;
@@ -80,9 +80,9 @@ final readonly class CodexAdapter implements DriverAdapter
 
     public function __construct(
         private ShellCommandParser $parser,
-        private JournalTools $journalTools,
-        private GuardedFiles $files,
-        private SkillFileReads $skillReads,
+        private JournalToolRecognizer $journalTools,
+        private GuardedFileCheck $files,
+        private SkillFileReadCheck $skillReads,
     ) {}
 
     public static function hookProtocol(): string
@@ -128,9 +128,9 @@ final readonly class CodexAdapter implements DriverAdapter
         return self::NATIVE_CHILD_TOOLS;
     }
 
-    public function capabilities(): DriverCapabilities
+    public function capabilities(): DriverCapability
     {
-        return new DriverCapabilities(
+        return new DriverCapability(
             self::DRIVER,
             'Codex 0.165.0, hook payloads captured on 2026-11-17',
             [
@@ -147,7 +147,7 @@ final readonly class CodexAdapter implements DriverAdapter
         );
     }
 
-    public function withFileGuard(GuardedFiles $files): self
+    public function withFileGuard(GuardedFileCheck $files): self
     {
         return clone ($this, ['files' => $files]);
     }
@@ -165,27 +165,27 @@ final readonly class CodexAdapter implements DriverAdapter
             HookEvent::UserPromptSubmit => new GuardedCall(
                 new PromptSubmitted(
                     $measuredHook,
-                    new PromptDetails(
+                    new PromptDetail(
                         $hookInput->nativePromptId() ?? $measuredHook->hookId,
                         $hookInput->promptText(),
                         $hookInput->nativePromptId(),
                     ),
                 ),
-                fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplies::prompt($reply, $texts),
+                fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplyShape::prompt($reply, $texts),
             ),
             HookEvent::PreToolUse => $this->toolCall($hookInput, $measuredHook),
             HookEvent::PostToolUse => $this->finishedCall($hookInput, $measuredHook),
             HookEvent::Stop => new GuardedCall(
-                new StopRequested($measuredHook, new StopDetails(
+                new StopRequested($measuredHook, new StopDetail(
                     $measuredHook->hookId,
                     $hookInput->isAfterRefusedStop(),
                     $hookInput->closingWords(),
                 )),
-                fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplies::stop($reply, $texts),
+                fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplyShape::stop($reply, $texts),
             ),
             HookEvent::SessionEnd => new GuardedCall(
-                new SessionEnded($measuredHook, new SessionEndDetails($hookInput->endReason())),
-                fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplies::observation(
+                new SessionEnded($measuredHook, new SessionEndDetail($hookInput->endReason())),
+                fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplyShape::observation(
                     HookEvent::SessionEnd,
                     $reply,
                     $texts,
@@ -197,7 +197,7 @@ final readonly class CodexAdapter implements DriverAdapter
 
     public function renderShell(HookReply $reply, DriverToolInput $original, AgentTextRenderer $texts): DriverReply
     {
-        return DriverReplies::shell(
+        return DriverReplyShape::shell(
             $reply,
             $original,
             RewriteSupport::NeedsApproval,
@@ -208,7 +208,7 @@ final readonly class CodexAdapter implements DriverAdapter
 
     public function renderStop(HookReply $reply, AgentTextRenderer $texts): DriverReply
     {
-        return DriverReplies::stop($reply, $texts);
+        return DriverReplyShape::stop($reply, $texts);
     }
 
     /**
@@ -239,7 +239,7 @@ final readonly class CodexAdapter implements DriverAdapter
 
         return new GuardedCall(
             $loaded,
-            fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplies::observation(
+            fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplyShape::observation(
                 HookEvent::PostToolUse,
                 $reply,
                 $texts,
@@ -316,7 +316,7 @@ final readonly class CodexAdapter implements DriverAdapter
             return $this->files->guardShell($hook, $command, fn () => GuardedCall::forShell($requested, $original, $this));
         }
 
-        $changes = FileChanges::fromPatch($hookInput->argument('command'));
+        $changes = FileChangeList::fromPatch($hookInput->argument('command'));
 
         $edit = new FileEditRequested($hook, $changes);
 

@@ -6,7 +6,7 @@ namespace Domain\Chat\Jobs;
 
 use App\Agents\AgentStopService;
 use App\Agents\Models\AgentSession;
-use App\Bus\Dtos\TransactionOptions;
+use App\Bus\Dtos\TransactionSetup;
 use App\Bus\Transaction;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Models\Message;
@@ -46,7 +46,7 @@ final class FinishChatRemoval implements ShouldQueueAfterCommit
             throw ChatRemovalUnfinished::sessionStillRunning();
         }
 
-        $transaction->run(fn () => $this->purge($links, $files), TransactionOptions::plain());
+        $transaction->run(fn () => $this->purge($links, $files), TransactionSetup::plain());
     }
 
     private function purge(LinkRemoval $links, FileService $files): void

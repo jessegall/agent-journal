@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools\Concerns;
 
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssignmentReference;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -40,7 +40,7 @@ trait ReadsAssignmentArguments
     /**
      * The assignee the recipient argument names.
      */
-    final protected function recipient(ToolArguments $arguments): AssigneeIdentity
+    final protected function recipient(ToolArgumentSet $arguments): AssigneeIdentity
     {
         return $this->assignee($arguments->object('recipient', ['type', 'id']));
     }
@@ -48,7 +48,7 @@ trait ReadsAssignmentArguments
     /**
      * The assignment the expected assignment argument names, which the record must still hold.
      */
-    final protected function expected(ToolArguments $arguments): AssignmentReference
+    final protected function expected(ToolArgumentSet $arguments): AssignmentReference
     {
         $expected = $arguments->object('expected_assignment', ['id', 'holder']);
 
@@ -61,7 +61,7 @@ trait ReadsAssignmentArguments
         );
     }
 
-    private function assignee(ToolArguments $arguments): AssigneeIdentity
+    private function assignee(ToolArgumentSet $arguments): AssigneeIdentity
     {
         $type = $arguments->oneOf('type', $this->actorTypes->requestTypes());
 

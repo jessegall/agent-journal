@@ -6,7 +6,7 @@ namespace Domain\Chat\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalWriteTool;
 use Domain\Chat\Commands\UndockSource\UndockSourceCommand;
 use Domain\Chat\Data\DockReplyData;
@@ -36,7 +36,7 @@ final class DockRemoveTool extends JournalWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): UndockSourceCommand
+    protected function command(ToolArgumentSet $arguments): UndockSourceCommand
     {
         $chat = $arguments->optionalString('chat');
         $entryId = $arguments->ulid('entry_id');

@@ -7,7 +7,7 @@ namespace Domain\Integrations\Tests\Machinery;
 use App\Actors\ActorReference;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Permissions;
+use App\Support\Files\Enums\Permission;
 use App\Support\Files\Enums\RootFolder;
 use Domain\Integrations\Commands\ConnectGithubAccount\ConnectGithubAccountCommand;
 use Domain\Integrations\Dtos\VerifiedCredential;
@@ -16,7 +16,7 @@ use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Exceptions\CredentialKeyMissing;
 use Domain\Integrations\Exceptions\CredentialUnreadable;
 use Domain\Integrations\Support\IntegrationCredentialStore;
-use Domain\Integrations\Tests\Fixtures\IntegrationFixtures;
+use Domain\Integrations\Tests\Fixtures\IntegrationFixtureBuilder;
 use Domain\Integrations\Tests\TestCase;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Str;
@@ -51,7 +51,7 @@ final class IntegrationCredentialStoreTest extends TestCase
 
         $this->resealMigration()->up();
 
-        $account = $this->journal->fixtures(IntegrationFixtures::class)->githubAccountOf('Owner');
+        $account = $this->journal->fixtures(IntegrationFixtureBuilder::class)->githubAccountOf('Owner');
         $store = $this->journal->service(IntegrationCredentialStore::class);
         $this->assertNotSame($applicationKeyReference, $account->credential_ref);
         $this->assertSame(self::TOKEN, $store->open($account->credential_ref, $owner, IntegrationProvider::Github));
@@ -94,7 +94,7 @@ final class IntegrationCredentialStoreTest extends TestCase
         $boundTo = "{$reference}|{$owner->text()}|github";
         $sealed = sodium_crypto_aead_xchacha20poly1305_ietf_encrypt(self::TOKEN, $boundTo, $randomPrefix, $key);
         $file = FilePath::in(RootFolder::IntegrationCredentials, $reference);
-        $this->journal->service(FileService::class)->create($file, $randomPrefix.$sealed, Permissions::OwnerOnly);
+        $this->journal->service(FileService::class)->create($file, $randomPrefix.$sealed, Permission::OwnerOnly);
 
         return $reference;
     }

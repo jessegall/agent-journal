@@ -13,7 +13,7 @@ use App\Support\Data\RecordIdentity;
 use Domain\Plans\Commands\ReassignPlanWork\ReassignPlanWorkCommand;
 use Domain\Plans\Mcp\Tools\ReassignPlanWorkTool;
 use Domain\Plans\PlansDomain;
-use Domain\Plans\Tests\Fixtures\PlanFixtures;
+use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
@@ -35,7 +35,7 @@ final class ReassignPlanWorkToolTest extends McpToolEntryTestCase
     protected function arrange(TestJournal $journal): ToolCall
     {
         $start = $journal->owner()->signedStart('Planner');
-        $plan = $journal->fixtures(PlanFixtures::class)->createPlan('Release');
+        $plan = $journal->fixtures(PlanFixtureBuilder::class)->createPlan('Release');
         $holder = $journal->signedStart('Builder');
         $reviewer = $journal->signedStart('Reviewer');
         $root = new RecordIdentity('plans.plan', $plan->id);

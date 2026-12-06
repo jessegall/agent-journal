@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Search;
 
-use App\Processes\Contracts\StatementDeadlines;
+use App\Processes\Contracts\StatementDeadlineRunner;
 use App\Records\Contracts\ReferenceRecognizer;
 use App\Search\Contracts\TieredSearch as TieredSearchContract;
 use App\Search\Dtos\BodyMatch;
 use App\Search\Dtos\HitIdentity;
-use App\Search\Dtos\RefreshCandidates;
+use App\Search\Dtos\RefreshCandidateQuery;
 use App\Search\Dtos\SearchableBody;
 use App\Search\Dtos\SearchBatch;
 use App\Search\Dtos\SearchQuery;
@@ -55,7 +55,7 @@ final readonly class TieredSearch implements TieredSearchContract
 
     private const string LINES_BEFORE = 'search_lines_before';
 
-    public function __construct(private StatementDeadlines $deadline) {}
+    public function __construct(private StatementDeadlineRunner $deadline) {}
 
     /**
      * One call of the search over a source: a refresh, the first call, a title tier or the body tier.
@@ -68,9 +68,9 @@ final readonly class TieredSearch implements TieredSearchContract
      * @throws StatementTimedOut
      * @throws WorkBudgetSpent
      */
-    public function search(SearchQuery|RefreshCandidates $query, TieredSearchSource $source): SearchBatch
+    public function search(SearchQuery|RefreshCandidateQuery $query, TieredSearchSource $source): SearchBatch
     {
-        if ($query instanceof RefreshCandidates) {
+        if ($query instanceof RefreshCandidateQuery) {
             return $this->refresh($query, $source);
         }
 
@@ -308,7 +308,7 @@ final readonly class TieredSearch implements TieredSearchContract
      *
      * @param  TieredSearchSource<TModel>  $source
      */
-    private function refresh(RefreshCandidates $query, TieredSearchSource $source): SearchBatch
+    private function refresh(RefreshCandidateQuery $query, TieredSearchSource $source): SearchBatch
     {
         $ids = $query->recordIds();
         $query->budget()->chargePolicyChecks($ids);

@@ -12,10 +12,9 @@ use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * The scopes the resolvers of a class read inside. On the class it names the model and its scopes, a default for every
- * resolver of that model: #[Scoped(ProjectFolder::class, [ProjectTargetScope::class])]. On one resolver parameter it
- * names only the scopes, which replace the class's for that parameter: #[Scoped([AuthenticatedActor::class])], or
- * #[Scoped] for none.
+ * The scopes a class's resolvers read inside: on the class, a model and its scopes for every resolver of that model,
+ * #[Scoped(ProjectFolder::class, [ProjectTargetScope::class])]; on one parameter, the scopes that replace the class's,
+ * #[Scoped([AuthenticatedActor::class])], or #[Scoped] for none.
  */
 #[Attribute(Attribute::TARGET_CLASS | Attribute::TARGET_PARAMETER | Attribute::IS_REPEATABLE)]
 final readonly class Scoped

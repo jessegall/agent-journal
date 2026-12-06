@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Pages\Integrations\Resolvers;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Http\Contracts\ScrollPages;
+use App\Http\Contracts\ScrollPageResolver;
 use App\Http\Pages\PageDataResolver;
 use App\Projects\Data\RepositoryPageData;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Http\Requests\IntegrationsRequest;
-use Domain\Integrations\Support\GithubRepositories;
+use Domain\Integrations\Support\GithubRepositoryReader;
 use Illuminate\Container\Attributes\Scoped;
 use Inertia\ScrollMetadata;
 
@@ -20,16 +20,16 @@ use Inertia\ScrollMetadata;
  *
  * @extends PageDataResolver<RepositoryPageData>
  *
- * @implements ScrollPages<RepositoryPageData>
+ * @implements ScrollPageResolver<RepositoryPageData>
  */
 #[Scoped]
-final class RepositoriesResolver extends PageDataResolver implements ScrollPages
+final class RepositoriesResolver extends PageDataResolver implements ScrollPageResolver
 {
     public function __construct(
         private readonly IntegrationsRequest $request,
         private readonly GithubAccountResolver $account,
         private readonly CurrentActor $actors,
-        private readonly GithubRepositories $repositories,
+        private readonly GithubRepositoryReader $repositories,
     ) {}
 
     protected function resolveValue(): RepositoryPageData

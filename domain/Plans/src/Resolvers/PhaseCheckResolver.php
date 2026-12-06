@@ -12,7 +12,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseCheck;
 use Domain\Plans\Resolvers\Generated\PhaseCheckResolverMakers;
@@ -34,7 +34,7 @@ use PhpOption\Option;
  * @method static PhaseCheckResolver<Option<PhaseCheck>> & OptionResolver<PhaseCheck> optionalById(string $id)
  * @method static PhaseCheckResolver<Collection<int, PhaseCheck>> & CollectionResolver<PhaseCheck> manyById(string ...$ids)
  * @method static PhaseCheckResolver<LengthAwarePaginator<int, PhaseCheck>> & PaginatorResolver<PhaseCheck> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<PhaseCheck, PhaseCheckResolver<PhaseCheck> & RecordResolver<PhaseCheck>, PhaseCheckResolver<Option<PhaseCheck>> & OptionResolver<PhaseCheck>, PhaseCheckResolver<Collection<int, PhaseCheck>> & CollectionResolver<PhaseCheck>, PhaseCheckResolver<LengthAwarePaginator<int, PhaseCheck>> & PaginatorResolver<PhaseCheck>> forReceipt(Phase $phase, string $receiptId)
+ * @method static ScopedRecordSelection<PhaseCheck, PhaseCheckResolver<PhaseCheck> & RecordResolver<PhaseCheck>, PhaseCheckResolver<Option<PhaseCheck>> & OptionResolver<PhaseCheck>, PhaseCheckResolver<Collection<int, PhaseCheck>> & CollectionResolver<PhaseCheck>, PhaseCheckResolver<LengthAwarePaginator<int, PhaseCheck>> & PaginatorResolver<PhaseCheck>> forReceipt(Phase $phase, string $receiptId)
  */
 class PhaseCheckResolver extends ModelResolver implements SubjectResolver
 {
@@ -46,9 +46,9 @@ class PhaseCheckResolver extends ModelResolver implements SubjectResolver
     /**
      * The phase's check recorded from this receipt.
      *
-     * @return ScopedRecords<PhaseCheck, PhaseCheckResolver<PhaseCheck> & RecordResolver<PhaseCheck>, PhaseCheckResolver<Option<PhaseCheck>> & OptionResolver<PhaseCheck>, PhaseCheckResolver<Collection<int, PhaseCheck>> & CollectionResolver<PhaseCheck>, PhaseCheckResolver<LengthAwarePaginator<int, PhaseCheck>> & PaginatorResolver<PhaseCheck>>
+     * @return ScopedRecordSelection<PhaseCheck, PhaseCheckResolver<PhaseCheck> & RecordResolver<PhaseCheck>, PhaseCheckResolver<Option<PhaseCheck>> & OptionResolver<PhaseCheck>, PhaseCheckResolver<Collection<int, PhaseCheck>> & CollectionResolver<PhaseCheck>, PhaseCheckResolver<LengthAwarePaginator<int, PhaseCheck>> & PaginatorResolver<PhaseCheck>>
      */
-    protected static function scopeForReceipt(Phase $phase, string $receiptId): ScopedRecords
+    protected static function scopeForReceipt(Phase $phase, string $receiptId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofPhase($phase)->ofReceipt($receiptId));
     }

@@ -8,8 +8,8 @@ use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
 use Tests\Architecture\Support\NamesUsedAnywhere;
 use Tests\Architecture\Support\NameUse;
-use Tests\Architecture\Support\ProjectRoots;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Architecture\Support\ProjectRootList;
+use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * Tests point the way the code does: a test of the tests folder names no domain, and a domain's test, kept in its own
@@ -31,11 +31,11 @@ final class TestsBoundaryTest extends TestCase
     {
         $registry = $this->app->make(DomainRegistry::class);
         $core = array_values(array_filter(
-            DomainFiles::in([base_path('tests')]),
+            DomainFileReader::in([base_path('tests')]),
             fn (string $file) => ! str_starts_with($file, base_path('tests/Architecture/'))
                 && ! str_starts_with($file, base_path('tests/Fixtures/')),
         ));
-        $domains = DomainFiles::in(glob(base_path('domain/*/tests'), GLOB_ONLYDIR) ?: []);
+        $domains = DomainFileReader::in(glob(base_path('domain/*/tests'), GLOB_ONLYDIR) ?: []);
         $faults = $this->faultsOf([...$core, ...$domains], base_path(), $this->requirementsOf($registry->all()));
 
         $this->assertNoResults($faults, self::HOW_TO_FIX.implode("\n", $faults));
@@ -44,7 +44,7 @@ final class TestsBoundaryTest extends TestCase
     public function test_a_core_test_naming_a_domain_and_a_domain_test_naming_an_unrequired_one_are_found(): void
     {
         $root = base_path(self::FIXTURE);
-        $faults = $this->faultsOf(DomainFiles::in([$root]), $root, ['Bookcase' => ['Catalog'], 'Catalog' => [], 'Library' => []]);
+        $faults = $this->faultsOf(DomainFileReader::in([$root]), $root, ['Bookcase' => ['Catalog'], 'Catalog' => [], 'Library' => []]);
 
         $locations = array_map(fn (string $fault) => strtok($fault, ' '), $faults);
 
@@ -65,7 +65,7 @@ final class TestsBoundaryTest extends TestCase
     private function faultsOf(array $files, string $root, array $requirements): array
     {
         $faults = [];
-        $uses = NamesUsedAnywhere::usesIn($files, ProjectRoots::fromComposer(base_path('composer.json')));
+        $uses = NamesUsedAnywhere::usesIn($files, ProjectRootList::fromComposer(base_path('composer.json')));
 
         foreach ($uses as $use) {
             $fault = $this->faultOf($use, $root, $requirements);

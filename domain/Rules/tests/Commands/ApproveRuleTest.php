@@ -19,13 +19,13 @@ use Domain\Rules\Events\RuleApproved;
 use Domain\Rules\Exceptions\RuleNotProposed;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Support\ActiveRuleReader;
-use Domain\Rules\Tests\Fixtures\RuleFixtures;
+use Domain\Rules\Tests\Fixtures\RuleFixtureBuilder;
 use Domain\Rules\Tests\TestCase;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestIds;
-use Tests\Support\TestProjects;
+use Tests\Support\TestId;
+use Tests\Support\TestProjectFactory;
 use Tests\Support\TestText;
 
 /**
@@ -53,14 +53,14 @@ final class ApproveRuleTest extends TestCase
         Event::fake([RuleApproved::class]);
         $this->journal->agent('Planner')->owner();
 
-        $this->proposed = $this->journal->fixtures(RuleFixtures::class)
+        $this->proposed = $this->journal->fixtures(RuleFixtureBuilder::class)
             ->proposedRule('Proposed', self::TEXT, 'Planner', 'Agents keep forgetting it.')
             ->ruleCalled('Proposed');
     }
 
     public function test_an_approved_rule_holds_and_says_so(): void
     {
-        $this->journal->run($this->approval($this->proposed, TestProjects::localOwner()));
+        $this->journal->run($this->approval($this->proposed, TestProjectFactory::localOwner()));
 
         $this->assertSame(RuleStatus::Active, $this->proposed->refresh()->status);
 
@@ -80,7 +80,7 @@ final class ApproveRuleTest extends TestCase
         $this->journal->actAs('Planner');
 
         $this->assertThrows(
-            fn () => $this->journal->run($this->approval($this->proposed, TestProjects::localOwner())),
+            fn () => $this->journal->run($this->approval($this->proposed, TestProjectFactory::localOwner())),
             CommandAdmissionRefused::class,
         );
 
@@ -93,7 +93,7 @@ final class ApproveRuleTest extends TestCase
         $this->journal->run(new DenyRuleCommand($this->proposed->id));
 
         $this->assertThrows(
-            fn () => $this->journal->run($this->approval($this->proposed, TestProjects::localOwner())),
+            fn () => $this->journal->run($this->approval($this->proposed, TestProjectFactory::localOwner())),
             RuleNotProposed::class,
         );
 
@@ -108,11 +108,11 @@ final class ApproveRuleTest extends TestCase
             'Every phase ends with its tests.',
             'Agents keep forgetting it.',
             null,
-            ActorReference::forUser(TestIds::of(7)),
-            TestProjects::localOwner(),
+            ActorReference::forUser(TestId::of(7)),
+            TestProjectFactory::localOwner(),
         );
 
-        $this->app->make(CommandBus::class)->run($this->approval($rule, TestProjects::localOwner()));
+        $this->app->make(CommandBus::class)->run($this->approval($rule, TestProjectFactory::localOwner()));
 
         Event::assertDispatchedTimes(PageChanged::class, 1);
 
@@ -127,7 +127,7 @@ final class ApproveRuleTest extends TestCase
     {
         $this->journal->project('Shop')->agent('Shopper', project: 'Shop');
 
-        $proposal = $this->journal->fixtures(RuleFixtures::class)
+        $proposal = $this->journal->fixtures(RuleFixtureBuilder::class)
             ->proposedRule('Shop rule', 'Ship on Fridays.', 'Shopper')
             ->ruleCalled('Shop rule');
 
@@ -140,7 +140,7 @@ final class ApproveRuleTest extends TestCase
 
     public function test_a_replacement_ending_with_another_owner_than_its_replaced_rule_is_refused(): void
     {
-        $global = $this->journal->fixtures(RuleFixtures::class)
+        $global = $this->journal->fixtures(RuleFixtureBuilder::class)
             ->proposedRule('Global', 'Every phase ends with its tests.', 'Planner')
             ->ruleCalled('Global');
 
@@ -151,11 +151,11 @@ final class ApproveRuleTest extends TestCase
             'The checks were forgotten.',
             $global->id,
             ActorReference::of($this->journal->agentCalled('Planner')),
-            TestProjects::localOwner(),
+            TestProjectFactory::localOwner(),
         );
 
         $this->assertThrows(
-            fn () => $this->journal->run($this->approval($replacement, TestProjects::localOwner())),
+            fn () => $this->journal->run($this->approval($replacement, TestProjectFactory::localOwner())),
             CrossProjectEdge::class,
         );
 

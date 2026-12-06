@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\StaticResolverCallScan;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 
 /**
@@ -15,8 +15,8 @@ final class StaticResolverCallTest extends TestCase
 {
     public function test_no_handler_calls_a_subject_resolver_statically(): void
     {
-        $folders = [app_path(), ...DomainFiles::domainCode()];
-        $findings = ScanCache::findings(new StaticResolverCallScan(), DomainFiles::in($folders));
+        $folders = [app_path(), ...DomainFileReader::domainCode()];
+        $findings = ScanCache::findings(new StaticResolverCallScan(), DomainFileReader::in($folders));
 
         $this->assertNoResults($findings, implode("\n", $findings));
     }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\ResumeTaskRun;
 
 use App\Bus\Results\AfterCommit;
-use App\States\Contracts\Work\CallerStackTargets;
+use App\States\Contracts\Work\CallerStackTargetReader;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskHeld;
@@ -23,7 +23,7 @@ final readonly class ResumeTaskRunHandler extends TaskCommandHandler
 {
     public function __construct(
         private TaskHolderService $holders,
-        private CallerStackTargets $targets,
+        private CallerStackTargetReader $targets,
         private Dispatcher $events,
     ) {}
 

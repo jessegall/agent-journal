@@ -8,7 +8,7 @@ use App\Agents\Models\AgentStackRecord;
 use App\Drivers\Events\HookCallRecorded;
 use App\Drivers\Hooks\Resources\HookCallResource;
 use App\Drivers\Support\Storage\Data\RecordedReply;
-use App\Drivers\Support\Storage\Data\RecordedSteps;
+use App\Drivers\Support\Storage\Data\RecordedStepList;
 use App\Drivers\Support\Storage\RecordedReplyCast;
 use App\Drivers\Support\Storage\RecordedStepsCast;
 use App\Mcp\Concerns\Linkable;
@@ -27,7 +27,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $event_id
  * @property string $input_digest
  * @property RecordedReply $answer
- * @property RecordedSteps $steps
+ * @property RecordedStepList $steps
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  *
@@ -53,7 +53,7 @@ final class HookCall extends JournalModel
     /**
      * The hook call keeps which agent's hook it answered, with its answer and the steps that made it.
      */
-    public function recordFor(HookIdentity $hook, RecordedReply $reply, RecordedSteps $steps): void
+    public function recordFor(HookIdentity $hook, RecordedReply $reply, RecordedStepList $steps): void
     {
         $this->agent_id = $hook->agentId;
         $this->session_id = $hook->sessionId;

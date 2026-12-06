@@ -9,7 +9,7 @@ use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ContinuationCodec;
 use App\Mcp\Support\McpReadContinuation;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Projects\Dtos\CataloguePage;
 use App\Projects\ProjectCatalogue;
 use App\Support\IdListPage;
@@ -44,7 +44,7 @@ final class ProjectsListTool extends JournalReadTool
         ];
     }
 
-    protected function read(ToolArguments $arguments): ToolResult
+    protected function read(ToolArgumentSet $arguments): ToolResult
     {
         $cursor = $arguments->continuation();
 
@@ -80,7 +80,7 @@ final class ProjectsListTool extends JournalReadTool
     /**
      * @return array<string, mixed>
      */
-    private function filters(string|null $cursor, ToolArguments $arguments): array
+    private function filters(string|null $cursor, ToolArgumentSet $arguments): array
     {
         if ($cursor === null) {
             return [

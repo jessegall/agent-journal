@@ -9,14 +9,14 @@ use App\Search\Dtos\ExhaustedOutcome;
 use App\Search\Dtos\FailedOutcome;
 use App\Search\Dtos\HitIdentity;
 use App\Search\Dtos\MoreOutcome;
-use App\Search\Dtos\RefreshCandidates;
+use App\Search\Dtos\RefreshCandidateQuery;
 use App\Search\Dtos\ScanningOutcome;
 use App\Search\Dtos\SearchBatch;
 use App\Search\Dtos\SearchQuery;
 use App\Search\Dtos\SearchReader;
 use App\Search\Dtos\SearchResult;
 use App\Search\Dtos\SearchScope;
-use App\Search\Dtos\SearchWords;
+use App\Search\Dtos\SearchText;
 use App\Search\Dtos\SourcePosition;
 use App\Search\Enums\FailureReason;
 use App\Search\Enums\ScoreTier;
@@ -110,7 +110,7 @@ final class SearchBatchTest extends TestCase
         $refresh = $this->searchQuery()->refreshing([$kept, $dropped]);
         $batch = SearchBatch::refreshed('v2', $refresh, [$this->searchResult(self::FIRST_ID)]);
 
-        $this->assertInstanceOf(RefreshCandidates::class, $refresh);
+        $this->assertInstanceOf(RefreshCandidateQuery::class, $refresh);
         $this->assertSame([self::FIRST_ID, self::SECOND_ID], $refresh->recordIds());
         $this->assertSame(self::FIRST_ID, $batch->currentMatch($kept)?->reference->id);
         $this->assertNull($batch->currentMatch($dropped));
@@ -144,7 +144,7 @@ final class SearchBatchTest extends TestCase
     {
         return new SearchQuery(
             new SearchReader(ActorReference::forAgent(self::FIRST_ID), SearchSurface::AgentTool),
-            SearchWords::fromInput('driver'),
+            SearchText::fromInput('driver'),
             SearchScope::everywhere(),
             'tasks.task',
             10,

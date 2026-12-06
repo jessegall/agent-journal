@@ -7,7 +7,7 @@ namespace Tests\Machinery\Bus;
 use App\Access\Exceptions\StackLockTimedOut;
 use App\Bus\CommandCall;
 use App\Bus\CommandMiddleware\RunInTransaction;
-use App\Bus\CommandStops;
+use App\Bus\CommandStopClock;
 use App\Processes\Contracts\StopTime as StopTimeContract;
 use App\Processes\StopTime;
 use App\Support\Reflection\Reflector;
@@ -27,7 +27,7 @@ use Tests\TestCase;
  * as its statement limit, never a fresh budget; once the stop has passed it is refused with the deadline refusal;
  * and the stops and limits outside it hold again afterwards.
  */
-#[TestsMachinery(CommandStops::class)]
+#[TestsMachinery(CommandStopClock::class)]
 final class CommandStopsTimeTest extends TestCase
 {
     use CommitsHookRecords;
@@ -36,7 +36,7 @@ final class CommandStopsTimeTest extends TestCase
 
     public function test_a_retry_gets_the_time_left_until_the_stop_not_a_fresh_budget(): void
     {
-        $stops = $this->app->make(CommandStops::class);
+        $stops = $this->app->make(CommandStopClock::class);
         $clock = new MonotonicClock();
         $stop = new StopTime($clock, $clock->nanoseconds() + 50_000_000);
         $limits = [];
@@ -67,7 +67,7 @@ final class CommandStopsTimeTest extends TestCase
 
     public function test_once_the_stop_has_passed_the_retry_is_refused(): void
     {
-        $stops = $this->app->make(CommandStops::class);
+        $stops = $this->app->make(CommandStopClock::class);
         $clock = new MonotonicClock();
         $stop = new StopTime($clock, $clock->nanoseconds() + 50_000_000);
         $attempts = 0;
@@ -93,7 +93,7 @@ final class CommandStopsTimeTest extends TestCase
 
     public function test_the_outer_deadline_and_limits_hold_again_after_the_stop(): void
     {
-        $stops = $this->app->make(CommandStops::class);
+        $stops = $this->app->make(CommandStopClock::class);
         $deadline = new StackOperationDeadline(5000);
         $near = new class implements StopTimeContract
         {

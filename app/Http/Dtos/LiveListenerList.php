@@ -1,0 +1,83 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Dtos;
+
+use App\Http\Enums\PageData;
+use App\Http\Events\InboxAccessEnded;
+use App\Http\Events\PageChanged;
+use App\Http\Events\ProtectedViewInvalidated;
+use App\Http\UserChannel;
+use Illuminate\Broadcasting\PrivateChannel;
+use Inertia\SupportsLiveUpdates;
+use Spatie\LaravelData\Dto;
+
+/**
+ * The broadcast events that refresh a live prop, by their broadcast names, on the one channel they arrive on.
+ */
+final class LiveListenerList extends Dto
+{
+    /**
+     * @param  list<string>  $events
+     */
+    private function __construct(public readonly array $events, public readonly PrivateChannel $channel) {}
+
+    /**
+     * What changes a viewer's page: a page change, an inbox it lost, or a protected view it must drop, on its own
+     * journal.user channel.
+     */
+    public static function pageChanges(string $userId): self
+    {
+        return self::of($userId, [PageChanged::class, InboxAccessEnded::class, ProtectedViewInvalidated::class]);
+    }
+
+    /**
+     * Exactly these events, on the viewer's own journal.user channel: an event class, or a page's data whose change
+     * is broadcast under its own name.
+     *
+     * @param  list<class-string|PageData|string>  $events
+     */
+    public static function of(string $userId, array $events): self
+    {
+        $names = array_map(self::eventName(...), $events);
+
+        return new self($names, new PrivateChannel(UserChannel::nameFor($userId)));
+    }
+
+    public static function forData(string $userId, PageData $data): self
+    {
+        return new self([$data->eventName()], new PrivateChannel(UserChannel::nameFor($userId)));
+    }
+
+    /**
+     * @param  class-string|PageData|string  $event  an event class, page data, or an event's broadcast name
+     */
+    private static function eventName(string|PageData $event): string
+    {
+        if ($event instanceof PageData) {
+            return $event->eventName();
+        }
+
+        $name = $event.'::NAME';
+
+        if (defined($name)) {
+            return (string) constant($name);
+        }
+
+        return $event;
+    }
+
+    /**
+     * Marks the prop live on these events and this channel.
+     *
+     * @template T of SupportsLiveUpdates
+     *
+     * @param  T  $value
+     * @return T
+     */
+    public function mark(SupportsLiveUpdates $value): SupportsLiveUpdates
+    {
+        return $value->live($this->events, $this->channel);
+    }
+}

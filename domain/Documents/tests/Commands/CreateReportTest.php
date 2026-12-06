@@ -12,7 +12,7 @@ use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\CreateReport\CreateReportCommand;
 use Domain\Documents\Contracts\Documents\DocumentRepository;
 use Domain\Documents\Contracts\Reports\ReportRepository;
-use Domain\Documents\Data\DocumentFilters;
+use Domain\Documents\Data\DocumentFilter;
 use Domain\Documents\Exceptions\DraftMarkdownInvalid;
 use Domain\Documents\Exceptions\ReportMissing;
 use Domain\Documents\Models\Document;
@@ -21,7 +21,7 @@ use Domain\Documents\Tests\TestCase;
 use Illuminate\Support\Str;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * A report is filed under its own numbers, and a document number never selects it; it is linked once to each record it
@@ -56,25 +56,25 @@ final class CreateReportTest extends TestCase
 
     public function test_a_report_is_filed_and_a_document_number_never_selects_it(): void
     {
-        $this->bus()->run(new CreateDocumentCommand('Design', 'What we build', "Text\n", TestProjects::local()->id));
+        $this->bus()->run(new CreateDocumentCommand('Design', 'What we build', "Text\n", TestProjectFactory::local()->id));
 
         $report = $this->bus()->run(new CreateReportCommand(
             'Check',
             'What we found',
             self::GOOD_REPORT,
-            TestProjects::local()->id,
+            TestProjectFactory::local()->id,
         ))->get();
 
         $this->assertSame(self::FIRST_REPORT, $report->label());
         $this->assertSame(self::GOOD_REPORT, $this->app->make(ReportRepository::class)->show(1)->body);
-        $this->assertCount(1, $this->app->make(DocumentRepository::class)->list(new DocumentFilters())->records);
+        $this->assertCount(1, $this->app->make(DocumentRepository::class)->list(new DocumentFilter())->records);
         $this->expectException(ReportMissing::class);
         $this->app->make(ReportRepository::class)->show(2);
     }
 
     public function test_a_related_record_named_twice_is_linked_once(): void
     {
-        $localId = TestProjects::local()->id;
+        $localId = TestProjectFactory::local()->id;
         $document = $this->bus()->run(new CreateDocumentCommand('Design', 'What we build', "Text\n", $localId))->get();
         $target = new RecordIdentity(Document::linkType(), $document->id);
 
@@ -82,7 +82,7 @@ final class CreateReportTest extends TestCase
             'Check',
             'What we found',
             self::GOOD_REPORT,
-            TestProjects::local()->id,
+            TestProjectFactory::local()->id,
             [$target, $target],
         ))->get();
 
@@ -98,7 +98,7 @@ final class CreateReportTest extends TestCase
             'Check',
             'What we found',
             self::GOOD_REPORT,
-            TestProjects::local()->id,
+            TestProjectFactory::local()->id,
             [$missing],
         )), RecordUnavailable::class);
 
@@ -108,7 +108,7 @@ final class CreateReportTest extends TestCase
     public function test_markdown_that_cannot_be_published_is_refused(): void
     {
         $this->assertThrows(
-            fn () => $this->bus()->run(new CreateReportCommand('Check', 'What we found', "## Found\n", TestProjects::local()->id)),
+            fn () => $this->bus()->run(new CreateReportCommand('Check', 'What we found', "## Found\n", TestProjectFactory::local()->id)),
             DraftMarkdownInvalid::class,
         );
     }

@@ -8,11 +8,11 @@ use App\Bus\Contracts\TransactionResultListener;
 use App\Bus\Exceptions\CausalDepthExceeded;
 use App\Bus\Exceptions\EventUnitRefused;
 use App\Bus\Results\HandlerResult;
-use App\Bus\Results\ResultFrames;
+use App\Bus\Results\ResultFrameFactory;
 use App\Bus\Results\ResultWork;
 use App\States\Contracts\Events\Event;
 use App\States\Engine\Enums\ListenerLane;
-use App\Support\ActiveEventUnits;
+use App\Support\ActiveEventUnitRegistry;
 use Illuminate\Contracts\Container\Container;
 
 /**
@@ -30,7 +30,7 @@ final readonly class TransactionListenerRunner
     public function __construct(
         private ListenerRegistry $registry,
         private Container $container,
-        private ActiveEventUnits $units,
+        private ActiveEventUnitRegistry $units,
     ) {}
 
     /**
@@ -75,7 +75,7 @@ final readonly class TransactionListenerRunner
         Event $event,
         EventUnit $unit,
     ): void {
-        $frame = $this->container->make(ResultFrames::class)->forRequiredListener($owner, $method, $unit);
+        $frame = $this->container->make(ResultFrameFactory::class)->forRequiredListener($owner, $method, $unit);
         HandlerResult::drive($frame, $owner->{$method}($event));
     }
 

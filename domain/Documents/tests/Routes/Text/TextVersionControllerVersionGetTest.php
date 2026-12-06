@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Routes\Text;
 
 use Domain\Documents\DocumentsDomain;
-use Domain\Documents\Tests\Fixtures\DocumentFixtures;
+use Domain\Documents\Tests\Fixtures\DocumentFixtureBuilder;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -30,7 +30,7 @@ final class TextVersionControllerVersionGetTest extends GuardedRouteEntryTestCas
     {
         $journal->owner();
 
-        $document = $journal->fixtures(DocumentFixtures::class)
+        $document = $journal->fixtures(DocumentFixtureBuilder::class)
             ->publishedDocument('Design', 'Owner', self::BODY)
             ->documentCalled('Design');
 

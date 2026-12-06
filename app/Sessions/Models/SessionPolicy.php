@@ -9,7 +9,7 @@ use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\ProfileKey;
 use App\Sessions\Data\ExecutionPolicy;
-use App\Sessions\Data\StopConditions;
+use App\Sessions\Data\StopConditionList;
 use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Exceptions\SessionPolicyFrozen;
 use App\Sessions\Resources\SessionPolicyResource;
@@ -29,7 +29,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property int|null $profile_revision
  * @property string|null $configuration_hash
  * @property AccessPolicy $access_policy
- * @property StopConditions $stop_conditions
+ * @property StopConditionList $stop_conditions
  * @property ExecutionPolicy $execution_policy
  * @property string $policy_digest
  * @property string|null $scratch_identity
@@ -52,7 +52,7 @@ final class SessionPolicy extends JournalModel
         return [
             'profile_key' => StringValueCast::class.':'.ProfileKey::class,
             'access_policy' => AccessPolicy::class,
-            'stop_conditions' => StopConditions::class,
+            'stop_conditions' => StopConditionList::class,
             'execution_policy' => ExecutionPolicy::class,
         ];
     }

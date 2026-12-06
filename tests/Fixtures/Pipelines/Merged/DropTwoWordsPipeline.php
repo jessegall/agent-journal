@@ -6,18 +6,18 @@ namespace Tests\Fixtures\Pipelines\Merged;
 
 use App\Bus\Contracts\PipelineDefinition;
 use Tests\Fixtures\Pipelines\DropFirstWord;
-use Tests\Fixtures\Pipelines\Words;
+use Tests\Fixtures\Pipelines\WordText;
 
 /**
  * A pipeline of two pipes that only CountAfterTwoWordsPipeline runs, which the pipeline merge test names.
  *
- * @implements PipelineDefinition<Words, Words>
+ * @implements PipelineDefinition<WordText, WordText>
  */
 final readonly class DropTwoWordsPipeline implements PipelineDefinition
 {
-    public string $input = Words::class;
+    public string $input = WordText::class;
 
-    public string $output = Words::class;
+    public string $output = WordText::class;
 
     public function pipes(): array
     {

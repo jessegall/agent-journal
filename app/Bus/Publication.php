@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Bus\Contracts\ChildOperation;
-use App\Bus\Contracts\CommittedListenerFailures;
+use App\Bus\Contracts\CommittedListenerFailureReporter;
 use App\Bus\Contracts\Events\FactStaging;
 use App\Bus\Exceptions\CommittedFactListenerFailed;
-use App\Bus\Jobs\DeliverPendingFacts;
+use App\Bus\Jobs\DeliverPendingFact;
 use App\States\Contracts\Events\Event;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Throwable;
@@ -34,7 +34,7 @@ final class Publication
     public function __construct(
         private readonly CommandNesting $nesting,
         private readonly FactStaging $staging,
-        private readonly CommittedListenerFailures $failed,
+        private readonly CommittedListenerFailureReporter $failed,
         private readonly Dispatcher $jobs,
     ) {}
 
@@ -140,7 +140,7 @@ final class Publication
         }
 
         try {
-            $this->jobs->dispatch(new DeliverPendingFacts($written));
+            $this->jobs->dispatch(new DeliverPendingFact($written));
         } catch (Throwable $failure) {
             report($failure);
         }

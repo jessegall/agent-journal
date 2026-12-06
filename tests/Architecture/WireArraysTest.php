@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\WireArrayScan;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -22,7 +22,7 @@ final class WireArraysTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new WireArrayScan(), [app_path(), ...DomainFiles::domainCode()]) as $path => $calls) {
+        foreach (ScanCache::findingsInFolders(new WireArrayScan(), [app_path(), ...DomainFileReader::domainCode()]) as $path => $calls) {
             foreach ($calls as $call) {
                 $found[] = substr($path, strlen(base_path()) + 1).":{$call['line']} {$call['target']}";
             }

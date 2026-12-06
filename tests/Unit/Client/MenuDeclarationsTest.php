@@ -8,7 +8,7 @@ use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\Menu;
 use App\Http\Navigation\Declarations\MenuItem;
 use App\Http\Navigation\Exceptions\ClientResolverInvalid;
-use App\Support\ClientDeclarations;
+use App\Support\ClientDeclarationSet;
 use App\Support\Declarations\Exceptions\InvalidMenuDeclaration;
 use App\Support\Resolver\Contracts\Resolver;
 use PHPUnit\Framework\TestCase;
@@ -33,7 +33,7 @@ final class MenuDeclarationsTest extends TestCase
             ->allowMemberItems(['library.lend']);
         $item = MenuItem::fromSubject('lend', 'Lend', 'library.bookcase', LendChoiceResolver::class);
 
-        $declarations = ClientDeclarations::check([$this->owner([$menu], [$item])]);
+        $declarations = ClientDeclarationSet::check([$this->owner([$menu], [$item])]);
         $registered = $declarations->menu('library.bookcase');
 
         $this->assertSame(BookcaseSubjectResolver::class, $registered->subject?->resolver);
@@ -49,7 +49,7 @@ final class MenuDeclarationsTest extends TestCase
 
         $this->expectExceptionObject(ClientResolverInvalid::notA('library.bookcase', BookcaseSubject::class, Resolver::class));
 
-        ClientDeclarations::check([$this->owner([$menu], [])]);
+        ClientDeclarationSet::check([$this->owner([$menu], [])]);
     }
 
     public function test_a_subject_item_on_a_menu_without_a_subject_is_refused(): void
@@ -59,7 +59,7 @@ final class MenuDeclarationsTest extends TestCase
 
         $this->expectExceptionObject(InvalidMenuDeclaration::subjectMissing('Library', 'library.lend', 'library.bookcase'));
 
-        ClientDeclarations::check([$this->owner([$menu], [$item])]);
+        ClientDeclarationSet::check([$this->owner([$menu], [$item])]);
     }
 
     public function test_an_item_for_a_domain_not_installed_is_left_out_and_one_for_an_unknown_menu_is_refused(): void
@@ -69,12 +69,12 @@ final class MenuDeclarationsTest extends TestCase
         $unknown = MenuItem::fromSubject('borrow', 'Borrow', 'library.missing', LendChoiceResolver::class)
             ->whenOwnerInstalled('Library');
 
-        $declarations = ClientDeclarations::check([$this->owner([], [$absent])]);
+        $declarations = ClientDeclarationSet::check([$this->owner([], [$absent])]);
 
         $this->assertSame([], $declarations->menuItems('archive.box'));
         $this->expectExceptionObject(InvalidMenuDeclaration::menuMissing('Library', 'library.borrow', 'library.missing'));
 
-        ClientDeclarations::check([$this->owner([], [$unknown])]);
+        ClientDeclarationSet::check([$this->owner([], [$unknown])]);
     }
 
     /**

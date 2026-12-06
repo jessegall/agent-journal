@@ -10,7 +10,7 @@ use App\Accounts\Commands\SubmitSignInCode\SubmitSignInCodeCommand;
 use App\Accounts\Enums\SignInMethod;
 use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\DriverKey;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -53,7 +53,7 @@ final class SubmitSignInCodeControllerSubmitCodePostTest extends GuardedRouteEnt
             ->assertRedirect(route('home'))
             ->assertSessionHasErrors('command')
             ->assertInertiaFlash(CommandRefusal::CODE_FLASH_KEY, 'sign-in-refused')
-            ->assertInertiaFlash(PageActionResponses::NOTICE);
+            ->assertInertiaFlash(PageActionResponder::NOTICE);
 
         $this->get(route('home'))->assertInertia(fn (AssertableInertia $page) => $page
             ->hasFlash(CommandRefusal::CODE_FLASH_KEY, 'sign-in-refused')

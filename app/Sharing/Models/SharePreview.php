@@ -10,7 +10,7 @@ use App\Sharing\Events\SharePreviewConsumed;
 use App\Sharing\Exceptions\SharePreviewRefused;
 use App\Sharing\Resources\SharePreviewResource;
 use App\Sharing\Support\Share\Data\ShareSelectedTarget;
-use App\Sharing\Support\Share\ShareCandidates;
+use App\Sharing\Support\Share\ShareCandidateReader;
 use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Accessor;
@@ -92,7 +92,7 @@ final class SharePreview extends JournalModel
     public function consumeFor(
         string $ownerUserId,
         string $digest,
-        ShareCandidates $current,
+        ShareCandidateReader $current,
         ShareGatewayConfiguration $configuration,
     ): array {
         $this->assertConsumableBy($ownerUserId);

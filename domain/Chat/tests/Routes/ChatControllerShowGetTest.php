@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Routes;
 use App\Http\ChildPages\ChildPageVisit;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Pages\Chat\ChatPage;
-use Domain\Chat\Tests\Fixtures\ChatFixtures;
+use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -26,7 +26,7 @@ final class ChatControllerShowGetTest extends GuardedRouteEntryTestCase
     {
         $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
 
-        $inbox = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Agent 2')
+        $inbox = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Agent 2')
             ->pairChatOf('Owner', 'Agent 2');
 
         $this->actingAs($this->journal->ownerUser())
@@ -43,7 +43,7 @@ final class ChatControllerShowGetTest extends GuardedRouteEntryTestCase
     public function test_the_host_admits_distinct_history_props_for_two_occurrences(): void
     {
         $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
-        $inbox = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Agent 2')
+        $inbox = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Agent 2')
             ->pairChatOf('Owner', 'Agent 2');
         $address = route('chat.show', [
             'chat' => $inbox->id,
@@ -95,7 +95,7 @@ final class ChatControllerShowGetTest extends GuardedRouteEntryTestCase
     public function test_a_visit_from_another_chat_with_the_child_page_placeholder_gets_the_whole_page(): void
     {
         $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
-        $inbox = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Agent 2')
+        $inbox = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Agent 2')
             ->pairChatOf('Owner', 'Agent 2');
         $placeholder = ChildPageVisit::PROPERTIES_PLACEHOLDER.':/chats/01JCHATS00000000000000002';
 
@@ -110,7 +110,7 @@ final class ChatControllerShowGetTest extends GuardedRouteEntryTestCase
     public function test_the_chat_offers_the_account_wizard_while_no_account_is_signed_in(): void
     {
         $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
-        $inbox = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Agent 2')
+        $inbox = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Agent 2')
             ->pairChatOf('Owner', 'Agent 2');
 
         $this->actingAs($this->journal->ownerUser())
@@ -123,7 +123,7 @@ final class ChatControllerShowGetTest extends GuardedRouteEntryTestCase
     public function test_the_chat_offers_no_account_wizard_once_an_account_is_signed_in(): void
     {
         $this->journal->owner()->installProfiles()->account('Work')->idleAgent('Agent 2', 'agent');
-        $inbox = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Agent 2')
+        $inbox = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Agent 2')
             ->pairChatOf('Owner', 'Agent 2');
 
         $this->actingAs($this->journal->ownerUser())
@@ -141,7 +141,7 @@ final class ChatControllerShowGetTest extends GuardedRouteEntryTestCase
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
-        $inbox = $journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Agent 2')->pairChatOf('Owner', 'Agent 2');
+        $inbox = $journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Agent 2')->pairChatOf('Owner', 'Agent 2');
 
         return RouteCall::as(Caller::User)->parameters(['chat' => $inbox->id]);
     }

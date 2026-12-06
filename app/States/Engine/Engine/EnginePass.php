@@ -31,7 +31,7 @@ final readonly class EnginePass
     public function __construct(
         private Application $app,
         private MonotonicClock $clock,
-        private EngineSettings $settings,
+        private EngineConfiguration $settings,
         private ReadLog $reads,
         private Transaction $transaction,
         private ContainerScope $scope,

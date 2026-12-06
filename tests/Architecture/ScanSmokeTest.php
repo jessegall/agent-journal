@@ -6,9 +6,9 @@ namespace Tests\Architecture;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Tests\Architecture\Support\ProjectRoots;
+use Tests\Architecture\Support\ProjectRootList;
 use Tests\Architecture\Support\ScanSmokeRun;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -33,8 +33,8 @@ final class ScanSmokeTest extends TestCase
     public function test_every_scan_reads_every_file(string $folder): void
     {
         $root = dirname(__DIR__, 2);
-        $roots = ProjectRoots::fromComposer("{$root}/composer.json");
-        $files = DomainFiles::in(["{$root}/{$folder}"]);
+        $roots = ProjectRootList::fromComposer("{$root}/composer.json");
+        $files = DomainFileReader::in(["{$root}/{$folder}"]);
         $read = ScanCache::findingsByFile(new ScanSmokeRun($roots), $files);
         $count = count($read);
 

@@ -15,7 +15,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -35,8 +35,8 @@ use PhpOption\Option;
  * @method static ShareAuditResolver<Option<ShareAudit>> & OptionResolver<ShareAudit> optionalById(string $id)
  * @method static ShareAuditResolver<Collection<int, ShareAudit>> & CollectionResolver<ShareAudit> manyById(string ...$ids)
  * @method static ShareAuditResolver<LengthAwarePaginator<int, ShareAudit>> & PaginatorResolver<ShareAudit> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<ShareAudit, ShareAuditResolver<ShareAudit> & RecordResolver<ShareAudit>, ShareAuditResolver<Option<ShareAudit>> & OptionResolver<ShareAudit>, ShareAuditResolver<Collection<int, ShareAudit>> & CollectionResolver<ShareAudit>, ShareAuditResolver<LengthAwarePaginator<int, ShareAudit>> & PaginatorResolver<ShareAudit>> pageFor(Share $share, string|null $after, int $records)
- * @method static ScopedRecords<ShareAudit, ShareAuditResolver<ShareAudit> & RecordResolver<ShareAudit>, ShareAuditResolver<Option<ShareAudit>> & OptionResolver<ShareAudit>, ShareAuditResolver<Collection<int, ShareAudit>> & CollectionResolver<ShareAudit>, ShareAuditResolver<LengthAwarePaginator<int, ShareAudit>> & PaginatorResolver<ShareAudit>> pastRetention(CarbonImmutable $now, int $most)
+ * @method static ScopedRecordSelection<ShareAudit, ShareAuditResolver<ShareAudit> & RecordResolver<ShareAudit>, ShareAuditResolver<Option<ShareAudit>> & OptionResolver<ShareAudit>, ShareAuditResolver<Collection<int, ShareAudit>> & CollectionResolver<ShareAudit>, ShareAuditResolver<LengthAwarePaginator<int, ShareAudit>> & PaginatorResolver<ShareAudit>> pageFor(Share $share, string|null $after, int $records)
+ * @method static ScopedRecordSelection<ShareAudit, ShareAuditResolver<ShareAudit> & RecordResolver<ShareAudit>, ShareAuditResolver<Option<ShareAudit>> & OptionResolver<ShareAudit>, ShareAuditResolver<Collection<int, ShareAudit>> & CollectionResolver<ShareAudit>, ShareAuditResolver<LengthAwarePaginator<int, ShareAudit>> & PaginatorResolver<ShareAudit>> pastRetention(CarbonImmutable $now, int $most)
  */
 class ShareAuditResolver extends ModelResolver implements SubjectResolver
 {
@@ -48,9 +48,9 @@ class ShareAuditResolver extends ModelResolver implements SubjectResolver
     /**
      * One page of the share's audit rows, newest first, starting after the given id; one more row than the page holds is read so the caller knows whether another follows.
      *
-     * @return ScopedRecords<ShareAudit, ShareAuditResolver<ShareAudit> & RecordResolver<ShareAudit>, ShareAuditResolver<Option<ShareAudit>> & OptionResolver<ShareAudit>, ShareAuditResolver<Collection<int, ShareAudit>> & CollectionResolver<ShareAudit>, ShareAuditResolver<LengthAwarePaginator<int, ShareAudit>> & PaginatorResolver<ShareAudit>>
+     * @return ScopedRecordSelection<ShareAudit, ShareAuditResolver<ShareAudit> & RecordResolver<ShareAudit>, ShareAuditResolver<Option<ShareAudit>> & OptionResolver<ShareAudit>, ShareAuditResolver<Collection<int, ShareAudit>> & CollectionResolver<ShareAudit>, ShareAuditResolver<LengthAwarePaginator<int, ShareAudit>> & PaginatorResolver<ShareAudit>>
      */
-    protected static function scopePageFor(Share $share, string|null $after, int $records): ScopedRecords
+    protected static function scopePageFor(Share $share, string|null $after, int $records): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofShare($share)->newestFirst()->olderThanWhenNamed($after)
             ->limit($records + 1));
@@ -59,9 +59,9 @@ class ShareAuditResolver extends ModelResolver implements SubjectResolver
     /**
      * The audit rows past their retention, oldest first and locked, at most the given number: a public read after 30 days, a step of a share's life 365 days after the share ended. The installation's own rows are kept.
      *
-     * @return ScopedRecords<ShareAudit, ShareAuditResolver<ShareAudit> & RecordResolver<ShareAudit>, ShareAuditResolver<Option<ShareAudit>> & OptionResolver<ShareAudit>, ShareAuditResolver<Collection<int, ShareAudit>> & CollectionResolver<ShareAudit>, ShareAuditResolver<LengthAwarePaginator<int, ShareAudit>> & PaginatorResolver<ShareAudit>>
+     * @return ScopedRecordSelection<ShareAudit, ShareAuditResolver<ShareAudit> & RecordResolver<ShareAudit>, ShareAuditResolver<Option<ShareAudit>> & OptionResolver<ShareAudit>, ShareAuditResolver<Collection<int, ShareAudit>> & CollectionResolver<ShareAudit>, ShareAuditResolver<LengthAwarePaginator<int, ShareAudit>> & PaginatorResolver<ShareAudit>>
      */
-    protected static function scopePastRetention(CarbonImmutable $now, int $most): ScopedRecords
+    protected static function scopePastRetention(CarbonImmutable $now, int $most): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->pastRetentionAt($now)

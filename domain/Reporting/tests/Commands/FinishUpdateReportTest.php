@@ -9,7 +9,7 @@ use Carbon\CarbonImmutable;
 use Domain\Reporting\Commands\FinishUpdateReport\FinishUpdateReportCommand;
 use Domain\Reporting\Enums\ReporterRunStatus;
 use Domain\Reporting\ReportingDomain;
-use Domain\Reporting\Tests\Fixtures\ReporterFixtures;
+use Domain\Reporting\Tests\Fixtures\ReporterFixtureBuilder;
 use Domain\Reporting\Tests\TestCase;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -23,7 +23,7 @@ final class FinishUpdateReportTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    private ReporterFixtures $runs;
+    private ReporterFixtureBuilder $runs;
 
     protected function setUp(): void
     {
@@ -32,7 +32,7 @@ final class FinishUpdateReportTest extends TestCase
         $until = CarbonImmutable::parse('2026-12-05 12:00');
         $this->journal->owner()->createAgent('Reporter', 'reporter');
         $this->journal->createAgent('Coder');
-        $this->runs = $this->journal->fixtures(ReporterFixtures::class)->run('Reporter', $until->subHours(4), $until);
+        $this->runs = $this->journal->fixtures(ReporterFixtureBuilder::class)->run('Reporter', $until->subHours(4), $until);
     }
 
     public function test_the_report_its_reporter_filed_ends_its_run(): void

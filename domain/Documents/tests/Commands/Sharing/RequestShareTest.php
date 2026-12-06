@@ -35,8 +35,8 @@ use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Sharing\FakeShareGateway;
-use Tests\Support\TestIds;
-use Tests\Support\TestProjects;
+use Tests\Support\TestId;
+use Tests\Support\TestProjectFactory;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -106,7 +106,7 @@ final class RequestShareTest extends SharingTestCase
         # Goal
         Ship it.
 
-        TEXT, TestProjects::local()->id));
+        TEXT, TestProjectFactory::local()->id));
 
         $this->root = Document::query()->where('number', 1)->sole()->shareIdentity();
         $this->configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());
@@ -153,7 +153,7 @@ final class RequestShareTest extends SharingTestCase
         $this->assertThrows(
             fn () => $this->app->make(CommandBus::class)->run(
                 new CreateShareCommand(
-                    TestIds::of(1),
+                    TestId::of(1),
                     str_repeat('0', 64),
                     ShareDuration::STANDARD_MINUTES,
                     '01JD8X0G9M3QZ6V4K2PROPOSE2',
@@ -207,7 +207,7 @@ final class RequestShareTest extends SharingTestCase
     {
         $first = Share::create(
             $this->root,
-            TestProjects::localOwner(),
+            TestProjectFactory::localOwner(),
             CarbonImmutable::now()->addDays(Share::PROPOSAL_DAYS),
             new ShareProposal(ActorReference::ofClass(Agent::class, $this->start->agent->id)),
         );

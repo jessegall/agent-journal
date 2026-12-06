@@ -6,7 +6,7 @@ namespace App\Search;
 
 use App\Search\Dtos\BufferedHit;
 use App\Search\Dtos\HitIdentity;
-use App\Search\Dtos\SearchWords;
+use App\Search\Dtos\SearchText;
 use App\Search\Exceptions\SearchWordsInvalid;
 use App\Search\Stored\Data\StoredSearchProgress;
 
@@ -22,7 +22,7 @@ final class SearchProgress
      * @param  list<string>  $delivered  the keys of every identity shown
      */
     public function __construct(
-        public readonly SearchWords $words,
+        public readonly SearchText $words,
         public readonly string|null $within,
         public readonly int $limit,
         public array $sources,
@@ -35,7 +35,7 @@ final class SearchProgress
     /**
      * @param  list<string>  $sourceKeys
      */
-    public static function starting(SearchWords $words, string|null $within, int $limit, array $sourceKeys): self
+    public static function starting(SearchText $words, string|null $within, int $limit, array $sourceKeys): self
     {
         $sources = [];
 
@@ -132,7 +132,7 @@ final class SearchProgress
             $sources[$progress->sourceKey] = $progress;
         }
 
-        $words = SearchWords::fromInput($stored->words);
+        $words = SearchText::fromInput($stored->words);
 
         return new self(
             $words,

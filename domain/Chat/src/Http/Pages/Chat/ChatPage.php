@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Pages\Chat;
 
 use App\Http\Attributes\Resolver;
-use App\Http\LiveEvents;
+use App\Http\LiveEventList;
 use App\Http\Pages\ChildPages\Contracts\ChildPageProvider;
 use App\Http\Pages\PageObject;
 use Domain\Chat\Data\ChatData;
@@ -45,9 +45,9 @@ class ChatPage extends PageObject implements ChildPageProvider
     }
 
     public function __construct(
-        #[Resolver(ChatWindowResolver::class, invalidatedBy: LiveEvents::AGENT_ACTIVITY)]
+        #[Resolver(ChatWindowResolver::class, invalidatedBy: LiveEventList::AGENT_ACTIVITY)]
         public readonly LiveProp|ChatData $chat,
-        #[Resolver(ChatSubagentsResolver::class, invalidatedBy: LiveEvents::AGENT_ACTIVITY)]
+        #[Resolver(ChatSubagentsResolver::class, invalidatedBy: LiveEventList::AGENT_ACTIVITY)]
         public readonly LiveProp|SubagentsData $subagents,
     ) {}
 

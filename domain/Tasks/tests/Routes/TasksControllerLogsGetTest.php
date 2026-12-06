@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Routes;
 
 use Domain\Tasks\TasksDomain;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -23,7 +23,7 @@ final class TasksControllerLogsGetTest extends GuardedRouteEntryTestCase
     public function test_the_task_opens_at_its_logs_tab_with_only_that_tab_read(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $task = $journal->fixtures(TaskFixtures::class)->createTask('Ship the dock');
+        $task = $journal->fixtures(TaskFixtureBuilder::class)->createTask('Ship the dock');
 
         $this->actingAs($journal->ownerUser())
             ->get(route('tasks.logs', ['task' => $task->number]))
@@ -42,7 +42,7 @@ final class TasksControllerLogsGetTest extends GuardedRouteEntryTestCase
     public function test_an_older_cursor_only_reads_the_older_logs(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $task = $journal->fixtures(TaskFixtures::class)->createTask('Ship the dock');
+        $task = $journal->fixtures(TaskFixtureBuilder::class)->createTask('Ship the dock');
         $cursor = $task->id.':0,0';
 
         $this->actingAs($journal->ownerUser())
@@ -63,7 +63,7 @@ final class TasksControllerLogsGetTest extends GuardedRouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $task = $journal->owner()->installProfiles()->fixtures(TaskFixtures::class)->createTask('Ship the dock');
+        $task = $journal->owner()->installProfiles()->fixtures(TaskFixtureBuilder::class)->createTask('Ship the dock');
 
         return RouteCall::as(Caller::User)
             ->parameters(['task' => $task->number]);

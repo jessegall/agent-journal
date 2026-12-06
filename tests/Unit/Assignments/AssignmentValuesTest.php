@@ -19,8 +19,8 @@ use App\Support\Exceptions\InvalidAssignmentPage;
 use App\Support\IdListPage;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\TestActors;
-use Tests\Support\TestIds;
+use Tests\Support\TestActorFactory;
+use Tests\Support\TestId;
 use Tests\TestCase;
 
 /**
@@ -34,11 +34,11 @@ final class AssignmentValuesTest extends TestCase
      */
     public static function invalidRecords(): iterable
     {
-        yield 'no alias' => ['', TestIds::of(1)];
+        yield 'no alias' => ['', TestId::of(1)];
 
-        yield 'a class name' => ['App\\Domain\\Tasks\\Models\\Task', TestIds::of(1)];
+        yield 'a class name' => ['App\\Domain\\Tasks\\Models\\Task', TestId::of(1)];
 
-        yield 'no owner part' => ['task', TestIds::of(1)];
+        yield 'no owner part' => ['task', TestId::of(1)];
 
         yield 'a number for an id' => ['tasks.task', '12'];
 
@@ -55,20 +55,20 @@ final class AssignmentValuesTest extends TestCase
 
     public function test_a_user_and_an_agent_with_the_same_id_are_different_actors(): void
     {
-        $user = TestActors::userIdentity(7);
+        $user = TestActorFactory::userIdentity(7);
 
-        $this->assertFalse($user->isSameAs(TestActors::agentIdentity(7)));
-        $this->assertTrue($user->isSameAs(TestActors::userIdentity(7)));
+        $this->assertFalse($user->isSameAs(TestActorFactory::agentIdentity(7)));
+        $this->assertTrue($user->isSameAs(TestActorFactory::userIdentity(7)));
     }
 
     public function test_a_group_holds_its_root_and_each_record_once(): void
     {
-        $root = TestActors::record('plans.plan', 3);
-        $task = TestActors::record('tasks.task', 12);
+        $root = TestActorFactory::record('plans.plan', 3);
+        $task = TestActorFactory::record('tasks.task', 12);
 
         $group = new AssignmentGroup(
             $root,
-            [$task, TestActors::record('plans.plan', 3), TestActors::record('tasks.task', 12)],
+            [$task, TestActorFactory::record('plans.plan', 3), TestActorFactory::record('tasks.task', 12)],
         );
 
         $this->assertSame([$root, $task], $group->records);
@@ -76,11 +76,11 @@ final class AssignmentValuesTest extends TestCase
 
     public function test_a_group_of_more_than_a_thousand_records_is_refused(): void
     {
-        $records = array_map(fn (int $number) => TestActors::record('tasks.task', $number), range(1, 1000));
+        $records = array_map(fn (int $number) => TestActorFactory::record('tasks.task', $number), range(1, 1000));
 
         $this->expectException(AssignmentGroupTooLarge::class);
 
-        new AssignmentGroup(TestActors::record('plans.plan', 1), $records);
+        new AssignmentGroup(TestActorFactory::record('plans.plan', 1), $records);
     }
 
     /**
@@ -105,23 +105,23 @@ final class AssignmentValuesTest extends TestCase
 
     public function test_a_set_finds_a_records_assignment_or_replies_none(): void
     {
-        $task = TestActors::record('tasks.task', 12);
+        $task = TestActorFactory::record('tasks.task', 12);
         $assignment = new Assignment(
             $task,
-            new AssignmentReference(TestIds::of(42), new AssigneeIdentity(Agent::storedType(), TestIds::of(7))),
+            new AssignmentReference(TestId::of(42), new AssigneeIdentity(Agent::storedType(), TestId::of(7))),
         );
         $set = new AssignmentSet([$assignment]);
 
-        $this->assertSame($assignment, $set->forRecord(TestActors::record('tasks.task', 12))->get());
-        $this->assertTrue($set->forRecord(TestActors::record('tasks.task', 13))->isEmpty());
+        $this->assertSame($assignment, $set->forRecord(TestActorFactory::record('tasks.task', 12))->get());
+        $this->assertTrue($set->forRecord(TestActorFactory::record('tasks.task', 13))->isEmpty());
     }
 
     public function test_a_result_counts_its_outcomes_by_type(): void
     {
         $result = new AssignmentResult([
-            new AssignmentOutcome(TestActors::record('tasks.task', 1), null, AssignmentOutcomeType::Unchanged),
-            new AssignmentOutcome(TestActors::record('tasks.task', 2), null, AssignmentOutcomeType::SkippedFinished),
-            new AssignmentOutcome(TestActors::record('tasks.task', 3), null, AssignmentOutcomeType::SkippedFinished),
+            new AssignmentOutcome(TestActorFactory::record('tasks.task', 1), null, AssignmentOutcomeType::Unchanged),
+            new AssignmentOutcome(TestActorFactory::record('tasks.task', 2), null, AssignmentOutcomeType::SkippedFinished),
+            new AssignmentOutcome(TestActorFactory::record('tasks.task', 3), null, AssignmentOutcomeType::SkippedFinished),
         ], []);
 
         $this->assertSame(2, $result->count(AssignmentOutcomeType::SkippedFinished));

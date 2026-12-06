@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -61,7 +61,7 @@ final class TableModelTest extends TestCase
         $tables = [];
         $renamedAway = [];
 
-        foreach (DomainFiles::in([...(glob(app_path('*/Database/Migrations'), GLOB_ONLYDIR)
+        foreach (DomainFileReader::in([...(glob(app_path('*/Database/Migrations'), GLOB_ONLYDIR)
             ?: []), ...(glob(base_path('domain/*/database/migrations'), GLOB_ONLYDIR)
             ?: [])]) as $migration) {
             $text = (string) file_get_contents($migration);
@@ -107,7 +107,7 @@ final class TableModelTest extends TestCase
     {
         $models = [];
 
-        foreach (DomainFiles::in([app_path(), ...DomainFiles::domainCode()]) as $file) {
+        foreach (DomainFileReader::in([app_path(), ...DomainFileReader::domainCode()]) as $file) {
             if (! str_contains($file, '/Models/')
                 || preg_match('/^namespace ([^;]+);/m', (string) file_get_contents($file), $namespace) !== 1) {
                 continue;

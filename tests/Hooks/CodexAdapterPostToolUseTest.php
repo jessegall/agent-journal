@@ -20,7 +20,7 @@ use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsHook;
 use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\ProgramFixture;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 use Tests\TestCase;
 
 /**
@@ -51,7 +51,7 @@ final class CodexAdapterPostToolUseTest extends TestCase
     public function test_recorded_stdout_without_an_exit_code_has_an_unknown_outcome(): void
     {
         $payload = ProgramFixture::load('Codex')->payload('tool finished');
-        $hook = new HookIdentity(TestIds::of(1), TestIds::of(2), 'hook', 'digest');
+        $hook = new HookIdentity(TestId::of(1), TestId::of(2), 'hook', 'digest');
 
         $call = $this->journal->service(CodexAdapter::class)->callFor($payload, $hook);
 

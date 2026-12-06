@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\ExceptionLocation;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -25,7 +25,7 @@ final class ExceptionLocationTest extends TestCase
     public function test_every_exception_of_the_domains_the_core_and_test_support_lies_in_an_exceptions_folder(): void
     {
         $this->assertNoResults(
-            ExceptionLocation::misplacedIn([app_path(), ...DomainFiles::domainCode(), base_path('tests/Support')]),
+            ExceptionLocation::misplacedIn([app_path(), ...DomainFileReader::domainCode(), base_path('tests/Support')]),
         );
     }
 }

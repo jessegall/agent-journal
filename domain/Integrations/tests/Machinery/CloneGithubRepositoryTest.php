@@ -6,7 +6,7 @@ namespace Domain\Integrations\Tests\Machinery;
 
 use Domain\Integrations\Enums\GithubImportStatus;
 use Domain\Integrations\Jobs\CloneGithubRepository;
-use Domain\Integrations\Tests\Fixtures\IntegrationFixtures;
+use Domain\Integrations\Tests\Fixtures\IntegrationFixtureBuilder;
 use Domain\Integrations\Tests\TestCase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
@@ -25,7 +25,7 @@ final class CloneGithubRepositoryTest extends TestCase
     public function test_a_clone_whose_folder_is_not_bound_yet_keeps_waiting(): void
     {
         Queue::fake();
-        $import = $this->journal->owner()->fixtures(IntegrationFixtures::class)->githubAccount('Owner')->githubImport('Owner');
+        $import = $this->journal->owner()->fixtures(IntegrationFixtureBuilder::class)->githubAccount('Owner')->githubImport('Owner');
         Http::fake();
 
         $this->app->call([new CloneGithubRepository($import->id), 'handle']);
@@ -37,7 +37,7 @@ final class CloneGithubRepositoryTest extends TestCase
     public function test_a_repository_github_no_longer_gives_the_owner_fails_the_clone(): void
     {
         Queue::fake();
-        $import = $this->journal->owner()->fixtures(IntegrationFixtures::class)->githubAccount('Owner')->githubImport('Owner');
+        $import = $this->journal->owner()->fixtures(IntegrationFixtureBuilder::class)->githubAccount('Owner')->githubImport('Owner');
         $this->journal->exportFolders(['clone-shop' => '/srv/journal/project-checkouts/clone-shop']);
         Http::fake(['api.github.com/repos/*' => Http::response(['message' => 'Not Found'], 401)]);
 

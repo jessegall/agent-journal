@@ -7,7 +7,7 @@ namespace App\Mcp\Tools;
 use App\Mcp\Data\DispatchOptionsData;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Sessions\Contracts\CurrentSession;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -32,7 +32,7 @@ final class ListStartableProfilesTool extends JournalReadTool
         return [];
     }
 
-    protected function read(ToolArguments $arguments): ToolResult
+    protected function read(ToolArgumentSet $arguments): ToolResult
     {
         $options = DispatchOptionsData::ofSession($this->session->sessionId());
 

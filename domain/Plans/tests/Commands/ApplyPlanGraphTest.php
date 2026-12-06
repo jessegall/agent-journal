@@ -9,13 +9,13 @@ use Domain\Plans\Commands\ApplyPlanGraph\ApplyPlanGraphCommand;
 use Domain\Plans\Exceptions\PlanGraphChangeMissing;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Support\Plan\PlanGraphEditor;
-use Domain\Plans\Tests\Fixtures\PlanFixtures;
+use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\Fixtures\TestPhase;
 use Domain\Plans\Tests\Fixtures\TestPlan;
 use Domain\Plans\Tests\TestCase;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskWait;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -40,10 +40,10 @@ final class ApplyPlanGraphTest extends TestCase
         parent::setUp();
 
         $this->journal->installProfiles()->owner();
-        $tasks = $this->journal->fixtures(TaskFixtures::class)->task('Design')->task('Build');
+        $tasks = $this->journal->fixtures(TaskFixtureBuilder::class)->task('Design')->task('Build');
         $this->design = $tasks->taskCalled('Design');
         $this->build = $tasks->taskCalled('Build');
-        $this->plan = $this->journal->fixtures(PlanFixtures::class)
+        $this->plan = $this->journal->fixtures(PlanFixtureBuilder::class)
             ->plan('Ship')
             ->withPlan('Ship', fn (TestPlan $plan) => $plan
                 ->addPhase('Design')->withPhase('Design', fn (TestPhase $phase) => $phase

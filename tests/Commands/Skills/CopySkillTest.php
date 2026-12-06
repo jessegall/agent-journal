@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Skills;
 
-use App\Access\AccessSettings;
+use App\Access\AccessConfiguration;
 use App\Access\Dtos\OwnerAuthority;
 use App\Actors\Contracts\CurrentActorSetter;
 use App\Bus\Contracts\Command;
@@ -17,7 +17,7 @@ use App\Skills\Dtos\SkillKey;
 use App\Skills\Models\Skill;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestActors;
+use Tests\Support\TestActorFactory;
 use Tests\TestCase;
 
 /**
@@ -65,7 +65,7 @@ final class CopySkillTest extends TestCase
 
     public function test_editing_a_shipped_skill_offers_a_copy(): void
     {
-        $this->app->instance(AccessSettings::class, TestActors::accessSettings(7));
+        $this->app->instance(AccessConfiguration::class, TestActorFactory::accessSettings(7));
 
         $this->artisan('skill:edit', ['number' => 'journal-plans', '--expected-revision' => 1, '--body' => 'Mine.'])
             ->expectsOutputToContain('copy it to a user- key')
@@ -78,7 +78,7 @@ final class CopySkillTest extends TestCase
     private function as(int $user, Command $command): SkillRevisionResult
     {
         $this->app->forgetScopedInstances();
-        $this->app->make(CurrentActorSetter::class)->set(TestActors::user($user), new OwnerAuthority('test'));
+        $this->app->make(CurrentActorSetter::class)->set(TestActorFactory::user($user), new OwnerAuthority('test'));
 
         return $this->app->make(CommandBus::class)->run($command)->get();
     }

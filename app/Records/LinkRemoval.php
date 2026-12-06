@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Records;
 
-use App\Bus\Contracts\CommandFacts;
-use App\Bus\Results\ResultFrames;
+use App\Bus\Contracts\CommandFactCollector;
+use App\Bus\Results\ResultFrameFactory;
 use App\Records\Events\LinksRemoved;
 use App\Records\Models\Link;
 use App\Resolvers\Records\LinkResolver;
@@ -18,7 +18,7 @@ use Illuminate\Support\Collection;
  */
 final readonly class LinkRemoval
 {
-    public function __construct(private CommandFacts $facts, private ResultFrames $replies) {}
+    public function __construct(private CommandFactCollector $facts, private ResultFrameFactory $replies) {}
 
     /**
      * Removes every link to or from the given models, which are about to be deleted.

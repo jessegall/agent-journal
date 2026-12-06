@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Models;
 
 use App\Mcp\Concerns\Linkable;
-use App\Processes\Data\ProcessEventFacts;
+use App\Processes\Data\ProcessEventFact;
 use App\Processes\Resources\ProcessEventResource;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property string $process_run_id
  * @property int $sequence
  * @property string $type
- * @property ProcessEventFacts $payload
+ * @property ProcessEventFact $payload
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  *
@@ -36,7 +36,7 @@ final class ProcessEvent extends JournalModel
     {
         return [
             'sequence' => 'integer',
-            'payload' => ProcessEventFacts::class,
+            'payload' => ProcessEventFact::class,
         ];
     }
 
@@ -45,7 +45,7 @@ final class ProcessEvent extends JournalModel
     /**
      * The run's event at this place in its sequence.
      */
-    public static function create(ProcessRun $run, int $sequence, ProcessEventFacts $facts): self
+    public static function create(ProcessRun $run, int $sequence, ProcessEventFact $facts): self
     {
         $processEvent = new self();
         $processEvent->process_run_id = $run->id;

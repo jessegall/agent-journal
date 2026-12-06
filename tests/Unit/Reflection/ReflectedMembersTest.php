@@ -15,7 +15,7 @@ use Tests\Fixtures\Reflection\Labelled;
 use Tests\Fixtures\Reflection\MemberPackage;
 use Tests\Fixtures\Reflection\MemberPackageChild;
 use Tests\Fixtures\Reflection\Package;
-use Tests\Fixtures\Reflection\Stamps;
+use Tests\Fixtures\Reflection\Stamp;
 
 /**
  * A Reflector's properties, methods and parameters answer as PHP declares them, each read once, with their own
@@ -78,7 +78,7 @@ final class ReflectedMembersTest extends TestCase
         $this->assertSame(TypeShape::Union, $result->shape);
         $this->assertSame(Package::class.'|int', $result->text);
         $this->assertSame(TypeShape::Intersection, $label->shape);
-        $this->assertSame(Labelled::class.'&'.Stamps::class, $label->text);
+        $this->assertSame(Labelled::class.'&'.Stamp::class, $label->text);
         $this->assertCount(2, $label->members);
         $this->assertSame(2, $weight->requiredParameterCount());
         $this->assertTrue($reflector->method('inherited')->returnType()->get()->isNamedAs('void'));

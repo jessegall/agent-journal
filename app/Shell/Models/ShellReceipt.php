@@ -15,7 +15,7 @@ use App\Shell\Events\CommandReceiptRefused;
 use App\Shell\Exceptions\RefusalReplayed;
 use App\Shell\Exceptions\RequestKeyExpired;
 use App\Shell\ReceiptCaller;
-use App\Shell\ReceiptCallers;
+use App\Shell\ReceiptCallerFinder;
 use App\Shell\Receipts\Data\ReceiptResultData;
 use App\Shell\Resources\ShellReceiptResource;
 use App\States\Engine\Enums\RefusalCode;
@@ -82,7 +82,7 @@ final class ShellReceipt extends JournalModel
         self::addGlobalScope(
             'caller',
             static fn (Builder $query) => Container::getInstance()->make(
-                ReceiptCallers::class,
+                ReceiptCallerFinder::class,
             )->current()->limitReadable($query),
         );
     }

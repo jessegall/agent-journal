@@ -7,7 +7,7 @@ namespace App\Skills\Shipped;
 use App\Skills\Conditions\SkillConditionFactory;
 use App\Skills\Contracts\MandatorySkill;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Dtos\SkillSections;
+use App\Skills\Dtos\SkillSectionList;
 
 /**
  * Core's inboxes skill for inboxes and subagents, written in resources/skills/core/inboxes.md.
@@ -34,8 +34,8 @@ final class InboxesSkill implements MandatorySkill
         return SkillConditionFactory::everyone();
     }
 
-    public function sections(): SkillSections
+    public function sections(): SkillSectionList
     {
-        return SkillSections::fromFile('core/inboxes.md');
+        return SkillSectionList::fromFile('core/inboxes.md');
     }
 }

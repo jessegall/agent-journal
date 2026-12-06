@@ -28,7 +28,7 @@ use App\Sessions\Dtos\StopIdentity;
 use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Events\StopHoldReleased;
 use App\Sessions\Models\StopCheck;
-use App\Sessions\States\Data\UnchangedFailures;
+use App\Sessions\States\Data\UnchangedFailureRun;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\Events\Event;
@@ -63,7 +63,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
      */
     private const string OWNED_WORK = 'own-work';
 
-    private UnchangedFailures $unchangedFailures;
+    private UnchangedFailureRun $unchangedFailures;
 
     private bool $isRevoked = false;
 
@@ -80,7 +80,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
     ) {
         $this->agentId = $start->target->agentId;
         $this->sessionId = $start->target->sessionId;
-        $this->unchangedFailures = UnchangedFailures::from([]);
+        $this->unchangedFailures = UnchangedFailureRun::from([]);
     }
 
     public function subject(): SubjectReference

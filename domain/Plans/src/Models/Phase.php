@@ -16,7 +16,7 @@ use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
-use Domain\Plans\Dtos\PhaseDetails;
+use Domain\Plans\Dtos\PhaseDetail;
 use Domain\Plans\Dtos\PlanProgress;
 use Domain\Plans\Events\PhaseProgressRecorded;
 use Domain\Plans\Events\PhaseRevisionAdvanced;
@@ -157,9 +157,9 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
      *
      * @param  list<string>  $ids
      */
-    public function withTasks(array $ids): PhaseDetails
+    public function withTasks(array $ids): PhaseDetail
     {
-        return new PhaseDetails($this->id, $this->plan_id, $this->number, $this->title, $this->revision, $ids);
+        return new PhaseDetail($this->id, $this->plan_id, $this->number, $this->title, $this->revision, $ids);
     }
 
     /**
@@ -167,9 +167,9 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
      *
      * @param  list<string>  $taskIds  the phase's tasks in their order
      */
-    public function details(array $taskIds): PhaseDetails
+    public function details(array $taskIds): PhaseDetail
     {
-        return new PhaseDetails(
+        return new PhaseDetail(
             $this->id,
             $this->plan_id,
             $this->number,

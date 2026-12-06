@@ -10,7 +10,7 @@ use App\Support\CommandRegistry;
 use App\Support\Reflection\Reflector;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
-use Tests\Support\Entries\DeclaredCommands;
+use Tests\Support\Entries\DeclaredCommandReader;
 use Tests\TestCase;
 
 /**
@@ -40,7 +40,7 @@ final class AgentRouteOwnerCommandsTest extends TestCase
                 continue;
             }
 
-            foreach (DeclaredCommands::ofRoute($route) as $command) {
+            foreach (DeclaredCommandReader::ofRoute($route) as $command) {
                 $authorize = $registry->authorizeOf($command);
 
                 if ($authorize !== null

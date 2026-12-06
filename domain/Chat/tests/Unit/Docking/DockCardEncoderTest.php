@@ -15,7 +15,7 @@ use Domain\Chat\Support\Cards\Stack;
 use Domain\Chat\Support\Cards\StateLabel;
 use Domain\Chat\Support\Cards\Subtitle;
 use Domain\Chat\Support\Wire\CardEncoder;
-use Domain\Chat\Support\Wire\DockNodeTypes;
+use Domain\Chat\Support\Wire\DockNodeTypeWriter;
 use Domain\Chat\Support\Wire\ElementMap;
 use Domain\Chat\Tests\TestCase;
 
@@ -56,7 +56,7 @@ final class DockCardEncoderTest extends TestCase
 
     public function test_the_typescript_union_names_every_element(): void
     {
-        $union = collect(new DockNodeTypes(ElementMap::standard())->provide())
+        $union = collect(new DockNodeTypeWriter(ElementMap::standard())->provide())
             ->first(fn ($transformed) => $transformed->getName() === 'DockNode');
 
         $this->assertNotNull($union);

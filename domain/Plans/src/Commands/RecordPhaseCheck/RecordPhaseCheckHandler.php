@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\RecordPhaseCheck;
 
-use App\Bus\Contracts\ResultReceipts;
+use App\Bus\Contracts\ResultReceiptGate;
 use App\Processes\Dtos\PublishedResult;
 use App\Processes\Enums\ResultOutcome;
 use App\Support\Resolver\Attributes\Resolver;
@@ -25,7 +25,7 @@ use Domain\Tasks\Dtos\TaskSummary;
 final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
 {
     public function __construct(
-        private ResultReceipts $receipts,
+        private ResultReceiptGate $receipts,
         private TaskVisibility $tasks,
         #[Resolver]
         private PhaseResolver $phaseResolver,

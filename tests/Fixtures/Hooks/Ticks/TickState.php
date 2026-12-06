@@ -11,8 +11,8 @@ use App\States\Engine\Ticks\TickContext;
 use App\States\AgentState;
 use App\States\Attributes\StateTickGuard;
 use App\States\References\SubjectReference;
-use App\States\Engine\Support\Ticks\TickCommands;
-use Tests\Fixtures\Hooks\States\FinishedSubjects;
+use App\States\Engine\Support\Ticks\TickCommandList;
+use Tests\Fixtures\Hooks\States\FinishedSubjectList;
 
 /**
  * A ticking state about one subject that asks for nothing, finished once the test has finished that subject.
@@ -20,7 +20,7 @@ use Tests\Fixtures\Hooks\States\FinishedSubjects;
 #[StateTickGuard(guard: ScriptedOccurrenceGuard::class)]
 final class TickState extends AgentState implements TickableState, FinishingState, SubjectState
 {
-    public function __construct(private readonly string $subject, private readonly FinishedSubjects $hasFinished) {}
+    public function __construct(private readonly string $subject, private readonly FinishedSubjectList $hasFinished) {}
 
     public function subject(): SubjectReference
     {
@@ -33,8 +33,8 @@ final class TickState extends AgentState implements TickableState, FinishingStat
     }
 
 
-    public function onTick(TickContext $tick): TickCommands
+    public function onTick(TickContext $tick): TickCommandList
     {
-        return TickCommands::none();
+        return TickCommandList::none();
     }
 }

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Layouts\Setups;
 
 use App\Http\Attributes\Resolver;
-use App\Http\Contracts\LivePageProps;
-use App\Http\LiveEvents;
+use App\Http\Contracts\LivePagePropMarker;
+use App\Http\LiveEventList;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Pages\Setups\Data\SetupCursorData;
@@ -25,11 +25,11 @@ use Spatie\LaravelData\Optional;
  */
 abstract class SetupStepPageLayout extends PageObject
 {
-    #[Resolver(SetupCursorResolver::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]
+    #[Resolver(SetupCursorResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
     public LiveProp|SetupCursorData $cursor;
 
-    #[Hidden, FromContainer(LivePageProps::class)]
-    public LivePageProps $layoutLive;
+    #[Hidden, FromContainer(LivePagePropMarker::class)]
+    public LivePagePropMarker $layoutLive;
 
     #[Computed]
     public LiveProp|SetupStepLayoutData $layout {
@@ -98,7 +98,7 @@ abstract class SetupStepPageLayout extends PageObject
      */
     private function liveLayout(): mixed
     {
-        return $this->layoutLive->on($this->layoutOf(...), LiveEvents::PAGE_CHANGES);
+        return $this->layoutLive->on($this->layoutOf(...), LiveEventList::PAGE_CHANGES);
     }
 
     private function layoutOf(): SetupStepLayoutData

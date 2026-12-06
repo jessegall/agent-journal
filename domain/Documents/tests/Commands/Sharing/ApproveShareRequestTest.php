@@ -35,7 +35,7 @@ use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Sharing\FakeShareGateway;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -101,7 +101,7 @@ final class ApproveShareRequestTest extends SharingTestCase
         # Goal
         Ship it.
 
-        TEXT, TestProjects::local()->id));
+        TEXT, TestProjectFactory::local()->id));
 
         $this->root = Document::query()->where('number', 1)->sole()->shareIdentity();
         $this->configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());

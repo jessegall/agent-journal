@@ -7,7 +7,7 @@ namespace Tests\Hooks;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Drivers\Claude\ClaudeAdapter;
 use App\Drivers\Hooks\Data\HookResponse;
-use App\Drivers\Hooks\DriverReplies;
+use App\Drivers\Hooks\DriverReplyShape;
 use App\Drivers\Hooks\Enums\HookEvent;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsHook;
@@ -46,7 +46,7 @@ final class ClaudeAdapterPreToolUseTest extends TestCase
         $response = $this->journal->agentCall('Lead', 'POST', $target, $payload);
 
         $reason = $this->app->make(AgentTextRenderer::class)->render('core.drivers.own_subagents');
-        $refusal = HookResponse::from(DriverReplies::denyTool($reason, []));
+        $refusal = HookResponse::from(DriverReplyShape::denyTool($reason, []));
         $response->assertOk()->assertExactJson($refusal->toArray());
         $this->assertDatabaseCount('hook_calls', 0);
     }

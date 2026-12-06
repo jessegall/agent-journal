@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Cards;
 
-use App\Http\Navigation\Contracts\DeclaredPages;
+use App\Http\Navigation\Contracts\DeclaredPageCatalogue;
 
 /**
  * A page a card opens: the key of a declared page and its route arguments, never a written address.
@@ -21,7 +21,7 @@ final readonly class DockDestination
         $this->arguments = array_values($arguments);
     }
 
-    public function isDeclaredIn(DeclaredPages $pages): bool
+    public function isDeclaredIn(DeclaredPageCatalogue $pages): bool
     {
         return $pages->declares($this->page);
     }
@@ -29,7 +29,7 @@ final readonly class DockDestination
     /**
      * The address the browser follows: the declared page served with these arguments.
      */
-    public function linkIn(DeclaredPages $pages): DockLink
+    public function linkIn(DeclaredPageCatalogue $pages): DockLink
     {
         $arguments = [];
 

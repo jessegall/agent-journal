@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Scripts;
 
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use App\Scripts\Commands\SaveScriptTemplate\SaveScriptTemplateCommand;
 use App\Scripts\Data\ScriptSource;
 use Illuminate\Support\Str;
@@ -44,7 +44,7 @@ final class LoadScriptTemplateControllerLoadTemplatePostTest extends TestCase
         ], headers: $this->requestKey())
             ->assertRedirect()
             ->assertInertiaFlash('editedDraft')
-            ->assertInertiaFlash(PageActionResponses::NOTICE);
+            ->assertInertiaFlash(PageActionResponder::NOTICE);
 
         $journal->get('scripts.profile-script', $profile)
             ->assertInertia(fn (AssertableInertia $page) => $page

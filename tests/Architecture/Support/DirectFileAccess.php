@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Support\Files\Enums\RootFolderExemption;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 
 /**
@@ -23,14 +23,14 @@ final readonly class DirectFileAccess
     public const array FILES_AREA = [
         'app/Support/Files/Enums/EntryType.php',
         'app/Providers/FilesServiceProvider.php',
-        'app/Support/Files/ClosedFolders.php',
+        'app/Support/Files/ClosedFolderList.php',
         'app/Support/ProjectCode.php',
-        'app/Support/Files/FileContents.php',
+        'app/Support/Files/FileContentCache.php',
         'app/Support/Files/FileService.php',
         'app/Support/Files/FileWriter.php',
         'app/Support/Files/FolderWalker.php',
         'app/Support/Files/PathConfinement.php',
-        'app/Support/Files/RootFolderPaths.php',
+        'app/Support/Files/RootFolderPathReader.php',
         'app/Support/Files/Dtos/FileStat.php',
     ];
 
@@ -47,7 +47,7 @@ final readonly class DirectFileAccess
         $folders = ["{$projectRoot}/app", ...glob("{$projectRoot}/domain/*/src", GLOB_ONLYDIR) ?: []];
         $results = [];
 
-        foreach (ScanCache::findingsByFile(new FileFunctionScan(), DomainFiles::in($folders)) as $path => $found) {
+        foreach (ScanCache::findingsByFile(new FileFunctionScan(), DomainFileReader::in($folders)) as $path => $found) {
             if ($found !== []) {
                 $results[substr($path, strlen($projectRoot) + 1)] = $found;
             }

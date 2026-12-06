@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Unit\Processes;
 
 use App\Agents\Models\Agent;
-use App\Sessions\Data\ProcessGrants;
+use App\Sessions\Data\ProcessGrant;
 use App\Shell\Data\ShellClassSet;
 use App\Shell\Data\ShellPattern;
 use App\Shell\Data\ShellPatternSet;
-use App\Shell\Dtos\ShellPermissions;
+use App\Shell\Dtos\ShellPermission;
 use App\Shell\Enums\ShellClass;
 use Tests\TestCase;
 
@@ -21,8 +21,8 @@ final class ProfilePermissionsTest extends TestCase
 {
     public function test_a_refused_pattern_beats_an_exact_allow(): void
     {
-        $grants = ProcessGrants::everything();
-        $denying = new ProcessGrants(
+        $grants = ProcessGrant::everything();
+        $denying = new ProcessGrant(
             $grants->allowed,
             $grants->refused,
             $grants->ceiling,
@@ -30,7 +30,7 @@ final class ProfilePermissionsTest extends TestCase
             ShellPatternSet::of(ShellPattern::exact('git', 'push')),
         );
 
-        $permissions = ShellPermissions::granted('profile:test@1', $denying);
+        $permissions = ShellPermission::granted('profile:test@1', $denying);
 
         $this->assertFalse($permissions->admits(ShellClassSet::of(ShellClass::VersionControl), ['git', 'push']));
         $this->assertTrue($permissions->admits(ShellClassSet::of(ShellClass::VersionControl), ['git', 'status']));

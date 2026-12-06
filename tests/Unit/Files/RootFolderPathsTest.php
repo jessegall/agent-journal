@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Files;
 
-use App\Skills\Navigation\Exceptions\FileOutsideRootFolders;
+use App\Skills\Navigation\Exceptions\FileOutsideRootFolder;
 use App\Skills\Navigation\Exceptions\FolderClosed;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Exceptions\RootFolderUnavailable;
-use App\Support\Files\RootFolderPaths;
+use App\Support\Files\RootFolderPathReader;
 use Tests\TestCase;
 
 /**
@@ -105,7 +105,7 @@ final class RootFolderPathsTest extends TestCase
 
     public function test_an_absolute_path_outside_every_root_folder_is_refused_naming_the_open_root_folders(): void
     {
-        $this->expectExceptionObject(FileOutsideRootFolders::given());
+        $this->expectExceptionObject(FileOutsideRootFolder::given());
 
         $this->roots()->filePathOf('/etc/hosts');
     }
@@ -119,8 +119,8 @@ final class RootFolderPathsTest extends TestCase
         $this->roots()->filePathOf("{$this->folder}/accounts/settings.json");
     }
 
-    private function roots(): RootFolderPaths
+    private function roots(): RootFolderPathReader
     {
-        return $this->app->make(RootFolderPaths::class);
+        return $this->app->make(RootFolderPathReader::class);
     }
 }

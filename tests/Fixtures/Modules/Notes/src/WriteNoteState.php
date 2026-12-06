@@ -44,7 +44,7 @@ final class WriteNoteState extends AgentState implements DurableState
             return [];
         }
 
-        return [new WatchesRemovedNotes($this)];
+        return [new WatchesRemovedNote($this)];
     }
 
     public function onStopRequested(StopRequested $input): StateReplyDecision

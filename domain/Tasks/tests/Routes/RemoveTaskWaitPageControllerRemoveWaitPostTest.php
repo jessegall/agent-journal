@@ -6,7 +6,7 @@ namespace Domain\Tasks\Tests\Routes;
 
 use Domain\Tasks\Commands\RemoveTaskWait\RemoveTaskWaitCommand;
 use Domain\Tasks\TasksDomain;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -27,7 +27,7 @@ final class RemoveTaskWaitPageControllerRemoveWaitPostTest extends GuardedRouteE
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $tasks = $journal->owner()->fixtures(TaskFixtures::class);
+        $tasks = $journal->owner()->fixtures(TaskFixtureBuilder::class);
         $task = $tasks->createTask('Ship the dock');
         $prerequisite = $tasks->createTask('Review the dock');
         $tasks->waitFor('Ship the dock', 'Review the dock');

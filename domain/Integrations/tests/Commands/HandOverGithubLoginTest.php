@@ -12,7 +12,7 @@ use Domain\Integrations\Enums\CredentialSource;
 use Domain\Integrations\Enums\GithubHandoverStatus;
 use Domain\Integrations\Exceptions\GithubHandoverRefused;
 use Domain\Integrations\Models\GithubHandover;
-use Domain\Integrations\Tests\Fixtures\IntegrationFixtures;
+use Domain\Integrations\Tests\Fixtures\IntegrationFixtureBuilder;
 use Domain\Integrations\Tests\TestCase;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -23,13 +23,13 @@ final class HandOverGithubLoginTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    private IntegrationFixtures $integrations;
+    private IntegrationFixtureBuilder $integrations;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->integrations = $this->journal->owner()->fixtures(IntegrationFixtures::class);
+        $this->integrations = $this->journal->owner()->fixtures(IntegrationFixtureBuilder::class);
     }
 
     public function test_the_waiting_handover_connects_its_owners_account_and_spends_its_code(): void

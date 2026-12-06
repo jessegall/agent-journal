@@ -13,7 +13,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Chat\Models\MessagePin;
 use Domain\Chat\Resolvers\Generated\MessagePinResolverMakers;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -34,8 +34,8 @@ use PhpOption\Option;
  * @method static MessagePinResolver<Option<MessagePin>> & OptionResolver<MessagePin> optionalById(string $id)
  * @method static MessagePinResolver<Collection<int, MessagePin>> & CollectionResolver<MessagePin> manyById(string ...$ids)
  * @method static MessagePinResolver<LengthAwarePaginator<int, MessagePin>> & PaginatorResolver<MessagePin> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<MessagePin, MessagePinResolver<MessagePin> & RecordResolver<MessagePin>, MessagePinResolver<Option<MessagePin>> & OptionResolver<MessagePin>, MessagePinResolver<Collection<int, MessagePin>> & CollectionResolver<MessagePin>, MessagePinResolver<LengthAwarePaginator<int, MessagePin>> & PaginatorResolver<MessagePin>> ownedForMessage(ActorReference $owner, string $inboxId, string $messageId)
- * @method static ScopedRecords<MessagePin, MessagePinResolver<MessagePin> & RecordResolver<MessagePin>, MessagePinResolver<Option<MessagePin>> & OptionResolver<MessagePin>, MessagePinResolver<Collection<int, MessagePin>> & CollectionResolver<MessagePin>, MessagePinResolver<LengthAwarePaginator<int, MessagePin>> & PaginatorResolver<MessagePin>> newestOwned(ActorReference $owner, int $limit)
+ * @method static ScopedRecordSelection<MessagePin, MessagePinResolver<MessagePin> & RecordResolver<MessagePin>, MessagePinResolver<Option<MessagePin>> & OptionResolver<MessagePin>, MessagePinResolver<Collection<int, MessagePin>> & CollectionResolver<MessagePin>, MessagePinResolver<LengthAwarePaginator<int, MessagePin>> & PaginatorResolver<MessagePin>> ownedForMessage(ActorReference $owner, string $inboxId, string $messageId)
+ * @method static ScopedRecordSelection<MessagePin, MessagePinResolver<MessagePin> & RecordResolver<MessagePin>, MessagePinResolver<Option<MessagePin>> & OptionResolver<MessagePin>, MessagePinResolver<Collection<int, MessagePin>> & CollectionResolver<MessagePin>, MessagePinResolver<LengthAwarePaginator<int, MessagePin>> & PaginatorResolver<MessagePin>> newestOwned(ActorReference $owner, int $limit)
  */
 class MessagePinResolver extends ModelResolver implements SubjectResolver
 {
@@ -47,13 +47,13 @@ class MessagePinResolver extends ModelResolver implements SubjectResolver
     /**
      * The owner's pin of the message; none before it.
      *
-     * @return ScopedRecords<MessagePin, MessagePinResolver<MessagePin> & RecordResolver<MessagePin>, MessagePinResolver<Option<MessagePin>> & OptionResolver<MessagePin>, MessagePinResolver<Collection<int, MessagePin>> & CollectionResolver<MessagePin>, MessagePinResolver<LengthAwarePaginator<int, MessagePin>> & PaginatorResolver<MessagePin>>
+     * @return ScopedRecordSelection<MessagePin, MessagePinResolver<MessagePin> & RecordResolver<MessagePin>, MessagePinResolver<Option<MessagePin>> & OptionResolver<MessagePin>, MessagePinResolver<Collection<int, MessagePin>> & CollectionResolver<MessagePin>, MessagePinResolver<LengthAwarePaginator<int, MessagePin>> & PaginatorResolver<MessagePin>>
      */
     protected static function scopeOwnedForMessage(
         ActorReference $owner,
         string $inboxId,
         string $messageId,
-    ): ScopedRecords {
+    ): ScopedRecordSelection {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->ownedBy($owner)
             ->ofMessage($inboxId, $messageId));
@@ -62,9 +62,9 @@ class MessagePinResolver extends ModelResolver implements SubjectResolver
     /**
      * The owner's pins, newest first, at most this many.
      *
-     * @return ScopedRecords<MessagePin, MessagePinResolver<MessagePin> & RecordResolver<MessagePin>, MessagePinResolver<Option<MessagePin>> & OptionResolver<MessagePin>, MessagePinResolver<Collection<int, MessagePin>> & CollectionResolver<MessagePin>, MessagePinResolver<LengthAwarePaginator<int, MessagePin>> & PaginatorResolver<MessagePin>>
+     * @return ScopedRecordSelection<MessagePin, MessagePinResolver<MessagePin> & RecordResolver<MessagePin>, MessagePinResolver<Option<MessagePin>> & OptionResolver<MessagePin>, MessagePinResolver<Collection<int, MessagePin>> & CollectionResolver<MessagePin>, MessagePinResolver<LengthAwarePaginator<int, MessagePin>> & PaginatorResolver<MessagePin>>
      */
-    protected static function scopeNewestOwned(ActorReference $owner, int $limit): ScopedRecords
+    protected static function scopeNewestOwned(ActorReference $owner, int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->ownedBy($owner)

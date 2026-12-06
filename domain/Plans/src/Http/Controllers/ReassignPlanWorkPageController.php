@@ -6,7 +6,7 @@ namespace Domain\Plans\Http\Controllers;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use Domain\Plans\Commands\ReassignPlanWork\ReassignPlanWorkCommand;
 use Domain\Plans\Http\Requests\PlanWorkRequest;
 use Illuminate\Http\RedirectResponse;
@@ -14,7 +14,7 @@ use Illuminate\Http\RedirectResponse;
 final readonly class ReassignPlanWorkPageController
 {
     #[DispatchesCommand(ReassignPlanWorkCommand::class)]
-    public function __invoke(PlanWorkRequest $request, CommandBus $commands, PageActionResponses $responses): RedirectResponse
+    public function __invoke(PlanWorkRequest $request, CommandBus $commands, PageActionResponder $responses): RedirectResponse
     {
         $assignment = $request->toData();
 

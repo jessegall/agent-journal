@@ -6,7 +6,7 @@ namespace Tests\Architecture\Support;
 
 use App\Agents\Models\AgentStackRecord;
 use App\Agents\States\Delivery\StateEventDelivery;
-use App\Bus\Contracts\StatePushes;
+use App\Bus\Contracts\StatePushOwner;
 use App\Bus\EventUnitLifecycle;
 use App\Bus\Results\ResultWork;
 use App\Drivers\Hooks\Pipes\Answer\SaveCall;
@@ -16,7 +16,7 @@ use App\States\AddressedStackPush;
 use App\States\AgentStack;
 use App\States\Contracts\Work\StackEditor;
 use App\States\Contracts\Work\UserStack as UserStackContract;
-use App\States\EngineStacks;
+use App\States\EngineStackPusher;
 use App\States\Mutations\StatePush;
 use App\States\StackStatePushService;
 use App\States\UserStack;
@@ -38,10 +38,10 @@ final readonly class StatePushScan implements FileScan
         AgentStack::class => ['withStateOnTop', 'withLiveFrameLifted'],
         AgentStackRecord::class => ['create', 'saveFrames'],
         AddressedStackPush::class => ['push'],
-        EngineStacks::class => ['push', 'keepValues'],
+        EngineStackPusher::class => ['push', 'keepValues'],
         StackEditor::class => ['pushOverReplyState'],
         StatePush::class => ['push', 'prepare', 'settle', 'persist'],
-        StatePushes::class => ['prepare', 'persistNext'],
+        StatePushOwner::class => ['prepare', 'persistNext'],
         StackStatePushService::class => ['prepare', 'persistNext'],
         UserStack::class => ['push'],
         UserStackContract::class => ['push'],
@@ -50,7 +50,7 @@ final readonly class StatePushScan implements FileScan
     private const array ENGINE = [
         AddressedStackPush::class => ['push'],
         AgentStack::class => ['reply'],
-        EngineStacks::class => ['push', 'popExposed', 'keepValues'],
+        EngineStackPusher::class => ['push', 'popExposed', 'keepValues'],
         EventUnitLifecycle::class => ['finish', 'bringToQuiet', 'pushes'],
         HooksServiceProvider::class => ['register'],
         ResultWork::class => ['prepareNextPush', 'persistNextPreparedPush'],
@@ -62,11 +62,11 @@ final readonly class StatePushScan implements FileScan
         UserStack::class => ['push'],
     ];
 
-    private DeclaredTypes $types;
+    private DeclaredTypeReader $types;
 
     public function __construct()
     {
-        $this->types = new DeclaredTypes(self::replyTypes(...));
+        $this->types = new DeclaredTypeReader(self::replyTypes(...));
     }
 
     public function key(): string
@@ -103,8 +103,8 @@ final readonly class StatePushScan implements FileScan
 
     private function finding(Expr\MethodCall|Expr\NullsafeMethodCall|Expr\StaticCall|Expr\FuncCall $call): string|null
     {
-        $owner = DeclaredTypes::enclosing($call, Stmt\ClassLike::class);
-        $method = DeclaredTypes::enclosing($call, Stmt\ClassMethod::class);
+        $owner = DeclaredTypeReader::enclosing($call, Stmt\ClassLike::class);
+        $method = DeclaredTypeReader::enclosing($call, Stmt\ClassMethod::class);
         $class = $owner?->namespacedName?->toString();
         $caller = $method?->name->toString();
 

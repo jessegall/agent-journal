@@ -7,7 +7,7 @@ namespace Domain\Integrations\Tests\Routes;
 use App\Support\Files\Enums\RootFolder;
 use Domain\Integrations\Http\Pages\Integrations\IntegrationsPage;
 use Domain\Integrations\IntegrationsDomain;
-use Domain\Integrations\Tests\Fixtures\IntegrationFixtures;
+use Domain\Integrations\Tests\Fixtures\IntegrationFixtureBuilder;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -45,7 +45,7 @@ final class IntegrationsControllerListGetTest extends GuardedRouteEntryTestCase
                 ->etc(),
         );
 
-        $journal->fixtures(IntegrationFixtures::class)->githubAccount('Owner', 'octo-owner');
+        $journal->fixtures(IntegrationFixtureBuilder::class)->githubAccount('Owner', 'octo-owner');
 
         $journal->get('integrations.list')->assertInertia(
             fn (AssertableInertia $page) => $page->where('layout.items.0.line', 'Connected as octo-owner')->etc(),
@@ -63,7 +63,7 @@ final class IntegrationsControllerListGetTest extends GuardedRouteEntryTestCase
                 ->etc(),
         );
 
-        $journal->fixtures(IntegrationFixtures::class)->githubAccount('Owner', 'octo-owner');
+        $journal->fixtures(IntegrationFixtureBuilder::class)->githubAccount('Owner', 'octo-owner');
 
         $journal->get('connections.projects')->assertInertia(
             fn (AssertableInertia $page) => $page->where('githubAccount.login', 'octo-owner')

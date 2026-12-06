@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Queries;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Http\Navigation\Contracts\DeclaredPages;
+use App\Http\Navigation\Contracts\DeclaredPageCatalogue;
 use App\Notifications\Contracts\NotificationTargetQuery;
 use App\Notifications\Dtos\NotificationLink;
 use App\Resolvers\Inboxes\InboxMemberResolver;
@@ -21,7 +21,7 @@ final readonly class QuestionNotificationTargetQuery implements NotificationTarg
     private const string CHAT_PAGE = 'chat.show';
 
     public function __construct(
-        private DeclaredPages $pages,
+        private DeclaredPageCatalogue $pages,
         private QuestionSummaryReader $questions,
         private CurrentActor $actors,
         #[Resolver]

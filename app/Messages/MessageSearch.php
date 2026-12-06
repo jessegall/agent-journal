@@ -8,8 +8,8 @@ use App\Actors\ActorReference;
 use App\Messages\Models\Message;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Search\Contracts\MessageSearch as MessageSearchContract;
-use App\Search\Dtos\AdmittedConstraints;
-use App\Search\Dtos\RefreshCandidates;
+use App\Search\Dtos\AdmittedConstraint;
+use App\Search\Dtos\RefreshCandidateQuery;
 use App\Search\Dtos\SearchBatch;
 use App\Search\Dtos\SearchQuery;
 use App\Search\Dtos\SearchReader;
@@ -32,7 +32,7 @@ final readonly class MessageSearch implements MessageSearchContract
         private TieredSearch $tiers,
     ) {}
 
-    public function search(SearchQuery|RefreshCandidates $query): SearchBatch
+    public function search(SearchQuery|RefreshCandidateQuery $query): SearchBatch
     {
         $constraints = $this->access->constraints($query->reader);
 
@@ -55,7 +55,7 @@ final readonly class MessageSearch implements MessageSearchContract
     /**
      * @return JournalBuilder<Message>
      */
-    private static function admitted(AdmittedConstraints $constraints, SearchReader $reader): JournalBuilder
+    private static function admitted(AdmittedConstraint $constraints, SearchReader $reader): JournalBuilder
     {
         $actor = ActorReference::fromStored($reader->actor->actorType(), $reader->actor->actorId());
 

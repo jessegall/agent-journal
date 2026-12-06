@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Scripts;
 
-use App\Access\Contracts\OperationNames;
+use App\Access\Contracts\OperationNameCatalogue;
 use App\Profiles\Dtos\ObjectMember;
 use App\Profiles\Dtos\OperationKey;
 use App\Scripts\Attributes\ScriptMember;
@@ -19,7 +19,7 @@ use App\Support\Reflection\Reflector;
 
 final readonly class ObjectReflection
 {
-    public function __construct(private OperationNames $operations, private ReflectorFactory $reflectors) {}
+    public function __construct(private OperationNameCatalogue $operations, private ReflectorFactory $reflectors) {}
 
     /**
      * @param  class-string  $class

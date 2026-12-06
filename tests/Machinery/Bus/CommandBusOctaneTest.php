@@ -10,7 +10,7 @@ use Tests\Fixtures\Modules\Notes\Commands\RefuseNote\RefuseNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteRefused;
 use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 
 /**
  * The bus under Octane: each request on one booted app gets its own bus with its own actor, also
@@ -22,20 +22,20 @@ final class CommandBusOctaneTest extends CommandBusTestCase
     public function test_each_request_gets_its_bus_with_its_actor(): void
     {
         $this->installCommandModules();
-        $this->journal->actAsUserId(TestIds::of(1));
+        $this->journal->actAsUserId(TestId::of(1));
         $first = $this->app->make(CommandBus::class);
 
         $this->assertThrows(fn () => $first->run(new RefuseNoteCommand('first request fails')), NoteRefused::class);
 
         $this->app->forgetScopedInstances();
-        $this->journal->actAsAgentIds(TestIds::of(9), TestIds::of(90));
+        $this->journal->actAsAgentIds(TestId::of(9), TestId::of(90));
         $second = $this->app->make(CommandBus::class);
         $log = Log::spy();
         $second->run(new WriteNoteCommand('second request'));
 
         $this->assertNotSame($first, $second);
         $log->shouldHaveReceived('info')->withArgs(
-            fn (string $line, array $context) => $context['actor'] === 'agent:'.TestIds::of(9),
+            fn (string $line, array $context) => $context['actor'] === 'agent:'.TestId::of(9),
         );
     }
 }

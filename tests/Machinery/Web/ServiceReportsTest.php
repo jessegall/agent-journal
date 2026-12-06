@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Machinery\Web;
 
 use App\Http\Requests\Services\Enums\ServiceGroup;
-use App\Http\ServiceReports;
+use App\Http\ServiceReport;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -15,7 +15,7 @@ use Tests\TestCase;
  * The Services page reads the engine's services from the updater's last observation and the agent daemon's
  * containers from the daemon; either is unavailable when nothing can say.
  */
-#[TestsMachinery(ServiceReports::class)]
+#[TestsMachinery(ServiceReport::class)]
 final class ServiceReportsTest extends TestCase
 {
     public function test_the_engine_lists_each_observed_service_and_marks_the_one_that_stopped(): void
@@ -71,8 +71,8 @@ final class ServiceReportsTest extends TestCase
         File::put($path, json_encode($snapshot, JSON_THROW_ON_ERROR));
     }
 
-    private function reports(): ServiceReports
+    private function reports(): ServiceReport
     {
-        return $this->app->make(ServiceReports::class);
+        return $this->app->make(ServiceReport::class);
     }
 }

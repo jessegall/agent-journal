@@ -20,7 +20,7 @@ use Tests\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 use Tests\Support\Sharing\FakeShareGateway;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * The owner approves an agent's request to share a record.
@@ -35,7 +35,7 @@ final class ApproveShareRequestControllerApproveShareRequestPostTest extends Gua
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $document = $journal->owner()->run(new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id))->get();
+        $document = $journal->owner()->run(new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjectFactory::local()->id))->get();
         $root = Document::query()->findOrFail($document->id)->shareIdentity();
         $configuration = $journal->gatewayRevision(FakeShareGateway::settings());
         $start = $journal->signedStart('Writer');

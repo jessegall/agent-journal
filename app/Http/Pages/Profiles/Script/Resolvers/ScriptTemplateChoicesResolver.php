@@ -7,13 +7,13 @@ namespace App\Http\Pages\Profiles\Script\Resolvers;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Scripts\ProfileScriptRequest;
 use App\Scripts\Data\ScriptTemplateChoice;
-use App\Scripts\Data\ScriptTemplateChoices;
+use App\Scripts\Data\ScriptTemplateChoiceList;
 use App\Scripts\Models\ScriptTemplate;
 use App\Scripts\ScriptExampleLibrary;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
- * @extends PageDataResolver<ScriptTemplateChoices>
+ * @extends PageDataResolver<ScriptTemplateChoiceList>
  */
 #[Scoped]
 final class ScriptTemplateChoicesResolver extends PageDataResolver
@@ -25,7 +25,7 @@ final class ScriptTemplateChoicesResolver extends PageDataResolver
         private readonly ProfileScriptRequest $request,
     ) {}
 
-    protected function resolveValue(): ScriptTemplateChoices
+    protected function resolveValue(): ScriptTemplateChoiceList
     {
         $search = $this->request->templateSearch();
         $query = ScriptTemplate::query()->matchingName($search)->byName();
@@ -37,7 +37,7 @@ final class ScriptTemplateChoicesResolver extends PageDataResolver
         $examples = array_map(ScriptTemplateChoice::ofExample(...), $this->examples->all());
         $matching = array_filter($examples, fn (ScriptTemplateChoice $example) => $this->matches($example, $search));
 
-        return ScriptTemplateChoices::from(['saved' => $saved, 'examples' => array_values($matching)]);
+        return ScriptTemplateChoiceList::from(['saved' => $saved, 'examples' => array_values($matching)]);
     }
 
     private function matches(ScriptTemplateChoice $choice, string $search): bool

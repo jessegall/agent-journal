@@ -9,7 +9,7 @@ use App\Http\Pages\PageDataResolver;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use Domain\Chat\Data\SubagentsData;
 use Domain\Chat\Http\Requests\ChatRequest;
-use Domain\Chat\Http\Support\AgentSubagents;
+use Domain\Chat\Http\Support\AgentSubagentReader;
 use Domain\Chat\Support\ChatCatalogue;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -25,7 +25,7 @@ final class ChatSubagentsResolver extends PageDataResolver
     public function __construct(
         private readonly ChatRequest $request,
         private readonly ChatCatalogue $chats,
-        private readonly AgentSubagents $subagents,
+        private readonly AgentSubagentReader $subagents,
     ) {}
 
     protected function resolveValue(): SubagentsData

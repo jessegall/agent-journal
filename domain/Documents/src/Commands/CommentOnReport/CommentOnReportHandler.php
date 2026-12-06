@@ -11,13 +11,13 @@ use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Resolvers\ReportResolver;
-use Domain\Documents\Support\RecordComments;
+use Domain\Documents\Support\RecordCommentPoster;
 use Generator;
 
 final readonly class CommentOnReportHandler extends DocumentCommandHandler
 {
     public function __construct(
-        private RecordComments $comments,
+        private RecordCommentPoster $comments,
         #[Resolver]
         private readonly ReportResolver $reportResolver,
     ) {}

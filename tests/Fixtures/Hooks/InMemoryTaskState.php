@@ -26,17 +26,17 @@ final class InMemoryTaskState extends AgentState implements UniqueSubjectState, 
     public function __construct(
         private readonly int $number,
         private readonly int $runNumber,
-        private readonly InMemoryTasks $tasks,
+        private readonly InMemoryTaskStore $tasks,
     ) {}
 
     public function subject(): SubjectReference
     {
-        return new SubjectReference(SubjectIds::of((string) $this->number), $this->runNumber);
+        return new SubjectReference(SubjectId::of((string) $this->number), $this->runNumber);
     }
 
     public function stateSubject(): RecordIdentity
     {
-        return new RecordIdentity('tests.task', SubjectIds::of((string) $this->number));
+        return new RecordIdentity('tests.task', SubjectId::of((string) $this->number));
     }
 
     public function isFinished(): bool

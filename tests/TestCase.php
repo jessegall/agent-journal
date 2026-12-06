@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests;
 
 use App\Bus\Contracts\CommandBus;
-use App\Bus\Contracts\CommittedListenerFailures;
+use App\Bus\Contracts\CommittedListenerFailureReporter;
 use App\Bus\Contracts\GuardedCommandBus;
 use App\Bus\LaravelCommandBus;
 use App\Bus\OuterTransactionOwner;
@@ -42,7 +42,7 @@ use Laravel\Fortify\Features;
 use PDO;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
-use Tests\Support\Bus\RecordedListenerFailures;
+use Tests\Support\Bus\RecordedListenerFailureSink;
 use Tests\Support\Bus\RefusingCommandBus;
 use Tests\Support\Console\PendingAppCommand;
 use Tests\Support\DomainLoadGuard;
@@ -52,7 +52,7 @@ use Tests\Support\Exceptions\HttpUsedInUnitTest;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Seeding\TestJournal;
 use Tests\Support\Storage\TestStorage;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 use Tests\Support\TimeLimits\Exceptions\TestTimedOut;
 use Tests\Support\TimeLimits\TestAlarm;
 use Tests\Support\UnitTestClass;
@@ -92,7 +92,7 @@ abstract class TestCase extends BaseTestCase
      */
     protected TestJournal $journal;
 
-    private RecordedListenerFailures $listenerFailures;
+    private RecordedListenerFailureSink $listenerFailures;
 
     protected function setUp(): void
     {
@@ -208,8 +208,8 @@ abstract class TestCase extends BaseTestCase
         $this->allowSeedingOutsideCommands();
         $this->app->make(OuterTransactionOwner::class)->register();
         // One recorder for the whole test, kept when a request of the test forgets the scoped instances.
-        $this->listenerFailures = $this->app->make(RecordedListenerFailures::class);
-        $this->app->bind(CommittedListenerFailures::class, fn () => $this->listenerFailures);
+        $this->listenerFailures = $this->app->make(RecordedListenerFailureSink::class);
+        $this->app->bind(CommittedListenerFailureReporter::class, fn () => $this->listenerFailures);
 
         return parent::setUpTraits();
     }
@@ -406,7 +406,7 @@ abstract class TestCase extends BaseTestCase
      */
     protected function localProject(): Project
     {
-        return TestProjects::local();
+        return TestProjectFactory::local();
     }
 
     protected function skipUnlessFortifyHas(string $feature, string|null $message = null): void

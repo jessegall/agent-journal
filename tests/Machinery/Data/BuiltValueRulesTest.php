@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Data;
 
-use App\Data\Validation\BuiltValueRules;
+use App\Data\Validation\BuiltValueRuleResolver;
 use Illuminate\Validation\ValidationException;
 use Tests\Fixtures\Validation\LinePage;
 use Tests\Fixtures\Validation\ShortLine;
@@ -15,7 +15,7 @@ use Tests\TestCase;
  * A value built from values that were already built validates only its own fields; a nested value or list item given
  * as input is still validated in full.
  */
-#[TestsMachinery(BuiltValueRules::class)]
+#[TestsMachinery(BuiltValueRuleResolver::class)]
 final class BuiltValueRulesTest extends TestCase
 {
     public function test_built_nested_values_and_items_are_taken_as_they_are(): void

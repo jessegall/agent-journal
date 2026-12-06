@@ -12,7 +12,7 @@ use App\Http\Pages\Profiles\Resolvers\ProfileSettingsEditorResolver;
 use App\Http\Pages\Profiles\Resolvers\ProfileSkillsResolver;
 use App\Http\Requests\Profiles\ProfilesRequest;
 use App\Http\View\Profiles\ProfilePageTargetData;
-use App\Http\View\Profiles\ProfileSkills;
+use App\Http\View\Profiles\ProfileSkillList;
 use App\Profiles\Data\ProfileSettingsEditorData;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -48,7 +48,7 @@ final class ProfileShowPage extends ProfilesPageLayout
     public ProfilesRequest $request;
 
     #[Resolver(ProfileSkillsResolver::class)]
-    public ClosureLazy|ProfileSkills|Optional $skills;
+    public ClosureLazy|ProfileSkillList|Optional $skills;
 
     #[Resolver(ProfileSettingsEditorResolver::class)]
     public ClosureLazy|ProfileSettingsEditorData|Optional $editor;

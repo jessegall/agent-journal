@@ -20,7 +20,7 @@ use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Support\States\StartPayloads\TaskWorkStart;
 use Domain\Tasks\Support\TaskHolderService;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\TestCase;
 use Illuminate\Support\Str;
 use PhpOption\Option;
@@ -140,9 +140,9 @@ final class ResumeTaskRunTest extends TestCase
         return $this->journal->idleAgent($name)->startSession($name, $name)->sessionCalled($name);
     }
 
-    private function tasks(): TaskFixtures
+    private function tasks(): TaskFixtureBuilder
     {
-        return $this->journal->fixtures(TaskFixtures::class);
+        return $this->journal->fixtures(TaskFixtureBuilder::class);
     }
 
     /**

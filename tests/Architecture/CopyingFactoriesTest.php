@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\CopyingFactories;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Architecture\Support\CopyingFactoryRule;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -19,12 +19,12 @@ final class CopyingFactoriesTest extends TestCase
     {
         $this->assertSame(
             ['tests/Fixtures/CopyingFactories/CopiedCard.php:16'],
-            CopyingFactories::in([base_path('tests/Fixtures/CopyingFactories')]),
+            CopyingFactoryRule::in([base_path('tests/Fixtures/CopyingFactories')]),
         );
     }
 
     public function test_no_value_of_the_project_copies_its_source_field_by_field(): void
     {
-        $this->assertNoResults(CopyingFactories::in([app_path(), ...DomainFiles::domainCode()]));
+        $this->assertNoResults(CopyingFactoryRule::in([app_path(), ...DomainFileReader::domainCode()]));
     }
 }

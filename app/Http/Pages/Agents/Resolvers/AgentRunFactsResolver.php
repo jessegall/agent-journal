@@ -7,7 +7,7 @@ namespace App\Http\Pages\Agents\Resolvers;
 use App\Agents\Models\Agent;
 use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
-use App\Http\Pages\Agents\Data\AgentRunFacts;
+use App\Http\Pages\Agents\Data\AgentRunFactList;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Agents\AgentsRequest;
 use App\Http\View\Agents\AgentListItemData;
@@ -18,7 +18,7 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * What the agent the address names runs on, and the facts about it, for its General tab.
  *
- * @extends PageDataResolver<AgentRunFacts>
+ * @extends PageDataResolver<AgentRunFactList>
  */
 #[Scoped]
 final class AgentRunFactsResolver extends PageDataResolver
@@ -28,7 +28,7 @@ final class AgentRunFactsResolver extends PageDataResolver
         private readonly DriverService $drivers,
     ) {}
 
-    protected function resolveValue(): AgentRunFacts
+    protected function resolveValue(): AgentRunFactList
     {
         $agent = $this->agentWithSession();
         $resource = $agent->asResource();
@@ -38,7 +38,7 @@ final class AgentRunFactsResolver extends PageDataResolver
         $project = AgentListItemData::projectOf($agent);
         $parentName = $this->parentNameOf($agent);
 
-        return new AgentRunFacts(
+        return new AgentRunFactList(
             id: $resource->id,
             name: $resource->name,
             sessionId: $liveSession?->id,

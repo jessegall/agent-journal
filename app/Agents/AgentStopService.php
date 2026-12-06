@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Agents\Models\AgentSession;
-use App\Bus\Contracts\JournalCommands;
+use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use App\Drivers\DriverService;
 use App\Resolvers\Agents\AgentSessionResolver;
@@ -23,7 +23,7 @@ final readonly class AgentStopService
 {
     public function __construct(
         private DriverService $drivers,
-        private JournalCommands $commands,
+        private JournalCommandDispatcher $commands,
         private Dispatcher $jobs,
         private SessionDriverLock $locks,
         #[Resolver]

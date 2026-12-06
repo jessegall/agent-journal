@@ -7,14 +7,14 @@ namespace Domain\Tasks\Tests\Routes;
 use App\Http\Middleware\Web\SelectProject;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\TasksDomain;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * The owner files a new task and is sent to its page.
@@ -30,10 +30,10 @@ final class CreateTaskPageControllerCreateTaskPostTest extends GuardedRouteEntry
     protected function arrange(TestJournal $journal): RouteCall
     {
         // The page answers with the new task's address, so the reply is a task that exists.
-        $task = $journal->owner()->fixtures(TaskFixtures::class)->createTask('Ship the dock');
+        $task = $journal->owner()->fixtures(TaskFixtureBuilder::class)->createTask('Ship the dock');
 
         return RouteCall::as(Caller::User)
-            ->headers([SelectProject::HEADER => TestProjects::local()->id])
+            ->headers([SelectProject::HEADER => TestProjectFactory::local()->id])
             ->payload(['title' => 'Ship the dock', 'brief' => 'Dock the source beside the chat.'])
             ->reply(CreateTaskCommand::class, $task->id)
             ->expects(CreateTaskCommand::class, [

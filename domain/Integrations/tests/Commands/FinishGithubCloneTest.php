@@ -9,7 +9,7 @@ use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Resolvers\Projects\ProjectResolver;
 use Domain\Integrations\Commands\FinishGithubClone\FinishGithubCloneCommand;
 use Domain\Integrations\Enums\GithubImportStatus;
-use Domain\Integrations\Tests\Fixtures\IntegrationFixtures;
+use Domain\Integrations\Tests\Fixtures\IntegrationFixtureBuilder;
 use Domain\Integrations\Tests\TestCase;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -23,7 +23,7 @@ final class FinishGithubCloneTest extends TestCase
     public function test_the_cloned_folder_is_connected_as_a_project_named_after_the_repository(): void
     {
         Queue::fake();
-        $import = $this->journal->owner()->fixtures(IntegrationFixtures::class)->githubAccount('Owner')
+        $import = $this->journal->owner()->fixtures(IntegrationFixtureBuilder::class)->githubAccount('Owner')
             ->githubImport('Owner', 'octo-owner/shop', 'one-clone-credential');
         $this->journal->exportFolders(['clone-shop' => '/srv/journal/project-checkouts/clone-shop']);
 

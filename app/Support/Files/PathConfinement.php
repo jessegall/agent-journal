@@ -23,7 +23,7 @@ final readonly class PathConfinement
      */
     public const int LINK_LIMIT = 40;
 
-    public function __construct(private RootFolderPaths $roots, private ClosedFolders $closed) {}
+    public function __construct(private RootFolderPathReader $roots, private ClosedFolderList $closed) {}
 
     /**
      * The real path of an existing file or folder; a link inside the root folder is followed.

@@ -17,9 +17,9 @@ use App\Support\Resolver\Contracts\RecordScope;
 use App\Support\Resolver\Contracts\Resolver as ResolverContract;
 use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\ReadRestriction;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ResolverFactory;
-use App\Support\Resolver\ResolverOptions;
 use Attribute;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Container\ContextualAttribute;
@@ -104,7 +104,7 @@ class Resolver extends AbstractResolver implements ContextualAttribute
              */
             $subject = $type->name();
 
-            return $subject::injected(ResolverOptions::unlocked());
+            return $subject::injected(ReadRestriction::unlocked());
         }
 
         if ($type->namesClass() && Reflector::extendsType($type->name(), ResolverContract::class)) {

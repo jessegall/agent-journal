@@ -13,7 +13,7 @@ use App\Shell\Enums\RequestStatus;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\ShellRequest;
 use Tests\Fixtures\Agents\TestStart;
-use Tests\Fixtures\Processes\AcmeDeclarations;
+use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -64,7 +64,7 @@ final class ProposeRuleDeclarationTest extends TestCase
 
     private function declaration(): RuleDeclaration
     {
-        $proposed = AcmeDeclarations::proposedVerify();
+        $proposed = AcmeDeclaration::proposedVerify();
 
         return RuleDeclaration::from([
             'request_id' => 'propose-1',

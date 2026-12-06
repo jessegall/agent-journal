@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Agents\Contracts\Domains\JournalToolNames;
+use App\Agents\Contracts\Domains\JournalToolNameList;
 use App\Mcp\Tools\OutputsReadTool;
 use App\Mcp\Tools\ShellRequestProveTool;
 use App\Mcp\Tools\ShellRequestSampleTool;
 use App\Mcp\Tools\ShellRequestShowTool;
 use App\Mcp\Tools\ShellTypeProposeTool;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * Agents use the journal through its tools, and the command line is for the user at a terminal: no text in app, a
@@ -29,7 +29,7 @@ final class AgentTextToolNamesTest extends TestCase
 
     public function test_no_agent_text_names_a_journal_command_line(): void
     {
-        $files = DomainFiles::in([app_path(), base_path('lang'), ...glob(base_path('domain/*/src')) ?: []]);
+        $files = DomainFileReader::in([app_path(), base_path('lang'), ...glob(base_path('domain/*/src')) ?: []]);
         $allowed = self::FOR_THE_USER;
         $found = [];
 
@@ -60,7 +60,7 @@ final class AgentTextToolNamesTest extends TestCase
             ShellRequestProveTool::NAME,
         ];
 
-        $this->assertSame($named, array_values(array_intersect($named, $this->app->make(JournalToolNames::class)->toolNames())));
+        $this->assertSame($named, array_values(array_intersect($named, $this->app->make(JournalToolNameList::class)->toolNames())));
     }
 
     /**

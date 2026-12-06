@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Routes;
 
-use App\Http\Responses\PrivateResponseHeaders;
+use App\Http\Responses\PrivateResponseHeaderSet;
 use Domain\Documents\Commands\CreateReport\CreateReportCommand;
 use Domain\Documents\DocumentsDomain;
 use Tests\Support\DomainBoot;
@@ -13,7 +13,7 @@ use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\RouteCall;
 use Tests\Support\Entries\RouteEntryTestCase;
 use Tests\Support\Seeding\TestJournal;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 #[TestsRoute('GET', 'documents.report-panel')]
 final class ReportPanelControllerReportPanelGetTest extends RouteEntryTestCase
@@ -24,7 +24,7 @@ final class ReportPanelControllerReportPanelGetTest extends RouteEntryTestCase
 
         $this->send($call, Caller::User)->assertOk()
             ->assertJsonPath('title', 'Published')
-            ->assertHeader('Cache-Control', PrivateResponseHeaders::NOT_STORED);
+            ->assertHeader('Cache-Control', PrivateResponseHeaderSet::NOT_STORED);
     }
 
     protected static function bootedDomains(): array
@@ -38,7 +38,7 @@ final class ReportPanelControllerReportPanelGetTest extends RouteEntryTestCase
             'Published',
             'Description',
             '# Body',
-            TestProjects::local()->id,
+            TestProjectFactory::local()->id,
         ))->get();
 
         return RouteCall::as(Caller::User)->parameters(['recordKey' => $record->number]);

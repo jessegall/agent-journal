@@ -10,13 +10,13 @@ use App\Resolvers\Skills\Scopes\VisibleSkillScope;
 use App\Resolvers\Skills\SkillResolver;
 use App\Resolvers\Skills\SkillRevisionResolver;
 use App\Skills\Data\SkillRevisionResult;
-use App\Skills\StoredSkillWrites;
+use App\Skills\StoredSkillWriter;
 use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class RestoreSkillHandler implements CommandHandler
 {
     public function __construct(
-        private StoredSkillWrites $writes,
+        private StoredSkillWriter $writes,
         #[Resolver]
         private SkillResolver $skillResolver,
         #[Resolver]

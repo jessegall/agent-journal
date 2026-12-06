@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\Bus;
 
 use App\Bus\CommandCall;
-use App\Bus\CommandTargets;
+use App\Bus\CommandTargetAuthorizer;
 use App\Bus\Contracts\CommandEnd;
 use App\Bus\Contracts\RequestKey;
 use App\Support\CommandRegistry;
@@ -36,7 +36,7 @@ final class CommandRecorder implements CommandEnd
     private array $replies = [];
 
     public function __construct(
-        private readonly CommandTargets $targets,
+        private readonly CommandTargetAuthorizer $targets,
         private readonly CommandRegistry $registry,
         // The request key is scoped to each request, so the one of the request running now is read when it records.
         private readonly Container $container,

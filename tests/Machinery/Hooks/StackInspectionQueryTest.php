@@ -6,10 +6,10 @@ namespace Tests\Machinery\Hooks;
 
 use App\States\StackInspectionQuery;
 use Tests\Fixtures\Hooks\ScriptedState;
-use Tests\Fixtures\Hooks\SubjectIds;
+use Tests\Fixtures\Hooks\SubjectId;
 use Tests\Support\CommittedHookStack;
 use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 use Tests\TestCase;
 
 #[TestsMachinery(StackInspectionQuery::class)]
@@ -31,11 +31,11 @@ final class StackInspectionQueryTest extends TestCase
         $stdout = $this->replyStop();
 
         $inspection = $this->actingAs($this->journal->owner()->ownerUser())->getJson(
-            '/hooks/stacks/'.TestIds::of(1).'/'.TestIds::of(10),
+            '/hooks/stacks/'.TestId::of(1).'/'.TestId::of(10),
         )->assertOk()->json();
 
         $this->assertSame(
-            [TestIds::of(1), TestIds::of(10), 'active'],
+            [TestId::of(1), TestId::of(10), 'active'],
             [$inspection['agentId'], $inspection['sessionId'], $inspection['status']],
         );
         $this->assertSame(
@@ -51,9 +51,9 @@ final class StackInspectionQueryTest extends TestCase
             ],
             array_column($inspection['frames'], 'typeKey'),
         );
-        $session = ['id' => TestIds::of(10), 'runNumber' => 0];
+        $session = ['id' => TestId::of(10), 'runNumber' => 0];
         $this->assertSame(
-            [$session, $session, $session, $session, $session, $session, ['id' => SubjectIds::of('42'), 'runNumber' => 1], null],
+            [$session, $session, $session, $session, $session, $session, ['id' => SubjectId::of('42'), 'runNumber' => 1], null],
             array_column($inspection['frames'], 'subject'),
         );
         $this->assertSame([true, false, false, false, false, false, false, false], array_column($inspection['frames'], 'isBottom'));
@@ -67,7 +67,7 @@ final class StackInspectionQueryTest extends TestCase
         $this->replyStop();
 
         $steps = $this->actingAs($this->journal->owner()->ownerUser())->getJson(
-            '/hooks/stacks/'.TestIds::of(1).'/'.TestIds::of(10),
+            '/hooks/stacks/'.TestId::of(1).'/'.TestId::of(10),
         )->json('lastCall.steps');
 
         $this->assertSame([['guide', 'delegate'], ['test.tasks', 'deny']], array_map(
@@ -79,7 +79,7 @@ final class StackInspectionQueryTest extends TestCase
     public function test_a_stack_without_replied_calls_shows_no_last_call(): void
     {
         $inspection = $this->actingAs($this->journal->owner()->ownerUser())->getJson(
-            '/hooks/stacks/'.TestIds::of(1).'/'.TestIds::of(10),
+            '/hooks/stacks/'.TestId::of(1).'/'.TestId::of(10),
         )->assertOk()->json();
 
         $this->assertArrayNotHasKey('lastCall', $inspection);

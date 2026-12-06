@@ -17,7 +17,7 @@ use App\Sessions\Events\SessionOpened;
 use App\Sessions\Events\SessionTurnRecorded;
 use App\States\Attributes\StateType;
 use App\States\Decisions\RecoveryOffer;
-use App\States\Decisions\RecoveryOffers;
+use App\States\Decisions\RecoveryOfferList;
 use App\States\StartPayloads\InboxReading;
 use App\States\StartPayloads\ReplyMessageStart;
 use App\States\StartPayloads\SessionStart;
@@ -39,13 +39,13 @@ final class MessageRootState extends SessionRootState
         parent::__construct($start);
     }
 
-    public function onMessageSent(MessageSent $event): RecoveryOffers
+    public function onMessageSent(MessageSent $event): RecoveryOfferList
     {
         if ($event->sender->isAgentOf($this->target->agentId)) {
-            return RecoveryOffers::none();
+            return RecoveryOfferList::none();
         }
 
-        return new RecoveryOffers($this->recoverSent($event->inboxId, $event->messageId));
+        return new RecoveryOfferList($this->recoverSent($event->inboxId, $event->messageId));
     }
 
     /**
@@ -67,13 +67,13 @@ final class MessageRootState extends SessionRootState
         yield new RecoveryOffer($reader, $attention);
     }
 
-    public function onMessageWorkGranted(MessageWorkGranted $event): RecoveryOffers
+    public function onMessageWorkGranted(MessageWorkGranted $event): RecoveryOfferList
     {
         if (! $event->reader->isAgentOf($this->target->agentId)) {
-            return RecoveryOffers::none();
+            return RecoveryOfferList::none();
         }
 
-        return new RecoveryOffers($this->recoverGranted($event->inboxId, $event->messageId));
+        return new RecoveryOfferList($this->recoverGranted($event->inboxId, $event->messageId));
     }
 
     /**
@@ -97,24 +97,24 @@ final class MessageRootState extends SessionRootState
         }
     }
 
-    public function onSessionOpened(SessionOpened $event): RecoveryOffers
+    public function onSessionOpened(SessionOpened $event): RecoveryOfferList
     {
         if (! $event->stackTarget()->isSameAs($this->target)) {
-            return RecoveryOffers::none();
+            return RecoveryOfferList::none();
         }
 
-        return new RecoveryOffers($this->recoverWork());
+        return new RecoveryOfferList($this->recoverWork());
     }
 
-    public function onSessionTurnRecorded(SessionTurnRecorded $event): RecoveryOffers
+    public function onSessionTurnRecorded(SessionTurnRecorded $event): RecoveryOfferList
     {
         $isSelfExit = $event->sessionId === $this->target->sessionId && $event->status === SessionTurnStatus::Exited;
 
         if (! $isSelfExit) {
-            return RecoveryOffers::none();
+            return RecoveryOfferList::none();
         }
 
-        return new RecoveryOffers($this->recoverWork());
+        return new RecoveryOfferList($this->recoverWork());
     }
 
     /**

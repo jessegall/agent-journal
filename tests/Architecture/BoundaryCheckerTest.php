@@ -11,7 +11,7 @@ use Tests\Architecture\Support\BoundaryReport;
 use Tests\Architecture\Support\NamesUsedAnywhere;
 use Tests\Architecture\Support\NameType;
 use Tests\Architecture\Support\NameUse;
-use Tests\Architecture\Support\ProjectRoots;
+use Tests\Architecture\Support\ProjectRootList;
 use Tests\Architecture\Support\Violation;
 use Tests\Architecture\Support\ViolationType;
 use Tests\Fixtures\Boundary\Chat\ChatDomain;
@@ -208,9 +208,9 @@ final class BoundaryCheckerTest extends TestCase
         return DomainRegistry::from([ChatDomain::class, TasksDomain::class, PlansDomain::class]);
     }
 
-    private function roots(): ProjectRoots
+    private function roots(): ProjectRootList
     {
-        return ProjectRoots::fromComposer(dirname(__DIR__, 2).'/composer.json');
+        return ProjectRootList::fromComposer(dirname(__DIR__, 2).'/composer.json');
     }
 
     private function fixtureFolder(): string

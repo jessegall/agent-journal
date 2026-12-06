@@ -8,7 +8,7 @@ use App\Actors\ActorReference;
 use App\Bus\Exceptions\CommandInputInvalid;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Events\InboxOpened;
-use App\Inboxes\Exceptions\InvalidInboxMembers;
+use App\Inboxes\Exceptions\InvalidInboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use Illuminate\Support\Facades\Event;
@@ -66,7 +66,7 @@ final class OpenInboxTest extends TestCase
 
     public function test_an_opener_outside_the_members_is_refused(): void
     {
-        $this->assertThrows(fn () => $this->open(['Planner', 'Builder'], 'Theirs'), InvalidInboxMembers::class);
+        $this->assertThrows(fn () => $this->open(['Planner', 'Builder'], 'Theirs'), InvalidInboxMemberGroup::class);
     }
 
     public function test_a_member_named_twice_or_an_unknown_actor_is_refused(): void
@@ -79,7 +79,7 @@ final class OpenInboxTest extends TestCase
         );
         $this->assertThrows(
             fn () => $this->journal->run(new OpenInboxCommand([$owner, ActorReference::forAgent(self::UNKNOWN_AGENT)])),
-            InvalidInboxMembers::class,
+            InvalidInboxMemberGroup::class,
         );
     }
 

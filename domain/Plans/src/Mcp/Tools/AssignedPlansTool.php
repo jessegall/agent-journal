@@ -7,12 +7,12 @@ namespace Domain\Plans\Mcp\Tools;
 use App\Mcp\Contracts\NumberedPageReader as NumberedPageReaderContract;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ListedPage;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalReadTool;
 use App\Support\NumberedPage;
 use Domain\Plans\Contracts\PlanRepository;
 use Domain\Plans\Data\PlanCardData;
-use Domain\Plans\Dtos\AssignedPlanFilters;
+use Domain\Plans\Dtos\AssignedPlanFilter;
 use Domain\Plans\Enums\PlanStatus;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -43,31 +43,31 @@ final class AssignedPlansTool extends JournalReadTool
         ];
     }
 
-    protected function read(ToolArguments $arguments): ToolResult
+    protected function read(ToolArgumentSet $arguments): ToolResult
     {
         return $this->pages->reply(
             $this->name(),
             $arguments,
-            fn (ToolArguments $initialArguments) => [
+            fn (ToolArgumentSet $initialArguments) => [
                 'search' => $initialArguments->optionalString('search'),
                 'states' => $initialArguments->stateValues(PlanStatus::class),
                 'page' => $initialArguments->positiveIntegerOr('page', 1),
                 'per_page' => $initialArguments->positiveIntegerOr('per_page', 20, NumberedPage::LARGEST_SIZE),
             ],
-            fn (ToolArguments $filters) => $this->page(self::filtersOf($filters)),
+            fn (ToolArgumentSet $filters) => $this->page(self::filtersOf($filters)),
         );
     }
 
-    private static function filtersOf(ToolArguments $filters): AssignedPlanFilters
+    private static function filtersOf(ToolArgumentSet $filters): AssignedPlanFilter
     {
         $search = $filters->optionalString('search');
         $states = array_map(PlanStatus::from(...), $filters->list('states'));
         $page = new NumberedPage($filters->positiveInteger('page'), $filters->positiveInteger('per_page'));
 
-        return new AssignedPlanFilters(search: $search, states: $states, page: $page);
+        return new AssignedPlanFilter(search: $search, states: $states, page: $page);
     }
 
-    private function page(AssignedPlanFilters $filters): ListedPage
+    private function page(AssignedPlanFilter $filters): ListedPage
     {
         $assignedPlanPage = $this->plans->assignedToCaller($filters);
         $cards = [];

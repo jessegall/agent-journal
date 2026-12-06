@@ -10,7 +10,7 @@ use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Data\ProposalReceipt;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\RuleProposalRefused;
-use App\Shell\ProposalChecks;
+use App\Shell\ProposalCheck;
 use App\Shell\ShellRuleProposalService;
 use App\Support\Resolver\Attributes\Locked;
 
@@ -23,7 +23,7 @@ final readonly class ProposeShellRuleHandler implements CommandHandler
 {
     public function __construct(
         private ProcessAdministration $administration,
-        private ProposalChecks $checks,
+        private ProposalCheck $checks,
         private ShellRuleProposalService $proposals,
         #[Locked]
         private ShellRequestResolver $shellRequestResolver,

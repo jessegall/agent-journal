@@ -12,7 +12,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Exceptions\RuleMissing;
 use Domain\Rules\Models\Rule;
@@ -38,9 +38,9 @@ use PhpOption\Option;
  * @method static RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule> pageById(RecordPage $page, string ...$ids)
  * @method static RuleResolver<string> ownerKeyFor(string $id)
  * @method static RuleResolver<list<Rule>> activeOldestFirst()
- * @method static ScopedRecords<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>> numbered(int $number)
- * @method static ScopedRecords<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>> newestFirst()
- * @method static ScopedRecords<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>> listedPage(string $search, list<RuleStatus> $statuses, int $page, int $size)
+ * @method static ScopedRecordSelection<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>> numbered(int $number)
+ * @method static ScopedRecordSelection<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>> newestFirst()
+ * @method static ScopedRecordSelection<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>> listedPage(string $search, list<RuleStatus> $statuses, int $page, int $size)
  * @method static RuleResolver<int> countListed(string $search, list<RuleStatus> $statuses)
  * @method static RuleResolver<bool> isAnyAwaitingReview()
  * @method static RuleResolver<int> countActive()
@@ -94,9 +94,9 @@ class RuleResolver extends ModelResolver implements SubjectResolver
     /**
      * The rule with this journal number.
      *
-     * @return ScopedRecords<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>>
+     * @return ScopedRecordSelection<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>>
      */
-    protected static function scopeNumbered(int $number): ScopedRecords
+    protected static function scopeNumbered(int $number): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->numberedInJournal($number));
     }
@@ -104,9 +104,9 @@ class RuleResolver extends ModelResolver implements SubjectResolver
     /**
      * Every rule, newest first.
      *
-     * @return ScopedRecords<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>>
+     * @return ScopedRecordSelection<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>>
      */
-    protected static function scopeNewestFirst(): ScopedRecords
+    protected static function scopeNewestFirst(): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }
@@ -115,9 +115,9 @@ class RuleResolver extends ModelResolver implements SubjectResolver
      * One page of the rules that match the search and statuses, newest first.
      *
      * @param  list<RuleStatus>  $statuses
-     * @return ScopedRecords<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>>
+     * @return ScopedRecordSelection<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>>
      */
-    protected static function scopeListedPage(string $search, array $statuses, int $page, int $size): ScopedRecords
+    protected static function scopeListedPage(string $search, array $statuses, int $page, int $size): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->matching($search)

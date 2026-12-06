@@ -14,7 +14,7 @@ use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Events\TaskCheckRecorded;
 use Domain\Tasks\Exceptions\TaskCheckRefused;
 use Domain\Tasks\Models\TaskCheck;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\TestCase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
@@ -23,7 +23,7 @@ use PhpOption\Option;
 use PhpOption\Some;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 
 /**
  * A worker makes a process run it opened a check of its current task run, once; a run of another caller and the
@@ -66,7 +66,7 @@ final class RunTaskCheckTest extends TestCase
 
         $this->actorsAre([
             $ownerCheckId => ActorReference::of($this->journal->ownerUser()),
-            $other => ActorReference::ofClass(User::class, TestIds::of(9)),
+            $other => ActorReference::ofClass(User::class, TestId::of(9)),
         ]);
 
         $this->journal->actAsUserId($this->journal->ownerUser()->id);
@@ -117,8 +117,8 @@ final class RunTaskCheckTest extends TestCase
         $this->app->make(CommandBus::class)->run($command);
     }
 
-    private function tasks(): TaskFixtures
+    private function tasks(): TaskFixtureBuilder
     {
-        return $this->journal->fixtures(TaskFixtures::class);
+        return $this->journal->fixtures(TaskFixtureBuilder::class);
     }
 }

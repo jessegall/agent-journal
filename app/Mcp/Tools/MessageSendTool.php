@@ -6,7 +6,7 @@ namespace App\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\Command;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -30,7 +30,7 @@ final class MessageSendTool extends MessageWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): Command
+    protected function command(ToolArgumentSet $arguments): Command
     {
         $inboxId = $arguments->text('inbox_id');
         $body = $arguments->text('body');

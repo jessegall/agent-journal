@@ -7,7 +7,7 @@ namespace Tests\Commands\Shell;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
 use App\Shell\Data\ArgumentGrammar;
-use App\Shell\Data\ProgramSpellings;
+use App\Shell\Data\ProgramSpelling;
 use App\Shell\Data\ProposalReceipt;
 use App\Shell\Data\RuleScope;
 use App\Shell\Data\ShellClassSet;
@@ -25,7 +25,7 @@ use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleRevision;
 use App\Shell\Models\ShellRequest;
 use App\Shell\ShellRuleRegistry;
-use Tests\Fixtures\Processes\AcmeDeclarations;
+use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -53,7 +53,7 @@ final class ProposeShellRuleTest extends TestCase
     {
         $request = $this->openRequest('agent-1', RequestPauseReason::UnknownCommand);
 
-        $receipt = $this->propose('agent-1', $request, 'request-1', AcmeDeclarations::proposedVerify());
+        $receipt = $this->propose('agent-1', $request, 'request-1', AcmeDeclaration::proposedVerify());
 
         $this->assertSame(ProposalStatus::Pending, $receipt->status);
         $this->assertSame([], $receipt->missingFields);
@@ -67,7 +67,7 @@ final class ProposeShellRuleTest extends TestCase
         $request = $this->openRequest('agent-1', RequestPauseReason::UnknownCommand);
         $unproven = ShellRule::forCheck(
             'project.acme.verify',
-            new ProgramSpellings('acme'),
+            new ProgramSpelling('acme'),
             ['verify'],
             ArgumentGrammar::none(),
             ShellClassSet::of(ShellClass::Read),
@@ -75,7 +75,7 @@ final class ProposeShellRuleTest extends TestCase
             ToolType::Other,
         )->ownedBy(RuleScope::project(), 1);
 
-        $receipt = $this->propose('agent-1', $request, 'request-1', AcmeDeclarations::proposed($unproven));
+        $receipt = $this->propose('agent-1', $request, 'request-1', AcmeDeclaration::proposed($unproven));
 
         $this->assertSame(ProposalStatus::Draft, $receipt->status);
         $this->assertSame(['contracts.0.exits'], $receipt->missingFields);
@@ -84,14 +84,14 @@ final class ProposeShellRuleTest extends TestCase
 
     public function test_a_command_known_as_a_check_cannot_be_relabelled_as_ordinary(): void
     {
-        $ordinary = AcmeDeclarations::proposed($this->ordinary());
+        $ordinary = AcmeDeclaration::proposed($this->ordinary());
         $readerRequest = $this->openRequest('agent-1', RequestPauseReason::ReaderRequired);
         $this->assertThrows(
             fn () => $this->propose('agent-1', $readerRequest, 'request-1', $ordinary),
             RuleProposalRefused::class,
         );
 
-        $this->app->instance(ShellRuleRegistry::class, ShellRuleRegistry::from([AcmeDeclarations::verify()]));
+        $this->app->instance(ShellRuleRegistry::class, ShellRuleRegistry::from([AcmeDeclaration::verify()]));
         $unknownRequest = $this->openRequest('agent-2', RequestPauseReason::UnknownCommand);
         $this->assertThrows(
             fn () => $this->propose('agent-2', $unknownRequest, 'request-2', $ordinary),
@@ -104,12 +104,12 @@ final class ProposeShellRuleTest extends TestCase
     {
         $request = $this->openRequest('agent-1', RequestPauseReason::UnknownCommand);
 
-        $first = $this->propose('agent-1', $request, 'request-1', AcmeDeclarations::proposedVerify());
-        $again = $this->propose('agent-1', $request, 'request-1', AcmeDeclarations::proposedVerify());
+        $first = $this->propose('agent-1', $request, 'request-1', AcmeDeclaration::proposedVerify());
+        $again = $this->propose('agent-1', $request, 'request-1', AcmeDeclaration::proposedVerify());
 
         $this->assertSame($first->proposalId, $again->proposalId);
         $this->assertSame(1, RuleProposal::query()->count());
-        $other = new ProposedRule(AcmeDeclarations::verify(), '', []);
+        $other = new ProposedRule(AcmeDeclaration::verify(), '', []);
         $this->assertThrows(
             fn () => $this->propose('agent-1', $request, 'request-1', $other),
             RuleProposalRefused::class,
@@ -120,7 +120,7 @@ final class ProposeShellRuleTest extends TestCase
     {
         return ShellRule::forProgram(
             'project.acme.verify',
-            new ProgramSpellings('acme'),
+            new ProgramSpelling('acme'),
             ['verify'],
             ArgumentGrammar::none(),
             ShellClassSet::of(ShellClass::Read),

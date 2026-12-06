@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Tests\Unit\Processes;
 
 use App\Bus\Classification\CommandClassifier;
-use App\Bus\Classification\RedirectFacts;
+use App\Bus\Classification\RedirectFact;
 use App\Bus\Contracts\PipelineRunner as PipelineRunnerContract;
 use App\Bus\Pipelines\Support\PipelineRunner;
 use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
 use App\Shell\Data\ArgumentGrammar;
-use App\Shell\Data\ProgramSpellings;
+use App\Shell\Data\ProgramSpelling;
 use App\Shell\Data\ShellClassSet;
 use App\Shell\Data\ShellRule;
 use App\Shell\Dtos\Classification;
@@ -19,10 +19,10 @@ use App\Shell\Dtos\UnresolvedFact;
 use App\Shell\Enums\OperandType;
 use App\Shell\Enums\ShellClass;
 use App\Shell\Enums\UnresolvedType;
-use App\Shell\PackageScripts;
-use App\Shell\ProgramClassifiers;
-use App\Shell\ProgramNames;
-use App\Shell\Rules\BuiltIn\WrapperShellRules;
+use App\Shell\PackageScriptFinder;
+use App\Shell\ProgramClassifierRegistry;
+use App\Shell\ProgramNameResolver;
+use App\Shell\Rules\BuiltIn\WrapperShellRuleSet;
 use App\Shell\ShellRuleRegistry;
 use App\Support\Reflection\CatalogueReflectorFactory;
 use App\Support\Reflection\Contracts\ReflectorFactory;
@@ -164,21 +164,21 @@ final class TreeClassifierTest extends TestCase
         $rules = ShellRuleRegistry::from([
             ShellRule::forProgram(
                 'core.cat',
-                new ProgramSpellings('cat'),
+                new ProgramSpelling('cat'),
                 [],
                 ArgumentGrammar::operands(OperandType::Path)->repeating(),
                 ShellClassSet::of(ShellClass::Read),
             ),
             ShellRule::forProgram(
                 'core.rm',
-                new ProgramSpellings('rm'),
+                new ProgramSpelling('rm'),
                 [],
                 ArgumentGrammar::operands(OperandType::Path)->repeating()->endingOptionsAtDoubleDash(),
                 ShellClassSet::of(ShellClass::Delete),
             ),
             ShellRule::forProgram(
                 'core.echo',
-                new ProgramSpellings('echo'),
+                new ProgramSpelling('echo'),
                 [],
                 ArgumentGrammar::operands(OperandType::Text)->repeating(),
                 ShellClassSet::none(),
@@ -187,12 +187,12 @@ final class TreeClassifierTest extends TestCase
 
         return new CommandClassifier(
             $rules,
-            new ProgramNames(),
-            new RedirectFacts(),
-            new WrapperShellRules(),
+            new ProgramNameResolver(),
+            new RedirectFact(),
+            new WrapperShellRuleSet(),
             $parser,
-            new ProgramClassifiers(),
-            new PackageScripts(),
+            new ProgramClassifierRegistry(),
+            new PackageScriptFinder(),
         )->classify($tree, new ExecutionContext(ShellDialect::Bash, '/work', '/work'));
     }
 }

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Http\Navigation\DeclaredPages;
+use App\Http\Navigation\DeclaredPageCatalogue;
 use Domain\Documents\Http\Controllers\CloseDraftPageController;
 use Domain\Documents\Http\Controllers\CreateDocumentPageController;
 use Domain\Documents\Http\Controllers\CreateReportPageController;
@@ -24,40 +24,40 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Documents'])->
 
     Route::get('documents', [DocumentsController::class, 'index'])
         ->name('documents.library')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
     Route::get('documents/docs/{document}', [DocumentsController::class, 'document'])
         ->name('documents.document')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
     // Each tab of a document or report beside its text has its own address.
     Route::get('documents/docs/{document}/history', [DocumentsController::class, 'documentHistory'])
         ->name('documents.document-history')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
     Route::get('documents/docs/{document}/links', [DocumentsController::class, 'documentLinks'])
         ->name('documents.document-links')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
     Route::get('documents/docs/{document}/details', [DocumentsController::class, 'documentDetails'])
         ->name('documents.document-details')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
     Route::get('documents/reports/{report}/links', [DocumentsController::class, 'reportLinks'])
         ->name('documents.report-links')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
     Route::get('documents/reports/{report}/details', [DocumentsController::class, 'reportDetails'])
         ->name('documents.report-details')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
     Route::get('documents/docs/{document}/revisions/{revision}', [DocumentsController::class, 'revision'])
         ->name('documents.revision')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
     Route::get('documents/reports/{report}', [DocumentsController::class, 'report'])
         ->name('documents.report')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
     Route::post('documents/docs', CreateDocumentPageController::class)
         ->name('documents.create-document');

@@ -18,7 +18,7 @@ final class ReadCountMeasurement extends Dto
      */
     public function __construct(
         public readonly string $label,
-        public readonly ReadCounts $counts,
+        public readonly ReadCount $counts,
         public readonly mixed $measuredOutput,
     ) {}
 }

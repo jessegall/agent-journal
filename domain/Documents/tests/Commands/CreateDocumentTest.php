@@ -11,7 +11,7 @@ use Domain\Documents\Exceptions\DraftMarkdownInvalid;
 use Domain\Documents\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * A document starts with Markdown it can be published with again: what its own draft could never close is refused.
@@ -41,7 +41,7 @@ final class CreateDocumentTest extends TestCase
 
     public function test_a_document_starts_with_its_first_revision(): void
     {
-        $created = $this->bus()->run(new CreateDocumentCommand('Design', 'What we build', self::GOOD_TEXT, TestProjects::local()->id))->get();
+        $created = $this->bus()->run(new CreateDocumentCommand('Design', 'What we build', self::GOOD_TEXT, TestProjectFactory::local()->id))->get();
 
         $this->assertSame(self::GOOD_TEXT, $this->app->make(DocumentRepository::class)->show($created->number)->body);
     }
@@ -49,7 +49,7 @@ final class CreateDocumentTest extends TestCase
     public function test_markdown_its_draft_could_never_close_is_refused(): void
     {
         $this->assertThrows(
-            fn () => $this->bus()->run(new CreateDocumentCommand('Design', 'What we build', "## Checked\n", TestProjects::local()->id)),
+            fn () => $this->bus()->run(new CreateDocumentCommand('Design', 'What we build', "## Checked\n", TestProjectFactory::local()->id)),
             DraftMarkdownInvalid::class,
         );
     }

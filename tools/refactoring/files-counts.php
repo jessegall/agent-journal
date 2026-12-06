@@ -11,17 +11,17 @@ declare(strict_types=1);
  */
 
 use App\Support\Files;
-use App\Support\Files\ClosedFolders;
+use App\Support\Files\ClosedFolderList;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Exceptions\DepthTooDeep;
-use App\Support\Files\FileContents;
+use App\Support\Files\FileContentCache;
 use App\Support\Files\FileWriter;
 use App\Support\Files\FolderWalker;
 use App\Support\Files\PathConfinement;
-use App\Support\Files\RootFolderPaths;
-use App\Support\Files\RootFolderSettings;
+use App\Support\Files\RootFolderPathReader;
+use App\Support\Files\RootFolderSettingReader;
 use App\Support\ProjectCode;
 use Illuminate\Config\Repository;
 use Illuminate\Filesystem\Filesystem;
@@ -49,10 +49,10 @@ mkdir($folder.'/deep/'.implode('/', array_map(fn (int $level) => "level-{$level}
 sleep(2);
 
 $config = new Repository(['journal' => ['files' => ['rootFolders' => ['project' => $folder, 'temporary' => $folder]]]]);
-$roots = new RootFolderPaths(new RootFolderSettings($config));
-$closed = new ClosedFolders($roots);
+$roots = new RootFolderPathReader(new RootFolderSettingReader($config));
+$closed = new ClosedFolderList($roots);
 $confinement = new PathConfinement($roots, $closed);
-$contents = new FileContents(CACHED_BYTES, LARGEST_CACHED_FILE);
+$contents = new FileContentCache(CACHED_BYTES, LARGEST_CACHED_FILE);
 $walker = new FolderWalker($roots, $closed, $confinement);
 $files = new Files($roots, $confinement, $contents, $walker, ProjectCode::over($folder), new FileWriter());
 

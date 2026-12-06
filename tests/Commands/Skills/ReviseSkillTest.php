@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Skills;
 
-use App\Access\AccessSettings;
+use App\Access\AccessConfiguration;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandAdmissionRefused;
@@ -19,8 +19,8 @@ use App\Skills\Models\Skill;
 use App\Skills\Models\SkillRevision;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestActors;
-use Tests\Support\TestIds;
+use Tests\Support\TestActorFactory;
+use Tests\Support\TestId;
 use Tests\TestCase;
 use Throwable;
 
@@ -52,7 +52,7 @@ final class ReviseSkillTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->actAsUserId(TestIds::of(7));
+        $this->journal->actAsUserId(TestId::of(7));
     }
 
     public function test_create_gives_revision_1_and_revise_gives_2_keeping_1_readable(): void
@@ -86,9 +86,9 @@ final class ReviseSkillTest extends TestCase
 
     public function test_an_agent_is_refused_a_revision_and_nothing_is_written(): void
     {
-        $this->app->instance(AccessSettings::class, TestActors::accessSettings(7));
+        $this->app->instance(AccessConfiguration::class, TestActorFactory::accessSettings(7));
         $start = $this->journal->signedStart('Writer');
-        $this->journal->actAsUserId(TestIds::of(7));
+        $this->journal->actAsUserId(TestId::of(7));
         $created = $this->app->make(CommandBus::class)->run(
             new CreateSkillCommand(
                 'user-review-notes',

@@ -6,7 +6,7 @@ namespace App\Agents\States\EventDelivery;
 
 use App\Drivers\Hooks\StateEvents\StateEventActivity;
 use App\States\Declarations\StateMethod;
-use App\States\Declarations\StateMethods;
+use App\States\Declarations\StateMethodRegistry;
 use App\States\Engine\Enums\CommandOriginStatus;
 use App\States\Frames\Frame;
 use App\States\SelectedStateMethod;
@@ -18,10 +18,10 @@ use App\States\StateMethodSelector;
 final readonly class StateEventOriginGuard
 {
     public function __construct(
-        private StateEventStacks $stacks,
+        private StateEventStackRestorer $stacks,
         private StateMethodSelector $selector,
         private StateEventActivity $activity,
-        private StateMethods $methods,
+        private StateMethodRegistry $methods,
     ) {}
 
     public function check(StateEventOrigin $origin): CommandOriginStatus

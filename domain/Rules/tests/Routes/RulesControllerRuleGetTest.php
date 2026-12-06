@@ -7,7 +7,7 @@ namespace Domain\Rules\Tests\Routes;
 use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Http\Layouts\Rules\RulesPageLayout;
 use Domain\Rules\RulesDomain;
-use Domain\Rules\Tests\Fixtures\RuleFixtures;
+use Domain\Rules\Tests\Fixtures\RuleFixtureBuilder;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -25,7 +25,7 @@ final class RulesControllerRuleGetTest extends GuardedRouteEntryTestCase
     public function test_the_page_sends_the_rules_its_search_finds_as_its_layout_with_the_chosen_one(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $rules = $journal->fixtures(RuleFixtures::class)
+        $rules = $journal->fixtures(RuleFixtureBuilder::class)
             ->proposedRule('Tidy', 'Keep the service tidy', 'Owner')
             ->proposedRule('Quiet', 'Speak softly', 'Owner');
         $id = $rules->ruleCalled('Tidy')->id;

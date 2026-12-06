@@ -15,7 +15,7 @@ use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\ChatData;
 use Domain\Chat\Data\ScriptEditorChatData;
 use Domain\Chat\Support\AgentChatSummary;
-use Domain\Chat\Support\ChatAgents;
+use Domain\Chat\Support\ChatAgentReader;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Spatie\LaravelData\Optional;
 
@@ -24,7 +24,7 @@ final readonly class ScriptEditorChat
     public function __construct(
         private CurrentActor $actors,
         private UrlGenerator $urls,
-        private ChatAgents $agents,
+        private ChatAgentReader $agents,
         private ChatWindowReader $pages,
         #[Resolver]
         private ScriptEditorBindingResolver $scriptEditorBindingResolver,

@@ -16,7 +16,7 @@ use Tests\Support\ScanCache\ScanCache;
  */
 final readonly class NamesUsedAnywhere implements FileScan
 {
-    public function __construct(private ProjectRoots $roots) {}
+    public function __construct(private ProjectRootList $roots) {}
 
     /**
      * Every name the files use, read through ScanCache.
@@ -24,7 +24,7 @@ final readonly class NamesUsedAnywhere implements FileScan
      * @param  list<string>  $files
      * @return list<NameUse>
      */
-    public static function usesIn(array $files, ProjectRoots $roots): array
+    public static function usesIn(array $files, ProjectRootList $roots): array
     {
         return ScanCache::findings(new self($roots), $files);
     }

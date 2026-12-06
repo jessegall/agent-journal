@@ -11,7 +11,7 @@ use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Contracts\Attachments\AttachmentReader as AttachmentReaderContract;
 use Domain\Documents\Resolvers\TextUploadChunkResolver;
 use Domain\Documents\Resolvers\TextUploadResolver;
-use Domain\Documents\Support\Mcp\PublicationChunks;
+use Domain\Documents\Support\Mcp\PublicationChunker;
 
 final readonly class AttachmentReader implements AttachmentReaderContract
 {
@@ -19,7 +19,7 @@ final readonly class AttachmentReader implements AttachmentReaderContract
 
     public function __construct(
         private ContinuationCodecContract $continuations,
-        private PublicationChunks $chunks,
+        private PublicationChunker $chunks,
         #[Resolver]
         private TextUploadResolver $textUploadResolver,
     ) {}

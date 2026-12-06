@@ -6,7 +6,7 @@ namespace App\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Shell\Commands\WriteShellCommandReader\WriteShellCommandReaderCommand;
 use App\Shell\Data\ReaderDefinition;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -36,7 +36,7 @@ final class ShellCommandWriteReaderTool extends JournalWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): WriteShellCommandReaderCommand
+    protected function command(ToolArgumentSet $arguments): WriteShellCommandReaderCommand
     {
         $program = $arguments->text('program');
         $reader = $arguments->data('definition', ReaderDefinition::class);

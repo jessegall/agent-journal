@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\RawLockScan;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -29,7 +29,7 @@ final class RawLockTest extends TestCase
     {
         $found = [];
 
-        foreach (ScanCache::findingsInFolders(new RawLockScan(), [app_path(), ...DomainFiles::domainCode()]) as $path => $lines) {
+        foreach (ScanCache::findingsInFolders(new RawLockScan(), [app_path(), ...DomainFileReader::domainCode()]) as $path => $lines) {
             $relative = self::relativeOf($path);
 
             if (! str_starts_with($relative, self::BUILDER_FOLDER)) {

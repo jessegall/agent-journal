@@ -6,7 +6,7 @@ namespace App\Records\Numbers;
 
 use App\Records\Contracts\ReferenceRecognizer;
 use App\Records\Dtos\RecognizedReference;
-use App\Search\Dtos\SearchWords;
+use App\Search\Dtos\SearchText;
 
 /**
  * Recognizes a whole input that is a numbered record's reference as the journal writes it, such as task 2241 or
@@ -25,7 +25,7 @@ abstract readonly class NumberedReferenceRecognizer implements ReferenceRecogniz
     {
         $pattern = '/^'.preg_quote($this->word(), '/').' ('.self::NUMBER_PATTERN.')$/';
 
-        if (preg_match($pattern, SearchWords::fold(trim($input)), $match) !== 1) {
+        if (preg_match($pattern, SearchText::fold(trim($input)), $match) !== 1) {
             return null;
         }
 

@@ -9,7 +9,7 @@ use App\Profiles\Dtos\ProfileDefinition;
 use App\Profiles\Enums\CommandFolder;
 use App\Profiles\Enums\ScriptOperandType;
 use App\Profiles\Exceptions\ProfileDraftRefused;
-use App\Scripts\Contracts\InstructionRefusals;
+use App\Scripts\Contracts\InstructionRefusalCheck;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 #[TypeScript]
@@ -63,7 +63,7 @@ final class NamedCommand extends ScriptOperand
     }
 
     public function refusalFor(
-        InstructionRefusals $refusals,
+        InstructionRefusalCheck $refusals,
         ProfileDefinition $profile,
         string $keyword,
     ): string|null {

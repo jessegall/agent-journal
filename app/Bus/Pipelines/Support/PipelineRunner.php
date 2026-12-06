@@ -82,7 +82,7 @@ final class PipelineRunner implements PipelineRunnerContract
     {
         $container = Container::getInstance();
 
-        return $container->make(BuiltSteps::class)->remember($class, fn () => $this->build($container->make($class)));
+        return $container->make(BuiltStepCache::class)->remember($class, fn () => $this->build($container->make($class)));
     }
 
     /**

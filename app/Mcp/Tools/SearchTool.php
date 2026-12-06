@@ -6,7 +6,7 @@ namespace App\Mcp\Tools;
 
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\DeclaredSearch;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Search\Dtos\SearchRequest;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -36,7 +36,7 @@ final class SearchTool extends JournalReadTool
         ];
     }
 
-    protected function read(ToolArguments $arguments): ToolResult
+    protected function read(ToolArgumentSet $arguments): ToolResult
     {
         return $this->search->search($arguments);
     }

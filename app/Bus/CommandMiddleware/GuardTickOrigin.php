@@ -6,7 +6,7 @@ namespace App\Bus\CommandMiddleware;
 
 use App\Bus\CommandCall;
 use App\Bus\Contracts\CommandMiddleware;
-use App\States\Engine\TickOrigins;
+use App\States\Engine\TickOriginLock;
 use Closure;
 
 /**
@@ -16,7 +16,7 @@ use Closure;
  */
 final readonly class GuardTickOrigin implements CommandMiddleware
 {
-    public function __construct(private TickOrigins $origins) {}
+    public function __construct(private TickOriginLock $origins) {}
 
     public function handle(CommandCall $call, Closure $next): mixed
     {

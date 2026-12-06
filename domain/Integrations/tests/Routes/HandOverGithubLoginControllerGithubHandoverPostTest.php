@@ -10,8 +10,8 @@ use Domain\Integrations\Enums\CredentialSource;
 use Domain\Integrations\Exceptions\GithubHandoverRefused;
 use Domain\Integrations\IntegrationsDomain;
 use Domain\Integrations\Resolvers\IntegrationAccountResolver;
-use Domain\Integrations\Support\GithubRepositories;
-use Domain\Integrations\Tests\Fixtures\IntegrationFixtures;
+use Domain\Integrations\Support\GithubRepositoryReader;
+use Domain\Integrations\Tests\Fixtures\IntegrationFixtureBuilder;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\DomainBoot;
@@ -39,22 +39,22 @@ final class HandOverGithubLoginControllerGithubHandoverPostTest extends RouteEnt
     public function test_the_handed_over_login_connects_the_handovers_owner(): void
     {
         $journal = $this->journal->owner();
-        $journal->fixtures(IntegrationFixtures::class)->githubHandover('Owner');
+        $journal->fixtures(IntegrationFixtureBuilder::class)->githubHandover('Owner');
         $this->githubResponds('user.json', 200);
 
-        $this->handOver(IntegrationFixtures::HANDOVER_CODE)->assertOk();
+        $this->handOver(IntegrationFixtureBuilder::HANDOVER_CODE)->assertOk();
 
-        $account = $this->app->make(GithubRepositories::class)->connectedAccountOf($journal->actorCalled('Owner'));
+        $account = $this->app->make(GithubRepositoryReader::class)->connectedAccountOf($journal->actorCalled('Owner'));
         $this->assertSame(['octo-owner', CredentialSource::CliHandover], [$account->login, $account->source]);
     }
 
     public function test_a_token_github_refuses_connects_nothing(): void
     {
         $journal = $this->journal->owner();
-        $journal->fixtures(IntegrationFixtures::class)->githubHandover('Owner');
+        $journal->fixtures(IntegrationFixtureBuilder::class)->githubHandover('Owner');
         $this->githubResponds('user-refused.json', 401);
 
-        $this->handOver(IntegrationFixtures::HANDOVER_CODE)->assertUnprocessable();
+        $this->handOver(IntegrationFixtureBuilder::HANDOVER_CODE)->assertUnprocessable();
 
         $this->assertNull(IntegrationAccountResolver::githubFor($journal->actorCalled('Owner'))->optional()->resolve()->getOrElse(null));
     }
@@ -64,7 +64,7 @@ final class HandOverGithubLoginControllerGithubHandoverPostTest extends RouteEnt
         $this->journal->owner();
         Http::fake();
 
-        $response = $this->handOver(IntegrationFixtures::HANDOVER_CODE)->assertUnauthorized();
+        $response = $this->handOver(IntegrationFixtureBuilder::HANDOVER_CODE)->assertUnauthorized();
 
         $this->assertSame(GithubHandoverRefused::codeUnknown()->getMessage(), $response->getContent());
         Http::assertNothingSent();
@@ -77,11 +77,11 @@ final class HandOverGithubLoginControllerGithubHandoverPostTest extends RouteEnt
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner()->fixtures(IntegrationFixtures::class)->githubHandover('Owner');
+        $journal->owner()->fixtures(IntegrationFixtureBuilder::class)->githubHandover('Owner');
         $this->githubResponds('user.json', 200);
 
         return RouteCall::as(Caller::Public)
-            ->headers(['Authorization' => 'Bearer '.IntegrationFixtures::HANDOVER_CODE])
+            ->headers(['Authorization' => 'Bearer '.IntegrationFixtureBuilder::HANDOVER_CODE])
             ->payload(['token' => self::TOKEN])
             ->expects(HandOverGithubLoginCommand::class)
             ->reply(HandOverGithubLoginCommand::class, '01m8xmc94dngz5f91jwfys3r3n');

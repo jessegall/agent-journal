@@ -7,9 +7,9 @@ namespace Domain\Rules\Support\Mcp;
 use App\Mcp\Contracts\NumberedPageReader as NumberedPageReaderContract;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ListedPage;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Domain\Rules\Contracts\RuleRepository;
-use Domain\Rules\Dtos\RuleFilters;
+use Domain\Rules\Dtos\RuleFilter;
 use Domain\Rules\Enums\RuleStatus;
 
 final readonly class RulesListResult
@@ -18,28 +18,28 @@ final readonly class RulesListResult
 
     public function __construct(private RuleRepository $rules, private NumberedPageReaderContract $pages) {}
 
-    public function read(ToolArguments $arguments): ToolResult
+    public function read(ToolArgumentSet $arguments): ToolResult
     {
         return $this->pages->reply(
             self::TOOL,
             $arguments,
-            fn (ToolArguments $initialArguments) => [
+            fn (ToolArgumentSet $initialArguments) => [
                 'state' => $initialArguments->enumOr('state', RuleStatus::Active)->value,
                 'page' => $initialArguments->positiveIntegerOr('page', 1),
             ],
-            fn (ToolArguments $filters) => $this->page(self::filtersOf($filters)),
+            fn (ToolArgumentSet $filters) => $this->page(self::filtersOf($filters)),
         );
     }
 
-    private static function filtersOf(ToolArguments $filters): RuleFilters
+    private static function filtersOf(ToolArgumentSet $filters): RuleFilter
     {
         $page = $filters->positiveInteger('page');
         $status = $filters->enum('state', RuleStatus::class);
 
-        return new RuleFilters(page: $page, status: $status);
+        return new RuleFilter(page: $page, status: $status);
     }
 
-    private function page(RuleFilters $filters): ListedPage
+    private function page(RuleFilter $filters): ListedPage
     {
         $page = $this->rules->list($filters);
         $cards = [];
@@ -53,6 +53,6 @@ final readonly class RulesListResult
             ];
         }
 
-        return new ListedPage($cards, $page->page, RuleFilters::PAGE_SIZE, $page->total);
+        return new ListedPage($cards, $page->page, RuleFilter::PAGE_SIZE, $page->total);
     }
 }

@@ -71,7 +71,7 @@ final readonly class RecordSearch implements RecordSearchContract
         private SearchSourceCatalogue $eligibility,
         private SearchStateStore $states,
         private RecordRepository $records,
-        private SearchDiagnostics $diagnostics,
+        private SearchDiagnosticWriter $diagnostics,
         private Container $container,
     ) {}
 

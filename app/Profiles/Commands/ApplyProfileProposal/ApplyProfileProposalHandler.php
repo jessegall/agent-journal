@@ -11,7 +11,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Data\ActivatedProfile;
 use App\Profiles\Data\ProfileActivation;
 use App\Profiles\Data\ScriptDiff;
-use App\Profiles\Dtos\DraftExpectations;
+use App\Profiles\Dtos\DraftExpectation;
 use App\Profiles\Dtos\ProfileDefinition;
 use App\Profiles\Dtos\ProfileSettingsAmendment;
 use App\Profiles\Enums\ProfileChangeType;
@@ -102,7 +102,7 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
      * @param  list<string>  $keys
      * @return list<ScriptSource>
      */
-    private function draftSources(ProfileProposal $proposal, DraftExpectations $expected, array $keys): array
+    private function draftSources(ProfileProposal $proposal, DraftExpectation $expected, array $keys): array
     {
         ProfileDraft::createForKeys($keys);
         $drafts = $this->profileDraftResolver->lockedForProfiles($keys)->resolve();

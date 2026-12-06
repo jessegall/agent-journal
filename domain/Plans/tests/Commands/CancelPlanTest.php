@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Commands;
 
-use App\Access\AccessSettings;
+use App\Access\AccessConfiguration;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActorSetter;
@@ -20,7 +20,7 @@ use Domain\Plans\Events\PlanStarted;
 use Domain\Plans\Exceptions\PlanRevisionChanged;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PhaseTaskResolver;
-use Domain\Plans\Tests\Fixtures\PlanFixtures;
+use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\Fixtures\TestPhase;
 use Domain\Plans\Tests\Fixtures\TestPlan;
 use Domain\Plans\Tests\TestCase;
@@ -52,17 +52,17 @@ final class CancelPlanTest extends TestCase
 
     private User $owner;
 
-    private PlanFixtures $plans;
+    private PlanFixtureBuilder $plans;
 
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->owner = $this->journal->owner()->ownerUser();
-        $this->plans = $this->journal->fixtures(PlanFixtures::class);
+        $this->plans = $this->journal->fixtures(PlanFixtureBuilder::class);
 
         $this->journal->observeEvents(
-            AccessSettings::class,
+            AccessConfiguration::class,
             CurrentActorSetter::class,
             PlanStarted::class,
             PlanFinished::class,

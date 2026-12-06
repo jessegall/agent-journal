@@ -14,7 +14,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -34,7 +34,7 @@ use PhpOption\Option;
  * @method static RetainedPageResolver<Option<RetainedPage>> & OptionResolver<RetainedPage> optionalById(string $id)
  * @method static RetainedPageResolver<Collection<int, RetainedPage>> & CollectionResolver<RetainedPage> manyById(string ...$ids)
  * @method static RetainedPageResolver<LengthAwarePaginator<int, RetainedPage>> & PaginatorResolver<RetainedPage> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<RetainedPage, RetainedPageResolver<RetainedPage> & RecordResolver<RetainedPage>, RetainedPageResolver<Option<RetainedPage>> & OptionResolver<RetainedPage>, RetainedPageResolver<Collection<int, RetainedPage>> & CollectionResolver<RetainedPage>, RetainedPageResolver<LengthAwarePaginator<int, RetainedPage>> & PaginatorResolver<RetainedPage>> unexpiredWithId(string $pageId, CarbonImmutable $moment)
+ * @method static ScopedRecordSelection<RetainedPage, RetainedPageResolver<RetainedPage> & RecordResolver<RetainedPage>, RetainedPageResolver<Option<RetainedPage>> & OptionResolver<RetainedPage>, RetainedPageResolver<Collection<int, RetainedPage>> & CollectionResolver<RetainedPage>, RetainedPageResolver<LengthAwarePaginator<int, RetainedPage>> & PaginatorResolver<RetainedPage>> unexpiredWithId(string $pageId, CarbonImmutable $moment)
  */
 class RetainedPageResolver extends ModelResolver implements SubjectResolver
 {
@@ -46,9 +46,9 @@ class RetainedPageResolver extends ModelResolver implements SubjectResolver
     /**
      * The retained page when it has not expired at the moment.
      *
-     * @return ScopedRecords<RetainedPage, RetainedPageResolver<RetainedPage> & RecordResolver<RetainedPage>, RetainedPageResolver<Option<RetainedPage>> & OptionResolver<RetainedPage>, RetainedPageResolver<Collection<int, RetainedPage>> & CollectionResolver<RetainedPage>, RetainedPageResolver<LengthAwarePaginator<int, RetainedPage>> & PaginatorResolver<RetainedPage>>
+     * @return ScopedRecordSelection<RetainedPage, RetainedPageResolver<RetainedPage> & RecordResolver<RetainedPage>, RetainedPageResolver<Option<RetainedPage>> & OptionResolver<RetainedPage>, RetainedPageResolver<Collection<int, RetainedPage>> & CollectionResolver<RetainedPage>, RetainedPageResolver<LengthAwarePaginator<int, RetainedPage>> & PaginatorResolver<RetainedPage>>
      */
-    protected static function scopeUnexpiredWithId(string $pageId, CarbonImmutable $moment): ScopedRecords
+    protected static function scopeUnexpiredWithId(string $pageId, CarbonImmutable $moment): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($pageId)->unexpiredAt($moment));
     }

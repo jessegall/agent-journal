@@ -17,7 +17,7 @@ use Domain\Documents\Events\TextUploadChunkCounted;
 use Domain\Documents\Events\TextUploadConsumed;
 use Domain\Documents\Events\TextUploadSealed;
 use Tests\Architecture\Support\EventRole;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 
 /**
  * The events of Documents with their role, owning transition or the files that send them.
@@ -72,7 +72,7 @@ return [
         'owner' => 'Settles::settle',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new RecordSettled(new RecordIdentity('documents.document', TestIds::of(1))),
+        'sample' => fn () => new RecordSettled(new RecordIdentity('documents.document', TestId::of(1))),
     ],
     ReportFiled::class => [
         'role' => EventRole::RecordFact,

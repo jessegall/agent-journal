@@ -8,8 +8,8 @@ use App\Bus\CommandCall;
 use App\Bus\CommandMiddleware\RunInTransaction;
 use App\Bus\CommandNesting;
 use App\Bus\Contracts\CommandBus;
-use App\Bus\Contracts\CommittedListenerFailures;
-use App\Bus\Dtos\TransactionOptions;
+use App\Bus\Contracts\CommittedListenerFailureReporter;
+use App\Bus\Dtos\TransactionSetup;
 use App\Bus\Enums\TransactionIsolation;
 use App\Bus\EventUnit;
 use App\Bus\EventUnitLifecycle;
@@ -23,7 +23,7 @@ use App\Bus\OutsideCommandAllowance;
 use App\Bus\Publication;
 use App\Bus\TransactionListenerRunner;
 use App\States\StackTransaction;
-use App\Support\ActiveEventUnits;
+use App\Support\ActiveEventUnitRegistry;
 use Closure;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\TasksDomain;
@@ -57,11 +57,11 @@ use Tests\Fixtures\Modules\Notes\Exceptions\NoteQuotaReached;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteRefused;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteWorkFailed;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
-use Tests\Support\Bus\KeptListenerFailures;
+use Tests\Support\Bus\KeptListenerFailureSink;
 use Tests\Support\Bus\RunsModuleCommands;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMiddleware;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 use Tests\TestCase;
 use WeakReference;
 
@@ -114,7 +114,7 @@ final class RunInTransactionTest extends TestCase
     public function test_a_command_commits_in_its_isolation_and_a_repeatable_read_command_gets_alone(): void
     {
         $this->installCommandModules();
-        $this->journal->actAsUserId(TestIds::of(1));
+        $this->journal->actAsUserId(TestId::of(1));
         $bus = $this->app->make(CommandBus::class);
 
         $id = $bus->run(new WriteNoteCommand('kept'))->get();
@@ -127,7 +127,7 @@ final class RunInTransactionTest extends TestCase
     public function test_a_command_dispatched_by_a_handler_joins_the_open_transaction(): void
     {
         $this->installCommandModules();
-        $this->journal->actAsUserId(TestIds::of(1));
+        $this->journal->actAsUserId(TestId::of(1));
 
         $id = $this->app->make(CommandBus::class)->run(new CopyNoteCommand('copied'))->get();
 
@@ -137,7 +137,7 @@ final class RunInTransactionTest extends TestCase
     public function test_a_refusal_rolls_back_everything_the_command_wrote(): void
     {
         $this->installCommandModules();
-        $this->journal->actAsUserId(TestIds::of(1));
+        $this->journal->actAsUserId(TestId::of(1));
 
         try {
             $this->app->make(CommandBus::class)->run(new RefuseNoteCommand('gone'));
@@ -150,7 +150,7 @@ final class RunInTransactionTest extends TestCase
     public function test_a_handler_that_ignores_a_failed_inner_command_fails_the_whole_command(): void
     {
         $this->installCommandModules();
-        $this->journal->actAsUserId(TestIds::of(1));
+        $this->journal->actAsUserId(TestId::of(1));
 
         try {
             $this->app->make(CommandBus::class)->run(new IgnoreFailedNoteCommand('half'));
@@ -163,7 +163,7 @@ final class RunInTransactionTest extends TestCase
     public function test_a_transaction_a_handler_opens_itself_is_refused_and_nothing_is_left_open(): void
     {
         $this->installCommandModules();
-        $this->journal->actAsUserId(TestIds::of(1));
+        $this->journal->actAsUserId(TestId::of(1));
 
         try {
             $this->app->make(CommandBus::class)->run(new OpenTransactionNoteCommand('own'));
@@ -177,7 +177,7 @@ final class RunInTransactionTest extends TestCase
     public function test_a_command_joins_a_stack_transaction_of_its_isolation_and_refuses_another(): void
     {
         $this->installCommandModules();
-        $this->journal->actAsUserId(TestIds::of(1));
+        $this->journal->actAsUserId(TestId::of(1));
         $bus = $this->app->make(CommandBus::class);
 
         $id = $this->app->make(StackTransaction::class)->run(fn () => $bus->run(new WriteNoteCommand('joined')))->get();
@@ -436,7 +436,7 @@ final class RunInTransactionTest extends TestCase
             $database,
             'the test',
             $work(...),
-            TransactionOptions::isolated(TransactionIsolation::ReadCommitted),
+            TransactionSetup::isolated(TransactionIsolation::ReadCommitted),
         );
     }
 
@@ -562,7 +562,7 @@ final class RunInTransactionTest extends TestCase
                 $unit = $this->activeUnit();
                 $work();
             },
-            TransactionOptions::isolated(TransactionIsolation::ReadCommitted),
+            TransactionSetup::isolated(TransactionIsolation::ReadCommitted),
         );
 
         return $unit ?? throw new RuntimeException('No unit was open.');
@@ -580,7 +580,7 @@ final class RunInTransactionTest extends TestCase
 
     private function activeUnit(): EventUnit
     {
-        return $this->app->make(ActiveEventUnits::class)->activeFor($this->database())
+        return $this->app->make(ActiveEventUnitRegistry::class)->activeFor($this->database())
             ->getOrThrow(new RuntimeException('No unit is active.'));
     }
 
@@ -695,7 +695,7 @@ final class RunInTransactionTest extends TestCase
      */
     private function withinUnit(Closure $work): void
     {
-        $this->app->make(ActiveEventUnits::class)->within(new RaisingRecord()->getConnection(), fn (EventUnit $unit) => $work($unit));
+        $this->app->make(ActiveEventUnitRegistry::class)->within(new RaisingRecord()->getConnection(), fn (EventUnit $unit) => $work($unit));
     }
 
     /**
@@ -706,7 +706,7 @@ final class RunInTransactionTest extends TestCase
         $runner = new TransactionListenerRunner(
             new ListenerRegistry($required),
             $this->app,
-            $this->app->make(ActiveEventUnits::class),
+            $this->app->make(ActiveEventUnitRegistry::class),
         );
 
         $runner->runTransactionListeners($unit);
@@ -819,7 +819,7 @@ final class RunInTransactionTest extends TestCase
                 $unit = $this->activeUnitEventUnitLifecycle();
                 $work();
             },
-            TransactionOptions::isolated(TransactionIsolation::ReadCommitted),
+            TransactionSetup::isolated(TransactionIsolation::ReadCommitted),
         );
 
         return $unit ?? throw new RuntimeException('No unit was open.');
@@ -832,7 +832,7 @@ final class RunInTransactionTest extends TestCase
 
     private function activeUnitEventUnitLifecycle(): EventUnit
     {
-        return $this->app->make(ActiveEventUnits::class)->activeFor($this->app->make(ConnectionInterface::class))
+        return $this->app->make(ActiveEventUnitRegistry::class)->activeFor($this->app->make(ConnectionInterface::class))
             ->getOrThrow(new RuntimeException('No unit is active.'));
     }
 
@@ -852,7 +852,7 @@ final class RunInTransactionTest extends TestCase
         $this->app->make(OutsideCommandAllowance::class)->forbid();
         $record = new RaisingRecord();
 
-        $this->app->make(ActiveEventUnits::class)->within($record->getConnection(), function () use ($record): void {
+        $this->app->make(ActiveEventUnitRegistry::class)->within($record->getConnection(), function () use ($record): void {
 
             $record->rename('inside');
 
@@ -986,7 +986,7 @@ final class RunInTransactionTest extends TestCase
         new TransactionListenerRunner(
             new ListenerRegistry(),
             $this->app,
-            $this->app->make(ActiveEventUnits::class),
+            $this->app->make(ActiveEventUnitRegistry::class),
         )->runTransactionListeners($unit);
     }
 
@@ -996,7 +996,7 @@ final class RunInTransactionTest extends TestCase
     private function prepareCommandEventsAfterCommit(): void
     {
         $this->installCommandModules();
-        $this->journal->actAsUserId(TestIds::of(1));
+        $this->journal->actAsUserId(TestId::of(1));
         $database = $this->app->make(ConnectionInterface::class);
 
         $this->app->make(Dispatcher::class)->listen(
@@ -1020,10 +1020,10 @@ final class RunInTransactionTest extends TestCase
      * Puts a sink that keeps the failures in place of the recorder, its first reports failing, for a publication
      * built from now on.
      */
-    private function keptFailures(int $failingReports = 0): KeptListenerFailures
+    private function keptFailures(int $failingReports = 0): KeptListenerFailureSink
     {
-        $recorder = new KeptListenerFailures($failingReports);
-        $this->app->instance(CommittedListenerFailures::class, $recorder);
+        $recorder = new KeptListenerFailureSink($failingReports);
+        $this->app->instance(CommittedListenerFailureReporter::class, $recorder);
         $this->app->forgetInstance(Publication::class);
 
         return $recorder;

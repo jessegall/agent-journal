@@ -7,7 +7,7 @@ namespace App\Agents;
 use App\Agents\Commands\ClaimTurnDispatch\ClaimTurnDispatchCommand;
 use App\Agents\Commands\ReleaseTurnDispatchClaims\ReleaseTurnDispatchClaimsCommand;
 use App\Agents\Data\TurnDispatchClaim;
-use App\Bus\Contracts\JournalCommands;
+use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use App\Support\Time\Contracts\MonotonicClock;
 use App\Support\Time\Contracts\Sleeper;
@@ -40,12 +40,12 @@ final class TurnDispatcher
     private array $deadlines = [];
 
     public function __construct(
-        private readonly JournalCommands $commands,
+        private readonly JournalCommandDispatcher $commands,
         private readonly Factory $processes,
         private readonly LoggerInterface $log,
         private readonly Sleeper $sleeper,
         private readonly MonotonicClock $clock,
-        private readonly TurnDispatchSettings $settings,
+        private readonly TurnDispatchConfiguration $settings,
         private readonly WorkerHeartbeat $heartbeat,
     ) {}
 

@@ -13,7 +13,7 @@ use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
 use Domain\Memory\Events\MemoryWeighed;
 use Domain\Memory\Support\States\MemoryReviewState;
-use Domain\Memory\Tests\Fixtures\MemoryFixtures;
+use Domain\Memory\Tests\Fixtures\MemoryFixtureBuilder;
 use Domain\Memory\Tests\TestCase;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRecords;
@@ -38,7 +38,7 @@ final class MemoryReviewStateTest extends TestCase
         parent::setUp();
 
         $this->journal->owner()->agent('Keeper')->agent('Empty');
-        $this->journal->fixtures(MemoryFixtures::class)->memory('Release', 'Keeper', 'The release waits for the owner.', 6);
+        $this->journal->fixtures(MemoryFixtureBuilder::class)->memory('Release', 'Keeper', 'The release waits for the owner.', 6);
     }
 
     public function test_crossing_half_notifies_the_agent_once_then_refuses_its_writes_until_it_weighs(): void

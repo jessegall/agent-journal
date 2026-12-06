@@ -9,7 +9,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\RequestKey;
 use App\Mcp\Contracts\McpCall;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 use Laravel\Mcp\Request;
@@ -46,7 +46,7 @@ abstract class JournalWriteTool extends JournalTool
     /**
      * @return Command<mixed>
      */
-    abstract protected function command(ToolArguments $arguments): Command;
+    abstract protected function command(ToolArgumentSet $arguments): Command;
 
     /**
      * The tool's answer from the reply of the command it ran: an Option of its result, None for a command that

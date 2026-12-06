@@ -20,7 +20,7 @@ export class RequestBurst extends Error {
 /**
  * The starts of the requests in the current window, reported once when they make a burst.
  */
-export class RequestBursts {
+export class RequestBurstGuard {
     private starts: Array<{ at: number; request: string }> = [];
 
     constructor(private readonly report: (burst: RequestBurst) => void) {}
@@ -44,7 +44,7 @@ export class RequestBursts {
  * In development, throws a RequestBurst in the console naming each request of a burst; every request still goes on.
  */
 export function watchRequestBursts(): void {
-    const bursts = new RequestBursts(throwInConsole);
+    const bursts = new RequestBurstGuard(throwInConsole);
 
     router.on("before", (event) => {
         const visit = event.detail.visit;

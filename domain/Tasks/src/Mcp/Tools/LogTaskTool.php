@@ -6,7 +6,7 @@ namespace Domain\Tasks\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Domain\Tasks\Commands\LogTaskRun\LogTaskRunCommand;
 use Domain\Tasks\Enums\TaskTextLimit;
 use Domain\Tasks\Support\Mcp\TaskReadResult;
@@ -32,7 +32,7 @@ final class LogTaskTool extends TaskWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): LogTaskRunCommand
+    protected function command(ToolArgumentSet $arguments): LogTaskRunCommand
     {
         $taskId = $arguments->ulid(TaskReadResult::ID_ARGUMENT);
         $runNumber = $arguments->positiveInteger('run_number');

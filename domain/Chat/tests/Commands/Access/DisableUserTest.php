@@ -8,7 +8,7 @@ use App\Access\Commands\DisableUser\DisableUserCommand;
 use App\Actors\ActorReference;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Tests\Fixtures\ChatFixtures;
+use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -34,10 +34,10 @@ final class DisableUserTest extends TestCase
 
     public function test_a_disabled_user_leaves_every_inbox(): void
     {
-        $this->journal->owner()->user('Guest')->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Guest');
+        $this->journal->owner()->user('Guest')->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Guest');
         $guest = $this->journal->userCalled('Guest');
 
-        $chat = $this->journal->fixtures(ChatFixtures::class)->pairChatOf('Owner', 'Guest');
+        $chat = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatOf('Owner', 'Guest');
 
         $this->journal->run(new DisableUserCommand($guest->id));
 

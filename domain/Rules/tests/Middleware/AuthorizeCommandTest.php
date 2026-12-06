@@ -25,7 +25,7 @@ use Tests\Fixtures\Modules\Notes\Models\NoteCommandRecord;
 use Tests\Support\Bus\RunsModuleCommands;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMiddleware;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 use Tests\TestCase;
 
 /**
@@ -61,7 +61,7 @@ final class AuthorizeCommandTest extends TestCase
             MiddlewareDeclaration::inside(UppercasesText::class, CommandScope::command(WriteNoteCommand::class)),
         );
 
-        $this->journal->actAsUserId(TestIds::of(1));
+        $this->journal->actAsUserId(TestId::of(1));
         $this->app->make(RequestKey::class)->set(self::KEY);
         $admission = $this->mock(CommandAdmission::class);
 
@@ -86,7 +86,7 @@ final class AuthorizeCommandTest extends TestCase
     {
         $this->prepareCommandPolicy();
         $this->installCommandModules();
-        $this->journal->actAsUserId(TestIds::of(1));
+        $this->journal->actAsUserId(TestId::of(1));
         $admission = $this->mock(CommandAdmission::class);
 
         $admission->shouldReceive('assess')->twice()->withArgs(

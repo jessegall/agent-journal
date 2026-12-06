@@ -7,7 +7,7 @@ namespace Tests\Architecture\Support;
 use App\Support\Reflection\Reflector;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Spatie\LaravelData\Support\Validation\ValidationRule as DataValidationRule;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 
 /**
@@ -29,7 +29,7 @@ final class RuleLocation
      */
     public static function misplacedIn(array $folders, array $owners): array
     {
-        $classes = ScanCache::findings(new ClassesDeclared(), DomainFiles::in($folders));
+        $classes = ScanCache::findings(new ClassesDeclared(), DomainFileReader::in($folders));
         $misplaced = [];
 
         foreach ($classes as $class) {

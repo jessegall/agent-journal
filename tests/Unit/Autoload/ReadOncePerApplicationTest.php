@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Autoload;
 
 use App\Providers\FilesServiceProvider;
-use App\Support\Bootstrap\Psr4ClassNames;
+use App\Support\Bootstrap\Psr4ClassNameReader;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\ProjectCode;
@@ -38,15 +38,15 @@ final class ReadOncePerApplicationTest extends TestCase
     public function test_composer_roots_and_project_reads_belong_to_one_application(): void
     {
         $first = $this->application();
-        $names = $first->make(Psr4ClassNames::class);
+        $names = $first->make(Psr4ClassNameReader::class);
         $code = $first->make(ProjectCode::class);
 
-        $this->assertSame($names, $first->make(Psr4ClassNames::class));
+        $this->assertSame($names, $first->make(Psr4ClassNameReader::class));
         $this->assertSame($code, ProjectCode::current());
 
         $second = $this->application();
 
-        $this->assertNotSame($names, $second->make(Psr4ClassNames::class));
+        $this->assertNotSame($names, $second->make(Psr4ClassNameReader::class));
         $this->assertNotSame($code, $second->make(ProjectCode::class));
     }
 

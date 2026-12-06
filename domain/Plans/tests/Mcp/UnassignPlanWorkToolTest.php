@@ -11,7 +11,7 @@ use App\Support\Data\RecordIdentity;
 use Domain\Plans\Commands\UnassignPlanWork\UnassignPlanWorkCommand;
 use Domain\Plans\Mcp\Tools\UnassignPlanWorkTool;
 use Domain\Plans\PlansDomain;
-use Domain\Plans\Tests\Fixtures\PlanFixtures;
+use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
@@ -33,7 +33,7 @@ final class UnassignPlanWorkToolTest extends McpToolEntryTestCase
     protected function arrange(TestJournal $journal): ToolCall
     {
         $start = $journal->owner()->signedStart('Planner');
-        $plan = $journal->fixtures(PlanFixtures::class)->createPlan('Release');
+        $plan = $journal->fixtures(PlanFixtureBuilder::class)->createPlan('Release');
         $holder = $journal->signedStart('Builder');
         $root = new RecordIdentity('plans.plan', $plan->id);
 

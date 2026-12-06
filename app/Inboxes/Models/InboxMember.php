@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Inboxes\Models;
 
 use App\Actors\ActorReference;
-use App\Inboxes\Dtos\InboxMembers;
+use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Events\InboxJoined;
 use App\Inboxes\Events\InboxLeft;
 use App\Inboxes\Resources\InboxMemberResource;
@@ -111,7 +111,7 @@ final class InboxMember extends JournalModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function inboxIdsWithExactly(Builder $query, InboxMembers $members): void
+    protected function inboxIdsWithExactly(Builder $query, InboxMemberGroup $members): void
     {
         $matches = [];
         $bindings = [];

@@ -33,8 +33,8 @@ final readonly class RawRequestBodyScan implements FileScan
         foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
             $arrayVariables = self::arrayVariablesIn($class);
 
-            foreach (HttpRequestCalls::in($class) as $request) {
-                $body = HttpRequestCalls::bodyOf($request);
+            foreach (HttpRequestCallScan::in($class) as $request) {
+                $body = HttpRequestCallScan::bodyOf($request);
                 $isRaw = $body instanceof Array_
                     || ($body instanceof Variable && in_array($body->name, $arrayVariables, true));
 

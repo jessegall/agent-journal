@@ -10,7 +10,7 @@ use Domain\Rules\RulesDomain;
 use Domain\Rules\Tests\TestCase;
 use Illuminate\Support\Facades\DB;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
-use Tests\Fixtures\Modules\Notes\Tests\Fixtures\NoteFixtures;
+use Tests\Fixtures\Modules\Notes\Tests\Fixtures\NoteFixtureBuilder;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Seeding\Enums\FixtureRefusalType;
@@ -41,13 +41,13 @@ final class FixtureRegistryTest extends TestCase
 
         $registry->register(
             $this->notes(),
-            NoteFixtures::class,
-            fn (TestJournal $journal) => new NoteFixtures($journal),
+            NoteFixtureBuilder::class,
+            fn (TestJournal $journal) => new NoteFixtureBuilder($journal),
         );
 
-        $first = $registry->fixtures(NoteFixtures::class, $this->journal);
+        $first = $registry->fixtures(NoteFixtureBuilder::class, $this->journal);
 
-        $this->assertSame($first, $registry->fixtures(NoteFixtures::class, $this->journal));
+        $this->assertSame($first, $registry->fixtures(NoteFixtureBuilder::class, $this->journal));
         $this->assertSame($this->journal, $first->journal);
     }
 
@@ -55,17 +55,17 @@ final class FixtureRegistryTest extends TestCase
     {
         $registry = $this->registry();
         $rules = DomainEntry::fromClass(RulesDomain::class);
-        $builder = fn (TestJournal $journal) => new NoteFixtures($journal);
+        $builder = fn (TestJournal $journal) => new NoteFixtureBuilder($journal);
 
         $this->assertThrows(
-            fn () => $registry->register($rules, NoteFixtures::class, $builder),
+            fn () => $registry->register($rules, NoteFixtureBuilder::class, $builder),
             fn (FixtureRefused $refused) => $refused->type === FixtureRefusalType::Foreign,
         );
 
-        $registry->register($this->notes(), NoteFixtures::class, $builder);
+        $registry->register($this->notes(), NoteFixtureBuilder::class, $builder);
 
         $this->assertThrows(
-            fn () => $registry->register($this->notes(), NoteFixtures::class, $builder),
+            fn () => $registry->register($this->notes(), NoteFixtureBuilder::class, $builder),
             FixtureRefused::class,
             'twice',
         );
@@ -74,15 +74,15 @@ final class FixtureRegistryTest extends TestCase
     public function test_a_builder_of_the_wrong_type_keeps_nothing(): void
     {
         $registry = $this->registry();
-        $registry->register($this->notes(), NoteFixtures::class, fn () => new \stdClass());
+        $registry->register($this->notes(), NoteFixtureBuilder::class, fn () => new \stdClass());
 
         $this->assertThrows(
-            fn () => $registry->fixtures(NoteFixtures::class, $this->journal),
+            fn () => $registry->fixtures(NoteFixtureBuilder::class, $this->journal),
             fn (FixtureRefused $refused) => $refused->type === FixtureRefusalType::WrongResult,
         );
 
         $this->assertThrows(
-            fn () => $registry->fixtures(NoteFixtures::class, $this->journal),
+            fn () => $registry->fixtures(NoteFixtureBuilder::class, $this->journal),
             fn (FixtureRefused $refused) => $refused->type === FixtureRefusalType::WrongResult,
         );
     }

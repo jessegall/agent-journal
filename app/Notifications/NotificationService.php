@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Notifications;
 
 use App\Actors\ActorReference;
-use App\Bus\Results\ResultFrames;
+use App\Bus\Results\ResultFrameFactory;
 use App\Messages\Events\NotificationsCancelled;
 use App\Notifications\Contracts\NotificationService as NotificationServiceContract;
 use App\Notifications\Dtos\NotificationTarget;
@@ -32,8 +32,8 @@ final readonly class NotificationService implements NotificationServiceContract
     public function __construct(
         private NotificationDelivery $delivery,
         private NotificationReceiptService $receipts,
-        private NotificationScopes $scopes,
-        private ResultFrames $replies,
+        private NotificationScopeKeyFactory $scopes,
+        private ResultFrameFactory $replies,
         #[Resolver]
         private NotificationScopeResolver $notificationScopeResolver,
         #[Resolver]

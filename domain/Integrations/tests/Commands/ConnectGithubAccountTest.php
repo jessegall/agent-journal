@@ -8,7 +8,7 @@ use Domain\Integrations\Commands\ConnectGithubAccount\ConnectGithubAccountComman
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Exceptions\CredentialUnreadable;
 use Domain\Integrations\Support\IntegrationCredentialStore;
-use Domain\Integrations\Tests\Fixtures\IntegrationFixtures;
+use Domain\Integrations\Tests\Fixtures\IntegrationFixtureBuilder;
 use Domain\Integrations\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -18,13 +18,13 @@ final class ConnectGithubAccountTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    private IntegrationFixtures $integrations;
+    private IntegrationFixtureBuilder $integrations;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->integrations = $this->journal->owner()->fixtures(IntegrationFixtures::class);
+        $this->integrations = $this->journal->owner()->fixtures(IntegrationFixtureBuilder::class);
     }
 
     public function test_the_owner_connects_github_with_a_sealed_credential(): void

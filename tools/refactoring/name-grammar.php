@@ -678,7 +678,7 @@ function questionFault(DeclaredName $declared, array $verbs): string|null
 }
 
 /**
- * A class, interface or enum names one thing, never a group: a thing it holds (ScopeSource) or the role it plays
+ * A class, interface or enum names one item, never a group: the value it holds (ScopeSource) or the role it plays
  * (ScopeSourceValidator, ResolverRegistry), so its last word is never plural (owner 58490). A test is judged by its
  * subject, and a trait keeps a verb name.
  */

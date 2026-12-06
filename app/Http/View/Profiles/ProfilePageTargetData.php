@@ -6,7 +6,7 @@ namespace App\Http\View\Profiles;
 
 use App\Drivers\DriverKey;
 use App\Profiles\ProfileKey;
-use App\Sessions\Data\ProfileRuleGroups;
+use App\Sessions\Data\ProfileRuleGroupResult;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -27,7 +27,7 @@ final class ProfilePageTargetData extends Data
         public readonly string|null $tier,
         public readonly string|null $tierDescription,
         public readonly DriverKey|null $preferredDriver,
-        public readonly ProfileRuleGroups|Optional $rules,
+        public readonly ProfileRuleGroupResult|Optional $rules,
         public readonly string|null $script,
     ) {}
 

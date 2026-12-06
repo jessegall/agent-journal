@@ -12,7 +12,7 @@ use RuntimeException;
  */
 final readonly class RefuseEarlyAttempt implements Pipe
 {
-    public function handle(Words $words): Words
+    public function handle(WordText $words): WordText
     {
         if (str_word_count($words->text) < 3) {
             throw new RuntimeException('too few words');

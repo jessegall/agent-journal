@@ -12,7 +12,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\Contracts\RecordScope;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -78,20 +78,20 @@ trait ResolvesRecords
      * RecordScope; the answer comes from one(), optional(), many() or page(), each after locked() when the read must lock.
      *
      * @param  (callable(JournalBuilder<M>): mixed) | RecordScope<M>  $scope
-     * @return ScopedRecords<M, RecordResult, OptionResult, CollectionResult, PaginatorResult>
+     * @return ScopedRecordSelection<M, RecordResult, OptionResult, CollectionResult, PaginatorResult>
      */
-    public static function withScope(callable|RecordScope $scope): ScopedRecords
+    public static function withScope(callable|RecordScope $scope): ScopedRecordSelection
     {
-        return new ScopedRecords(static::class, $scope);
+        return new ScopedRecordSelection(static::class, $scope);
     }
 
     /**
      * This subject's record with this id, as scoped records refused as missing by that id; the answer comes from one(), optional() or many(), each
      * after locked() when the read must lock.
      *
-     * @return ScopedRecords<M, RecordResult, OptionResult, CollectionResult, PaginatorResult>
+     * @return ScopedRecordSelection<M, RecordResult, OptionResult, CollectionResult, PaginatorResult>
      */
-    public static function ofId(string $id): ScopedRecords
+    public static function ofId(string $id): ScopedRecordSelection
     {
         $missing = static::missing($id);
 

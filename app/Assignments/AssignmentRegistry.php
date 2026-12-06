@@ -7,7 +7,7 @@ namespace App\Assignments;
 use App\Assignments\Contracts\Assignable;
 use App\Assignments\Contracts\AssignableProvider;
 use App\Assignments\Contracts\AssigneeProvider;
-use App\Assignments\Contracts\AssignmentProviders;
+use App\Assignments\Contracts\AssignmentProviderRegistry;
 use App\Assignments\Contracts\AssignmentRegistration;
 use App\Assignments\Exceptions\AssigneeTypeRepeated;
 use App\Assignments\Exceptions\AssignmentProviderInvalid;
@@ -24,7 +24,7 @@ use Illuminate\Container\Container;
  * names only and builds a provider when one is asked for, so a provider that holds the request's actor is never kept
  * beyond its request.
  */
-final class AssignmentRegistry implements AssignmentProviders, AssignmentRegistration
+final class AssignmentRegistry implements AssignmentProviderRegistry, AssignmentRegistration
 {
     /**
      * @var Registry<class-string<AssignableProvider>>

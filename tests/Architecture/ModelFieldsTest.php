@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\ModelFields;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Architecture\Support\ModelFieldRule;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -26,12 +26,12 @@ final class ModelFieldsTest extends TestCase
                 self::FIXTURE.'/Data/BookCard.php:41',
                 self::FIXTURE.'/Data/BookCard.php:46',
             ],
-            ModelFields::bypassingIn([base_path(self::FIXTURE)]),
+            ModelFieldRule::bypassingIn([base_path(self::FIXTURE)]),
         );
     }
 
     public function test_no_value_of_the_project_is_built_from_a_model_past_its_resource(): void
     {
-        $this->assertNoResults(ModelFields::bypassingIn([app_path(), ...DomainFiles::domainCode()]));
+        $this->assertNoResults(ModelFieldRule::bypassingIn([app_path(), ...DomainFileReader::domainCode()]));
     }
 }

@@ -11,7 +11,7 @@ use App\Access\Contracts\ReadGrant as ReadGrantContract;
 use App\Access\Dtos\PolicyDefinition;
 use App\Access\ReadGrant;
 use App\Access\Repositories\Support\AgentAuthority;
-use App\Access\System\SystemEntryPolicies;
+use App\Access\System\SystemEntryPolicyRegistry;
 use App\Accounts\AccountSignInService;
 use App\Accounts\Policies\AccountPolicy;
 use App\Actors\ActiveActorCounterRegistry;
@@ -40,10 +40,10 @@ use App\Agents\TurnStartService;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignmentRegistration;
 use App\Drivers\AgentContainerService;
-use App\Inboxes\Contracts\DepartingInboxes;
+use App\Inboxes\Contracts\DepartingInboxSource;
 use App\Inboxes\KeptInboxParticipation;
 use App\Providers\Concerns\LoadsCoreRoutes;
-use App\Sessions\AgentClientSettings;
+use App\Sessions\AgentClientConfiguration;
 use App\Sessions\Contracts\AgentCallContext;
 use App\Sessions\Contracts\AgentCatalogue as AgentCatalogueContract;
 use App\Sessions\Contracts\AgentRepository as AgentRepositoryContract;
@@ -90,7 +90,7 @@ final class AgentsServiceProvider extends ServiceProvider
     }
 
     public function boot(
-        SystemEntryPolicies $systemEntries,
+        SystemEntryPolicyRegistry $systemEntries,
         AssignmentRegistration $assignments,
         ActorProviderRegistration $actors,
         ActiveActorCounterRegistry $presentActors,
@@ -175,7 +175,7 @@ final class AgentsServiceProvider extends ServiceProvider
 
         $this->app->alias(RequestSession::class, CurrentSession::class);
         $this->app->alias(RequestSession::class, AgentCallContext::class);
-        $this->app->bindIf(DepartingInboxes::class, KeptInboxParticipation::class);
+        $this->app->bindIf(DepartingInboxSource::class, KeptInboxParticipation::class);
     }
 
     private function bindSessionAdmission(): void
@@ -187,7 +187,7 @@ final class AgentsServiceProvider extends ServiceProvider
         $this->app->bind(SessionTokenSourceContract::class, SessionTokenSource::class);
 
         $this->app->bind(
-            AgentClientSettings::class,
+            AgentClientConfiguration::class,
             fn ($app) => $app->make(SessionTokenSourceContract::class)->forCurrentStart(),
         );
     }
@@ -208,7 +208,7 @@ final class AgentsServiceProvider extends ServiceProvider
 
     }
 
-    private function allowSystemEntries(SystemEntryPolicies $entries): void
+    private function allowSystemEntries(SystemEntryPolicyRegistry $entries): void
     {
         $entries->allowAccesses('account reconciliation', AgentPolicy::class, AgentPolicy::CLEANUP_ACCESSES);
         $entries->allowAccesses('driver switch', AgentPolicy::class, AgentPolicy::AGENT_ACCESSES);

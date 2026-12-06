@@ -7,7 +7,7 @@ namespace App\Setups\Commands\ChooseSetupRepository;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Command;
 use App\Bus\Contracts\CommandHandler;
-use App\Projects\Contracts\RepositoryAccounts;
+use App\Projects\Contracts\RepositoryAccountSource;
 use App\Resolvers\Setups\SetupRunResolver;
 use App\Setups\SetupCatalogue;
 use App\Support\Resolver\Attributes\Locked;
@@ -18,7 +18,7 @@ final readonly class ChooseSetupRepositoryHandler implements CommandHandler
 {
     public function __construct(
         private SetupCatalogue $setups,
-        private RepositoryAccounts $repositories,
+        private RepositoryAccountSource $repositories,
         #[Locked]
         private SetupRunResolver $setupRunResolver,
     ) {}

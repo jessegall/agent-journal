@@ -102,7 +102,7 @@ final class StateSectionsFixer implements FixerInterface
 
     public function supports(SplFileInfo $file): bool
     {
-        return new ProjectFolders(['app', 'domain'])->holds($file);
+        return new ProjectFolderList(['app', 'domain'])->holds($file);
     }
 
     public function fix(SplFileInfo $file, Tokens $tokens): void

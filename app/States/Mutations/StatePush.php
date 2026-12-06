@@ -8,9 +8,9 @@ use App\Agents\Models\AgentStackRecord;
 use App\States\AgentStack;
 use App\States\AgentState;
 use App\States\Data\StackTarget;
-use App\States\MomentReplies;
+use App\States\MomentReplyDriver;
 use App\States\StackRestorer;
-use App\States\StateTypes;
+use App\States\StateTypeRegistryCache;
 
 /**
  * The one way a state is pushed onto a stack, for every caller that has already authorized and locked it: finished
@@ -21,8 +21,8 @@ final readonly class StatePush
 {
     public function __construct(
         private StackRestorer $restorer,
-        private StateTypes $types,
-        private MomentReplies $moments,
+        private StateTypeRegistryCache $types,
+        private MomentReplyDriver $moments,
     ) {}
 
     /**

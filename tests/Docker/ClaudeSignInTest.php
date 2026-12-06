@@ -14,7 +14,7 @@ use App\Drivers\Contracts\ContainerSignIn;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Permissions;
+use App\Support\Files\Enums\Permission;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
@@ -51,7 +51,7 @@ final class ClaudeSignInTest extends DockerTestCase
     {
         $files = $this->app->make(FileService::class);
         $this->replies = FilePath::in(RootFolder::Accounts, 'sign-ins/test-'.Str::lower(Str::random(8)).'/answer');
-        $files->makeFolder($this->replies, Permissions::Shared);
+        $files->makeFolder($this->replies, Permission::Shared);
 
         $replyMount = new Mount(
             config('journal.accounts.root').'/'.$this->replies->relative,
@@ -70,7 +70,7 @@ final class ClaudeSignInTest extends DockerTestCase
         ));
         $this->started($container);
         $this->waitForLink($container);
-        $files->write($this->replies->child('code'), self::REFUSED_CODE, Permissions::Shared);
+        $files->write($this->replies->child('code'), self::REFUSED_CODE, Permission::Shared);
 
         // The login ends by itself once its code is checked; the sign-in then sees no login file and fails.
         $this->exitCodeOf($container);

@@ -26,7 +26,7 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Permissions;
+use App\Support\Files\Enums\Permission;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
@@ -216,7 +216,7 @@ final readonly class AccountSignInService
             return;
         }
 
-        $this->files->write($this->replyFolder($attempt)->child('code'), $reply, Permissions::Shared);
+        $this->files->write($this->replyFolder($attempt)->child('code'), $reply, Permission::Shared);
     }
 
     /**
@@ -283,10 +283,10 @@ final readonly class AccountSignInService
         $config = $this->configFolder($attempt);
         $replies = $this->replyFolder($attempt);
         // Made exactly so even when an earlier version left it private, as the daemon passes through it to mount.
-        $this->files->makeFolder(FilePath::in(RootFolder::Accounts, self::SIGN_INS), Permissions::PassThrough);
-        $this->files->makeFolder($config, Permissions::OwnerOnly);
+        $this->files->makeFolder(FilePath::in(RootFolder::Accounts, self::SIGN_INS), Permission::PassThrough);
+        $this->files->makeFolder($config, Permission::OwnerOnly);
         $this->files->changeOwner($config, $this->agentUser->onVolume());
-        $this->files->makeFolder($replies, Permissions::Shared);
+        $this->files->makeFolder($replies, Permission::Shared);
 
         $imageName = $driver->name();
 

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Support;
 
-use App\Http\Contracts\ScrollPages;
+use App\Http\Contracts\ScrollPageResolver;
 use Domain\Plans\Data\PhaseTaskPageData;
 use Inertia\ScrollMetadata;
 
 /**
- * @implements ScrollPages<PhaseTaskPageData>
+ * @implements ScrollPageResolver<PhaseTaskPageData>
  */
-final readonly class PhaseTaskScroll implements ScrollPages
+final readonly class PhaseTaskScroll implements ScrollPageResolver
 {
     public function __construct(private PhaseTaskPageData $page) {}
 

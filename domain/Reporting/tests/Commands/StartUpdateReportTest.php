@@ -13,7 +13,7 @@ use Domain\Reporting\Commands\StartUpdateReport\StartUpdateReportCommand;
 use Domain\Reporting\Enums\ReporterRunStatus;
 use Domain\Reporting\Exceptions\ReporterUnavailable;
 use Domain\Reporting\Models\ReporterRun;
-use Domain\Reporting\Tests\Fixtures\ReporterFixtures;
+use Domain\Reporting\Tests\Fixtures\ReporterFixtureBuilder;
 use Domain\Reporting\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -58,7 +58,7 @@ final class StartUpdateReportTest extends TestCase
     {
         $lastEnd = $this->now->subHour();
         $this->journal->account('Claude')->signInAccount('Claude')->createAgent('Earlier reporter', 'reporter');
-        $this->journal->fixtures(ReporterFixtures::class)->run('Earlier reporter', $lastEnd->subHours(4), $lastEnd);
+        $this->journal->fixtures(ReporterFixtureBuilder::class)->run('Earlier reporter', $lastEnd->subHours(4), $lastEnd);
 
         $run = $this->start();
 

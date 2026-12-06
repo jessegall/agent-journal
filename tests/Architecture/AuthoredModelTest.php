@@ -7,7 +7,7 @@ namespace Tests\Architecture;
 use App\Records\Contracts\AuthoredModel;
 use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * An AuthoredModel is always an Eloquent model: whatever implements it extends Model.
@@ -18,7 +18,7 @@ final class AuthoredModelTest extends TestCase
     {
         $faults = [];
 
-        foreach (DomainFiles::in([app_path(), ...DomainFiles::domainCode()]) as $file) {
+        foreach (DomainFileReader::in([app_path(), ...DomainFileReader::domainCode()]) as $file) {
             if (preg_match('/^namespace ([^;]+);/m', (string) file_get_contents($file), $namespace) !== 1) {
                 continue;
             }

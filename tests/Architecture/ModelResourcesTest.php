@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\ModelResources;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Architecture\Support\ModelResourceRule;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -20,7 +20,7 @@ final class ModelResourcesTest extends TestCase
     {
         $this->assertSame(
             [self::FIXTURE.'/Models/Bulb.php:12'],
-            ModelResources::withoutResourceIn([base_path(self::FIXTURE)]),
+            ModelResourceRule::withoutResourceIn([base_path(self::FIXTURE)]),
         );
     }
 
@@ -28,15 +28,15 @@ final class ModelResourcesTest extends TestCase
     {
         $this->assertSame(
             [self::FIXTURE.'/Models/Chair.php:13', self::FIXTURE.'/Models/Table.php:13'],
-            ModelResources::sharingResourceIn([base_path(self::FIXTURE)]),
+            ModelResourceRule::sharingResourceIn([base_path(self::FIXTURE)]),
         );
     }
 
     public function test_every_model_of_the_project_gives_its_resource(): void
     {
-        $folders = [app_path(), ...DomainFiles::domainCode()];
+        $folders = [app_path(), ...DomainFileReader::domainCode()];
 
-        $this->assertNoResults(ModelResources::withoutResourceIn($folders));
-        $this->assertNoResults(ModelResources::sharingResourceIn($folders));
+        $this->assertNoResults(ModelResourceRule::withoutResourceIn($folders));
+        $this->assertNoResults(ModelResourceRule::sharingResourceIn($folders));
     }
 }

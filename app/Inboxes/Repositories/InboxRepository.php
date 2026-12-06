@@ -7,7 +7,7 @@ namespace App\Inboxes\Repositories;
 use App\Actors\Contracts\CurrentActor;
 use App\Inboxes\Contracts\InboxEligibility;
 use App\Inboxes\Contracts\InboxRepository as InboxRepositoryContract;
-use App\Inboxes\Dtos\InboxMembers;
+use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Enums\InboxPermission;
 use App\Messages\Exceptions\InboxUnavailable;
@@ -29,7 +29,7 @@ final readonly class InboxRepository implements InboxRepositoryContract
         private InboxMemberResolver $inboxMemberResolver,
     ) {}
 
-    public function addressedTo(InboxMembers $members): Inbox|null
+    public function addressedTo(InboxMemberGroup $members): Inbox|null
     {
         $found = $this->inboxResolver->addressedTo($members)->optional()->resolve();
 
@@ -46,7 +46,7 @@ final readonly class InboxRepository implements InboxRepositoryContract
         return $inbox;
     }
 
-    public function oldestWithExactly(InboxMembers $members): Inbox|null
+    public function oldestWithExactly(InboxMemberGroup $members): Inbox|null
     {
         return $this->inboxResolver->oldestLockedWithExactly($members)->locked()->optional()->resolve()->getOrElse(null);
     }

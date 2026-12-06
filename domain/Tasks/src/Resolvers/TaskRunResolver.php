@@ -12,7 +12,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Tasks\Exceptions\TaskRunMissing;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
@@ -36,7 +36,7 @@ use PhpOption\Option;
  * @method static TaskRunResolver<Option<TaskRun>> & OptionResolver<TaskRun> optionalById(string $id)
  * @method static TaskRunResolver<Collection<int, TaskRun>> & CollectionResolver<TaskRun> manyById(string ...$ids)
  * @method static TaskRunResolver<LengthAwarePaginator<int, TaskRun>> & PaginatorResolver<TaskRun> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<TaskRun, TaskRunResolver<TaskRun> & RecordResolver<TaskRun>, TaskRunResolver<Option<TaskRun>> & OptionResolver<TaskRun>, TaskRunResolver<Collection<int, TaskRun>> & CollectionResolver<TaskRun>, TaskRunResolver<LengthAwarePaginator<int, TaskRun>> & PaginatorResolver<TaskRun>> numberedFor(Task $task, int $number)
+ * @method static ScopedRecordSelection<TaskRun, TaskRunResolver<TaskRun> & RecordResolver<TaskRun>, TaskRunResolver<Option<TaskRun>> & OptionResolver<TaskRun>, TaskRunResolver<Collection<int, TaskRun>> & CollectionResolver<TaskRun>, TaskRunResolver<LengthAwarePaginator<int, TaskRun>> & PaginatorResolver<TaskRun>> numberedFor(Task $task, int $number)
  * @method static TaskRunResolver<\Illuminate\Database\Eloquent\Collection<int, TaskRun>> forPairs(list<array{0: string, 1: int}> $pairs)
  * @method static TaskRunResolver<Option<TaskRun>> currentFor(Task $task)
  */
@@ -50,9 +50,9 @@ class TaskRunResolver extends ModelResolver implements SubjectResolver
     /**
      * The task's run of that number, which must exist.
      *
-     * @return ScopedRecords<TaskRun, TaskRunResolver<TaskRun> & RecordResolver<TaskRun>, TaskRunResolver<Option<TaskRun>> & OptionResolver<TaskRun>, TaskRunResolver<Collection<int, TaskRun>> & CollectionResolver<TaskRun>, TaskRunResolver<LengthAwarePaginator<int, TaskRun>> & PaginatorResolver<TaskRun>>
+     * @return ScopedRecordSelection<TaskRun, TaskRunResolver<TaskRun> & RecordResolver<TaskRun>, TaskRunResolver<Option<TaskRun>> & OptionResolver<TaskRun>, TaskRunResolver<Collection<int, TaskRun>> & CollectionResolver<TaskRun>, TaskRunResolver<LengthAwarePaginator<int, TaskRun>> & PaginatorResolver<TaskRun>>
      */
-    protected static function scopeNumberedFor(Task $task, int $number): ScopedRecords
+    protected static function scopeNumberedFor(Task $task, int $number): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofRun($task->id, $number))
             ->refusing(TaskRunMissing::forRun($task->number, $number));

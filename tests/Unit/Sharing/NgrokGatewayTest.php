@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Sharing;
 
 use App\Sharing\Exceptions\GatewayOpenFailed;
-use App\Sharing\Support\Gateways\Data\GatewaySettings;
+use App\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewayOperation;
 use App\Sharing\Support\Gateways\NgrokGateway;
@@ -147,7 +147,7 @@ final class NgrokGatewayTest extends SharingTestCase
             new GatewayConfiguration(
                 'configuration-1',
                 1,
-                new GatewaySettings('ngrok', '3.20.0', 'ngrok.com', $origin, 8090, ['ngrok-authtoken']),
+                new GatewayConfigurationPin('ngrok', '3.20.0', 'ngrok.com', $origin, 8090, ['ngrok-authtoken']),
             ),
         );
     }

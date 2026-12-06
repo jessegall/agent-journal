@@ -7,7 +7,7 @@ namespace Domain\Tasks\Tests\Routes;
 use Domain\Tasks\Commands\FinishTask\FinishTaskCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\TasksDomain;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -25,7 +25,7 @@ final class FinishTaskPageControllerFinishPostTest extends GuardedRouteEntryTest
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $task = $journal->owner()->fixtures(TaskFixtures::class)->createTask('Ship the dock');
+        $task = $journal->owner()->fixtures(TaskFixtureBuilder::class)->createTask('Ship the dock');
         // Only the holder of a run may finish it, so the owner starts the run first.
         $journal->run(new StartTaskCommand($task->id));
 

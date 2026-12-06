@@ -35,8 +35,8 @@ use Domain\Documents\Tests\TestCase;
 use Illuminate\Support\Str;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestIds;
-use Tests\Support\TestProjects;
+use Tests\Support\TestId;
+use Tests\Support\TestProjectFactory;
 
 /**
  * A reader comments on a document named by its number or id, as themselves; a document that is not there is refused
@@ -80,7 +80,7 @@ final class CommentOnDocumentTest extends TestCase
         ## Risks
         None.
 
-        TEXT, TestProjects::local()->id));
+        TEXT, TestProjectFactory::local()->id));
     }
 
     public function test_a_comment_by_number_lands_on_the_document_as_its_author(): void
@@ -145,7 +145,7 @@ final class CommentOnDocumentTest extends TestCase
                 Still third.
 
                 TEXT,
-                TestProjects::local()->id,
+                TestProjectFactory::local()->id,
             ),
         );
 
@@ -210,12 +210,12 @@ final class CommentOnDocumentTest extends TestCase
     public function test_an_agent_comments_as_itself(): void
     {
         $agent = $this->journal->idleAgent('Commenter', 'read-only-subagent')->agentCalled('Commenter');
-        $this->journal->actAsAgentIds($agent->id, TestIds::of(9));
+        $this->journal->actAsAgentIds($agent->id, TestId::of(9));
 
         $this->comment('From an agent.', WholeRecord::Record);
 
         $this->app->make(CurrentActorSetter::class)->set(
-            ActorReference::forUser(TestIds::of(1)),
+            ActorReference::forUser(TestId::of(1)),
             new OwnerAuthority('test'),
         );
 

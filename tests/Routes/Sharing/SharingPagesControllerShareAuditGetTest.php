@@ -15,7 +15,7 @@ use Tests\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 use Tests\Support\Sharing\FakeShareGateway;
-use Tests\Support\TestActors;
+use Tests\Support\TestActorFactory;
 
 /**
  * The owner opens a share's audit tab by its own address, and reads older entries without the share again.
@@ -41,7 +41,7 @@ final class SharingPagesControllerShareAuditGetTest extends GuardedRouteEntryTes
     {
         $journal = $this->journal->owner()->installProfiles();
         $configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());
-        $share = $journal->shareForADay('Binder', TestActors::record('binders.binder', 1), $configuration)
+        $share = $journal->shareForADay('Binder', TestActorFactory::record('binders.binder', 1), $configuration)
             ->shareCalled('Binder');
         $older = ShareAudit::create($share, ShareAuditType::ReadAllowed, ActorReference::system(), null);
         $newer = ShareAudit::create($share, ShareAuditType::ReadRefused, ActorReference::system(), null);
@@ -68,7 +68,7 @@ final class SharingPagesControllerShareAuditGetTest extends GuardedRouteEntryTes
     {
         $journal->owner()->installProfiles();
         $configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());
-        $share = $journal->shareForADay('Binder', TestActors::record('binders.binder', 1), $configuration)
+        $share = $journal->shareForADay('Binder', TestActorFactory::record('binders.binder', 1), $configuration)
             ->shareCalled('Binder');
 
         return RouteCall::as(Caller::User)->parameters(['share' => $share->id]);

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\ForwardingPipeScan;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -21,7 +21,7 @@ final class PipesDoTheirWorkTest extends TestCase
     #[TimeLimit(seconds: 20, reason: 'A cold run, after its scan changed, reads every file of app and the domains once.')]
     public function test_no_pipe_only_forwards_its_value_to_a_service(): void
     {
-        $files = DomainFiles::in([app_path(), ...DomainFiles::domainCode()]);
+        $files = DomainFileReader::in([app_path(), ...DomainFileReader::domainCode()]);
         $forwarding = ScanCache::findings(new ForwardingPipeScan(), $files);
 
         $this->assertNoResults($forwarding, self::HOW_TO_FIX);

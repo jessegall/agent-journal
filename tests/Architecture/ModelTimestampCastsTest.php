@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Illuminate\Database\Eloquent\Model;
-use Tests\Architecture\Support\ProjectModels;
+use Tests\Architecture\Support\ProjectModelList;
 
 /**
  * A model never casts created_at or updated_at: Eloquent already reads its timestamps as the project's immutable
@@ -19,7 +19,7 @@ final class ModelTimestampCastsTest extends TestCase
     {
         $faults = [];
 
-        foreach (ProjectModels::all() as $class) {
+        foreach (ProjectModelList::all() as $class) {
             $cast = array_intersect(self::TIMESTAMP_COLUMNS, array_keys(new $class()->getCasts()));
 
             if ($cast !== []) {

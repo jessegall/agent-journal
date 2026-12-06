@@ -6,12 +6,12 @@ namespace App\Assignments\Repositories;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\AssignmentSet;
-use App\Assignments\Contracts\AssignmentProviders;
+use App\Assignments\Contracts\AssignmentProviderRegistry;
 use App\Assignments\Contracts\AssignmentRepository as AssignmentResolverContract;
-use App\Assignments\Contracts\SharedHolders;
+use App\Assignments\Contracts\SharedHolderQuery;
 use App\Assignments\Exceptions\AssignmentTypeUnavailable;
 use App\Records\Models\AssignmentRecord;
-use App\Records\RecordIds;
+use App\Records\RecordIdPage;
 use App\Resolvers\Records\AssignmentRecordResolver;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Data\RecordIdentity;
@@ -31,9 +31,9 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
 
     public function __construct(
         private CurrentActor $actors,
-        private AssignmentProviders $providers,
+        private AssignmentProviderRegistry $providers,
         private LoggerInterface $log,
-        private SharedHolders $shared,
+        private SharedHolderQuery $shared,
         #[Resolver]
         private AssignmentRecordResolver $assignmentRecordResolver,
     ) {}
@@ -58,7 +58,7 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
         return $this->assignmentSetOf($visibleIdsByType);
     }
 
-    public function recordIdsFor(string $type, AssigneeIdentity $holder, IdListPage $page): RecordIds
+    public function recordIdsFor(string $type, AssigneeIdentity $holder, IdListPage $page): RecordIdPage
     {
         $this->actors->actor();
         $ids = [];
@@ -71,7 +71,7 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
             $candidates = $heldIds->resolve();
 
             if ($candidates === []) {
-                return new RecordIds($ids, null);
+                return new RecordIdPage($ids, null);
             }
 
             $records = array_map(fn (string $id) => new RecordIdentity($type, $id), $candidates);
@@ -94,12 +94,12 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
                 }
 
                 if (count($ids) === $page->limit) {
-                    return new RecordIds($ids, $examinedUpTo);
+                    return new RecordIdPage($ids, $examinedUpTo);
                 }
             }
 
             if (count($candidates) < self::LARGEST_BATCH) {
-                return new RecordIds($ids, null);
+                return new RecordIdPage($ids, null);
             }
         }
     }

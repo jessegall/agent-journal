@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Providers;
 
 use App\Agents\AgentContext;
-use App\Agents\Contracts\Domains\JournalToolNames;
+use App\Agents\Contracts\Domains\JournalToolNameList;
 use App\Mcp\Console\ContractSnapshotCommand;
 use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Contracts\JobPermissionReader as JobPermissionReaderContract;
@@ -43,7 +43,7 @@ final class McpServiceProvider extends ServiceProvider
         $this->app->bind(ContinuationCodecContract::class, ContinuationCodec::class);
         $this->app->bind(McpCallContract::class, McpCall::class);
         $this->app->bind(NumberedPageReaderContract::class, NumberedPageReader::class);
-        $this->app->bind(JournalToolNames::class, McpCatalogue::class);
+        $this->app->bind(JournalToolNameList::class, McpCatalogue::class);
     }
 
     public function boot(RateLimiter $limiter): void

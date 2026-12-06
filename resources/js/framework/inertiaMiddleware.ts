@@ -15,7 +15,7 @@ export type InertiaMiddleware = (target: VisitTarget, options: VisitOptions) => 
 /**
  * The middlewares registered on the router, run in order on every visit and prefetch before Inertia's own copy of each.
  */
-class RouterMiddlewares {
+class RouterMiddlewareList {
     private readonly middlewares: InertiaMiddleware[] = [];
 
     private isInstalled = false;
@@ -44,7 +44,7 @@ class RouterMiddlewares {
     }
 }
 
-const middlewares = new RouterMiddlewares();
+const middlewares = new RouterMiddlewareList();
 
 /**
  * Registers a middleware on Inertia's router: every visit, reload, Link and prefetch passes its options through it.

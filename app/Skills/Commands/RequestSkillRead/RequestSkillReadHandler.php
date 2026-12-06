@@ -6,7 +6,7 @@ namespace App\Skills\Commands\RequestSkillRead;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Skills\Data\RequestedSkillReads;
+use App\Skills\Data\RequestedSkillRead;
 use App\Skills\Exceptions\SkillReadRefused;
 use App\Skills\SkillReadRequester;
 use App\Support\Resolver\Attributes\Resolver;
@@ -22,7 +22,7 @@ final readonly class RequestSkillReadHandler implements CommandHandler
     /**
      * @throws SkillReadRefused
      */
-    public function handle(RequestSkillReadCommand $command): RequestedSkillReads
+    public function handle(RequestSkillReadCommand $command): RequestedSkillRead
     {
         $session = $this->agentSessionResolver->oneById($command->sessionId)->resolve();
 
@@ -38,6 +38,6 @@ final readonly class RequestSkillReadHandler implements CommandHandler
 
         $this->requests->request($session->target, $command->skillKeys);
 
-        return new RequestedSkillReads($command->skillKeys);
+        return new RequestedSkillRead($command->skillKeys);
     }
 }

@@ -20,11 +20,11 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ActorReferenceCopyScan implements FileScan
 {
-    private DeclaredTypes $types;
+    private DeclaredTypeReader $types;
 
     public function __construct()
     {
-        $this->types = new DeclaredTypes(fn (array $receivers, string $method) => null);
+        $this->types = new DeclaredTypeReader(fn (array $receivers, string $method) => null);
     }
 
     public function key(): string

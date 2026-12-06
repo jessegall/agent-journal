@@ -8,7 +8,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Mcp\Contracts\NumberedPageReader;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ListedPage;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Records\Contracts\ChangeFeed;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Reporting\Exceptions\ReporterRunMissing;
@@ -35,7 +35,7 @@ final readonly class ReporterChangesReadResult
     /**
      * @throws ReporterRunMissing when the caller runs no update report
      */
-    public function read(ToolArguments $arguments): ToolResult
+    public function read(ToolArgumentSet $arguments): ToolResult
     {
         $reporter = $this->actor->actor();
         $run = $this->reporterRunResolver->runningFor($reporter)->resolveOrThrow(ReporterRunMissing::forActor($reporter));
@@ -43,8 +43,8 @@ final readonly class ReporterChangesReadResult
         return $this->pages->reply(
             self::TOOL,
             $arguments,
-            fn (ToolArguments $initialArguments) => ['page' => $initialArguments->positiveIntegerOr('page', 1)],
-            fn (ToolArguments $filters) => $this->page($run, $filters->positiveInteger('page')),
+            fn (ToolArgumentSet $initialArguments) => ['page' => $initialArguments->positiveIntegerOr('page', 1)],
+            fn (ToolArgumentSet $filters) => $this->page($run, $filters->positiveInteger('page')),
         );
     }
 

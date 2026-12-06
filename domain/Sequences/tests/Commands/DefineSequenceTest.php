@@ -13,7 +13,7 @@ use Domain\Sequences\Tests\TestCase;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * A user defines a sequence: it keeps its name and steps at its first version and says it was defined; a sequence of
@@ -30,7 +30,7 @@ final class DefineSequenceTest extends TestCase
         $this->journal->owner();
 
         $sequenceId = $this->journal->run(
-            new DefineSequenceCommand('Release', [self::step('tests')], TestProjects::localOwner()->key()),
+            new DefineSequenceCommand('Release', [self::step('tests')], TestProjectFactory::localOwner()->key()),
         )->get();
 
         $sequence = Sequence::query()->findOrFail($sequenceId);

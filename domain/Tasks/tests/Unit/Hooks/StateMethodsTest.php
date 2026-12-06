@@ -8,7 +8,7 @@ use App\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
 use App\States\Decisions\StateReplyDecision;
-use App\States\Declarations\StateMethods;
+use App\States\Declarations\StateMethodRegistry;
 use App\States\Exceptions\InvalidStateClass;
 use App\States\Exceptions\InvalidStateMethod;
 use Domain\Tasks\Events\TaskStarted;
@@ -16,7 +16,7 @@ use Domain\Tasks\TasksDomain;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
 use stdClass;
-use Tests\Fixtures\Hooks\HookInputs;
+use Tests\Fixtures\Hooks\HookInputCatalogue;
 use Tests\Support\DomainBoot;
 use Tests\TestCase;
 
@@ -34,7 +34,7 @@ final class StateMethodsTest extends TestCase
     {
         $this->expectException(InvalidStateClass::class);
 
-        new StateMethods()->forState(stdClass::class);
+        new StateMethodRegistry()->forState(stdClass::class);
     }
 
     #[DataProvider('invalidMethods')]
@@ -43,7 +43,7 @@ final class StateMethodsTest extends TestCase
         $this->expectException(InvalidStateMethod::class);
         $this->expectExceptionMessage($message);
 
-        new StateMethods()->forState($state::class);
+        new StateMethodRegistry()->forState($state::class);
     }
 
     /**
@@ -150,7 +150,7 @@ final class StateMethodsTest extends TestCase
             }
         };
 
-        $this->assertArrayHasKey(TaskStarted::class, new StateMethods()->eventsOf($state::class));
+        $this->assertArrayHasKey(TaskStarted::class, new StateMethodRegistry()->eventsOf($state::class));
     }
 
     public function test_an_event_method_can_reply_with_a_state_to_push(): void
@@ -168,13 +168,13 @@ final class StateMethodsTest extends TestCase
             }
         };
 
-        $this->assertArrayHasKey(TaskStarted::class, new StateMethods()->eventsOf($state::class));
+        $this->assertArrayHasKey(TaskStarted::class, new StateMethodRegistry()->eventsOf($state::class));
     }
 
-    #[DataProviderExternal(HookInputs::class, 'dataSets')]
+    #[DataProviderExternal(HookInputCatalogue::class, 'dataSets')]
     public function test_the_base_state_passes_each_hook(string $hook): void
     {
-        $input = HookInputs::of($hook);
+        $input = HookInputCatalogue::of($hook);
 
         $this->assertEquals(StateReplyDecision::delegate(), $input->replyBy(new class extends AgentState
         {

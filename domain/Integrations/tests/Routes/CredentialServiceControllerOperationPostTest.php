@@ -8,7 +8,7 @@ use App\Support\Files\Enums\RootFolder;
 use Domain\Integrations\Data\HeldCredentialData;
 use Domain\Integrations\Enums\CredentialServiceRefusal;
 use Domain\Integrations\IntegrationsDomain;
-use Domain\Integrations\Tests\Fixtures\IntegrationFixtures;
+use Domain\Integrations\Tests\Fixtures\IntegrationFixtureBuilder;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\DomainBoot;
@@ -41,8 +41,8 @@ final class CredentialServiceControllerOperationPostTest extends RouteEntryTestC
         $response = $this->postJson($this->address('repositories'), [...$held->toArray(), 'page' => 1, 'perPage' => 10]);
 
         $response->assertOk()->assertJsonPath('repositories.0.fullName', 'octo-owner/shop');
-        $this->assertStringNotContainsString(IntegrationFixtures::TOKEN, (string) $response->getContent());
-        Http::assertSent(fn (Request $sent) => $sent->hasHeader('Authorization', 'Bearer '.IntegrationFixtures::TOKEN));
+        $this->assertStringNotContainsString(IntegrationFixtureBuilder::TOKEN, (string) $response->getContent());
+        Http::assertSent(fn (Request $sent) => $sent->hasHeader('Authorization', 'Bearer '.IntegrationFixtureBuilder::TOKEN));
     }
 
     public function test_repository_pagination_is_validated_before_the_service_is_called(): void
@@ -95,7 +95,7 @@ final class CredentialServiceControllerOperationPostTest extends RouteEntryTestC
 
     private function heldCredential(): HeldCredentialData
     {
-        $integrations = $this->journal->owner()->fixtures(IntegrationFixtures::class)->githubAccount('Owner');
+        $integrations = $this->journal->owner()->fixtures(IntegrationFixtureBuilder::class)->githubAccount('Owner');
 
         return HeldCredentialData::ofAccount($integrations->githubAccountOf('Owner'));
     }

@@ -6,7 +6,7 @@ namespace Domain\Documents\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalWriteTool;
 use Domain\Documents\Commands\CloseReport\CloseReportCommand;
 use Domain\Documents\Support\Mcp\Concerns\PublicationArguments;
@@ -34,7 +34,7 @@ final class CloseReportTool extends JournalWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): CloseReportCommand
+    protected function command(ToolArgumentSet $arguments): CloseReportCommand
     {
         return new CloseReportCommand($arguments->recordReferenceText('report_id'), $arguments->text('reason'));
     }

@@ -9,7 +9,7 @@ use App\Support\Resolver\CallbackResolver;
 use App\Support\Resolver\Contracts\Resolver;
 use Tests\Architecture\Support\ResolverInstantiationScan;
 use Tests\Fixtures\ModelQueryOwnership\Resolvers\NoteCountResolver;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -31,7 +31,7 @@ final class ResolverInstantiationTest extends TestCase
 
     public function test_no_code_makes_a_resolver_with_new(): void
     {
-        $folders = [app_path(), ...DomainFiles::domainCode()];
+        $folders = [app_path(), ...DomainFileReader::domainCode()];
 
         $this->assertNoResults(self::resolversMadeWithNewIn($folders), 'Make a resolver through its named maker.');
     }

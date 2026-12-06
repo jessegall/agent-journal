@@ -21,13 +21,13 @@ use Domain\Plans\Models\Plan;
 use Domain\Plans\Models\PlanReviewEdition;
 use Domain\Plans\Support\Plan\PlanStructureEditor;
 use Domain\Plans\Support\States\StartPayloads\PlanReviewStart;
-use Domain\Plans\Tests\Fixtures\PlanFixtures;
+use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\Fixtures\TestPhase;
 use Domain\Plans\Tests\Fixtures\TestPlan;
 use Domain\Plans\Tests\TestCase;
 use Domain\Tasks\Commands\EditTask\EditTaskCommand;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use PhpOption\Option;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Assertions\StateAssert;
@@ -128,7 +128,7 @@ final class RequestPlanReviewTest extends TestCase
 
     public function test_a_caller_with_no_actor_is_refused(): void
     {
-        $plan = $this->journal->owner()->fixtures(PlanFixtures::class)->createPlan('Release');
+        $plan = $this->journal->owner()->fixtures(PlanFixtureBuilder::class)->createPlan('Release');
         $this->app->make(CurrentActorSetter::class)->clear();
 
         $this->assertThrows(fn () => $this->runCommand(new RequestPlanReviewCommand($plan->id, [$this->owner()])));
@@ -189,9 +189,9 @@ final class RequestPlanReviewTest extends TestCase
     private function planWithTask(): array
     {
         $this->journal->owner();
-        $task = $this->journal->fixtures(TaskFixtures::class)->createTask('Read', self::BRIEF);
+        $task = $this->journal->fixtures(TaskFixtureBuilder::class)->createTask('Read', self::BRIEF);
 
-        $plan = $this->journal->fixtures(PlanFixtures::class)
+        $plan = $this->journal->fixtures(PlanFixtureBuilder::class)
             ->plan('Release', title: 'Build the release page')
             ->withPlan('Release', fn (TestPlan $plan) => $plan
                 ->addPhase('Reading')->withPhase('Reading', fn (TestPhase $phase) => $phase
@@ -211,7 +211,7 @@ final class RequestPlanReviewTest extends TestCase
     {
         $this->journal->owner()->agent('Reviewer')->user('Ada');
 
-        return $this->journal->fixtures(PlanFixtures::class)->createPlan('Release');
+        return $this->journal->fixtures(PlanFixtureBuilder::class)->createPlan('Release');
     }
 
     private function owner(): ActorReference

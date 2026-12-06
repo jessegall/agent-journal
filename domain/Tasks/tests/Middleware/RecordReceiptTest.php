@@ -39,7 +39,7 @@ use Tests\Support\Bus\RunsModuleCommands;
 use Tests\Support\ClearsStartRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMiddleware;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 use Tests\TestCase;
 
 /**
@@ -151,7 +151,7 @@ final class RecordReceiptTest extends TestCase
     public function test_a_call_without_a_key_is_refused(): void
     {
         $this->prepareRetainedRequestKey();
-        $this->journal->actAsAgentIds(TestIds::of(1), TestIds::of(10));
+        $this->journal->actAsAgentIds(TestId::of(1), TestId::of(10));
 
         $this->expectException(RequestKeyMissing::class);
 
@@ -160,8 +160,8 @@ final class RecordReceiptTest extends TestCase
 
     private function retainAs(int $agentIdNumber, int $sessionIdNumber, string $text): int
     {
-        $agentId = TestIds::of($agentIdNumber);
-        $sessionId = TestIds::of($sessionIdNumber);
+        $agentId = TestId::of($agentIdNumber);
+        $sessionId = TestId::of($sessionIdNumber);
         $this->app->forgetScopedInstances();
         $this->journal->actAsAgentIds($agentId, $sessionId);
         $this->app->make(RequestKey::class)->set(self::KEY_RETAINEDREQUESTKEY);
@@ -359,7 +359,7 @@ final class RecordReceiptTest extends TestCase
     private function members(): array
     {
         return [
-            ActorReference::forUser(TestIds::of(1)),
+            ActorReference::forUser(TestId::of(1)),
             ActorReference::forAgent($this->start->agent->id),
         ];
     }
@@ -404,6 +404,6 @@ final class RecordReceiptTest extends TestCase
     private function prepareOwnerReceipt(): void
     {
         $this->installCommandModules();
-        $this->journal->actAsUserId(TestIds::of(1));
+        $this->journal->actAsUserId(TestId::of(1));
     }
 }

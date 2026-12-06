@@ -10,7 +10,7 @@ use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\Contracts\MessageReaderPolicy;
 use App\Messages\Enums\ReaderAction;
 use App\Messages\Models\Message;
-use Tests\Fixtures\Communication\ReaderActions;
+use Tests\Fixtures\Communication\ReaderActionPolicy;
 use Tests\TestCase;
 
 /**
@@ -42,7 +42,7 @@ trait MessageWorkSetup
             $actions[$this->journal->actorCalled($name)->text()] = $action;
         }
 
-        $this->app->instance(MessageReaderPolicy::class, new ReaderActions($otherwise, $actions));
+        $this->app->instance(MessageReaderPolicy::class, new ReaderActionPolicy($otherwise, $actions));
     }
 
     private function read(string $name): void

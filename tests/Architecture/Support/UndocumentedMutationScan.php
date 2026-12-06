@@ -27,7 +27,7 @@ final readonly class UndocumentedMutationScan implements FileScan
     public function resultsIn(ParsedFile $file): array
     {
         $undocumented = [];
-        $sections = ModelSections::of($file->code);
+        $sections = ModelSectionScan::of($file->code);
 
         foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
             foreach ($class->getMethods() as $method) {

@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Pages;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use App\Processes\Readers\ProfileDraftReader;
 use App\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
 use App\Profiles\Dtos\SaveProfileDraftPayload;
@@ -28,7 +28,7 @@ final readonly class SaveDraftPageController
         SaveProfileDraftPayload $call,
         CommandBus $commands,
         ProfileDraftReader $drafts,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $revision = $commands->run(new SaveProfileDraftCommand(
             $call->profile,

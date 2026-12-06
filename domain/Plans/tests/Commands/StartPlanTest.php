@@ -9,13 +9,13 @@ use App\Actors\Exceptions\ActorContextMissing;
 use App\States\Contracts\StateBuilder;
 use App\States\StackTransaction;
 use Domain\Plans\Commands\StartPlan\StartPlanCommand;
-use Domain\Plans\Dtos\PlanFilters;
+use Domain\Plans\Dtos\PlanFilter;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Events\PlanStarted;
 use Domain\Plans\Exceptions\StartRefused;
 use Domain\Plans\Repositories\PlanRepository;
 use Domain\Plans\Support\States\StartPayloads\PlanWorkStart;
-use Domain\Plans\Tests\Fixtures\PlanFixtures;
+use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\TestCase;
 use Tests\Fixtures\Hooks\TestFailure;
 use Tests\Support\Assertions\StateAssert;
@@ -48,13 +48,13 @@ final class StartPlanTest extends TestCase
         'agent_stacks',
     ];
 
-    private PlanFixtures $plans;
+    private PlanFixtureBuilder $plans;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->plans = $this->journal->owner()->fixtures(PlanFixtures::class)->plan('Release');
+        $this->plans = $this->journal->owner()->fixtures(PlanFixtureBuilder::class)->plan('Release');
         $this->journal->observeEvents(PlanStarted::class);
     }
 
@@ -130,7 +130,7 @@ final class StartPlanTest extends TestCase
         $this->plans->pausedPlan('Later');
         $canStart = [];
 
-        foreach ($this->app->make(PlanRepository::class)->list(new PlanFilters())->cards as $card) {
+        foreach ($this->app->make(PlanRepository::class)->list(new PlanFilter())->cards as $card) {
             $canStart[$card->id] = $card->canStart;
         }
 

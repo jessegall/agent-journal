@@ -70,8 +70,8 @@ final readonly class UnparsedWord
     /**
      * The word whose substitutions are read as children of its command.
      */
-    public function substitutions(): UnparsedSubstitutions
+    public function substitutions(): UnparsedSubstitutionWord
     {
-        return new UnparsedSubstitutions($this->context, $this->word, $this->command, $this->depth);
+        return new UnparsedSubstitutionWord($this->context, $this->word, $this->command, $this->depth);
     }
 }

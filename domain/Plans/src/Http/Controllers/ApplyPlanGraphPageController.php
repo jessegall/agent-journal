@@ -6,7 +6,7 @@ namespace Domain\Plans\Http\Controllers;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use Domain\Plans\Commands\ApplyPlanGraph\ApplyPlanGraphCommand;
 use Domain\Plans\Http\Requests\PlanGraphRequest;
 use Illuminate\Http\RedirectResponse;
@@ -17,7 +17,7 @@ final readonly class ApplyPlanGraphPageController
     public function __invoke(
         PlanGraphRequest $request,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $commands->run(new ApplyPlanGraphCommand($request->plan()->id));
 

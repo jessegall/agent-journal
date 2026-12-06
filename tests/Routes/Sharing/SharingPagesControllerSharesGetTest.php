@@ -12,7 +12,7 @@ use Tests\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 use Tests\Support\Sharing\FakeShareGateway;
-use Tests\Support\TestActors;
+use Tests\Support\TestActorFactory;
 
 /**
  * The owner opens the list of shares.
@@ -36,8 +36,8 @@ final class SharingPagesControllerSharesGetTest extends GuardedRouteEntryTestCas
     {
         $journal = $this->journal->owner()->installProfiles();
         $configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());
-        $journal->shareForADay('First', TestActors::record('binders.binder', 1), $configuration)
-            ->shareForADay('Second', TestActors::record('binders.binder', 2), $configuration);
+        $journal->shareForADay('First', TestActorFactory::record('binders.binder', 1), $configuration)
+            ->shareForADay('Second', TestActorFactory::record('binders.binder', 2), $configuration);
         $first = $journal->shareCalled('First');
         $second = $journal->shareCalled('Second');
 

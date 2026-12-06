@@ -10,4 +10,4 @@ use Attribute;
  * An attribute another attribute extends.
  */
 #[Attribute(Attribute::TARGET_CLASS)]
-class BaseMarker implements Describes {}
+class BaseMarker implements Describe {}

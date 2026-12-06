@@ -12,7 +12,7 @@ use App\Bus\Contracts\CommandMiddleware;
 use App\Bus\Contracts\CommandRefusal;
 use App\Bus\RequestKey;
 use App\Support\CommandRegistry;
-use App\Support\Reads\Dtos\ReadCounts;
+use App\Support\Reads\Dtos\ReadCount;
 use App\Support\Reads\ReadMeter;
 use Closure;
 use Psr\Log\LoggerInterface;
@@ -69,7 +69,7 @@ final readonly class LogCommand implements CommandMiddleware
         return $commandReply;
     }
 
-    private function write(CommandCall $call, ReadCounts $counts, string $outcome): void
+    private function write(CommandCall $call, ReadCount $counts, string $outcome): void
     {
         $this->log->info($this->lineOf($call, $outcome), $this->contextOf($call, $counts, $outcome));
     }
@@ -89,7 +89,7 @@ final readonly class LogCommand implements CommandMiddleware
      *     outcome: string,
      * }
      */
-    private function contextOf(CommandCall $call, ReadCounts $counts, string $outcome): array
+    private function contextOf(CommandCall $call, ReadCount $counts, string $outcome): array
     {
         return [
             'command' => $call->name(),

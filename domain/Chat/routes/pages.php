@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Accounts\AccountOwnerCheck;
-use App\Http\Navigation\DeclaredPages;
+use App\Http\Navigation\DeclaredPageCatalogue;
 use App\Projects\ConnectionsOwnerCheck;
 use Domain\Chat\Http\Controllers\AgentChatsController;
 use Domain\Chat\Http\Controllers\AgentSheetsController;
@@ -33,26 +33,26 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Chat'])->group(function (): void {
     Route::get('chats', [ChatController::class, 'index'])
         ->name('chat.index')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
     Route::get('chats/new', [ChatController::class, 'new'])
         ->name('chat.new-chat')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
     Route::get('chats/{chat}', [ChatController::class, 'chat'])
         ->name(ChatPage::ROUTE)
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
     // A chat with one of its agents' pages open beside it: each a child page of the chat at its own address.
     Route::get('chats/{chat}/agents/{agent}/terminal', [ChatController::class, 'terminal'])
         ->whereUlid('agent')
         ->name('chat.agent-terminal')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
     Route::get('chats/{chat}/agents/{agent}/activity', [ChatController::class, 'activity'])
         ->whereUlid('agent')
         ->name('chat.agent-activity')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
     Route::post('chat/messages', SendMessageController::class)
         ->name('chat.send');
@@ -124,16 +124,16 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Chat', 'journa
         Route::get('/agents/{agent}/chats', AgentChatsController::class)
             ->whereUlid('agent')
             ->name('agents.chats')
-            ->defaults(DeclaredPages::PAGE_MARK, true);
+            ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
         // An agent's Recent activity and Terminal, each in a sheet beside the agent's page at its own address.
         Route::get('/agents/{agent}/activity', [AgentSheetsController::class, 'activity'])
             ->whereUlid('agent')
             ->name('agents.activity')
-            ->defaults(DeclaredPages::PAGE_MARK, true);
+            ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
         Route::get('/agents/{agent}/terminal', [AgentSheetsController::class, 'terminal'])
             ->whereUlid('agent')
             ->name('agents.terminal')
-            ->defaults(DeclaredPages::PAGE_MARK, true);
+            ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
     });

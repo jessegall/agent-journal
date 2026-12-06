@@ -13,7 +13,7 @@ use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * The editor saves a draft's title, abstract and body as one action; a save on a version older than the draft's is
@@ -65,7 +65,7 @@ final class SaveDocumentDraftTest extends TestCase
     private function openedDraft(): DraftReference
     {
         $this->journal->owner();
-        $localId = TestProjects::local()->id;
+        $localId = TestProjectFactory::local()->id;
         $this->journal->run(new CreateDocumentCommand('Design', 'What we build', "# Goal\nShip it.\n", $localId));
 
         return $this->journal->run(new OpenDocumentCommand('1'))->get();

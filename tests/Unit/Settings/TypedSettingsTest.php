@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Settings;
 
-use App\Settings\ChoiceOptions;
+use App\Settings\ChoiceOptionList;
 use App\Settings\Declarations\BooleanSetting;
 use App\Settings\Declarations\ChoiceSetting;
 use App\Settings\Declarations\DecimalSetting;
@@ -155,7 +155,7 @@ final class TypedSettingsTest extends TestCase
 
     public function test_choices_past_the_limit_are_refused(): void
     {
-        $choices = array_map(fn (int $value) => Choice::make($value, 'Choice'), range(1, ChoiceOptions::MOST + 1));
+        $choices = array_map(fn (int $value) => Choice::make($value, 'Choice'), range(1, ChoiceOptionList::MOST + 1));
 
         $this->expectException(SettingDeclarationInvalid::class);
 

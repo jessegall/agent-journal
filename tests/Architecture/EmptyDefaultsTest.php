@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\EmptyDefaultScan;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 
 final class EmptyDefaultsTest extends TestCase
 {
     public function test_internal_values_do_not_acquire_empty_defaults(): void
     {
-        $folders = [app_path(), ...DomainFiles::domainCode()];
-        $findings = ScanCache::findings(new EmptyDefaultScan(), DomainFiles::in($folders));
+        $folders = [app_path(), ...DomainFileReader::domainCode()];
+        $findings = ScanCache::findings(new EmptyDefaultScan(), DomainFileReader::in($folders));
 
         $this->assertNoResults($findings, implode("\n", $findings));
     }

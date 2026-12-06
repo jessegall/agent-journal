@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Contracts;
 
-use App\Skills\Dtos\SkillSections;
+use App\Skills\Dtos\SkillSectionList;
 
 /**
  * One skill: a stable key, a name, a short description, the condition that decides who receives it, and its sections,
@@ -35,5 +35,5 @@ interface Skill
     /**
      * The text of the skill, in its sections.
      */
-    public function sections(): SkillSections;
+    public function sections(): SkillSectionList;
 }

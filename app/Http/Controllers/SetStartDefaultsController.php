@@ -8,7 +8,7 @@ use App\Accounts\Commands\SetStartDefaults\SetStartDefaultsCommand;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Profiles\SetStartDefaultsRequest;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -20,7 +20,7 @@ final readonly class SetStartDefaultsController
     public function __invoke(
         SetStartDefaultsRequest $request,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $commands->run(new SetStartDefaultsCommand(
             $request->accountId(),

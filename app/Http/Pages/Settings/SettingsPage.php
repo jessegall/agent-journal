@@ -33,7 +33,7 @@ use App\Http\Requests\Services\Data\ServiceLogData;
 use App\Http\Requests\Services\Data\ServicesPageData;
 use App\Http\Requests\Services\Enums\ServiceGroup;
 use App\Http\Requests\Settings\SettingsRequest;
-use App\Http\View\Settings\ServiceListLabels;
+use App\Http\View\Settings\ServiceListLabel;
 use App\Http\View\Settings\SettingItemView;
 use App\Http\View\Settings\SettingsGroupView;
 use App\Settings\Setting\SettingRegistry;
@@ -109,7 +109,7 @@ final class SettingsPage extends ListPageLayout
     }
 
     #[Computed]
-    public ClosureLazy|ServiceListLabels $serviceLabels {
+    public ClosureLazy|ServiceListLabel $serviceLabels {
         get => Lazy::closure($this->serviceListLabels(...));
     }
 
@@ -279,9 +279,9 @@ final class SettingsPage extends ListPageLayout
         ]);
     }
 
-    private function serviceListLabels(): ServiceListLabels
+    private function serviceListLabels(): ServiceListLabel
     {
-        return ServiceListLabels::from([
+        return ServiceListLabel::from([
             'engine' => 'engine services',
             'agents' => 'agent containers',
             'updating' => 'Updating',

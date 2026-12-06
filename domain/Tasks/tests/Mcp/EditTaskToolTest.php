@@ -7,7 +7,7 @@ namespace Domain\Tasks\Tests\Mcp;
 use Domain\Tasks\Commands\EditTask\EditTaskCommand;
 use Domain\Tasks\Mcp\Tools\EditTaskTool;
 use Domain\Tasks\TasksDomain;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
@@ -28,7 +28,7 @@ final class EditTaskToolTest extends McpToolEntryTestCase
     protected function arrange(TestJournal $journal): ToolCall
     {
         $start = $journal->owner()->signedStart('Builder');
-        $task = $journal->fixtures(TaskFixtures::class)->createTask('Ship the dock');
+        $task = $journal->fixtures(TaskFixtureBuilder::class)->createTask('Ship the dock');
 
         return ToolCall::by($start)
             ->arguments([

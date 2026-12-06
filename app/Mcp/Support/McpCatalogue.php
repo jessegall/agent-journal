@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Support;
 
-use App\Agents\Contracts\Domains\JournalToolNames;
+use App\Agents\Contracts\Domains\JournalToolNameList;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Contracts\McpRegistration;
 use App\Mcp\Contracts\OverviewContribution;
@@ -28,7 +28,7 @@ use Laravel\Mcp\Server\Attributes\Name;
  * class per tool name and resource URI, snake_case tool names, and each profile's discovery budget. It holds class
  * names and their sizes only, never a tool built to answer a call.
  */
-final class McpCatalogue implements JournalToolNames, McpRegistration
+final class McpCatalogue implements JournalToolNameList, McpRegistration
 {
     private const string SNAKE_CASE = '/^[a-z][a-z0-9]*(_[a-z0-9]+)*$/';
 

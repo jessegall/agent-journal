@@ -12,7 +12,7 @@ use Domain\Plans\Dtos\PlanProgress;
 use Domain\Plans\Exceptions\TaskAlreadyInAPhase;
 use Domain\Plans\Resolvers\PhaseTaskResolver;
 use Domain\Plans\Support\Plan\PlanStructureEditor;
-use Domain\Plans\Tests\Fixtures\PlanFixtures;
+use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\Fixtures\TestPhase;
 use Domain\Plans\Tests\Fixtures\TestPlan;
 use Domain\Plans\Tests\TestCase;
@@ -21,10 +21,10 @@ use Domain\Tasks\Commands\FinishTask\FinishTaskCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 
 /**
  * Plans puts tasks into phases by id, after Tasks confirmed they exist and are of the phase's project.
@@ -55,20 +55,20 @@ final class AddPhaseTasksTest extends TestCase
         'inbox_members',
     ];
 
-    private PlanFixtures $plans;
+    private PlanFixtureBuilder $plans;
 
-    private TaskFixtures $tasks;
+    private TaskFixtureBuilder $tasks;
 
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->plans = $this->journal->owner()->fixtures(
-            PlanFixtures::class,
+            PlanFixtureBuilder::class,
         )->plan('Build')->withPlan('Build', fn (TestPlan $plan) => $plan
             ->addPhase('Read'));
 
-        $this->tasks = $this->journal->fixtures(TaskFixtures::class)->task('First')->task('Second');
+        $this->tasks = $this->journal->fixtures(TaskFixtureBuilder::class)->task('First')->task('Second');
     }
 
     public function test_tasks_join_a_phase_in_order_once_tasks_confirmed_them(): void
@@ -90,7 +90,7 @@ final class AddPhaseTasksTest extends TestCase
 
         $this->journal->assertRefused(
             TaskMissing::class,
-            fn () => $this->journal->run(new AddPhaseTasksCommand($this->phaseId(), 1, [$real, TestIds::of(999999)])),
+            fn () => $this->journal->run(new AddPhaseTasksCommand($this->phaseId(), 1, [$real, TestId::of(999999)])),
         );
 
         $this->assertSame([], PhaseTaskResolver::taskIdsForPhase($this->plans->phaseCalled('Read')->id)->resolve());
@@ -191,8 +191,8 @@ final class AddPhaseTasksTest extends TestCase
         $this->app->make(CommandBus::class)->run($command);
     }
 
-    private function plans(): PlanFixtures
+    private function plans(): PlanFixtureBuilder
     {
-        return $this->journal->fixtures(PlanFixtures::class);
+        return $this->journal->fixtures(PlanFixtureBuilder::class);
     }
 }

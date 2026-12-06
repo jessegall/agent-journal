@@ -33,7 +33,7 @@ final readonly class EnabledSettingsGroup implements EnabledSettingsGroupContrac
 
     public function __construct(
         private ToggleGroup $group,
-        private StoredSettings $stored,
+        private StoredSettingSet $stored,
         private SettingRegistry $registry,
     ) {
         $this->owner = $stored->owner;

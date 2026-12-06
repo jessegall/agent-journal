@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Reporting\Listeners;
 
 use App\Bus\Contracts\Events\Listener;
-use App\Bus\Contracts\JournalCommands;
+use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use Domain\Documents\Events\ReportFiled;
 use Domain\Reporting\Commands\FinishUpdateReport\FinishUpdateReportCommand;
@@ -16,7 +16,7 @@ use Domain\Reporting\ReportingDomain;
  */
 final readonly class FinishUpdateReportOnFiling implements Listener
 {
-    public function __construct(private JournalCommands $commands) {}
+    public function __construct(private JournalCommandDispatcher $commands) {}
 
     public function handle(ReportFiled $event): void
     {

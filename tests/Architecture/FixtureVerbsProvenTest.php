@@ -92,7 +92,7 @@ final class FixtureVerbsProvenTest extends TestCase
 
     public function test_only_calls_on_the_journal_count_as_its_verbs(): void
     {
-        $file = base_path('tests/Fixtures/JournalCalls/JournalCallers.php');
+        $file = base_path('tests/Fixtures/JournalCalls/JournalCaller.php');
         $methods = array_column(ScanCache::findings(new JournalCallScan(), [$file]), 'method');
 
         $this->assertEqualsCanonicalizing(['put', 'owner', 'idleAgent', 'run'], $methods);

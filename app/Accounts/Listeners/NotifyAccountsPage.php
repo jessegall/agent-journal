@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounts\Listeners;
 
-use App\Accounts\Contracts\ShownOnAccounts;
+use App\Accounts\Contracts\AccountsPageFact;
 use App\Accounts\Events\AccountsChanged;
 use App\Bus\Contracts\Events\Listener;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -17,7 +17,7 @@ final readonly class NotifyAccountsPage implements Listener
 {
     public function __construct(private Dispatcher $events) {}
 
-    public function handle(ShownOnAccounts $fact): void
+    public function handle(AccountsPageFact $fact): void
     {
         $this->events->dispatch(new AccountsChanged($fact->driver, $fact->subjectId()));
     }

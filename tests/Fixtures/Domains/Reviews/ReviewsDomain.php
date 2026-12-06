@@ -9,7 +9,7 @@ use App\States\Contracts\Work\IncomingWorkProvider;
 use App\Records\Contracts\StateProvider;
 use App\Settings\Contracts\SettingsProvider;
 use App\Domains\Domain;
-use Tests\Fixtures\Domains\Reviews\Settings\ReviewSettings;
+use Tests\Fixtures\Domains\Reviews\Settings\ReviewSetting;
 use Tests\Fixtures\Domains\Reviews\States\ReviewState;
 use Tests\Fixtures\Domains\Reviews\Work\ReviewInbox;
 
@@ -37,8 +37,8 @@ final class ReviewsDomain extends Domain implements IncomingWorkProvider, Settin
         return [ReviewState::class];
     }
 
-    public function settings(): ReviewSettings
+    public function settings(): ReviewSetting
     {
-        return new ReviewSettings();
+        return new ReviewSetting();
     }
 }

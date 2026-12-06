@@ -34,9 +34,9 @@ final readonly class LiveReader
     public const int SLICE_LIMIT = 64;
 
     public function __construct(
-        private SegmentAssessments $assessments,
+        private SegmentAssessor $assessments,
         private StoredOutput $output,
-        private RunUpdates $updates,
+        private RunUpdateSender $updates,
         private LoggerInterface $log,
         #[Resolver]
         private ReaderPositionResolver $readerPositionResolver,

@@ -10,7 +10,7 @@ use App\States\Engine\Ticks\TickContext;
 use App\States\AgentState;
 use App\States\Attributes\StateType;
 use App\States\Attributes\StateTickGuard;
-use App\States\Engine\Support\Ticks\TickCommands;
+use App\States\Engine\Support\Ticks\TickCommandList;
 use Tests\Fixtures\Domains\QuestionReminders\Commands\SendQuestionReminder\SendQuestionReminderCommand;
 use Tests\Fixtures\Domains\QuestionReminders\Events\QuestionAnswered;
 
@@ -34,13 +34,13 @@ final class AwaitReplyState extends AgentState implements TickableState, Finishi
     }
 
 
-    public function onTick(TickContext $tick): TickCommands
+    public function onTick(TickContext $tick): TickCommandList
     {
         if ($tick->enteredAt->diffInSeconds($tick->now) < self::REMIND_AFTER_SECONDS) {
-            return TickCommands::none();
+            return TickCommandList::none();
         }
 
-        return TickCommands::of(new SendQuestionReminderCommand($tick->target, $this->questionId));
+        return TickCommandList::of(new SendQuestionReminderCommand($tick->target, $this->questionId));
     }
 
     // ----------[ Events ]----------

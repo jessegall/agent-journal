@@ -8,8 +8,8 @@ use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Support\Reflection\Reflector;
 use PHPUnit\Framework\TestCase;
-use Tests\Architecture\Support\DeclaredClasses;
-use Tests\Architecture\Support\FrontendFiles;
+use Tests\Architecture\Support\DeclaredClassScan;
+use Tests\Architecture\Support\FrontendFileList;
 use Tests\Fixtures\PageLayoutBase\Pages\BarePage;
 
 /**
@@ -56,7 +56,7 @@ final class PageLayoutBaseTest extends TestCase
     {
         $faults = [];
 
-        foreach (new FrontendFiles($root)->paths(['vue']) as $path) {
+        foreach (new FrontendFileList($root)->paths(['vue']) as $path) {
             $relative = substr($path, strlen($root) + 1);
             $isPage = preg_match('~^(?:domain/(\w+)/)?resources/js/pages/(.+)\.vue$~', $relative, $location) === 1;
 
@@ -118,7 +118,7 @@ final class PageLayoutBaseTest extends TestCase
         $quoted = preg_quote("'{$component}'", '~');
         $rendersIt = '~(?:const string COMPONENT = |function component\(\): string\s*\{\s*return )'.$quoted.'~';
 
-        foreach (DeclaredClasses::in($sources) as $class => $source) {
+        foreach (DeclaredClassScan::in($sources) as $class => $source) {
             if (preg_match($rendersIt, $source) === 1) {
                 return $class;
             }

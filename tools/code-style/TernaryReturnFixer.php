@@ -73,7 +73,7 @@ final class TernaryReturnFixer implements FixerInterface
 
     public function supports(SplFileInfo $file): bool
     {
-        return new ProjectFolders(['app', 'domain', 'tools'])->holds($file);
+        return new ProjectFolderList(['app', 'domain', 'tools'])->holds($file);
     }
 
     public function fix(SplFileInfo $file, Tokens $tokens): void

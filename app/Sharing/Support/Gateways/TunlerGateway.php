@@ -8,7 +8,7 @@ use App\Sharing\Contracts\ShareGateway;
 use App\Sharing\Enums\GatewayAddressCheck;
 use App\Sharing\Exceptions\GatewayOpenFailed;
 use App\Sharing\Exceptions\TunlerStatusUnreadable;
-use App\Shell\Attributes\OutsideTheRootFolders;
+use App\Shell\Attributes\OutsideTheRootFolder;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Enums\RootFolderExemption;
@@ -50,7 +50,7 @@ final readonly class TunlerGateway implements ShareGateway
         private FileService $files,
     ) {}
 
-    #[OutsideTheRootFolders(RootFolderExemption::GatewayBinary)]
+    #[OutsideTheRootFolder(RootFolderExemption::GatewayBinary)]
     public function setupCheck(GatewayConfiguration $configuration): GatewaySetupCheck
     {
         if (! is_file($this->binary) || ! is_executable($this->binary)) {

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\RawReflectionScan;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -60,9 +60,9 @@ final class RawReflectionTest extends TestCase
     /** @return list<string> */
     private static function projectPaths(): array
     {
-        $roots = [app_path(), base_path('tests'), ...DomainFiles::domainCode()];
+        $roots = [app_path(), base_path('tests'), ...DomainFileReader::domainCode()];
         $domainTests = glob(base_path('domain/*/tests'), GLOB_ONLYDIR) ?: [];
-        $paths = DomainFiles::in([...$roots, ...$domainTests]);
+        $paths = DomainFileReader::in([...$roots, ...$domainTests]);
         $fixtures = dirname(__DIR__).'/Fixtures/RawReflection/';
         $projectPaths = array_filter($paths, fn (string $path): bool => ! str_starts_with($path, $fixtures));
 

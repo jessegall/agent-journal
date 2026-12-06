@@ -9,7 +9,7 @@ use App\Drivers\Contracts\PastedSignIn;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Permissions;
+use App\Support\Files\Enums\Permission;
 use App\Support\Files\Enums\RootFolder;
 use SensitiveParameter;
 
@@ -44,12 +44,12 @@ final readonly class AccountLoginService
     private function writeFiles(FilePath $folder, #[SensitiveParameter] array $files): void
     {
         $owner = $this->agentUser->onVolume();
-        $this->files->makeFolder($folder, Permissions::OwnerOnly);
+        $this->files->makeFolder($folder, Permission::OwnerOnly);
         $this->files->changeOwner($folder, $owner);
 
         foreach ($files as $name => $bytes) {
             $file = $folder->child($name);
-            $this->files->write($file, $bytes, Permissions::OwnerOnly);
+            $this->files->write($file, $bytes, Permission::OwnerOnly);
             $this->files->changeOwner($file, $owner);
         }
     }
@@ -60,7 +60,7 @@ final readonly class AccountLoginService
     public function stage(string $attemptId, #[SensitiveParameter] array $files): void
     {
         $root = FilePath::in(RootFolder::Accounts, self::GENERATIONS);
-        $this->files->makeFolder($root, Permissions::PassThrough);
+        $this->files->makeFolder($root, Permission::PassThrough);
 
         $lock = $root->child($attemptId.'.lock');
 
@@ -73,7 +73,7 @@ final readonly class AccountLoginService
     public function discardGeneration(string $attemptId): void
     {
         $root = FilePath::in(RootFolder::Accounts, self::GENERATIONS);
-        $this->files->makeFolder($root, Permissions::PassThrough);
+        $this->files->makeFolder($root, Permission::PassThrough);
         $lock = $root->child($attemptId.'.lock');
         $this->files->locked($lock, fn () => $this->deleteGeneration($root, $attemptId));
     }

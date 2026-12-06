@@ -6,7 +6,7 @@ namespace Domain\Plans\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Domain\Plans\Commands\FinishPlan\FinishPlanCommand;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Enums\PlanTextLimit;
@@ -32,7 +32,7 @@ final class FinishPlanTool extends PlanWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): FinishPlanCommand
+    protected function command(ToolArgumentSet $arguments): FinishPlanCommand
     {
         $planId = $arguments->ulid('plan_id');
         $expectedRevision = $arguments->positiveInteger('expected_revision');

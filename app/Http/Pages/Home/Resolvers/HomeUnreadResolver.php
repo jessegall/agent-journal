@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Home\Resolvers;
 
-use App\Http\Home\HomeSources;
+use App\Http\Home\HomeSourceList;
 use App\Http\Pages\Home\Contracts\HomeUnreadSource;
 use App\Http\Pages\Home\Data\HomeUnreadData;
 use App\Http\Pages\PageDataResolver;
@@ -19,7 +19,7 @@ use Spatie\LaravelData\Optional;
 #[Scoped]
 final class HomeUnreadResolver extends PageDataResolver
 {
-    public function __construct(private readonly HomeSources $sources) {}
+    public function __construct(private readonly HomeSourceList $sources) {}
 
     protected function resolveValue(): HomeUnreadData|Optional
     {

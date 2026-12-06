@@ -9,7 +9,7 @@ use App\Agents\Inputs\StopFailed;
 use App\States\Behaviors\Behaviour;
 use App\States\Data\StackTarget;
 use App\States\Decisions\StateReplyDecision;
-use App\States\Declarations\StateMethods;
+use App\States\Declarations\StateMethodRegistry;
 use App\States\RootState;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
@@ -29,7 +29,7 @@ final class StateParticipantTest extends TestCase
 
     public function test_only_overridden_hooks_are_selected_for_the_root(): void
     {
-        $methods = new StateMethods()->forState(RootState::class);
+        $methods = new StateMethodRegistry()->forState(RootState::class);
 
         self::assertArrayHasKey('onAgentNarrated', $methods);
         self::assertArrayNotHasKey('onStopFailed', $methods);

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Reporting\Mcp\Tools;
 
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalReadTool;
 use Domain\Reporting\Support\Mcp\ReporterChangesReadResult;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -28,7 +28,7 @@ final class ReporterChangesReadTool extends JournalReadTool
         ];
     }
 
-    protected function read(ToolArguments $arguments): ToolResult
+    protected function read(ToolArgumentSet $arguments): ToolResult
     {
         return $this->changes->read($arguments);
     }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Connections;
 
 use App\Bus\Attributes\DispatchesCommand;
-use App\Bus\Contracts\JournalCommands;
+use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use App\Http\Resolvers\Connections\FolderReportResolver;
 use App\Http\Responses\PlainTextResponse;
@@ -19,7 +19,7 @@ use Illuminate\Http\Response;
 final readonly class RecordProjectExportPathController
 {
     #[DispatchesCommand(RecordProjectExportPathCommand::class)]
-    public function __invoke(FolderReportResolver $folderReport, JournalCommands $dispatchers): Response
+    public function __invoke(FolderReportResolver $folderReport, JournalCommandDispatcher $dispatchers): Response
     {
         $dispatchers->runAsJournal(CommandEntry::FolderReport, 'folder report', $folderReport->resolve());
 

@@ -12,7 +12,7 @@ use App\Agents\Events\AgentStackHeldForInvestigation;
 use App\Agents\Events\AgentStackStarted;
 use App\Agents\Exceptions\StackAlreadyClosed;
 use App\Agents\Resources\AgentStackRecordResource;
-use App\Agents\Storage\Data\StoredFrames;
+use App\Agents\Storage\Data\StoredFrameList;
 use App\Agents\Storage\FrameRecordsCast;
 use App\Mcp\Concerns\Linkable;
 use App\Sessions\Enums\SessionStatus;
@@ -22,8 +22,8 @@ use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\AgentSessionScope;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Eloquent\JournalModel;
-use App\Support\Storage\FrameRecords;
-use App\Support\Ticks\TickingTypes;
+use App\Support\Storage\FrameRecordList;
+use App\Support\Ticks\TickingTypeList;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -34,7 +34,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property string $agent_id
  * @property string $session_id
  * @property int $version
- * @property FrameRecords $frames
+ * @property FrameRecordList $frames
  * @property StackStatus $status
  * @property bool $has_ticking_frames
  * @property CarbonImmutable|null $closed_at
@@ -73,7 +73,7 @@ final class AgentStackRecord extends JournalModel
      * Inserts the stack of the target unless one exists, and answers whether this insert won; a racing insert is
      * skipped by the database, never raised.
      */
-    public static function create(StackTarget $target, FrameRecords $frames, TickingTypes $ticking): bool
+    public static function create(StackTarget $target, FrameRecordList $frames, TickingTypeList $ticking): bool
     {
         $record = new self();
 
@@ -82,7 +82,7 @@ final class AgentStackRecord extends JournalModel
             'agent_id' => $target->agentId,
             'session_id' => $target->sessionId,
             'version' => 1,
-            'frames' => StoredFrames::fromFrameRecords($frames)->toJson(),
+            'frames' => StoredFrameList::fromFrameRecords($frames)->toJson(),
             'status' => StackStatus::Active->value,
             'has_ticking_frames' => $frames->holdTicking($ticking),
         ]);
@@ -95,7 +95,7 @@ final class AgentStackRecord extends JournalModel
     /**
      * The stack begins for the agent's session with its first frames, at version 1.
      */
-    public function startFor(StackTarget $target, FrameRecords $frames, TickingTypes $ticking): void
+    public function startFor(StackTarget $target, FrameRecordList $frames, TickingTypeList $ticking): void
     {
         $this->agent_id = $target->agentId;
         $this->session_id = $target->sessionId;
@@ -120,7 +120,7 @@ final class AgentStackRecord extends JournalModel
     /**
      * The stack keeps the frames given and counts one version more.
      */
-    public function saveFrames(FrameRecords $frames, TickingTypes $ticking): void
+    public function saveFrames(FrameRecordList $frames, TickingTypeList $ticking): void
     {
         $this->frames = $frames;
         $this->has_ticking_frames = $frames->holdTicking($ticking);

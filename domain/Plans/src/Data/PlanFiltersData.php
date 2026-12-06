@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Data;
 
-use Domain\Plans\Dtos\PlanFilters;
+use Domain\Plans\Dtos\PlanFilter;
 use Domain\Plans\Enums\PlanStateGroup;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -49,9 +49,9 @@ final class PlanFiltersData extends Data
         return array_filter($this->toArray(), fn (mixed $filterValue) => $filterValue !== null && $filterValue !== 1);
     }
 
-    public function toDomain(): PlanFilters
+    public function toDomain(): PlanFilter
     {
-        return new PlanFilters(
+        return new PlanFilter(
             search: $this->search,
             page: $this->page,
             states: $this->state instanceof Optional ? [] : $this->state->states(),

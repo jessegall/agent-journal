@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Access\Contracts;
 
 use App\Access\Dtos\AccessDecision;
-use App\Shell\Dtos\AllowedNames;
+use App\Shell\Dtos\AllowedNameList;
 use App\Support\Reads\Data\ReadRequest;
 
 interface ReadAdmission
@@ -18,5 +18,5 @@ interface ReadAdmission
     /**
      * The targets the caller may run the named read for: every one, or only those its profile names.
      */
-    public function allowedTargets(string $name): AllowedNames;
+    public function allowedTargets(string $name): AllowedNameList;
 }

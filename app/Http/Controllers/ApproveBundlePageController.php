@@ -6,7 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Http\Requests\Processes\ApproveBundleRequest;
-use App\Http\Responses\Processes\ReviewResponses;
+use App\Http\Responses\Processes\ReviewResponder;
 use App\Shell\Commands\ApproveRuleBundle\ApproveRuleBundleCommand;
 use Illuminate\Http\RedirectResponse;
 
@@ -16,7 +16,7 @@ use Illuminate\Http\RedirectResponse;
 final readonly class ApproveBundlePageController
 {
     #[DispatchesCommand(ApproveRuleBundleCommand::class)]
-    public function __invoke(ApproveBundleRequest $form, ReviewResponses $review): RedirectResponse
+    public function __invoke(ApproveBundleRequest $form, ReviewResponder $review): RedirectResponse
     {
         return $review->run(new ApproveRuleBundleCommand(
             $form->module(),

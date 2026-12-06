@@ -24,7 +24,7 @@ use App\Settings\Exceptions\SettingsUnavailable;
 use App\Settings\Setting\SettingCodec;
 use App\Settings\Setting\SettingRegistry;
 use App\Settings\SettingsSnapshot;
-use App\Settings\StoredSettings;
+use App\Settings\StoredSettingSet;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Storage\SettingsDocument;
 use BackedEnum;
@@ -38,7 +38,7 @@ use Illuminate\Database\QueryException;
 final class SettingsRepository implements SettingsResolverContract
 {
     /**
-     * @var array<string, StoredSettings> by owner
+     * @var array<string, StoredSettingSet> by owner
      */
     private array $owners = [];
 
@@ -105,7 +105,7 @@ final class SettingsRepository implements SettingsResolverContract
         unset($this->owners[$owner]);
     }
 
-    private function plain(Setting $setting): StoredSettings
+    private function plain(Setting $setting): StoredSettingSet
     {
         $stored = $this->stored($this->registry->ownerOf($setting)->owner);
         $stored->requirePlain($setting);
@@ -116,7 +116,7 @@ final class SettingsRepository implements SettingsResolverContract
     /**
      * @throws SettingsUnavailable
      */
-    private function stored(string $owner): StoredSettings
+    private function stored(string $owner): StoredSettingSet
     {
         return $this->owners[$owner] ??= $this->read($owner);
     }
@@ -124,12 +124,12 @@ final class SettingsRepository implements SettingsResolverContract
     /**
      * @throws SettingsUnavailable
      */
-    private function read(string $owner): StoredSettings
+    private function read(string $owner): StoredSettingSet
     {
         $this->isStorageReady ??= $this->settingsRecordResolver->isStorageReady()->resolve();
 
         if (! $this->isStorageReady) {
-            return new StoredSettings($owner, 0, SettingsDocument::empty(), $this->codec, $this->registry);
+            return new StoredSettingSet($owner, 0, SettingsDocument::empty(), $this->codec, $this->registry);
         }
 
         try {
@@ -140,7 +140,7 @@ final class SettingsRepository implements SettingsResolverContract
 
         return $record
             ->map(
-                fn (SettingsRecord $found) => new StoredSettings(
+                fn (SettingsRecord $found) => new StoredSettingSet(
                     $owner,
                     $found->revision,
                     $found->document,
@@ -149,7 +149,7 @@ final class SettingsRepository implements SettingsResolverContract
                 ),
             )
             ->getOrCall(
-                fn () => new StoredSettings($owner, 0, SettingsDocument::empty(), $this->codec, $this->registry),
+                fn () => new StoredSettingSet($owner, 0, SettingsDocument::empty(), $this->codec, $this->registry),
             );
     }
 }

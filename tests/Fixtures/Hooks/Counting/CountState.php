@@ -11,16 +11,16 @@ use App\States\AgentState;
  */
 final class CountState extends AgentState
 {
-    private CountedValues $values;
+    private CountedValue $values;
 
     public function __construct()
     {
-        $this->values = new CountedValues();
+        $this->values = new CountedValue();
     }
 
     public function count(): void
     {
-        $this->values = new CountedValues($this->values->count + 1);
+        $this->values = new CountedValue($this->values->count + 1);
     }
 
     public function counted(): int

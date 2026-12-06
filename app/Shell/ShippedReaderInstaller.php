@@ -9,7 +9,7 @@ use App\Projects\CurrentProject;
 use App\Projects\Dtos\ProjectSelection;
 use App\Projects\Models\Project;
 use App\Shell\Commands\InstallShippedReader\InstallShippedReaderCommand;
-use App\Shell\Dtos\ToolVersions;
+use App\Shell\Dtos\ToolVersionReader;
 use App\Shell\Rules\ShippedReaderCatalogue;
 
 /**
@@ -29,7 +29,7 @@ final readonly class ShippedReaderInstaller
      *
      * @return list<string>
      */
-    public function install(ToolVersions $installed, string $folder, Project $project): array
+    public function install(ToolVersionReader $installed, string $folder, Project $project): array
     {
         $selection = ProjectSelection::of($project->id);
 
@@ -42,7 +42,7 @@ final readonly class ShippedReaderInstaller
     /**
      * @return list<string>
      */
-    private function installMatching(ToolVersions $installed, string $folder): array
+    private function installMatching(ToolVersionReader $installed, string $folder): array
     {
         $done = [];
 

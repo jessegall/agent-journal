@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Tests\Middleware;
 
-use App\Bus\CommandMiddleware\RefuseMissingModels;
+use App\Bus\CommandMiddleware\RefuseMissingModel;
 use App\Records\Exceptions\RecordUnavailable;
 use Domain\Memory\Commands\RemoveMemory\RemoveMemoryCommand;
 use Domain\Memory\MemoryDomain;
@@ -18,7 +18,7 @@ use Tests\TestCase;
  * A row a command's model cannot find is answered as the command's refusal: the record does not exist or is not
  * available to the actor, worded the same either way.
  */
-#[TestsMiddleware(RefuseMissingModels::class)]
+#[TestsMiddleware(RefuseMissingModel::class)]
 final class RefuseMissingModelsTest extends TestCase
 {
     use RefreshHookDatabase;

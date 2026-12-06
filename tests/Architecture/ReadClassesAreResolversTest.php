@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use JsonException;
 use Symfony\Component\Process\Process;
 use Tests\Architecture\Support\ReadClassScan;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -37,7 +37,7 @@ final class ReadClassesAreResolversTest extends TestCase
 
     public function test_only_the_read_classes_in_the_baseline_are_no_resolvers(): void
     {
-        $folders = [app_path(), ...DomainFiles::domainCode()];
+        $folders = [app_path(), ...DomainFileReader::domainCode()];
 
         $this->assertSame(self::baseline(), self::readClassesIn($folders));
     }

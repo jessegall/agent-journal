@@ -16,7 +16,7 @@ use Closure;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Fixtures\Domains\Reviews\Enums\ReviewLevel;
 use Tests\Fixtures\Domains\Reviews\Enums\ReviewMode;
-use Tests\Fixtures\Domains\Reviews\Settings\ReviewSettings;
+use Tests\Fixtures\Domains\Reviews\Settings\ReviewSetting;
 use Tests\TestCase;
 
 /**
@@ -27,14 +27,14 @@ final class SettingCodecTest extends TestCase
 {
     private SettingCodec $codec;
 
-    private ReviewSettings $settings;
+    private ReviewSetting $settings;
 
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->codec = new SettingCodec();
-        $this->settings = new ReviewSettings();
+        $this->settings = new ReviewSetting();
     }
 
     public function test_every_type_round_trips_its_default_and_a_bound_value(): void
@@ -210,7 +210,7 @@ final class SettingCodecTest extends TestCase
     }
 
     /**
-     * @return array<string, array{Closure(SettingCodec, ReviewSettings): EncodedValue, string}>
+     * @return array<string, array{Closure(SettingCodec, ReviewSetting): EncodedValue, string}>
      */
     public static function valuesOneStepPastABound(): array
     {
@@ -218,21 +218,21 @@ final class SettingCodecTest extends TestCase
             'an integer above its maximum' => [
                 fn (
                     SettingCodec $codec,
-                    ReviewSettings $settings,
+                    ReviewSetting $settings,
                 ) => $codec->encodeInteger('Reviews', $settings->retryLimit, 11),
                 'retryLimit',
             ],
             'an integer below its minimum' => [
                 fn (
                     SettingCodec $codec,
-                    ReviewSettings $settings,
+                    ReviewSetting $settings,
                 ) => $codec->encodeInteger('Reviews', $settings->retryLimit, -1),
                 'retryLimit',
             ],
             'a decimal past its scale' => [
                 fn (
                     SettingCodec $codec,
-                    ReviewSettings $settings,
+                    ReviewSetting $settings,
                 ) => $codec->encodeDecimal(
                     'Reviews',
                     $settings->weight,
@@ -243,7 +243,7 @@ final class SettingCodecTest extends TestCase
             'a decimal past its digits' => [
                 fn (
                     SettingCodec $codec,
-                    ReviewSettings $settings,
+                    ReviewSetting $settings,
                 ) => $codec->encodeDecimal(
                     'Reviews',
                     $settings->weight,
@@ -254,7 +254,7 @@ final class SettingCodecTest extends TestCase
             'text shorter than allowed' => [
                 fn (
                     SettingCodec $codec,
-                    ReviewSettings $settings,
+                    ReviewSetting $settings,
                 ) => $codec->encodeString(
                     'Reviews',
                     $settings->title,
@@ -265,7 +265,7 @@ final class SettingCodecTest extends TestCase
             'a choice not among the options' => [
                 fn (
                     SettingCodec $codec,
-                    ReviewSettings $settings,
+                    ReviewSetting $settings,
                 ) => $codec->encodeOption(
                     'Reviews',
                     $settings->priority,
@@ -276,7 +276,7 @@ final class SettingCodecTest extends TestCase
             'a choice of the other type' => [
                 fn (
                     SettingCodec $codec,
-                    ReviewSettings $settings,
+                    ReviewSetting $settings,
                 ) => $codec->encodeOption(
                     'Reviews',
                     $settings->priority,
@@ -287,7 +287,7 @@ final class SettingCodecTest extends TestCase
             'a case of another enum' => [
                 fn (
                     SettingCodec $codec,
-                    ReviewSettings $settings,
+                    ReviewSetting $settings,
                 ) => $codec->encodeEnum(
                     'Reviews',
                     $settings->reviewLevel,
@@ -299,7 +299,7 @@ final class SettingCodecTest extends TestCase
     }
 
     /**
-     * @param  Closure(SettingCodec, ReviewSettings): EncodedValue  $encode
+     * @param  Closure(SettingCodec, ReviewSetting): EncodedValue  $encode
      */
     #[DataProvider('valuesOneStepPastABound')]
     public function test_a_value_the_setting_does_not_accept_is_refused_naming_the_key_never_the_value(

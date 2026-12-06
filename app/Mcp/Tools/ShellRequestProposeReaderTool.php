@@ -6,7 +6,7 @@ namespace App\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Shell\Commands\ProposeReader\ProposeReaderCommand;
 use App\Shell\Data\ReaderDefinition;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -38,7 +38,7 @@ final class ShellRequestProposeReaderTool extends JournalWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): ProposeReaderCommand
+    protected function command(ToolArgumentSet $arguments): ProposeReaderCommand
     {
         $shellRequestId = $arguments->ulid('request');
         $declarationRevision = $arguments->positiveInteger('declaration_revision');

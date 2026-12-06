@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Contracts\ReadEntitlements;
-use App\Access\Contracts\SystemEntryPolicies;
+use App\Access\Contracts\ReadEntitlementRegistry;
+use App\Access\Contracts\SystemEntryPolicyRegistry;
 use App\Access\Dtos\PolicyDefinition;
 use App\Access\Dtos\ReadEntitlement;
 use App\Actors\ActorDestinationProvider;
 use App\Actors\ActorInboxQuery;
 use App\Actors\Contracts\ActorInboxQuery as ActorInboxResolverContract;
-use App\Actors\Contracts\ActorTypes;
+use App\Actors\Contracts\ActorTypeRegistry;
 use App\Actors\Contracts\DefaultInboxProvisioner as DefaultInboxProvisionerContract;
 use App\Actors\DefaultInboxProvisioner;
 use App\Agents\AgentNoticeSender;
@@ -21,26 +21,26 @@ use App\Agents\Enums\AccessType;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignmentDestinationQuery as AssignmentDestinationResolverContract;
 use App\Assignments\Contracts\AssignmentRegistration;
-use App\Assignments\Contracts\SharedHolders as SharedHoldersContract;
+use App\Assignments\Contracts\SharedHolderQuery as SharedHoldersContract;
 use App\Assignments\DestinationRegistry;
 use App\Assignments\Queries\AssignmentDestinationQuery;
 use App\Console\Commands\InstallInboxesCommand;
 use App\Inboxes\Contracts\InboxMemberPolicyRegistry as InboxMemberPolicyRegistryContract;
-use App\Inboxes\Contracts\InboxMemberRoutes;
+use App\Inboxes\Contracts\InboxMemberRouteRegistry;
 use App\Inboxes\Contracts\InboxRepository as InboxRepositoryContract;
 use App\Inboxes\InboxAssigneeProvider;
 use App\Inboxes\InboxDestinationProvider;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Repositories\InboxRepository;
-use App\Inboxes\SharedHolders;
-use App\Messages\Contracts\MessageParticipants as MessageParticipantsContract;
+use App\Inboxes\SharedHolderQuery;
+use App\Messages\Contracts\MessageParticipantSource as MessageParticipantsContract;
 use App\Messages\Contracts\MessageReaderPolicy as MessageReaderPolicyContract;
-use App\Messages\Message\MessageParticipants;
-use App\Messages\MessageChanges;
+use App\Messages\Message\MessageParticipantSource;
+use App\Messages\MessageChangeReader;
 use App\Messages\MessageReaderPolicy;
 use App\Messages\Models\Message;
 use App\Messages\Policies\MessagePolicy;
-use App\Messages\ReaderWorkProfiles;
+use App\Messages\ReaderWorkProfile;
 use App\Notifications\Contracts\NotificationDelivery as NotificationDeliveryContract;
 use App\Notifications\Contracts\NotificationService as NotificationServiceContract;
 use App\Notifications\Contracts\NotificationTargetRegistry as NotificationTargetRegistryContract;
@@ -52,7 +52,7 @@ use App\Notifications\NotificationTargetRegistry;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Records\Contracts\ChangeFeed;
 use App\Records\Contracts\RecordProviderRegistration;
-use App\Records\MessageLinkRecords;
+use App\Records\MessageLinkSource;
 use App\States\Data\ReplyBudget;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
@@ -80,14 +80,14 @@ final class CommunicationServiceProvider extends ServiceProvider
     public function boot(
         RecordProviderRegistration $records,
         PolicyCatalogue $policies,
-        ReadEntitlements $reads,
+        ReadEntitlementRegistry $reads,
         DestinationRegistry $destinations,
         AssignmentRegistration $assignments,
         NotificationTargetRegistry $notificationTargets,
         InboxMemberPolicyRegistryContract $inboxMembers,
-        InboxMemberRoutes $memberRoutes,
-        ActorTypes $actorTypes,
-        SystemEntryPolicies $systemEntries,
+        InboxMemberRouteRegistry $memberRoutes,
+        ActorTypeRegistry $actorTypes,
+        SystemEntryPolicyRegistry $systemEntries,
         ChangeFeed $changes,
     ): void {
         $this->registerInboxEntry($systemEntries, $inboxMembers, $memberRoutes, $changes);
@@ -113,14 +113,14 @@ final class CommunicationServiceProvider extends ServiceProvider
 
     private function bindInboxAccess(): void
     {
-        $this->app->scoped(MessageParticipants::class);
-        $this->app->bind(MessageParticipantsContract::class, MessageParticipants::class);
+        $this->app->scoped(MessageParticipantSource::class);
+        $this->app->bind(MessageParticipantsContract::class, MessageParticipantSource::class);
         $this->app->scoped(DefaultInboxProvisionerContract::class, DefaultInboxProvisioner::class);
         $this->app->scoped(ActorInboxResolverContract::class, ActorInboxQuery::class);
         $this->app->scoped(InboxRepositoryContract::class, InboxRepository::class);
         $this->app->bind(MessageReaderPolicyContract::class, MessageReaderPolicy::class);
-        $this->app->scoped(ReaderWorkProfiles::class);
-        $this->app->scoped(SharedHoldersContract::class, SharedHolders::class);
+        $this->app->scoped(ReaderWorkProfile::class);
+        $this->app->scoped(SharedHoldersContract::class, SharedHolderQuery::class);
     }
 
     private function bindDestinationsAndNotifications(): void
@@ -133,19 +133,19 @@ final class CommunicationServiceProvider extends ServiceProvider
     }
 
     private function registerInboxEntry(
-        SystemEntryPolicies $entries,
+        SystemEntryPolicyRegistry $entries,
         InboxMemberPolicyRegistryContract $members,
-        InboxMemberRoutes $routes,
+        InboxMemberRouteRegistry $routes,
         ChangeFeed $changes,
     ): void {
         $routes->open('communication.');
-        $changes->register(MessageChanges::class);
+        $changes->register(MessageChangeReader::class);
         $members->allowAccesses(MessagePolicy::class, MessagePolicy::MEMBER_ACCESSES);
         $entries->allowAccesses('driver switch', MessagePolicy::class, MessagePolicy::MEMBER_ACCESSES);
         $entries->allowAccesses('child stopped', MessagePolicy::class, MessagePolicy::MEMBER_ACCESSES);
     }
 
-    private function declareMessageReads(ReadEntitlements $reads): void
+    private function declareMessageReads(ReadEntitlementRegistry $reads): void
     {
         $readGrant = ReadEntitlement::grant(MessagePolicy::class);
 
@@ -165,7 +165,7 @@ final class CommunicationServiceProvider extends ServiceProvider
 
     }
 
-    private function registerDestinations(DestinationRegistry $destinations, ActorTypes $actorTypes): void
+    private function registerDestinations(DestinationRegistry $destinations, ActorTypeRegistry $actorTypes): void
     {
         $destinations->register(Inbox::ASSIGNEE_TYPE, InboxDestinationProvider::class);
 
@@ -179,6 +179,6 @@ final class CommunicationServiceProvider extends ServiceProvider
     private function registerInboxRoutesAndRecords(RecordProviderRegistration $records): void
     {
         $this->loadCoreRoutes('communication/communication.php');
-        $records->register(Message::linkType(), MessageLinkRecords::class);
+        $records->register(Message::linkType(), MessageLinkSource::class);
     }
 }

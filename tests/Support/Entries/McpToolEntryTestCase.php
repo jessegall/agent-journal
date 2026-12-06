@@ -53,7 +53,7 @@ abstract class McpToolEntryTestCase extends TestCase
         $this->assertIsArray($result);
         $this->assertFalse($result['isError'], json_encode($result, JSON_THROW_ON_ERROR));
 
-        $this->journal->assertDispatchedOnlyDeclared(DeclaredCommands::ofTool($this->tool()), $this->tool())
+        $this->journal->assertDispatchedOnlyDeclared(DeclaredCommandReader::ofTool($this->tool()), $this->tool())
             ->assertDispatchedExactly($call->expected);
         $this->assertNotSame('', (string) $result['content'][0]['text'], 'The tool answered no text.');
     }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\LivePageProps;
 
 use App\Http\Attributes\Resolver;
-use App\Http\LiveEvents;
+use App\Http\LiveEventList;
 use App\Http\Pages\PageObject;
 use Inertia\LiveProp;
 
@@ -15,7 +15,7 @@ use Inertia\LiveProp;
 final class NamedEventsPage extends PageObject
 {
     public function __construct(
-        #[Resolver(NoteResolver::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]
+        #[Resolver(NoteResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
         public readonly LiveProp|string $note,
     ) {}
 

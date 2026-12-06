@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\MorphKeyScan;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -24,7 +24,7 @@ final class MorphKeyConstantTest extends TestCase
 
     public function test_every_morph_key_constant_names_a_morph_property(): void
     {
-        $files = DomainFiles::in([app_path(), ...DomainFiles::domainCode()]);
+        $files = DomainFileReader::in([app_path(), ...DomainFileReader::domainCode()]);
         $results = ScanCache::findings(new MorphKeyScan(), $files);
 
         $this->assertNoResults($results, self::HOW_TO_FIX.implode("\n", $results));

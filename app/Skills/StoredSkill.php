@@ -6,7 +6,7 @@ namespace App\Skills;
 
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Dtos\SkillSections;
+use App\Skills\Dtos\SkillSectionList;
 use App\Skills\Models\SkillRevision;
 
 /**
@@ -41,9 +41,9 @@ final readonly class StoredSkill implements Skill
         return $this->condition;
     }
 
-    public function sections(): SkillSections
+    public function sections(): SkillSectionList
     {
-        return SkillSections::listed(...$this->revision->sections);
+        return SkillSectionList::listed(...$this->revision->sections);
     }
 
     public function revisionNumber(): int

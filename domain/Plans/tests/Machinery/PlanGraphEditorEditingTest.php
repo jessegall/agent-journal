@@ -9,13 +9,13 @@ use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandRefusal;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Support\Plan\PlanGraphEditor;
-use Domain\Plans\Tests\Fixtures\PlanFixtures;
+use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\Fixtures\TestPhase;
 use Domain\Plans\Tests\Fixtures\TestPlan;
 use Domain\Plans\Tests\TestCase;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskWait;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -45,7 +45,7 @@ final class PlanGraphEditorEditingTest extends TestCase
 
         $this->owner = $this->journal->installProfiles()->owner()->ownerUser();
 
-        $made = $this->journal->fixtures(TaskFixtures::class)
+        $made = $this->journal->fixtures(TaskFixtureBuilder::class)
             ->task('Design the graph')
             ->task('Build the graph')
             ->task('Ship the graph');
@@ -56,7 +56,7 @@ final class PlanGraphEditorEditingTest extends TestCase
             'ship' => $made->taskCalled('Ship the graph'),
         ];
 
-        $this->plan = $this->journal->fixtures(PlanFixtures::class)
+        $this->plan = $this->journal->fixtures(PlanFixtureBuilder::class)
             ->plan('Ship', title: 'Ship the graph')
             ->withPlan('Ship', fn (TestPlan $plan) => $plan
                 ->addPhase('Design')->withPhase('Design', fn (TestPhase $phase) => $phase

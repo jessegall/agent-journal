@@ -10,7 +10,7 @@ use App\Agents\Data\AgentText;
 use App\Profiles\Data\HostAccess;
 use App\Profiles\Enums\AccessRuleType;
 use App\Profiles\Enums\ResourceType;
-use App\Sessions\Data\ProcessGrants;
+use App\Sessions\Data\ProcessGrant;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
@@ -43,7 +43,7 @@ final class AccessPolicy extends Data
         public readonly array $paths,
         #[DataCollectionOf(HostAccess::class)]
         public readonly array $destinations,
-        public readonly ProcessGrants $processes,
+        public readonly ProcessGrant $processes,
         #[DataCollectionOf(OperationGrant::class)]
         public readonly array $operationGrants = [],
         public readonly array $denials = [],
@@ -54,7 +54,7 @@ final class AccessPolicy extends Data
      *
      * @param  list<HostAccess>  $paths
      */
-    public static function forPaths(array $paths, ProcessGrants $processes): self
+    public static function forPaths(array $paths, ProcessGrant $processes): self
     {
         return self::from(['paths' => $paths, 'destinations' => [], 'processes' => $processes]);
     }

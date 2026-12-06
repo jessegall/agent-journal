@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Hooks;
 
 use App\States\Contracts\Work\CurrentState;
 use App\States\Frames\Frame;
-use App\States\StateTypes;
+use App\States\StateTypeRegistryCache;
 use App\States\Data\StackTarget;
 use PhpOption\None;
 use PhpOption\Option;
@@ -32,7 +32,7 @@ final readonly class FixedCurrentState implements CurrentState
 
     public function ofCaller(string $stateClass): Option
     {
-        return $this->of($this->target, StateTypes::keyOf($stateClass));
+        return $this->of($this->target, StateTypeRegistryCache::keyOf($stateClass));
     }
 
     public function recordOfCaller(string $stateClass): Option

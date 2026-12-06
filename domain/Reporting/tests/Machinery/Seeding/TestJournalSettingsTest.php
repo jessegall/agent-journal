@@ -7,7 +7,7 @@ namespace Domain\Reporting\Tests\Machinery\Seeding;
 use App\Settings\Contracts\SettingsRepository;
 use App\Settings\DisabledSettingsGroup;
 use App\Settings\Setting\SettingRegistry;
-use Domain\Reporting\Settings\ReporterSettings;
+use Domain\Reporting\Settings\ReporterConfiguration;
 use Domain\Reporting\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
@@ -23,7 +23,7 @@ final class TestJournalSettingsTest extends TestCase
 
     public function test_a_settings_group_switched_off_reads_back_disabled(): void
     {
-        $settings = $this->journal->owner()->service(ReporterSettings::class);
+        $settings = $this->journal->owner()->service(ReporterConfiguration::class);
         $owner = $this->journal->service(SettingRegistry::class)->ownerOfDefinition($settings);
 
         $this->journal->switchGroupOff($owner, $settings->reporter);

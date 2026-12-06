@@ -16,7 +16,7 @@ use App\Skills\Dtos\SkillDraft;
 use App\Skills\Models\Skill;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 use Tests\TestCase;
 
 /**
@@ -40,7 +40,7 @@ final class RestoreSkillTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->actAsUserId(TestIds::of(7));
+        $this->journal->actAsUserId(TestId::of(7));
     }
 
     public function test_restore_appends_the_old_content_as_a_new_revision(): void

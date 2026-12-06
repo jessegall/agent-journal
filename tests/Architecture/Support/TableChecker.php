@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 
 /**
@@ -142,7 +142,7 @@ final readonly class TableChecker
         $seen = [];
         $violations = [];
 
-        foreach (DomainFiles::in($folders) as $file) {
+        foreach (DomainFileReader::in($folders) as $file) {
             $name = basename($file);
 
             if (isset($seen[$name])) {
@@ -171,7 +171,7 @@ final readonly class TableChecker
     {
         $violations = [];
 
-        foreach (ScanCache::findings(new TableScan(), DomainFiles::in([$this->rootMigrationFolder])) as $use) {
+        foreach (ScanCache::findings(new TableScan(), DomainFileReader::in([$this->rootMigrationFolder])) as $use) {
             $owner = $this->owners[$use->table] ?? null;
 
             // Core's migrations are the root ones, so only a package's table changed from them is refused.
@@ -198,7 +198,7 @@ final readonly class TableChecker
     {
         $creations = [];
 
-        foreach (ScanCache::findings(new TableScan(), DomainFiles::in($folders)) as $use) {
+        foreach (ScanCache::findings(new TableScan(), DomainFileReader::in($folders)) as $use) {
             if ($use->type === TableType::Create) {
                 $creations[] = $use;
             }

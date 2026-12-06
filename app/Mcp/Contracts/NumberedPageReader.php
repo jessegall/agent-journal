@@ -8,7 +8,7 @@ use App\Mcp\Data\ToolResult;
 use App\Mcp\Exceptions\ContinuationInvalid;
 use App\Mcp\Exceptions\ContinuationStale;
 use App\Mcp\Support\ListedPage;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Closure;
 
 /**
@@ -18,12 +18,12 @@ use Closure;
 interface NumberedPageReader
 {
     /**
-     * @param  Closure(ToolArguments): array<string, mixed>  $filtersOf  the first-page filters, with the page number
-     *                                                                   under page
-     * @param  Closure(ToolArguments): ListedPage  $read  the owner's reader for those filters
+     * @param  Closure(ToolArgumentSet): array<string, mixed>  $filtersOf  the first-page filters, with the page number
+     *                                                                     under page
+     * @param  Closure(ToolArgumentSet): ListedPage  $read  the owner's reader for those filters
      *
      * @throws ContinuationInvalid
      * @throws ContinuationStale
      */
-    public function reply(string $tool, ToolArguments $arguments, Closure $filtersOf, Closure $read): ToolResult;
+    public function reply(string $tool, ToolArgumentSet $arguments, Closure $filtersOf, Closure $read): ToolResult;
 }

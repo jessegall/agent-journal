@@ -7,7 +7,7 @@ namespace App\Mcp\Tools;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\Command;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Processes\Commands\ReadNumberedOutput\ReadNumberedOutputCommand;
 use App\Processes\Data\NumberedOutputRead;
 use App\Processes\Enums\OutputStream;
@@ -40,7 +40,7 @@ final class OutputsReadTool extends JournalWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): Command
+    protected function command(ToolArgumentSet $arguments): Command
     {
         $number = $arguments->positiveInteger('output');
         $stream = $arguments->enum('stream', OutputStream::class);

@@ -9,7 +9,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\Events\Listener;
 use App\Processes\Commands\ReadSegmentLive\ReadSegmentLiveCommand;
 use App\Processes\Events\OutputChunkCommitted;
-use App\Processes\SegmentAssessments;
+use App\Processes\SegmentAssessor;
 use App\Resolvers\Processes\SegmentRunResolver;
 use App\Support\Resolver\Attributes\Resolver;
 
@@ -21,7 +21,7 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class ReadOutputLive implements Listener
 {
     public function __construct(
-        private SegmentAssessments $assessments,
+        private SegmentAssessor $assessments,
         private CommandBus $commands,
         #[Resolver]
         private SegmentRunResolver $segmentRunResolver,

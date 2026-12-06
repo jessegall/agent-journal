@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Machinery\Seeding;
 
-use App\Bus\Contracts\CommittedListenerFailures;
+use App\Bus\Contracts\CommittedListenerFailureReporter;
 use App\Bus\Exceptions\CommittedFactListenerFailed;
 use App\Records\Commands\LinkRecords\LinkRecordsCommand;
 use App\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
@@ -22,7 +22,7 @@ use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Seeding\TestJournal;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * The journal's event window opens after the arrangement, sees each event once by its own type or its group's, lets
@@ -98,7 +98,7 @@ final class TestJournalEventsTest extends TestCase
     public function test_an_expected_committed_listener_failure_is_accepted(): void
     {
         $this->assertSame($this->journal, $this->journal->expectListenerFailure(self::class));
-        $recorded = $this->journal->service(CommittedListenerFailures::class);
+        $recorded = $this->journal->service(CommittedListenerFailureReporter::class);
 
         $recorded->take(CommittedFactListenerFailed::of(
             LinkRemoved::class,
@@ -118,14 +118,14 @@ final class TestJournalEventsTest extends TestCase
             'First',
             'One.',
             $this->journal->ownerUser(),
-            TestProjects::ownerOf($this->journal->ownerUser()),
+            TestProjectFactory::ownerOf($this->journal->ownerUser()),
         )->assignmentIdentity();
 
         $second = Task::create(
             'Second',
             'Two.',
             $this->journal->ownerUser(),
-            TestProjects::ownerOf($this->journal->ownerUser()),
+            TestProjectFactory::ownerOf($this->journal->ownerUser()),
         )->assignmentIdentity();
 
         $this->journal->run(new LinkRecordsCommand($first, $second));

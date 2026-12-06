@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Support\Bootstrap\Psr4ClassNames;
+use App\Support\Bootstrap\Psr4ClassNameReader;
 use App\Support\Files\Contracts\FileService as FilesContract;
 use App\Support\Files\FileService;
 use App\Support\ProjectCode;
@@ -20,7 +20,7 @@ final class FilesServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->singleton(Psr4ClassNames::class, Psr4ClassNames::fromComposer(...));
+        $this->app->singleton(Psr4ClassNameReader::class, Psr4ClassNameReader::fromComposer(...));
 
         $this->app->singleton(
             ProjectCode::class,
@@ -32,7 +32,7 @@ final class FilesServiceProvider extends ServiceProvider
 
     private function projectCode(Application $app): ProjectCode
     {
-        $names = $app->make(Psr4ClassNames::class);
+        $names = $app->make(Psr4ClassNameReader::class);
 
         if (! $app->bound(ReflectorFactory::class)) {
             return ProjectCode::over($app->basePath(), $names);

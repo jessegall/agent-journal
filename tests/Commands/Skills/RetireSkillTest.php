@@ -20,7 +20,7 @@ use App\Skills\Models\Skill;
 use Illuminate\Support\Facades\Artisan;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestActors;
+use Tests\Support\TestActorFactory;
 use Tests\TestCase;
 
 /**
@@ -90,7 +90,7 @@ final class RetireSkillTest extends TestCase
     private function as(int $user, Command $command): SkillRevisionResult
     {
         $this->app->forgetScopedInstances();
-        $this->app->make(CurrentActorSetter::class)->set(TestActors::user($user), new OwnerAuthority('test'));
+        $this->app->make(CurrentActorSetter::class)->set(TestActorFactory::user($user), new OwnerAuthority('test'));
 
         return $this->app->make(CommandBus::class)->run($command)->get();
     }

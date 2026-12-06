@@ -30,7 +30,7 @@ final class StartScenariosTest extends TestCase
             [$first->run->task_id, $second->run->task_id, $other->run->task_id],
         );
 
-        $this->journal->fixtures(TaskFixtures::class)
+        $this->journal->fixtures(TaskFixtureBuilder::class)
             ->assertStarted('Draft', holderName: 'Writer')
             ->assertStarted('Edit', holderName: 'Writer')
             ->assertStarted('Read', holderName: 'Reviewer');

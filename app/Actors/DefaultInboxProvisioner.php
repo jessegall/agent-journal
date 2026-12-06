@@ -7,7 +7,7 @@ namespace App\Actors;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\DefaultInboxHolder;
 use App\Actors\Contracts\DefaultInboxProvisioner as DefaultInboxProvisionerContract;
-use App\Inboxes\Dtos\InboxMembers;
+use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\InboxMembershipService;
 
 /**
@@ -24,7 +24,7 @@ final readonly class DefaultInboxProvisioner implements DefaultInboxProvisionerC
         $locked = $actor::findLockedHolder($reference->id);
 
         if (! $locked->hasDefaultInbox()) {
-            $members = InboxMembers::of([$reference]);
+            $members = InboxMemberGroup::of([$reference]);
             $inbox = $this->addresses->open($members, $label);
             $locked->nameDefaultInbox($inbox->id);
         }

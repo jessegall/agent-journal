@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Plans\Tests\Routes;
 
 use App\Domains\DomainRegistry;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use App\Settings\Commands\DisableSettingGroup\DisableSettingGroupCommand;
 use App\Settings\Dtos\GroupReference;
 use Domain\Plans\Http\Layouts\Plans\PlansPageLayout;
 use Domain\Plans\PlansDomain;
-use Domain\Plans\Tests\Fixtures\PlanFixtures;
+use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -28,7 +28,7 @@ final class PlansControllerListGetTest extends GuardedRouteEntryTestCase
     public function test_the_page_lays_out_the_plans_its_search_finds(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $plans = $journal->fixtures(PlanFixtures::class);
+        $plans = $journal->fixtures(PlanFixtureBuilder::class);
         $plans->createPlan('An example');
         $plans->createPlan('Something else');
 
@@ -64,6 +64,6 @@ final class PlansControllerListGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($journal->ownerUser())
             ->get(route('plans.list'))
             ->assertRedirect(route('settings.group', ['settingGroup' => DomainRegistry::switchKeyOf('Plans')], false))
-            ->assertInertiaFlash(PageActionResponses::NOTICE);
+            ->assertInertiaFlash(PageActionResponder::NOTICE);
     }
 }

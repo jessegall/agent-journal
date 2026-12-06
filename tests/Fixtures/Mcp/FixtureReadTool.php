@@ -7,7 +7,7 @@ namespace Tests\Fixtures\Mcp;
 use App\Bus\Contracts\CommandBus;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalReadTool;
 use App\Records\Models\SettingsRecord;
 use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
@@ -45,7 +45,7 @@ final class FixtureReadTool extends JournalReadTool
         ];
     }
 
-    protected function read(ToolArguments $arguments): ToolResult
+    protected function read(ToolArgumentSet $arguments): ToolResult
     {
         $number = $arguments->positiveInteger('number');
 

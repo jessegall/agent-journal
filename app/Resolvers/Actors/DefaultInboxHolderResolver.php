@@ -6,7 +6,7 @@ namespace App\Resolvers\Actors;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
-use App\Actors\Contracts\ActorTypes;
+use App\Actors\Contracts\ActorTypeRegistry;
 use App\Actors\Contracts\DefaultInboxHolder;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Support\Reflection\Contracts\ReflectorFactory;
@@ -21,7 +21,7 @@ final class DefaultInboxHolderResolver extends AbstractResolver
 {
     private function __construct(
         private readonly ActorReference $actor,
-        private readonly ActorTypes $types,
+        private readonly ActorTypeRegistry $types,
         private readonly ReflectorFactory $reflectors,
     ) {}
 

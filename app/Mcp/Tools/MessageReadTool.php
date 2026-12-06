@@ -6,7 +6,7 @@ namespace App\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\Command;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -26,7 +26,7 @@ final class MessageReadTool extends MessageWriteTool
         return ['message_id' => $this->recordIdArgument($schema)];
     }
 
-    protected function command(ToolArguments $arguments): Command
+    protected function command(ToolArgumentSet $arguments): Command
     {
         return new ReadMessageCommand($arguments->text('message_id'));
     }

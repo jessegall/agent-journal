@@ -14,7 +14,7 @@ use Tests\Fixtures\Modules\Notes\Commands\CopyNote\CopyNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
 use Tests\Support\Bus\RunsModuleCommands;
 use Tests\Support\Entries\Attributes\TestsMiddleware;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 use Tests\TestCase;
 
 /**
@@ -37,7 +37,7 @@ final class GuardCommandOriginTest extends TestCase
         parent::setUp();
 
         $this->installCommandModules();
-        $this->journal->actAsUserId(TestIds::of(1));
+        $this->journal->actAsUserId(TestId::of(1));
     }
 
     public function test_an_eligible_origin_runs_the_command(): void

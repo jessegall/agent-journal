@@ -8,7 +8,7 @@ use App\Domains\DomainRegistry;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Reflection\Reflector;
 use Tests\Architecture\Support\ToolFileScan;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\TestCase as BaseTestCase;
 
@@ -154,7 +154,7 @@ abstract class TestCase extends BaseTestCase
         $absolute = array_map(base_path(...), $paths);
         $files = array_values(array_filter($absolute, is_file(...)));
 
-        return [...$files, ...DomainFiles::in($absolute)];
+        return [...$files, ...DomainFileReader::in($absolute)];
     }
 
     /**

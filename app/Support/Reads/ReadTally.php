@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Reads;
 
-use App\Support\Reads\Dtos\ReadCounts;
+use App\Support\Reads\Dtos\ReadCount;
 use PhpOption\Option;
 
 /**
@@ -64,9 +64,9 @@ final class ReadTally
         $this->modelsByClass[$model] = (Option::fromArraysValue($this->modelsByClass, $model)->getOrElse(0)) + 1;
     }
 
-    public function counts(): ReadCounts
+    public function counts(): ReadCount
     {
-        return new ReadCounts(
+        return new ReadCount(
             modelsLoaded: $this->modelsLoaded,
             queriesRun: $this->queriesRun,
             queriesRefused: $this->queriesRefused,

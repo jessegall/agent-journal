@@ -41,7 +41,7 @@ enum RootFolder: string
 
     public function folderMode(): int
     {
-        return Permissions::of($this)->folderMode();
+        return Permission::of($this)->folderMode();
     }
 
     /**

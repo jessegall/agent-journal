@@ -7,7 +7,7 @@ namespace Domain\Questions\Tests\Mcp;
 use Domain\Questions\Commands\ReadQuestion\ReadQuestionCommand;
 use Domain\Questions\Mcp\Tools\QuestionReadTool;
 use Domain\Questions\QuestionsDomain;
-use Domain\Questions\Tests\Fixtures\QuestionFixtures;
+use Domain\Questions\Tests\Fixtures\QuestionFixtureBuilder;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
@@ -30,7 +30,7 @@ final class QuestionReadToolTest extends McpToolEntryTestCase
         $start = $journal->owner()->signedStart('Planner');
         $inbox = $journal->sharedInbox('Owner', 'Planner')->sharedInboxOf('Owner', 'Planner');
 
-        $question = $journal->fixtures(QuestionFixtures::class)
+        $question = $journal->fixtures(QuestionFixtureBuilder::class)
             ->createQuestion('Database', $inbox, 'Planner', 'Owner');
 
         return ToolCall::by($start)

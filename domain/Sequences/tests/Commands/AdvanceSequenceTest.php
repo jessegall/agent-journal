@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Sequences\Tests\Commands;
 
 use Domain\Sequences\Commands\AdvanceSequence\AdvanceSequenceCommand;
-use Domain\Sequences\Tests\Fixtures\SequenceFixtures;
+use Domain\Sequences\Tests\Fixtures\SequenceFixtureBuilder;
 use Domain\Sequences\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -31,7 +31,7 @@ final class AdvanceSequenceTest extends TestCase
 
     private const string LAST_STEP = 'Run the phase tests.';
 
-    private SequenceFixtures $runs;
+    private SequenceFixtureBuilder $runs;
 
     protected function setUp(): void
     {
@@ -39,7 +39,7 @@ final class AdvanceSequenceTest extends TestCase
 
         $this->journal->owner()->agent('Writer')->actAs('Writer');
 
-        $this->runs = $this->journal->fixtures(SequenceFixtures::class)->run(self::RUN, [
+        $this->runs = $this->journal->fixtures(SequenceFixtureBuilder::class)->run(self::RUN, [
             'Read the brief.',
             self::LAST_STEP,
         ]);

@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { RequestBurst, RequestBursts, watchRequestBursts } from "./requestBursts";
+import { RequestBurst, RequestBurstGuard, watchRequestBursts } from "./requestBursts";
 
 const { on } = vi.hoisted(() => ({ on: vi.fn() }));
 vi.mock("@inertiajs/vue3", () => ({ router: { on } }));
 
-describe("RequestBursts", () => {
+describe("RequestBurstGuard", () => {
     it("allows all of Inertia's first-paint deferred visits without counting them in a burst", () => {
         watchRequestBursts();
         const before = on.mock.calls[0][1];
@@ -18,7 +18,7 @@ describe("RequestBursts", () => {
 
     it("counts every request that makes a burst within the window and reports it once, naming each", () => {
         const reported: RequestBurst[] = [];
-        const bursts = new RequestBursts((burst) => reported.push(burst));
+        const bursts = new RequestBurstGuard((burst) => reported.push(burst));
 
         const isBurst = [
             bursts.isBurst("GET /agents/1 agent", 0),
@@ -38,7 +38,7 @@ describe("RequestBursts", () => {
 
     it("counts and reports nothing for requests spread over more than the window", () => {
         const reported: RequestBurst[] = [];
-        const bursts = new RequestBursts((burst) => reported.push(burst));
+        const bursts = new RequestBurstGuard((burst) => reported.push(burst));
 
         const isBurst = [
             bursts.isBurst("GET /agents/1 toolCall", 0),

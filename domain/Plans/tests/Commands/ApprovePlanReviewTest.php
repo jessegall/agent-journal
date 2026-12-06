@@ -15,12 +15,12 @@ use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Exceptions\PlanReviewRefused;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Models\PlanReviewEdition;
-use Domain\Plans\Tests\Fixtures\PlanFixtures;
+use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\Fixtures\TestPhase;
 use Domain\Plans\Tests\Fixtures\TestPlan;
 use Domain\Plans\Tests\TestCase;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Illuminate\Support\Str;
 use PhpOption\Option;
 use Tests\Support\CommitsHookRecords;
@@ -56,12 +56,12 @@ final class ApprovePlanReviewTest extends TestCase
 
         $this->journal->owner();
 
-        $this->task = $this->journal->fixtures(TaskFixtures::class)->createTask(
+        $this->task = $this->journal->fixtures(TaskFixtureBuilder::class)->createTask(
             'Write',
             'Write the page.',
         );
 
-        $this->plan = $this->journal->fixtures(PlanFixtures::class)
+        $this->plan = $this->journal->fixtures(PlanFixtureBuilder::class)
             ->plan('Release', title: 'Build the release page')
             ->withPlan('Release', fn (TestPlan $plan) => $plan
                 ->addPhase('Writing')->withPhase('Writing', fn (TestPhase $phase) => $phase

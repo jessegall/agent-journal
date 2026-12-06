@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Shares\Resolvers;
 
-use App\Http\Contracts\ScrollPages;
+use App\Http\Contracts\ScrollPageResolver;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Sharing\ShareListRequest;
 use App\Http\View\Sharing\ShareList;
@@ -21,10 +21,10 @@ use Inertia\ScrollMetadata;
  *
  * @extends PageDataResolver<ShareList>
  *
- * @implements ScrollPages<ShareList>
+ * @implements ScrollPageResolver<ShareList>
  */
 #[Scoped]
-final class SharesResolver extends PageDataResolver implements ScrollPages
+final class SharesResolver extends PageDataResolver implements ScrollPageResolver
 {
     private const int ITEMS = 25;
 

@@ -10,7 +10,7 @@ use App\Settings\Declarations\BooleanSetting;
 use App\Settings\Enums\SettingType;
 use App\Settings\Setting\SettingCodec;
 use App\Settings\Setting\SettingsWriter;
-use App\Settings\Setting\SettingTargets;
+use App\Settings\Setting\SettingTargetResolver;
 
 /**
  * Stores an on-or-off setting's value after checking who asks and what it names.
@@ -18,7 +18,7 @@ use App\Settings\Setting\SettingTargets;
 final readonly class SetBooleanSettingHandler implements CommandHandler
 {
     public function __construct(
-        private SettingTargets $targets,
+        private SettingTargetResolver $targets,
         private SettingCodec $codec,
         private SettingsWriter $writer,
     ) {}

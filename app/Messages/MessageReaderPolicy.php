@@ -14,7 +14,7 @@ use App\Messages\Enums\ReaderAction;
  */
 final readonly class MessageReaderPolicy implements MessageReaderPolicyContract
 {
-    public function __construct(private ReaderWorkProfiles $profiles) {}
+    public function __construct(private ReaderWorkProfile $profiles) {}
 
     public function actionFor(ActorReference $reader): ReaderAction
     {

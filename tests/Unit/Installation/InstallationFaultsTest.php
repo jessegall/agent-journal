@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Installation;
 
-use App\Http\InstallationFaults;
+use App\Http\InstallationFaultReader;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Permissions;
+use App\Support\Files\Enums\Permission;
 use App\Support\Files\Enums\RootFolder;
 use Carbon\CarbonImmutable;
 use Mockery;
@@ -32,7 +32,7 @@ final class InstallationFaultsTest extends TestCase
         $this->files = $this->app->make(FileService::class);
 
         if (! $this->files->isFolder($this->faults->parent())) {
-            $this->files->makeFolder($this->faults->parent(), Permissions::Shared);
+            $this->files->makeFolder($this->faults->parent(), Permission::Shared);
         }
 
         if ($this->files->exists($this->faults)) {
@@ -50,7 +50,7 @@ final class InstallationFaultsTest extends TestCase
         $log = Mockery::mock(LoggerInterface::class);
         $log->shouldNotReceive('warning');
 
-        $snapshot = new InstallationFaults($this->files, $this->faults, $log)->read($this->now());
+        $snapshot = new InstallationFaultReader($this->files, $this->faults, $log)->read($this->now());
 
         $this->assertTrue($snapshot->isAvailable);
         $this->assertTrue($snapshot->configures('web'));
@@ -61,7 +61,7 @@ final class InstallationFaultsTest extends TestCase
         $log = Mockery::mock(LoggerInterface::class);
         $log->shouldNotReceive('warning');
 
-        $snapshot = new InstallationFaults($this->files, $this->faults, $log)->read($this->now());
+        $snapshot = new InstallationFaultReader($this->files, $this->faults, $log)->read($this->now());
 
         $this->assertFalse($snapshot->isAvailable);
     }
@@ -72,7 +72,7 @@ final class InstallationFaultsTest extends TestCase
         $log = Mockery::mock(LoggerInterface::class);
         $log->shouldReceive('warning')->once();
 
-        $snapshot = new InstallationFaults($this->files, $this->faults, $log)->read($this->now());
+        $snapshot = new InstallationFaultReader($this->files, $this->faults, $log)->read($this->now());
 
         $this->assertFalse($snapshot->isAvailable);
     }

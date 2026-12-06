@@ -15,7 +15,7 @@ use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
 use App\Inboxes\Contracts\InboxEligibility;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Contracts\MessageParticipant;
-use App\Messages\Contracts\MessageParticipants;
+use App\Messages\Contracts\MessageParticipantSource;
 use App\Messages\Enums\InboxPermission;
 use App\Messages\Models\Message;
 use App\Resolvers\Agents\AgentRunningToolResolver;
@@ -61,7 +61,7 @@ final readonly class ChatWindowReader
         private ActorBatchLabelProvider $labels,
         private DockPageReader $dock,
         private InboxEligibility $eligibility,
-        private MessageParticipants $participants,
+        private MessageParticipantSource $participants,
         private QuestionSummaryReader $questions,
         #[Resolver]
         private AgentRunningToolResolver $agentRunningToolResolver,

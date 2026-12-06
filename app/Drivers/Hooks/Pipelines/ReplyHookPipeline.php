@@ -11,11 +11,11 @@ use App\Drivers\Hooks\CallStages\WalkedCall;
 use App\Drivers\Hooks\DriverReply;
 use App\Drivers\Hooks\Pipes\Answer\ComposeForeground;
 use App\Drivers\Hooks\Pipes\Answer\FindReplay;
-use App\Drivers\Hooks\Pipes\Answer\HandOverWaitingMessages;
+use App\Drivers\Hooks\Pipes\Answer\HandOverWaitingMessage;
 use App\Drivers\Hooks\Pipes\Answer\KeepMessagesAndRequestTurn;
 use App\Drivers\Hooks\Pipes\Answer\LockStack;
 use App\Drivers\Hooks\Pipes\Answer\PrepareCall;
-use App\Drivers\Hooks\Pipes\Answer\PublishHookEffects;
+use App\Drivers\Hooks\Pipes\Answer\PublishHookEffect;
 use App\Drivers\Hooks\Pipes\Answer\RecordRunningTool;
 use App\Drivers\Hooks\Pipes\Answer\RenderReply;
 use App\Drivers\Hooks\Pipes\Answer\RestoreStack;
@@ -46,10 +46,10 @@ final readonly class ReplyHookPipeline implements PipelineDefinition
             Step::conditional(
                 fn (WalkedCall $walked) => $walked->leavesMessagesWithIdleAgent(),
                 then: KeepMessagesAndRequestTurn::class,
-                else: HandOverWaitingMessages::class,
+                else: HandOverWaitingMessage::class,
             ),
             RecordRunningTool::class,
-            PublishHookEffects::class,
+            PublishHookEffect::class,
             ComposeForeground::class,
             RenderReply::class,
             SaveCall::class,

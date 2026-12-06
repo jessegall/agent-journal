@@ -21,8 +21,8 @@ use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Seeding\StateHandle;
-use Tests\Support\TestIds;
-use Tests\Support\TestProjects;
+use Tests\Support\TestId;
+use Tests\Support\TestProjectFactory;
 
 /**
  * An open starts a draft at version one and opening again returns the same draft; another user is refused naming
@@ -70,8 +70,8 @@ final class OpenDocumentTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->actAsUserId(TestIds::of(1));
-        $this->bus()->run(new CreateDocumentCommand('Design', 'What we build', self::BODY, TestProjects::local()->id));
+        $this->journal->actAsUserId(TestId::of(1));
+        $this->bus()->run(new CreateDocumentCommand('Design', 'What we build', self::BODY, TestProjectFactory::local()->id));
     }
 
     public function test_an_open_starts_at_version_one_and_opening_again_returns_the_same_draft(): void
@@ -103,7 +103,7 @@ final class OpenDocumentTest extends TestCase
 
     public function test_another_user_is_refused_naming_the_holder_who_cannot_open_a_second_document(): void
     {
-        $this->bus()->run(new CreateDocumentCommand('Notes', 'What we saw', "Text\n", TestProjects::local()->id));
+        $this->bus()->run(new CreateDocumentCommand('Notes', 'What we saw', "Text\n", TestProjectFactory::local()->id));
         $this->bus()->run(new OpenDocumentCommand('1'));
 
         try {
@@ -113,9 +113,9 @@ final class OpenDocumentTest extends TestCase
             $this->assertSame(DraftHeld::elsewhere(1)->getMessage(), $held->getMessage());
         }
 
-        $this->journal->actAsUserId(TestIds::of(2));
+        $this->journal->actAsUserId(TestId::of(2));
         $this->expectException(DraftHeld::class);
-        $this->expectExceptionMessage(TestIds::of(1));
+        $this->expectExceptionMessage(TestId::of(1));
         $this->bus()->run(new OpenDocumentCommand('1'));
     }
 
@@ -125,11 +125,11 @@ final class OpenDocumentTest extends TestCase
         $this->assertSame(EditingStatus::HeldByViewer, $this->app->make(DraftRepository::class)->stateOf(1)->status);
 
         $this->app->forgetScopedInstances();
-        $this->journal->actAsUserId(TestIds::of(2));
+        $this->journal->actAsUserId(TestId::of(2));
 
         $state = $this->app->make(DraftRepository::class)->stateOf(1);
         $this->assertSame(EditingStatus::Held, $state->status);
-        $this->assertNotSame(TestIds::of(2), Document::query()->sole()->creator_id);
+        $this->assertNotSame(TestId::of(2), Document::query()->sole()->creator_id);
     }
 
     private function bus(): CommandBus

@@ -8,7 +8,7 @@ use App\Access\Contracts\ReadAdmission;
 use App\Access\Contracts\ReadGrant as ReadGrantContract;
 use App\Access\Exceptions\ReadGrantRefused;
 use App\Actors\Contracts\AgentTextRenderer;
-use App\Shell\Dtos\AllowedNames;
+use App\Shell\Dtos\AllowedNameList;
 use App\Support\Reads\Data\ReadRequest;
 
 final readonly class ReadGrant implements ReadGrantContract
@@ -29,7 +29,7 @@ final readonly class ReadGrant implements ReadGrantContract
         }
     }
 
-    public function allowedTargets(string $name): AllowedNames
+    public function allowedTargets(string $name): AllowedNameList
     {
         return $this->admission->allowedTargets($name);
     }

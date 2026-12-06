@@ -6,10 +6,10 @@ namespace App\Providers;
 
 use App\Support\Reads\Contracts\ReadLog as ReadLogContract;
 use App\Support\Reads\Contracts\ReadMeter as ReadMeterContract;
+use App\Support\Reads\ReadConfiguration;
 use App\Support\Reads\ReadLog;
 use App\Support\Reads\ReadMeter;
-use App\Support\Reads\ReadSettings;
-use App\Support\Reads\SelfMeasuredCommands;
+use App\Support\Reads\SelfMeasuredCommandList;
 use Illuminate\Console\Events\CommandFinished;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Container\Container;
@@ -43,14 +43,14 @@ final class ReadsServiceProvider extends ServiceProvider
         $this->app->bind(ReadLogContract::class, ReadLog::class);
         $this->app->scoped(ReadMeter::class);
         $this->app->alias(ReadMeter::class, ReadMeterContract::class);
-        $this->app->singleton(SelfMeasuredCommands::class);
+        $this->app->singleton(SelfMeasuredCommandList::class);
     }
 
     public function boot(
         DatabaseManager $databases,
         Dispatcher $events,
-        ReadSettings $settings,
-        SelfMeasuredCommands $selfMeasured,
+        ReadConfiguration $settings,
+        SelfMeasuredCommandList $selfMeasured,
     ): void {
         $settings->assertValid();
 
@@ -111,7 +111,7 @@ final class ReadsServiceProvider extends ServiceProvider
     /**
      * Ends the read log entry of a finished artisan command, unless the command measures its own reads.
      */
-    private static function endCommandEntry(SelfMeasuredCommands $selfMeasured, CommandFinished $finished): void
+    private static function endCommandEntry(SelfMeasuredCommandList $selfMeasured, CommandFinished $finished): void
     {
         if ($selfMeasured->has($finished->command)) {
             return;
@@ -137,7 +137,7 @@ final class ReadsServiceProvider extends ServiceProvider
         );
     }
 
-    private function listenForCommandReads(Dispatcher $events, SelfMeasuredCommands $selfMeasured): void
+    private function listenForCommandReads(Dispatcher $events, SelfMeasuredCommandList $selfMeasured): void
     {
         $events->listen(
             CommandStarting::class,

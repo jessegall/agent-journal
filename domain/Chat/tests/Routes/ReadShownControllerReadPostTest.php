@@ -8,7 +8,7 @@ use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Models\Message;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\ReadShownMessages\ReadShownMessagesCommand;
-use Domain\Chat\Tests\Fixtures\ChatFixtures;
+use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -78,7 +78,7 @@ final class ReadShownControllerReadPostTest extends GuardedRouteEntryTestCase
     private function questionsOfAda(TestJournal $journal, array $questions): array
     {
         $start = $journal->owner()->signedStart('Ada');
-        $inbox = $journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Ada')->pairChatOf('Owner', 'Ada');
+        $inbox = $journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Ada')->pairChatOf('Owner', 'Ada');
         $ada = $journal->actAsAgentIds($start->agent->id, $start->session->id);
 
         $messageIds = array_map(

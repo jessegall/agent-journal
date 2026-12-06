@@ -4,32 +4,32 @@ declare(strict_types=1);
 
 namespace App\Drivers\Support\Storage;
 
-use App\Drivers\Support\Storage\Data\RecordedSteps;
+use App\Drivers\Support\Storage\Data\RecordedStepList;
 use App\Support\Storage\StoredJson;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Reads and writes the steps column as a versioned RecordedSteps value, and refuses a stored value it cannot read.
+ * Reads and writes the steps column as a versioned RecordedStepList value, and refuses a stored value it cannot read.
  *
- * @implements CastsAttributes<RecordedSteps, RecordedSteps>
+ * @implements CastsAttributes<RecordedStepList, RecordedStepList>
  */
 final class RecordedStepsCast implements CastsAttributes
 {
     /**
      * @param  array<string, mixed>  $attributes
      */
-    public function get(Model $model, string $key, mixed $value, array $attributes): RecordedSteps
+    public function get(Model $model, string $key, mixed $value, array $attributes): RecordedStepList
     {
         return StoredJson::read(
             $key,
             $value,
-            fn (string $stored) => RecordedSteps::from($stored)->assertCurrentVersion(),
+            fn (string $stored) => RecordedStepList::from($stored)->assertCurrentVersion(),
         );
     }
 
     /**
-     * @param  RecordedSteps  $value
+     * @param  RecordedStepList  $value
      * @param  array<string, mixed>  $attributes
      */
     public function set(Model $model, string $key, mixed $value, array $attributes): string

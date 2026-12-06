@@ -6,7 +6,7 @@ namespace Domain\Memory\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalWriteTool;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
 use Domain\Memory\Dtos\MemoryWeight;
@@ -37,7 +37,7 @@ final class WeighMemoriesTool extends JournalWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): WeighMemoriesCommand
+    protected function command(ToolArgumentSet $arguments): WeighMemoriesCommand
     {
         return new WeighMemoriesCommand($arguments->valueList('weights', MemoryWeight::class));
     }

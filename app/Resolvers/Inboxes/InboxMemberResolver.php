@@ -17,7 +17,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -36,8 +36,8 @@ use PhpOption\Option;
  * @method static InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember> optionalById(string $id)
  * @method static InboxMemberResolver<Collection<int, InboxMember>> & CollectionResolver<InboxMember> manyById(string ...$ids)
  * @method static InboxMemberResolver<LengthAwarePaginator<int, InboxMember>> & PaginatorResolver<InboxMember> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<InboxMember, InboxMemberResolver<InboxMember> & RecordResolver<InboxMember>, InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember>, InboxMemberResolver<Collection<int, InboxMember>> & CollectionResolver<InboxMember>, InboxMemberResolver<LengthAwarePaginator<int, InboxMember>> & PaginatorResolver<InboxMember>> activeFor(string $inboxId, ActorReference $actor)
- * @method static ScopedRecords<InboxMember, InboxMemberResolver<InboxMember> & RecordResolver<InboxMember>, InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember>, InboxMemberResolver<Collection<int, InboxMember>> & CollectionResolver<InboxMember>, InboxMemberResolver<LengthAwarePaginator<int, InboxMember>> & PaginatorResolver<InboxMember>> active(string $inboxId, ActorReference $actor)
+ * @method static ScopedRecordSelection<InboxMember, InboxMemberResolver<InboxMember> & RecordResolver<InboxMember>, InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember>, InboxMemberResolver<Collection<int, InboxMember>> & CollectionResolver<InboxMember>, InboxMemberResolver<LengthAwarePaginator<int, InboxMember>> & PaginatorResolver<InboxMember>> activeFor(string $inboxId, ActorReference $actor)
+ * @method static ScopedRecordSelection<InboxMember, InboxMemberResolver<InboxMember> & RecordResolver<InboxMember>, InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember>, InboxMemberResolver<Collection<int, InboxMember>> & CollectionResolver<InboxMember>, InboxMemberResolver<LengthAwarePaginator<int, InboxMember>> & PaginatorResolver<InboxMember>> active(string $inboxId, ActorReference $actor)
  * @method static InboxMemberResolver<list<string>> activeIdsAmong(list<string> $ids)
  * @method static InboxMemberResolver<list<string>> attachedInboxIdsAmong(ActorReference $actor, list<string> $ids)
  * @method static InboxMemberResolver<list<ActorReference>> activeActorsFor(string $inboxId)
@@ -57,9 +57,9 @@ class InboxMemberResolver extends ModelResolver implements SubjectResolver
     /**
      * The actor's active membership of the inbox.
      *
-     * @return ScopedRecords<InboxMember, InboxMemberResolver<InboxMember> & RecordResolver<InboxMember>, InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember>, InboxMemberResolver<Collection<int, InboxMember>> & CollectionResolver<InboxMember>, InboxMemberResolver<LengthAwarePaginator<int, InboxMember>> & PaginatorResolver<InboxMember>>
+     * @return ScopedRecordSelection<InboxMember, InboxMemberResolver<InboxMember> & RecordResolver<InboxMember>, InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember>, InboxMemberResolver<Collection<int, InboxMember>> & CollectionResolver<InboxMember>, InboxMemberResolver<LengthAwarePaginator<int, InboxMember>> & PaginatorResolver<InboxMember>>
      */
-    protected static function scopeActiveFor(string $inboxId, ActorReference $actor): ScopedRecords
+    protected static function scopeActiveFor(string $inboxId, ActorReference $actor): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->active()->ofInbox($inboxId)->ofActor($actor));
     }
@@ -67,9 +67,9 @@ class InboxMemberResolver extends ModelResolver implements SubjectResolver
     /**
      * The actor's active membership of the inbox; none when it is not attached.
      *
-     * @return ScopedRecords<InboxMember, InboxMemberResolver<InboxMember> & RecordResolver<InboxMember>, InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember>, InboxMemberResolver<Collection<int, InboxMember>> & CollectionResolver<InboxMember>, InboxMemberResolver<LengthAwarePaginator<int, InboxMember>> & PaginatorResolver<InboxMember>>
+     * @return ScopedRecordSelection<InboxMember, InboxMemberResolver<InboxMember> & RecordResolver<InboxMember>, InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember>, InboxMemberResolver<Collection<int, InboxMember>> & CollectionResolver<InboxMember>, InboxMemberResolver<LengthAwarePaginator<int, InboxMember>> & PaginatorResolver<InboxMember>>
      */
-    protected static function scopeActive(string $inboxId, ActorReference $actor): ScopedRecords
+    protected static function scopeActive(string $inboxId, ActorReference $actor): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->active()->ofActor($actor)->ofInbox($inboxId));
     }

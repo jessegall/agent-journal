@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Contracts\ReadEntitlements;
+use App\Access\Contracts\ReadEntitlementRegistry;
 use App\Access\Dtos\PolicyDefinition;
 use App\Access\Dtos\ReadEntitlement;
 use App\Actors\Repositories\Support\ActorNameReader;
@@ -15,7 +15,7 @@ use App\Assignments\AssignmentAdmissionService;
 use App\Assignments\AssignmentRegistry;
 use App\Assignments\Contracts\AssigneeLockService as AssigneeLocksContract;
 use App\Assignments\Contracts\AssigneeRepository as AssigneeResolverContract;
-use App\Assignments\Contracts\AssignmentProviders;
+use App\Assignments\Contracts\AssignmentProviderRegistry;
 use App\Assignments\Contracts\AssignmentQuery as AssignmentQueryContract;
 use App\Assignments\Contracts\AssignmentRegistration;
 use App\Assignments\Contracts\AssignmentRepository as AssignmentResolverContract;
@@ -49,7 +49,7 @@ final class AssignmentsServiceProvider extends ServiceProvider
         $this->bindAssignmentReads();
     }
 
-    public function boot(PolicyCatalogue $policies, ReadEntitlements $reads): void
+    public function boot(PolicyCatalogue $policies, ReadEntitlementRegistry $reads): void
     {
         $readGrant = ReadEntitlement::grant(AssignmentPolicy::class);
 
@@ -77,7 +77,7 @@ final class AssignmentsServiceProvider extends ServiceProvider
     {
         $this->app->singleton(AssignmentRegistry::class);
         $this->app->bind(AssignmentRegistration::class, AssignmentRegistry::class);
-        $this->app->bind(AssignmentProviders::class, AssignmentRegistry::class);
+        $this->app->bind(AssignmentProviderRegistry::class, AssignmentRegistry::class);
     }
 
     private function bindAssignmentWrites(): void

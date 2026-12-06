@@ -7,7 +7,7 @@ namespace App\Inboxes\Models;
 use App\Actors\ActorReference;
 use App\Assignments\Contracts\Assignee;
 use App\Inboxes\Contracts\LabelledInbox;
-use App\Inboxes\Dtos\InboxMembers;
+use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Events\InboxForwardingStarted;
 use App\Inboxes\Events\InboxMessageNumberTaken;
 use App\Inboxes\Events\InboxNameBound;
@@ -169,7 +169,7 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function addressedTo(Builder $query, InboxMembers $members): void
+    protected function addressedTo(Builder $query, InboxMemberGroup $members): void
     {
         $query->whereIn('id', InboxMemberSet::query()->inboxIdOf($members->key()));
     }
@@ -180,7 +180,7 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withExactly(Builder $query, InboxMembers $members): void
+    protected function withExactly(Builder $query, InboxMemberGroup $members): void
     {
         $query->whereIn('id', InboxMember::query()->inboxIdsWithExactly($members));
     }

@@ -7,7 +7,7 @@ namespace Domain\Chat\Http\Controllers\Membership;
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use Domain\Chat\Data\ChatInput;
 use Domain\Chat\Support\ChatCatalogue;
@@ -24,7 +24,7 @@ final readonly class LeaveChatController
         ChatCatalogue $chats,
         CurrentActor $actors,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $chats->attached($input->inboxId);
         $commands->run(new LeaveInboxCommand($input->inboxId, [$actors->actor()]));

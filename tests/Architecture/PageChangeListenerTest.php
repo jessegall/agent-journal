@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\WordLines;
+use Tests\Architecture\Support\WordLineScan;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -28,13 +28,13 @@ final class PageChangeListenerTest extends TestCase
     {
         $folders = [resource_path('js'), ...(glob(base_path('domain/*/resources/js'), GLOB_ONLYDIR) ?: [])];
 
-        $this->assertNoResults(WordLines::in(self::LISTENER, $folders), self::HOW_TO_FIX);
+        $this->assertNoResults(WordLineScan::in(self::LISTENER, $folders), self::HOW_TO_FIX);
     }
 
     public function test_a_page_change_listener_is_found_by_file_and_line_with_or_without_its_dot(): void
     {
         $fixture = base_path(self::FIXTURE.'/declaredListener.ts');
 
-        $this->assertSame(["{$fixture}:2", "{$fixture}:3"], WordLines::in(self::LISTENER, [base_path(self::FIXTURE)]));
+        $this->assertSame(["{$fixture}:2", "{$fixture}:3"], WordLineScan::in(self::LISTENER, [base_path(self::FIXTURE)]));
     }
 }

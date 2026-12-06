@@ -7,7 +7,7 @@ namespace Domain\Memory\Tests\Mcp;
 use Domain\Memory\Commands\RemoveMemory\RemoveMemoryCommand;
 use Domain\Memory\Mcp\Tools\RemoveMemoryTool;
 use Domain\Memory\MemoryDomain;
-use Domain\Memory\Tests\Fixtures\MemoryFixtures;
+use Domain\Memory\Tests\Fixtures\MemoryFixtureBuilder;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
@@ -29,7 +29,7 @@ final class RemoveMemoryToolTest extends McpToolEntryTestCase
     {
         $start = $journal->owner()->signedStart('Builder');
 
-        $memory = $journal->fixtures(MemoryFixtures::class)->createMemory(
+        $memory = $journal->fixtures(MemoryFixtureBuilder::class)->createMemory(
             'Rule',
             'Builder',
             'Run the phase tests once.',

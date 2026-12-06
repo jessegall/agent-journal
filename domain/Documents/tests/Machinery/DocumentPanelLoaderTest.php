@@ -13,7 +13,7 @@ use Domain\Documents\Tests\TestCase;
 use Illuminate\Validation\ValidationException;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * A document reads for a side panel by its number, as a link names it, or by its id, as a search hit or a chat card
@@ -33,7 +33,7 @@ final class DocumentPanelLoaderTest extends TestCase
         $this->journal->owner();
 
         $this->created = $this->journal->asOwner(
-            new CreateDocumentCommand('Design', 'What we build', "# Design\n\nThe plan.", TestProjects::local()->id),
+            new CreateDocumentCommand('Design', 'What we build', "# Design\n\nThe plan.", TestProjectFactory::local()->id),
         )->get();
     }
 

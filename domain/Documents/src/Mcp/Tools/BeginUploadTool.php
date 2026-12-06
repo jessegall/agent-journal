@@ -7,7 +7,7 @@ namespace Domain\Documents\Mcp\Tools;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Concerns\CreatesInSelectedProject;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalWriteTool;
 use App\Projects\Contracts\ProjectDestination;
 use Domain\Documents\Commands\BeginUpload\BeginUploadCommand;
@@ -39,7 +39,7 @@ final class BeginUploadTool extends JournalWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): BeginUploadCommand
+    protected function command(ToolArgumentSet $arguments): BeginUploadCommand
     {
         $type = $arguments->enum('type', UploadType::class);
         $bytes = $arguments->positiveInteger('bytes', BeginUploadCommand::BYTE_LIMIT);

@@ -19,7 +19,7 @@ final class AdvisoryEngineLock
 
     public function __construct(
         private readonly DatabaseManager $databases,
-        private readonly EngineSettings $settings,
+        private readonly EngineConfiguration $settings,
     ) {}
 
     /**

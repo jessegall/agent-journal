@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States\Engine\Dtos;
 
-use App\States\Engine\References\Contracts\TickSubjectLocks;
+use App\States\Engine\References\Contracts\TickSubjectLock;
 use App\Support\References\WorkOccurrence;
 use Spatie\LaravelData\Dto;
 
@@ -21,7 +21,7 @@ final class WorkLockSet extends Dto
 
     public static function for(WorkOccurrence $origin, object $command): self
     {
-        $declared = $command instanceof TickSubjectLocks ? $command->lockedSubjects() : [];
+        $declared = $command instanceof TickSubjectLock ? $command->lockedSubjects() : [];
 
         $otherWork = array_filter($declared, fn (WorkOccurrence $subject) => ! $subject->isSameWorkAs($origin));
         $others = array_values($otherWork);
@@ -50,7 +50,7 @@ final class WorkLockSet extends Dto
      */
     public function covers(object $command): bool
     {
-        if (! $command instanceof TickSubjectLocks) {
+        if (! $command instanceof TickSubjectLock) {
             return true;
         }
 

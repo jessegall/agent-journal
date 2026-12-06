@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Reporting\Providers;
 
-use App\Access\Contracts\ReadEntitlements;
-use App\Access\Contracts\SystemEntryPolicies;
+use App\Access\Contracts\ReadEntitlementRegistry;
+use App\Access\Contracts\SystemEntryPolicyRegistry;
 use App\Access\Dtos\ReadEntitlement;
 use App\Agents\Policies\AgentPolicy;
 use App\Http\Home\HomeSourceRegistry;
@@ -26,8 +26,8 @@ use Illuminate\Support\ServiceProvider;
 final class ReportingServiceProvider extends ServiceProvider
 {
     public function boot(
-        ReadEntitlements $reads,
-        SystemEntryPolicies $systemEntries,
+        ReadEntitlementRegistry $reads,
+        SystemEntryPolicyRegistry $systemEntries,
         HomeSourceRegistry $homeSources,
         SetupProviderRegistry $setups,
     ): void {

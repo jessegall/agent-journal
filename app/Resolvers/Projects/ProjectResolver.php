@@ -14,7 +14,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -33,9 +33,9 @@ use PhpOption\Option;
  * @method static ProjectResolver<Option<Project>> & OptionResolver<Project> optionalById(string $id)
  * @method static ProjectResolver<Collection<int, Project>> & CollectionResolver<Project> manyById(string ...$ids)
  * @method static ProjectResolver<LengthAwarePaginator<int, Project>> & PaginatorResolver<Project> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<Project, ProjectResolver<Project> & RecordResolver<Project>, ProjectResolver<Option<Project>> & OptionResolver<Project>, ProjectResolver<Collection<int, Project>> & CollectionResolver<Project>, ProjectResolver<LengthAwarePaginator<int, Project>> & PaginatorResolver<Project>> listed()
- * @method static ScopedRecords<Project, ProjectResolver<Project> & RecordResolver<Project>, ProjectResolver<Option<Project>> & OptionResolver<Project>, ProjectResolver<Collection<int, Project>> & CollectionResolver<Project>, ProjectResolver<LengthAwarePaginator<int, Project>> & PaginatorResolver<Project>> cataloguePage(string|null $afterId, int $limit)
- * @method static ScopedRecords<Project, ProjectResolver<Project> & RecordResolver<Project>, ProjectResolver<Option<Project>> & OptionResolver<Project>, ProjectResolver<Collection<int, Project>> & CollectionResolver<Project>, ProjectResolver<LengthAwarePaginator<int, Project>> & PaginatorResolver<Project>> withKey(string $key)
+ * @method static ScopedRecordSelection<Project, ProjectResolver<Project> & RecordResolver<Project>, ProjectResolver<Option<Project>> & OptionResolver<Project>, ProjectResolver<Collection<int, Project>> & CollectionResolver<Project>, ProjectResolver<LengthAwarePaginator<int, Project>> & PaginatorResolver<Project>> listed()
+ * @method static ScopedRecordSelection<Project, ProjectResolver<Project> & RecordResolver<Project>, ProjectResolver<Option<Project>> & OptionResolver<Project>, ProjectResolver<Collection<int, Project>> & CollectionResolver<Project>, ProjectResolver<LengthAwarePaginator<int, Project>> & PaginatorResolver<Project>> cataloguePage(string|null $afterId, int $limit)
+ * @method static ScopedRecordSelection<Project, ProjectResolver<Project> & RecordResolver<Project>, ProjectResolver<Option<Project>> & OptionResolver<Project>, ProjectResolver<Collection<int, Project>> & CollectionResolver<Project>, ProjectResolver<LengthAwarePaginator<int, Project>> & PaginatorResolver<Project>> withKey(string $key)
  * @method static ProjectResolver<Option<Project>> localWhenMade()
  * @method static ProjectResolver<array<string, string>> labelsFor(list<string> $ids)
  * @method static ProjectResolver<bool> existsWithKey(string $key)
@@ -50,9 +50,9 @@ class ProjectResolver extends ModelResolver implements SubjectResolver
     /**
      * Every connected project, by label, without those whose folder the owner removed; an installation connects a handful.
      *
-     * @return ScopedRecords<Project, ProjectResolver<Project> & RecordResolver<Project>, ProjectResolver<Option<Project>> & OptionResolver<Project>, ProjectResolver<Collection<int, Project>> & CollectionResolver<Project>, ProjectResolver<LengthAwarePaginator<int, Project>> & PaginatorResolver<Project>>
+     * @return ScopedRecordSelection<Project, ProjectResolver<Project> & RecordResolver<Project>, ProjectResolver<Option<Project>> & OptionResolver<Project>, ProjectResolver<Collection<int, Project>> & CollectionResolver<Project>, ProjectResolver<LengthAwarePaginator<int, Project>> & PaginatorResolver<Project>>
      */
-    protected static function scopeListed(): ScopedRecords
+    protected static function scopeListed(): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withoutRemovedFolder()->inLabelOrder());
     }
@@ -60,9 +60,9 @@ class ProjectResolver extends ModelResolver implements SubjectResolver
     /**
      * A page of the installation owner's projects in id order, after this id: the catalogue every agent may list, whatever its own project.
      *
-     * @return ScopedRecords<Project, ProjectResolver<Project> & RecordResolver<Project>, ProjectResolver<Option<Project>> & OptionResolver<Project>, ProjectResolver<Collection<int, Project>> & CollectionResolver<Project>, ProjectResolver<LengthAwarePaginator<int, Project>> & PaginatorResolver<Project>>
+     * @return ScopedRecordSelection<Project, ProjectResolver<Project> & RecordResolver<Project>, ProjectResolver<Option<Project>> & OptionResolver<Project>, ProjectResolver<Collection<int, Project>> & CollectionResolver<Project>, ProjectResolver<LengthAwarePaginator<int, Project>> & PaginatorResolver<Project>>
      */
-    protected static function scopeCataloguePage(string|null $afterId, int $limit): ScopedRecords
+    protected static function scopeCataloguePage(string|null $afterId, int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->inIdOrder()->afterId($afterId)->limit($limit));
     }
@@ -70,9 +70,9 @@ class ProjectResolver extends ModelResolver implements SubjectResolver
     /**
      * The project under the key; none before it is made.
      *
-     * @return ScopedRecords<Project, ProjectResolver<Project> & RecordResolver<Project>, ProjectResolver<Option<Project>> & OptionResolver<Project>, ProjectResolver<Collection<int, Project>> & CollectionResolver<Project>, ProjectResolver<LengthAwarePaginator<int, Project>> & PaginatorResolver<Project>>
+     * @return ScopedRecordSelection<Project, ProjectResolver<Project> & RecordResolver<Project>, ProjectResolver<Option<Project>> & OptionResolver<Project>, ProjectResolver<Collection<int, Project>> & CollectionResolver<Project>, ProjectResolver<LengthAwarePaginator<int, Project>> & PaginatorResolver<Project>>
      */
-    protected static function scopeWithKey(string $key): ScopedRecords
+    protected static function scopeWithKey(string $key): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withKey($key));
     }

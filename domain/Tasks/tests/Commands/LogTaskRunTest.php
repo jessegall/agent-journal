@@ -11,7 +11,7 @@ use Domain\Tasks\Contracts\TaskActivityRepository;
 use Domain\Tasks\Dtos\TaskLogLine;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLogEntry;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -101,9 +101,9 @@ final class LogTaskRunTest extends TestCase
         $this->app->make(CommandBus::class)->run($command);
     }
 
-    private function tasks(): TaskFixtures
+    private function tasks(): TaskFixtureBuilder
     {
-        return $this->journal->fixtures(TaskFixtures::class);
+        return $this->journal->fixtures(TaskFixtureBuilder::class);
     }
 
     /**

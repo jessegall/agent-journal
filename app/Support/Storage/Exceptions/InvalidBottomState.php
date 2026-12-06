@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Storage\Exceptions;
 
 use App\Sessions\States\ProfileState;
-use App\States\StateTypes;
+use App\States\StateTypeRegistryCache;
 use UnexpectedValueException;
 
 /**
@@ -25,7 +25,7 @@ final class InvalidBottomState extends UnexpectedValueException
 
     public static function ofAnotherType(string $typeKey): self
     {
-        $expected = StateTypes::keyOf(ProfileState::class);
+        $expected = StateTypeRegistryCache::keyOf(ProfileState::class);
 
         return new self("The stored stack's bottom state is {$typeKey}, but every stack's bottom is {$expected}.");
     }

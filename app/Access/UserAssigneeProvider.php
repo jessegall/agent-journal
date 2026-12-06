@@ -11,7 +11,7 @@ use App\Assignments\Contracts\Assignee;
 use App\Assignments\Contracts\AssigneeProvider;
 use App\Assignments\CursorPage;
 use App\Assignments\Exceptions\AssigneeUnavailable;
-use App\Messages\Contracts\AdmittedRecipients;
+use App\Messages\Contracts\AdmittedAudience;
 use App\Resolvers\Access\UserResolver;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssigneeName;
@@ -28,7 +28,7 @@ final readonly class UserAssigneeProvider implements AssigneeProvider
     public function __construct(
         private CurrentActor $actors,
         private JournalAdmission $admission,
-        private AdmittedRecipients $recipients,
+        private AdmittedAudience $recipients,
         #[Resolver]
         private UserResolver $userResolver,
     ) {}

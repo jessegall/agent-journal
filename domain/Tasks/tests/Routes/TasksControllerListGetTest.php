@@ -6,7 +6,7 @@ namespace Domain\Tasks\Tests\Routes;
 
 use Domain\Tasks\Http\Layouts\Tasks\TasksPageLayout;
 use Domain\Tasks\TasksDomain;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -24,7 +24,7 @@ final class TasksControllerListGetTest extends GuardedRouteEntryTestCase
     public function test_the_page_lays_out_the_tasks_its_search_and_filter_find(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $tasks = $journal->fixtures(TaskFixtures::class);
+        $tasks = $journal->fixtures(TaskFixtureBuilder::class);
         $tasks->createTask('An example');
         $tasks->createTask('Something else');
 
@@ -55,7 +55,7 @@ final class TasksControllerListGetTest extends GuardedRouteEntryTestCase
     public function test_done_tasks_are_left_out_of_the_open_ones(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $journal->fixtures(TaskFixtures::class)->createTask('An example');
+        $journal->fixtures(TaskFixtureBuilder::class)->createTask('An example');
 
         $this->actingAs($journal->ownerUser())->get(route('tasks.list', ['filter' => 'done']))->assertInertia(
             fn (AssertableInertia $page) => $page->where('layout.total', 0)->where('layout.filters.1.isCurrent', true)->etc(),

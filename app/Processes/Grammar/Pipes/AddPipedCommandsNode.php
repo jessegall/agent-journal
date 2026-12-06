@@ -8,7 +8,7 @@ use App\Bus\Contracts\Pipe;
 use App\Processes\Grammar\Data\SourceRange;
 use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\Syntax\TreeDraft;
-use App\Processes\Grammar\Unparsed\PipedCommands;
+use App\Processes\Grammar\Unparsed\PipedCommandList;
 use App\Shell\Enums\NodeType;
 
 /**
@@ -16,7 +16,7 @@ use App\Shell\Enums\NodeType;
  */
 final readonly class AddPipedCommandsNode implements Pipe
 {
-    public function handle(PipedCommands $commands): NodeRead
+    public function handle(PipedCommandList $commands): NodeRead
     {
         $draft = $commands->draft();
         $pipeline = $this->pipelineOf($draft, $commands->commands);

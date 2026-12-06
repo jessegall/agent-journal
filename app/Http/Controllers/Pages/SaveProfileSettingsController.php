@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Pages;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Profiles\SaveProfileSettingsRequest;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use App\Profiles\Commands\SaveProfileSettingsDraft\SaveProfileSettingsDraftCommand;
 use App\Profiles\ProfileKey;
 use Illuminate\Http\RedirectResponse;
@@ -19,7 +19,7 @@ final readonly class SaveProfileSettingsController
         string $profile,
         SaveProfileSettingsRequest $request,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $input = $request->toData();
         $version = $input->version;

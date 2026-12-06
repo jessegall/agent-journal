@@ -6,7 +6,7 @@ namespace Domain\Rules\Tests\Mcp;
 
 use Domain\Rules\Mcp\Tools\RuleReadTool;
 use Domain\Rules\RulesDomain;
-use Domain\Rules\Tests\Fixtures\RuleFixtures;
+use Domain\Rules\Tests\Fixtures\RuleFixtureBuilder;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
@@ -28,7 +28,7 @@ final class RuleReadToolTest extends McpToolEntryTestCase
     {
         $start = $journal->owner()->signedStart('Builder');
 
-        $rule = $journal->fixtures(RuleFixtures::class)->proposedRule(
+        $rule = $journal->fixtures(RuleFixtureBuilder::class)->proposedRule(
             'Tests',
             'Run the phase tests once.',
             'Builder',

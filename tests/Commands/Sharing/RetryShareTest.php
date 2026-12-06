@@ -27,15 +27,15 @@ use App\Sharing\Support\ShareProposal;
 use App\Sharing\Support\ShareSummary;
 use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
-use Tests\Fixtures\Domains\Binders\BinderPublications;
+use Tests\Fixtures\Domains\Binders\BinderPublication;
 use Tests\Fixtures\Domains\Binders\BindersDomain;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Sharing\FakeShareGateway;
 use Tests\Support\Sharing\RegistersShareDomains;
-use Tests\Support\TestActors;
-use Tests\Support\TestIds;
-use Tests\Support\TestProjects;
+use Tests\Support\TestActorFactory;
+use Tests\Support\TestId;
+use Tests\Support\TestProjectFactory;
 
 /**
  * A retry of a failed share adds one open request and keeps its deadline; a share that expired, was revoked or is
@@ -60,9 +60,9 @@ final class RetryShareTest extends SharingTestCase
         $this->registerShareDomain(BindersDomain::class);
         $this->app->make(ShareRecordRegistry::class)->checkRelations();
         $this->journal->owner();
-        $this->app->instance(BinderPublications::class, new BinderPublications());
+        $this->app->instance(BinderPublication::class, new BinderPublication());
         $this->configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());
-        $this->root = TestActors::record('binders.binder', 1);
+        $this->root = TestActorFactory::record('binders.binder', 1);
 
         foreach ([
             101,
@@ -72,7 +72,7 @@ final class RetryShareTest extends SharingTestCase
                 $this->root->type,
                 $this->root->id,
                 'binders.sheet',
-                TestIds::of($number),
+                TestId::of($number),
                 ProjectOwner::global(),
             );
         }
@@ -107,9 +107,9 @@ final class RetryShareTest extends SharingTestCase
 
         $proposal = Share::create(
             $this->root,
-            TestProjects::localOwner(),
+            TestProjectFactory::localOwner(),
             CarbonImmutable::now()->addDays(Share::PROPOSAL_DAYS),
-            new ShareProposal(TestActors::agentIdentity(5)),
+            new ShareProposal(TestActorFactory::agentIdentity(5)),
         );
 
         foreach ([

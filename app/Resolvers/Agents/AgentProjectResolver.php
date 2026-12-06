@@ -18,7 +18,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -37,7 +37,7 @@ use PhpOption\Option;
  * @method static AgentProjectResolver<Option<AgentProject>> & OptionResolver<AgentProject> optionalById(string $id)
  * @method static AgentProjectResolver<Collection<int, AgentProject>> & CollectionResolver<AgentProject> manyById(string ...$ids)
  * @method static AgentProjectResolver<LengthAwarePaginator<int, AgentProject>> & PaginatorResolver<AgentProject> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<AgentProject, AgentProjectResolver<AgentProject> & RecordResolver<AgentProject>, AgentProjectResolver<Option<AgentProject>> & OptionResolver<AgentProject>, AgentProjectResolver<Collection<int, AgentProject>> & CollectionResolver<AgentProject>, AgentProjectResolver<LengthAwarePaginator<int, AgentProject>> & PaginatorResolver<AgentProject>> forAgent(string $agentId)
+ * @method static ScopedRecordSelection<AgentProject, AgentProjectResolver<AgentProject> & RecordResolver<AgentProject>, AgentProjectResolver<Option<AgentProject>> & OptionResolver<AgentProject>, AgentProjectResolver<Collection<int, AgentProject>> & CollectionResolver<AgentProject>, AgentProjectResolver<LengthAwarePaginator<int, AgentProject>> & PaginatorResolver<AgentProject>> forAgent(string $agentId)
  * @method static AgentProjectResolver<list<ProjectWorkspace>> desiredWorkspacesFor(string $agentId)
  */
 class AgentProjectResolver extends ModelResolver implements SubjectResolver
@@ -50,9 +50,9 @@ class AgentProjectResolver extends ModelResolver implements SubjectResolver
     /**
      * The agent's projects, its main one first, then by when it was given each.
      *
-     * @return ScopedRecords<AgentProject, AgentProjectResolver<AgentProject> & RecordResolver<AgentProject>, AgentProjectResolver<Option<AgentProject>> & OptionResolver<AgentProject>, AgentProjectResolver<Collection<int, AgentProject>> & CollectionResolver<AgentProject>, AgentProjectResolver<LengthAwarePaginator<int, AgentProject>> & PaginatorResolver<AgentProject>>
+     * @return ScopedRecordSelection<AgentProject, AgentProjectResolver<AgentProject> & RecordResolver<AgentProject>, AgentProjectResolver<Option<AgentProject>> & OptionResolver<AgentProject>, AgentProjectResolver<Collection<int, AgentProject>> & CollectionResolver<AgentProject>, AgentProjectResolver<LengthAwarePaginator<int, AgentProject>> & PaginatorResolver<AgentProject>>
      */
-    protected static function scopeForAgent(string $agentId): ScopedRecords
+    protected static function scopeForAgent(string $agentId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofAgent($agentId)->mainFirst());
     }

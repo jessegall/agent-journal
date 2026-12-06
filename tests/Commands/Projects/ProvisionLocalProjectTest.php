@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Projects;
 
 use App\Bus\Enums\CommandEntry;
-use App\Bus\JournalCommands;
+use App\Bus\JournalCommandDispatcher;
 use App\Projects\Commands\ProvisionLocalProject\ProvisionLocalProjectCommand;
 use App\Projects\Models\Project;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -41,7 +41,7 @@ final class ProvisionLocalProjectTest extends TestCase
 
     private function provision(): void
     {
-        $this->app->make(JournalCommands::class)->runAsJournal(
+        $this->app->make(JournalCommandDispatcher::class)->runAsJournal(
             CommandEntry::HostControl,
             'projects local-provision',
             new ProvisionLocalProjectCommand(self::KEY, self::LABEL),

@@ -15,7 +15,7 @@ use PHPUnit\Framework\Assert;
  */
 final readonly class TestPhase
 {
-    public function __construct(private PlanFixtures $plans, private string $name) {}
+    public function __construct(private PlanFixtureBuilder $plans, private string $name) {}
 
     /**
      * The tasks are placed at the end of the phase, in this order, as the Plans command places them.

@@ -6,14 +6,14 @@ namespace App\Skills\Commands\RequestSkillRead;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Skills\Data\RequestedSkillReads;
+use App\Skills\Data\RequestedSkillRead;
 use App\Skills\Policies\SkillPolicy;
 use App\Skills\SkillCommand;
 
 /**
  * Asks a session's agent to read skills its start handed it whole; answers the keys it was asked to read.
  *
- * @extends SkillCommand<RequestedSkillReads>
+ * @extends SkillCommand<RequestedSkillRead>
  */
 #[Authorize(SkillPolicy::class, AccessType::Read)]
 final readonly class RequestSkillReadCommand extends SkillCommand

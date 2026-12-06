@@ -6,7 +6,7 @@ namespace Domain\Chat\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalWriteTool;
 use Domain\Chat\Commands\DockSource\DockSourceCommand;
 use Domain\Chat\Data\DockReplyData;
@@ -33,7 +33,7 @@ final class DockAddTool extends JournalWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): DockSourceCommand
+    protected function command(ToolArgumentSet $arguments): DockSourceCommand
     {
         $chat = $arguments->optionalString('chat');
         $type = $arguments->text('type');

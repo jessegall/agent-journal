@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Machinery;
 
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
-use Domain\Documents\Support\DocumentSummaries;
+use Domain\Documents\Support\DocumentSummaryReader;
 use Domain\Documents\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * A document asked for by its id is summed up from its current revision, which the read loads with it.
  */
-#[TestsMachinery(DocumentSummaries::class)]
+#[TestsMachinery(DocumentSummaryReader::class)]
 final class DocumentSummariesTest extends TestCase
 {
     use RefreshHookDatabase;
@@ -24,10 +24,10 @@ final class DocumentSummariesTest extends TestCase
         $this->journal->owner();
 
         $document = $this->journal->run(
-            new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),
+            new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjectFactory::local()->id),
         )->get();
 
-        $summary = $this->app->make(DocumentSummaries::class)->requireReadable($document->id);
+        $summary = $this->app->make(DocumentSummaryReader::class)->requireReadable($document->id);
 
         $this->assertSame([$document->id, 'Design'], [$summary->id, $summary->title]);
     }

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Support\Reads;
 
 use App\Support\Reads\Contracts\ReadMeter as ReadMeterContract;
+use App\Support\Reads\Dtos\ReadCount;
 use App\Support\Reads\Dtos\ReadCountMeasurement;
-use App\Support\Reads\Dtos\ReadCounts;
 use App\Support\Reads\Exceptions\QueryInValueRead;
 use Illuminate\Container\Container;
 
@@ -62,18 +62,18 @@ final class ReadMeter implements ReadMeterContract
     /**
      * Closes the measurement begin() opened last and returns what it read.
      */
-    public function end(): ReadCounts
+    public function end(): ReadCount
     {
         $tally = array_pop($this->open);
 
         if ($tally === null) {
-            return new ReadCounts();
+            return new ReadCount();
         }
 
         return $tally->counts();
     }
 
-    public function current(): ReadCounts
+    public function current(): ReadCount
     {
         $innermost = $this->innermost();
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\FinishTask;
 
-use App\Bus\Contracts\CommandFacts;
+use App\Bus\Contracts\CommandFactCollector;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Exceptions\TaskChangedSinceRead;
@@ -17,7 +17,7 @@ use PhpOption\Option;
 
 final readonly class FinishTaskHandler extends TaskCommandHandler
 {
-    public function __construct(private CommandFacts $facts, #[Resolver]
+    public function __construct(private CommandFactCollector $facts, #[Resolver]
         private TaskRunResolver $taskRunResolver) {}
 
     /**

@@ -6,7 +6,7 @@ namespace Domain\Plans\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Domain\Plans\Commands\StartPlan\StartPlanCommand;
 use Domain\Plans\Enums\PlanStatus;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -30,7 +30,7 @@ final class StartPlanTool extends PlanWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): StartPlanCommand
+    protected function command(ToolArgumentSet $arguments): StartPlanCommand
     {
         return new StartPlanCommand($arguments->ulid('plan_id'));
     }

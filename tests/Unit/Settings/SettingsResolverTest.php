@@ -6,13 +6,13 @@ namespace Tests\Unit\Settings;
 
 use App\Domains\DomainRegistry;
 use App\Settings\Contracts\SettingsRepository as SettingsResolverContract;
-use App\Settings\CoreSettings;
+use App\Settings\CoreSettingCatalogue;
 use App\Settings\Declarations\IntegerSetting;
 use App\Settings\Exceptions\SettingHandleUnknown;
 use App\Settings\Repositories\SettingsRepository;
 use App\Settings\Setting\SettingRegistry;
 use Tests\Fixtures\Domains\Reviews\ReviewsDomain;
-use Tests\Fixtures\Domains\Reviews\Settings\ReviewSettings;
+use Tests\Fixtures\Domains\Reviews\Settings\ReviewSetting;
 use Tests\Support\CountsReads;
 use Tests\TestCase;
 
@@ -26,15 +26,15 @@ final class SettingsResolverTest extends TestCase
 
     private SettingRegistry $registry;
 
-    private CoreSettings $core;
+    private CoreSettingCatalogue $core;
 
-    private ReviewSettings $reviews;
+    private ReviewSetting $reviews;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->registry = DomainRegistry::from([ReviewsDomain::class])->settingDeclarations(new CoreSettings());
+        $this->registry = DomainRegistry::from([ReviewsDomain::class])->settingDeclarations(new CoreSettingCatalogue());
         $this->app->instance(SettingRegistry::class, $this->registry);
         $this->core = $this->registry->definition('Core');
         $this->reviews = $this->registry->definition('Reviews');

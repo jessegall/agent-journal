@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Access;
 
-use App\Access\AccessSettings;
+use App\Access\AccessConfiguration;
 use App\Access\Models\User;
 use Illuminate\Support\Facades\Route;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
-#[TestsMachinery(AccessSettings::class)]
+#[TestsMachinery(AccessConfiguration::class)]
 final class AccessSettingsLoginTest extends TestCase
 {
     use RefreshHookDatabase;
@@ -31,7 +31,7 @@ final class AccessSettingsLoginTest extends TestCase
             'email' => 'owner@journal.local',
             'password' => 'secret-password',
         ]);
-        $this->app->instance(AccessSettings::class, new AccessSettings($this->owner->id));
+        $this->app->instance(AccessConfiguration::class, new AccessConfiguration($this->owner->id));
     }
 
     public function test_the_owner_signs_in_lands_on_plans_and_signs_out(): void

@@ -5,25 +5,25 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Contracts\SystemEntryPolicies;
+use App\Access\Contracts\SystemEntryPolicyRegistry;
 use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Http\Pages\Projects\Resolvers\ProjectsResolver;
 use App\Projects\AgentProjectService;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\Contracts\CurrentProject as CurrentProjectContract;
-use App\Projects\Contracts\ProjectCheckouts as ProjectCheckoutsContract;
+use App\Projects\Contracts\ProjectCheckoutStore as ProjectCheckoutsContract;
 use App\Projects\Contracts\ProjectDestination as ProjectDestinationContract;
 use App\Projects\Contracts\ProjectJoinValidator as ProjectJoinValidatorContract;
-use App\Projects\Contracts\RepositoryAccounts;
+use App\Projects\Contracts\RepositoryAccountSource;
 use App\Projects\CurrentProject;
 use App\Projects\Policies\ConnectionsPolicy;
 use App\Projects\Project\ConnectFoundFolder;
-use App\Projects\Project\ProjectCheckouts;
+use App\Projects\Project\ProjectCheckoutStore;
 use App\Projects\Project\ProjectWorktreeService;
 use App\Projects\ProjectDestination;
 use App\Projects\ProjectJoinValidator;
-use App\Projects\Support\NoRepositoryAccounts;
+use App\Projects\Support\NoRepositoryAccountSource;
 use App\Projects\Support\ProjectExportAttemptRetention;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use Carbon\CarbonImmutable;
@@ -53,7 +53,7 @@ final class ConnectionsServiceProvider extends ServiceProvider
             ->everyMinute();
     }
 
-    public function boot(PolicyCatalogue $policies, SystemEntryPolicies $entries): void
+    public function boot(PolicyCatalogue $policies, SystemEntryPolicyRegistry $entries): void
     {
         $entries->allow(ConnectFoundFolder::ENTRY, ConnectionsPolicy::class);
 
@@ -65,7 +65,7 @@ final class ConnectionsServiceProvider extends ServiceProvider
 
     private function bindProjectAccess(): void
     {
-        $this->app->bind(ProjectCheckoutsContract::class, ProjectCheckouts::class);
+        $this->app->bind(ProjectCheckoutsContract::class, ProjectCheckoutStore::class);
         $this->app->scoped(ProjectsResolver::class);
         $this->app->bind(ProjectJoinValidatorContract::class, ProjectJoinValidator::class);
         $this->app->bind(CurrentProjectContract::class, CurrentProject::class);
@@ -73,7 +73,7 @@ final class ConnectionsServiceProvider extends ServiceProvider
 
     private function bindProjectPresentation(): void
     {
-        $this->app->bindIf(RepositoryAccounts::class, NoRepositoryAccounts::class);
+        $this->app->bindIf(RepositoryAccountSource::class, NoRepositoryAccountSource::class);
         $this->app->bind(AgentProjects::class, AgentProjectService::class);
         $this->app->bind(ProjectDestinationContract::class, ProjectDestination::class);
     }

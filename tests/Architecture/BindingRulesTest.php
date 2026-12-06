@@ -11,15 +11,15 @@ use App\Assignments\Contracts\AssignmentRegistration;
 use App\Domains\DomainRegistry;
 use App\Processes\Contracts\ShellCommandParser as ShellCommandParserContract;
 use App\Processes\ShellCommandParser;
-use Tests\Architecture\Support\BindingRules;
+use Tests\Architecture\Support\BindingRuleCheck;
 use Tests\Architecture\Support\BoundaryReport;
 use Tests\Architecture\Support\NamesUsedAnywhere;
 use Tests\Architecture\Support\NameUse;
-use Tests\Architecture\Support\ProjectRoots;
+use Tests\Architecture\Support\ProjectRootList;
 use Tests\Architecture\Support\PublicOwner;
 use Tests\Architecture\Support\Violation;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -44,7 +44,7 @@ final class BindingRulesTest extends TestCase
         'app/Http/Middleware/Agents/AuthenticateAgent.php',
         'app/Http/Agents/AgentActorScope.php',
         'app/Bus/ConsoleOwner.php',
-        'app/Bus/JournalCommands.php',
+        'app/Bus/JournalCommandDispatcher.php',
         'app/Http/Middleware/AuthenticateUser.php',
         'app/States/Engine/Engine/EnginePass.php',
         'app/Skills/Listeners/RefreshOnSkillsChanged.php',
@@ -73,9 +73,9 @@ final class BindingRulesTest extends TestCase
             ...array_map(PublicOwner::fromDomain(...), $this->app->make(DomainRegistry::class)->all()),
         ];
 
-        $violations = new BindingRules(
+        $violations = new BindingRuleCheck(
             $owners,
-            DomainFiles::in([app_path(), ...DomainFiles::domainCode()]),
+            DomainFileReader::in([app_path(), ...DomainFileReader::domainCode()]),
         )->violations();
 
         $this->assertNoResults($violations, BoundaryReport::of($violations, base_path()));
@@ -90,14 +90,14 @@ final class BindingRulesTest extends TestCase
             new PublicOwner('Tasks', 'Tests\Fixtures\Bindings\Tasks'),
         ];
 
-        $violations = new BindingRules($owners, DomainFiles::in([$fixtures]))->violations();
+        $violations = new BindingRuleCheck($owners, DomainFileReader::in([$fixtures]))->violations();
 
         $this->assertSame([
             ['PlanResolver.php', 10, 'Tests\\Fixtures\\Bindings\\Plans\\Contracts\\PlanResolver'],
             ['PlansServiceProvider.php', 18, 'Tests\\Fixtures\\Bindings\\Plans\\Contracts\\PlanResolver'],
             ['PlansServiceProvider.php', 19, 'Tests\\Fixtures\\Bindings\\Tasks\\Contracts\\TaskResolver'],
             ['PlansServiceProvider.php', 20, 'Tests\\Fixtures\\Bindings\\Plans\\Contracts\\PlanCounter'],
-            ['PlanCounts.php', 11, 'Tests\\Fixtures\\Bindings\\Plans\\PlanCounts'],
+            ['PlanCounts.php', 11, 'Tests\\Fixtures\\Bindings\\Plans\\PlanCount'],
         ], array_map(
             fn (Violation $violation) => [basename($violation->file), $violation->line, $violation->subject],
             $violations,
@@ -112,8 +112,8 @@ final class BindingRulesTest extends TestCase
     #[TimeLimit(seconds: 45, reason: 'A cold cache reads Core code, strings and docblocks for references.')]
     public function test_only_the_authentication_sites_name_the_actor_store_or_set_the_actor(): void
     {
-        $roots = ProjectRoots::fromComposer(base_path('composer.json'));
-        $uses = NamesUsedAnywhere::usesIn(DomainFiles::in([app_path(), base_path('bootstrap'), base_path('routes')]), $roots);
+        $roots = ProjectRootList::fromComposer(base_path('composer.json'));
+        $uses = NamesUsedAnywhere::usesIn(DomainFileReader::in([app_path(), base_path('bootstrap'), base_path('routes')]), $roots);
         $sites = array_map(base_path(...), self::ACTOR_SITES);
 
         $outside = array_filter($uses, fn (NameUse $use) => in_array(
@@ -130,8 +130,8 @@ final class BindingRulesTest extends TestCase
 
     public function test_only_the_composition_sites_register_assignable_types_and_actor_types(): void
     {
-        $roots = ProjectRoots::fromComposer(base_path('composer.json'));
-        $uses = NamesUsedAnywhere::usesIn(DomainFiles::in([app_path(), base_path('bootstrap'), base_path('routes')]), $roots);
+        $roots = ProjectRootList::fromComposer(base_path('composer.json'));
+        $uses = NamesUsedAnywhere::usesIn(DomainFileReader::in([app_path(), base_path('bootstrap'), base_path('routes')]), $roots);
         $sites = array_map(base_path(...), self::ASSIGNMENT_REGISTRATION_SITES);
 
         $outside = array_filter($uses, fn (NameUse $use) => in_array(

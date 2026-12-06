@@ -15,7 +15,7 @@ interface StartScenario
     /**
      * The domains, named users and agents, and sessions the scenario needs in place before it writes.
      */
-    public function requirements(): ScenarioRequirements;
+    public function requirements(): ScenarioRequirement;
 
     /**
      * The users, agents and records the scenario makes under names of its own.

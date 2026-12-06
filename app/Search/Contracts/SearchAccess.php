@@ -7,7 +7,7 @@ namespace App\Search\Contracts;
 use App\Actors\ActorReference;
 use App\Search\Data\OpenAction;
 use App\Search\Data\RecordLocation;
-use App\Search\Dtos\AdmittedConstraints;
+use App\Search\Dtos\AdmittedConstraint;
 use App\Search\Dtos\SearchReader;
 use App\Support\Reads\Data\ReadRequest;
 
@@ -30,7 +30,7 @@ interface SearchAccess
     /**
      * What the reader's grant admits, compiled once for a batch from the real principal.
      */
-    public function constraints(SearchReader $reader): AdmittedConstraints;
+    public function constraints(SearchReader $reader): AdmittedConstraint;
 
     /**
      * Whether the reader may run the open action of this record now: the same argument-specific decision the

@@ -9,7 +9,7 @@ use App\Http\Layouts\Agents\AgentsPageLayout;
 use App\Http\Requests\Agents\AgentsRequest;
 use App\Support\Data\RecordIdentity;
 use Domain\Tasks\TasksDomain;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -46,7 +46,7 @@ final class AgentTasksControllerTasksGetTest extends GuardedRouteEntryTestCase
     public function test_the_tab_sends_only_the_agent_s_tasks_and_its_search_narrows_them(): void
     {
         $this->journal->installInboxes()->owner()->installProfiles()->idleAgent('Reader')->idleAgent('Writer');
-        $tasks = $this->journal->fixtures(TaskFixtures::class)
+        $tasks = $this->journal->fixtures(TaskFixtureBuilder::class)
             ->task('Read the code')
             ->task('Read the docs')
             ->task('Write the docs');
@@ -68,7 +68,7 @@ final class AgentTasksControllerTasksGetTest extends GuardedRouteEntryTestCase
     public function test_the_tab_s_records_say_where_their_page_sits_so_the_infinite_scroll_loads_the_next(): void
     {
         $this->journal->installInboxes()->owner()->installProfiles()->idleAgent('Reader');
-        $tasks = $this->journal->fixtures(TaskFixtures::class)->task('Read the code')->task('Read the docs');
+        $tasks = $this->journal->fixtures(TaskFixtureBuilder::class)->task('Read the code')->task('Read the docs');
         $this->assignTo('Reader', $tasks->taskCalled('Read the code')->assignmentIdentity());
         $this->assignTo('Reader', $tasks->taskCalled('Read the docs')->assignmentIdentity());
         $reader = $this->journal->agentCalled('Reader')->id;

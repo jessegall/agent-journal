@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\LockReadScan;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 
 /**
@@ -16,9 +16,9 @@ final class LockReadsTest extends TestCase
 {
     public function test_every_locking_read_starts_with_locked(): void
     {
-        $folders = [app_path(), ...DomainFiles::domainCode()];
+        $folders = [app_path(), ...DomainFileReader::domainCode()];
         $builder = [app_path('Support/Eloquent/JournalBuilder.php'), app_path('Support/Eloquent/Concerns/BuildsJournalQueries.php')];
-        $files = array_values(array_diff(DomainFiles::in($folders), $builder));
+        $files = array_values(array_diff(DomainFileReader::in($folders), $builder));
         $findings = ScanCache::findings(new LockReadScan(), $files);
 
         $this->assertNoResults($findings, implode("\n", $findings));

@@ -9,9 +9,9 @@ use App\Actors\ActorReference;
 use App\Search\Contracts\SearchAccess;
 use App\Search\Data\OpenAction;
 use App\Search\Data\RecordLocation;
-use App\Search\Dtos\AdmittedConstraints;
+use App\Search\Dtos\AdmittedConstraint;
 use App\Search\Dtos\SearchReader;
-use App\Shell\Dtos\AllowedNames;
+use App\Shell\Dtos\AllowedNameList;
 use App\Support\Reads\Data\ReadRequest;
 
 /**
@@ -50,19 +50,19 @@ abstract readonly class ReadToolSearchAccess implements SearchAccess
      * The record ids the reader's grant names, compiled once for the batch; views, fields and passages are those the
      * read tool shows, so they stay unrestricted.
      */
-    public function constraints(SearchReader $reader): AdmittedConstraints
+    public function constraints(SearchReader $reader): AdmittedConstraint
     {
         if (! $reader->surface->needsReadGrant()) {
-            return AdmittedConstraints::unrestricted();
+            return AdmittedConstraint::unrestricted();
         }
 
         $recordIds = $this->reads->allowedTargets($this->readName());
 
-        return new AdmittedConstraints(
+        return new AdmittedConstraint(
             $recordIds,
-            AllowedNames::all(),
-            AllowedNames::all(),
-            AllowedNames::all(),
+            AllowedNameList::all(),
+            AllowedNameList::all(),
+            AllowedNameList::all(),
         );
     }
 

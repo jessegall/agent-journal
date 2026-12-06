@@ -7,7 +7,7 @@ namespace Tests\Architecture;
 use App\Http\Pages\PageObject;
 use App\Support\Reflection\Reflector;
 use PHPUnit\Framework\TestCase;
-use Tests\Architecture\Support\DeclaredClasses;
+use Tests\Architecture\Support\DeclaredClassScan;
 use Tests\Fixtures\PageLayoutNames\DemoBasePage;
 use Tests\Fixtures\PageLayoutNames\MisplacedPageLayout;
 
@@ -42,7 +42,7 @@ final class PageLayoutNamesTest extends TestCase
      */
     private function faults(array $folders): array
     {
-        $pages = array_filter(array_keys(DeclaredClasses::in($folders)), $this->isAbstractPage(...));
+        $pages = array_filter(array_keys(DeclaredClassScan::in($folders)), $this->isAbstractPage(...));
         $faults = [];
 
         foreach ($pages as $page) {

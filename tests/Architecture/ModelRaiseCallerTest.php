@@ -7,10 +7,10 @@ namespace Tests\Architecture;
 use App\Bus\Attributes\Listeners\InCommandTransaction as TransactionListener;
 use App\Support\CommandRegistry;
 use Tests\Architecture\Support\CommandReach;
-use Tests\Architecture\Support\RaiseCallers;
-use Tests\Architecture\Support\UnitRoots;
+use Tests\Architecture\Support\RaiseCallerScan;
+use Tests\Architecture\Support\UnitRootList;
 use Tests\Fixtures\RaiseCallers\Attributes\InCommandTransaction;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -37,17 +37,17 @@ final class ModelRaiseCallerTest extends TestCase
 
     public function test_every_migrated_transition_is_called_only_inside_a_unit(): void
     {
-        $folders = [app_path(), ...DomainFiles::domainCode()];
+        $folders = [app_path(), ...DomainFileReader::domainCode()];
         $registry = $this->app->make(CommandRegistry::class);
-        $roots = UnitRoots::in($folders, self::TRANSACTION_LISTENER, $this->app);
+        $roots = UnitRootList::in($folders, self::TRANSACTION_LISTENER, $this->app);
         $nearReach = CommandReach::of($registry, base_path(), $this->app, $roots);
         $reach = CommandReach::of($registry, base_path(), $this->app, [
             ...$roots,
-            ...UnitRoots::requestListenersIn($folders, $nearReach->handlersByFile, base_path()),
+            ...UnitRootList::requestListenersIn($folders, $nearReach->handlersByFile, base_path()),
         ]);
-        $callers = new RaiseCallers(
+        $callers = new RaiseCallerScan(
             base_path(),
-            RaiseCallers::migrated(base_path()),
+            RaiseCallerScan::migrated(base_path()),
             $reach->handlersByFile,
             self::TRANSACTION_LISTENER,
         );
@@ -62,7 +62,7 @@ final class ModelRaiseCallerTest extends TestCase
     public function test_a_public_listener_and_a_console_command_calling_a_transition_fail(): void
     {
         $handler = self::FIXTURES.'/Handlers/ShipHandler.php';
-        $callers = new RaiseCallers(
+        $callers = new RaiseCallerScan(
             base_path(),
             ['Shipment::ship'],
             [$handler => ['ShipHandler']],

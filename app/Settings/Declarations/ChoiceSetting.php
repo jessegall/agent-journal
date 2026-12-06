@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Settings\Declarations;
 
-use App\Settings\ChoiceOptions;
-use App\Settings\Contracts\CatalogueConstraints;
+use App\Settings\ChoiceOptionList;
+use App\Settings\Contracts\CatalogueConstraint;
 use App\Settings\Contracts\CatalogueValue;
 use App\Settings\Contracts\OptionSetting;
 use App\Settings\Dtos\Choice;
@@ -28,13 +28,13 @@ final readonly class ChoiceSetting implements OptionSetting
 {
     /**
      * @param  TValue  $defaultValue
-     * @param  ChoiceOptions<TValue>  $options
+     * @param  ChoiceOptionList<TValue>  $options
      */
     private function __construct(
         public string $key,
         public string $label,
         public string|int $defaultValue,
-        public ChoiceOptions $options,
+        public ChoiceOptionList $options,
         public string|null $description = null,
     ) {}
 
@@ -56,7 +56,7 @@ final readonly class ChoiceSetting implements OptionSetting
     ): self {
         SettingKey::assertValidDeclaration($key, $label);
 
-        return new self($key, $label, $default, ChoiceOptions::check($key, $options, $default), $description);
+        return new self($key, $label, $default, ChoiceOptionList::check($key, $options, $default), $description);
     }
 
     public function key(): string
@@ -110,11 +110,11 @@ final readonly class ChoiceSetting implements OptionSetting
 
     public function catalogueValue(string|bool|int|Decimal|BackedEnum $input): CatalogueValue
     {
-        return ChoiceOptions::valueData($input);
+        return ChoiceOptionList::valueData($input);
     }
 
-    public function catalogueConstraints(): CatalogueConstraints|Optional
+    public function catalogueConstraints(): CatalogueConstraint|Optional
     {
-        return ChoiceOptions::constraintsData($this->options());
+        return ChoiceOptionList::constraintsData($this->options());
     }
 }

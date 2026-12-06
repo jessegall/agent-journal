@@ -7,7 +7,7 @@ namespace App\Notifications;
 use App\Actors\ActorReference;
 use App\Notifications\Enums\NotificationMutationType;
 use App\Notifications\Exceptions\NotificationUnavailable;
-use App\Notifications\Jobs\ContinueNotificationReads;
+use App\Notifications\Jobs\ContinueNotificationRead;
 use App\Notifications\Models\NotificationChange;
 use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
@@ -31,7 +31,7 @@ final readonly class NotificationReceiptService
     public const int MARK_ALL_BATCH = 200;
 
     public function __construct(
-        private NotificationScopes $scopes,
+        private NotificationScopeKeyFactory $scopes,
         private Dispatcher $jobs,
         #[Resolver]
         private NotificationScopeResolver $notificationScopeResolver,
@@ -90,7 +90,7 @@ final readonly class NotificationReceiptService
     public function queuePendingMarkAll(): void
     {
         foreach ($this->notificationScopeResolver->pendingMarkAllIds()->resolve() as $scopeId) {
-            $this->jobs->dispatch(new ContinueNotificationReads($scopeId));
+            $this->jobs->dispatch(new ContinueNotificationRead($scopeId));
         }
     }
 
@@ -127,7 +127,7 @@ final readonly class NotificationReceiptService
         }
 
         $scope->advanceMarkAll(end($batch)->sequence);
-        $this->jobs->dispatch(new ContinueNotificationReads($scope->id));
+        $this->jobs->dispatch(new ContinueNotificationRead($scope->id));
 
         return false;
     }

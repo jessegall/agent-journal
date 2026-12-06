@@ -18,7 +18,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -38,8 +38,8 @@ use PhpOption\Option;
  * @method static AccountResolver<Option<Account>> & OptionResolver<Account> optionalById(string $id)
  * @method static AccountResolver<Collection<int, Account>> & CollectionResolver<Account> manyById(string ...$ids)
  * @method static AccountResolver<LengthAwarePaginator<int, Account>> & PaginatorResolver<Account> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<Account, AccountResolver<Account> & RecordResolver<Account>, AccountResolver<Option<Account>> & OptionResolver<Account>, AccountResolver<Collection<int, Account>> & CollectionResolver<Account>, AccountResolver<LengthAwarePaginator<int, Account>> & PaginatorResolver<Account>> defaultsFor(DriverKey $driver)
- * @method static ScopedRecords<Account, AccountResolver<Account> & RecordResolver<Account>, AccountResolver<Option<Account>> & OptionResolver<Account>, AccountResolver<Collection<int, Account>> & CollectionResolver<Account>, AccountResolver<LengthAwarePaginator<int, Account>> & PaginatorResolver<Account>> listed()
+ * @method static ScopedRecordSelection<Account, AccountResolver<Account> & RecordResolver<Account>, AccountResolver<Option<Account>> & OptionResolver<Account>, AccountResolver<Collection<int, Account>> & CollectionResolver<Account>, AccountResolver<LengthAwarePaginator<int, Account>> & PaginatorResolver<Account>> defaultsFor(DriverKey $driver)
+ * @method static ScopedRecordSelection<Account, AccountResolver<Account> & RecordResolver<Account>, AccountResolver<Option<Account>> & OptionResolver<Account>, AccountResolver<Collection<int, Account>> & CollectionResolver<Account>, AccountResolver<LengthAwarePaginator<int, Account>> & PaginatorResolver<Account>> listed()
  * @method static AccountResolver<LengthAwarePaginator<int, Account>> listedPage(int $page, int $size)
  * @method static AccountResolver<bool> hasAnyFor(DriverKey $driver)
  * @method static AccountResolver<bool> hasAny()
@@ -56,9 +56,9 @@ class AccountResolver extends ModelResolver implements SubjectResolver
     /**
      * The driver's default accounts: one, or none before the owner chose one.
      *
-     * @return ScopedRecords<Account, AccountResolver<Account> & RecordResolver<Account>, AccountResolver<Option<Account>> & OptionResolver<Account>, AccountResolver<Collection<int, Account>> & CollectionResolver<Account>, AccountResolver<LengthAwarePaginator<int, Account>> & PaginatorResolver<Account>>
+     * @return ScopedRecordSelection<Account, AccountResolver<Account> & RecordResolver<Account>, AccountResolver<Option<Account>> & OptionResolver<Account>, AccountResolver<Collection<int, Account>> & CollectionResolver<Account>, AccountResolver<LengthAwarePaginator<int, Account>> & PaginatorResolver<Account>>
      */
-    protected static function scopeDefaultsFor(DriverKey $driver): ScopedRecords
+    protected static function scopeDefaultsFor(DriverKey $driver): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofDriver($driver)->startDefault()->limit(10));
     }
@@ -66,9 +66,9 @@ class AccountResolver extends ModelResolver implements SubjectResolver
     /**
      * Every account, by label.
      *
-     * @return ScopedRecords<Account, AccountResolver<Account> & RecordResolver<Account>, AccountResolver<Option<Account>> & OptionResolver<Account>, AccountResolver<Collection<int, Account>> & CollectionResolver<Account>, AccountResolver<LengthAwarePaginator<int, Account>> & PaginatorResolver<Account>>
+     * @return ScopedRecordSelection<Account, AccountResolver<Account> & RecordResolver<Account>, AccountResolver<Option<Account>> & OptionResolver<Account>, AccountResolver<Collection<int, Account>> & CollectionResolver<Account>, AccountResolver<LengthAwarePaginator<int, Account>> & PaginatorResolver<Account>>
      */
-    protected static function scopeListed(): ScopedRecords
+    protected static function scopeListed(): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->byLabel());
     }

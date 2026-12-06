@@ -8,8 +8,8 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorRepository;
 use App\Actors\Exceptions\ActorUnavailable;
 use App\Inboxes\Contracts\InboxEligibility;
-use App\Inboxes\Dtos\InboxMembers;
-use App\Inboxes\Exceptions\InvalidInboxMembers;
+use App\Inboxes\Dtos\InboxMemberGroup;
+use App\Inboxes\Exceptions\InvalidInboxMemberGroup;
 
 /**
  * Who may open an inbox for a member set: an interactive opener only for a set it is part of, never naming the
@@ -21,9 +21,9 @@ final readonly class InboxAccess
     public function __construct(private ActorRepository $actors, private InboxEligibility $eligibility) {}
 
     /**
-     * @throws InvalidInboxMembers
+     * @throws InvalidInboxMemberGroup
      */
-    public function assertCanOpen(ActorReference $opener, InboxMembers $members): void
+    public function assertCanOpen(ActorReference $opener, InboxMemberGroup $members): void
     {
         $system = ActorReference::system();
 
@@ -33,7 +33,7 @@ final readonly class InboxAccess
 
         foreach ($members->actors as $member) {
             if ($member->isSameAs($system)) {
-                throw InvalidInboxMembers::unknownMember($member->text());
+                throw InvalidInboxMemberGroup::unknownMember($member->text());
             }
 
             $this->assertKnown($member);
@@ -43,29 +43,29 @@ final readonly class InboxAccess
         $openers = array_filter($members->actors, fn (ActorReference $member) => $member->isSameAs($opener));
 
         if ($openers === []) {
-            throw InvalidInboxMembers::openerNotAMember();
+            throw InvalidInboxMemberGroup::openerNotAMember();
         }
     }
 
     /**
-     * @throws InvalidInboxMembers
+     * @throws InvalidInboxMemberGroup
      */
     private function assertKnown(ActorReference $member): void
     {
         try {
             $this->actors->get($member);
         } catch (ActorUnavailable $missing) {
-            throw InvalidInboxMembers::unknownMember($member->text(), $missing);
+            throw InvalidInboxMemberGroup::unknownMember($member->text(), $missing);
         }
     }
 
     /**
-     * @throws InvalidInboxMembers
+     * @throws InvalidInboxMemberGroup
      */
     private function assertAdmitted(ActorReference $member): void
     {
         if ($member->isUser() && ! $this->eligibility->isAdmitted($member)) {
-            throw InvalidInboxMembers::unknownMember($member->text());
+            throw InvalidInboxMemberGroup::unknownMember($member->text());
         }
     }
 }

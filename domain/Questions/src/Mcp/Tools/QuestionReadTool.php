@@ -6,7 +6,7 @@ namespace Domain\Questions\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\Command;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\MessageWriteTool;
 use Domain\Questions\Commands\ReadQuestion\ReadQuestionCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -27,7 +27,7 @@ final class QuestionReadTool extends MessageWriteTool
         return ['question_id' => $this->recordIdArgument($schema)];
     }
 
-    protected function command(ToolArguments $arguments): Command
+    protected function command(ToolArgumentSet $arguments): Command
     {
         return new ReadQuestionCommand($arguments->text('question_id'));
     }

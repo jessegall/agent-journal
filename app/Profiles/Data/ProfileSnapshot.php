@@ -12,7 +12,7 @@ use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\Command;
 use App\Profiles\Enums\ModelTier;
 use App\Profiles\ProfileKey;
-use App\Sessions\Data\ProcessGrants;
+use App\Sessions\Data\ProcessGrant;
 use Spatie\LaravelData\Data;
 
 /**
@@ -29,7 +29,7 @@ final class ProfileSnapshot extends Data
         public readonly ModelTier $preferredTier,
         public readonly ProfileStartPolicy $start,
         public readonly ProfileAuthorization $authorization,
-        public readonly ProfileDriverDefaults $driverDefaults = new ProfileDriverDefaults(),
+        public readonly ProfileDriverDefaultSet $driverDefaults = new ProfileDriverDefaultSet(),
     ) {}
 
     /**
@@ -43,7 +43,7 @@ final class ProfileSnapshot extends Data
     /**
      * What this revision lets a start run, from its access declaration.
      */
-    public function processGrants(): ProcessGrants
+    public function processGrants(): ProcessGrant
     {
         return $this->start->access->processes;
     }

@@ -11,8 +11,8 @@ use App\Data\Attributes\Rules\ExternalId;
 use App\Data\Attributes\Rules\TextOrArray;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Drivers\Hooks\Enums\HookEvent;
-use App\Drivers\Inputs\Data\SessionStartDetails;
-use App\Drivers\Inputs\Dtos\CompactionDetails;
+use App\Drivers\Inputs\Data\SessionStartDetail;
+use App\Drivers\Inputs\Dtos\CompactionDetail;
 use App\Sessions\Enums\SessionEndReason;
 use App\Support\Inputs\Data\DriverToolInput;
 use App\Support\Inputs\Data\HookIdentity;
@@ -114,7 +114,7 @@ final class HookPayload extends Dto
     public function startInput(HookIdentity $hook): ContextCompacted|SessionStarted
     {
         if ($this->startSource() === ContextStartType::Compact) {
-            return new ContextCompacted($hook, new CompactionDetails($hook->hookId));
+            return new ContextCompacted($hook, new CompactionDetail($hook->hookId));
         }
 
         return new SessionStarted($hook, $this->startDetails());
@@ -141,11 +141,11 @@ final class HookPayload extends Dto
      * The native session a session start entered: its id, why it started and the transcript file the driver named for
      * it, when it named one.
      */
-    public function startDetails(): SessionStartDetails
+    public function startDetails(): SessionStartDetail
     {
         $transcriptPath = is_string($this->transcriptPath) ? $this->transcriptPath : null;
 
-        return new SessionStartDetails($this->sessionId, $this->startSource(), $transcriptPath);
+        return new SessionStartDetail($this->sessionId, $this->startSource(), $transcriptPath);
     }
 
     /**

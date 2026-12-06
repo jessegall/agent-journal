@@ -6,7 +6,7 @@ namespace App\Http\Pages\Setups;
 
 use App\Http\Attributes\Resolver;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
-use App\Http\LiveEvents;
+use App\Http\LiveEventList;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Pages\Setups\Resolvers\AwaitedAttemptResolver;
 use App\Installation\Contracts\AppContext;
@@ -46,7 +46,7 @@ final class LocalCommandPage extends SetupStepPageLayout
      */
     public ClosureLazy|array $notes;
 
-    #[Resolver(AwaitedAttemptResolver::class, invalidatedBy: LiveEvents::PAGE_CHANGES)]
+    #[Resolver(AwaitedAttemptResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
     public LiveProp|ProjectExportAttemptData|null $awaitedAttempt;
 
     public function __construct(

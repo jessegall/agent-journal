@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Support\Seeding;
+
+use App\Actors\ActorReference;
+use App\Actors\Contracts\DefaultInboxProvisioner;
+use App\Agents\Models\AgentSession;
+use App\Bus\Contracts\JournalCommandDispatcher;
+use App\Bus\Enums\CommandEntry;
+use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
+use App\Inboxes\Models\Inbox;
+use App\Messages\Contracts\MessageSender;
+use App\Messages\Enums\MessagePurpose;
+use App\Messages\Models\Message;
+use App\Resolvers\Actors\DefaultInboxHolderResolver;
+use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Inboxes\InboxResolver;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Database\ConnectionInterface;
+
+/**
+ * The inboxes a test arranges, stored as the journal stores them: an actor's default inbox, an inbox two actors
+ * share and a message under an inbox's next number.
+ */
+final readonly class FixtureInboxBuilder
+{
+    private const string TRUSTED_ENTRY = 'inbox fixture';
+
+    public function __construct(private Application $app) {}
+
+    /**
+     * The actor's own inbox, made and joined the first time it is asked for.
+     */
+    public function defaultOf(ActorReference $actor): Inbox
+    {
+        $holder = DefaultInboxHolderResolver::forActor($actor)->resolve();
+
+        $this->app->make(ConnectionInterface::class)->transaction(fn () => $this->app
+            ->make(DefaultInboxProvisioner::class)->provision($holder, 'Own'));
+
+        return InboxResolver::oneById($holder->defaultInboxId())->resolve();
+    }
+
+    /**
+     * The inbox the two actors share, both attached, opened through Core's one open command, with the default inbox
+     * of each made too.
+     */
+    public function shared(ActorReference $first, ActorReference $second): Inbox
+    {
+        $this->defaultOf($first);
+        $this->defaultOf($second);
+        $inboxId = $this->app->make(JournalCommandDispatcher::class)->runAsJournal(
+            CommandEntry::Application,
+            self::TRUSTED_ENTRY,
+            new OpenInboxCommand([$first, $second], 'Shared'),
+        )->get();
+
+        return Inbox::query()->findOrFail($inboxId);
+    }
+
+    /**
+     * A message the sender posts to the inbox, under the inbox's next number taken under the inbox's lock.
+     */
+    public function postMessage(Inbox $inbox, MessageSender $sender, string $body): Message
+    {
+        $locked = InboxResolver::locking()->oneById($inbox->id)->resolve();
+        $number = $locked->takeMessageNumber();
+
+        $from = ActorReference::of($sender);
+        $session = AgentSessionResolver::liveFor($from->id)->optional()->resolve();
+        $driverKey = $session->map(static fn (AgentSession $running) => $running->driver_key);
+
+        return Message::create($locked, $number, $from, $body, null, MessagePurpose::Message, $driverKey);
+    }
+}

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Controllers;
 
 use App\Bus\Attributes\DispatchesCommand;
-use App\Bus\Contracts\JournalCommands;
+use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Http\Responses\PlainTextResponse;
 use Domain\Integrations\Commands\HandOverGithubLogin\HandOverGithubLoginCommand;
 use Domain\Integrations\Enums\CredentialSource;
@@ -29,7 +29,7 @@ final readonly class HandOverGithubLoginController
         HandOverGithubLoginRequest $request,
         HandoverCodeDigestResolver $codeDigest,
         WaitingGithubHandoverResolver $handover,
-        JournalCommands $dispatchers,
+        JournalCommandDispatcher $dispatchers,
     ): Response {
         $owner = $handover->resolve()->owningActor();
         $handOver = new GithubLoginHandover($dispatchers, $codeDigest->resolve());

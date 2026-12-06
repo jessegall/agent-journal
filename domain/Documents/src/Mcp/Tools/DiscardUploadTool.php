@@ -6,7 +6,7 @@ namespace Domain\Documents\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalWriteTool;
 use Domain\Documents\Commands\DiscardUpload\DiscardUploadCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -30,7 +30,7 @@ final class DiscardUploadTool extends JournalWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): DiscardUploadCommand
+    protected function command(ToolArgumentSet $arguments): DiscardUploadCommand
     {
         return new DiscardUploadCommand($arguments->ulid('upload_id'));
     }

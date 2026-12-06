@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Web\Concerns;
 
-use App\Http\Requests\Web\RouteValues;
+use App\Http\Requests\Web\RouteValueReader;
 use App\Http\RouteNumber;
 
 /**
@@ -15,7 +15,7 @@ trait ReadsRouteNumber
 {
     protected function routeNumber(string $parameter): int
     {
-        $text = RouteValues::textOf($this, $parameter);
+        $text = RouteValueReader::textOf($this, $parameter);
 
         return RouteNumber::of($text);
     }

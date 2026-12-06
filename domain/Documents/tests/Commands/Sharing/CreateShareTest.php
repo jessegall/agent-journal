@@ -49,16 +49,16 @@ use Domain\Documents\Models\Document;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Commands\Sharing\SharingTestCase;
-use Tests\Fixtures\Domains\Binders\BinderPublications;
+use Tests\Fixtures\Domains\Binders\BinderPublication;
 use Tests\Fixtures\Domains\Binders\BindersDomain;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Sharing\FakeShareGateway;
 use Tests\Support\Sharing\RegistersShareDomains;
-use Tests\Support\TestActors;
-use Tests\Support\TestIds;
-use Tests\Support\TestProjects;
+use Tests\Support\TestActorFactory;
+use Tests\Support\TestId;
+use Tests\Support\TestProjectFactory;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -125,9 +125,9 @@ final class CreateShareTest extends SharingTestCase
         $this->registerShareDomain(BindersDomain::class);
         $this->app->make(ShareRecordRegistry::class)->checkRelations();
         $this->journal->owner();
-        $this->app->instance(BinderPublications::class, new BinderPublications());
+        $this->app->instance(BinderPublication::class, new BinderPublication());
         $this->configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());
-        $this->root = TestActors::record('binders.binder', 1);
+        $this->root = TestActorFactory::record('binders.binder', 1);
 
         foreach ([
             101,
@@ -137,7 +137,7 @@ final class CreateShareTest extends SharingTestCase
                 $this->root->type,
                 $this->root->id,
                 'binders.sheet',
-                TestIds::of($number),
+                TestId::of($number),
                 ProjectOwner::global(),
             );
         }
@@ -147,13 +147,13 @@ final class CreateShareTest extends SharingTestCase
 
     public function test_the_owner_creates_a_share_from_a_fresh_preview_and_reads_its_url(): void
     {
-        $summary = $this->create($this->preview([TestIds::of(101)]));
+        $summary = $this->create($this->preview([TestId::of(101)]));
         $share = Share::query()->findOrFail($summary->shareId);
 
         $this->assertSame(ShareStatus::Pending, $summary->status);
         $this->assertSame($share->number, $summary->number);
         $this->assertSame(Share::FIRST_SCOPE_VERSION, $share->scope_version);
-        $this->assertSame([TestIds::of(101)], ShareMember::query()->pluck('target_id')->all());
+        $this->assertSame([TestId::of(101)], ShareMember::query()->pluck('target_id')->all());
 
         $this->assertSame(
             GatewayOperationType::Open,
@@ -186,7 +186,7 @@ final class CreateShareTest extends SharingTestCase
         );
 
         $this->assertTrue(
-            $links->linkFor(TestActors::user(8), $share->id)->isEmpty(),
+            $links->linkFor(TestActorFactory::user(8), $share->id)->isEmpty(),
             self::OWNER_ONLY_ADDRESS,
         );
     }
@@ -256,7 +256,7 @@ final class CreateShareTest extends SharingTestCase
             0,
             43_201,
         ] as $index => $minutes) {
-            $saved = $this->preview([TestIds::of(101)]);
+            $saved = $this->preview([TestId::of(101)]);
 
             $this->assertThrows(
                 fn () => $this->create($saved, $minutes, "01JD8X0G9M3QZ6V4K2REFUSE0{$index}"),
@@ -286,7 +286,7 @@ final class CreateShareTest extends SharingTestCase
     public function test_the_hundred_and_first_live_share_is_refused(): void
     {
         for ($index = 0; $index < Share::LIVE_LIMIT; $index++) {
-            $this->grantForADay(TestActors::record('binders.binder', 1000 + $index), $this->configuration);
+            $this->grantForADay(TestActorFactory::record('binders.binder', 1000 + $index), $this->configuration);
         }
 
         $saved = $this->preview([]);
@@ -300,8 +300,8 @@ final class CreateShareTest extends SharingTestCase
     {
         for ($index = 0; $index < Share::LIVE_LIMIT; $index++) {
             Share::create(
-                TestActors::record('binders.binder', 1000 + $index),
-                TestProjects::localOwner(),
+                TestActorFactory::record('binders.binder', 1000 + $index),
+                TestProjectFactory::localOwner(),
                 CarbonImmutable::now()->subMinute(),
                 new ShareGrant(
                     $this->journal->ownerUser()->id,
@@ -317,19 +317,19 @@ final class CreateShareTest extends SharingTestCase
 
     public function test_a_share_carries_its_roots_project(): void
     {
-        $this->journal->asOwner(new CreateDocumentCommand('Design', 'What we build', 'Ship it.', TestProjects::local()->id));
+        $this->journal->asOwner(new CreateDocumentCommand('Design', 'What we build', 'Ship it.', TestProjectFactory::local()->id));
 
         $this->root = Document::query()->sole()->shareIdentity();
 
         $summary = $this->create($this->preview([]));
 
-        $this->assertSame(TestProjects::local()->id, Share::query()->findOrFail($summary->shareId)->project_id);
+        $this->assertSame(TestProjectFactory::local()->id, Share::query()->findOrFail($summary->shareId)->project_id);
     }
 
     public function test_a_walk_from_a_global_root_stops_at_global_records(): void
     {
         $local = Document::query()->findOrFail($this->journal->asOwner(
-            new CreateDocumentCommand('Local design', 'Ours', 'Ship it.', TestProjects::local()->id),
+            new CreateDocumentCommand('Local design', 'Ours', 'Ship it.', TestProjectFactory::local()->id),
         )->get()->id);
 
         $global = Document::query()->findOrFail($this->journal->asOwner(
@@ -366,7 +366,7 @@ final class CreateShareTest extends SharingTestCase
         $this->journal->asOwner(new CreateDocumentCommand('Design', 'What we build', <<<'TEXT'
         # Goal
         Ship it.
-        TEXT, TestProjects::local()->id));
+        TEXT, TestProjectFactory::local()->id));
 
         $this->document = Document::query()->where('number', 1)->sole();
 
@@ -419,14 +419,14 @@ final class CreateShareTest extends SharingTestCase
         $second = $this->journal->gatewayRevision(FakeShareGateway::settings());
 
         for ($index = 1; $index < Share::LIVE_LIMIT; $index++) {
-            $this->grantForADay(TestActors::record('binders.binder', 1000 + $index), $first);
+            $this->grantForADay(TestActorFactory::record('binders.binder', 1000 + $index), $first);
         }
 
         DB::transaction(fn () => ShareInstallation::create());
         $this->journal->actAsUserId($this->journal->ownerUser()->id);
 
         $saved = $this->app->make(CommandBus::class)->run(
-            new SaveSharePreviewCommand(new RecordIdentity('binders.binder', TestIds::of(1)), [], $second->id),
+            new SaveSharePreviewCommand(new RecordIdentity('binders.binder', TestId::of(1)), [], $second->id),
         )->get();
 
         config(['database.connections.second_creator' => config('database.connections.'.config('database.default'))]);
@@ -513,7 +513,7 @@ final class CreateShareTest extends SharingTestCase
             'number' => 1_000_000,
             'status' => ShareStatus::Pending->value,
             'root_type' => 'binders.binder',
-            'root_id' => TestIds::of(1),
+            'root_id' => TestId::of(1),
             'owner_user_id' => $this->journal->ownerUser()->id,
             'share_gateway_configuration_id' => $configuration->id,
             'configuration_version' => $configuration->configuration_version,

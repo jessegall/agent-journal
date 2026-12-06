@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\HttpRequestScan;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -53,7 +53,7 @@ final class HttpRequestsTest extends TestCase
 
     public function test_an_inline_request_and_a_response_named_otherwise_are_caught(): void
     {
-        $fixture = base_path('tests/Fixtures/Architecture/HttpRequests/SendsRequests.php');
+        $fixture = base_path('tests/Fixtures/Architecture/HttpRequests/SendsRequest.php');
         $requests = ScanCache::findings(new HttpRequestScan(), [$fixture]);
 
         $misplaced = array_column(array_filter($requests, self::isMisplaced(...)), 'method');
@@ -77,7 +77,7 @@ final class HttpRequestsTest extends TestCase
     private static function requestsByFile(): array
     {
         $requestsByFile = [];
-        $folders = [app_path(), ...DomainFiles::domainCode()];
+        $folders = [app_path(), ...DomainFileReader::domainCode()];
 
         foreach (ScanCache::findingsInFolders(new HttpRequestScan(), $folders) as $path => $requests) {
             $requestsByFile[substr($path, strlen(base_path()) + 1)] = $requests;

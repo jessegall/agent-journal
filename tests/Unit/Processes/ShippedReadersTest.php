@@ -10,7 +10,7 @@ use App\Processes\Dtos\OutputFrame;
 use App\Processes\Enums\OutputStream;
 use App\Shell\Dtos\ProofSample;
 use App\Shell\Dtos\ShippedReader;
-use App\Shell\Dtos\ToolVersions;
+use App\Shell\Dtos\ToolVersionReader;
 use App\Shell\Enums\Outcome;
 use App\Shell\Rules\ShippedReaderCatalogue;
 use Tests\TestCase;
@@ -40,7 +40,7 @@ final class ShippedReadersTest extends TestCase
 
     public function test_every_reader_of_a_tool_the_project_locks_is_bound_to_the_version_installed_here(): void
     {
-        $installed = ToolVersions::ofProject(base_path());
+        $installed = ToolVersionReader::ofProject(base_path());
 
         foreach (new ShippedReaderCatalogue()->all() as $reader) {
             if (str_ends_with($reader->versionSource, 'binary') || ! $installed->names($reader->versionSource)) {

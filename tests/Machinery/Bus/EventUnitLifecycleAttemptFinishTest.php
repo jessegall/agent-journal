@@ -19,7 +19,7 @@ use Tests\Fixtures\Modules\Notes\Exceptions\NoteWorkFailed;
 use Tests\Fixtures\Modules\Notes\Models\NoteCommandRecord;
 use Tests\Support\Bus\RunsModuleCommands;
 use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 use Tests\TestCase;
 
 /**
@@ -41,7 +41,7 @@ final class EventUnitLifecycleAttemptFinishTest extends TestCase
         parent::setUp();
 
         $this->installCommandModules();
-        $this->journal->actAsUserId(TestIds::of(1));
+        $this->journal->actAsUserId(TestId::of(1));
     }
 
     public function test_late_commands_join_the_queue_in_order_and_run_before_the_commit(): void

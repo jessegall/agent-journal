@@ -6,7 +6,7 @@ namespace App\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Shell\Commands\ClassifyShellCommand\ClassifyShellCommandCommand;
 use App\Shell\Enums\ShellCommandGroup;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -36,7 +36,7 @@ final class ShellCommandClassifyTool extends JournalWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): ClassifyShellCommandCommand
+    protected function command(ToolArgumentSet $arguments): ClassifyShellCommandCommand
     {
         $program = $arguments->text('program');
         $group = $arguments->enum('group', ShellCommandGroup::class);

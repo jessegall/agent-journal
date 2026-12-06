@@ -26,7 +26,7 @@ use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RegistersNoteStates;
 use Tests\Support\Seeding\StateHandle;
-use Tests\Support\TestActors;
+use Tests\Support\TestActorFactory;
 use Tests\TestCase;
 
 /**
@@ -85,7 +85,7 @@ final class StateEventDeliveryBridgeReleaseTest extends TestCase
 
     public function test_each_siblings_fact_reaches_its_audience_after_the_single_commit(): void
     {
-        [$first, $second] = [TestActors::stack(1, 10), TestActors::stack(2, 20)];
+        [$first, $second] = [TestActorFactory::stack(1, 10), TestActorFactory::stack(2, 20)];
         [$firstRecord, $secondRecord] = [$this->raisingRecord(), $this->raisingRecord()];
         $receivedBeforeCommit = [];
 

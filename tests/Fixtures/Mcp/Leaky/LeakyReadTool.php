@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Mcp\Leaky;
 
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Models\RetainedPage;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalReadTool;
 use Laravel\Mcp\Server\Attributes\Name;
 
@@ -16,7 +16,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 #[Name('leaky_read')]
 final class LeakyReadTool extends JournalReadTool
 {
-    protected function read(ToolArguments $arguments): ToolResult
+    protected function read(ToolArgumentSet $arguments): ToolResult
     {
         return ToolResult::succeeded(['pages' => RetainedPage::query()->count()], []);
     }

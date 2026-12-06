@@ -10,7 +10,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Commands\AssignRecordForCleanup\AssignRecordForCleanupCommand;
 use App\Assignments\Contracts\AssigneeLockService;
 use App\Assignments\Contracts\AssignmentDestinationQuery;
-use App\Assignments\Contracts\AssignmentProviders;
+use App\Assignments\Contracts\AssignmentProviderRegistry;
 use App\Assignments\Policies\AssignmentPolicy;
 use App\Projects\Contracts\ProjectJoinValidator as ProjectJoinValidatorContract;
 use App\Support\Assign\AssigneeIdentity;
@@ -26,7 +26,7 @@ final readonly class AssignmentAdmissionService
     public function __construct(
         private CurrentActor $actors,
         private CurrentAuthorizer $authorizer,
-        private AssignmentProviders $providers,
+        private AssignmentProviderRegistry $providers,
         private AssigneeLockService $locks,
         private AssignmentDestinationQuery $destinations,
         private CleanupAdmission $cleanup,

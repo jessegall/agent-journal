@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Processes;
 
-use App\Sessions\Data\ProcessGrants;
+use App\Sessions\Data\ProcessGrant;
 use App\Shell\Data\ShellClassSet;
 use App\Shell\Data\ShellPattern;
-use App\Shell\Dtos\ShellPermissions;
+use App\Shell\Dtos\ShellPermission;
 use App\Shell\Enums\ShellClass;
 use Tests\TestCase;
 
@@ -19,7 +19,7 @@ final class ShellPermissionsTest extends TestCase
 {
     public function test_a_read_only_subagent_reads_and_uses_git_but_never_writes_or_checks(): void
     {
-        $permissions = ShellPermissions::granted('role:read-only', ProcessGrants::readingOnly());
+        $permissions = ShellPermission::granted('role:read-only', ProcessGrant::readingOnly());
 
         $this->assertTrue(
             $permissions->admits(ShellClassSet::of(ShellClass::Read, ShellClass::VersionControl), ['git', 'status']),
@@ -35,7 +35,7 @@ final class ShellPermissionsTest extends TestCase
 
     public function test_an_exact_allow_admits_only_that_invocation(): void
     {
-        $permissions = ShellPermissions::granted('role:read-only', ProcessGrants::readingOnly())->allowing(
+        $permissions = ShellPermission::granted('role:read-only', ProcessGrant::readingOnly())->allowing(
             ShellPattern::exact('curl', '--head', 'https://example.org/'),
         );
         $network = ShellClassSet::of(ShellClass::Network);
@@ -52,9 +52,9 @@ final class ShellPermissionsTest extends TestCase
 
     public function test_an_allow_never_lifts_the_read_only_ceiling(): void
     {
-        $permissions = ShellPermissions::granted(
+        $permissions = ShellPermission::granted(
             'role:read-only',
-            ProcessGrants::readingOnly(),
+            ProcessGrant::readingOnly(),
         )->allowing(ShellPattern::exact('touch', 'notes.txt'));
 
         $this->assertFalse($permissions->admits(ShellClassSet::of(ShellClass::Write), ['touch', 'notes.txt']));

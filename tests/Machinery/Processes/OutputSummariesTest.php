@@ -10,7 +10,7 @@ use App\Processes\Dtos\SegmentSummary;
 use App\Processes\Enums\SegmentResultType;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
-use App\Processes\OutputSummaries;
+use App\Processes\OutputSummaryWriter;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Enums\RequestPauseReason;
@@ -18,14 +18,14 @@ use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Processes\ProcessOutputDisk;
 use Tests\Support\Processes\StartsWithApprovedAcmePair;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestRunAdmissions;
+use Tests\Support\TestRunAdmissionFactory;
 use Tests\TestCase;
 
 /**
  * A test, check or build that ran with no reader says so, so its agent adds one; a segment no reader is meant for, such
  * as an echo, states no result at all; and a segment whose reader has not given its result yet is still being read.
  */
-#[TestsMachinery(OutputSummaries::class)]
+#[TestsMachinery(OutputSummaryWriter::class)]
 final class OutputSummariesTest extends TestCase
 {
     use RefreshHookDatabase;
@@ -41,7 +41,7 @@ final class OutputSummariesTest extends TestCase
     public function test_a_check_with_no_reader_requests_for_one_and_an_echo_states_nothing(): void
     {
         $this->journal->owner('Kim');
-        $run = ProcessRun::create($this->journal->actorCalled('Kim'), TestRunAdmissions::of());
+        $run = ProcessRun::create($this->journal->actorCalled('Kim'), TestRunAdmissionFactory::of());
         // Admission opens the request of a check that no reader reads, as the run's actor.
         $this->journal->asOwner(new OpenShellRequestCommand(
             'phpstan analyse',
@@ -77,7 +77,7 @@ final class OutputSummariesTest extends TestCase
      */
     private function segmentsOf(ProcessRun $run): array
     {
-        $summaries = $this->app->make(OutputSummaries::class);
+        $summaries = $this->app->make(OutputSummaryWriter::class);
         $segments = $run->segments()->bySyntaxNodeThenAttempt()->get();
 
         return array_values($segments->map(fn (SegmentRun $segment) => $summaries->segmentOf($run, $segment))->all());

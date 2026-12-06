@@ -9,7 +9,7 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Messages\Commands\AssignFirstReadWork\AssignFirstReadWorkCommand;
 use App\Messages\Exceptions\InboxUnavailable;
-use App\Messages\Message\MessageParticipants;
+use App\Messages\Message\MessageParticipantSource;
 use App\Messages\Models\Message;
 use App\Messages\Models\MessageReadEntry;
 use App\Messages\ShownMessage;
@@ -29,7 +29,7 @@ final readonly class ReadMessageHandler implements CommandHandler
 {
     public function __construct(
         private ServerClock $clock,
-        private MessageParticipants $participants,
+        private MessageParticipantSource $participants,
         #[Resolver]
         private MessageReadEntryResolver $messageReadEntryResolver,
         #[Resolver]

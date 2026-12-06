@@ -18,7 +18,7 @@ final class ProjectCodeRootTest extends TestCase
     {
         $fixture = base_path('tests/Fixtures');
 
-        $this->assertSame('app/CoreCommands.php', ProjectCode::current()->projectPathOf(base_path('app/CoreCommands.php'))->relative);
+        $this->assertSame('app/CoreCommandCatalogue.php', ProjectCode::current()->projectPathOf(base_path('app/CoreCommandCatalogue.php'))->relative);
         $this->assertSame('Listeners', ProjectCode::over($fixture)->projectPathOf("{$fixture}/Listeners")->relative);
     }
 }

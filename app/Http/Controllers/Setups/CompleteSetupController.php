@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Setups;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Setups\SetupActionRequest;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use App\Setups\Commands\CompleteSetup\CompleteSetupCommand;
 use Illuminate\Http\RedirectResponse;
 
@@ -21,7 +21,7 @@ final readonly class CompleteSetupController
         string $run,
         SetupActionRequest $request,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $commands->run(new CompleteSetupCommand($run, $request->revision()));
 

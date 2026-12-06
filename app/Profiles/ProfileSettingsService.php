@@ -81,7 +81,7 @@ final readonly class ProfileSettingsService
      */
     private function grantChoices(ProfileSnapshot $active): array
     {
-        $choices = BuiltInAuthorizations::for($active->base, $this->policies->grantable())->grants;
+        $choices = BuiltInAuthorizationCatalogue::for($active->base, $this->policies->grantable())->grants;
 
         foreach ($active->authorization->grants as $grant) {
             if (! array_any($choices, fn (PolicyGrant $choice) => $choice->isFor($grant->policy, $grant->access))) {

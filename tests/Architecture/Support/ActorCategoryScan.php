@@ -116,8 +116,8 @@ final class ActorCategoryScan implements FileScan
 
     private static function comparesReferenceType(Node $node): bool
     {
-        $method = DeclaredTypes::enclosing($node, ClassMethod::class);
-        $class = DeclaredTypes::enclosing($node, Class_::class);
+        $method = DeclaredTypeReader::enclosing($node, ClassMethod::class);
+        $class = DeclaredTypeReader::enclosing($node, Class_::class);
 
         return $class?->namespacedName?->toString() === ActorReference::class
             && $method !== null

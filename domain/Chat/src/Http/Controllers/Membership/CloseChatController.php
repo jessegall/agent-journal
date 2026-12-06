@@ -9,7 +9,7 @@ use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Support\Resolver\Attributes\Resolver;
@@ -30,7 +30,7 @@ final readonly class CloseChatController
         ChatInput $input,
         ChatCatalogue $chats,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $chats->assertEdits($input->inboxId);
 

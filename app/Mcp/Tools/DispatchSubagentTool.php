@@ -11,7 +11,7 @@ use App\Agents\Dtos\AgentStart;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\Command;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -39,7 +39,7 @@ final class DispatchSubagentTool extends JournalWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): Command
+    protected function command(ToolArgumentSet $arguments): Command
     {
         return new DispatchSubagentCommand(AgentDispatch::validateAndCreate($arguments));
     }

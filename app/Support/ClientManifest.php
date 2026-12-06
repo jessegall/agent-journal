@@ -28,7 +28,7 @@ final readonly class ClientManifest
     ];
 
     public function __construct(
-        private ClientDeclarations $declarations,
+        private ClientDeclarationSet $declarations,
         private Factory $views,
         private FileService $files,
     ) {}

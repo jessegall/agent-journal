@@ -36,7 +36,7 @@ final class ShellRule extends Data
     public function __construct(
         public readonly string $id,
         public readonly RuleScope $scope,
-        public readonly ProgramSpellings $program,
+        public readonly ProgramSpelling $program,
         public readonly array $subcommands,
         public readonly ArgumentGrammar $arguments,
         public readonly ShellClassSet $classes,
@@ -60,7 +60,7 @@ final class ShellRule extends Data
      */
     public static function forProgram(
         string $id,
-        ProgramSpellings $program,
+        ProgramSpelling $program,
         array $subcommands,
         ArgumentGrammar $arguments,
         ShellClassSet $classes,
@@ -102,7 +102,7 @@ final class ShellRule extends Data
      */
     public static function forCheck(
         string $id,
-        ProgramSpellings $program,
+        ProgramSpelling $program,
         array $subcommands,
         ArgumentGrammar $arguments,
         ShellClassSet $classes,
@@ -179,7 +179,7 @@ final class ShellRule extends Data
         return $this->outputRequirement === OutputRequirement::Full;
     }
 
-    private static function usualBinding(ProgramSpellings $program): ExecutableBinding
+    private static function usualBinding(ProgramSpelling $program): ExecutableBinding
     {
         return ExecutableBinding::builtin($program->family, ['/usr/bin', '/bin', '/usr/local/bin']);
     }

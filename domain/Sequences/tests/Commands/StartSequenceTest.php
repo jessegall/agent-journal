@@ -11,7 +11,7 @@ use Carbon\CarbonImmutable;
 use Domain\Sequences\Commands\StartSequence\StartSequenceCommand;
 use Domain\Sequences\Enums\SequenceRunStatus;
 use Domain\Sequences\Support\States\StartPayloads\SequenceRunStart;
-use Domain\Sequences\Tests\Fixtures\SequenceFixtures;
+use Domain\Sequences\Tests\Fixtures\SequenceFixtureBuilder;
 use Domain\Sequences\Tests\TestCase;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRecords;
@@ -38,7 +38,7 @@ final class StartSequenceTest extends TestCase
 
     private const string RUN = 'Close a task';
 
-    private SequenceFixtures $runs;
+    private SequenceFixtureBuilder $runs;
 
     protected function setUp(): void
     {
@@ -46,7 +46,7 @@ final class StartSequenceTest extends TestCase
 
         $this->journal->owner()->agent('Writer')->actAs('Writer');
 
-        $this->runs = $this->journal->fixtures(SequenceFixtures::class)->run(self::RUN, [
+        $this->runs = $this->journal->fixtures(SequenceFixtureBuilder::class)->run(self::RUN, [
             'Read the brief.',
             'Run the phase tests.',
         ]);

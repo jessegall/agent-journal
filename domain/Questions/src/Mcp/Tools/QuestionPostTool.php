@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Questions\Mcp\Tools;
 
 use App\Actors\ActorReference;
-use App\Actors\Contracts\ActorTypes;
+use App\Actors\Contracts\ActorTypeRegistry;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\Command;
 use App\Mcp\Concerns\CreatesInSelectedProject;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\MessageWriteTool;
 use App\Projects\Contracts\ProjectDestination;
 use Domain\Questions\Commands\PostQuestion\PostQuestionCommand;
@@ -30,7 +30,7 @@ final class QuestionPostTool extends MessageWriteTool
     use CreatesInSelectedProject;
 
     public function __construct(
-        private readonly ActorTypes $actorTypes,
+        private readonly ActorTypeRegistry $actorTypes,
         private readonly ProjectDestination $destination,
     ) {}
 
@@ -46,7 +46,7 @@ final class QuestionPostTool extends MessageWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): Command
+    protected function command(ToolArgumentSet $arguments): Command
     {
         $inboxId = $arguments->text('inbox_id');
         $target = $this->targetOf($arguments);
@@ -74,7 +74,7 @@ final class QuestionPostTool extends MessageWriteTool
     /**
      * The actor the question is asked of, of one of the actor types a request may name.
      */
-    private function targetOf(ToolArguments $arguments): ActorReference
+    private function targetOf(ToolArgumentSet $arguments): ActorReference
     {
         $type = $arguments->oneOf('target_type', $this->actorTypes->requestTypes());
 

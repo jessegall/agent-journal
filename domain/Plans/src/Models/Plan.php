@@ -25,9 +25,9 @@ use App\Support\Eloquent\Project\ProjectMembership;
 use App\Support\ShareRecordCard;
 use Carbon\CarbonImmutable;
 use Domain\Plans\Database\Factories\PlanFactory;
-use Domain\Plans\Dtos\PhaseDetails;
+use Domain\Plans\Dtos\PhaseDetail;
 use Domain\Plans\Dtos\PlanCard;
-use Domain\Plans\Dtos\PlanDetails;
+use Domain\Plans\Dtos\PlanDetail;
 use Domain\Plans\Dtos\PlanProgress;
 use Domain\Plans\Enums\PlanReviewStatus;
 use Domain\Plans\Enums\PlanStatus;
@@ -352,11 +352,11 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
      * The plan as a read shows it: its card's progress, a window of its phases' tasks and, when the read asks, its
      * long texts.
      *
-     * @param  list<PhaseDetails>  $phases
+     * @param  list<PhaseDetail>  $phases
      */
-    public function details(PlanCard $card, array $phases, int|null $nextTaskOffset, bool $hasText): PlanDetails
+    public function details(PlanCard $card, array $phases, int|null $nextTaskOffset, bool $hasText): PlanDetail
     {
-        return new PlanDetails(
+        return new PlanDetail(
             $this->id,
             $this->number,
             $this->title,

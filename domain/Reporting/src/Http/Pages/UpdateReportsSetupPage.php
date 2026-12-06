@@ -12,7 +12,7 @@ use App\Settings\Data\IntegerChoiceOptionData;
 use Domain\Reporting\Http\Pages\Data\ReporterSwitchData;
 use Domain\Reporting\Http\Pages\Resolvers\ReporterSwitchResolver;
 use Domain\Reporting\Http\Pages\Resolvers\SwitchItemResolver;
-use Domain\Reporting\Settings\ReporterSettings;
+use Domain\Reporting\Settings\ReporterConfiguration;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
@@ -56,14 +56,14 @@ final class UpdateReportsSetupPage extends SetupStepPageLayout
      */
     private function intervalOptionList(): array
     {
-        $intervals = array_keys(ReporterSettings::INTERVALS);
+        $intervals = array_keys(ReporterConfiguration::INTERVALS);
 
         return array_map($this->intervalOptionOf(...), $intervals);
     }
 
     private function intervalOptionOf(int $hours): IntegerChoiceOptionData
     {
-        return IntegerChoiceOptionData::from(['value' => $hours, 'label' => ReporterSettings::INTERVALS[$hours]]);
+        return IntegerChoiceOptionData::from(['value' => $hours, 'label' => ReporterConfiguration::INTERVALS[$hours]]);
     }
 
     public function component(): string

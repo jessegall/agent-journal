@@ -6,7 +6,7 @@ namespace Domain\Sequences\Tests\Commands;
 
 use Domain\Sequences\Commands\CancelSequence\CancelSequenceCommand;
 use Domain\Sequences\Enums\SequenceRunStatus;
-use Domain\Sequences\Tests\Fixtures\SequenceFixtures;
+use Domain\Sequences\Tests\Fixtures\SequenceFixtureBuilder;
 use Domain\Sequences\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -30,7 +30,7 @@ final class CancelSequenceTest extends TestCase
 
     private const string RUN = 'Close a task';
 
-    private SequenceFixtures $runs;
+    private SequenceFixtureBuilder $runs;
 
     protected function setUp(): void
     {
@@ -38,7 +38,7 @@ final class CancelSequenceTest extends TestCase
 
         $this->journal->owner()->agent('Writer')->actAs('Writer');
 
-        $this->runs = $this->journal->fixtures(SequenceFixtures::class)->run(self::RUN, [
+        $this->runs = $this->journal->fixtures(SequenceFixtureBuilder::class)->run(self::RUN, [
             'Read the brief.',
             'Run the phase tests.',
         ]);

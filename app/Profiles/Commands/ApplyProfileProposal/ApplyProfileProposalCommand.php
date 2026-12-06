@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Profiles\Commands\ApplyProfileProposal;
 
 use App\Profiles\Data\ProfileActivation;
-use App\Profiles\Dtos\DraftExpectations;
+use App\Profiles\Dtos\DraftExpectation;
 use App\Profiles\ProfileCommand;
 use App\Profiles\ProfileProposal;
 
@@ -19,6 +19,6 @@ final readonly class ApplyProfileProposalCommand extends ProfileCommand
 {
     public function __construct(
         public ProfileProposal $proposal,
-        public DraftExpectations $drafts = new DraftExpectations(),
+        public DraftExpectation $drafts = new DraftExpectation(),
     ) {}
 }

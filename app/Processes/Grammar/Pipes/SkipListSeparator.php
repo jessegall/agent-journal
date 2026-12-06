@@ -7,7 +7,7 @@ namespace App\Processes\Grammar\Pipes;
 use App\Agents\Data\AgentText;
 use App\Bus\Contracts\Pipe;
 use App\Processes\Exceptions\ShellGrammarStopped;
-use App\Processes\Grammar\ListItems;
+use App\Processes\Grammar\ListItemReading;
 use App\Shell\Enums\TokenType;
 use App\Support\Syntax\TokenCursor;
 
@@ -20,7 +20,7 @@ final readonly class SkipListSeparator implements Pipe
     /**
      * @throws ShellGrammarStopped
      */
-    public function handle(ListItems $listCursor): ListItems
+    public function handle(ListItemReading $listCursor): ListItemReading
     {
         $cursor = $listCursor->toParse->cursor();
 

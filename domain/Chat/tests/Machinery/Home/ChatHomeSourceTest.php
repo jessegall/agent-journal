@@ -7,9 +7,9 @@ namespace Domain\Chat\Tests\Machinery\Home;
 use App\Http\Pages\Home\Data\HomeNeedData;
 use App\Processes\Enums\Tone;
 use Domain\Chat\Http\Support\ChatHomeSource;
-use Domain\Chat\Tests\Fixtures\ChatFixtures;
+use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;
-use Domain\Questions\Tests\Fixtures\QuestionFixtures;
+use Domain\Questions\Tests\Fixtures\QuestionFixtureBuilder;
 use Spatie\LaravelData\Optional;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -27,9 +27,9 @@ final class ChatHomeSourceTest extends TestCase
     public function test_an_unanswered_question_needs_the_owner_and_opens_its_chat(): void
     {
         $this->journal->owner()->installProfiles()->idleAgent('Planner', 'agent');
-        $inbox = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Planner')
+        $inbox = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Planner')
             ->pairChatOf('Owner', 'Planner');
-        $this->journal->fixtures(QuestionFixtures::class)->question('Database', $inbox, 'Planner', 'Owner');
+        $this->journal->fixtures(QuestionFixtureBuilder::class)->question('Database', $inbox, 'Planner', 'Owner');
         $this->actingAs($this->journal->ownerUser());
 
         $needs = $this->app->make(ChatHomeSource::class)->needs();

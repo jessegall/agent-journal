@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Files;
 
 use App\Agents\Exceptions\FileUnwritable;
-use App\Processes\Exceptions\FileExists;
+use App\Processes\Exceptions\ExistingFileRefusal;
 use App\Support\Files\Exceptions\FolderTooDeep;
 use FilesystemIterator;
 use RecursiveDirectoryIterator;
@@ -50,7 +50,7 @@ final readonly class FileWriter
     public function create(#[SensitiveParameter] string $real, string $bytes, int $mode, string $label): void
     {
         if (file_exists($real) || is_link($real)) {
-            throw FileExists::at($label);
+            throw ExistingFileRefusal::at($label);
         }
 
         $temporary = dirname($real).'/.'.basename($real).'.'.bin2hex(random_bytes(6)).'.tmp';
@@ -332,10 +332,10 @@ final readonly class FileWriter
         return @unlink($entry->getPathname());
     }
 
-    private function writeRefusal(string $real, string $label): FileUnwritable|FileExists
+    private function writeRefusal(string $real, string $label): FileUnwritable|ExistingFileRefusal
     {
         if (file_exists($real)) {
-            return FileExists::at($label);
+            return ExistingFileRefusal::at($label);
         }
 
         return FileUnwritable::at($label);
@@ -344,10 +344,10 @@ final readonly class FileWriter
     /**
      * Why the file could not be opened: a new file that is already there exists, any other open is unwritable.
      */
-    private function openRefusal(string $mode, string $real, string $label): FileUnwritable|FileExists
+    private function openRefusal(string $mode, string $real, string $label): FileUnwritable|ExistingFileRefusal
     {
         if ($mode === 'xb' && file_exists($real)) {
-            return FileExists::at($label);
+            return ExistingFileRefusal::at($label);
         }
 
         return FileUnwritable::at($label);

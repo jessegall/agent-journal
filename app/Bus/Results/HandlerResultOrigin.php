@@ -23,9 +23,9 @@ use Closure;
  */
 final readonly class HandlerResultOrigin implements ResultOrigin
 {
-    private function __construct(private string $method, private bool $isCommand, private ChildCommands $children) {}
+    private function __construct(private string $method, private bool $isCommand, private ChildCommandDeclaration $children) {}
 
-    public static function forHandler(string $method, ChildCommands $children): self
+    public static function forHandler(string $method, ChildCommandDeclaration $children): self
     {
         return new self($method, true, $children);
     }
@@ -33,7 +33,7 @@ final readonly class HandlerResultOrigin implements ResultOrigin
     /**
      * A required transaction listener or a held callback: its parts are effects, its return no business result.
      */
-    public static function forListener(string $method, ChildCommands $children): self
+    public static function forListener(string $method, ChildCommandDeclaration $children): self
     {
         return new self($method, false, $children);
     }

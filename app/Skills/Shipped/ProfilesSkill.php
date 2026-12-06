@@ -7,7 +7,7 @@ namespace App\Skills\Shipped;
 use App\Skills\Conditions\SkillConditionFactory;
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Dtos\SkillSections;
+use App\Skills\Dtos\SkillSectionList;
 
 /**
  * Core's journal-profiles skill, written in resources/skills/core/profiles.md.
@@ -34,8 +34,8 @@ final class ProfilesSkill implements Skill
         return SkillConditionFactory::dispatchesWork();
     }
 
-    public function sections(): SkillSections
+    public function sections(): SkillSectionList
     {
-        return SkillSections::fromFile('core/profiles.md');
+        return SkillSectionList::fromFile('core/profiles.md');
     }
 }

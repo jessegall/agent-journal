@@ -15,7 +15,7 @@ final class PlansServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(PlanResolver::class, PlanNotes::class);
+        $this->app->bind(PlanResolver::class, PlanNote::class);
         $this->app->bind(TaskResolver::class, PlanParser::class);
         $this->app->bind(PlanCounter::class, TaskList::class);
         $this->app->singleton(ShellCommandParser::class, PlanParser::class);

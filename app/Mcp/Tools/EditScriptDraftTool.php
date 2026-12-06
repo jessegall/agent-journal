@@ -6,7 +6,7 @@ namespace App\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\Command;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
 use App\Profiles\Dtos\DraftReplacement;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -29,7 +29,7 @@ final class EditScriptDraftTool extends ScriptTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): Command
+    protected function command(ToolArgumentSet $arguments): Command
     {
         $change = DraftReplacement::validateAndCreate($arguments);
 

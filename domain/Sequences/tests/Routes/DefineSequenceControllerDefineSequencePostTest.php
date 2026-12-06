@@ -16,7 +16,7 @@ use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * The owner defines a new sequence of steps.
@@ -38,7 +38,7 @@ final class DefineSequenceControllerDefineSequencePostTest extends GuardedRouteE
         $this->journal->post('sequences.define-sequence', payload: [
             'name' => 'Release',
             'steps' => ['build' => ['id' => 'build', 'title' => 'Build', 'runs_when' => '', 'done_when' => 'green']],
-        ], headers: [SelectProject::HEADER => TestProjects::local()->id])
+        ], headers: [SelectProject::HEADER => TestProjectFactory::local()->id])
             ->assertSessionHasErrors(['steps.build.runs_when' => $expected]);
 
         $this->journal->assertNothingDispatched();
@@ -49,7 +49,7 @@ final class DefineSequenceControllerDefineSequencePostTest extends GuardedRouteE
         $journal->owner();
 
         return RouteCall::as(Caller::User)
-            ->headers([SelectProject::HEADER => TestProjects::local()->id])
+            ->headers([SelectProject::HEADER => TestProjectFactory::local()->id])
             ->payload([
                 'name' => 'Release',
                 // The editor sends a new sequence's version as null.

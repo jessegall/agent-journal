@@ -16,20 +16,20 @@ use Domain\Plans\Models\PhaseTask;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\PlansDomain;
 use Domain\Plans\Support\Plan\PlanStructureEditor;
-use Domain\Plans\Tests\Fixtures\PlanFixtures;
+use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\Fixtures\TestPhase;
 use Domain\Plans\Tests\Fixtures\TestPlan;
 use Domain\Plans\Tests\TestCase;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 
 /**
  * A user gives out a plan's work at once: the plan, its unfinished phases, an empty phase and their open tasks take
@@ -79,12 +79,12 @@ final class AssignPlanWorkTest extends TestCase
         $this->journal->owner()->idleAgent('Builder', 'read-only-subagent');
         $this->builder = AssigneeIdentity::of($this->journal->agentCalled('Builder'));
 
-        $tasks = $this->journal->fixtures(TaskFixtures::class)
+        $tasks = $this->journal->fixtures(TaskFixtureBuilder::class)
             ->task('Open')
             ->finishedTask('Finished')
             ->cancelledTask('Cancelled');
 
-        $plans = $this->journal->fixtures(PlanFixtures::class)
+        $plans = $this->journal->fixtures(PlanFixtureBuilder::class)
             ->plan('Release')
             ->withPlan('Release', fn (TestPlan $plan) => $plan
                 ->addPhase('Working')->withPhase('Working', fn (TestPhase $phase) => $phase
@@ -132,7 +132,7 @@ final class AssignPlanWorkTest extends TestCase
             [
                 'id' => strtolower((string) Str::ulid()),
                 'phase_id' => $this->working->id,
-                'task_id' => TestIds::of(99999),
+                'task_id' => TestId::of(99999),
                 'position' => 2,
             ],
         );
@@ -184,8 +184,8 @@ final class AssignPlanWorkTest extends TestCase
         return DomainBoot::withRequirements(PlansDomain::class, TasksDomain::class);
     }
 
-    private function tasks(): TaskFixtures
+    private function tasks(): TaskFixtureBuilder
     {
-        return $this->journal->fixtures(TaskFixtures::class);
+        return $this->journal->fixtures(TaskFixtureBuilder::class);
     }
 }

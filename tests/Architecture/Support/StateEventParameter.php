@@ -6,7 +6,7 @@ namespace Tests\Architecture\Support;
 
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
-use App\States\Declarations\StateMethods;
+use App\States\Declarations\StateMethodRegistry;
 use App\Support\Reflection\Reflector;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
@@ -45,7 +45,7 @@ final class StateEventParameter
             return false;
         }
 
-        $event = new StateMethods()->eventFor($declared->method($method->name->toString()));
+        $event = new StateMethodRegistry()->eventFor($declared->method($method->name->toString()));
 
         return $event === $parameter->type->toString();
     }

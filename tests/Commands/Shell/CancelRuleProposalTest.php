@@ -14,7 +14,7 @@ use App\Shell\Enums\ProposalStatus;
 use App\Shell\Enums\RequestPauseReason;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\RuleProposal;
-use Tests\Fixtures\Processes\AcmeDeclarations;
+use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -39,7 +39,7 @@ final class CancelRuleProposalTest extends TestCase
     public function test_only_the_author_cancels_and_a_cancelled_proposal_takes_no_revision(): void
     {
         $request = $this->openRequest('agent-1', RequestPauseReason::UnknownCommand);
-        $receipt = $this->propose('agent-1', $request, 'request-1', AcmeDeclarations::proposedVerify());
+        $receipt = $this->propose('agent-1', $request, 'request-1', AcmeDeclaration::proposedVerify());
 
         $this->assertThrows(
             fn () => $this->journal->runAsAgentId('agent-2', new CancelRuleProposalCommand($receipt->proposalId)),
@@ -56,7 +56,7 @@ final class CancelRuleProposalTest extends TestCase
 
     private function revise(string $agentId, string $proposalId, int $expectedRevision): ProposalReceipt
     {
-        $command = new ReviseRuleProposalCommand($proposalId, $expectedRevision, AcmeDeclarations::proposedVerify());
+        $command = new ReviseRuleProposalCommand($proposalId, $expectedRevision, AcmeDeclaration::proposedVerify());
 
         return $this->journal->runAsAgentId($agentId, $command);
     }

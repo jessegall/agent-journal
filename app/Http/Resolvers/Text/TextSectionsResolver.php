@@ -6,14 +6,14 @@ namespace App\Http\Resolvers\Text;
 
 use App\Http\Requests\Text\TextSectionsRequest;
 use App\Records\Contracts\RecordRepository;
-use App\Records\Data\TextSections;
+use App\Records\Data\TextSectionPage;
 use App\Support\Resolver\AbstractResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The page of sections of the requested record's text, after the section the request names.
  *
- * @extends AbstractResolver<TextSections>
+ * @extends AbstractResolver<TextSectionPage>
  */
 #[Scoped]
 final class TextSectionsResolver extends AbstractResolver
@@ -24,7 +24,7 @@ final class TextSectionsResolver extends AbstractResolver
         private readonly RecordRepository $records,
     ) {}
 
-    protected function resolveValue(): TextSections
+    protected function resolveValue(): TextSectionPage
     {
         $target = $this->records->identify($this->request->targetReference());
         $version = $this->request->version();

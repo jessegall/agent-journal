@@ -6,7 +6,7 @@ namespace Domain\Plans\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Domain\Plans\Commands\AddPhase\AddPhaseCommand;
 use Domain\Plans\Enums\PlanTextLimit;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -31,7 +31,7 @@ final class CreatePhaseTool extends PlanWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): AddPhaseCommand
+    protected function command(ToolArgumentSet $arguments): AddPhaseCommand
     {
         return new AddPhaseCommand($arguments->ulid('plan_id'), $arguments->text('title'));
     }

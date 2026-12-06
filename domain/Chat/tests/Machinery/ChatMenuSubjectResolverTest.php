@@ -13,7 +13,7 @@ use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Models\Message;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Support\Menus\ChatMenuSubjectResolver;
-use Domain\Chat\Tests\Fixtures\ChatFixtures;
+use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\Support\CommitsHookRecords;
@@ -33,7 +33,7 @@ final class ChatMenuSubjectResolverTest extends TestCase
     public function test_an_ordinary_message_offers_reply_react_and_copy(): void
     {
         $this->journal->owner()->agent('Planner');
-        $chat = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Planner')
+        $chat = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Planner')
             ->pairChatOf('Owner', 'Planner');
         $messageId = $this->journal->runAs('Owner', new SendMessageCommand($chat->id, 'Run the checks.'))->get();
         $this->journal->actAs('Owner');

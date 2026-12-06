@@ -11,7 +11,7 @@ use App\Bus\Results\ResultWork;
 use App\States\AgentState;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Bus\Answers\MockOrigin;
-use Tests\Fixtures\Bus\Answers\RecordingStatePushes;
+use Tests\Fixtures\Bus\Answers\RecordingStatePushOwner;
 
 /**
  * The attempt's pushes are prepared one per turn in the order they were given, the second above the first, and then
@@ -27,7 +27,7 @@ final class ReplyWorkPushesTest extends TestCase
         $second = $this->createStub(AgentState::class);
         $frame->accept($first, ResultSlot::Yielded);
         $frame->accept($second, ResultSlot::Yielded);
-        $pushes = new RecordingStatePushes();
+        $pushes = new RecordingStatePushOwner();
 
         $prepared = [$work->prepareNextPush($pushes), $work->prepareNextPush($pushes), $work->prepareNextPush($pushes)];
         $saved = [

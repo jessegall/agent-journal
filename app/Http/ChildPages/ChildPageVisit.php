@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\ChildPages;
 
-use App\Http\Navigation\Contracts\AddressRoutes;
+use App\Http\Navigation\Contracts\AddressRouteMatcher;
 use App\Http\Pages\ChildPages\Contracts\ChildPage;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
@@ -24,9 +24,9 @@ final readonly class ChildPageVisit
     public const string PROPERTIES_PLACEHOLDER = '__child_page';
 
     public function __construct(
-        private AddressRoutes $addresses,
+        private AddressRouteMatcher $addresses,
         private ChildPageRegistry $childPages,
-        private ChildPageProperties $properties,
+        private ChildPagePropertyReader $properties,
     ) {}
 
     /**
@@ -34,7 +34,7 @@ final readonly class ChildPageVisit
      */
     public function restrictTo(Request $request, string $route): void
     {
-        $requested = RequestedProps::of($request);
+        $requested = RequestedPropHeader::of($request);
 
         if (! $requested->holdsPlaceholder()) {
             return;

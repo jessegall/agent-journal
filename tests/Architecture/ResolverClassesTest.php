@@ -9,7 +9,7 @@ use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\ModelResolver;
 use Tests\Architecture\Support\ResolverClassScan;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -31,7 +31,7 @@ final class ResolverClassesTest extends TestCase
 
     public function test_every_resolver_resolves_one_value_from_nothing(): void
     {
-        $this->assertNoResults(self::faultsIn([app_path(), ...DomainFiles::domainCode()]));
+        $this->assertNoResults(self::faultsIn([app_path(), ...DomainFileReader::domainCode()]));
     }
 
     /**

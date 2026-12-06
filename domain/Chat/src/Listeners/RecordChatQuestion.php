@@ -10,7 +10,7 @@ use App\Bus\Contracts\Events\Listener;
 use App\Support\Data\RecordIdentity;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Enums\ChatMessageType;
-use Domain\Questions\Dtos\QuestionNotificationKeys;
+use Domain\Questions\Dtos\QuestionNotificationKey;
 use Domain\Questions\Events\QuestionRequested;
 
 /**
@@ -23,7 +23,7 @@ final readonly class RecordChatQuestion implements Listener
 
     public function handle(QuestionRequested $event): void
     {
-        $source = new RecordIdentity(QuestionNotificationKeys::target(), $event->questionId);
+        $source = new RecordIdentity(QuestionNotificationKey::target(), $event->questionId);
 
         $this->commands->run(new CreateChatMessageCommand(
             $event->inboxId,

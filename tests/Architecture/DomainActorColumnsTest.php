@@ -6,7 +6,7 @@ namespace Tests\Architecture;
 
 use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
-use Tests\Architecture\Support\AgentReferences;
+use Tests\Architecture\Support\AgentReferenceScan;
 
 /**
  * A domain record names actors, never agents: a holder is a Core assignment to an actor and an agent's work is a frame
@@ -37,7 +37,7 @@ final class DomainActorColumnsTest extends TestCase
         $columns = [];
 
         foreach ($this->app->make(DomainRegistry::class)->all() as $entry) {
-            array_push($columns, ...AgentReferences::columnsIn(self::migrationsOf($entry)));
+            array_push($columns, ...AgentReferenceScan::columnsIn(self::migrationsOf($entry)));
         }
 
         sort($columns);
@@ -62,7 +62,7 @@ final class DomainActorColumnsTest extends TestCase
             $folder = app_path("{$area}/Database/Migrations");
 
             if (is_dir($folder)) {
-                array_push($columns, ...AgentReferences::columnsIn($folder));
+                array_push($columns, ...AgentReferenceScan::columnsIn($folder));
             }
         }
 
@@ -74,7 +74,7 @@ final class DomainActorColumnsTest extends TestCase
         $methods = [];
 
         foreach ($this->app->make(DomainRegistry::class)->all() as $entry) {
-            array_push($methods, ...AgentReferences::modelMethodsIn($entry->folder.'/Models'));
+            array_push($methods, ...AgentReferenceScan::modelMethodsIn($entry->folder.'/Models'));
         }
 
         $this->assertSame(
@@ -90,11 +90,11 @@ final class DomainActorColumnsTest extends TestCase
 
         $this->assertSame(
             ['planted_jobs.agent_id', 'planted_jobs.origin_session_id'],
-            AgentReferences::columnsIn($folder.'/database/migrations'),
+            AgentReferenceScan::columnsIn($folder.'/database/migrations'),
         );
         $this->assertSame(
             ['PlantedJob::startFor()', 'PlantedJob::worker()'],
-            AgentReferences::modelMethodsIn($folder.'/Models'),
+            AgentReferenceScan::modelMethodsIn($folder.'/Models'),
         );
     }
 

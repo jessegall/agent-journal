@@ -7,7 +7,7 @@ namespace Domain\Memory\Support;
 use App\Actors\ActorReference;
 use App\Search\Contracts\SearchProvider;
 use App\Search\Contracts\TieredSearch;
-use App\Search\Dtos\RefreshCandidates;
+use App\Search\Dtos\RefreshCandidateQuery;
 use App\Search\Dtos\SearchBatch;
 use App\Search\Dtos\SearchQuery;
 use App\Search\Dtos\SearchResult;
@@ -24,7 +24,7 @@ final readonly class MemorySearchProvider implements SearchProvider
 {
     public function __construct(private MemorySearchAccess $access, private TieredSearch $texts) {}
 
-    public function search(SearchQuery|RefreshCandidates $query): SearchBatch
+    public function search(SearchQuery|RefreshCandidateQuery $query): SearchBatch
     {
         $owner = $query->reader->actor;
 

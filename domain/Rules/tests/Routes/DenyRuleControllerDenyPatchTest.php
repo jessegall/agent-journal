@@ -14,7 +14,7 @@ use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * The owner denies a rule an agent proposed.
@@ -36,7 +36,7 @@ final class DenyRuleControllerDenyPatchTest extends GuardedRouteEntryTestCase
             new ProposeRuleCommand(
                 'No phase waits on the user.',
                 'Agents keep forgetting it.',
-                TestProjects::local()->id,
+                TestProjectFactory::local()->id,
             ),
         )->get();
 

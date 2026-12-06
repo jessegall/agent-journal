@@ -8,7 +8,7 @@ use App\Processes\Models\OutputChunk;
 use App\Resolvers\Processes\OutputChunkResolver;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Permissions;
+use App\Support\Files\Enums\Permission;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Resolver\Attributes\Resolver;
 
@@ -63,8 +63,8 @@ final readonly class ProcessOutputCopy
                 return "{$chunk->storage_path}: the old folder holds no copy that matches its record";
             }
 
-            $this->files->makeFolder($target->parent(), Permissions::OwnerOnly);
-            $this->files->create($target, $this->files->read($source), Permissions::OwnerOnly);
+            $this->files->makeFolder($target->parent(), Permission::OwnerOnly);
+            $this->files->create($target, $this->files->read($source), Permission::OwnerOnly);
         }
 
         if ($this->matches($chunk, $this->files->read($target))) {

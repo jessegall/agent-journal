@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Scripts;
 
-use App\Access\Contracts\ReadEntitlements;
+use App\Access\Contracts\ReadEntitlementRegistry;
 use App\Access\Data\ResourceRequest;
 use App\Access\Dtos\AccessOperationDeclaration;
 use App\Actors\Contracts\AgentTextRenderer;
@@ -12,7 +12,7 @@ use App\Agents\Enums\AccessType;
 use App\Profiles\Dtos\ProfileDefinition;
 use App\Profiles\Enums\DiagnosticCode;
 use App\Profiles\Enums\ReadEntitlementType;
-use App\Scripts\Contracts\InstructionRefusals;
+use App\Scripts\Contracts\InstructionRefusalCheck;
 use App\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use App\Scripts\Contracts\ScriptCompilation as ScriptCompilationContract;
 use App\Scripts\Data\CompiledScript;
@@ -21,13 +21,13 @@ use App\Scripts\Dtos\ScriptKeywordDefinition;
 use App\Scripts\Exceptions\InvalidScript;
 use App\Scripts\Exceptions\ScriptSyntaxError;
 
-final readonly class ScriptCompilation implements InstructionRefusals, ScriptCompilationContract
+final readonly class ScriptCompilation implements InstructionRefusalCheck, ScriptCompilationContract
 {
     public function __construct(
         private ScriptCheckerContract $checks,
         private ScriptKeywordRegistry $keywords,
         private ScriptObjectRegistry $objects,
-        private ReadEntitlements $reads,
+        private ReadEntitlementRegistry $reads,
         private AgentTextRenderer $texts,
     ) {}
 

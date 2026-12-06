@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Pipes;
 
 use App\Bus\Contracts\Pipe;
-use App\Processes\Grammar\Unparsed\PipedCommands;
+use App\Processes\Grammar\Unparsed\PipedCommandList;
 use App\Shell\Enums\TokenType;
 
 /**
@@ -13,7 +13,7 @@ use App\Shell\Enums\TokenType;
  */
 final readonly class SkipPipeSymbol implements Pipe
 {
-    public function handle(PipedCommands $commands): PipedCommands
+    public function handle(PipedCommandList $commands): PipedCommandList
     {
         $cursor = $commands->cursor();
         $cursor->advance();

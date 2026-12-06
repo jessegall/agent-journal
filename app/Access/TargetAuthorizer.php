@@ -15,7 +15,7 @@ use App\Agents\Enums\AccessType;
  */
 final readonly class TargetAuthorizer implements TargetAuthorizerContract
 {
-    public function __construct(private ActorRepository $actors, private ActorAuthorizers $authorizers) {}
+    public function __construct(private ActorRepository $actors, private ActorAuthorizerProvider $authorizers) {}
 
     public function authorize(ActorReference $target, string $policy, object|string $subject, AccessType $access): void
     {

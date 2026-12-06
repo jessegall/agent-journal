@@ -13,7 +13,7 @@ use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Contracts\Console\Kernel;
-use Tools\ModelDocs\ScopeStubs;
+use Tools\ModelDocs\ScopeStubWriter;
 
 require __DIR__.'/../../vendor/autoload.php';
 
@@ -21,6 +21,6 @@ $app = require __DIR__.'/../../bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 
 $files = $app->make(FileService::class);
-$stubs = ScopeStubs::of($files, config('ide-helper.model_locations'));
+$stubs = ScopeStubWriter::of($files, config('ide-helper.model_locations'));
 $files->write(FilePath::in(RootFolder::Project, '_ide_helper_scopes.php'), $stubs->file());
 echo "Wrote _ide_helper_scopes.php: {$stubs->scopeCount()} scopes on {$stubs->builderCount()} builders.\n";

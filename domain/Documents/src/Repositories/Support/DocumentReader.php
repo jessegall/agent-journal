@@ -10,7 +10,7 @@ use App\Mcp\Data\ToolResult;
 use App\Mcp\Exceptions\ToolArgumentInvalid;
 use App\Mcp\Support\McpReadContinuation;
 use App\Mcp\Support\Text\TextPreview;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Support\Data\RecordIdentity;
 use App\Support\MarkdownText;
 use App\Support\Resolver\Attributes\Resolver;
@@ -20,8 +20,8 @@ use Domain\Documents\Enums\PublicationView;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentRevision;
 use Domain\Documents\Resolvers\DocumentResolver;
-use Domain\Documents\Support\Mcp\PublicationChunks;
-use Domain\Documents\Support\Mcp\PublicationPages;
+use Domain\Documents\Support\Mcp\PublicationChunker;
+use Domain\Documents\Support\Mcp\PublicationPageReader;
 use Illuminate\Database\Eloquent\Collection;
 
 final readonly class DocumentReader implements DocumentReaderContract
@@ -34,13 +34,13 @@ final readonly class DocumentReader implements DocumentReaderContract
 
     public function __construct(
         private ContinuationCodecContract $continuations,
-        private PublicationChunks $chunks,
-        private PublicationPages $pages,
+        private PublicationChunker $chunks,
+        private PublicationPageReader $pages,
         #[Resolver]
         private DocumentResolver $documentResolver,
     ) {}
 
-    public function document(int|string $id, ToolArguments $arguments): ToolResult
+    public function document(int|string $id, ToolArgumentSet $arguments): ToolResult
     {
         $document = $this->documentResolver->published($id)->resolve();
         $current = $document->currentRevisionOrFail();
@@ -57,7 +57,7 @@ final readonly class DocumentReader implements DocumentReaderContract
         return $this->presentRevision($document, $revision, $position, $arguments);
     }
 
-    private function firstRead(string $selector, int $current, ToolArguments $arguments): McpReadContinuation
+    private function firstRead(string $selector, int $current, ToolArgumentSet $arguments): McpReadContinuation
     {
         $requestedRevision = $arguments->optionalWholeNumber('revision');
 
@@ -80,7 +80,7 @@ final readonly class DocumentReader implements DocumentReaderContract
     private function body(
         DocumentRevision $revision,
         McpReadContinuation $position,
-        ToolArguments $arguments,
+        ToolArgumentSet $arguments,
         DocumentReadCard $card,
     ): ToolResult {
         $bodyPosition = $this->bodyPosition($arguments, $position, $revision);
@@ -132,7 +132,7 @@ final readonly class DocumentReader implements DocumentReaderContract
     }
 
     private function bodyPosition(
-        ToolArguments $arguments,
+        ToolArgumentSet $arguments,
         McpReadContinuation $position,
         DocumentRevision $revision,
     ): McpReadContinuation {
@@ -171,7 +171,7 @@ final readonly class DocumentReader implements DocumentReaderContract
         string|null $cursor,
         int|string $id,
         DocumentRevision $current,
-        ToolArguments $arguments,
+        ToolArgumentSet $arguments,
     ): McpReadContinuation {
         if ($cursor === null) {
             return $this->firstRead((string) $id, $current->number, $arguments);
@@ -184,7 +184,7 @@ final readonly class DocumentReader implements DocumentReaderContract
         Document $document,
         DocumentRevision $revision,
         McpReadContinuation $position,
-        ToolArguments $arguments,
+        ToolArgumentSet $arguments,
     ): ToolResult {
         $view = PublicationView::from($position->filters['view']);
         $publication = $document->asResource();

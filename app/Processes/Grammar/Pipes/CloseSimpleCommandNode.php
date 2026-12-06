@@ -9,7 +9,7 @@ use App\Bus\Contracts\Pipe;
 use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\NodeRead;
 use App\Processes\Grammar\SimpleCommandDraft;
-use App\Processes\Grammar\Syntax\UnsupportedConstructs;
+use App\Processes\Grammar\Syntax\UnsupportedConstructRefusal;
 
 /**
  * Finishes a simple command's node with its range, arguments and redirects; a command turned into an array assignment
@@ -17,7 +17,7 @@ use App\Processes\Grammar\Syntax\UnsupportedConstructs;
  */
 final readonly class CloseSimpleCommandNode implements Pipe
 {
-    public function __construct(private UnsupportedConstructs $unsupported) {}
+    public function __construct(private UnsupportedConstructRefusal $unsupported) {}
 
     /**
      * @throws ShellGrammarStopped

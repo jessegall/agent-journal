@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 
-use App\Http\Contracts\ScrollPages;
+use App\Http\Contracts\ScrollPageResolver;
 use App\Http\Pages\PageDataResolver;
 use Domain\Chat\Data\AgentChoiceScopeData;
 use Domain\Chat\Data\AgentPageCursorData;
@@ -19,10 +19,10 @@ use Inertia\ScrollMetadata;
 /**
  * @extends PageDataResolver<AgentPageData>
  *
- * @implements ScrollPages<AgentPageData>
+ * @implements ScrollPageResolver<AgentPageData>
  */
 #[Scoped]
-final class AgentChoicesResolver extends PageDataResolver implements ScrollPages
+final class AgentChoicesResolver extends PageDataResolver implements ScrollPageResolver
 {
     public const string AFTER = 'agentsAfter';
 

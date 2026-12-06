@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Data\Conditions;
 
-use App\Skills\Conditions\AllSkillConditions;
+use App\Skills\Conditions\AllSkillCondition;
 use App\Skills\Conditions\AnySkillCondition;
 use App\Skills\Conditions\EveryoneSkillCondition;
 use App\Skills\Conditions\NamedSkillCondition;
@@ -34,7 +34,7 @@ abstract class StoredConditionData extends Data implements PropertyMorphableData
     {
         return match ($properties[self::MORPHED_BY]) {
             EveryoneSkillCondition::TYPE => EveryoneConditionData::class,
-            AllSkillConditions::TYPE, AnySkillCondition::TYPE => ConditionGroupData::class,
+            AllSkillCondition::TYPE, AnySkillCondition::TYPE => ConditionGroupData::class,
             NegatedSkillCondition::TYPE => NegatedConditionData::class,
             NamedSkillCondition::TYPE => NamedConditionData::class,
             default => KeyedConditionData::class,

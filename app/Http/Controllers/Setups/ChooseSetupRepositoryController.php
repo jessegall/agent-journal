@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Setups;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Setups\ChooseSetupRepositoryRequest;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use App\Setups\Commands\ChooseSetupRepository\ChooseSetupRepositoryCommand;
 use Illuminate\Http\RedirectResponse;
 
@@ -21,7 +21,7 @@ final readonly class ChooseSetupRepositoryController
         string $run,
         ChooseSetupRepositoryRequest $request,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $repositoryId = $request->repositoryId();
         $fullName = $request->fullName();

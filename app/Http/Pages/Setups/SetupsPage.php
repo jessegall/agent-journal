@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Setups;
 
-use App\Http\Declarations\SetupsPages;
+use App\Http\Declarations\SetupPageCatalogue;
 use App\Http\Layouts\ListPage\ListPageLayout;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
@@ -75,7 +75,7 @@ final class SetupsPage extends ListPageLayout
     {
         $run = $model->asResource();
         $setup = $this->setups->find($run->setupKey);
-        $menu = new RecordMenuTargetData(SetupsPages::SETUP_ACTIONS, SetupRun::linkType(), $run->id);
+        $menu = new RecordMenuTargetData(SetupPageCatalogue::SETUP_ACTIONS, SetupRun::linkType(), $run->id);
         $line = $this->lineOf($run, $setup->positionOf($run->stepKey), count($setup->steps));
 
         return new ListPageItemData($run->id, $setup->title, $line, icon: Icon::Settings, contextMenu: $menu);

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\ValueRules;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Architecture\Support\ValueRuleScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -18,12 +18,12 @@ final class ValueRulesTest extends TestCase
     {
         $this->assertSame(
             ['tests/Fixtures/ValueRules/RuledValue.php:16'],
-            ValueRules::in([base_path('tests/Fixtures/ValueRules')]),
+            ValueRuleScan::in([base_path('tests/Fixtures/ValueRules')]),
         );
     }
 
     public function test_no_value_of_the_project_declares_a_rules_method(): void
     {
-        $this->assertNoResults(ValueRules::in([app_path(), ...DomainFiles::domainCode()]));
+        $this->assertNoResults(ValueRuleScan::in([app_path(), ...DomainFileReader::domainCode()]));
     }
 }

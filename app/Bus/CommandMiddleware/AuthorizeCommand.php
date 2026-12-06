@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Bus\CommandMiddleware;
 
 use App\Bus\CommandCall;
-use App\Bus\CommandTargets;
+use App\Bus\CommandTargetAuthorizer;
 use App\Bus\Contracts\CommandMiddleware;
 use Closure;
 
@@ -15,7 +15,7 @@ use Closure;
  */
 final readonly class AuthorizeCommand implements CommandMiddleware
 {
-    public function __construct(private CommandTargets $targets) {}
+    public function __construct(private CommandTargetAuthorizer $targets) {}
 
     public function handle(CommandCall $call, Closure $next): mixed
     {

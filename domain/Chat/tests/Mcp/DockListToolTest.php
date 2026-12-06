@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Mcp;
 use App\Actors\ActorReference;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Mcp\Tools\DockListTool;
-use Domain\Chat\Tests\Fixtures\ChatFixtures;
+use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
@@ -29,7 +29,7 @@ final class DockListToolTest extends McpToolEntryTestCase
     {
         $start = $journal->owner()->signedStart('Builder');
 
-        $journal->fixtures(ChatFixtures::class)->pairChat(
+        $journal->fixtures(ChatFixtureBuilder::class)->pairChat(
             ActorReference::of($journal->ownerUser()),
             ActorReference::of($start->agent),
         );

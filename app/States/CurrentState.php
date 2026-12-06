@@ -21,7 +21,7 @@ use PhpOption\Some;
  */
 final readonly class CurrentState implements CurrentStateContract
 {
-    public function __construct(private StackRestorer $restorer, private CallerStackTargets $targets) {}
+    public function __construct(private StackRestorer $restorer, private CallerStackTargetReader $targets) {}
 
     public function of(StackTarget $target, string $typeKey): Option
     {
@@ -36,7 +36,7 @@ final readonly class CurrentState implements CurrentStateContract
             return None::create();
         }
 
-        return $this->of($target, StateTypes::keyOf($class));
+        return $this->of($target, StateTypeRegistryCache::keyOf($class));
     }
 
     public function recordOfCaller(string $class): Option

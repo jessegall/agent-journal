@@ -7,8 +7,8 @@ namespace Tests\Architecture;
 use App\Support\Reflection\Reflector;
 use Illuminate\Foundation\Testing\TestCase as LaravelTestCase;
 use PHPUnit\Framework\TestCase as PhpUnitTestCase;
-use Tests\Architecture\Support\TestClassMethods;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Architecture\Support\TestClassMethodScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -30,7 +30,7 @@ final class TestMethodNamesTest extends TestCase
     public function test_no_fixture_method_uses_a_framework_test_case_method_name(): void
     {
         $folders = [base_path('tests'), ...glob(base_path('domain/*/tests'), GLOB_ONLYDIR) ?: []];
-        $paths = DomainFiles::in($folders);
+        $paths = DomainFileReader::in($folders);
         $fixtures = base_path('tests/Fixtures').'/';
         $tests = array_filter($paths, fn (string $path): bool => ! str_starts_with($path, $fixtures));
         $findings = $this->collisionsIn(array_values($tests));
@@ -53,7 +53,7 @@ final class TestMethodNamesTest extends TestCase
      */
     private function collisionsIn(array $paths): array
     {
-        $declarations = ScanCache::findingsByFile(new TestClassMethods(), $paths);
+        $declarations = ScanCache::findingsByFile(new TestClassMethodScan(), $paths);
         $parents = $this->parentsOf($declarations);
         $reserved = $this->reservedNames();
         $prefix = base_path().'/';

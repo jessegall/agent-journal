@@ -20,7 +20,7 @@ use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use App\Support\Text\Data\TextAnchor;
 use App\Support\Text\Dtos\TextVersion;
 use Domain\Comments\Contracts\CommentRepository as CommentResolverContract;
@@ -118,9 +118,9 @@ final readonly class CommentRepository implements CommentResolverContract
     /**
      * The comments on the record the page shows, one more than its limit so the page knows whether more follow.
      *
-     * @return ScopedRecords<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>>
+     * @return ScopedRecordSelection<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>>
      */
-    private function commentsOn(Model $record, IdListPage $page): ScopedRecords
+    private function commentsOn(Model $record, IdListPage $page): ScopedRecordSelection
     {
         $type = $record->getMorphClass();
         $id = (string) $record->getKey();

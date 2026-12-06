@@ -24,7 +24,7 @@ use App\Support\Resolver\Attributes\Locked;
 final readonly class NotificationDelivery implements NotificationDeliveryContract
 {
     public function __construct(
-        private NotificationScopes $scopes,
+        private NotificationScopeKeyFactory $scopes,
         #[Locked]
         private NotificationScopeResolver $notificationScopeResolver,
     ) {}

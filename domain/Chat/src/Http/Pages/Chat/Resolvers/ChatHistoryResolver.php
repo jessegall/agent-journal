@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 
-use App\Http\Contracts\ScrollPages;
+use App\Http\Contracts\ScrollPageResolver;
 use App\Http\Pages\PageDataResolver;
 use Domain\Chat\Data\ChatItemsPageData;
 use Domain\Chat\Enums\ScrollReadStatus;
@@ -16,10 +16,10 @@ use Inertia\ScrollMetadata;
 /**
  * @extends PageDataResolver<ChatItemsPageData>
  *
- * @implements ScrollPages<ChatItemsPageData>
+ * @implements ScrollPageResolver<ChatItemsPageData>
  */
 #[Scoped]
-final class ChatHistoryResolver extends PageDataResolver implements ScrollPages
+final class ChatHistoryResolver extends PageDataResolver implements ScrollPageResolver
 {
     private function __construct(
         private readonly ChatWindowReader $reader,

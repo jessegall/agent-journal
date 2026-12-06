@@ -11,7 +11,7 @@ use Domain\Tasks\Http\Loaders\AgentTasksLoader;
 use Domain\Tasks\Http\View\TaskItem;
 use Domain\Tasks\Http\View\TaskListView;
 use Domain\Tasks\TasksDomain;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
@@ -37,7 +37,7 @@ final class AgentTasksLoaderTest extends TestCase
     {
         $title = 'Read the code';
         $this->journal->installInboxes()->owner()->idleAgent('Reader')->idleAgent('Writer');
-        $tasks = $this->journal->fixtures(TaskFixtures::class)->task($title)->task('Write the docs');
+        $tasks = $this->journal->fixtures(TaskFixtureBuilder::class)->task($title)->task('Write the docs');
         $this->assignTo('Reader', $tasks->taskCalled($title)->assignmentIdentity());
         $this->assignTo('Writer', $tasks->taskCalled('Write the docs')->assignmentIdentity());
         $this->journal->actAs('Owner');

@@ -8,7 +8,7 @@ use App\Access\Exceptions\ActorNotAllowed;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandInputInvalid;
 use App\States\Contracts\Work\AgentFocusStore;
-use App\Support\ActiveEventUnits;
+use App\Support\ActiveEventUnitRegistry;
 use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\CancelTask\CancelTaskCommand;
 use Domain\Tasks\Commands\FinishTask\FinishTaskCommand;
@@ -20,14 +20,14 @@ use Domain\Tasks\Events\TaskFinished;
 use Domain\Tasks\Exceptions\TaskChangedSinceRead;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\TestCase;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Events\Dispatcher;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 
 /**
  * The agent that runs a task finishes it with its note and works on it no more; another agent is refused, and a note
@@ -122,16 +122,16 @@ final class FinishTaskTest extends TestCase
         );
 
         $task = Task::factory()->create(['title' => 'Kept']);
-        $this->journal->actAsUserId(TestIds::of(7));
+        $this->journal->actAsUserId(TestId::of(7));
 
         $this->assertThrows(
             fn () => $this->app->make(CommandBus::class)->run(new FinishTaskCommand($task->id, 9, 'Done.')),
         );
 
         $this->app->forgetScopedInstances();
-        $units = $this->app->make(ActiveEventUnits::class);
+        $units = $this->app->make(ActiveEventUnitRegistry::class);
         $this->assertTrue($units->activeFor($this->app->make(ConnectionInterface::class))->isEmpty());
-        $this->journal->actAsUserId(TestIds::of(7));
+        $this->journal->actAsUserId(TestId::of(7));
         $this->app->make(CommandBus::class)->run(new CancelTaskCommand($task->id, 'Dropped.'));
 
         $this->assertSame([TaskCancelled::class], $facts);
@@ -141,7 +141,7 @@ final class FinishTaskTest extends TestCase
     {
         Event::fake([TaskFinished::class, TaskBlocked::class, TaskCancelled::class]);
 
-        $this->journal->actAsUserId(TestIds::of(7));
+        $this->journal->actAsUserId(TestId::of(7));
 
         $bus = $this->app->make(CommandBus::class);
 
@@ -170,12 +170,12 @@ final class FinishTaskTest extends TestCase
     {
         Event::fake([TaskFinished::class, TaskBlocked::class, TaskCancelled::class]);
 
-        $this->journal->actAsUserId(TestIds::of(7));
+        $this->journal->actAsUserId(TestId::of(7));
 
-        $this->expectExceptionObject(TaskMissing::forId(TestIds::of(999999)));
+        $this->expectExceptionObject(TaskMissing::forId(TestId::of(999999)));
 
         try {
-            $this->app->make(CommandBus::class)->run(new FinishTaskCommand(TestIds::of(999999), 0, 'Done.'));
+            $this->app->make(CommandBus::class)->run(new FinishTaskCommand(TestId::of(999999), 0, 'Done.'));
         } finally {
             Event::assertNotDispatched(TaskFinished::class);
         }
@@ -185,7 +185,7 @@ final class FinishTaskTest extends TestCase
     {
         Event::fake([TaskFinished::class, TaskBlocked::class, TaskCancelled::class]);
 
-        $this->journal->actAsUserId(TestIds::of(7));
+        $this->journal->actAsUserId(TestId::of(7));
 
         $task = $this->task('Taken');
 
@@ -197,9 +197,9 @@ final class FinishTaskTest extends TestCase
         Event::assertNotDispatched(TaskFinished::class);
     }
 
-    private function tasks(): TaskFixtures
+    private function tasks(): TaskFixtureBuilder
     {
-        return $this->journal->fixtures(TaskFixtures::class);
+        return $this->journal->fixtures(TaskFixtureBuilder::class);
     }
 
     private function task(string $title): Task

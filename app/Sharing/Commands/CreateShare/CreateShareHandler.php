@@ -6,13 +6,13 @@ namespace App\Sharing\Commands\CreateShare;
 
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Support\Share\ShareDuration;
-use App\Sharing\Support\Share\ShareGrants;
+use App\Sharing\Support\Share\ShareGrantWriter;
 use App\Sharing\Support\ShareSummary;
 
 final readonly class CreateShareHandler extends SharingCommandHandler
 {
     public function __construct(
-        private ShareGrants $grants,
+        private ShareGrantWriter $grants,
     ) {}
 
     public function handle(CreateShareCommand $command): ShareSummary

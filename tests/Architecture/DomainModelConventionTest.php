@@ -7,10 +7,10 @@ namespace Tests\Architecture;
 use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
 use Tests\Architecture\Support\BoundaryReport;
-use Tests\Architecture\Support\ModelConventions;
+use Tests\Architecture\Support\ModelConventionCheck;
 use Tests\Architecture\Support\Violation;
 use Tests\Fixtures\Models\Shop\ShopDomain;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -22,7 +22,7 @@ final class DomainModelConventionTest extends TestCase
 {
     public function test_each_model_is_judged_by_what_laravel_really_does_with_it(): void
     {
-        $violations = ModelConventions::modelViolations(DomainFiles::in([$this->fixtureFolder().'/Models']));
+        $violations = ModelConventionCheck::modelViolations(DomainFileReader::in([$this->fixtureFolder().'/Models']));
 
         $this->assertSame([
             'AttributeAndPropertyModel' => 'fillable-declared',
@@ -38,7 +38,7 @@ final class DomainModelConventionTest extends TestCase
 
     public function test_every_call_that_opens_a_model_fails(): void
     {
-        $violations = ModelConventions::openingCalls(DomainFiles::in([$this->fixtureFolder().'/Calls']));
+        $violations = ModelConventionCheck::openingCalls(DomainFileReader::in([$this->fixtureFolder().'/Calls']));
 
         $this->assertSame(
             ['forceCreate()', 'forceFill()', 'guard()', 'mergeFillable()', 'fillable()', 'unguard()', 'unguarded()'],
@@ -48,7 +48,7 @@ final class DomainModelConventionTest extends TestCase
 
     public function test_a_model_without_a_ulid_key_or_links_fails(): void
     {
-        $violations = ModelConventions::identityViolations(DomainFiles::in([$this->fixtureFolder().'/Identity']));
+        $violations = ModelConventionCheck::identityViolations(DomainFileReader::in([$this->fixtureFolder().'/Identity']));
 
         $this->assertSame(
             ['IntegerKeyModel' => 'key-not-ulid', 'UnlinkedModel' => 'model-not-linkable'],
@@ -59,14 +59,14 @@ final class DomainModelConventionTest extends TestCase
     #[TimeLimit(seconds: 45, reason: 'A cold cache reads the full tree and resolves each model through Laravel.')]
     public function test_the_models_of_the_domains_and_the_core_follow_rule_six(): void
     {
-        $files = DomainFiles::in([
+        $files = DomainFileReader::in([
             ...array_map(fn (DomainEntry $entry) => $entry->folder, $this->app->make(DomainRegistry::class)->all()),
             app_path(),
         ]);
         $violations = [
-            ...ModelConventions::modelViolations($files),
-            ...ModelConventions::openingCalls($files),
-            ...ModelConventions::identityViolations($files),
+            ...ModelConventionCheck::modelViolations($files),
+            ...ModelConventionCheck::openingCalls($files),
+            ...ModelConventionCheck::identityViolations($files),
         ];
 
         $this->assertNoResults($violations, BoundaryReport::of($violations, base_path()));

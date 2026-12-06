@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Inboxes;
 
 use App\Actors\ActorReference;
-use App\Inboxes\Dtos\InboxMembers;
+use App\Inboxes\Dtos\InboxMemberGroup;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
@@ -24,7 +24,7 @@ final class InboxMembersTest extends TestCase
         $ada = ActorReference::forUser(self::ADA);
         $bob = ActorReference::forAgent(self::BOB);
 
-        $this->assertSame(InboxMembers::of([$ada, $bob])->key(), InboxMembers::of([$bob, $ada])->key());
+        $this->assertSame(InboxMemberGroup::of([$ada, $bob])->key(), InboxMemberGroup::of([$bob, $ada])->key());
     }
 
     public function test_one_member_is_a_valid_set_alone(): void
@@ -32,8 +32,8 @@ final class InboxMembersTest extends TestCase
         $ada = ActorReference::forUser(self::ADA);
 
         $this->assertNotSame(
-            InboxMembers::of([$ada])->key(),
-            InboxMembers::of([$ada, ActorReference::forAgent(self::BOB)])->key(),
+            InboxMemberGroup::of([$ada])->key(),
+            InboxMemberGroup::of([$ada, ActorReference::forAgent(self::BOB)])->key(),
         );
     }
 
@@ -41,13 +41,13 @@ final class InboxMembersTest extends TestCase
     {
         $this->expectException(ValidationException::class);
 
-        InboxMembers::of([]);
+        InboxMemberGroup::of([]);
     }
 
     public function test_a_member_named_twice_is_refused(): void
     {
         $this->expectException(ValidationException::class);
 
-        InboxMembers::of([ActorReference::forUser(self::ADA), ActorReference::forUser(self::ADA)]);
+        InboxMemberGroup::of([ActorReference::forUser(self::ADA), ActorReference::forUser(self::ADA)]);
     }
 }

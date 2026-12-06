@@ -6,7 +6,7 @@ namespace Domain\Tasks\Mcp\Tools;
 
 use App\Mcp\Contracts\NumberedPageReader as NumberedPageReaderContract;
 use Domain\Tasks\Contracts\TaskRepository;
-use Domain\Tasks\Dtos\TaskFilters;
+use Domain\Tasks\Dtos\TaskFilter;
 use Domain\Tasks\Dtos\TaskList;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -22,7 +22,7 @@ final class TasksListTool extends TaskListTool
         parent::__construct($pages);
     }
 
-    protected function tasks(TaskFilters $filters): TaskList
+    protected function tasks(TaskFilter $filters): TaskList
     {
         return $this->reader->list($filters);
     }

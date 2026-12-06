@@ -12,7 +12,7 @@ use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Seeding\TestJournal;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * The journal asserts links by their two records either way round: a link made twice, once the other way, is one, and
@@ -41,21 +41,21 @@ final class TestJournalLinksTest extends TestCase
             'First',
             'One.',
             $this->journal->ownerUser(),
-            TestProjects::ownerOf($this->journal->ownerUser()),
+            TestProjectFactory::ownerOf($this->journal->ownerUser()),
         );
 
         $second = Task::create(
             'Second',
             'Two.',
             $this->journal->ownerUser(),
-            TestProjects::ownerOf($this->journal->ownerUser()),
+            TestProjectFactory::ownerOf($this->journal->ownerUser()),
         );
 
         $third = Task::create(
             'Third',
             'Three.',
             $this->journal->ownerUser(),
-            TestProjects::ownerOf($this->journal->ownerUser()),
+            TestProjectFactory::ownerOf($this->journal->ownerUser()),
         );
 
         $this->journal->run(new LinkRecordsCommand($first->assignmentIdentity(), $second->assignmentIdentity()));

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings\Resolvers;
 
-use App\Http\Contracts\ScrollPages;
+use App\Http\Contracts\ScrollPageResolver;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Log\Data\OlderRequestsData;
-use App\Http\Requests\Log\RequestLogPages;
+use App\Http\Requests\Log\RequestLogPageReader;
 use App\Http\Requests\Log\RequestLogReading;
 use App\Http\Requests\Log\RequestLogRequest;
 use App\Http\Requests\Settings\SettingsRequest;
@@ -17,16 +17,16 @@ use Inertia\ScrollMetadata;
 /**
  * @extends PageDataResolver<OlderRequestsData|null>
  *
- * @implements ScrollPages<OlderRequestsData|null>
+ * @implements ScrollPageResolver<OlderRequestsData|null>
  */
 #[Scoped]
-final class OlderRequestsResolver extends PageDataResolver implements ScrollPages
+final class OlderRequestsResolver extends PageDataResolver implements ScrollPageResolver
 {
     public function __construct(
         private readonly SettingsRequest $settings,
         private readonly RequestLogRequest $filters,
         private readonly RequestLogReading $reading,
-        private readonly RequestLogPages $pages,
+        private readonly RequestLogPageReader $pages,
         private readonly RequestLogResolver $newest,
     ) {}
 

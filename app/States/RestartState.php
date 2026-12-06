@@ -23,14 +23,14 @@ use App\Sessions\Events\SessionTurnRecorded;
 use App\States\Attributes\StateTickGuard;
 use App\States\Attributes\StateType;
 use App\States\Behaviors\PreventsToolUse;
-use App\States\Contracts\AcknowledgesContextLines;
+use App\States\Contracts\AcknowledgesContextLine;
 use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\SubjectState;
 use App\States\Contracts\Work\UniqueState;
 use App\States\Decisions\ContextLine;
 use App\States\Decisions\StateReplyDecision;
 use App\States\Engine\Contracts\Work\TickableState;
-use App\States\Engine\Support\Ticks\TickCommands;
+use App\States\Engine\Support\Ticks\TickCommandList;
 use App\States\Engine\Ticks\TickContext;
 use App\States\References\SubjectReference;
 use App\States\StartPayloads\RestartStart;
@@ -46,7 +46,7 @@ use Generator;
  */
 #[StateType(self::TYPE, schemaVersion: 1)]
 #[StateTickGuard(WorkOccurrenceGuard::class)]
-final class RestartState extends AgentState implements AcknowledgesContextLines, FinishingState, SubjectState, TickableState, UniqueState
+final class RestartState extends AgentState implements AcknowledgesContextLine, FinishingState, SubjectState, TickableState, UniqueState
 {
     public const string TYPE = 'core.agents.restart';
 
@@ -132,19 +132,19 @@ final class RestartState extends AgentState implements AcknowledgesContextLines,
      * Asks the apply again while it goes unanswered, and otherwise ends the turn's run once it is due, again every ten
      * seconds while the turn has not ended.
      */
-    public function onTick(TickContext $tick): TickCommands
+    public function onTick(TickContext $tick): TickCommandList
     {
         if ($this->applyRequestedAt !== null) {
             return $this->applyAgainWhenDue($this->applyRequestedAt, $tick->now);
         }
 
         if (! $this->isKillDue($tick->now)) {
-            return TickCommands::none();
+            return TickCommandList::none();
         }
 
         $this->killRequestedAt = $tick->now;
 
-        return TickCommands::of(new KillAgentRunCommand($this->restartId));
+        return TickCommandList::of(new KillAgentRunCommand($this->restartId));
     }
 
     public function onToolFinished(ToolFinished $input): ContextLine|StateReplyDecision
@@ -271,20 +271,20 @@ final class RestartState extends AgentState implements AcknowledgesContextLines,
         return $killAt->lessThanOrEqualTo($now);
     }
 
-    private function applyAgainWhenDue(CarbonImmutable $requestedAt, CarbonImmutable $now): TickCommands
+    private function applyAgainWhenDue(CarbonImmutable $requestedAt, CarbonImmutable $now): TickCommandList
     {
         if (! $this->isDue($requestedAt, $now)) {
-            return TickCommands::none();
+            return TickCommandList::none();
         }
 
         return $this->requestApply($now);
     }
 
-    private function requestApply(CarbonImmutable $now): TickCommands
+    private function requestApply(CarbonImmutable $now): TickCommandList
     {
         $this->applyRequestedAt = $now;
 
-        return TickCommands::of(new ApplyAgentRestartCommand($this->restartId));
+        return TickCommandList::of(new ApplyAgentRestartCommand($this->restartId));
     }
 
     private function isDue(CarbonImmutable $requestedAt, CarbonImmutable $now): bool

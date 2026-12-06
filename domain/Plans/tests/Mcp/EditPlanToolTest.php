@@ -7,7 +7,7 @@ namespace Domain\Plans\Tests\Mcp;
 use Domain\Plans\Commands\EditPlan\EditPlanCommand;
 use Domain\Plans\Mcp\Tools\EditPlanTool;
 use Domain\Plans\PlansDomain;
-use Domain\Plans\Tests\Fixtures\PlanFixtures;
+use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
@@ -28,7 +28,7 @@ final class EditPlanToolTest extends McpToolEntryTestCase
     protected function arrange(TestJournal $journal): ToolCall
     {
         $start = $journal->owner()->signedStart('Planner');
-        $plan = $journal->fixtures(PlanFixtures::class)->createPlan('Release');
+        $plan = $journal->fixtures(PlanFixtureBuilder::class)->createPlan('Release');
 
         return ToolCall::by($start)
             ->arguments([

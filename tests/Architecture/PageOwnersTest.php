@@ -7,8 +7,8 @@ namespace Tests\Architecture;
 use App\Support\Reflection\Reflector;
 use Tests\Architecture\Support\ClassesDeclared;
 use Tests\Architecture\Support\FrontendLayout;
-use Tests\Architecture\Support\PageComponentFiles;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Architecture\Support\PageComponentFileScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -57,10 +57,10 @@ final class PageOwnersTest extends TestCase
     private function pageObjectFiles(): array
     {
         $finder = $this->app->make('inertia.view-finder');
-        $folders = [app_path('Http/Pages'), app_path('Http/Layouts'), ...DomainFiles::domainCode()];
+        $folders = [app_path('Http/Pages'), app_path('Http/Layouts'), ...DomainFileReader::domainCode()];
         $files = [];
 
-        foreach (ScanCache::findingsInFolders(new PageComponentFiles(), $folders) as $results) {
+        foreach (ScanCache::findingsInFolders(new PageComponentFileScan(), $folders) as $results) {
             foreach ($results as $result) {
                 $files[] = $result['page'] === '' ? $result['component'] : $finder->entry($result['page']);
             }
@@ -79,7 +79,7 @@ final class PageOwnersTest extends TestCase
         $finder = $this->app->make('inertia.view-finder');
         $files = [];
 
-        $folders = [app_path('Http/Controllers'), ...DomainFiles::domainCode()];
+        $folders = [app_path('Http/Controllers'), ...DomainFileReader::domainCode()];
 
         foreach (ScanCache::findingsInFolders(new ClassesDeclared(), $folders) as $classes) {
             foreach ($classes as $class) {

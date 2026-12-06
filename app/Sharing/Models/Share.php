@@ -28,7 +28,7 @@ use App\Sharing\Resources\ShareResource;
 use App\Sharing\Support\Share\ShareGrant;
 use App\Sharing\Support\Share\ShareToken;
 use App\Sharing\Support\ShareFact;
-use App\Sharing\Support\ShareListFilters;
+use App\Sharing\Support\ShareListFilter;
 use App\Sharing\Support\ShareProposal;
 use App\Sharing\Support\ShareProposalStatus;
 use App\Sharing\Support\ShareSummary;
@@ -633,7 +633,7 @@ final class Share extends JournalModel implements Numbered, ProjectOwned
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function filteredBy(Builder $query, ShareListFilters $filters): void
+    protected function filteredBy(Builder $query, ShareListFilter $filters): void
     {
         $query->when($filters->status, fn (Builder $kept, ShareStatus $status) => $kept->inState($status))
             ->when($filters->rootType, fn (Builder $kept, string $type) => $kept->ofRootType($type))

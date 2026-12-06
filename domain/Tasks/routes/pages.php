@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Accounts\AccountOwnerCheck;
-use App\Http\Navigation\DeclaredPages;
+use App\Http\Navigation\DeclaredPageCatalogue;
 use Domain\Tasks\Http\Controllers\AddTaskWaitPageController;
 use Domain\Tasks\Http\Controllers\AgentTasksController;
 use Domain\Tasks\Http\Controllers\BlockTaskPageController;
@@ -19,36 +19,36 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Tasks'])->group(function (): void {
     Route::get('tasks', [TasksController::class, 'index'])
         ->name('tasks.list')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
     Route::get('tasks/{task}', [TasksController::class, 'waits'])
         ->name('tasks.task')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
     // Each tab of a task is a page of its own, and a search opens the Brief at an excerpt or the Logs at a line.
     Route::get('tasks/{task}/logs', [TasksController::class, 'logs'])
         ->name('tasks.logs')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
     Route::get('tasks/{task}/proofs', [TasksController::class, 'proofs'])
         ->name('tasks.proofs')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
     Route::get('tasks/{task}/comments', [TasksController::class, 'comments'])
         ->name('tasks.comments')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
     Route::get('tasks/{task}/brief', [TasksController::class, 'brief'])
         ->name('tasks.brief')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
     Route::get('tasks/{task}/brief/{excerpt}', [TasksController::class, 'briefExcerpt'])
         ->name('tasks.task-excerpt')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
     Route::get('tasks/{task}/logs/{entry}', [TasksController::class, 'logs'])
         ->name('tasks.task-entry')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
     Route::post('tasks/create', CreateTaskPageController::class)
         ->name('tasks.create-task');
@@ -81,5 +81,5 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Tasks', 'journ
         Route::get('/agents/{agent}/tasks', AgentTasksController::class)
             ->whereUlid('agent')
             ->name('agents.tasks')
-            ->defaults(DeclaredPages::PAGE_MARK, true);
+            ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
     });

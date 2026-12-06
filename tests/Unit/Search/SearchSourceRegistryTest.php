@@ -7,7 +7,7 @@ namespace Tests\Unit\Search;
 use App\Domains\DomainRegistry;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Palette\Data\PaletteSourceData;
-use App\Search\Dtos\RefreshCandidates;
+use App\Search\Dtos\RefreshCandidateQuery;
 use App\Search\Dtos\SearchBatch;
 use App\Search\Dtos\SearchQuery;
 use App\Search\Exceptions\SearchableInvalid;
@@ -128,7 +128,7 @@ final class SearchSourceRegistryTest extends TestCase
             $label,
             Icon::Tasks,
             OpenSearchAccess::class,
-            fn (SearchQuery|RefreshCandidates $query): SearchBatch => SearchBatch::exhausted('1', []),
+            fn (SearchQuery|RefreshCandidateQuery $query): SearchBatch => SearchBatch::exhausted('1', []),
         );
     }
 }

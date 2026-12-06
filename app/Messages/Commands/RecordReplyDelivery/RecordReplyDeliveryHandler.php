@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Messages\Commands\RecordReplyDelivery;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Messages\Message\MessageParticipants;
+use App\Messages\Message\MessageParticipantSource;
 use App\Messages\Models\MessageHandling;
 use App\Resolvers\Messages\MessageHandlingResolver;
 use App\Resolvers\Messages\MessageResolver;
@@ -16,7 +16,7 @@ use App\Support\Time\Contracts\ServerClock;
 final readonly class RecordReplyDeliveryHandler implements CommandHandler
 {
     public function __construct(
-        private MessageParticipants $participants,
+        private MessageParticipantSource $participants,
         private ServerClock $clock,
         #[Locked]
         private MessageHandlingResolver $messageHandlingResolver,

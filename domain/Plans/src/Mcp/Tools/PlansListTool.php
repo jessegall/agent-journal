@@ -7,11 +7,11 @@ namespace Domain\Plans\Mcp\Tools;
 use App\Mcp\Contracts\NumberedPageReader as NumberedPageReaderContract;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ListedPage;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalReadTool;
 use Domain\Plans\Contracts\PlanRepository;
 use Domain\Plans\Data\PlanCardData;
-use Domain\Plans\Dtos\PlanFilters;
+use Domain\Plans\Dtos\PlanFilter;
 use Domain\Plans\Enums\PlanStatus;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -41,30 +41,30 @@ final class PlansListTool extends JournalReadTool
         ];
     }
 
-    protected function read(ToolArguments $arguments): ToolResult
+    protected function read(ToolArgumentSet $arguments): ToolResult
     {
         return $this->pages->reply(
             $this->name(),
             $arguments,
-            fn (ToolArguments $initialArguments) => [
+            fn (ToolArgumentSet $initialArguments) => [
                 'search' => $initialArguments->optionalString('search'),
                 'states' => $initialArguments->stateValues(PlanStatus::class),
                 'page' => $initialArguments->positiveIntegerOr('page', 1),
             ],
-            fn (ToolArguments $filters) => $this->page(self::filtersOf($filters)),
+            fn (ToolArgumentSet $filters) => $this->page(self::filtersOf($filters)),
         );
     }
 
-    private static function filtersOf(ToolArguments $filters): PlanFilters
+    private static function filtersOf(ToolArgumentSet $filters): PlanFilter
     {
         $search = $filters->optionalString('search');
         $page = $filters->positiveInteger('page');
         $states = array_map(PlanStatus::from(...), $filters->list('states'));
 
-        return new PlanFilters(search: $search, page: $page, states: $states);
+        return new PlanFilter(search: $search, page: $page, states: $states);
     }
 
-    private function page(PlanFilters $filters): ListedPage
+    private function page(PlanFilter $filters): ListedPage
     {
         $planPage = $this->plans->list($filters);
         $cards = [];

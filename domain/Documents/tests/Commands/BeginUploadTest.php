@@ -11,7 +11,7 @@ use Domain\Documents\Models\TextUpload;
 use Domain\Documents\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * An agent begins an upload in its session of a declared type, size and digest, which waits for its parts; a size past the upload
@@ -31,7 +31,7 @@ final class BeginUploadTest extends TestCase
             UploadType::DocumentBody,
             strlen($text),
             hash('sha256', $text),
-            TestProjects::local()->id,
+            TestProjectFactory::local()->id,
         ))->get();
 
         $upload = TextUpload::query()->findOrFail($uploadId);
@@ -57,7 +57,7 @@ final class BeginUploadTest extends TestCase
                     UploadType::DocumentBody,
                     BeginUploadCommand::BYTE_LIMIT + 1,
                     hash('sha256', ''),
-                    TestProjects::local()->id,
+                    TestProjectFactory::local()->id,
                 ),
             ),
             UploadInvalid::class,

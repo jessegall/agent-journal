@@ -18,16 +18,16 @@ use App\Http\ContextLazy;
 use App\Http\Data\InstallationData;
 use App\Http\Data\InstallationUpdateNoticeData;
 use App\Http\Data\ViewerData;
-use App\Http\Dtos\LiveListeners;
+use App\Http\Dtos\LiveListenerList;
 use App\Http\Enums\PageData;
 use App\Http\Enums\ViewerType;
-use App\Http\InstallationUpdates;
+use App\Http\InstallationUpdateReader;
 use App\Http\Navigation\Contracts\NavigationBuilder;
 use App\Http\Navigation\Data\NavigationCountsData;
 use App\Http\Navigation\Data\NavigationData;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\Resolvers\UserResolver;
-use App\Http\Projects\ProjectChoices;
+use App\Http\Projects\ProjectChoiceReader;
 use App\Installation\Contracts\AppContext;
 use App\Notifications\Data\NotificationPage;
 use App\Notifications\Repositories\Support\NotificationFeed;
@@ -35,7 +35,7 @@ use App\Projects\Contracts\CurrentProject;
 use App\Projects\Data\ProjectData;
 use App\Projects\Enums\ProjectSelectionType;
 use App\Settings\Contracts\SettingsRepository;
-use App\Settings\CoreSettings;
+use App\Settings\CoreSettingCatalogue;
 use Illuminate\Http\Request;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -110,8 +110,8 @@ final class AppContextData extends Data
 
         #[Hidden, FromContainer(SettingsRepository::class)]
         public readonly SettingsRepository $settings,
-        #[Hidden, FromContainer(CoreSettings::class)]
-        public readonly CoreSettings $core,
+        #[Hidden, FromContainer(CoreSettingCatalogue::class)]
+        public readonly CoreSettingCatalogue $core,
         #[Hidden, Resolver(UserResolver::class)]
         public readonly Option $user,
         #[Hidden, FromContainer(CurrentActor::class)]
@@ -122,14 +122,14 @@ final class AppContextData extends Data
         public readonly SharePolicy $sharing,
         #[Hidden, FromContainer(AppContext::class)]
         public readonly AppContext $context,
-        #[Hidden, FromContainer(InstallationUpdates::class)]
-        public readonly InstallationUpdates $updates,
+        #[Hidden, FromContainer(InstallationUpdateReader::class)]
+        public readonly InstallationUpdateReader $updates,
         #[Hidden, FromContainer(DriverService::class)]
         public readonly DriverService $driverService,
         #[Hidden, FromContainer(AccountList::class)]
         public readonly AccountList $accountList,
-        #[Hidden, FromContainer(ProjectChoices::class)]
-        public readonly ProjectChoices $projectChoices,
+        #[Hidden, FromContainer(ProjectChoiceReader::class)]
+        public readonly ProjectChoiceReader $projectChoices,
         #[Hidden, FromContainer(CurrentProject::class)]
         public readonly CurrentProject $selection,
         #[Hidden, FromContainer(NotificationFeed::class)]
@@ -317,7 +317,7 @@ final class AppContextData extends Data
 
     private function liveInstallationUpdate(CurrentUser $signedIn): ContextLazy
     {
-        $listeners = LiveListeners::forData($signedIn->id, PageData::InstallationUpdate);
+        $listeners = LiveListenerList::forData($signedIn->id, PageData::InstallationUpdate);
 
         return ContextLazy::live($this->readInstallationUpdate(...), $listeners);
     }
@@ -329,21 +329,21 @@ final class AppContextData extends Data
 
     private function liveNavigation(CurrentUser $signedIn): ContextLazy
     {
-        $listeners = LiveListeners::pageChanges($signedIn->id);
+        $listeners = LiveListenerList::pageChanges($signedIn->id);
 
         return ContextLazy::live(fn () => $this->navigationRecords->tree($this->request), $listeners);
     }
 
     private function liveNavigationCounts(CurrentUser $signedIn): ContextLazy
     {
-        $listeners = LiveListeners::pageChanges($signedIn->id);
+        $listeners = LiveListenerList::pageChanges($signedIn->id);
 
         return ContextLazy::live($this->navigationRecords->counts(...), $listeners);
     }
 
     private function liveStartAccounts(CurrentUser $signedIn): ContextLazy
     {
-        $listeners = LiveListeners::pageChanges($signedIn->id);
+        $listeners = LiveListenerList::pageChanges($signedIn->id);
 
         return ContextLazy::live(fn () => $this->accountList->forStarts(), $listeners);
     }

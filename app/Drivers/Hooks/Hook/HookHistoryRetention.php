@@ -21,7 +21,7 @@ use Illuminate\Database\Eloquent\Model;
 final readonly class HookHistoryRetention
 {
     public function __construct(
-        private RetentionPeriods $periods,
+        private RetentionPeriod $periods,
         private HookRetryWindow $retryWindow,
         private LinkRemoval $removal,
     ) {}

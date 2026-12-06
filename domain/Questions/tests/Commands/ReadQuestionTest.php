@@ -9,7 +9,7 @@ use Domain\Questions\Commands\ReadQuestion\ReadQuestionCommand;
 use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Resolvers\QuestionAnswerNoticeResolver;
-use Domain\Questions\Tests\Fixtures\QuestionFixtures;
+use Domain\Questions\Tests\Fixtures\QuestionFixtureBuilder;
 use Domain\Questions\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -38,7 +38,7 @@ final class ReadQuestionTest extends TestCase
 
         $this->journal->owner()->agent('Planner')->agent('Stranger')->sharedInbox('Owner', 'Planner');
 
-        $this->question = $this->journal->fixtures(QuestionFixtures::class)
+        $this->question = $this->journal->fixtures(QuestionFixtureBuilder::class)
             ->createQuestion('Database', $this->journal->sharedInboxOf('Owner', 'Planner'), 'Planner', 'Owner');
     }
 

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Settings;
 
-use App\Settings\CoreSettings;
+use App\Settings\CoreSettingCatalogue;
 use App\Settings\Declarations\SettingGroup;
 use App\Settings\Declarations\StringSetting;
 use App\Settings\Declarations\ToggleGroup;
 use App\Settings\Exceptions\SettingDeclarationInvalid;
 use App\Settings\Exceptions\SettingHandleUnknown;
 use App\Settings\Setting\SettingRegistry;
-use Tests\Fixtures\Domains\Library\LibrarySettings;
+use Tests\Fixtures\Domains\Library\LibrarySetting;
 use Tests\Fixtures\Settings\SettingsList;
 use Tests\TestCase;
 
@@ -23,8 +23,8 @@ final class SettingRegistryTest extends TestCase
 {
     public function test_each_registered_setting_resolves_to_its_owner_and_key(): void
     {
-        $core = new CoreSettings();
-        $library = new LibrarySettings();
+        $core = new CoreSettingCatalogue();
+        $library = new LibrarySetting();
         $registry = SettingRegistry::from(['Core' => $core, 'Library' => $library]);
 
         $this->assertSame(
@@ -44,7 +44,7 @@ final class SettingRegistryTest extends TestCase
         $this->expectException(SettingDeclarationInvalid::class);
         $this->expectExceptionMessage(SettingDeclarationInvalid::groupTwice('Library', 'service')->getMessage());
 
-        SettingRegistry::from(['Core' => new CoreSettings(), 'Library' => new SettingsList([
+        SettingRegistry::from(['Core' => new CoreSettingCatalogue(), 'Library' => new SettingsList([
             SettingGroup::make('service', 'Desk', []),
             ToggleGroup::make('service', 'Desk', true, []),
         ])]);
@@ -57,7 +57,7 @@ final class SettingRegistryTest extends TestCase
         $this->expectException(SettingDeclarationInvalid::class);
         $this->expectExceptionMessage(SettingDeclarationInvalid::settingTwice('Library', 'greeting')->getMessage());
 
-        SettingRegistry::from(['Core' => new CoreSettings(), 'Library' => new SettingsList([
+        SettingRegistry::from(['Core' => new CoreSettingCatalogue(), 'Library' => new SettingsList([
             SettingGroup::make('service', 'Desk', [$greeting]),
             ToggleGroup::make('door', 'Door', true, [$greeting]),
         ])]);
@@ -65,12 +65,12 @@ final class SettingRegistryTest extends TestCase
 
     public function test_a_setting_from_another_instance_is_unknown(): void
     {
-        $registry = SettingRegistry::from(['Core' => new CoreSettings()]);
+        $registry = SettingRegistry::from(['Core' => new CoreSettingCatalogue()]);
 
         $this->expectException(SettingHandleUnknown::class);
         $this->expectExceptionMessage('display_name');
 
-        $registry->ownerOf(new CoreSettings()->displayName);
+        $registry->ownerOf(new CoreSettingCatalogue()->displayName);
     }
 
     public function test_an_owner_named_core_in_another_case_is_refused(): void
@@ -78,14 +78,14 @@ final class SettingRegistryTest extends TestCase
         $this->expectException(SettingDeclarationInvalid::class);
         $this->expectExceptionMessage('core');
 
-        SettingRegistry::from(['Core' => new CoreSettings(), 'core' => new LibrarySettings()]);
+        SettingRegistry::from(['Core' => new CoreSettingCatalogue(), 'core' => new LibrarySetting()]);
     }
 
     public function test_core_must_come_first(): void
     {
         $this->expectException(SettingDeclarationInvalid::class);
 
-        SettingRegistry::from(['Library' => new LibrarySettings(), 'Core' => new CoreSettings()]);
+        SettingRegistry::from(['Library' => new LibrarySetting(), 'Core' => new CoreSettingCatalogue()]);
     }
 
     public function test_two_owners_differing_only_in_case_are_refused(): void
@@ -94,7 +94,7 @@ final class SettingRegistryTest extends TestCase
         $this->expectExceptionMessage('library');
 
         SettingRegistry::from(
-            ['Core' => new CoreSettings(), 'Library' => new LibrarySettings(), 'library' => new SettingsList([])],
+            ['Core' => new CoreSettingCatalogue(), 'Library' => new LibrarySetting(), 'library' => new SettingsList([])],
         );
     }
 
@@ -104,7 +104,7 @@ final class SettingRegistryTest extends TestCase
         $this->expectExceptionMessage('Shelves');
 
         SettingRegistry::from(
-            ['Core' => new CoreSettings(), 'Library' => new LibrarySettings(), 'Shelves' => new LibrarySettings()],
+            ['Core' => new CoreSettingCatalogue(), 'Library' => new LibrarySetting(), 'Shelves' => new LibrarySetting()],
         );
     }
 
@@ -113,7 +113,7 @@ final class SettingRegistryTest extends TestCase
         $this->expectException(SettingDeclarationInvalid::class);
         $this->expectExceptionMessage(SettingDeclarationInvalid::settingTwice('Library', 'greeting')->getMessage());
 
-        SettingRegistry::from(['Core' => new CoreSettings(), 'Library' => new SettingsList([
+        SettingRegistry::from(['Core' => new CoreSettingCatalogue(), 'Library' => new SettingsList([
             SettingGroup::make('service', 'Desk', [StringSetting::make('greeting', 'Greeting', 'Hi')]),
             SettingGroup::make('door', 'Door', [StringSetting::make('greeting', 'Greeting', 'Hi')]),
         ])]);
@@ -124,7 +124,7 @@ final class SettingRegistryTest extends TestCase
         $this->expectException(SettingDeclarationInvalid::class);
         $this->expectExceptionMessage('service');
 
-        SettingRegistry::from(['Core' => new CoreSettings(), 'Library' => new SettingsList([
+        SettingRegistry::from(['Core' => new CoreSettingCatalogue(), 'Library' => new SettingsList([
             SettingGroup::make('service', 'Desk', []),
             SettingGroup::make('service', 'Desk', []),
         ])]);
@@ -144,7 +144,7 @@ final class SettingRegistryTest extends TestCase
 
         SettingRegistry::from(
             [
-                'Core' => new CoreSettings(),
+                'Core' => new CoreSettingCatalogue(),
                 'Library' => new SettingsList([SettingGroup::make('many', 'Many', $settings)]),
             ],
         );
@@ -152,7 +152,7 @@ final class SettingRegistryTest extends TestCase
 
     public function test_the_journal_name_shows_the_installer_s_choice_until_the_owner_saves_another(): void
     {
-        $core = new CoreSettings([], 'Orchard');
+        $core = new CoreSettingCatalogue([], 'Orchard');
 
         $this->assertSame('Orchard', $core->displayName->defaultValue);
     }

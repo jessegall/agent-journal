@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace Tests\States;
 
-use App\Drivers\Hooks\DriverCapabilities;
+use App\Drivers\Hooks\DriverCapability;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\Models\Message;
 use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use App\Profiles\Data\ProfileBase;
-use App\Profiles\Dtos\DraftExpectations;
+use App\Profiles\Dtos\DraftExpectation;
 use App\Profiles\ProfileKey;
 use App\Scripts\Contracts\ScriptChecker;
 use App\Scripts\Data\ScriptSource;
 use App\Scripts\States\ProfileScriptState;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
-use Tests\Fixtures\Profiles\TestProposals;
+use Tests\Fixtures\Profiles\TestProposal;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
@@ -54,9 +54,9 @@ final class ProfileScriptStateTest extends TestCase
         $check = $this->app->make(ScriptChecker::class)->check($source);
         $this->assertSame([], $check->diagnostics);
 
-        $proposal = TestProposals::of(TestProposals::profile('scripted-writer', ProfileBase::agent()));
+        $proposal = TestProposal::of(TestProposal::profile('scripted-writer', ProfileBase::agent()));
         $this->journal->actAs('Owner')->savedProfileDraft($profile, $source);
-        $this->journal->run(new ActivateProfilesCommand($proposal, DraftExpectations::fromOptions(['scripted-writer=1'])));
+        $this->journal->run(new ActivateProfilesCommand($proposal, DraftExpectation::fromOptions(['scripted-writer=1'])));
         $this->journal->startSession('Writer', 'Writer');
         $start = $this->journal->testStartCalled('Writer');
         $session = $this->journal->sessionCalled('Writer');
@@ -67,7 +67,7 @@ final class ProfileScriptStateTest extends TestCase
         $other = $this->journal->postMessage('Writer', $inbox, 'For the owner');
         $this->journal->asOwner(new ReadMessageCommand($other->id));
         $this->assertSame(1, Message::query()->inInbox($inbox->id)->where('body', 'Read')->count());
-        $driver = new DriverCapabilities('journal', 'journal/narration-v1', ['onAgentNarrated'], RewriteSupport::NeedsApproval);
+        $driver = new DriverCapability('journal', 'journal/narration-v1', ['onAgentNarrated'], RewriteSupport::NeedsApproval);
 
         $this->journal->stateOn('Writer', $script, fn (StateHandle $state) => $state
             ->repliedFor($driver)

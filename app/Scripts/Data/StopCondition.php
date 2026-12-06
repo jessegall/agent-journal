@@ -6,7 +6,7 @@ namespace App\Scripts\Data;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Support\Validation\ValidationOnRead;
-use App\Sessions\Data\StopConditions;
+use App\Sessions\Data\StopConditionList;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Attributes\Validation\Between;
 use Spatie\LaravelData\Attributes\Validation\StartsWith;
@@ -37,7 +37,7 @@ final class StopCondition extends Data
         public readonly array $arguments,
         public readonly array $accessTypes,
         public readonly string $folder,
-        #[Between(1, StopConditions::MOST_CONDITION_SECONDS)]
+        #[Between(1, StopConditionList::MOST_CONDITION_SECONDS)]
         public readonly int $timeoutSeconds,
         #[Between(1, self::OUTPUT_BYTES)]
         public readonly int $outputBytes,

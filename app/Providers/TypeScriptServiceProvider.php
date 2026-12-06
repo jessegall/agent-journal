@@ -8,12 +8,12 @@ use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
 use App\Drivers\DriverKey;
 use App\Profiles\ProfileKey;
-use App\Support\ClientDeclarations;
-use App\Support\Reflection\SourceNodeAttributes;
+use App\Support\ClientDeclarationSet;
+use App\Support\Reflection\SourceNodeAttributeCheck;
 use App\Support\Types\DomainTypeWriter;
 use App\Support\Types\HiddenAwareDataTransformer;
-use App\Support\Types\TypeOwners;
-use App\Support\Types\TypeScriptProviders;
+use App\Support\Types\TypeOwnerResolver;
+use App\Support\Types\TypeScriptProviderRegistry;
 use Spatie\LaravelTypeScriptTransformer\LaravelData\LaravelDataTypeScriptTransformerExtension;
 use Spatie\LaravelTypeScriptTransformer\LaravelData\Transformers\DataClassTransformer;
 use Spatie\LaravelTypeScriptTransformer\TypeScriptTransformerApplicationServiceProvider;
@@ -31,7 +31,7 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
     {
         parent::register();
 
-        $this->app->singleton(TypeOwners::class, $this->typeOwners(...));
+        $this->app->singleton(TypeOwnerResolver::class, $this->typeOwners(...));
     }
 
     protected function configure(TypeScriptTransformerConfigFactory $config): void
@@ -42,16 +42,16 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
             ->extension(new LaravelDataTypeScriptTransformerExtension())
             ->replaceTransformer(
                 DataClassTransformer::class,
-                new HiddenAwareDataTransformer(new SourceNodeAttributes()),
+                new HiddenAwareDataTransformer(new SourceNodeAttributeCheck()),
             )
             ->replaceType(DriverKey::class, 'string')
             ->replaceType(ProfileKey::class, 'string')
             ->transformer(EnumTransformer::class)
             ->transformDirectories(...$this->sourceFolders($registry))
             ->outputDirectory(resource_path('js'))
-            ->writer(new DomainTypeWriter($this->app->make(TypeOwners::class)));
+            ->writer(new DomainTypeWriter($this->app->make(TypeOwnerResolver::class)));
 
-        foreach ($this->app->make(TypeScriptProviders::class)->all() as $provider) {
+        foreach ($this->app->make(TypeScriptProviderRegistry::class)->all() as $provider) {
             $config->provider($this->app->make($provider));
         }
     }
@@ -73,11 +73,11 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
         return array_values(array_unique([app_path(), ...$outside]));
     }
 
-    private function typeOwners(): TypeOwners
+    private function typeOwners(): TypeOwnerResolver
     {
         $names = $this->app->make(DomainRegistry::class)->namesByNamespace();
-        $declarations = $this->app->make(ClientDeclarations::class);
+        $declarations = $this->app->make(ClientDeclarationSet::class);
 
-        return TypeOwners::of($names, $declarations);
+        return TypeOwnerResolver::of($names, $declarations);
     }
 }

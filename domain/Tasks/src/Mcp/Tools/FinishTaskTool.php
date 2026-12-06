@@ -6,7 +6,7 @@ namespace Domain\Tasks\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Domain\Tasks\Commands\FinishTask\FinishTaskCommand;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Enums\TaskTextLimit;
@@ -33,7 +33,7 @@ final class FinishTaskTool extends TaskWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): FinishTaskCommand
+    protected function command(ToolArgumentSet $arguments): FinishTaskCommand
     {
         $taskId = $arguments->ulid(TaskReadResult::ID_ARGUMENT);
         $runNumber = $arguments->positiveInteger('run_number');

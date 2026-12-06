@@ -6,7 +6,7 @@ namespace Domain\Problems\Http\Controllers;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use Domain\Problems\Commands\RecordBrowserErrors\RecordBrowserErrorsCommand;
 use Domain\Problems\Http\Requests\RecordBrowserErrorsRequest;
 use Illuminate\Http\RedirectResponse;
@@ -20,7 +20,7 @@ final readonly class RecordBrowserErrorsController
     public function __invoke(
         RecordBrowserErrorsRequest $request,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $commands->run($request->toData()->command());
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\JournalReferences;
+use Tests\Architecture\Support\JournalReferenceScan;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -23,7 +23,7 @@ final class JournalReferenceTest extends TestCase
         $found = [];
 
         foreach ($this->sourceFiles() as $path) {
-            array_push($found, ...JournalReferences::in($path, (string) file_get_contents(base_path($path))));
+            array_push($found, ...JournalReferenceScan::in($path, (string) file_get_contents(base_path($path))));
         }
 
         $this->assertNoResults($found);
@@ -33,7 +33,7 @@ final class JournalReferenceTest extends TestCase
     {
         $path = 'tests/Fixtures/JournalReferences/ReferringComment.php';
 
-        $this->assertSame([$path.':8', $path.':12'], JournalReferences::in($path, (string) file_get_contents(base_path($path))));
+        $this->assertSame([$path.':8', $path.':12'], JournalReferenceScan::in($path, (string) file_get_contents(base_path($path))));
     }
 
     /**

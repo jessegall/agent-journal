@@ -6,7 +6,7 @@ namespace Domain\Integrations\Http\Controllers;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use Domain\Integrations\Commands\ImportGithubRepository\ImportGithubRepositoryCommand;
 use Domain\Integrations\Http\Requests\ImportGithubRepositoryRequest;
 use Illuminate\Http\RedirectResponse;
@@ -20,7 +20,7 @@ final readonly class ImportGithubRepositoryController
     public function __invoke(
         ImportGithubRepositoryRequest $request,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $fullName = $request->fullName();
         $commands->run(new ImportGithubRepositoryCommand($request->repositoryId(), $fullName));

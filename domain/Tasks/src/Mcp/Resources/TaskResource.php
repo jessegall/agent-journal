@@ -6,7 +6,7 @@ namespace Domain\Tasks\Mcp\Resources;
 
 use App\Access\Contracts\ReadGrant;
 use App\Mcp\Resources\JournalResource;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Domain\Tasks\Support\Mcp\TaskReadResult;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -32,9 +32,9 @@ final class TaskResource extends JournalResource implements HasUriTemplate
 
     protected function read(Request $request): Response
     {
-        $taskId = ToolArguments::uriId($request);
+        $taskId = ToolArgumentSet::uriId($request);
 
-        $view = ToolArguments::query($this->name(), $request, ['view', 'continuation']);
+        $view = ToolArgumentSet::query($this->name(), $request, ['view', 'continuation']);
 
         $this->reads->assertAllowed(TaskReadResult::requestFor($taskId));
 

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts\ListPage;
 
-use App\Http\Contracts\LivePageProps;
+use App\Http\Contracts\LivePagePropMarker;
 use App\Http\ListPage\ItemQuery;
-use App\Http\LiveEvents;
+use App\Http\LiveEventList;
 use App\Http\Pages\ChildPages\Contracts\ChildPageProvider;
 use App\Http\Pages\ListPage\Contracts\ItemFilter;
 use App\Http\Pages\ListPage\Contracts\ItemSearch;
@@ -54,8 +54,8 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
     #[Hidden, FromContainer(Request::class)]
     public Request $layoutRequest;
 
-    #[Hidden, FromContainer(LivePageProps::class)]
-    public LivePageProps $layoutLive;
+    #[Hidden, FromContainer(LivePagePropMarker::class)]
+    public LivePagePropMarker $layoutLive;
 
     #[Computed]
     public LiveProp|ListPageLayoutData $layout {
@@ -215,7 +215,7 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
      */
     private function liveLayout(): mixed
     {
-        return $this->layoutLive->on($this->layoutOf(...), LiveEvents::PAGE_CHANGES);
+        return $this->layoutLive->on($this->layoutOf(...), LiveEventList::PAGE_CHANGES);
     }
 
     private function layoutOf(): ListPageLayoutData

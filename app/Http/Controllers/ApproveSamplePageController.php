@@ -6,7 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Http\Requests\Processes\ApproveSampleRequest;
-use App\Http\Responses\Processes\ReviewResponses;
+use App\Http\Responses\Processes\ReviewResponder;
 use App\Shell\Commands\ApproveSample\ApproveSampleCommand;
 use Illuminate\Http\RedirectResponse;
 
@@ -16,7 +16,7 @@ use Illuminate\Http\RedirectResponse;
 final readonly class ApproveSamplePageController
 {
     #[DispatchesCommand(ApproveSampleCommand::class)]
-    public function __invoke(ApproveSampleRequest $form, string $request, ReviewResponses $review): RedirectResponse
+    public function __invoke(ApproveSampleRequest $form, string $request, ReviewResponder $review): RedirectResponse
     {
         return $review->run(new ApproveSampleCommand(
             $request,

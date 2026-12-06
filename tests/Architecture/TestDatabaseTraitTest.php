@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\TestDatabaseTraits;
+use Tests\Architecture\Support\TestDatabaseTraitScan;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -19,13 +19,13 @@ final class TestDatabaseTraitTest extends TestCase
     {
         $this->assertSame(
             [base_path('tests/Fixtures/TestDatabaseTraits/RefreshingCase.php')],
-            TestDatabaseTraits::offendersIn([base_path('tests/Fixtures/TestDatabaseTraits')], []),
+            TestDatabaseTraitScan::offendersIn([base_path('tests/Fixtures/TestDatabaseTraits')], []),
         );
     }
 
     public function test_no_test_uses_a_laravel_database_trait(): void
     {
-        $offenders = TestDatabaseTraits::offendersIn(
+        $offenders = TestDatabaseTraitScan::offendersIn(
             [base_path('tests')],
             [base_path('tests/Fixtures'), base_path('tests/Support/RefreshHookDatabase.php')],
         );

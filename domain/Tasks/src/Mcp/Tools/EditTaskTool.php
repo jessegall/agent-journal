@@ -6,7 +6,7 @@ namespace Domain\Tasks\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Domain\Tasks\Commands\EditTask\EditTaskCommand;
 use Domain\Tasks\Enums\TaskTextLimit;
 use Domain\Tasks\Support\Mcp\TaskReadResult;
@@ -34,7 +34,7 @@ final class EditTaskTool extends TaskWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): EditTaskCommand
+    protected function command(ToolArgumentSet $arguments): EditTaskCommand
     {
         $taskId = $arguments->ulid(TaskReadResult::ID_ARGUMENT);
         $expectedRevision = $arguments->positiveInteger('expected_revision');

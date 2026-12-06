@@ -16,7 +16,7 @@ use App\Sharing\Exceptions\GatewaySecretRefused;
 use App\Sharing\Exceptions\UnknownShareGateway;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareInstallation;
-use App\Sharing\Support\Gateways\Data\GatewaySettings;
+use App\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewaySecretStore;
 use App\Sharing\Support\ShareGatewayRegistry;
@@ -64,7 +64,7 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
      */
     private function newConfiguration(ConfigureShareGatewayCommand $command): ShareGatewayConfiguration
     {
-        $settings = new GatewaySettings(
+        $settings = new GatewayConfigurationPin(
             $command->gatewayKey,
             $command->executableVersion,
             $command->providerHost,

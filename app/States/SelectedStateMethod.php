@@ -9,7 +9,7 @@ use App\Agents\Contracts\HookInput;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\Drivers\Hooks\NativeHookObservation;
-use App\Scripts\Contracts\ScriptedMoments;
+use App\Scripts\Contracts\ScriptedMomentRunner;
 use App\States\Contracts\Events\Event;
 use App\States\Decisions\StateReplyDecision;
 use App\States\Declarations\StateMethod;
@@ -35,7 +35,7 @@ final readonly class SelectedStateMethod
     {
         $state = $this->receiver;
 
-        if ($this->method->name === 'handleHook' && $state instanceof ScriptedMoments) {
+        if ($this->method->name === 'handleHook' && $state instanceof ScriptedMomentRunner) {
             return $state->handleHook($input, $observation);
         }
 

@@ -20,7 +20,7 @@ use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Support\Bus\RunsModuleCommands;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 
 /**
  * A command of a domain that is not available is refused after Core's first steps and before its handler or any of
@@ -62,11 +62,11 @@ final class DomainAvailabilityDisabledCommandsTest extends TestCase
             $built = true;
         });
 
-        $this->journal->actAsUserId(TestIds::of(1));
-        $this->assertRefusedAsDisabled(new StartPlanCommand(TestIds::of(5)));
+        $this->journal->actAsUserId(TestId::of(1));
+        $this->assertRefusedAsDisabled(new StartPlanCommand(TestId::of(5)));
 
-        $this->journal->actAsAgentIds(TestIds::of(2), TestIds::of(20));
-        $this->assertRefusedAsDisabled(new StartPlanCommand(TestIds::of(5)));
+        $this->journal->actAsAgentIds(TestId::of(2), TestId::of(20));
+        $this->assertRefusedAsDisabled(new StartPlanCommand(TestId::of(5)));
 
         $this->assertFalse($built, self::HANDLER_BUILT);
     }
@@ -81,7 +81,7 @@ final class DomainAvailabilityDisabledCommandsTest extends TestCase
             $built = true;
         });
 
-        $this->journal->actAsUserId(TestIds::of(1));
+        $this->journal->actAsUserId(TestId::of(1));
 
         $this->app->make(CommandBus::class)->run(new ShuffleDeckCommand('red'));
 
@@ -91,7 +91,7 @@ final class DomainAvailabilityDisabledCommandsTest extends TestCase
     public function test_with_every_domain_on_the_middleware_runs_as_before(): void
     {
         $this->installCommandModules(MiddlewareDeclaration::around(RefusesAll::class, CommandScope::all()));
-        $this->journal->actAsUserId(TestIds::of(1));
+        $this->journal->actAsUserId(TestId::of(1));
 
         $this->expectException(NoteRefused::class);
 

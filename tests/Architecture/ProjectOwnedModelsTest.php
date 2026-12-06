@@ -15,9 +15,9 @@ use App\Support\Eloquent\Project\ProjectOrGlobalMembership;
 use Domain\Documents\Models\LibraryEntry;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
-use Tests\Architecture\Support\ProjectModels;
+use Tests\Architecture\Support\ProjectModelList;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -68,7 +68,7 @@ final class ProjectOwnedModelsTest extends TestCase
     {
         $unscoped = [];
 
-        foreach (ProjectModels::all() as $model) {
+        foreach (ProjectModelList::all() as $model) {
             $table = new $model()->getTable();
 
             if (! Schema::hasColumn($table, 'project_id') || array_key_exists($model, self::UNSCOPED)) {
@@ -112,7 +112,7 @@ final class ProjectOwnedModelsTest extends TestCase
     {
         $found = [];
 
-        foreach (DomainFiles::in([app_path(), ...DomainFiles::domainCode()]) as $file) {
+        foreach (DomainFileReader::in([app_path(), ...DomainFileReader::domainCode()]) as $file) {
             $path = substr($file, strlen(base_path()) + 1);
 
             if (! in_array($path, $allowed, true) && preg_match($pattern, (string) file_get_contents($file)) === 1) {

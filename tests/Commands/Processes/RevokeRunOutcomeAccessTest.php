@@ -12,11 +12,11 @@ use App\Processes\Enums\RunResultSource;
 use App\Processes\Events\RunOutcomeRecorded;
 use App\Processes\Listeners\NotifyRunOutcome;
 use App\Processes\Models\ProcessRun;
-use App\Processes\Repositories\Support\RunOutcomeSummaries;
-use App\Processes\RunOutcomes;
+use App\Processes\Repositories\Support\RunOutcomeSummaryReader;
+use App\Processes\RunOutcomeRecorder;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestRunAdmissions;
+use Tests\Support\TestRunAdmissionFactory;
 use Tests\TestCase;
 
 /**
@@ -34,12 +34,12 @@ final class RevokeRunOutcomeAccessTest extends TestCase
         $this->journal->owner('Kim')->agent('Atlas');
         $atlas = $this->journal->actorCalled('Atlas');
         $kim = $this->journal->actorCalled('Kim');
-        $run = ProcessRun::create($atlas, TestRunAdmissions::of(outcomeUserId: $kim->id));
-        $this->app->make(RunOutcomes::class)->record($run, RunLogicalResult::Failed, RunResultSource::Signed);
+        $run = ProcessRun::create($atlas, TestRunAdmissionFactory::of(outcomeUserId: $kim->id));
+        $this->app->make(RunOutcomeRecorder::class)->record($run, RunLogicalResult::Failed, RunResultSource::Signed);
         $this->app->make(NotifyRunOutcome::class)
             ->handle(new RunOutcomeRecorded($run->id, $run->attempt_id, RunLogicalResult::Failed, false, 1));
 
-        $summary = $this->app->make(RunOutcomeSummaries::class)->summaryOf($run->id)->get();
+        $summary = $this->app->make(RunOutcomeSummaryReader::class)->summaryOf($run->id)->get();
 
         $this->assertSame(self::FAILED_LABEL, $summary->label);
         $this->assertSame(substr($run->attempt_id, -8), $summary->attemptReference);

@@ -7,7 +7,7 @@ namespace Domain\Reporting\Tests\Mcp;
 use Carbon\CarbonImmutable;
 use Domain\Reporting\Mcp\Tools\ReporterChangesReadTool;
 use Domain\Reporting\ReportingDomain;
-use Domain\Reporting\Tests\Fixtures\ReporterFixtures;
+use Domain\Reporting\Tests\Fixtures\ReporterFixtureBuilder;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
@@ -29,7 +29,7 @@ final class ReporterChangesReadToolTest extends McpToolEntryTestCase
     {
         $until = CarbonImmutable::now();
         $start = $journal->owner()->signedStart('Reporter', 'reporter');
-        $journal->fixtures(ReporterFixtures::class)->run('Reporter', $until->subHours(4), $until);
+        $journal->fixtures(ReporterFixtureBuilder::class)->run('Reporter', $until->subHours(4), $until);
 
         return ToolCall::by($start);
     }

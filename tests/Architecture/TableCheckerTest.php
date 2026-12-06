@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Domains\DomainRegistry;
-use Tests\Architecture\Support\ModelTables;
+use Tests\Architecture\Support\ModelTableReader;
 use Tests\Architecture\Support\TableChecker;
 use Tests\Architecture\Support\TableOwner;
 use Tests\Architecture\Support\TableScan;
@@ -23,7 +23,7 @@ final class TableCheckerTest extends TestCase
 {
     public function test_queries_pass_on_tables_and_fail_on_every_other_owners_even_a_required_one(): void
     {
-        $fixture = ParsedFile::fromPath(base_path('tests/Fixtures/Boundary/RawRows/OwnershipQueries.php'));
+        $fixture = ParsedFile::fromPath(base_path('tests/Fixtures/Boundary/RawRows/OwnershipQuery.php'));
         $plansFile = ParsedFile::fromCode($this->folder('Plans/Queries.php'), $fixture->code);
 
         $this->assertSame([
@@ -63,7 +63,7 @@ final class TableCheckerTest extends TestCase
 
         $this->assertSame(
             [[13, ViolationType::ModelTableElsewhere, 'messages', 'Core']],
-            $this->keys($this->checker()->violations(ModelTables::in($files))),
+            $this->keys($this->checker()->violations(ModelTableReader::in($files))),
         );
     }
 

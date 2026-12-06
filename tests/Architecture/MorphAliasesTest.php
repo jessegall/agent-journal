@@ -7,14 +7,14 @@ namespace Tests\Architecture;
 use App\Domains\DomainRegistry;
 use App\Mcp\Models\RetainedPage;
 use App\Messages\Models\Message;
-use App\Records\MorphAliases;
+use App\Records\MorphAliasMap;
 use Domain\Tasks\Models\TaskRun;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Symfony\Component\Process\Process;
 
 /**
  * A model's link type is its morph alias, worked out from its namespace and never written by hand: the application
- * enforces the map MorphAliases builds from the core and domain model folders.
+ * enforces the map MorphAliasMap builds from the core and domain model folders.
  */
 final class MorphAliasesTest extends TestCase
 {
@@ -30,10 +30,10 @@ final class MorphAliasesTest extends TestCase
 
     public function test_every_model_of_the_model_folders_has_its_alias(): void
     {
-        $models = [...MorphAliases::core()];
+        $models = [...MorphAliasMap::core()];
 
         foreach ($this->app->make(DomainRegistry::class)->all() as $domain) {
-            $models = [...$models, ...MorphAliases::ofDomain($domain)];
+            $models = [...$models, ...MorphAliasMap::ofDomain($domain)];
         }
 
         $missing = [];

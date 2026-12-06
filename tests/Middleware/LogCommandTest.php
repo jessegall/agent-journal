@@ -12,7 +12,7 @@ use Mockery;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
 use Tests\Support\Bus\RunsModuleCommands;
 use Tests\Support\Entries\Attributes\TestsMiddleware;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 use Tests\TestCase;
 
 /**
@@ -32,7 +32,7 @@ final class LogCommandTest extends TestCase
     public function test_each_command_logs_its_name_owner_actor_and_outcome_and_no_field(): void
     {
         $this->installCommandModules();
-        $this->journal->actAsUserId(TestIds::of(1));
+        $this->journal->actAsUserId(TestId::of(1));
         $log = Log::spy();
 
         $this->app->make(CommandBus::class)->run(new WriteNoteCommand('private text'));
@@ -42,7 +42,7 @@ final class LogCommandTest extends TestCase
             array $context,
         ) => $line === 'Command WriteNote done'
                 && $context['owner'] === 'Notes'
-                && $context['actor'] === 'user:'.TestIds::of(1)
+                && $context['actor'] === 'user:'.TestId::of(1)
                 && ! str_contains((string) json_encode($context), 'private text'));
     }
 
@@ -59,7 +59,7 @@ final class LogCommandTest extends TestCase
     public function test_the_command_log_line_counts_queries_and_models_and_no_time(): void
     {
         $this->installCommandModules();
-        $this->journal->actAsUserId(TestIds::of(1));
+        $this->journal->actAsUserId(TestId::of(1));
         Log::spy();
 
         $this->app->make(CommandBus::class)->run(new WriteNoteCommand('counted'));

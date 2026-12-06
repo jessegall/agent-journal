@@ -8,7 +8,7 @@ use App\States\StateBuilder;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Support\States\QuestionRootState;
 use Domain\Questions\Support\States\StartPayloads\QuestionAnswerStart;
-use Domain\Questions\Tests\Fixtures\QuestionFixtures;
+use Domain\Questions\Tests\Fixtures\QuestionFixtureBuilder;
 use Domain\Questions\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
@@ -27,7 +27,7 @@ final class QuestionRootStateTest extends TestCase
     public function test_the_answer_waits_on_the_asking_agents_stack(): void
     {
         $this->journal->owner()->agent('Planner')->sharedInbox('Owner', 'Planner');
-        $question = $this->journal->fixtures(QuestionFixtures::class)
+        $question = $this->journal->fixtures(QuestionFixtureBuilder::class)
             ->createQuestion('Database', $this->journal->sharedInboxOf('Owner', 'Planner'), 'Planner', 'Owner');
 
         $this->journal->run(new AnswerQuestionCommand($question->id, 'Postgres'));

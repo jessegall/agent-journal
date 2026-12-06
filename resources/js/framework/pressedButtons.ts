@@ -82,7 +82,7 @@ export class ButtonHold {
  * that button and disables it until the request ends, a read after SPINNER_AFTER_MS and a write at once. No button opts
  * in.
  */
-export class PressedButtons {
+export class PressedButtonTracker {
     /**
      * The button just clicked, kept only while its click is handled.
      */
@@ -153,4 +153,4 @@ export class PressedButtons {
 /**
  * The page's one record of pressed buttons, watched from app.ts.
  */
-export const pressedButtons = new PressedButtons();
+export const pressedButtons = new PressedButtonTracker();

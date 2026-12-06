@@ -20,9 +20,9 @@ final class SearchableBody extends Dto
     /**
      * @param  literal-string  $column  the column of the long text, named by its owner's code
      * @param  Closure(TModel, BodyMatch): SearchResult  $hitOf  the row and where the words matched in its text
-     * @param  Closure(TModel, string, HitIdentity, SearchWords): (SearchResult|null)  $excerptOf  the row, its whole
-     *                                                                                             text, the held hit
-     *                                                                                             and the words
+     * @param  Closure(TModel, string, HitIdentity, SearchText): (SearchResult|null)  $excerptOf  the row, its whole
+     *                                                                                            text, the held hit
+     *                                                                                            and the words
      */
     public function __construct(
         public readonly string $column,
@@ -41,7 +41,7 @@ final class SearchableBody extends Dto
     /**
      * @param  TModel  $record
      */
-    public function excerpt(Model $record, string $text, HitIdentity $held, SearchWords $words): SearchResult|null
+    public function excerpt(Model $record, string $text, HitIdentity $held, SearchText $words): SearchResult|null
     {
         return ($this->excerptOf)($record, $text, $held, $words);
     }

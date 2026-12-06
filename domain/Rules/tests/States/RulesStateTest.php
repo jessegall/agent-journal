@@ -10,7 +10,7 @@ use App\States\Data\StackTarget;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
 use Domain\Rules\Support\States\RulesState;
-use Domain\Rules\Tests\Fixtures\RuleFixtures;
+use Domain\Rules\Tests\Fixtures\RuleFixtureBuilder;
 use Domain\Rules\Tests\TestCase;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRecords;
@@ -42,12 +42,12 @@ final class RulesStateTest extends TestCase
         parent::setUp();
 
         $this->journal->agent('Planner')->owner()->agent('Writer');
-        $this->journal->fixtures(RuleFixtures::class)->holdingRule('Held', self::RULE, proposer: 'Planner', approver: 'Owner');
+        $this->journal->fixtures(RuleFixtureBuilder::class)->holdingRule('Held', self::RULE, proposer: 'Planner', approver: 'Owner');
     }
 
     public function test_the_active_rules_are_notified_at_the_start_and_after_each_compaction(): void
     {
-        $rule = $this->journal->fixtures(RuleFixtures::class)->ruleCalled('Held');
+        $rule = $this->journal->fixtures(RuleFixtureBuilder::class)->ruleCalled('Held');
         $reminder = AgentText::of('rules.reminder', ['number' => $rule->number, 'text' => self::RULE]);
 
         $this->journal->stateOn('Writer', $this->rulesState(), fn (StateHandle $rules) => $rules

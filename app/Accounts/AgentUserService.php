@@ -11,7 +11,7 @@ use App\Projects\Project\ProjectFolderService;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Permissions;
+use App\Support\Files\Enums\Permission;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Support\Str;
@@ -63,7 +63,7 @@ final readonly class AgentUserService
         }
 
         $found = $this->probe();
-        $this->files->write($record, (string) $found, Permissions::Shared);
+        $this->files->write($record, (string) $found, Permission::Shared);
 
         return $found;
     }
@@ -76,7 +76,7 @@ final readonly class AgentUserService
     {
         $name = Str::lower(Str::random(12));
         $folder = FilePath::in(RootFolder::Accounts, self::PROBE_FOLDER."/{$name}");
-        $this->files->makeFolder($folder, Permissions::Open);
+        $this->files->makeFolder($folder, Permission::Open);
         $this->folders->buildProjectImage();
 
         $source = "{$this->accounts}/{$folder->relative}";

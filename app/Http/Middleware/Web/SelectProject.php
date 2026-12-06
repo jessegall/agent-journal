@@ -7,7 +7,7 @@ namespace App\Http\Middleware\Web;
 use App\Access\Dtos\InboxMemberAuthority;
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Exceptions\ProjectUnavailable;
-use App\Http\Projects\ProjectChoices;
+use App\Http\Projects\ProjectChoiceReader;
 use App\Projects\CurrentProject;
 use App\Projects\Dtos\ProjectSelection;
 use Closure;
@@ -25,7 +25,7 @@ final readonly class SelectProject
     public const string HEADER = 'X-Journal-Project';
 
     public function __construct(
-        private ProjectChoices $projects,
+        private ProjectChoiceReader $projects,
         private CurrentProject $selections,
         private CurrentActor $actors,
     ) {}

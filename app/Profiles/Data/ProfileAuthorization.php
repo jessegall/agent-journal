@@ -22,7 +22,7 @@ use App\Profiles\Enums\AuthorizationType;
 use App\Profiles\Exceptions\GrantNotRefused;
 use App\Profiles\Exceptions\ProfilePolicyRefused;
 use App\Profiles\ProfileKey;
-use App\Shell\Dtos\AllowedNames;
+use App\Shell\Dtos\AllowedNameList;
 use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
@@ -200,10 +200,10 @@ final class ProfileAuthorization extends Data
      * The targets the profile holds the named read for: every target when it holds the read unscoped or allows
      * everything, else only the targets its scoped reads name, which may be none.
      */
-    public function readTargets(string $name): AllowedNames
+    public function readTargets(string $name): AllowedNameList
     {
         if ($this->holdsRead($name, null)) {
-            return AllowedNames::all();
+            return AllowedNameList::all();
         }
 
         $targets = [];
@@ -214,7 +214,7 @@ final class ProfileAuthorization extends Data
             }
         }
 
-        return AllowedNames::only($targets);
+        return AllowedNameList::only($targets);
     }
 
     /**

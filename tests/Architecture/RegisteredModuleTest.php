@@ -6,14 +6,14 @@ namespace Tests\Architecture;
 
 use App\Domains\Bootstrappers\MorphAliasesBootstrapper;
 use App\Domains\DomainRegistry;
-use Tests\Architecture\Support\BindingRules;
+use Tests\Architecture\Support\BindingRuleCheck;
 use Tests\Architecture\Support\BoundaryChecker;
 use Tests\Architecture\Support\BoundaryReport;
-use Tests\Architecture\Support\ModelTables;
+use Tests\Architecture\Support\ModelTableReader;
 use Tests\Architecture\Support\NamesUsedAnywhere;
 use Tests\Architecture\Support\NameType;
 use Tests\Architecture\Support\NameUse;
-use Tests\Architecture\Support\ProjectRoots;
+use Tests\Architecture\Support\ProjectRootList;
 use Tests\Architecture\Support\PublicOwner;
 use Tests\Architecture\Support\TableChecker;
 use Tests\Architecture\Support\TableOwner;
@@ -25,10 +25,10 @@ use Tests\Architecture\Support\ViolationType;
 use Tests\Fixtures\Modules\Cards\CardsDomain;
 use Tests\Fixtures\Modules\Notes\Api\NoteValue;
 use Tests\Fixtures\Modules\Notes\Contracts\NoteResolver;
-use Tests\Fixtures\Modules\Notes\NoteRecords;
+use Tests\Fixtures\Modules\Notes\NoteRecordReader;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Fixtures\Modules\Notes\Providers\NotesServiceProvider;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -49,19 +49,19 @@ final class RegisteredModuleTest extends TestCase
         new MorphAliasesBootstrapper()($notes);
         $this->app->register(NotesServiceProvider::class);
 
-        $this->assertInstanceOf(NoteRecords::class, $this->app->make(NoteResolver::class));
+        $this->assertInstanceOf(NoteRecordReader::class, $this->app->make(NoteResolver::class));
     }
 
     public function test_the_module_passes_every_boundary_check(): void
     {
         $roots = $this->roots();
-        $files = DomainFiles::in([$this->registry()->get('Notes')->folder]);
-        $tableUses = [...ModelTables::in($files), ...ScanCache::findings(new TableScan(), $files)];
+        $files = DomainFileReader::in([$this->registry()->get('Notes')->folder]);
+        $tableUses = [...ModelTableReader::in($files), ...ScanCache::findings(new TableScan(), $files)];
 
         $violations = [
             ...$this->boundaryChecker()->violations(NamesUsedAnywhere::usesIn($files, $roots)),
             ...$this->tableChecker()->violations($tableUses),
-            ...new BindingRules($this->publicOwners(), $files)->violations(),
+            ...new BindingRuleCheck($this->publicOwners(), $files)->violations(),
         ];
 
         $this->assertNoResults($violations, BoundaryReport::of($violations, base_path()));
@@ -96,9 +96,9 @@ final class RegisteredModuleTest extends TestCase
         return DomainRegistry::from([...$domainClasses, CardsDomain::class, NotesDomain::class]);
     }
 
-    private function roots(): ProjectRoots
+    private function roots(): ProjectRootList
     {
-        return ProjectRoots::fromComposer(base_path('composer.json'));
+        return ProjectRootList::fromComposer(base_path('composer.json'));
     }
 
     private function boundaryChecker(): BoundaryChecker

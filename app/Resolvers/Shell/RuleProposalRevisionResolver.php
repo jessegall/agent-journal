@@ -15,7 +15,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -34,7 +34,7 @@ use PhpOption\Option;
  * @method static RuleProposalRevisionResolver<Option<RuleProposalRevision>> & OptionResolver<RuleProposalRevision> optionalById(string $id)
  * @method static RuleProposalRevisionResolver<Collection<int, RuleProposalRevision>> & CollectionResolver<RuleProposalRevision> manyById(string ...$ids)
  * @method static RuleProposalRevisionResolver<LengthAwarePaginator<int, RuleProposalRevision>> & PaginatorResolver<RuleProposalRevision> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<RuleProposalRevision, RuleProposalRevisionResolver<RuleProposalRevision> & RecordResolver<RuleProposalRevision>, RuleProposalRevisionResolver<Option<RuleProposalRevision>> & OptionResolver<RuleProposalRevision>, RuleProposalRevisionResolver<Collection<int, RuleProposalRevision>> & CollectionResolver<RuleProposalRevision>, RuleProposalRevisionResolver<LengthAwarePaginator<int, RuleProposalRevision>> & PaginatorResolver<RuleProposalRevision>> replying(ShellRequest $request, int $revision)
+ * @method static ScopedRecordSelection<RuleProposalRevision, RuleProposalRevisionResolver<RuleProposalRevision> & RecordResolver<RuleProposalRevision>, RuleProposalRevisionResolver<Option<RuleProposalRevision>> & OptionResolver<RuleProposalRevision>, RuleProposalRevisionResolver<Collection<int, RuleProposalRevision>> & CollectionResolver<RuleProposalRevision>, RuleProposalRevisionResolver<LengthAwarePaginator<int, RuleProposalRevision>> & PaginatorResolver<RuleProposalRevision>> replying(ShellRequest $request, int $revision)
  */
 class RuleProposalRevisionResolver extends ModelResolver implements SubjectResolver
 {
@@ -46,9 +46,9 @@ class RuleProposalRevisionResolver extends ModelResolver implements SubjectResol
     /**
      * The declaration revision that replies to the request's step at this revision.
      *
-     * @return ScopedRecords<RuleProposalRevision, RuleProposalRevisionResolver<RuleProposalRevision> & RecordResolver<RuleProposalRevision>, RuleProposalRevisionResolver<Option<RuleProposalRevision>> & OptionResolver<RuleProposalRevision>, RuleProposalRevisionResolver<Collection<int, RuleProposalRevision>> & CollectionResolver<RuleProposalRevision>, RuleProposalRevisionResolver<LengthAwarePaginator<int, RuleProposalRevision>> & PaginatorResolver<RuleProposalRevision>>
+     * @return ScopedRecordSelection<RuleProposalRevision, RuleProposalRevisionResolver<RuleProposalRevision> & RecordResolver<RuleProposalRevision>, RuleProposalRevisionResolver<Option<RuleProposalRevision>> & OptionResolver<RuleProposalRevision>, RuleProposalRevisionResolver<Collection<int, RuleProposalRevision>> & CollectionResolver<RuleProposalRevision>, RuleProposalRevisionResolver<LengthAwarePaginator<int, RuleProposalRevision>> & PaginatorResolver<RuleProposalRevision>>
      */
-    protected static function scopeReplying(ShellRequest $request, int $revision): ScopedRecords
+    protected static function scopeReplying(ShellRequest $request, int $revision): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->replying($request, $revision));
     }

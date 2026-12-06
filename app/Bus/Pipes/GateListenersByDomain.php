@@ -7,7 +7,7 @@ namespace App\Bus\Pipes;
 use App\Bus\AvailableListener;
 use App\Bus\Contracts\Pipe;
 use App\Bus\Exceptions\InvalidListener;
-use App\Bus\ListenerDeclarations;
+use App\Bus\ListenerDeclarationSet;
 use App\Bus\ListenerRegistry;
 use App\Support\Reflection\Reflector;
 
@@ -17,7 +17,7 @@ use App\Support\Reflection\Reflector;
  */
 final readonly class GateListenersByDomain implements Pipe
 {
-    public function handle(ListenerDeclarations $declarations): ListenerRegistry
+    public function handle(ListenerDeclarationSet $declarations): ListenerRegistry
     {
         $gated = [];
         $inTransaction = [];
@@ -51,7 +51,7 @@ final readonly class GateListenersByDomain implements Pipe
      * @throws InvalidListener
      */
     private function available(
-        ListenerDeclarations $declarations,
+        ListenerDeclarationSet $declarations,
         string $event,
         string $listener,
     ): string|AvailableListener {

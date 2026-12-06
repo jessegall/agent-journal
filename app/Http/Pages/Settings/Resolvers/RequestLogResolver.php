@@ -6,7 +6,7 @@ namespace App\Http\Pages\Settings\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Log\Data\RequestLogPageData;
-use App\Http\Requests\Log\RequestLogPages;
+use App\Http\Requests\Log\RequestLogPageReader;
 use App\Http\Requests\Log\RequestLogReading;
 use App\Http\Requests\Log\RequestLogRequest;
 use App\Http\Requests\Settings\SettingsRequest;
@@ -26,7 +26,7 @@ final class RequestLogResolver extends PageDataResolver
         private readonly SettingsRequest $settings,
         private readonly RequestLogRequest $filters,
         private readonly RequestLogReading $reading,
-        private readonly RequestLogPages $pages,
+        private readonly RequestLogPageReader $pages,
     ) {}
 
     protected function resolveValue(): RequestLogPageData|null

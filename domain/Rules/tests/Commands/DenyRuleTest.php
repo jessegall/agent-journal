@@ -10,7 +10,7 @@ use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Events\RuleRefused;
 use Domain\Rules\Exceptions\RuleNotProposed;
 use Domain\Rules\Models\Rule;
-use Domain\Rules\Tests\Fixtures\RuleFixtures;
+use Domain\Rules\Tests\Fixtures\RuleFixtureBuilder;
 use Domain\Rules\Tests\TestCase;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -34,7 +34,7 @@ final class DenyRuleTest extends TestCase
         Event::fake([RuleRefused::class]);
         $this->journal->agent('Planner')->owner();
 
-        $this->proposed = $this->journal->fixtures(RuleFixtures::class)
+        $this->proposed = $this->journal->fixtures(RuleFixtureBuilder::class)
             ->proposedRule('Proposed', 'No phase waits on the user.', 'Planner', 'Agents keep forgetting it.')
             ->ruleCalled('Proposed');
     }
@@ -61,7 +61,7 @@ final class DenyRuleTest extends TestCase
 
     public function test_a_rule_that_holds_cannot_be_refused(): void
     {
-        $active = $this->journal->fixtures(RuleFixtures::class)
+        $active = $this->journal->fixtures(RuleFixtureBuilder::class)
             ->holdingRule('Held', 'Held rule.', proposer: 'Planner', approver: 'Owner')
             ->ruleCalled('Held');
 

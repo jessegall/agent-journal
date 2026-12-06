@@ -7,7 +7,7 @@ namespace Domain\Memory\Mcp\Tools;
 use App\Mcp\Contracts\NumberedPageReader as NumberedPageReaderContract;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ListedPage;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalReadTool;
 use Domain\Memory\Contracts\MemoryRepository;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -33,13 +33,13 @@ final class MemoriesListTool extends JournalReadTool
         ];
     }
 
-    protected function read(ToolArguments $arguments): ToolResult
+    protected function read(ToolArgumentSet $arguments): ToolResult
     {
         return $this->pages->reply(
             $this->name(),
             $arguments,
-            fn (ToolArguments $initialArguments) => ['page' => $initialArguments->positiveIntegerOr('page', 1)],
-            fn (ToolArguments $filters) => $this->page($filters->positiveInteger('page')),
+            fn (ToolArgumentSet $initialArguments) => ['page' => $initialArguments->positiveIntegerOr('page', 1)],
+            fn (ToolArgumentSet $filters) => $this->page($filters->positiveInteger('page')),
         );
     }
 

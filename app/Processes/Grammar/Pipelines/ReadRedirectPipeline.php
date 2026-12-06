@@ -6,7 +6,7 @@ namespace App\Processes\Grammar\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
 use App\Http\Data\Redirect;
-use App\Processes\Grammar\Pipes\ParseRedirectSubstitutions;
+use App\Processes\Grammar\Pipes\ParseRedirectSubstitution;
 use App\Processes\Grammar\Pipes\ParseRedirectTarget;
 use App\Processes\Grammar\Unparsed\UnparsedRedirect;
 
@@ -25,7 +25,7 @@ final readonly class ReadRedirectPipeline implements PipelineDefinition
     {
         return [
             ParseRedirectTarget::class,
-            ParseRedirectSubstitutions::class,
+            ParseRedirectSubstitution::class,
         ];
     }
 }

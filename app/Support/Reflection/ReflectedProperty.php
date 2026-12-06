@@ -19,7 +19,7 @@ final class ReflectedProperty
 {
     use ReadsDeclaredAttributes;
 
-    private readonly DeclarationAttributes $declaredAttributes;
+    private readonly DeclarationAttributeList $declaredAttributes;
 
     /**
      * @var Option<DeclaredType>
@@ -32,7 +32,7 @@ final class ReflectedProperty
     public function __construct(private readonly ReflectionProperty $property, private readonly Closure $reflectorOf)
     {
         $label = "property {$property->getDeclaringClass()->getName()}::\${$property->getName()}";
-        $this->declaredAttributes = new DeclarationAttributes(fn () => $property->getAttributes(), $label);
+        $this->declaredAttributes = new DeclarationAttributeList(fn () => $property->getAttributes(), $label);
     }
 
     public function name(): string
@@ -208,7 +208,7 @@ final class ReflectedProperty
         return new Some(new DeclaredType($type));
     }
 
-    private function declaredAttributes(): DeclarationAttributes
+    private function declaredAttributes(): DeclarationAttributeList
     {
         return $this->declaredAttributes;
     }

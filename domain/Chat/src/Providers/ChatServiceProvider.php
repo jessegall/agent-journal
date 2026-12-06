@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Providers;
 
-use App\Access\Contracts\ReadEntitlements;
+use App\Access\Contracts\ReadEntitlementRegistry;
 use App\Access\Dtos\ReadEntitlement;
 use App\Agents\Models\AgentRestart;
 use App\Bus\FactCodecRegistry;
@@ -14,21 +14,21 @@ use App\Http\Layouts\Agents\AgentSheetPageLayout;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
 use App\Http\Pages\Profiles\Script\ProfileScriptPage;
 use App\Http\Sharing\ShellPropsRegistry;
-use App\Inboxes\Contracts\DepartingInboxes;
+use App\Inboxes\Contracts\DepartingInboxSource;
 use App\Inboxes\Contracts\InboxMemberPolicyRegistry as InboxMemberPolicyRegistryContract;
-use App\Inboxes\Contracts\InboxMemberRoutes;
+use App\Inboxes\Contracts\InboxMemberRouteRegistry;
 use App\Inboxes\Contracts\ProblemHandoff;
 use App\Notifications\Contracts\NotificationTargetRegistry as NotificationTargetRegistryContract;
 use App\Processes\Models\ProcessRun;
 use App\Support\ProjectCode;
-use App\Support\Types\TypeScriptProviders;
+use App\Support\Types\TypeScriptProviderRegistry;
 use Domain\Chat\Contracts\Docking\CardEncoder as CardEncoderContract;
 use Domain\Chat\Contracts\Docking\DestinationGate as DestinationGateContract;
 use Domain\Chat\Contracts\Docking\DockedSourceQuery as DockedSourceQueryContract;
 use Domain\Chat\Contracts\Docking\DockRegistry as DockRegistrationContract;
 use Domain\Chat\Contracts\Docking\FallbackDockFinder as FallbackDockFinderContract;
 use Domain\Chat\Dtos\DockedOutput;
-use Domain\Chat\Http\ChatReadProps;
+use Domain\Chat\Http\ChatPanelReader;
 use Domain\Chat\Http\Pages\Agents\AgentChatsPage;
 use Domain\Chat\Http\Pages\Agents\Sheets\AgentActivitySheetPage;
 use Domain\Chat\Http\Pages\Agents\Sheets\AgentTerminalSheetPage;
@@ -58,9 +58,9 @@ use Domain\Chat\Support\Docking\RunDockableProvider;
 use Domain\Chat\Support\Marks\ChatMarkRegistry;
 use Domain\Chat\Support\RunPresentationCodec;
 use Domain\Chat\Support\Wire\CardEncoder;
-use Domain\Chat\Support\Wire\DockNodeTypes;
+use Domain\Chat\Support\Wire\DockNodeTypeWriter;
 use Domain\Chat\Support\Wire\ElementMap;
-use Domain\Questions\Dtos\QuestionNotificationKeys;
+use Domain\Questions\Dtos\QuestionNotificationKey;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -74,14 +74,14 @@ final class ChatServiceProvider extends ServiceProvider
     {
         $this->registerDocking();
         $this->app->bind(ProblemHandoff::class, ChatProblemHandoff::class);
-        $this->app->bind(DepartingInboxes::class, ChatDepartureService::class);
+        $this->app->bind(DepartingInboxSource::class, ChatDepartureService::class);
     }
 
     public function boot(
         ShellPropsRegistry $shellProps,
-        ReadEntitlements $reads,
+        ReadEntitlementRegistry $reads,
         InboxMemberPolicyRegistryContract $members,
-        InboxMemberRoutes $memberRoutes,
+        InboxMemberRouteRegistry $memberRoutes,
         NotificationTargetRegistryContract $notificationTargets,
         DockRegistrationContract $docks,
         ChatMarkRegistry $marks,
@@ -107,7 +107,7 @@ final class ChatServiceProvider extends ServiceProvider
         FactCodecRegistry $codecs,
         HomeSourceRegistry $homeSources,
     ): void {
-        $shellProps->add(ChatReadProps::class);
+        $shellProps->add(ChatPanelReader::class);
         RecordChatMark::registerMarks($marks);
         $codecs->register(RunPresentationCodec::class);
         $homeSources->add(ChatHomeSource::class);
@@ -122,7 +122,7 @@ final class ChatServiceProvider extends ServiceProvider
         $this->app->bind(FallbackDockFinderContract::class, FallbackDockFinder::class);
         $this->app->singleton(ElementMap::class, ElementMap::standard(...));
         $this->app->singleton(ChatMarkRegistry::class);
-        $this->app->make(TypeScriptProviders::class)->add(DockNodeTypes::class);
+        $this->app->make(TypeScriptProviderRegistry::class)->add(DockNodeTypeWriter::class);
     }
 
     private function registerDockSources(DockRegistrationContract $docks): void
@@ -135,12 +135,12 @@ final class ChatServiceProvider extends ServiceProvider
 
     private function registerMembership(
         InboxMemberPolicyRegistryContract $members,
-        InboxMemberRoutes $routes,
+        InboxMemberRouteRegistry $routes,
         NotificationTargetRegistryContract $notificationTargets,
     ): void {
         $members->allow(MessagePinPolicy::class);
         $routes->open('chat.');
-        $notificationTargets->register(QuestionNotificationKeys::target(), QuestionNotificationTargetQuery::class);
+        $notificationTargets->register(QuestionNotificationKey::target(), QuestionNotificationTargetQuery::class);
     }
 
     private function registerPages(ChildPageRegistry $children): void

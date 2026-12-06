@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Enums;
 
-use App\Profiles\BuiltInAuthorizations;
+use App\Profiles\BuiltInAuthorizationCatalogue;
 
 /**
  * The built-in profile bases the tool contract is written for.
@@ -24,7 +24,7 @@ enum DiscoveryProfile: string
     public function toolClasses(): array|null
     {
         return match ($this) {
-            self::ScriptEditor => BuiltInAuthorizations::SCRIPT_EDITOR_TOOLS,
+            self::ScriptEditor => BuiltInAuthorizationCatalogue::SCRIPT_EDITOR_TOOLS,
             default => null,
         };
     }

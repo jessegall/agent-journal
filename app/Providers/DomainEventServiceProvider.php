@@ -11,17 +11,17 @@ use App\Bus\Exceptions\InvalidListener;
 use App\Bus\ListenerOwnership;
 use App\Bus\ListenerRegistry;
 use App\Domains\DomainRegistry;
-use App\Scripts\ScriptEvents;
+use App\Scripts\ScriptEventCatalogue;
 use App\Scripts\States\ProfileScriptState;
-use App\States\Declarations\BehaviourTypes;
+use App\States\Declarations\BehaviourTypeRegistry;
 use App\States\Declarations\StateEventDeclaration;
-use App\States\Declarations\StateEvents;
+use App\States\Declarations\StateEventRegistry;
 use App\States\Declarations\StateMethod;
-use App\States\Declarations\StateMethods;
+use App\States\Declarations\StateMethodRegistry;
 use App\States\Engine\Enums\ListenerLane;
-use App\States\StateListenerDeclarations;
-use App\States\StateTypes;
-use App\Support\Bootstrap\CoreListenerFolders;
+use App\States\StateListenerDeclarationCollector;
+use App\States\StateTypeRegistryCache;
+use App\Support\Bootstrap\CoreListenerFolderList;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Registration\ListenerRegistration;
@@ -56,14 +56,14 @@ final class DomainEventServiceProvider extends EventServiceProvider
     {
         parent::register();
 
-        $this->app->singleton(ScriptEvents::class, fn () => $this->scriptEvents());
+        $this->app->singleton(ScriptEventCatalogue::class, fn () => $this->scriptEvents());
     }
 
-    private function scriptEvents(): ScriptEvents
+    private function scriptEvents(): ScriptEventCatalogue
     {
         $ownership = $this->listenerOwnership();
 
-        return new ScriptEvents($ownership);
+        return new ScriptEventCatalogue($ownership);
     }
 
     public function boot(): void
@@ -140,7 +140,7 @@ final class DomainEventServiceProvider extends EventServiceProvider
             }
         }
 
-        $this->app->instance(StateEvents::class, $states);
+        $this->app->instance(StateEventRegistry::class, $states);
         $dispatcher = $this->app->make(Dispatcher::class);
 
         foreach ($states->eventClasses() as $event) {
@@ -153,22 +153,22 @@ final class DomainEventServiceProvider extends EventServiceProvider
         }
     }
 
-    private function stateEvents(): StateEvents
+    private function stateEvents(): StateEventRegistry
     {
         $ownership = $this->listenerOwnership();
         $reflectors = $this->app->make(ReflectorFactory::class);
 
         $files = $this->app->make(FileService::class);
-        $behaviours = new BehaviourTypes($reflectors, $files);
-        $declarations = new StateListenerDeclarations($ownership, $reflectors, $behaviours);
-        $snapshot = $this->app->make(StateTypes::class)->registrationSnapshot();
+        $behaviours = new BehaviourTypeRegistry($reflectors, $files);
+        $declarations = new StateListenerDeclarationCollector($ownership, $reflectors, $behaviours);
+        $snapshot = $this->app->make(StateTypeRegistryCache::class)->registrationSnapshot();
 
-        $native = $declarations->declarations($snapshot, $this->app->make(StateMethods::class));
+        $native = $declarations->declarations($snapshot, $this->app->make(StateMethodRegistry::class));
         $scripted = StateMethod::scripted(ProfileScriptState::class, 'handleFact');
-        $events = $this->app->make(ScriptEvents::class)->events;
+        $events = $this->app->make(ScriptEventCatalogue::class)->events;
 
         $classes = array_values($events);
-        $scriptType = StateTypes::keyOf(ProfileScriptState::class);
+        $scriptType = StateTypeRegistryCache::keyOf(ProfileScriptState::class);
 
         $scriptDeclarations = array_map(
             fn (string $event) => new StateEventDeclaration($event, $scripted, ListenerOwnership::CORE, $scriptType),
@@ -254,7 +254,7 @@ final class DomainEventServiceProvider extends EventServiceProvider
         $added = Option::fromValue(self::$eventDiscoveryPaths)->getOrElse([]);
 
         return [
-            ...CoreListenerFolders::all(),
+            ...CoreListenerFolderList::all(),
             ...iterator_to_array($added, false),
         ];
     }

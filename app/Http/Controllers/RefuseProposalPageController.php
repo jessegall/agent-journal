@@ -6,7 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Http\Requests\Processes\ReviewRequest;
-use App\Http\Responses\Processes\ReviewResponses;
+use App\Http\Responses\Processes\ReviewResponder;
 use App\Shell\Commands\RefuseRuleProposal\RefuseRuleProposalCommand;
 use Illuminate\Http\RedirectResponse;
 
@@ -16,7 +16,7 @@ use Illuminate\Http\RedirectResponse;
 final readonly class RefuseProposalPageController
 {
     #[DispatchesCommand(RefuseRuleProposalCommand::class)]
-    public function __invoke(ReviewRequest $form, string $proposal, ReviewResponses $review): RedirectResponse
+    public function __invoke(ReviewRequest $form, string $proposal, ReviewResponder $review): RedirectResponse
     {
         return $review->run(new RefuseRuleProposalCommand($proposal, $form->toData()->reason));
     }

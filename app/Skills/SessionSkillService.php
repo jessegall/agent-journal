@@ -15,7 +15,7 @@ use App\Skills\Models\SkillGeneration;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Permissions;
+use App\Support\Files\Enums\Permission;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Resolver\Attributes\Resolver;
 
@@ -29,7 +29,7 @@ final readonly class SessionSkillService
     public function __construct(
         private FileService $files,
         private SkillRepository $skills,
-        private SkillSelection $selection,
+        private SelectedSkillList $selection,
         private DriverService $drivers,
         #[Resolver]
         private SkillGenerationResolver $skillGenerationResolver,
@@ -42,7 +42,7 @@ final readonly class SessionSkillService
     public function hand(AgentSession $session): FilePath
     {
         $folder = FilePath::in(RootFolder::SessionSkills, $session->id);
-        $this->files->makeFolder($folder, Permissions::Shared);
+        $this->files->makeFolder($folder, Permission::Shared);
         $ready = $this->skillGenerationResolver->withScope(new ReadyGenerationScope())->optional()->resolve();
 
         if ($ready->isEmpty()) {
@@ -56,18 +56,18 @@ final readonly class SessionSkillService
         return $folder;
     }
 
-    public function handToTerminal(AgentSession $session): SessionSkillFiles
+    public function handToTerminal(AgentSession $session): SessionSkillFileWriter
     {
         $ready = $this->skillGenerationResolver->withScope(new ReadyGenerationScope())->optional()->resolve();
 
         if ($ready->isEmpty()) {
-            return SessionSkillFiles::none();
+            return SessionSkillFileWriter::none();
         }
 
         return $this->selectFor($session, $ready->get());
     }
 
-    private function selectFor(AgentSession $session, SkillGeneration $generation): SessionSkillFiles
+    private function selectFor(AgentSession $session, SkillGeneration $generation): SessionSkillFileWriter
     {
         $keys = $this->selectedKeys($session, $generation);
 
@@ -75,7 +75,7 @@ final readonly class SessionSkillService
             $session->handSkills($generation, $keys, $this->mandatoryAmong($keys, $session));
         }
 
-        return SessionSkillFiles::of($session, $generation);
+        return SessionSkillFileWriter::of($session, $generation);
     }
 
     /**
@@ -123,14 +123,14 @@ final readonly class SessionSkillService
         return array_values(array_intersect($keys, $mandatoryKeys));
     }
 
-    private function writeSelection(FilePath $folder, SessionSkillFiles $selected): void
+    private function writeSelection(FilePath $folder, SessionSkillFileWriter $selected): void
     {
         $this->files->deleteFolder($folder, Depth::levels(2));
-        $this->files->makeFolder($folder, Permissions::Shared);
+        $this->files->makeFolder($folder, Permission::Shared);
 
         foreach ($selected->files as $path => $bytes) {
             $file = $folder->child($path);
-            $this->files->makeFolder($file->parent(), Permissions::Shared);
+            $this->files->makeFolder($file->parent(), Permission::Shared);
             $this->files->write($file, $bytes);
         }
     }

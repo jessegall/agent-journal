@@ -17,7 +17,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -37,7 +37,7 @@ use PhpOption\Option;
  * @method static ShareMemberResolver<Option<ShareMember>> & OptionResolver<ShareMember> optionalById(string $id)
  * @method static ShareMemberResolver<Collection<int, ShareMember>> & CollectionResolver<ShareMember> manyById(string ...$ids)
  * @method static ShareMemberResolver<LengthAwarePaginator<int, ShareMember>> & PaginatorResolver<ShareMember> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<ShareMember, ShareMemberResolver<ShareMember> & RecordResolver<ShareMember>, ShareMemberResolver<Option<ShareMember>> & OptionResolver<ShareMember>, ShareMemberResolver<Collection<int, ShareMember>> & CollectionResolver<ShareMember>, ShareMemberResolver<LengthAwarePaginator<int, ShareMember>> & PaginatorResolver<ShareMember>> currentFor(Share $share)
+ * @method static ScopedRecordSelection<ShareMember, ShareMemberResolver<ShareMember> & RecordResolver<ShareMember>, ShareMemberResolver<Option<ShareMember>> & OptionResolver<ShareMember>, ShareMemberResolver<Collection<int, ShareMember>> & CollectionResolver<ShareMember>, ShareMemberResolver<LengthAwarePaginator<int, ShareMember>> & PaginatorResolver<ShareMember>> currentFor(Share $share)
  * @method static ShareMemberResolver<list<string>> approvedLinkIdsFor(Share $share)
  * @method static ShareMemberResolver<bool> isApprovedInLiveShare(RecordIdentity $record)
  * @method static ShareMemberResolver<bool> isApprovedOverLiveLink(Share $share, RecordIdentity $source, RecordIdentity $target)
@@ -53,9 +53,9 @@ class ShareMemberResolver extends ModelResolver implements SubjectResolver
     /**
      * The members the share's current scope still approves.
      *
-     * @return ScopedRecords<ShareMember, ShareMemberResolver<ShareMember> & RecordResolver<ShareMember>, ShareMemberResolver<Option<ShareMember>> & OptionResolver<ShareMember>, ShareMemberResolver<Collection<int, ShareMember>> & CollectionResolver<ShareMember>, ShareMemberResolver<LengthAwarePaginator<int, ShareMember>> & PaginatorResolver<ShareMember>>
+     * @return ScopedRecordSelection<ShareMember, ShareMemberResolver<ShareMember> & RecordResolver<ShareMember>, ShareMemberResolver<Option<ShareMember>> & OptionResolver<ShareMember>, ShareMemberResolver<Collection<int, ShareMember>> & CollectionResolver<ShareMember>, ShareMemberResolver<LengthAwarePaginator<int, ShareMember>> & PaginatorResolver<ShareMember>>
      */
-    protected static function scopeCurrentFor(Share $share): ScopedRecords
+    protected static function scopeCurrentFor(Share $share): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofScope($share)->stillApproved()->oldestFirst());
     }

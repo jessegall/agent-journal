@@ -21,6 +21,6 @@ final readonly class ConsumedPreview
         public ShareGatewayConfiguration $configuration,
         public RecordIdentity $root,
         public array $selection,
-        public ShareCandidates $candidates,
+        public ShareCandidateReader $candidates,
     ) {}
 }

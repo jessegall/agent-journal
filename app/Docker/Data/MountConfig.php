@@ -26,7 +26,7 @@ final class MountConfig extends Data
         #[MapOutputName('ReadOnly')]
         public readonly bool $isReadOnly,
         #[MapOutputName('BindOptions')]
-        public readonly BindOptions|Optional $bindOptions,
+        public readonly BindOption|Optional $bindOptions,
     ) {}
 
     public static function fromMount(Mount $mount): self
@@ -45,10 +45,10 @@ final class MountConfig extends Data
         };
     }
 
-    private static function bindOptionsOf(Mount $mount): BindOptions|Optional
+    private static function bindOptionsOf(Mount $mount): BindOption|Optional
     {
         return match ($mount->type) {
-            MountType::Bind => new BindOptions(true),
+            MountType::Bind => new BindOption(true),
             MountType::Volume, MountType::Tmpfs => Optional::create(),
         };
     }

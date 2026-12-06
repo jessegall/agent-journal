@@ -1,0 +1,197 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Sessions\States\Support;
+
+use App\Domains\Contracts\DomainAvailability;
+use App\Domains\DomainRegistry;
+use App\Sessions\Exceptions\InvalidBaseState;
+use App\States\AgentState;
+use App\States\Contracts\Work\BaseState;
+use App\States\Data\StackTarget;
+use App\States\Frames\Frame;
+use App\States\RootState;
+use App\States\StartPayloads\SessionStart;
+use App\States\StateBuilder;
+use App\States\StateLoading\StatePropertyAccess;
+use App\States\StateTypeRegistryCache;
+use App\Support\Reflection\Contracts\ReflectorFactory;
+use App\Support\Storage\FrameRecord;
+use App\Support\Storage\FrameRecordList;
+use App\Support\Time\Contracts\ServerClock;
+use Illuminate\Support\Str;
+
+/**
+ * Constructs and upgrades base frames without starting or changing a session.
+ */
+final readonly class SessionBaseStateFactory
+{
+    /**
+     * @param  list<class-string<AgentState>>  $baseStates
+     */
+    public function __construct(
+        private ServerClock $clock,
+        private StateTypeRegistryCache $types,
+        private StateBuilder $states,
+        private DomainRegistry $domains,
+        private DomainAvailability $availability,
+        private array $baseStates,
+        private ReflectorFactory $reflectors,
+    ) {}
+
+    /**
+     * @return list<AgentState>
+     */
+    public function statesFor(StackTarget $target): array
+    {
+        $start = new SessionStart($target);
+
+        return array_map(fn (string $class) => $this->states->makeAs($class, $start), $this->baseStateClasses());
+    }
+
+    /**
+     * @param  list<AgentState>  $states
+     */
+    public function framesFor(array $states): FrameRecordList
+    {
+        $locations = array_keys($states);
+
+        $frames = array_map(
+            fn (AgentState $state, int $location) => $this->baseFrameOf($state, $location === 0),
+            $states,
+            $locations,
+        );
+
+        return new FrameRecordList($frames);
+    }
+
+    /**
+     * Adds the root and any enabled base frames missing from the stored stack.
+     */
+    public function rooted(FrameRecordList $records, StackTarget $target): FrameRecordList
+    {
+        $start = new SessionStart($target);
+
+        $rooted = $this->rootedRecords($records, $start);
+
+        $stored = $rooted->all();
+        $ordered = $this->orderedFrames($stored, $start);
+
+        if ($ordered === $stored) {
+            return $rooted;
+        }
+
+        return new FrameRecordList($ordered);
+    }
+
+    /**
+     * The root first, then the base states the enabled domains contribute, then the rest of the configured ones.
+     *
+     * @return list<class-string<AgentState>>
+     */
+    private function baseStateClasses(): array
+    {
+        $classes = [
+            $this->baseStates[0],
+            ...$this->contributedBaseStates(),
+            ...array_slice($this->baseStates, 1),
+        ];
+
+        $keys = [];
+
+        foreach ($classes as $class) {
+            if (! $this->reflectors->is($class, BaseState::class) || ! StateBuilder::startsFrom($class, SessionStart::class)) {
+                throw InvalidBaseState::for($class);
+            }
+
+            $key = StateTypeRegistryCache::keyOf($class);
+
+            if (isset($keys[$key])) {
+                throw InvalidBaseState::repeated($key);
+            }
+
+            $keys[$key] = true;
+        }
+
+        return $classes;
+    }
+
+    /**
+     * @return list<class-string<AgentState>>
+     */
+    private function contributedBaseStates(): array
+    {
+        $contributed = [];
+
+        foreach ($this->domains->all() as $domain) {
+            if ($this->availability->isEnabled($domain->name)) {
+                $contributed = [
+                    ...$contributed,
+                    ...$domain->baseStates(),
+                ];
+            }
+        }
+
+        return $contributed;
+    }
+
+    /**
+     * @param  class-string<AgentState>  $state
+     */
+    private function baseFrameOfClass(string $state, SessionStart $start, bool $isBottom): FrameRecord
+    {
+        return $this->baseFrameOf($this->states->makeAs($state, $start), $isBottom);
+    }
+
+    private function baseFrameOf(AgentState $state, bool $isBottom): FrameRecord
+    {
+        $type = $this->types->registry()->typeOf($state);
+        $subject = Frame::subjectOf($state);
+        $values = StatePropertyAccess::of($state);
+
+        return new FrameRecord(
+            (string) Str::ulid(),
+            $type->key,
+            $subject,
+            $isBottom,
+            $type->schemaVersion,
+            $this->clock->now(),
+            $values,
+        );
+    }
+
+    private function rootedRecords(FrameRecordList $records, SessionStart $start): FrameRecordList
+    {
+        if ($records->hasBottomOf(StateTypeRegistryCache::keyOf(RootState::class))) {
+            return $records;
+        }
+
+        return $records->withRootBelow($this->baseFrameOf($this->states->makeAs(RootState::class, $start), true));
+    }
+
+    /**
+     * @param  list<FrameRecord>  $stored
+     * @return list<FrameRecord>
+     */
+    private function orderedFrames(array $stored, SessionStart $start): array
+    {
+        $bases = [];
+
+        foreach ($this->baseStateClasses() as $position => $class) {
+            $key = StateTypeRegistryCache::keyOf($class);
+            $base = array_find($stored, fn (FrameRecord $record) => $record->typeKey === $key);
+            $bases[$key] = $base ?? $this->baseFrameOfClass($class, $start, $position === 0);
+        }
+
+        $work = array_filter($stored, fn (FrameRecord $record) => ! isset($bases[$record->typeKey]));
+
+        $baseFrames = array_values($bases);
+        $workFrames = array_values($work);
+
+        return [
+            ...$baseFrames,
+            ...$workFrames,
+        ];
+    }
+}

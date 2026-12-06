@@ -6,7 +6,7 @@ namespace Domain\Tasks\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Domain\Tasks\Commands\FocusTask\FocusTaskCommand;
 use Domain\Tasks\Support\Mcp\TaskReadResult;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -28,7 +28,7 @@ final class FocusTaskTool extends TaskWriteTool
         return [TaskReadResult::ID_ARGUMENT => $this->recordIdArgument($schema)];
     }
 
-    protected function command(ToolArguments $arguments): FocusTaskCommand
+    protected function command(ToolArgumentSet $arguments): FocusTaskCommand
     {
         return new FocusTaskCommand($arguments->ulid(TaskReadResult::ID_ARGUMENT));
     }

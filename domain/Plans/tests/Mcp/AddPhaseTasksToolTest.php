@@ -7,9 +7,9 @@ namespace Domain\Plans\Tests\Mcp;
 use Domain\Plans\Commands\AddPhaseTasks\AddPhaseTasksCommand;
 use Domain\Plans\Mcp\Tools\AddPhaseTasksTool;
 use Domain\Plans\PlansDomain;
-use Domain\Plans\Tests\Fixtures\PlanFixtures;
+use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\Fixtures\TestPlan;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
@@ -32,11 +32,11 @@ final class AddPhaseTasksToolTest extends McpToolEntryTestCase
         $start = $journal->owner()->signedStart('Planner');
 
         $phase = $journal->fixtures(
-            PlanFixtures::class,
+            PlanFixtureBuilder::class,
         )->plan('Release')->withPlan('Release', fn (TestPlan $plan) => $plan
             ->addPhase('Design'))->phaseCalled('Design');
 
-        $task = $journal->fixtures(TaskFixtures::class)->createTask('Ship the dock');
+        $task = $journal->fixtures(TaskFixtureBuilder::class)->createTask('Ship the dock');
 
         return ToolCall::by($start)
             ->arguments([

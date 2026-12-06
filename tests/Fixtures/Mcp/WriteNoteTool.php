@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Mcp;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalWriteTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -27,7 +27,7 @@ final class WriteNoteTool extends JournalWriteTool
         return ['text' => $schema->string()->required()];
     }
 
-    protected function command(ToolArguments $arguments): WriteNoteCommand
+    protected function command(ToolArgumentSet $arguments): WriteNoteCommand
     {
         return new WriteNoteCommand($arguments->text('text'));
     }

@@ -13,7 +13,7 @@ use Tests\Support\Seeding\TestJournal;
 final readonly class TestDocument
 {
     public function __construct(
-        private DocumentFixtures $documents,
+        private DocumentFixtureBuilder $documents,
         private TestJournal $journal,
         private string $name,
     ) {}

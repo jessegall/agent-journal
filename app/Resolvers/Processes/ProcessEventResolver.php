@@ -15,7 +15,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -34,7 +34,7 @@ use PhpOption\Option;
  * @method static ProcessEventResolver<Option<ProcessEvent>> & OptionResolver<ProcessEvent> optionalById(string $id)
  * @method static ProcessEventResolver<Collection<int, ProcessEvent>> & CollectionResolver<ProcessEvent> manyById(string ...$ids)
  * @method static ProcessEventResolver<LengthAwarePaginator<int, ProcessEvent>> & PaginatorResolver<ProcessEvent> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<ProcessEvent, ProcessEventResolver<ProcessEvent> & RecordResolver<ProcessEvent>, ProcessEventResolver<Option<ProcessEvent>> & OptionResolver<ProcessEvent>, ProcessEventResolver<Collection<int, ProcessEvent>> & CollectionResolver<ProcessEvent>, ProcessEventResolver<LengthAwarePaginator<int, ProcessEvent>> & PaginatorResolver<ProcessEvent>> atSequence(ProcessRun $run, int $sequence)
+ * @method static ScopedRecordSelection<ProcessEvent, ProcessEventResolver<ProcessEvent> & RecordResolver<ProcessEvent>, ProcessEventResolver<Option<ProcessEvent>> & OptionResolver<ProcessEvent>, ProcessEventResolver<Collection<int, ProcessEvent>> & CollectionResolver<ProcessEvent>, ProcessEventResolver<LengthAwarePaginator<int, ProcessEvent>> & PaginatorResolver<ProcessEvent>> atSequence(ProcessRun $run, int $sequence)
  * @method static ProcessEventResolver<int> nextSequenceFor(ProcessRun $run)
  * @method static ProcessEventResolver<Option<ProcessEvent>> atSequenceFor(ProcessRun $run, int $sequence)
  */
@@ -48,9 +48,9 @@ class ProcessEventResolver extends ModelResolver implements SubjectResolver
     /**
      * The run's event at this sequence; none before it.
      *
-     * @return ScopedRecords<ProcessEvent, ProcessEventResolver<ProcessEvent> & RecordResolver<ProcessEvent>, ProcessEventResolver<Option<ProcessEvent>> & OptionResolver<ProcessEvent>, ProcessEventResolver<Collection<int, ProcessEvent>> & CollectionResolver<ProcessEvent>, ProcessEventResolver<LengthAwarePaginator<int, ProcessEvent>> & PaginatorResolver<ProcessEvent>>
+     * @return ScopedRecordSelection<ProcessEvent, ProcessEventResolver<ProcessEvent> & RecordResolver<ProcessEvent>, ProcessEventResolver<Option<ProcessEvent>> & OptionResolver<ProcessEvent>, ProcessEventResolver<Collection<int, ProcessEvent>> & CollectionResolver<ProcessEvent>, ProcessEventResolver<LengthAwarePaginator<int, ProcessEvent>> & PaginatorResolver<ProcessEvent>>
      */
-    protected static function scopeAtSequence(ProcessRun $run, int $sequence): ScopedRecords
+    protected static function scopeAtSequence(ProcessRun $run, int $sequence): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofRun($run)->atSequence($sequence));
     }

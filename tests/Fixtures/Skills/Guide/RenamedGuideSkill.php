@@ -8,7 +8,7 @@ use App\Skills\Support\Reads\Data\MarkdownExcerpt;
 use App\Skills\Conditions\SkillConditionFactory;
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Dtos\SkillSections;
+use App\Skills\Dtos\SkillSectionList;
 use App\Skills\Data\SkillSection;
 
 /**
@@ -45,9 +45,9 @@ final readonly class RenamedGuideSkill implements Skill
         return SkillConditionFactory::everyone();
     }
 
-    public function sections(): SkillSections
+    public function sections(): SkillSectionList
     {
-        return SkillSections::listed(
+        return SkillSectionList::listed(
             SkillSection::text('purpose', 'Purpose', "A guide to retrying.\r\n"),
             SkillSection::markdown('retry', 'Retrying', MarkdownExcerpt::heading($this->file, $this->headingPath)),
         );

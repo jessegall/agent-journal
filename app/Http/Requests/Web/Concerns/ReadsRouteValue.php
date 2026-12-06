@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Web\Concerns;
 
-use App\Http\Requests\Web\RouteValues;
+use App\Http\Requests\Web\RouteValueReader;
 
 /**
  * Reads a route parameter of the request's route, such as the record a page is about.
@@ -18,6 +18,6 @@ trait ReadsRouteValue
 
     protected function routeText(string $parameter): string
     {
-        return RouteValues::textOf($this, $parameter);
+        return RouteValueReader::textOf($this, $parameter);
     }
 }

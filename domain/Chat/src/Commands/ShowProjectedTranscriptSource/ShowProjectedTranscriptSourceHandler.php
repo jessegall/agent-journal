@@ -8,12 +8,12 @@ use App\Records\Contracts\AuthoredModel;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Exceptions\ChatSourceRefused;
-use Domain\Chat\Support\ChatEntries;
+use Domain\Chat\Support\ChatEntryRecorder;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
 final readonly class ShowProjectedTranscriptSourceHandler extends ChatCommandHandler
 {
-    public function __construct(private ServerClock $clock, private ChatEntries $entries) {}
+    public function __construct(private ServerClock $clock, private ChatEntryRecorder $entries) {}
 
     /**
      * Adds the row that shows the source, read without any viewer's scope since the projection admitted it; answers the

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\UnitTestDatabaseTraits;
+use Tests\Architecture\Support\UnitTestDatabaseTraitScan;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -16,7 +16,7 @@ final class UnitTestsTest extends TestCase
 {
     public function test_no_unit_test_uses_a_database_trait(): void
     {
-        $this->assertNoResults(new UnitTestDatabaseTraits(base_path())->users());
+        $this->assertNoResults(new UnitTestDatabaseTraitScan(base_path())->users());
     }
 
     public function test_a_unit_test_with_a_database_trait_is_listed(): void
@@ -25,7 +25,7 @@ final class UnitTestsTest extends TestCase
             [
                 'tests/Unit/DatabaseUnitTest.php',
             ],
-            self::locationsOf(new UnitTestDatabaseTraits(base_path('tests/Fixtures/UnitTests'))->users()),
+            self::locationsOf(new UnitTestDatabaseTraitScan(base_path('tests/Fixtures/UnitTests'))->users()),
         );
     }
 }

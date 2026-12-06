@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Inboxes\Commands\OpenInbox;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Inboxes\Dtos\InboxMembers;
+use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\InboxAccess;
 use App\Inboxes\InboxMembershipService;
 
@@ -18,7 +18,7 @@ final readonly class OpenInboxHandler implements CommandHandler
 
     public function handle(OpenInboxCommand $command): string
     {
-        $members = InboxMembers::of($command->members);
+        $members = InboxMemberGroup::of($command->members);
         $this->access->assertCanOpen($command->dispatchedBy(), $members);
 
         return $this->addresses->open($members, $command->title)->id;

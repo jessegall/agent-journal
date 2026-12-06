@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\ListPage;
 
-use App\Http\Projects\ProjectChoices;
+use App\Http\Projects\ProjectChoiceReader;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Data\ProjectData;
 use App\Projects\Dtos\ProjectOwner;
@@ -27,7 +27,7 @@ final class ProjectItemLabel
 
     public function __construct(
         private readonly CurrentProject $projects,
-        private readonly ProjectChoices $choices,
+        private readonly ProjectChoiceReader $choices,
     ) {}
 
     public function labelFor(ProjectOwner $owner): string|null

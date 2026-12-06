@@ -10,7 +10,7 @@ use App\States\StackTransaction;
 use App\States\UserStack;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 use Tests\TestCase;
 
 /**
@@ -23,7 +23,7 @@ final class StackTransactionRunnerContractsTest extends TestCase
 
     public function test_each_stack_contract_resolves_to_its_core_implementation(): void
     {
-        $this->journal->actAsAgentIds(TestIds::of(1), TestIds::of(10));
+        $this->journal->actAsAgentIds(TestId::of(1), TestId::of(10));
 
         $this->assertInstanceOf(UserStack::class, $this->app->make(UserStackContract::class));
         $this->assertInstanceOf(StackTransaction::class, $this->app->make(StackTransactionRunner::class));

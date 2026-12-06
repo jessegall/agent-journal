@@ -23,7 +23,7 @@ use Domain\Chat\Support\Cards\ComposedCard;
  */
 final readonly class LinkCardDockableProvider implements DockableProvider
 {
-    public function __construct(private RecordRepository $records, private DeclaredPageRoutes $pages) {}
+    public function __construct(private RecordRepository $records, private DeclaredPageRouteResolver $pages) {}
 
     public function requireReadable(DockDefinition $definition, string $id): Dockable
     {

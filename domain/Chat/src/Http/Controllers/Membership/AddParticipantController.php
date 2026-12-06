@@ -7,7 +7,7 @@ namespace Domain\Chat\Http\Controllers\Membership;
 use App\Actors\ActorReference;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use App\Inboxes\Commands\JoinInbox\JoinInboxCommand;
 use Domain\Chat\Data\ParticipantInput;
 use Domain\Chat\Support\ChatCatalogue;
@@ -23,7 +23,7 @@ final readonly class AddParticipantController
         ParticipantInput $input,
         ChatCatalogue $chats,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $chats->assertEdits($input->inboxId);
         $commands->run(new JoinInboxCommand($input->inboxId, ActorReference::fromText($input->participant)));

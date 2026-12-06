@@ -6,7 +6,7 @@ namespace App\Scripts\Data;
 
 use App\Profiles\Dtos\ProfileDefinition;
 use App\Profiles\Enums\ScriptOperandType;
-use App\Scripts\Contracts\InstructionRefusals;
+use App\Scripts\Contracts\InstructionRefusalCheck;
 use App\Scripts\Dtos\ObjectRead;
 use App\Scripts\Enums\LogicOperator;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -65,7 +65,7 @@ final class LogicalOperand extends ScriptCondition
         return ObjectRead::value(! $shortCircuit);
     }
 
-    public function refusalFor(InstructionRefusals $refusals, ProfileDefinition $profile, string $keyword): string|null
+    public function refusalFor(InstructionRefusalCheck $refusals, ProfileDefinition $profile, string $keyword): string|null
     {
         foreach ($this->terms as $term) {
             $refusal = $term->refusalFor($refusals, $profile, $keyword);

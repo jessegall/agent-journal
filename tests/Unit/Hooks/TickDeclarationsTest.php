@@ -6,8 +6,8 @@ namespace Tests\Unit\Hooks;
 
 use App\Records\Commands\UnlinkRecords\UnlinkRecordsCommand;
 use App\States\Data\StackTarget;
-use App\States\Engine\Support\Exceptions\TooManyTickCommands;
-use App\States\Engine\Support\Ticks\TickCommands;
+use App\States\Engine\Support\Exceptions\TickCommandLimitExceeded;
+use App\States\Engine\Support\Ticks\TickCommandList;
 use App\States\Engine\Ticks\ElapsedTime;
 use App\States\Engine\Ticks\TickContext;
 use App\States\StateCatalog\StateTypeRegistry;
@@ -20,7 +20,7 @@ use Tests\Fixtures\Hooks\Ticks\ScriptedOccurrenceGuard;
 use Tests\Fixtures\Hooks\Ticks\ScriptedTickState;
 use Tests\Fixtures\Hooks\Ticks\TickState;
 use Tests\Fixtures\Hooks\Ticks\UnreadState;
-use Tests\Support\TestActors;
+use Tests\Support\TestActorFactory;
 
 /**
  * A state type ticks only when its state class carries the Ticks attribute; a tick answers a few
@@ -43,10 +43,10 @@ final class TickDeclarationsTest extends TestCase
     {
         $commands = array_map(fn (int $number) => $this->command($number), range(1, 10));
 
-        $this->assertSame($commands, TickCommands::of(...$commands)->all());
-        $this->assertTrue(TickCommands::none()->isEmpty());
-        $this->expectException(TooManyTickCommands::class);
-        TickCommands::of(...[...$commands, $this->command(11)]);
+        $this->assertSame($commands, TickCommandList::of(...$commands)->all());
+        $this->assertTrue(TickCommandList::none()->isEmpty());
+        $this->expectException(TickCommandLimitExceeded::class);
+        TickCommandList::of(...[...$commands, $this->command(11)]);
     }
 
     public function test_the_tick_context_has_exactly_four_public_fields(): void
@@ -71,8 +71,8 @@ final class TickDeclarationsTest extends TestCase
     private function command(int $number): UnlinkRecordsCommand
     {
         return new UnlinkRecordsCommand(
-            TestActors::record('tasks.task', $number),
-            TestActors::record('tasks.task', $number + 100),
+            TestActorFactory::record('tasks.task', $number),
+            TestActorFactory::record('tasks.task', $number + 100),
         );
     }
 }

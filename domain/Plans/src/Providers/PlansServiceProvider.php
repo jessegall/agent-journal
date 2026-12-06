@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Providers;
 
-use App\Access\Contracts\ReadEntitlements;
+use App\Access\Contracts\ReadEntitlementRegistry;
 use App\Access\Dtos\ReadEntitlement;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Contracts\RecordHolderLabel;
@@ -23,8 +23,8 @@ use Domain\Plans\Models\Plan;
 use Domain\Plans\Policies\PlanPolicy;
 use Domain\Plans\Repositories\PlanRepository;
 use Domain\Plans\Support\PhaseTiming;
-use Domain\Plans\Support\PlanChanges;
-use Domain\Plans\Support\PlanSummaries;
+use Domain\Plans\Support\PlanChangeReader;
+use Domain\Plans\Support\PlanSummaryReader;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Routing\Redirector;
@@ -46,15 +46,15 @@ final class PlansServiceProvider extends ServiceProvider
     public function boot(
         ChildPageRegistry $children,
         ExceptionHandler $exceptions,
-        ReadEntitlements $reads,
+        ReadEntitlementRegistry $reads,
         RecordSummaryRegistryContract $summaries,
         ChangeFeed $changes,
     ): void {
-        $changes->register(PlanChanges::class);
+        $changes->register(PlanChangeReader::class);
 
         $readGrant = ReadEntitlement::grant(PlanPolicy::class);
 
-        $summaries->register(Plan::linkType(), PlanSummaries::class);
+        $summaries->register(Plan::linkType(), PlanSummaryReader::class);
         $this->declareReads($reads, $readGrant);
 
         // A missing plan is not found; a refused start is a form error on the start button.
@@ -74,7 +74,7 @@ final class PlansServiceProvider extends ServiceProvider
         $this->registerChildPages($children);
     }
 
-    private function declareReads(ReadEntitlements $reads, ReadEntitlement $grant): void
+    private function declareReads(ReadEntitlementRegistry $reads, ReadEntitlement $grant): void
     {
         $reads->declare('plans_read', $grant);
         $reads->declare('plans_list', $grant);

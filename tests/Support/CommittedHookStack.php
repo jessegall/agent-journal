@@ -15,10 +15,10 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentStackRecord;
 use App\Agents\SignedCall;
-use App\Drivers\Hooks\DriverCapabilities;
-use App\Drivers\Hooks\DriverReplies;
+use App\Drivers\Hooks\DriverCapability;
+use App\Drivers\Hooks\DriverReplyShape;
 use App\Drivers\Hooks\Enums\RewriteSupport;
-use App\Drivers\Inputs\Dtos\StopDetails;
+use App\Drivers\Inputs\Dtos\StopDetail;
 use App\Http\Hooks\AgentStateMachine;
 use App\Processes\Contracts\ShellCommandParser;
 use App\Processes\Enums\ShellDialect;
@@ -29,8 +29,8 @@ use App\States\StackTransaction;
 use App\Support\Inputs\Data\HookIdentity;
 use App\Support\Storage\FrameRecord;
 use Carbon\CarbonImmutable;
-use Tests\Fixtures\Hooks\InMemoryTasks;
 use Tests\Fixtures\Hooks\InMemoryTaskState;
+use Tests\Fixtures\Hooks\InMemoryTaskStore;
 use Tests\Fixtures\Hooks\ListedCommandParser;
 use Tests\Fixtures\Hooks\MessageState;
 use Tests\Fixtures\Hooks\RewriteState;
@@ -45,7 +45,7 @@ trait CommittedHookStack
     use RefreshHookDatabase;
     use RegistersTestStates;
 
-    protected InMemoryTasks $tasks;
+    protected InMemoryTaskStore $tasks;
 
     protected StackTarget $target;
 
@@ -62,8 +62,8 @@ trait CommittedHookStack
         $this->emptyTables(...self::committedTables());
         config(['journal.processes.runner' => true]);
         $this->target = $this->startedTarget();
-        $this->tasks = new InMemoryTasks([42, 43]);
-        $this->app->instance(InMemoryTasks::class, $this->tasks);
+        $this->tasks = new InMemoryTaskStore([42, 43]);
+        $this->app->instance(InMemoryTaskStore::class, $this->tasks);
         $this->app->scoped(ShellCommandParser::class, fn () => new ListedCommandParser());
         $this->registerTestState('test.tasks', InMemoryTaskState::class);
         $this->registerTestState('guide', ScriptedState::class);
@@ -82,12 +82,12 @@ trait CommittedHookStack
      */
     private function startedTarget(): StackTarget
     {
-        $agent = Agent::query()->find(TestIds::of(1)) ?? new Agent()->forceFill([
+        $agent = Agent::query()->find(TestId::of(1)) ?? new Agent()->forceFill([
             'name' => 'Hook agent',
             'profile_key' => 'agent',
-            'project_id' => TestProjects::local()->id,
+            'project_id' => TestProjectFactory::local()->id,
         ]);
-        $agent->id = TestIds::of(1);
+        $agent->id = TestId::of(1);
         $agent->save();
 
         $actor = ActorReference::of($agent);
@@ -96,16 +96,16 @@ trait CommittedHookStack
             $this->app->make(DefaultInboxProvisioner::class)->provision($agent, $agent->name);
         }
 
-        $session = AgentSession::query()->find(TestIds::of(10))
+        $session = AgentSession::query()->find(TestId::of(10))
             ?? new AgentSession()->forceFill([
                 'driver_key' => 'claude',
-                'account_id' => TestIds::of(20),
+                'account_id' => TestId::of(20),
                 'model' => 'haiku',
                 'effort' => 'low',
                 'profile_key' => 'agent',
                 'profile_revision' => 1,
             ]);
-        $session->id = TestIds::of(10);
+        $session->id = TestId::of(10);
         $session->agent_id = $agent->id;
         $session->save();
 
@@ -135,7 +135,7 @@ trait CommittedHookStack
     {
         $reply = $this->journal->replyHook($this->target, $this->stop(), $this->capabilities());
 
-        return DriverReplies::stop($reply, $this->app->make(AgentTextRenderer::class))->stdout;
+        return DriverReplyShape::stop($reply, $this->app->make(AgentTextRenderer::class))->stdout;
     }
 
     protected function callAs(string $callId, string|null $inputDigest = null): void
@@ -143,16 +143,16 @@ trait CommittedHookStack
         $this->app->instance(
             AgentContext::class,
             new AgentContext(
-                TestIds::of(1),
-                TestIds::of(10),
+                TestId::of(1),
+                TestId::of(10),
                 new SignedCall($callId, CarbonImmutable::now(), $inputDigest ?? self::inputDigest()),
                 null,
                 TransportProfileType::Mcp,
             ),
         );
         $this->app->make(CurrentActorSetter::class)->set(
-            ActorReference::forAgent(TestIds::of(1)),
-            TestStartAuthority::forAgent(TestIds::of(1)),
+            ActorReference::forAgent(TestId::of(1)),
+            TestStartAuthority::forAgent(TestId::of(1)),
         );
     }
 
@@ -166,9 +166,9 @@ trait CommittedHookStack
         return $this->app->make(AgentStateMachine::class);
     }
 
-    protected function capabilities(RewriteSupport $rewrites = RewriteSupport::WithoutApproval): DriverCapabilities
+    protected function capabilities(RewriteSupport $rewrites = RewriteSupport::WithoutApproval): DriverCapability
     {
-        return new DriverCapabilities(
+        return new DriverCapability(
             'Test driver',
             'pre-tool, post-tool and stop replies',
             ['onShellCommandRequested', 'onToolFinished', 'onStopRequested'],
@@ -178,7 +178,7 @@ trait CommittedHookStack
 
     protected function stop(): StopRequested
     {
-        return new StopRequested($this->hookIdentity(), new StopDetails('turn-1', false, ''));
+        return new StopRequested($this->hookIdentity(), new StopDetail('turn-1', false, ''));
     }
 
     protected function shell(string $line): ShellCommandRequested
@@ -234,6 +234,6 @@ trait CommittedHookStack
 
     private function hookIdentity(): HookIdentity
     {
-        return TestActors::hookIdentity(1, 10, 'call-1', self::inputDigest());
+        return TestActorFactory::hookIdentity(1, 10, 'call-1', self::inputDigest());
     }
 }

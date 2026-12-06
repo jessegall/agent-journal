@@ -8,7 +8,7 @@ use App\Accounts\Commands\SignInAgain\SignInAgainCommand;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Profiles\SignInAgainRequest;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -17,7 +17,7 @@ use Illuminate\Http\RedirectResponse;
 final readonly class SignInAgainController
 {
     #[DispatchesCommand(SignInAgainCommand::class)]
-    public function __invoke(SignInAgainRequest $request, CommandBus $commands, PageActionResponses $responses): RedirectResponse
+    public function __invoke(SignInAgainRequest $request, CommandBus $commands, PageActionResponder $responses): RedirectResponse
     {
         $commands->run(new SignInAgainCommand($request->accountId()));
 

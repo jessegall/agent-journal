@@ -7,7 +7,7 @@ namespace Domain\Sequences\Support\Skills;
 use App\Skills\Conditions\SkillConditionFactory;
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Dtos\SkillSections;
+use App\Skills\Dtos\SkillSectionList;
 
 /**
  * The Sequences domain's skill, written in resources/skills/sequences.md.
@@ -34,8 +34,8 @@ final class SequencesSkill implements Skill
         return SkillConditionFactory::everyone();
     }
 
-    public function sections(): SkillSections
+    public function sections(): SkillSectionList
     {
-        return SkillSections::fromFile('sequences.md');
+        return SkillSectionList::fromFile('sequences.md');
     }
 }

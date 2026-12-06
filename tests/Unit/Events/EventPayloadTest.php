@@ -21,7 +21,7 @@ final class EventPayloadTest extends TestCase
      */
     public static function facts(): iterable
     {
-        foreach (EventPayloads::facts() as $event => $shape) {
+        foreach (EventPayloadCatalogue::facts() as $event => $shape) {
             $name = class_basename($event).' keeps its fields';
 
             yield $name => [$event, $shape['fields']];
@@ -42,8 +42,8 @@ final class EventPayloadTest extends TestCase
     {
         $this->assertSame(
             ['request', 'projection'],
-            array_values(array_unique(array_values(EventPayloads::skipped()))),
+            array_values(array_unique(array_values(EventPayloadCatalogue::skipped()))),
         );
-        $this->assertSame([], array_intersect_key(EventPayloads::skipped(), EventPayloads::facts()));
+        $this->assertSame([], array_intersect_key(EventPayloadCatalogue::skipped(), EventPayloadCatalogue::facts()));
     }
 }

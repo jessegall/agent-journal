@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Data\Validation\BuiltValueRules;
-use App\Domains\Bootstrap\TraitRequirements;
+use App\Data\Validation\BuiltValueRuleResolver;
+use App\Domains\Bootstrap\TraitRequirementCheck;
 use App\Http\ChildPages\ChildPageRegistry;
+use App\Http\Home\HomeSourceList;
 use App\Http\Home\HomeSourceRegistry;
-use App\Http\Home\HomeSources;
 use App\Http\Home\Sources\AgentsHomeSource;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
 use App\Http\Pages\Agents\AgentGeneralPage;
@@ -19,7 +19,7 @@ use App\Installation\AppContext;
 use App\Installation\Contracts\AppContext as AppContextContract;
 use App\Projects\Exceptions\ModelMissing;
 use App\Records\Exceptions\RecordUnavailable;
-use App\Records\MorphAliases;
+use App\Records\MorphAliasMap;
 use App\Setups\SetupProviderRegistry;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver as ResolverBase;
@@ -45,9 +45,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton(TraitRequirements::class);
+        $this->app->singleton(TraitRequirementCheck::class);
         $this->bindPageRegistries();
-        $this->app->bind(DataValidationRulesResolver::class, BuiltValueRules::class);
+        $this->app->bind(DataValidationRulesResolver::class, BuiltValueRuleResolver::class);
         $this->app->scoped(AppContextContract::class, AppContext::class);
         $this->app->whenHasAttribute(ResolverBase::class, ResolverBase::forParameter(...));
         $this->app->whenHasAttribute(Locked::class, Locked::forParameter(...));
@@ -59,7 +59,7 @@ class AppServiceProvider extends ServiceProvider
 
         $this->app->resolving(function (mixed $resolved): void {
             if (is_object($resolved)) {
-                $this->app->make(TraitRequirements::class)->assertMetBy($resolved::class);
+                $this->app->make(TraitRequirementCheck::class)->assertMetBy($resolved::class);
             }
         });
     }
@@ -97,12 +97,12 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Every core model is stored in links under the alias its namespace gives (MorphAliases), each domain adds its
+     * Every core model is stored in links under the alias its namespace gives (MorphAliasMap), each domain adds its
      * own as it boots (RegisterMorphAliases), and no other class may be stored.
      */
     private function enforceMorphAliases(): void
     {
-        $aliases = MorphAliases::core();
+        $aliases = MorphAliasMap::core();
 
         Relation::enforceMorphMap($aliases);
     }
@@ -163,7 +163,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(HomeSourceRegistry::class);
         $this->app->singleton(ShellPropsRegistry::class);
         $this->app->singleton(SetupProviderRegistry::class);
-        $this->app->scoped(HomeSources::class);
+        $this->app->scoped(HomeSourceList::class);
     }
 
     /**

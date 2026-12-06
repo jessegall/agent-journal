@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills;
 
-use App\Bus\Results\ResultFrames;
+use App\Bus\Results\ResultFrameFactory;
 use App\Skills\Contracts\Work\StackTransactionRunner;
 use App\Skills\Events\SkillReadRequested;
 use App\States\Data\StackTarget;
@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
 final readonly class SkillReadRequester
 {
     public function __construct(
-        private ResultFrames $replies,
+        private ResultFrameFactory $replies,
         private StackTransactionRunner $transactions,
     ) {}
 

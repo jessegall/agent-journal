@@ -8,7 +8,7 @@ use App\Http\Pages\Home\Data\HomeNeedData;
 use App\Processes\Enums\Tone;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Http\Support\TasksHomeSource;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
@@ -51,8 +51,8 @@ final class TasksHomeSourceTest extends TestCase
         return [$need->href, $need->tone];
     }
 
-    private function tasks(): TaskFixtures
+    private function tasks(): TaskFixtureBuilder
     {
-        return $this->journal->fixtures(TaskFixtures::class);
+        return $this->journal->fixtures(TaskFixtureBuilder::class);
     }
 }

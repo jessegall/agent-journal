@@ -6,7 +6,7 @@ namespace Domain\Plans\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Domain\Plans\Commands\RecordPhaseCheck\RecordPhaseCheckCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -33,7 +33,7 @@ final class RecordPhaseCheckTool extends PlanWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): RecordPhaseCheckCommand
+    protected function command(ToolArgumentSet $arguments): RecordPhaseCheckCommand
     {
         return new RecordPhaseCheckCommand($arguments->ulid('phase_id'), $arguments->ulid('receipt_id'));
     }

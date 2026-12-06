@@ -11,7 +11,7 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * Creating a task files an open task of the project with its title and brief, takes the next task number and records
@@ -32,7 +32,7 @@ final class CreateTaskTest extends TestCase
     public function test_an_open_task_is_filed_with_the_next_number_and_its_creator(): void
     {
         $brief = 'Second brief';
-        $projectId = TestProjects::local()->id;
+        $projectId = TestProjectFactory::local()->id;
         $firstId = $this->journal->asOwner(new CreateTaskCommand('First', 'First brief', $projectId))->get();
 
         $secondId = $this->journal->asOwner(new CreateTaskCommand('Second', $brief, $projectId))->get();
@@ -48,7 +48,7 @@ final class CreateTaskTest extends TestCase
 
     public function test_a_task_with_no_title_is_refused(): void
     {
-        $untitled = new CreateTaskCommand('', 'A brief', TestProjects::local()->id);
+        $untitled = new CreateTaskCommand('', 'A brief', TestProjectFactory::local()->id);
         $withoutTitle = fn () => $this->journal->asOwner($untitled);
 
         $this->assertThrows($withoutTitle, CommandInputInvalid::class);

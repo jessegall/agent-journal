@@ -7,13 +7,13 @@ namespace Domain\Tasks\Mcp\Tools;
 use App\Mcp\Contracts\NumberedPageReader as NumberedPageReaderContract;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ListedPage;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalReadTool;
 use App\Support\Assign\AssignmentHolder;
 use App\Support\Assign\Data\AssignmentData;
 use App\Support\NumberedPage;
 use Domain\Tasks\Data\TaskExecutionData;
-use Domain\Tasks\Dtos\TaskFilters;
+use Domain\Tasks\Dtos\TaskFilter;
 use Domain\Tasks\Dtos\TaskList;
 use Domain\Tasks\Enums\TaskStatus;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -39,36 +39,36 @@ abstract class TaskListTool extends JournalReadTool
         ];
     }
 
-    final protected function read(ToolArguments $arguments): ToolResult
+    final protected function read(ToolArgumentSet $arguments): ToolResult
     {
         return $this->pages->reply(
             $this->name(),
             $arguments,
-            fn (ToolArguments $initialArguments) => [
+            fn (ToolArgumentSet $initialArguments) => [
                 'search' => $initialArguments->optionalString('search'),
                 'states' => $initialArguments->stateValues(TaskStatus::class),
                 'page' => $initialArguments->positiveIntegerOr('page', 1),
                 'per_page' => $initialArguments->positiveIntegerOr('per_page', 20, NumberedPage::LARGEST_SIZE),
             ],
-            fn (ToolArguments $filters) => $this->page(self::filtersOf($filters)),
+            fn (ToolArgumentSet $filters) => $this->page(self::filtersOf($filters)),
         );
     }
 
-    private static function filtersOf(ToolArguments $filters): TaskFilters
+    private static function filtersOf(ToolArgumentSet $filters): TaskFilter
     {
         $search = $filters->optionalString('search');
         $states = array_map(TaskStatus::from(...), $filters->list('states'));
         $page = new NumberedPage($filters->positiveInteger('page'), $filters->positiveInteger('per_page'));
 
-        return new TaskFilters(search: $search, states: $states, page: $page);
+        return new TaskFilter(search: $search, states: $states, page: $page);
     }
 
     /**
      * The tasks the tool lists for the filters.
      */
-    abstract protected function tasks(TaskFilters $filters): TaskList;
+    abstract protected function tasks(TaskFilter $filters): TaskList;
 
-    private function page(TaskFilters $filters): ListedPage
+    private function page(TaskFilter $filters): ListedPage
     {
         $taskPage = $this->tasks($filters);
         $cards = [];

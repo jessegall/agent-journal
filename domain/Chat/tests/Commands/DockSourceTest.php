@@ -19,9 +19,9 @@ use Domain\Chat\Enums\DockOutcome;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Support\Docking\DockPageReader;
-use Domain\Chat\Support\DockRequests;
+use Domain\Chat\Support\DockRequestCheck;
 use Domain\Chat\Support\Wire\EncodedCard;
-use Domain\Chat\Tests\Fixtures\ChatFixtures;
+use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Agents\TestStart;
@@ -112,7 +112,7 @@ final class DockSourceTest extends TestCase
             ->startSession('Builder', 'Builder')
             ->sessionCalled('Builder')->agent_id;
 
-        $this->journal->fixtures(ChatFixtures::class)->pairChat(
+        $this->journal->fixtures(ChatFixtureBuilder::class)->pairChat(
             ActorReference::of($this->owner),
             ActorReference::ofClass(Agent::class, $this->agentId),
         );
@@ -121,7 +121,7 @@ final class DockSourceTest extends TestCase
         $this->note->belongTo(ActorReference::of($this->owner));
         $this->note->save();
         $this->journal->actAsUserId($this->owner->id);
-        $this->conversationId = $this->app->make(DockRequests::class)->inboxWith($this->agentId)->id;
+        $this->conversationId = $this->app->make(DockRequestCheck::class)->inboxWith($this->agentId)->id;
     }
 
     public function test_a_second_dock_of_one_source_replies_its_one_entry(): void
@@ -141,7 +141,7 @@ final class DockSourceTest extends TestCase
         $this->expectException(ChatUnavailable::class);
 
         try {
-            $this->app->make(DockRequests::class)->inboxWith(strtolower((string) Str::ulid()));
+            $this->app->make(DockRequestCheck::class)->inboxWith(strtolower((string) Str::ulid()));
         } finally {
             $dockEntry = DockEntry::query()->count();
             $this->assertSame(0, $dockEntry);
@@ -152,7 +152,7 @@ final class DockSourceTest extends TestCase
     {
         $this->journal->idleAgent('Agent one')->idleAgent('Agent two');
 
-        $strangers = $this->journal->fixtures(ChatFixtures::class)->pairChat(
+        $strangers = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChat(
             $this->journal->actorCalled('Agent one'),
             $this->journal->actorCalled('Agent two'),
         );
@@ -180,7 +180,7 @@ final class DockSourceTest extends TestCase
             "{$title}\nAll checks passed.",
         );
 
-        $inboxId = $this->journal->fixtures(ChatFixtures::class)->pairChat(
+        $inboxId = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChat(
             ActorReference::of($owner),
             ActorReference::ofClass(Agent::class, $session->agent_id),
         )->id;
@@ -199,7 +199,7 @@ final class DockSourceTest extends TestCase
         $this->owner = $this->journal->ownerUser();
         $this->agent = $this->journal->signedStart('Main agent', 'agent');
 
-        $this->chatInboxId = $this->journal->fixtures(ChatFixtures::class)->pairChat(
+        $this->chatInboxId = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChat(
             ActorReference::of($this->owner),
             ActorReference::of($this->agent->agent),
         )->id;

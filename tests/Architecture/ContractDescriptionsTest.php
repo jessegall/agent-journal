@@ -10,7 +10,7 @@ use LogicException;
 use Tests\Architecture\Support\ClassesDeclared;
 use Tests\Architecture\Support\InterfacesDeclared;
 use Tests\Fixtures\ContractDescriptions\UndescribedContract;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -27,7 +27,7 @@ final class ContractDescriptionsTest extends TestCase
 
     public function test_every_method_of_an_interface_or_abstract_class_is_described(): void
     {
-        $undescribed = $this->undescribedIn(DomainFiles::in([app_path(), ...DomainFiles::domainCode()]));
+        $undescribed = $this->undescribedIn(DomainFileReader::in([app_path(), ...DomainFileReader::domainCode()]));
 
         $this->assertNoResults($undescribed, self::HOW_TO_FIX.implode("\n", $undescribed));
     }

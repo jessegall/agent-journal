@@ -39,7 +39,7 @@ final class LibraryDomain extends Domain implements NavigationProvider, SidebarG
                 ->count(BookCount::class)
                 ->children([
                     NavigationItem::link('first-book', 'First book', 'library.book', values: ['book' => '1']),
-                    NavigationItem::heading('shelves', 'Shelves', childrenResolver: BookcaseItems::class),
+                    NavigationItem::heading('shelves', 'Shelves', childrenResolver: BookcaseItem::class),
                 ]),
         ];
     }

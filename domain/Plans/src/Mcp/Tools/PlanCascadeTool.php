@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Mcp\Tools;
 
-use App\Actors\Contracts\ActorTypes;
+use App\Actors\Contracts\ActorTypeRegistry;
 use App\Assignments\Enums\AssignmentOutcomeType;
 use App\Bus\Contracts\RequestKey;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Exceptions\ToolArgumentInvalid;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\Concerns\ReadsAssignmentArguments;
 use App\Mcp\Tools\JournalWriteTool;
 use App\Support\AssignmentResult;
@@ -34,7 +34,7 @@ abstract class PlanCascadeTool extends JournalWriteTool
     /**
      * Takes the request key the cascade's commands run under.
      */
-    public function __construct(private readonly RequestKey $key, protected readonly ActorTypes $actorTypes) {}
+    public function __construct(private readonly RequestKey $key, protected readonly ActorTypeRegistry $actorTypes) {}
 
     /**
      * The schema of the root argument: a plan or a phase, by type and id.
@@ -50,7 +50,7 @@ abstract class PlanCascadeTool extends JournalWriteTool
     /**
      * The plan or phase the root argument names, whose tasks the tool changes.
      */
-    final protected function root(ToolArguments $arguments): RecordIdentity
+    final protected function root(ToolArgumentSet $arguments): RecordIdentity
     {
         $root = $arguments->object('root', ['type', 'id']);
 

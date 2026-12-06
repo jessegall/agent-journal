@@ -17,12 +17,12 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Tasks\Contracts\TaskRepository as TaskResolverContract;
 use Domain\Tasks\Contracts\TaskVisibility;
-use Domain\Tasks\Data\TaskDetails;
+use Domain\Tasks\Data\TaskDetail;
 use Domain\Tasks\Dtos\TaskCard;
-use Domain\Tasks\Dtos\TaskFilters;
+use Domain\Tasks\Dtos\TaskFilter;
 use Domain\Tasks\Dtos\TaskList;
 use Domain\Tasks\Enums\TaskHolderChoice;
 use Domain\Tasks\Enums\TaskStatus;
@@ -57,7 +57,7 @@ final readonly class TaskRepository implements TaskResolverContract
         private TaskRunResolver $taskRunResolver,
     ) {}
 
-    public function list(TaskFilters $filters): TaskList
+    public function list(TaskFilter $filters): TaskList
     {
         $listed = $this->listed($filters);
         $page = new RecordPage($filters->page->number, $filters->page->size);
@@ -66,7 +66,7 @@ final readonly class TaskRepository implements TaskResolverContract
         return $this->listOf($tasks->getCollection(), $filters, $tasks->total());
     }
 
-    public function details(string $taskId, ReadView $view): TaskDetails
+    public function details(string $taskId, ReadView $view): TaskDetail
     {
         $this->visibility->requireVisible($taskId);
         $task = $this->taskResolver->oneById($taskId)->resolve();
@@ -85,14 +85,14 @@ final readonly class TaskRepository implements TaskResolverContract
         return $task->details($holder, $execution);
     }
 
-    public function assignedToCaller(TaskFilters $filters): TaskList
+    public function assignedToCaller(TaskFilter $filters): TaskList
     {
         $holder = AssigneeIdentity::of($this->actors->actor());
 
         return $this->assignedTo($holder, $filters);
     }
 
-    public function assignedTo(AssigneeIdentity $holder, TaskFilters $filters): TaskList
+    public function assignedTo(AssigneeIdentity $holder, TaskFilter $filters): TaskList
     {
         return $this->transaction->run(fn (): TaskList => $this->heldTasks($filters, $holder));
     }
@@ -100,7 +100,7 @@ final readonly class TaskRepository implements TaskResolverContract
     /**
      * @param  Collection<int, Task>  $tasks
      */
-    private function listOf(Collection $tasks, TaskFilters $filters, int $total): TaskList
+    private function listOf(Collection $tasks, TaskFilter $filters, int $total): TaskList
     {
         $cards = $this->cardsOfTasks($tasks);
 
@@ -137,9 +137,9 @@ final readonly class TaskRepository implements TaskResolverContract
     /**
      * The tasks the filters list, held as the filters choose.
      *
-     * @return ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
+     * @return ScopedRecordSelection<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
      */
-    private function listed(TaskFilters $filters): ScopedRecords
+    private function listed(TaskFilter $filters): ScopedRecordSelection
     {
         $caller = AssigneeIdentity::of($this->actors->actor());
         $search = $filters->search;
@@ -156,9 +156,9 @@ final readonly class TaskRepository implements TaskResolverContract
      * The listed tasks nobody holds.
      *
      * @param  list<TaskStatus>  $states
-     * @return ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
+     * @return ScopedRecordSelection<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
      */
-    private function unassignedListed(string|null $search, array $states): ScopedRecords
+    private function unassignedListed(string|null $search, array $states): ScopedRecordSelection
     {
         $assignedIds = $this->assignments->assignedIds(TaskType::linkType());
 
@@ -169,9 +169,9 @@ final readonly class TaskRepository implements TaskResolverContract
      * The listed tasks the holder holds.
      *
      * @param  list<TaskStatus>  $states
-     * @return ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
+     * @return ScopedRecordSelection<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
      */
-    private function listedHeldBy(AssigneeIdentity $holder, string|null $search, array $states): ScopedRecords
+    private function listedHeldBy(AssigneeIdentity $holder, string|null $search, array $states): ScopedRecordSelection
     {
         $heldIds = $this->assignments->heldIds(TaskType::linkType(), $holder);
 
@@ -204,7 +204,7 @@ final readonly class TaskRepository implements TaskResolverContract
         ];
     }
 
-    private function heldTasks(TaskFilters $filters, AssigneeIdentity $holder): TaskList
+    private function heldTasks(TaskFilter $filters, AssigneeIdentity $holder): TaskList
     {
         $heldIds = $this->heldAssignments->allRecordIdsFor(Task::linkType(), $holder);
 

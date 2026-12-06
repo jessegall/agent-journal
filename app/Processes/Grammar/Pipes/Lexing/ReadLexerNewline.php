@@ -13,7 +13,7 @@ use App\Shell\Enums\TokenType;
  */
 final readonly class ReadLexerNewline implements Pipe
 {
-    public function __construct(private ReadHereDocumentBodies $documents) {}
+    public function __construct(private ReadHereDocumentBody $documents) {}
 
     public function handle(LexerCursor $cursor): LexerCursor
     {

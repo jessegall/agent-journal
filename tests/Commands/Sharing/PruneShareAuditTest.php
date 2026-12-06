@@ -17,7 +17,7 @@ use Carbon\CarbonImmutable;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Sharing\FakeShareGateway;
-use Tests\Support\TestActors;
+use Tests\Support\TestActorFactory;
 
 /**
  * Pruning the share audit: public reads go after 30 days and the steps of a share's life 365 days after it ended,
@@ -39,8 +39,8 @@ final class PruneShareAuditTest extends SharingTestCase
     public function test_records_past_retention_go_counted_on_their_share_and_a_second_run_writes_nothing(): void
     {
         $configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());
-        $live = $this->grantForADay(TestActors::record('binders.binder', 1), $configuration);
-        $ended = $this->grantForADay(TestActors::record('binders.binder', 2), $configuration);
+        $live = $this->grantForADay(TestActorFactory::record('binders.binder', 1), $configuration);
+        $ended = $this->grantForADay(TestActorFactory::record('binders.binder', 2), $configuration);
 
         $this->travelTo(CarbonImmutable::now()->subDays(400));
         $this->audit($ended, ShareAuditType::Created);
@@ -73,7 +73,7 @@ final class PruneShareAuditTest extends SharingTestCase
         ShareAudit::create(
             $share,
             $type,
-            $type->isRead() ? ActorReference::system() : TestActors::userIdentity(9),
+            $type->isRead() ? ActorReference::system() : TestActorFactory::userIdentity(9),
             null,
         );
     }

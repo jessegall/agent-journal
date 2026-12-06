@@ -15,8 +15,8 @@ use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\ConditionOutcome;
 use App\Skills\Exceptions\SkillKeyInvalid;
 use App\Skills\Support\Reads\Data\MarkdownExcerpt;
-use Tests\Support\TestActors;
-use Tests\Support\TestIds;
+use Tests\Support\TestActorFactory;
+use Tests\Support\TestId;
 use Tests\TestCase;
 
 /**
@@ -46,8 +46,8 @@ final class SkillContractsTest extends TestCase
         $piece = MarkdownExcerpt::heading('plans.md', ['Failure', 'Retry']);
         $section = SkillSection::markdown('phases', 'Working a phase', $piece);
         $context = new SkillRecipient(
-            TestActors::agentIdentity(3),
-            TestIds::of(4),
+            TestActorFactory::agentIdentity(3),
+            TestId::of(4),
             'main',
             StartProfile::profileFree(SkillAvailability::everything()),
             DriverKey::fromString('codex'),

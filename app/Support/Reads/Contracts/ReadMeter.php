@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Reads\Contracts;
 
+use App\Support\Reads\Dtos\ReadCount;
 use App\Support\Reads\Dtos\ReadCountMeasurement;
-use App\Support\Reads\Dtos\ReadCounts;
 
 /**
  * Counts the queries and models of the work it measures. A measurement inside another is counted in both; each event
@@ -26,5 +26,5 @@ interface ReadMeter
     /**
      * What the innermost open measurement has read so far; empty counts when none is open.
      */
-    public function current(): ReadCounts;
+    public function current(): ReadCount;
 }

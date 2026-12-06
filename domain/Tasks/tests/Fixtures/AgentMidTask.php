@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Fixtures;
 
 use Domain\Tasks\TasksDomain;
-use Tests\Support\Seeding\ScenarioRequirements;
+use Tests\Support\Seeding\ScenarioRequirement;
 use Tests\Support\Seeding\StartScenario;
 use Tests\Support\Seeding\TestJournal;
 
@@ -22,9 +22,9 @@ final readonly class AgentMidTask implements StartScenario
         private string $task = 'Draft',
     ) {}
 
-    public function requirements(): ScenarioRequirements
+    public function requirements(): ScenarioRequirement
     {
-        return new ScenarioRequirements(domains: [TasksDomain::class], makesOwner: true);
+        return new ScenarioRequirement(domains: [TasksDomain::class], makesOwner: true);
     }
 
     public function freshNames(): array

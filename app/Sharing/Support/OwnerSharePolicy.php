@@ -8,7 +8,7 @@ use App\Access\Contracts\JournalAdmission;
 use App\Access\Contracts\SharePolicy;
 use App\Access\Exceptions\SharingNotAllowed;
 use App\Actors\Contracts\Actor;
-use App\Messages\Contracts\AdmittedRecipients;
+use App\Messages\Contracts\AdmittedAudience;
 use App\Sharing\Exceptions\UnknownShareRecordType;
 use App\Sharing\Models\Share;
 use App\Sharing\Support\Share\ShareRecordRegistry;
@@ -23,7 +23,7 @@ final readonly class OwnerSharePolicy implements SharePolicy
 {
     public function __construct(
         private JournalAdmission $admission,
-        private AdmittedRecipients $recipients,
+        private AdmittedAudience $recipients,
         private ShareRecordRegistry $records,
     ) {}
 

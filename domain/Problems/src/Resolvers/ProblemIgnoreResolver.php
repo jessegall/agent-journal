@@ -13,7 +13,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Models\ProblemIgnore;
 use Domain\Problems\Resolvers\Generated\ProblemIgnoreResolverMakers;
@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static ProblemIgnoreResolver<Option<ProblemIgnore>> & OptionResolver<ProblemIgnore> optionalById(string $id)
  * @method static ProblemIgnoreResolver<Collection<int, ProblemIgnore>> & CollectionResolver<ProblemIgnore> manyById(string ...$ids)
  * @method static ProblemIgnoreResolver<LengthAwarePaginator<int, ProblemIgnore>> & PaginatorResolver<ProblemIgnore> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<ProblemIgnore, ProblemIgnoreResolver<ProblemIgnore> & RecordResolver<ProblemIgnore>, ProblemIgnoreResolver<Option<ProblemIgnore>> & OptionResolver<ProblemIgnore>, ProblemIgnoreResolver<Collection<int, ProblemIgnore>> & CollectionResolver<ProblemIgnore>, ProblemIgnoreResolver<LengthAwarePaginator<int, ProblemIgnore>> & PaginatorResolver<ProblemIgnore>> forOwnerForProblem(ActorReference $owner, Problem $problem)
+ * @method static ScopedRecordSelection<ProblemIgnore, ProblemIgnoreResolver<ProblemIgnore> & RecordResolver<ProblemIgnore>, ProblemIgnoreResolver<Option<ProblemIgnore>> & OptionResolver<ProblemIgnore>, ProblemIgnoreResolver<Collection<int, ProblemIgnore>> & CollectionResolver<ProblemIgnore>, ProblemIgnoreResolver<LengthAwarePaginator<int, ProblemIgnore>> & PaginatorResolver<ProblemIgnore>> forOwnerForProblem(ActorReference $owner, Problem $problem)
  * @method static ProblemIgnoreResolver<bool> isIgnoredBy(Problem $problem, ActorReference $owner)
  */
 class ProblemIgnoreResolver extends ModelResolver implements SubjectResolver
@@ -48,9 +48,9 @@ class ProblemIgnoreResolver extends ModelResolver implements SubjectResolver
     /**
      * The owner's ignore of this problem.
      *
-     * @return ScopedRecords<ProblemIgnore, ProblemIgnoreResolver<ProblemIgnore> & RecordResolver<ProblemIgnore>, ProblemIgnoreResolver<Option<ProblemIgnore>> & OptionResolver<ProblemIgnore>, ProblemIgnoreResolver<Collection<int, ProblemIgnore>> & CollectionResolver<ProblemIgnore>, ProblemIgnoreResolver<LengthAwarePaginator<int, ProblemIgnore>> & PaginatorResolver<ProblemIgnore>>
+     * @return ScopedRecordSelection<ProblemIgnore, ProblemIgnoreResolver<ProblemIgnore> & RecordResolver<ProblemIgnore>, ProblemIgnoreResolver<Option<ProblemIgnore>> & OptionResolver<ProblemIgnore>, ProblemIgnoreResolver<Collection<int, ProblemIgnore>> & CollectionResolver<ProblemIgnore>, ProblemIgnoreResolver<LengthAwarePaginator<int, ProblemIgnore>> & PaginatorResolver<ProblemIgnore>>
      */
-    protected static function scopeForOwnerForProblem(ActorReference $owner, Problem $problem): ScopedRecords
+    protected static function scopeForOwnerForProblem(ActorReference $owner, Problem $problem): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->byActor($owner)->forProblem($problem));
     }

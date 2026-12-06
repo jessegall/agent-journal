@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Memory\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Domain\Memory\Commands\SaveMemory\SaveMemoryCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -28,7 +28,7 @@ final class SaveMemoryTool extends MemoryWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): SaveMemoryCommand
+    protected function command(ToolArgumentSet $arguments): SaveMemoryCommand
     {
         return new SaveMemoryCommand($arguments->text('text'), $arguments->positiveInteger('weight', 10));
     }

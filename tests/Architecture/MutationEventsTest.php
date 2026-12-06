@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\ProjectModels;
+use Tests\Architecture\Support\ProjectModelList;
 use Tests\Architecture\Support\SilentMutationScan;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -29,7 +29,7 @@ final class MutationEventsTest extends TestCase
     {
         $silentModels = $this->silentModels();
         $silent = array_values(array_filter(
-            $this->silentMutationsIn(ProjectModels::files()),
+            $this->silentMutationsIn(ProjectModelList::files()),
             fn (string $mutation) => ! in_array(strstr($mutation, '::', true), $silentModels, true),
         ));
 
@@ -40,7 +40,7 @@ final class MutationEventsTest extends TestCase
     {
         $stillSilent = array_map(
             fn (string $mutation) => strstr($mutation, '::', true),
-            $this->silentMutationsIn(ProjectModels::files()),
+            $this->silentMutationsIn(ProjectModelList::files()),
         );
         $converted = array_values(array_diff($this->silentModels(), $stillSilent));
 

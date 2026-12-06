@@ -8,8 +8,8 @@ use App\Skills\Navigation\Exceptions\FilePathInvalid;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Dtos\FileStat;
-use App\Support\Files\Dtos\FolderEntries;
 use App\Support\Files\Dtos\FolderEntry;
+use App\Support\Files\Dtos\FolderEntryList;
 use App\Support\Files\Dtos\WalkStep;
 use App\Support\Files\Enums\EntryType;
 use App\Support\Files\Exceptions\FileUnreadable;
@@ -22,15 +22,15 @@ use App\Support\Files\Exceptions\FolderLoop;
 final readonly class FolderWalker
 {
     public function __construct(
-        private RootFolderPaths $roots,
-        private ClosedFolders $closed,
+        private RootFolderPathReader $roots,
+        private ClosedFolderList $closed,
         private PathConfinement $confinement,
     ) {}
 
     /**
      * The entries of a folder, down to the depth asked, whose names match the pattern within one name.
      */
-    public function walk(FilePath $folder, Depth $depth, string $pattern): FolderEntries
+    public function walk(FilePath $folder, Depth $depth, string $pattern): FolderEntryList
     {
         $closed = $this->closed->closedIn($folder->rootFolder);
         $waiting = [new WalkStep($folder, $this->confinement->resolvedFolder($folder), $depth->levels)];
@@ -58,14 +58,14 @@ final readonly class FolderWalker
             }
         }
 
-        return FolderEntries::sorted($entries);
+        return FolderEntryList::sorted($entries);
     }
 
     /**
      * The entries a pattern names, each '*' matching within one name as glob does, so a pattern's depth is its
      * number of names; '**' is refused.
      */
-    public function expand(FilePath $pattern): FolderEntries
+    public function expand(FilePath $pattern): FolderEntryList
     {
         $names = $this->names($pattern);
 
@@ -97,7 +97,7 @@ final readonly class FolderWalker
             $found = $next;
         }
 
-        return FolderEntries::sorted(
+        return FolderEntryList::sorted(
             array_map(fn (WalkStep $step) => $this->entry($step->path, $step->realPath), $found),
         );
     }

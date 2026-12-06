@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Sharing;
 
 use App\Http\Responses\PlainTextResponse;
-use App\Sharing\Support\ProbeChallenges;
+use App\Sharing\Support\ProbeChallengeIssuer;
 use Illuminate\Http\Response;
 
 /**
@@ -13,7 +13,7 @@ use Illuminate\Http\Response;
  */
 final readonly class ProbeChallengeController
 {
-    public function __invoke(string $challenge, ProbeChallenges $challenges): Response
+    public function __invoke(string $challenge, ProbeChallengeIssuer $challenges): Response
     {
         return new PlainTextResponse($challenges->confirm($challenge));
     }

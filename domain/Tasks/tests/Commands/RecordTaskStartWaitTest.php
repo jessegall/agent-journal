@@ -6,7 +6,7 @@ namespace Domain\Tasks\Tests\Commands;
 
 use Domain\Tasks\Commands\FinishTask\FinishTaskCommand;
 use Domain\Tasks\Commands\RecordTaskStartWait\RecordTaskStartWaitCommand;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\Fixtures\TestTask;
 use Domain\Tasks\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
@@ -45,14 +45,14 @@ final class RecordTaskStartWaitTest extends TestCase
         'settings_records',
     ];
 
-    private TaskFixtures $tasks;
+    private TaskFixtureBuilder $tasks;
 
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->journal->owner()->agent('Ada')->agent('Grace');
-        $this->tasks = $this->journal->fixtures(TaskFixtures::class)->task('Design')->task('Ship')->waitFor('Ship', 'Design');
+        $this->tasks = $this->journal->fixtures(TaskFixtureBuilder::class)->task('Design')->task('Ship')->waitFor('Ship', 'Design');
     }
 
     public function test_a_task_that_still_waits_keeps_the_agents_wait(): void

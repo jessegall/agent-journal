@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Drivers\Contracts\DriverAdapterRegistry;
-use Tests\Architecture\Support\EntryPoints\RouteEntries;
-use Tests\Architecture\Support\TestNames;
+use Tests\Architecture\Support\EntryPoints\RouteEntryList;
+use Tests\Architecture\Support\TestNameScan;
 use Tests\Fixtures\TestNames\OrderedDispatchTest;
 use Tests\Fixtures\TestNames\PostMessageTest;
 use Tests\Fixtures\TestNames\WrongRouteTest;
@@ -34,10 +34,10 @@ final class TestNamesTest extends TestCase
         $this->assertNoResults($this->names()->misnamedIn(self::foldersWithTests()));
     }
 
-    private function names(): TestNames
+    private function names(): TestNameScan
     {
-        return TestNames::forEntries(
-            $this->app->make(RouteEntries::class),
+        return TestNameScan::forEntries(
+            $this->app->make(RouteEntryList::class),
             $this->app->make(DriverAdapterRegistry::class),
         );
     }

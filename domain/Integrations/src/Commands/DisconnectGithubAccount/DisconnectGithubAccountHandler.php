@@ -8,13 +8,13 @@ use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Contracts\GithubCredentialClient;
 use Domain\Integrations\Data\HeldCredentialData;
 use Domain\Integrations\Exceptions\IntegrationNotConnected;
-use Domain\Integrations\Support\GithubRepositories;
+use Domain\Integrations\Support\GithubRepositoryReader;
 
 final readonly class DisconnectGithubAccountHandler extends IntegrationCommandHandler
 {
     public function __construct(
         private GithubCredentialClient $credentials,
-        private GithubRepositories $repositories,
+        private GithubRepositoryReader $repositories,
     ) {}
 
     /**

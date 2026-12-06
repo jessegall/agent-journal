@@ -23,7 +23,7 @@ use App\Http\Navigation\Enums\Icon;
 use App\Records\Contracts\LinkRecordProvider;
 use App\Records\Contracts\StateProvider;
 use App\Shell\Data\ArgumentGrammar;
-use App\Shell\Data\ProgramSpellings;
+use App\Shell\Data\ProgramSpelling;
 use App\Shell\Data\ShellClassSet;
 use App\Shell\Data\ShellRule;
 use App\Shell\Enums\ShellClass;
@@ -32,8 +32,8 @@ use App\Skills\Contracts\SkillProvider;
 use App\Skills\Dtos\SkillConditionDefinition;
 use Domain\Rules\RulesDomain;
 use Tests\Fixtures\Modules\Cards\CardsDomain;
-use Tests\Fixtures\Modules\Notes\CommandMiddleware\AuditNotes;
-use Tests\Fixtures\Modules\Notes\CommandMiddleware\AuditRules;
+use Tests\Fixtures\Modules\Notes\CommandMiddleware\AuditNote;
+use Tests\Fixtures\Modules\Notes\CommandMiddleware\AuditRule;
 use Tests\Fixtures\Modules\Notes\CommandMiddleware\RecordAll;
 use Tests\Fixtures\Modules\Notes\CommandMiddleware\RecordWriteNote;
 use Tests\Fixtures\Modules\Notes\Commands\AuditNote\AuditNoteCommand;
@@ -58,9 +58,9 @@ use Tests\Fixtures\Modules\Notes\Commands\SystemNote\SystemNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\TwoRoomsNote\TwoRoomsNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\UserNote\UserNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
-use Tests\Fixtures\Modules\Notes\Links\NoteLinkRecords;
-use Tests\Fixtures\Modules\Notes\Links\NotePageLinkRecords;
-use Tests\Fixtures\Modules\Notes\Links\NoteSnapshotLinkRecords;
+use Tests\Fixtures\Modules\Notes\Links\NoteLinkSource;
+use Tests\Fixtures\Modules\Notes\Links\NotePageLinkSource;
+use Tests\Fixtures\Modules\Notes\Links\NoteSnapshotLinkSource;
 use Tests\Fixtures\Modules\Notes\Models\Note;
 use Tests\Fixtures\Modules\Notes\Models\NotePage;
 use Tests\Fixtures\Modules\Notes\Models\NoteSnapshot;
@@ -68,9 +68,9 @@ use Tests\Fixtures\Modules\Notes\Policies\NotePolicy;
 use Tests\Fixtures\Modules\Notes\Policies\NoteWorkPolicy;
 use Tests\Fixtures\Modules\Notes\Resolvers\CollectionChildren;
 use Tests\Fixtures\Modules\Notes\Skills\HasNotesCondition;
-use Tests\Fixtures\Modules\Notes\Skills\HasNotesParameters;
+use Tests\Fixtures\Modules\Notes\Skills\HasNoteParameter;
 use Tests\Fixtures\Modules\Notes\Skills\NotesSkill;
-use Tests\Fixtures\Modules\Notes\Support\NoteAssignments;
+use Tests\Fixtures\Modules\Notes\Support\NoteAssignmentSource;
 
 /**
  * A module installed outside the domain folder, registered beside the domains only in the architecture fixtures.
@@ -104,9 +104,9 @@ final class NotesDomain extends Domain implements
     public function linkRecords(): array
     {
         return [
-            Note::linkType() => NoteLinkRecords::class,
-            NotePage::linkType() => NotePageLinkRecords::class,
-            NoteSnapshot::linkType() => NoteSnapshotLinkRecords::class,
+            Note::linkType() => NoteLinkSource::class,
+            NotePage::linkType() => NotePageLinkSource::class,
+            NoteSnapshot::linkType() => NoteSnapshotLinkSource::class,
         ];
     }
 
@@ -135,7 +135,7 @@ final class NotesDomain extends Domain implements
 
     public function assignableRecords(): array
     {
-        return [Note::linkType() => NoteAssignments::class];
+        return [Note::linkType() => NoteAssignmentSource::class];
     }
 
     public function navigation(): array
@@ -183,7 +183,7 @@ final class NotesDomain extends Domain implements
     public function skillConditions(): array
     {
         return [
-            new SkillConditionDefinition('notes.has-notes', 1, HasNotesParameters::class, HasNotesCondition::class),
+            new SkillConditionDefinition('notes.has-notes', 1, HasNoteParameter::class, HasNotesCondition::class),
         ];
     }
 
@@ -192,8 +192,8 @@ final class NotesDomain extends Domain implements
         return [
             MiddlewareDeclaration::around(RecordAll::class, CommandScope::all()),
             MiddlewareDeclaration::around(RecordWriteNote::class, CommandScope::command(WriteNoteCommand::class)),
-            MiddlewareDeclaration::inside(AuditNotes::class, CommandScope::ownedBy(self::class)),
-            MiddlewareDeclaration::inside(AuditRules::class, CommandScope::ownedBy(RulesDomain::class)),
+            MiddlewareDeclaration::inside(AuditNote::class, CommandScope::ownedBy(self::class)),
+            MiddlewareDeclaration::inside(AuditRule::class, CommandScope::ownedBy(RulesDomain::class)),
         ];
     }
 
@@ -207,7 +207,7 @@ final class NotesDomain extends Domain implements
         return [
             ShellRule::forProgram(
                 'notes.notes-cli.list',
-                new ProgramSpellings('notes-cli'),
+                new ProgramSpelling('notes-cli'),
                 ['list'],
                 ArgumentGrammar::options(['--all']),
                 ShellClassSet::of(ShellClass::Read),

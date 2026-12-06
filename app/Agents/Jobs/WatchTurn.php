@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Jobs;
 
 use App\Agents\Commands\WatchTurn\WatchTurnCommand;
-use App\Bus\Contracts\JournalCommands;
+use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
@@ -25,7 +25,7 @@ final class WatchTurn implements ShouldQueueAfterCommit
 
     public function __construct(public readonly string $turnId) {}
 
-    public function handle(JournalCommands $commands, Dispatcher $jobs): void
+    public function handle(JournalCommandDispatcher $commands, Dispatcher $jobs): void
     {
         $isRunning = $commands->runAsJournal(
             CommandEntry::DriverWorker,

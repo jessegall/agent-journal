@@ -4,23 +4,23 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Providers;
 
-use App\Access\Contracts\SystemEntryPolicies;
-use App\Projects\Contracts\RepositoryAccounts;
+use App\Access\Contracts\SystemEntryPolicyRegistry;
+use App\Projects\Contracts\RepositoryAccountSource;
 use App\Projects\Policies\ConnectionsPolicy;
 use Domain\Integrations\Contracts\GithubCredentialClient as GithubCredentialClientContract;
 use Domain\Integrations\Support\CredentialService\GithubCredentialClient;
-use Domain\Integrations\Support\GithubRepositoryAccounts;
+use Domain\Integrations\Support\GithubRepositoryAccountSource;
 use Illuminate\Support\ServiceProvider;
 
 final class IntegrationsServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(RepositoryAccounts::class, GithubRepositoryAccounts::class);
+        $this->app->bind(RepositoryAccountSource::class, GithubRepositoryAccountSource::class);
         $this->app->bind(GithubCredentialClientContract::class, GithubCredentialClient::class);
     }
 
-    public function boot(SystemEntryPolicies $systemEntries): void
+    public function boot(SystemEntryPolicyRegistry $systemEntries): void
     {
         // The clone worker connects the folder it cloned into as a project.
         $systemEntries->allow('repository clone', ConnectionsPolicy::class);

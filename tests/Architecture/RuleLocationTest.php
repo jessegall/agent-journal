@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\RuleLocation;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -30,7 +30,7 @@ final class RuleLocationTest extends TestCase
 
     public function test_every_rule_and_attribute_of_the_project_sits_in_its_owners_folder(): void
     {
-        $this->assertNoResults(RuleLocation::misplacedIn([app_path(), ...DomainFiles::domainCode()], self::owners()));
+        $this->assertNoResults(RuleLocation::misplacedIn([app_path(), ...DomainFileReader::domainCode()], self::owners()));
     }
 
     /**
@@ -38,7 +38,7 @@ final class RuleLocationTest extends TestCase
      */
     private static function owners(): array
     {
-        $domains = array_map(fn (string $folder) => 'Domain\\'.basename(dirname($folder)), DomainFiles::domainCode());
+        $domains = array_map(fn (string $folder) => 'Domain\\'.basename(dirname($folder)), DomainFileReader::domainCode());
 
         return ['App', ...$domains];
     }

@@ -8,7 +8,7 @@ use Carbon\CarbonImmutable;
 use Domain\Reminders\Commands\FinishReminder\FinishReminderCommand;
 use Domain\Reminders\Mcp\Tools\FinishReminderTool;
 use Domain\Reminders\RemindersDomain;
-use Domain\Reminders\Tests\Fixtures\ReminderFixtures;
+use Domain\Reminders\Tests\Fixtures\ReminderFixtureBuilder;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
@@ -30,7 +30,7 @@ final class FinishReminderToolTest extends McpToolEntryTestCase
     {
         $start = $journal->owner()->signedStart('Builder');
 
-        $reminder = $journal->fixtures(ReminderFixtures::class)
+        $reminder = $journal->fixtures(ReminderFixtureBuilder::class)
             ->createReminder('Check', 'Builder', CarbonImmutable::now()->addHour());
 
         return ToolCall::by($start)

@@ -7,7 +7,7 @@ namespace App\Mcp\Tools;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Contracts\JobPermissionReader;
 use App\Mcp\Exceptions\ToolArgumentUnknown;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Support\Reflection\Reflector;
 use BackedEnum;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -87,8 +87,8 @@ abstract class JournalTool extends Tool
     /**
      * @throws ToolArgumentUnknown
      */
-    protected function arguments(Request $request): ToolArguments
+    protected function arguments(Request $request): ToolArgumentSet
     {
-        return ToolArguments::read($this->name(), $request, array_keys($this->schema(new JsonSchemaTypeFactory())));
+        return ToolArgumentSet::read($this->name(), $request, array_keys($this->schema(new JsonSchemaTypeFactory())));
     }
 }

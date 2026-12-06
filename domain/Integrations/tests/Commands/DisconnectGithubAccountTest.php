@@ -10,7 +10,7 @@ use Domain\Integrations\Exceptions\CredentialUnreadable;
 use Domain\Integrations\Exceptions\IntegrationNotConnected;
 use Domain\Integrations\Resolvers\IntegrationAccountResolver;
 use Domain\Integrations\Support\IntegrationCredentialStore;
-use Domain\Integrations\Tests\Fixtures\IntegrationFixtures;
+use Domain\Integrations\Tests\Fixtures\IntegrationFixtureBuilder;
 use Domain\Integrations\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -22,7 +22,7 @@ final class DisconnectGithubAccountTest extends TestCase
 
     public function test_disconnecting_removes_the_account_and_erases_its_sealed_token(): void
     {
-        $integrations = $this->journal->owner()->fixtures(IntegrationFixtures::class)->githubAccount('Owner');
+        $integrations = $this->journal->owner()->fixtures(IntegrationFixtureBuilder::class)->githubAccount('Owner');
         $reference = $integrations->githubAccountOf('Owner')->credential_ref;
         $owner = $this->journal->actorCalled('Owner');
 

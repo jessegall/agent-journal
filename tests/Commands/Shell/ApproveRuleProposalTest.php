@@ -12,7 +12,7 @@ use App\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
 use App\Shell\Commands\ProveReader\ProveReaderCommand;
 use App\Shell\Commands\SaveShellRule\SaveShellRuleCommand;
 use App\Shell\Data\ArgumentGrammar;
-use App\Shell\Data\ProgramSpellings;
+use App\Shell\Data\ProgramSpelling;
 use App\Shell\Data\ReaderApproval;
 use App\Shell\Data\RuleScope;
 use App\Shell\Data\ShellClassSet;
@@ -28,11 +28,11 @@ use App\Shell\Models\ClassificationRule;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleRevision;
 use Illuminate\Support\Facades\Event;
-use Tests\Fixtures\Processes\AcmeDeclarations;
+use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Processes\RunsAcmeRequests;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 use Tests\TestCase;
 
 /**
@@ -57,7 +57,7 @@ final class ApproveRuleProposalTest extends TestCase
         Event::fake([RuleActivated::class]);
         [$reader, $proof] = $this->provenReader();
 
-        $receipt = $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(
+        $receipt = $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(
             new ApproveRuleProposalCommand($this->proposalId(), $this->approval($reader, $proof, 0)),
         )->get();
 
@@ -93,11 +93,11 @@ final class ApproveRuleProposalTest extends TestCase
         $mismatched = new ApproveRuleProposalCommand($this->proposalId(), $this->approval($other, $proof, 0));
 
         $this->assertThrows(
-            fn () => $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed($without),
+            fn () => $this->journal->actAsUserId(TestId::of(7))->runUnkeyed($without),
             ApprovalRefused::class,
         );
         $this->assertThrows(
-            fn () => $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed($mismatched),
+            fn () => $this->journal->actAsUserId(TestId::of(7))->runUnkeyed($mismatched),
             ApprovalRefused::class,
         );
         $this->assertSame(0, ClassificationRule::query()->count());
@@ -106,8 +106,8 @@ final class ApproveRuleProposalTest extends TestCase
     public function test_another_projects_proposal_is_not_found_under_a_selection_of_one_project(): void
     {
         $this->journal->project('Shop');
-        $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(
-            new SaveShellRuleCommand('save-1', AcmeDeclarations::proposed($this->tidyRule()), 0, 'reviewed'),
+        $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(
+            new SaveShellRuleCommand('save-1', AcmeDeclaration::proposed($this->tidyRule()), 0, 'reviewed'),
         );
         $proposal = RuleProposal::query()->latest('id')->firstOrFail();
         $shop = ProjectSelection::of($this->journal->projectCalled('Shop')->id);
@@ -152,7 +152,7 @@ final class ApproveRuleProposalTest extends TestCase
     {
         return ShellRule::forProgram(
             'project.tidy.list',
-            new ProgramSpellings('tidy'),
+            new ProgramSpelling('tidy'),
             ['list'],
             ArgumentGrammar::none(),
             ShellClassSet::of(ShellClass::Read),

@@ -15,8 +15,8 @@ use Domain\Chat\Commands\DockSource\DockSourceCommand;
 use Domain\Chat\Commands\UndockSource\UndockSourceCommand;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Models\DockEntry;
-use Domain\Chat\Support\DockRequests;
-use Domain\Chat\Tests\Fixtures\ChatFixtures;
+use Domain\Chat\Support\DockRequestCheck;
+use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Modules\Cards\CardsDomain;
@@ -83,7 +83,7 @@ final class UndockSourceTest extends TestCase
             ->startSession('Builder', 'Builder')
             ->sessionCalled('Builder')->agent_id;
 
-        $this->journal->fixtures(ChatFixtures::class)->pairChat(
+        $this->journal->fixtures(ChatFixtureBuilder::class)->pairChat(
             ActorReference::of($this->owner),
             ActorReference::ofClass(Agent::class, $this->agentId),
         );
@@ -92,7 +92,7 @@ final class UndockSourceTest extends TestCase
         $this->note->belongTo(ActorReference::of($this->owner));
         $this->note->save();
         $this->journal->actAsUserId($this->owner->id);
-        $this->conversationId = $this->app->make(DockRequests::class)->inboxWith($this->agentId)->id;
+        $this->conversationId = $this->app->make(DockRequestCheck::class)->inboxWith($this->agentId)->id;
     }
 
     protected function tearDown(): void

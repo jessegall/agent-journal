@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Skills\Navigation\Exceptions\FileOutsideRootFolders;
-use App\Support\Bootstrap\Psr4ClassNames;
+use App\Skills\Navigation\Exceptions\FileOutsideRootFolder;
+use App\Support\Bootstrap\Psr4ClassNameReader;
 use App\Support\Exceptions\CodeReadOutsideProject;
-use App\Support\Files\ClosedFolders;
+use App\Support\Files\ClosedFolderList;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Dtos\FolderEntries;
+use App\Support\Files\Dtos\FolderEntryList;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Exceptions\FileUnreadable;
 use App\Support\Files\FolderWalker;
 use App\Support\Files\PathConfinement;
-use App\Support\Files\RootFolderPaths;
-use App\Support\Files\RootFolderSettings;
+use App\Support\Files\RootFolderPathReader;
+use App\Support\Files\RootFolderSettingReader;
 use App\Support\Reflection\CatalogueReflectorFactory;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use Closure;
@@ -40,7 +40,7 @@ final class ProjectCode
     /**
      * The folder listings read, by pattern.
      *
-     * @var array<string, FolderEntries>
+     * @var array<string, FolderEntryList>
      */
     private array $folders = [];
 
@@ -62,7 +62,7 @@ final class ProjectCode
         private readonly string $projectRoot,
         private readonly PathConfinement $confinement,
         private readonly FolderWalker $walker,
-        private readonly Psr4ClassNames $names,
+        private readonly Psr4ClassNameReader $names,
         private readonly ReflectorFactory $reflectors,
     ) {}
 
@@ -176,29 +176,29 @@ final class ProjectCode
      */
     public static function over(
         string $root,
-        Psr4ClassNames|null $names = null,
+        Psr4ClassNameReader|null $names = null,
         ReflectorFactory $reflectors = new CatalogueReflectorFactory(),
     ): self {
         $config = new Repository(['journal' => ['files' => ['root_folders' => ['project' => $root]]]]);
-        $roots = new RootFolderPaths(new RootFolderSettings($config));
-        $closed = new ClosedFolders($roots);
+        $roots = new RootFolderPathReader(new RootFolderSettingReader($config));
+        $closed = new ClosedFolderList($roots);
         $confinement = new PathConfinement($roots, $closed);
 
         $projectRoot = rtrim($root, '/');
         $walker = new FolderWalker($roots, $closed, $confinement);
-        $classNames = $names ?? Psr4ClassNames::fromComposer();
+        $classNames = $names ?? Psr4ClassNameReader::fromComposer();
 
         return new self($projectRoot, $confinement, $walker, $classNames, $reflectors);
     }
 
     /**
      * The project file path of an absolute path in this project's code, such as a folder a class names with __DIR__;
-     * FileOutsideRootFolders when it lies outside the project.
+     * FileOutsideRootFolder when it lies outside the project.
      */
     public function projectPathOf(string $absolutePath): FilePath
     {
         if (! str_starts_with($absolutePath, "{$this->projectRoot}/")) {
-            throw FileOutsideRootFolders::given();
+            throw FileOutsideRootFolder::given();
         }
 
         return FilePath::in(RootFolder::Project, substr($absolutePath, strlen($this->projectRoot) + 1));
@@ -207,7 +207,7 @@ final class ProjectCode
     /**
      * The entries a pattern names, one level per '*', listed once by this reader.
      */
-    public function folder(FilePath $pattern): FolderEntries
+    public function folder(FilePath $pattern): FolderEntryList
     {
         $this->assertProject($pattern);
 

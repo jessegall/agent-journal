@@ -8,7 +8,7 @@ use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
 use Illuminate\Container\Container;
 use Illuminate\Http\Request;
-use Tests\Fixtures\ChildPages\RequestPathActions;
+use Tests\Fixtures\ChildPages\RequestPathActionSource;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
@@ -22,7 +22,7 @@ final class ChildPageRegistryTest extends TestCase
     public function test_an_action_source_is_made_for_the_request_in_hand_not_the_one_the_registry_was_made_in(): void
     {
         $registry = $this->app->make(ChildPageRegistry::class);
-        $registry->addActions(AgentShowPageLayout::class, RequestPathActions::class);
+        $registry->addActions(AgentShowPageLayout::class, RequestPathActionSource::class);
         $booted = Container::getInstance();
         $later = clone $booted;
         $later->instance('request', Request::create('/agents/later'));

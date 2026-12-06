@@ -7,7 +7,7 @@ namespace App\Http\Pages\RunOutcome\Resolvers;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Processes\RunPageRequest;
 use App\Processes\Data\RunOutcomeSummaryData;
-use App\Processes\Repositories\Support\RunOutcomeSummaries;
+use App\Processes\Repositories\Support\RunOutcomeSummaryReader;
 use Illuminate\Container\Attributes\Scoped;
 use Spatie\LaravelData\Optional;
 
@@ -20,7 +20,7 @@ use Spatie\LaravelData\Optional;
 final class RunOutcomeSummaryResolver extends PageDataResolver
 {
     public function __construct(
-        private readonly RunOutcomeSummaries $summaries,
+        private readonly RunOutcomeSummaryReader $summaries,
         private readonly RunPageRequest $request,
     ) {}
 

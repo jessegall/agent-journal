@@ -50,6 +50,6 @@ trait ChecksProgramFixtures
 
     protected function hook(): HookIdentity
     {
-        return TestActors::hookIdentity(1, 10, 'call-1', hash('sha256', 'the input'));
+        return TestActorFactory::hookIdentity(1, 10, 'call-1', hash('sha256', 'the input'));
     }
 }

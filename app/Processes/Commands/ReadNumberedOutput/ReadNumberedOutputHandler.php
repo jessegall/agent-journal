@@ -14,7 +14,7 @@ use App\Processes\Data\OutputTail;
 use App\Processes\Exceptions\OutputNumberUnknown;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
-use App\Processes\OutputSummaries;
+use App\Processes\OutputSummaryWriter;
 use App\Processes\ProcessOutputAccess;
 use App\Resolvers\Processes\RunOutcomeResolver;
 use App\Resolvers\Processes\SegmentRunResolver;
@@ -32,7 +32,7 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
 {
     public function __construct(
         private ProcessOutputAccess $outputs,
-        private OutputSummaries $summaries,
+        private OutputSummaryWriter $summaries,
         #[Resolver]
         private SegmentRunResolver $segmentRunResolver,
         #[Resolver]

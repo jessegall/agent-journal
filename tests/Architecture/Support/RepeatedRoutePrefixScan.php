@@ -34,7 +34,7 @@ final readonly class RepeatedRoutePrefixScan implements FileScan
         foreach ($finder->findInstanceOf($file->statements, Class_::class) as $class) {
             $requestsByPrefix = [];
 
-            foreach (HttpRequestCalls::in($class) as $request) {
+            foreach (HttpRequestCallScan::in($class) as $request) {
                 $prefix = self::prefixOf($request);
 
                 if ($prefix !== null) {

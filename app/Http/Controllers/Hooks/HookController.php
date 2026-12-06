@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Hooks;
 
 use App\Drivers\Hooks\Data\HookResponse;
-use App\Http\Hooks\DriverHookReplies;
+use App\Http\Hooks\DriverHookReply;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -18,7 +18,7 @@ final readonly class HookController
      * The replies are made per call: a controller lives on its route across requests, so anything that holds the
      * calling agent must not be kept on it.
      */
-    public function __invoke(DriverHookReplies $replies): JsonResponse
+    public function __invoke(DriverHookReply $replies): JsonResponse
     {
         return new JsonResponse(HookResponse::from($replies->reply()));
     }

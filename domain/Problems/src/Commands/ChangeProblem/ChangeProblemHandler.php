@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Problems\Commands\ChangeProblem;
 
 use Domain\Problems\Commands\Support\ProblemCommandHandler;
-use Domain\Problems\Support\ProblemPreferences;
+use Domain\Problems\Support\ProblemPreferenceSet;
 
 /**
  * Runs the owner's action: a row action on the version they saw, refused when it changed since, or a bulk action;
@@ -13,7 +13,7 @@ use Domain\Problems\Support\ProblemPreferences;
  */
 final readonly class ChangeProblemHandler extends ProblemCommandHandler
 {
-    public function __construct(private ProblemPreferences $preferences) {}
+    public function __construct(private ProblemPreferenceSet $preferences) {}
 
     public function handle(ChangeProblemCommand $command): void
     {

@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Dtos;
+
+use App\Support\NumberedPage;
+use Domain\Tasks\Enums\TaskHolderChoice;
+use Domain\Tasks\Enums\TaskStatus;
+use Spatie\LaravelData\Dto;
+
+/**
+ * Which tasks to list: a title search, the states to keep (none means every state), who holds them, and the page.
+ */
+final class TaskFilter extends Dto
+{
+    /**
+     * @param  list<TaskStatus>  $states
+     */
+    public function __construct(
+        public readonly string|null $search = null,
+        public readonly array $states = [],
+        public readonly NumberedPage $page = new NumberedPage(),
+        public readonly TaskHolderChoice $holder = TaskHolderChoice::Any,
+    ) {}
+}

@@ -25,7 +25,7 @@ final class ProfileSettingsData extends Data
         public readonly string $label,
         #[Max(8000)]
         public readonly string $description,
-        public readonly ProfileDriverDefaults $defaults,
+        public readonly ProfileDriverDefaultSet $defaults,
         #[DataCollectionOf(PolicyGrant::class), Max(500)]
         public readonly array $grants,
         #[DataCollectionOf(ProfileSkillChange::class), Max(100)]

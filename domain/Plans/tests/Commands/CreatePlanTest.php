@@ -15,7 +15,7 @@ use Domain\Plans\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * A user or agent makes a plan: it is planned at its first revision with its brief, type and creator; a title and
@@ -126,6 +126,6 @@ final class CreatePlanTest extends TestCase
 
     private function localId(): string
     {
-        return TestProjects::local()->id;
+        return TestProjectFactory::local()->id;
     }
 }

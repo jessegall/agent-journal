@@ -6,7 +6,7 @@ namespace Tests\Unit\Skills;
 
 use App\Skills\Data\SkillSection;
 use App\Skills\Dtos\SkillOwner;
-use App\Skills\Dtos\SkillSections;
+use App\Skills\Dtos\SkillSectionList;
 use App\Skills\Exceptions\SkillSourceInvalid;
 use App\Skills\FileMarkdownExcerptReader;
 use Illuminate\Support\Facades\File;
@@ -22,7 +22,7 @@ final class SkillSectionsTest extends TestCase
         $first = SkillSection::text('first', 'First', 'One.');
         $second = SkillSection::text('second', 'Second', 'Two.');
 
-        $resolved = SkillSections::listed($first, $second)->resolve($this->app->make(FileMarkdownExcerptReader::class), SkillOwner::stored(), 'Guide');
+        $resolved = SkillSectionList::listed($first, $second)->resolve($this->app->make(FileMarkdownExcerptReader::class), SkillOwner::stored(), 'Guide');
 
         $this->assertSame([$first, $second], $resolved);
     }
@@ -44,7 +44,7 @@ final class SkillSectionsTest extends TestCase
         $owner = new SkillOwner('Guide', $root, [], true);
 
         try {
-            $resolved = SkillSections::fromFile('guide.md')->resolve($this->app->make(FileMarkdownExcerptReader::class), $owner, 'Guide');
+            $resolved = SkillSectionList::fromFile('guide.md')->resolve($this->app->make(FileMarkdownExcerptReader::class), $owner, 'Guide');
             $this->assertEquals($this->app->make(FileMarkdownExcerptReader::class)->sectionsOf('guide.md', $owner, 'Guide'), $resolved);
             $this->assertSame(
                 ['purpose', 'retrying'],
@@ -52,7 +52,7 @@ final class SkillSectionsTest extends TestCase
             );
 
             $this->expectException(SkillSourceInvalid::class);
-            SkillSections::fromFile('guide.md')->resolve($this->app->make(FileMarkdownExcerptReader::class), $owner, 'Other');
+            SkillSectionList::fromFile('guide.md')->resolve($this->app->make(FileMarkdownExcerptReader::class), $owner, 'Other');
         } finally {
             File::deleteDirectory($root);
         }

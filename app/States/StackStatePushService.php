@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States;
 
-use App\Bus\Contracts\StatePushes;
+use App\Bus\Contracts\StatePushOwner;
 use App\Resolvers\Agents\AgentStackRecordResolver;
 use App\States\Data\StackTarget;
 use App\States\Mutations\StatePush;
@@ -17,7 +17,7 @@ use PhpOption\Option;
  * attempt's other work. The row lock keeps the version from going stale before the save.
  */
 #[Scoped]
-final class StackStatePushService implements StatePushes
+final class StackStatePushService implements StatePushOwner
 {
     /**
      * The working stacks of each attempt, by target, in the order their first push came; a failed attempt's stacks

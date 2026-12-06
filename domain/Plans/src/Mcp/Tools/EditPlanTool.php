@@ -6,7 +6,7 @@ namespace Domain\Plans\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Domain\Plans\Commands\EditPlan\EditPlanCommand;
 use Domain\Plans\Enums\PlanTextLimit;
 use Domain\Plans\Enums\PlanType;
@@ -34,7 +34,7 @@ final class EditPlanTool extends PlanWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): EditPlanCommand
+    protected function command(ToolArgumentSet $arguments): EditPlanCommand
     {
         $planId = $arguments->ulid('plan_id');
         $expectedRevision = $arguments->positiveInteger('expected_revision');

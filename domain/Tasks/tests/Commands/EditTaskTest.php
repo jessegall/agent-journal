@@ -8,7 +8,7 @@ use App\Bus\Exceptions\CommandInputInvalid;
 use Domain\Tasks\Commands\EditTask\EditTaskCommand;
 use Domain\Tasks\Exceptions\TaskRevisionChanged;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -58,8 +58,8 @@ final class EditTaskTest extends TestCase
         $this->assertSame(['Second', 2], [$this->task->refresh()->title, $this->task->revision]);
     }
 
-    private function tasks(): TaskFixtures
+    private function tasks(): TaskFixtureBuilder
     {
-        return $this->journal->fixtures(TaskFixtures::class);
+        return $this->journal->fixtures(TaskFixtureBuilder::class);
     }
 }

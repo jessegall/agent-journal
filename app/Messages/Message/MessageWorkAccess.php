@@ -19,7 +19,7 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class MessageWorkAccess
 {
     public function __construct(
-        private MessageParticipants $participants,
+        private MessageParticipantSource $participants,
         private MessageReaderPolicy $policy,
         #[Resolver]
         private InboxMemberResolver $inboxMemberResolver,

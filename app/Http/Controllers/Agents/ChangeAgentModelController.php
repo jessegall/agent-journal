@@ -8,7 +8,7 @@ use App\Agents\Commands\ChangeAgentModel\ChangeAgentModelCommand;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Agents\ChangeAgentModelRequest;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -21,7 +21,7 @@ final readonly class ChangeAgentModelController
         ChangeAgentModelRequest $request,
         string $agent,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $commands->run($request->command($agent));
 

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Agents\Contracts\HookInput;
-use App\Scripts\Contracts\ScriptedMoments;
+use App\Scripts\Contracts\ScriptedMomentRunner;
 use App\States\Contracts\Events\Event;
 use App\States\Declarations\StateMethod;
-use App\States\Declarations\StateMethods;
+use App\States\Declarations\StateMethodRegistry;
 use App\States\Frames\Frame;
 use Generator;
 use PhpOption\None;
@@ -20,7 +20,7 @@ use PhpOption\Some;
  */
 final readonly class StateMethodSelector
 {
-    public function __construct(private StateMethods $methods) {}
+    public function __construct(private StateMethodRegistry $methods) {}
 
     /**
      * @return Generator<int, list<SelectedStateMethod>>
@@ -91,11 +91,11 @@ final readonly class StateMethodSelector
     }
 
     /**
-     * @phpstan-assert-if-true AgentState&ScriptedMoments $receiver
+     * @phpstan-assert-if-true AgentState&ScriptedMomentRunner $receiver
      */
     private function isScripted(StateParticipant $receiver): bool
     {
-        return $receiver instanceof AgentState && $receiver instanceof ScriptedMoments;
+        return $receiver instanceof AgentState && $receiver instanceof ScriptedMomentRunner;
     }
 
     private function frameListens(Frame $frame, Event $event): bool

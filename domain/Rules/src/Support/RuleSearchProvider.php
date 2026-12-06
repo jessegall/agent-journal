@@ -6,8 +6,8 @@ namespace Domain\Rules\Support;
 
 use App\Search\Contracts\SearchProvider;
 use App\Search\Contracts\TieredSearch;
-use App\Search\Dtos\AdmittedConstraints;
-use App\Search\Dtos\RefreshCandidates;
+use App\Search\Dtos\AdmittedConstraint;
+use App\Search\Dtos\RefreshCandidateQuery;
 use App\Search\Dtos\SearchBatch;
 use App\Search\Dtos\SearchQuery;
 use App\Search\Dtos\SearchResult;
@@ -29,7 +29,7 @@ final readonly class RuleSearchProvider implements SearchProvider
         private TieredSearch $texts,
     ) {}
 
-    public function search(SearchQuery|RefreshCandidates $query): SearchBatch
+    public function search(SearchQuery|RefreshCandidateQuery $query): SearchBatch
     {
         $constraints = $this->access->constraints($query->reader);
 
@@ -53,7 +53,7 @@ final readonly class RuleSearchProvider implements SearchProvider
     /**
      * @return JournalBuilder<Rule>
      */
-    private static function admitted(AdmittedConstraints $constraints): JournalBuilder
+    private static function admitted(AdmittedConstraint $constraints): JournalBuilder
     {
         return $constraints->applyTo(Rule::query());
     }

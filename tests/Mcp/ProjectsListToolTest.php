@@ -10,7 +10,7 @@ use Tests\Support\Entries\McpToolEntryTestCase;
 use Tests\Support\Entries\ToolCall;
 use Tests\Support\Seeding\NoProject;
 use Tests\Support\Seeding\TestJournal;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * Every project of the owner is listed for an agent, with the one it works in, even when it works in none.
@@ -25,7 +25,7 @@ final class ProjectsListToolTest extends McpToolEntryTestCase
 
     public function test_an_agent_in_scratch_still_lists_every_project(): void
     {
-        TestProjects::local();
+        TestProjectFactory::local();
         $start = $this->journal->owner()->signedStart('Loose', project: new NoProject());
 
         $response = $this->journal->mcpTool($start, 'projects_list', []);

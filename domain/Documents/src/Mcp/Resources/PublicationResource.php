@@ -7,7 +7,7 @@ namespace Domain\Documents\Mcp\Resources;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Resources\JournalResource;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Domain\Documents\Enums\PublicationView;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -19,19 +19,19 @@ abstract class PublicationResource extends JournalResource
      *
      * @param  list<string>  $fields
      */
-    protected function pathArguments(Request $request, array $fields): ToolArguments
+    protected function pathArguments(Request $request, array $fields): ToolArgumentSet
     {
         $values = array_map(self::withoutQuery(...), $request->all());
 
-        return ToolArguments::read($this->name(), new Request($values), $fields);
+        return ToolArgumentSet::read($this->name(), new Request($values), $fields);
     }
 
     /**
      * The body read's arguments, with the continuation the resource's URI carries for a later part.
      */
-    protected function bodyArguments(Request $request, string $tool, int|null $revision = null): ToolArguments
+    protected function bodyArguments(Request $request, string $tool, int|null $revision = null): ToolArgumentSet
     {
-        $continuation = ToolArguments::query($this->name(), $request, ['continuation'])->continuation();
+        $continuation = ToolArgumentSet::query($this->name(), $request, ['continuation'])->continuation();
 
         $arguments = match (true) {
             $continuation !== null => ['continuation' => $continuation],
@@ -42,7 +42,7 @@ abstract class PublicationResource extends JournalResource
             default => ['view' => PublicationView::Body->value],
         };
 
-        return ToolArguments::read($tool, new Request($arguments), array_keys($arguments));
+        return ToolArgumentSet::read($tool, new Request($arguments), array_keys($arguments));
     }
 
     /**

@@ -15,7 +15,7 @@ use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayEndpoint;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Support\ClaimedGatewayOperation;
-use App\Sharing\Support\GatewayRuns;
+use App\Sharing\Support\GatewayRunHolder;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\None;
@@ -30,7 +30,7 @@ use PhpOption\Some;
 final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
 {
     public function __construct(
-        private GatewayRuns $runs,
+        private GatewayRunHolder $runs,
         #[Resolver]
         private ShareGatewayOperationResolver $shareGatewayOperationResolver,
         #[Locked]

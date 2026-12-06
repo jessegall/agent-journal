@@ -6,7 +6,7 @@ namespace App\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\Command;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Scripts\Commands\RunScriptTest\RunScriptTestCommand;
 use App\Scripts\Data\ScriptScenario;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -29,7 +29,7 @@ final class RunScriptTestTool extends ScriptTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): Command
+    protected function command(ToolArgumentSet $arguments): Command
     {
         $profile = $arguments->profileKey();
         $version = $arguments->wholeNumber('working_version');

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Pages;
 
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use App\Processes\Readers\ProfileDraftReader;
 use App\Profiles\Dtos\CheckProfileScriptPayload;
 use App\Resolvers\Profiles\ProfileDraftResolver;
@@ -28,7 +28,7 @@ final readonly class CheckDraftPageController
     public function __invoke(
         CheckProfileScriptPayload $call,
         ProfileDraftReader $drafts,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $revision = $this->profileDraftResolver->forProfileOrNew($call->profile)->resolve()->revision;
 

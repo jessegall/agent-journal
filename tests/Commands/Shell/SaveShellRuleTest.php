@@ -9,12 +9,12 @@ use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Enums\ShellDialect;
 use App\Records\Exceptions\RecordUnavailable;
-use App\Shell\ActiveRules;
+use App\Shell\ActiveRuleSet;
 use App\Shell\Commands\RefuseRuleProposal\RefuseRuleProposalCommand;
 use App\Shell\Commands\SaveShellRule\SaveShellRuleCommand;
 use App\Shell\Data\ApprovalReceipt;
 use App\Shell\Data\ArgumentGrammar;
-use App\Shell\Data\ProgramSpellings;
+use App\Shell\Data\ProgramSpelling;
 use App\Shell\Data\RuleScope;
 use App\Shell\Data\ShellClassSet;
 use App\Shell\Data\ShellRule;
@@ -24,11 +24,11 @@ use App\Shell\Exceptions\ApprovalRefused;
 use App\Shell\Exceptions\ClassificationRuleRefused;
 use App\Shell\Models\RuleProposal;
 use App\Support\Syntax\TreeParser;
-use Tests\Fixtures\Processes\AcmeDeclarations;
+use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Processes\RunsAcmeRequests;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 use Tests\TestCase;
 
 /**
@@ -67,14 +67,14 @@ final class SaveShellRuleTest extends TestCase
 
     public function test_saving_a_check_without_a_request_is_refused(): void
     {
-        $save = new SaveShellRuleCommand('save-1', AcmeDeclarations::proposedVerify(), 0, 'trusted');
+        $save = new SaveShellRuleCommand('save-1', AcmeDeclaration::proposedVerify(), 0, 'trusted');
 
         $this->assertThrows(
-            fn () => $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed($save),
+            fn () => $this->journal->actAsUserId(TestId::of(7))->runUnkeyed($save),
             ApprovalRefused::class,
         );
         $this->assertThrows(
-            fn () => $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(
+            fn () => $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(
                 new RefuseRuleProposalCommand('no-such-proposal', 'none'),
             ),
             RecordUnavailable::class,
@@ -92,10 +92,10 @@ final class SaveShellRuleTest extends TestCase
     public function test_a_rule_of_one_project_never_classifies_a_command_of_another(): void
     {
         $this->journal->project('Shop')->idleAgent('Cy', 'agent', 'Shop');
-        $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(
-            new SaveShellRuleCommand('save-1', AcmeDeclarations::proposed($this->tidyRule()), 0, 'reviewed'),
+        $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(
+            new SaveShellRuleCommand('save-1', AcmeDeclaration::proposed($this->tidyRule()), 0, 'reviewed'),
         );
-        $this->assertCount(1, $this->app->make(ActiveRules::class)->approvedFor('tidy list'));
+        $this->assertCount(1, $this->app->make(ActiveRuleSet::class)->approvedFor('tidy list'));
 
         $this->assertTrue($this->isKnownTo($this->start->agent->id, 'tidy list'));
         $this->assertFalse($this->isKnownTo($this->journal->agentCalled('Cy')->id, 'tidy list'));
@@ -106,16 +106,16 @@ final class SaveShellRuleTest extends TestCase
     {
         $rule = ShellRule::forProgram(
             'project.tidy.list',
-            new ProgramSpellings('tidy'),
+            new ProgramSpelling('tidy'),
             ['list'],
             ArgumentGrammar::none(),
             ShellClassSet::of(ShellClass::Read),
         )->ownedBy(RuleScope::project(), 1);
-        $proposed = AcmeDeclarations::proposed($rule);
+        $proposed = AcmeDeclaration::proposed($rule);
 
         $save = new SaveShellRuleCommand($requestId, $proposed, $expectedActive, 'reviewed');
 
-        return $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed($save)->get();
+        return $this->journal->actAsUserId(TestId::of(7))->runUnkeyed($save)->get();
     }
 
     private function proposalId(): string
@@ -127,7 +127,7 @@ final class SaveShellRuleTest extends TestCase
     {
         return ShellRule::forProgram(
             'project.tidy.list',
-            new ProgramSpellings('tidy'),
+            new ProgramSpelling('tidy'),
             ['list'],
             ArgumentGrammar::none(),
             ShellClassSet::of(ShellClass::Read),

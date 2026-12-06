@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\ActorReferenceCopyScan;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -30,7 +30,7 @@ final class ActorReferenceCopyTest extends TestCase
     {
         $copies = [];
 
-        foreach (ScanCache::findingsInFolders(new ActorReferenceCopyScan(), [app_path(), ...DomainFiles::domainCode()]) as $path => $findings) {
+        foreach (ScanCache::findingsInFolders(new ActorReferenceCopyScan(), [app_path(), ...DomainFileReader::domainCode()]) as $path => $findings) {
             foreach ($findings as $finding) {
                 $copies[] = substr($path, strlen(base_path()) + 1).":{$finding['line']}";
             }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Machinery\Web;
 
 use App\Http\Navigation\Support\NavigationBuilder;
-use App\Support\ClientDeclarations;
+use App\Support\ClientDeclarationSet;
 use App\Support\Declarations\RegisteredNavigation;
 use Illuminate\Routing\Router;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -23,7 +23,7 @@ final class NavigationBuilderRecordsRoutesTest extends TestCase
         $router = $this->app->make(Router::class);
         $faults = [];
 
-        foreach ($this->itemsOf($this->app->make(ClientDeclarations::class)->navigation()) as $item) {
+        foreach ($this->itemsOf($this->app->make(ClientDeclarationSet::class)->navigation()) as $item) {
             if ($item->routeName === null) {
                 continue;
             }
@@ -55,7 +55,7 @@ final class NavigationBuilderRecordsRoutesTest extends TestCase
         $router = $this->app->make(Router::class);
         $faults = [];
 
-        $declarations = $this->app->make(ClientDeclarations::class);
+        $declarations = $this->app->make(ClientDeclarationSet::class);
 
         foreach ($declarations->menus() as $menu) {
             foreach ($declarations->menuItems($menu->key) as $item) {

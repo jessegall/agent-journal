@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Questions\Listeners;
 
 use App\Bus\Contracts\Events\Listener;
-use App\Bus\Contracts\JournalCommands;
+use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Contracts\RequestKey;
 use App\Bus\Enums\CommandEntry;
 use App\Inboxes\Events\InboxLeft;
@@ -18,7 +18,7 @@ final readonly class HideNotificationsOfLeftInbox implements Listener
 {
     private const string TRUSTED_ENTRY = 'left inbox';
 
-    public function __construct(private JournalCommands $journal, private RequestKey $keys) {}
+    public function __construct(private JournalCommandDispatcher $journal, private RequestKey $keys) {}
 
     public function handle(InboxLeft $event): void
     {

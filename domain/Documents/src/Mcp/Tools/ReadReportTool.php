@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Mcp\Tools;
 
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Domain\Documents\Contracts\Reports\ReportReader;
 use Domain\Documents\Enums\PublicationView;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -33,7 +33,7 @@ final class ReadReportTool extends PublicationReadTool
         ];
     }
 
-    protected function read(ToolArguments $arguments): ToolResult
+    protected function read(ToolArgumentSet $arguments): ToolResult
     {
         return $this->reports->report($arguments->recordReference('report_id'), $arguments);
     }

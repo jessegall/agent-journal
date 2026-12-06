@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Processes\Queries;
 
-use App\Http\Navigation\Contracts\DeclaredPages;
+use App\Http\Navigation\Contracts\DeclaredPageCatalogue;
 use App\Notifications\Contracts\NotificationTargetQuery;
 use App\Notifications\Dtos\NotificationLink;
 use App\Processes\Concerns\LinksTargetsOneByOne;
 use App\Processes\Data\RunOutcomeSummaryData;
-use App\Processes\Repositories\Support\RunOutcomeSummaries;
+use App\Processes\Repositories\Support\RunOutcomeSummaryReader;
 use PhpOption\Option;
 
 /**
@@ -26,8 +26,8 @@ final readonly class RunNotificationTargetQuery implements NotificationTargetQue
     private const string OUTCOME_PAGE = 'processes.run-outcome';
 
     public function __construct(
-        private RunOutcomeSummaries $summaries,
-        private DeclaredPages $pages,
+        private RunOutcomeSummaryReader $summaries,
+        private DeclaredPageCatalogue $pages,
     ) {}
 
     /**

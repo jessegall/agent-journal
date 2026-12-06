@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Skills\Writing;
 
 use App\Bus\Enums\CommandEntry;
-use App\Bus\JournalCommands;
+use App\Bus\JournalCommandDispatcher;
 use App\Records\Commands\InstallNumbers\InstallNumbersCommand;
 use App\Skills\Contracts\SkillConditionEvaluator;
 use App\Skills\Dtos\ConditionResult;
@@ -18,7 +18,7 @@ use Spatie\LaravelData\Data;
 final readonly class WritesDuringEvaluation implements SkillConditionEvaluator
 {
     public function __construct(
-        private JournalCommands $dispatchers,
+        private JournalCommandDispatcher $dispatchers,
     ) {}
 
     public function evaluate(SkillRecipient $recipient, Data $parameters): ConditionResult

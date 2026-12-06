@@ -7,7 +7,7 @@ namespace Domain\Questions\Tests\Commands;
 use App\Bus\Enums\CommandEntry;
 use Domain\Questions\Commands\DeliverWaitingQuestionAnswers\DeliverWaitingQuestionAnswersCommand;
 use Domain\Questions\Models\QuestionAnswerNotice;
-use Domain\Questions\Tests\Fixtures\QuestionFixtures;
+use Domain\Questions\Tests\Fixtures\QuestionFixtureBuilder;
 use Domain\Questions\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -66,7 +66,7 @@ final class DeliverWaitingQuestionAnswersTest extends TestCase
 
     private function waitingNotice(string $text): QuestionAnswerNotice
     {
-        $question = $this->journal->fixtures(QuestionFixtures::class)
+        $question = $this->journal->fixtures(QuestionFixtureBuilder::class)
             ->question($text, $this->journal->sharedInboxOf('Owner', 'Planner'), 'Planner', 'Owner', $text)
             ->questionCalled($text);
 

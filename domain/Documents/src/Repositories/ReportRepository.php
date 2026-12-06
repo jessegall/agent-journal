@@ -8,7 +8,7 @@ use App\Records\Contracts\RecordRepository;
 use App\Support\Data\TextSelection;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Contracts\Reports\ReportRepository as ReportResolverContract;
-use Domain\Documents\Data\DocumentFilters;
+use Domain\Documents\Data\DocumentFilter;
 use Domain\Documents\Data\PublicationCard;
 use Domain\Documents\Data\PublicationList;
 use Domain\Documents\Data\RecordInspection;
@@ -35,7 +35,7 @@ final readonly class ReportRepository implements ReportResolverContract
         private ReportResolver $reportResolver,
     ) {}
 
-    public function list(DocumentFilters $filters): PublicationList
+    public function list(DocumentFilter $filters): PublicationList
     {
         $size = $filters->pageSize()->records;
 
@@ -72,7 +72,7 @@ final readonly class ReportRepository implements ReportResolverContract
     /**
      * @return Builder<Report>
      */
-    private function matching(DocumentFilters $filters): Builder
+    private function matching(DocumentFilter $filters): Builder
     {
         $words = $filters->searchWords();
 
@@ -124,7 +124,7 @@ final readonly class ReportRepository implements ReportResolverContract
      * @param  Collection<int, Report>  $page
      * @return Collection<int, mixed>
      */
-    private function recordsOf(Collection $page, DocumentFilters $filters): Collection
+    private function recordsOf(Collection $page, DocumentFilter $filters): Collection
     {
         if (! $filters->searches()) {
             return $page->map(fn (Report $report) => $report->card);
@@ -142,7 +142,7 @@ final readonly class ReportRepository implements ReportResolverContract
     private function publicationPage(
         ModelCollection $reports,
         Builder $matches,
-        DocumentFilters $filters,
+        DocumentFilter $filters,
         int $size,
     ): PublicationList {
         $page = $reports->take($size);

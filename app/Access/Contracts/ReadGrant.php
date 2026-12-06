@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Access\Contracts;
 
-use App\Shell\Dtos\AllowedNames;
+use App\Shell\Dtos\AllowedNameList;
 use App\Support\Reads\Data\ReadRequest;
 
 interface ReadGrant
@@ -22,5 +22,5 @@ interface ReadGrant
     /**
      * The targets the caller may run the named read for, such as the task ids a scoped tasks_read names.
      */
-    public function allowedTargets(string $name): AllowedNames;
+    public function allowedTargets(string $name): AllowedNameList;
 }

@@ -13,22 +13,22 @@ use App\Sharing\Exceptions\ShareGatewayUnavailable;
 use App\Sharing\Exceptions\SharePreviewRefused;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\SharePreview;
-use App\Sharing\Support\Gateways\Data\GatewaySettings;
+use App\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
 use App\Sharing\Support\SavedSharePreview;
 use App\Sharing\Support\Share\Data\ShareSelectedTarget;
 use App\Sharing\Support\Share\ShareBudget;
-use App\Sharing\Support\Share\ShareCandidates;
+use App\Sharing\Support\Share\ShareCandidateReader;
 use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Sharing\Support\Share\ShareScopeFinder;
 use App\Support\Data\RecordIdentity;
 use App\Support\Reads\Contracts\ReadMeter;
-use Tests\Fixtures\Domains\Binders\BinderPublications;
+use Tests\Fixtures\Domains\Binders\BinderPublication;
 use Tests\Fixtures\Domains\Binders\BindersDomain;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Sharing\RegistersShareDomains;
-use Tests\Support\TestActors;
-use Tests\Support\TestIds;
+use Tests\Support\TestActorFactory;
+use Tests\Support\TestId;
 
 /**
  * The owner saves a preview of a root with some of its linked candidates and gets a digest; anyone else is refused,
@@ -44,7 +44,7 @@ final class SaveSharePreviewTest extends SharingTestCase
 
     private ShareGatewayConfiguration $configuration;
 
-    private BinderPublications $publications;
+    private BinderPublication $publications;
 
     private const array TABLES = [
         'links',
@@ -59,14 +59,14 @@ final class SaveSharePreviewTest extends SharingTestCase
         $this->registerShareDomain(BindersDomain::class);
         $this->app->make(ShareRecordRegistry::class)->checkRelations();
         $this->journal->owner();
-        $this->publications = new BinderPublications();
-        $this->app->instance(BinderPublications::class, $this->publications);
+        $this->publications = new BinderPublication();
+        $this->app->instance(BinderPublication::class, $this->publications);
 
         $this->configuration = $this->journal->gatewayRevision(
-            new GatewaySettings('press', '1.0.0', 'example.test', 'https://share.example.test', 8100, []),
+            new GatewayConfigurationPin('press', '1.0.0', 'example.test', 'https://share.example.test', 8100, []),
         );
 
-        $this->root = TestActors::record('binders.binder', 1);
+        $this->root = TestActorFactory::record('binders.binder', 1);
 
         foreach ([
             101,
@@ -77,7 +77,7 @@ final class SaveSharePreviewTest extends SharingTestCase
                 $this->root->type,
                 $this->root->id,
                 'binders.sheet',
-                TestIds::of($number),
+                TestId::of($number),
                 ProjectOwner::global(),
             );
         }
@@ -85,7 +85,7 @@ final class SaveSharePreviewTest extends SharingTestCase
 
     public function test_the_owner_saves_a_preview_of_two_of_three_candidates_with_its_digest(): void
     {
-        $saved = $this->save([TestIds::of(101), TestIds::of(103)]);
+        $saved = $this->save([TestId::of(101), TestId::of(103)]);
 
         $preview = SharePreview::query()->findOrFail($saved->previewId);
 
@@ -93,7 +93,7 @@ final class SaveSharePreviewTest extends SharingTestCase
         $this->assertSame($preview->checksum, $saved->digest);
 
         $this->assertSame(
-            [TestIds::of(101), TestIds::of(103)],
+            [TestId::of(101), TestId::of(103)],
             array_map(fn (ShareSelectedTarget $target) => $target->record->id, $preview->selection->items()),
         );
 
@@ -102,7 +102,7 @@ final class SaveSharePreviewTest extends SharingTestCase
 
     public function test_a_user_who_is_not_the_owner_is_refused(): void
     {
-        $this->journal->actAsUserId(TestIds::of(8));
+        $this->journal->actAsUserId(TestId::of(8));
 
         $this->expectException(SharingNotAllowed::class);
 
@@ -122,7 +122,7 @@ final class SaveSharePreviewTest extends SharingTestCase
 
     public function test_a_preview_is_consumed_once_while_its_selection_is_unchanged(): void
     {
-        $saved = $this->save([TestIds::of(101)]);
+        $saved = $this->save([TestId::of(101)]);
         $preview = SharePreview::query()->findOrFail($saved->previewId);
 
         $this->assertCount(
@@ -139,12 +139,12 @@ final class SaveSharePreviewTest extends SharingTestCase
 
     public function test_a_changed_publication_version_a_wrong_digest_and_another_owner_are_refused(): void
     {
-        $saved = $this->save([TestIds::of(101), TestIds::of(102)]);
+        $saved = $this->save([TestId::of(101), TestId::of(102)]);
 
         $preview = SharePreview::query()->findOrFail($saved->previewId);
 
         $this->assertThrows(
-            fn () => $preview->consumeFor(TestIds::of(8), $saved->digest, $this->current(), $this->configuration),
+            fn () => $preview->consumeFor(TestId::of(8), $saved->digest, $this->current(), $this->configuration),
             SharePreviewRefused::class,
             SharePreviewRefused::foreign($saved->previewId)->getMessage(),
         );
@@ -155,7 +155,7 @@ final class SaveSharePreviewTest extends SharingTestCase
             SharePreviewRefused::changed($saved->previewId)->getMessage(),
         );
 
-        $this->publications->publish(TestIds::of(102), '2');
+        $this->publications->publish(TestId::of(102), '2');
 
         $this->assertThrows(
             fn () => $preview->consumeFor($this->journal->ownerUser()->id, $saved->digest, $this->current(), $this->configuration),
@@ -176,7 +176,7 @@ final class SaveSharePreviewTest extends SharingTestCase
         )->get();
     }
 
-    private function current(): ShareCandidates
+    private function current(): ShareCandidateReader
     {
         return $this->app->make(ShareScopeFinder::class)->discover(
             $this->root,

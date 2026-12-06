@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Shell\Commands\StartSample;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Processes\EvidenceRuns;
+use App\Processes\EvidenceRunIssuer;
 use App\Resolvers\Shell\EvidencePermitResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Enums\RequestStatus;
@@ -24,7 +24,7 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class StartSampleHandler implements CommandHandler
 {
     public function __construct(
-        private EvidenceRuns $evidence,
+        private EvidenceRunIssuer $evidence,
         #[Locked]
         private ShellRequestResolver $shellRequestResolver,
         #[Resolver]

@@ -23,7 +23,7 @@ final readonly class ScriptCatalogue
     private const int FIELD_DEPTH_LIMIT = 4;
 
     public function __construct(
-        private ScriptEvents $events,
+        private ScriptEventCatalogue $events,
         private CommandRegistry $commands,
         private DomainRegistry $domains,
         private DomainAvailability $availability,

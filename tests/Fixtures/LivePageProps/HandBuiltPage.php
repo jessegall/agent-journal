@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\LivePageProps;
 
-use App\Http\Contracts\LivePageProps;
+use App\Http\Contracts\LivePagePropMarker;
 use App\Http\Pages\PageObject;
 
 final class HandBuiltPage extends PageObject
@@ -17,7 +17,7 @@ final class HandBuiltPage extends PageObject
     /**
      * @return array<string, mixed>
      */
-    protected function extraProps(LivePageProps $live): array
+    protected function extraProps(LivePagePropMarker $live): array
     {
         return [
             'notes' => $live->value(fn () => []),

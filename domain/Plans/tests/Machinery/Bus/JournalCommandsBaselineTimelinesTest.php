@@ -9,7 +9,7 @@ use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentStackRecord;
 use App\Assignments\Events\AssignmentsChanged;
 use App\Bus\Contracts\CommandBus;
-use App\Bus\JournalCommands;
+use App\Bus\JournalCommandDispatcher;
 use App\States\StackTransaction;
 use Domain\Plans\Commands\StartPlan\StartPlanCommand;
 use Domain\Plans\Events\PlanProgressChanged;
@@ -40,7 +40,7 @@ use Tests\Support\TimeLimits\TimeLimit;
  * The order of writes, events and the commit in the flows whose order must hold, recorded through the real command entries with the real
  * listeners. An event's entry follows the writes of its synchronous listeners, which run before the recorder.
  */
-#[TestsMachinery(JournalCommands::class)]
+#[TestsMachinery(JournalCommandDispatcher::class)]
 #[TimeLimit(seconds: 20, reason: 'Each flow commits through the bus and empties its tables around each test.')]
 final class JournalCommandsBaselineTimelinesTest extends TestCase
 {

@@ -6,7 +6,7 @@ namespace App\Mcp\Tools;
 
 use App\Assignments\Commands\UnassignRecord\UnassignRecordCommand;
 use App\Bus\Attributes\DispatchesCommand;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -28,7 +28,7 @@ final class UnassignRecordTool extends AssignmentWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): UnassignRecordCommand
+    protected function command(ToolArgumentSet $arguments): UnassignRecordCommand
     {
         return new UnassignRecordCommand($this->record($arguments), $this->expected($arguments));
     }

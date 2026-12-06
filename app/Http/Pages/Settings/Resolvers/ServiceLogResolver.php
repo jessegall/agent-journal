@@ -7,7 +7,7 @@ namespace App\Http\Pages\Settings\Resolvers;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Services\Data\ServiceLogData;
 use App\Http\Requests\Services\Data\ServiceLogInput;
-use App\Http\Requests\Services\ServiceLogs;
+use App\Http\Requests\Services\ServiceLogReader;
 use App\Http\Requests\Settings\SettingsRequest;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -19,7 +19,7 @@ final class ServiceLogResolver extends PageDataResolver
 {
     public function __construct(
         private readonly SettingsRequest $request,
-        private readonly ServiceLogs $logs,
+        private readonly ServiceLogReader $logs,
     ) {}
 
     protected function resolveValue(): ServiceLogData|null

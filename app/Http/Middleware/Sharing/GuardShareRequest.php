@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware\Sharing;
 
-use App\Http\Responses\Sharing\SharedPageResponses;
+use App\Http\Responses\Sharing\SharedPageResponder;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -20,7 +20,7 @@ final readonly class GuardShareRequest
         'HEAD',
     ];
 
-    public function __construct(private SharedPageResponses $responses) {}
+    public function __construct(private SharedPageResponder $responses) {}
 
     public function handle(Request $request, Closure $next): Response
     {

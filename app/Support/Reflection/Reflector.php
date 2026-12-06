@@ -43,7 +43,7 @@ final class Reflector implements ReflectorContract
      */
     private readonly ReflectionClass $type;
 
-    private readonly DeclarationAttributes $declaredAttributes;
+    private readonly DeclarationAttributeList $declaredAttributes;
 
     /**
      * @var list<ReflectedProperty>
@@ -94,7 +94,7 @@ final class Reflector implements ReflectorContract
     {
         $this->type = new ReflectionClass($name);
 
-        $this->declaredAttributes = new DeclarationAttributes(
+        $this->declaredAttributes = new DeclarationAttributeList(
             fn () => $this->type->getAttributes(),
             "class {$this->type->getName()}",
         );
@@ -874,7 +874,7 @@ final class Reflector implements ReflectorContract
         return new ReflectedMethod($method, self::of(...));
     }
 
-    private function declaredAttributes(): DeclarationAttributes
+    private function declaredAttributes(): DeclarationAttributeList
     {
         return $this->declaredAttributes;
     }

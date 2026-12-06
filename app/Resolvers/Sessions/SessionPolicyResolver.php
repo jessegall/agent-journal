@@ -15,7 +15,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static SessionPolicyResolver<Collection<int, SessionPolicy>> & CollectionResolver<SessionPolicy> manyById(string ...$ids)
  * @method static SessionPolicyResolver<LengthAwarePaginator<int, SessionPolicy>> & PaginatorResolver<SessionPolicy> pageById(RecordPage $page, string ...$ids)
  * @method static SessionPolicyResolver<SessionPolicy> frozenFor(string $sessionId)
- * @method static ScopedRecords<SessionPolicy, SessionPolicyResolver<SessionPolicy> & RecordResolver<SessionPolicy>, SessionPolicyResolver<Option<SessionPolicy>> & OptionResolver<SessionPolicy>, SessionPolicyResolver<Collection<int, SessionPolicy>> & CollectionResolver<SessionPolicy>, SessionPolicyResolver<LengthAwarePaginator<int, SessionPolicy>> & PaginatorResolver<SessionPolicy>> forSession(string $sessionId)
+ * @method static ScopedRecordSelection<SessionPolicy, SessionPolicyResolver<SessionPolicy> & RecordResolver<SessionPolicy>, SessionPolicyResolver<Option<SessionPolicy>> & OptionResolver<SessionPolicy>, SessionPolicyResolver<Collection<int, SessionPolicy>> & CollectionResolver<SessionPolicy>, SessionPolicyResolver<LengthAwarePaginator<int, SessionPolicy>> & PaginatorResolver<SessionPolicy>> forSession(string $sessionId)
  * @method static SessionPolicyResolver<bool> isFrozenFor(string $sessionId)
  */
 class SessionPolicyResolver extends ModelResolver implements SubjectResolver
@@ -69,9 +69,9 @@ class SessionPolicyResolver extends ModelResolver implements SubjectResolver
     /**
      * The session's frozen policy.
      *
-     * @return ScopedRecords<SessionPolicy, SessionPolicyResolver<SessionPolicy> & RecordResolver<SessionPolicy>, SessionPolicyResolver<Option<SessionPolicy>> & OptionResolver<SessionPolicy>, SessionPolicyResolver<Collection<int, SessionPolicy>> & CollectionResolver<SessionPolicy>, SessionPolicyResolver<LengthAwarePaginator<int, SessionPolicy>> & PaginatorResolver<SessionPolicy>>
+     * @return ScopedRecordSelection<SessionPolicy, SessionPolicyResolver<SessionPolicy> & RecordResolver<SessionPolicy>, SessionPolicyResolver<Option<SessionPolicy>> & OptionResolver<SessionPolicy>, SessionPolicyResolver<Collection<int, SessionPolicy>> & CollectionResolver<SessionPolicy>, SessionPolicyResolver<LengthAwarePaginator<int, SessionPolicy>> & PaginatorResolver<SessionPolicy>>
      */
-    protected static function scopeForSession(string $sessionId): ScopedRecords
+    protected static function scopeForSession(string $sessionId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofSession($sessionId));
     }

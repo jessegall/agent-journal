@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\ModelResolverUseScan;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 
 /**
@@ -15,8 +15,8 @@ final class ModelResolverUseTest extends TestCase
 {
     public function test_no_model_names_a_resolver(): void
     {
-        $folders = [app_path(), ...DomainFiles::domainCode()];
-        $findings = ScanCache::findings(new ModelResolverUseScan(), DomainFiles::in($folders));
+        $folders = [app_path(), ...DomainFileReader::domainCode()];
+        $findings = ScanCache::findings(new ModelResolverUseScan(), DomainFileReader::in($folders));
 
         $this->assertNoResults($findings, implode("\n", $findings));
     }

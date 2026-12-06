@@ -11,7 +11,7 @@ use App\Support\Reflection\Reflector;
 use Closure;
 use Illuminate\Container\Container;
 use Tests\Support\CodeReferenceScan;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 
 /**
@@ -119,9 +119,9 @@ final readonly class CommandReach
     private static function createdByFile(string $projectRoot): array
     {
         $created = [];
-        $folders = ["{$projectRoot}/app", ...DomainFiles::domainCode()];
+        $folders = ["{$projectRoot}/app", ...DomainFileReader::domainCode()];
 
-        foreach (ScanCache::findingsByFile(new CodeReferenceScan(), DomainFiles::in($folders)) as $path => $results) {
+        foreach (ScanCache::findingsByFile(new CodeReferenceScan(), DomainFileReader::in($folders)) as $path => $results) {
             foreach ($results as $result) {
                 if (str_starts_with($result, CodeReferenceScan::CREATES)) {
                     $created[$path][] = substr($result, strlen(CodeReferenceScan::CREATES));

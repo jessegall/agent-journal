@@ -8,7 +8,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Resolvers\Shell\ShellReceiptResolver;
 use App\Shell\Enums\ReceiptStatus;
 use App\Shell\Models\ShellReceipt;
-use App\Shell\ReceiptCallers;
+use App\Shell\ReceiptCallerFinder;
 use PHPUnit\Framework\Assert;
 
 /**
@@ -62,7 +62,7 @@ trait AssertsReceipts
     private function visibleReceipt(object $command, string $requestKey): ShellReceipt|null
     {
         $actor = $this->app->make(CurrentActor::class)->actor();
-        $caller = $this->app->make(ReceiptCallers::class)->forCommand($command::class, $actor);
+        $caller = $this->app->make(ReceiptCallerFinder::class)->forCommand($command::class, $actor);
 
         return ShellReceiptResolver::forCallerRequest($caller, $command::class, $requestKey)->resolve();
     }

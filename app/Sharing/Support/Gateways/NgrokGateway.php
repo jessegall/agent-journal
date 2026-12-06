@@ -7,9 +7,9 @@ namespace App\Sharing\Support\Gateways;
 use App\Sharing\Contracts\ShareGateway;
 use App\Sharing\Enums\GatewayAddressCheck;
 use App\Sharing\Exceptions\GatewayOpenFailed;
-use App\Shell\Attributes\OutsideTheRootFolders;
+use App\Shell\Attributes\OutsideTheRootFolder;
 use App\Support\Files\Contracts\FileService;
-use App\Support\Files\Enums\Permissions;
+use App\Support\Files\Enums\Permission;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Enums\RootFolderExemption;
 use Illuminate\Container\Attributes\Config;
@@ -53,7 +53,7 @@ final readonly class NgrokGateway implements ShareGateway
         private FileService $files,
     ) {}
 
-    #[OutsideTheRootFolders(RootFolderExemption::GatewayBinary)]
+    #[OutsideTheRootFolder(RootFolderExemption::GatewayBinary)]
     public function setupCheck(GatewayConfiguration $configuration): GatewaySetupCheck
     {
         if (! is_file($this->binary) || ! is_executable($this->binary)) {
@@ -191,7 +191,7 @@ final readonly class NgrokGateway implements ShareGateway
             inspect_db_size: -1
             log: false
 
-            YAML, Permissions::OwnerOnly);
+            YAML, Permission::OwnerOnly);
 
         return $this->files->realPath($file);
     }

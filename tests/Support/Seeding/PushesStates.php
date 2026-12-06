@@ -6,7 +6,7 @@ namespace Tests\Support\Seeding;
 
 use App\Agents\Contracts\HookInput;
 use App\Agents\Models\AgentSession;
-use App\Drivers\Hooks\DriverCapabilities;
+use App\Drivers\Hooks\DriverCapability;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Projects\Contracts\Work\StackTransaction;
 use App\Resolvers\Agents\AgentStackRecordResolver;
@@ -87,7 +87,7 @@ trait PushesStates
     public function replyHook(
         string|AgentSession|StackTarget $on,
         HookInput $input,
-        DriverCapabilities $driver,
+        DriverCapability $driver,
     ): HookReply {
         return $this->requests->replyHook($this->stackTargetOf($on), $input, $driver);
     }
@@ -120,9 +120,9 @@ trait PushesStates
      * The driver a state test answers hooks for: prompts, shell lines, file edits, finished tools and stops, rewrites
      * without approval.
      */
-    public static function testDriver(): DriverCapabilities
+    public static function testDriver(): DriverCapability
     {
-        return new DriverCapabilities(
+        return new DriverCapability(
             'Test driver',
             'session start, compaction, prompt, pre-tool, post-tool and stop replies',
             [

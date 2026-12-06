@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\IdPropertyRules;
-use Tests\Fixtures\IdProperties\IdsWithoutRules;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Architecture\Support\IdPropertyRuleScan;
+use Tests\Fixtures\IdProperties\IdWithoutRule;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -19,13 +19,13 @@ final class IdPropertiesTest extends TestCase
     public function test_an_id_without_its_rule_is_listed_and_a_ruled_one_passes(): void
     {
         $this->assertSame(
-            [IdsWithoutRules::class.'::agentId', IdsWithoutRules::class.'::id'],
-            IdPropertyRules::missingIn([base_path('tests/Fixtures/IdProperties')]),
+            [IdWithoutRule::class.'::agentId', IdWithoutRule::class.'::id'],
+            IdPropertyRuleScan::missingIn([base_path('tests/Fixtures/IdProperties')]),
         );
     }
 
     public function test_every_id_of_the_project_carries_its_rule(): void
     {
-        $this->assertNoResults(IdPropertyRules::missingIn([app_path(), ...DomainFiles::domainCode()]));
+        $this->assertNoResults(IdPropertyRuleScan::missingIn([app_path(), ...DomainFileReader::domainCode()]));
     }
 }

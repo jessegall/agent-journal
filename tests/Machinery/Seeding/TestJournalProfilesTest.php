@@ -8,10 +8,10 @@ use App\Profiles\Data\ProfileBase;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Records\SettingsRecordResolver;
 use App\Scripts\Data\ScriptSource;
-use App\Settings\CoreSettings;
+use App\Settings\CoreSettingCatalogue;
 use App\Settings\Exceptions\SettingsDocumentInvalid;
 use App\Settings\Setting\SettingRegistry;
-use Tests\Fixtures\Profiles\TestProposals;
+use Tests\Fixtures\Profiles\TestProposal;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Seeding\TestJournal;
@@ -51,11 +51,11 @@ final class TestJournalProfilesTest extends TestCase
     public function test_a_saved_draft_and_an_activated_profile_read_back_as_their_saved_revision(): void
     {
         $draft = ProfileKey::fromString('draft-test');
-        $reviewer = TestProposals::profile('journal-reviewer', ProfileBase::readOnlySubagent(), 'Review the change.');
+        $reviewer = TestProposal::profile('journal-reviewer', ProfileBase::readOnlySubagent(), 'Review the change.');
 
         $second = new ScriptSource('# Second');
         $this->journal->savedProfileDraft($draft, new ScriptSource('# First'))->savedProfileDraft($draft, $second);
-        $this->journal->activatedProfile(TestProposals::of($reviewer))->assertProfileActive($reviewer->key);
+        $this->journal->activatedProfile(TestProposal::of($reviewer))->assertProfileActive($reviewer->key);
 
         $this->assertSame(2, $this->journal->profileDraftOf($draft)->revision);
         $this->assertSame($second->text, $this->journal->profileDraftOf($draft)->currentRevision?->script_source->text);
@@ -65,7 +65,7 @@ final class TestJournalProfilesTest extends TestCase
     public function test_a_setting_changes_through_its_command_and_a_broken_record_fails_its_read(): void
     {
         $core = $this->app->make(SettingRegistry::class)->definition('Core');
-        $this->assertInstanceOf(CoreSettings::class, $core);
+        $this->assertInstanceOf(CoreSettingCatalogue::class, $core);
 
         $this->journal->setting('Core', $core->displayName, 'Our journal')
             ->setting('Core', $core->displayName, 'Our journal again')

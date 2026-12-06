@@ -9,8 +9,8 @@ use App\Records\RecordSummaryRegistry;
 use App\Support\Reflection\Reflector;
 use Illuminate\Container\Container;
 use PHPUnit\Framework\TestCase;
-use Tests\Fixtures\Modules\Notes\NoteRecords;
-use Tests\Fixtures\Modules\Notes\Support\NoteSummaries;
+use Tests\Fixtures\Modules\Notes\NoteRecordReader;
+use Tests\Fixtures\Modules\Notes\Support\NoteSummaryReader;
 
 /**
  * The registry of record summaries: a registered type is covered and its provider made when asked, a type nobody
@@ -24,11 +24,11 @@ final class SummaryProvidersTest extends TestCase
     {
         $summaries = new RecordSummaryRegistry(new Container(), Reflector::factory());
 
-        $summaries->register(self::TYPE, NoteSummaries::class);
+        $summaries->register(self::TYPE, NoteSummaryReader::class);
 
         $this->assertTrue($summaries->covers(self::TYPE));
         $this->assertSame([self::TYPE], $summaries->types());
-        $this->assertInstanceOf(NoteSummaries::class, $summaries->providerOf(self::TYPE));
+        $this->assertInstanceOf(NoteSummaryReader::class, $summaries->providerOf(self::TYPE));
     }
 
     public function test_a_type_nobody_registered_is_not_covered_and_has_no_provider(): void
@@ -43,18 +43,18 @@ final class SummaryProvidersTest extends TestCase
 
     public function test_a_class_that_summarizes_nothing_is_refused(): void
     {
-        $this->expectExceptionObject(RecordProviderInvalid::notAProvider(self::TYPE, NoteRecords::class));
+        $this->expectExceptionObject(RecordProviderInvalid::notAProvider(self::TYPE, NoteRecordReader::class));
 
-        new RecordSummaryRegistry(new Container(), Reflector::factory())->register(self::TYPE, NoteRecords::class);
+        new RecordSummaryRegistry(new Container(), Reflector::factory())->register(self::TYPE, NoteRecordReader::class);
     }
 
     public function test_a_type_registered_twice_is_refused(): void
     {
         $summaries = new RecordSummaryRegistry(new Container(), Reflector::factory());
-        $summaries->register(self::TYPE, NoteSummaries::class);
+        $summaries->register(self::TYPE, NoteSummaryReader::class);
 
         $this->expectExceptionObject(RecordProviderInvalid::repeated(self::TYPE));
 
-        $summaries->register(self::TYPE, NoteSummaries::class);
+        $summaries->register(self::TYPE, NoteSummaryReader::class);
     }
 }

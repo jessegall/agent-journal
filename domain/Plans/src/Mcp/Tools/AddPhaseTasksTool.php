@@ -6,7 +6,7 @@ namespace Domain\Plans\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Domain\Plans\Commands\AddPhaseTasks\AddPhaseTasksCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -35,7 +35,7 @@ final class AddPhaseTasksTool extends PlanWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): AddPhaseTasksCommand
+    protected function command(ToolArgumentSet $arguments): AddPhaseTasksCommand
     {
         $phaseId = $arguments->ulid('phase_id');
         $expectedRevision = $arguments->positiveInteger('expected_revision');

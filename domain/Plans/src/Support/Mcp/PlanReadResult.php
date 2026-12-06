@@ -9,11 +9,11 @@ use App\Mcp\Contracts\TextFieldPager as TextFieldPagerContract;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\McpReadContinuation;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Shell\Enums\ReadView;
 use Domain\Plans\Contracts\PlanRepository;
-use Domain\Plans\Dtos\PhaseDetails;
-use Domain\Plans\Dtos\PlanDetails;
+use Domain\Plans\Dtos\PhaseDetail;
+use Domain\Plans\Dtos\PlanDetail;
 
 /**
  * Presents the same plan details for the tool and resource.
@@ -34,7 +34,7 @@ final readonly class PlanReadResult
         private TextFieldPagerContract $fields,
     ) {}
 
-    public function read(string $planId, ToolArguments $arguments): ToolResult
+    public function read(string $planId, ToolArgumentSet $arguments): ToolResult
     {
         $cursor = $arguments->continuation();
 
@@ -51,7 +51,7 @@ final readonly class PlanReadResult
     /**
      * @param  array<string, string>  $text
      */
-    private function phases(PlanDetails $plan, McpReadContinuation $position, array $text): ToolResult
+    private function phases(PlanDetail $plan, McpReadContinuation $position, array $text): ToolResult
     {
         $phases = $this->shownPhases($position, $plan);
 
@@ -86,7 +86,7 @@ final readonly class PlanReadResult
     }
 
     private function nextPhases(
-        PlanDetails $plan,
+        PlanDetail $plan,
         McpReadContinuation $position,
         int $phase,
         int $count,
@@ -110,7 +110,7 @@ final readonly class PlanReadResult
     /**
      * @return array<string, mixed>
      */
-    private function summary(PlanDetails $plan): array
+    private function summary(PlanDetail $plan): array
     {
         return [
             'plan_id' => $plan->id,
@@ -137,7 +137,7 @@ final readonly class PlanReadResult
     /**
      * @return array<string, mixed>
      */
-    private function phase(PhaseDetails $phase): array
+    private function phase(PhaseDetail $phase): array
     {
         return [
             'phase_id' => $phase->id,
@@ -151,7 +151,7 @@ final readonly class PlanReadResult
     /**
      * @return array<string, string>
      */
-    private function text(PlanDetails $plan): array
+    private function text(PlanDetail $plan): array
     {
         return array_filter([
             'brief' => $plan->brief,
@@ -161,17 +161,17 @@ final readonly class PlanReadResult
     }
 
     /**
-     * @return list<PhaseDetails>
+     * @return list<PhaseDetail>
      */
-    private static function phasesWithTasks(PlanDetails $plan): array
+    private static function phasesWithTasks(PlanDetail $plan): array
     {
-        return array_values(array_filter($plan->phases, fn (PhaseDetails $phase) => $phase->taskIds !== []));
+        return array_values(array_filter($plan->phases, fn (PhaseDetail $phase) => $phase->taskIds !== []));
     }
 
     /**
-     * @return list<PhaseDetails>
+     * @return list<PhaseDetail>
      */
-    private function shownPhases(McpReadContinuation $position, PlanDetails $plan): array
+    private function shownPhases(McpReadContinuation $position, PlanDetail $plan): array
     {
         if ($position->offset === 0) {
             return $plan->phases;
@@ -192,7 +192,7 @@ final readonly class PlanReadResult
         return [$this->continuations->link($next, 'plan_id')];
     }
 
-    private function position(string|null $cursor, string $planId, ToolArguments $arguments): McpReadContinuation
+    private function position(string|null $cursor, string $planId, ToolArgumentSet $arguments): McpReadContinuation
     {
         if ($cursor === null) {
             return $this->first($planId, $arguments->enumOr('view', ReadView::Summary));

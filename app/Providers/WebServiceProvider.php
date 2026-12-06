@@ -10,45 +10,45 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Contracts\CommandRefusal;
 use App\Bus\Contracts\Refusals\StartRefusal;
 use App\Console\Commands\GenerateClientManifest;
-use App\CorePages;
+use App\CorePageCatalogue;
 use App\Domains\DomainRegistry;
 use App\Http\Contracts\InstalledVersion as InstalledVersionContract;
-use App\Http\Contracts\LivePageProps as LivePagePropsContract;
+use App\Http\Contracts\LivePagePropMarker as LivePagePropsContract;
 use App\Http\Contracts\ProtectedViewInvalidator as ProtectedViewsContract;
-use App\Http\InstallationChanges;
-use App\Http\InstallationFaults;
+use App\Http\InstallationChangePublisher;
+use App\Http\InstallationFaultReader;
 use App\Http\InstalledVersion;
-use App\Http\LivePageProps;
-use App\Http\Navigation\AddressRoutes;
-use App\Http\Navigation\Contracts\AddressRoutes as AddressRoutesContract;
+use App\Http\LivePagePropMarker;
+use App\Http\Navigation\AddressRouteMatcher;
+use App\Http\Navigation\Contracts\AddressRouteMatcher as AddressRoutesContract;
 use App\Http\Navigation\Contracts\ClientOwnerAvailability as ClientOwnerAvailabilityContract;
-use App\Http\Navigation\Contracts\DeclaredPages as DeclaredPagesContract;
+use App\Http\Navigation\Contracts\DeclaredPageCatalogue as DeclaredPagesContract;
 use App\Http\Navigation\Contracts\DraftBuilderRegistry as DraftProducersContract;
 use App\Http\Navigation\Contracts\NavigationBuilder as NavigationRecordsContract;
 use App\Http\Navigation\Contracts\RecordMenuBuilder as RecordMenusContract;
-use App\Http\Navigation\DeclaredPages;
+use App\Http\Navigation\DeclaredPageCatalogue;
 use App\Http\Navigation\Support\ClientOwnerAvailability;
 use App\Http\Navigation\Support\DraftBuilderRegistry;
 use App\Http\Navigation\Support\NavigationBuilder;
 use App\Http\Navigation\Support\RecordMenuBuilder;
 use App\Http\ProtectedViewInvalidator;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use App\Http\Sharing\ShellPropsRegistry;
-use App\Http\Sharing\WebReadProps;
+use App\Http\Sharing\WebPanelReader;
 use App\Http\UserChannel;
-use App\Inboxes\Contracts\InboxMemberRoutes;
+use App\Inboxes\Contracts\InboxMemberRouteRegistry;
 use App\Notifications\Contracts\Refusals\FieldRefusal;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Sessions\Policies\PresencePolicy;
 use App\Settings\Contracts\SettingsAccessPolicy;
 use App\Settings\OwnerSettingsAccess;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
-use App\Support\ClientDeclarations;
+use App\Support\ClientDeclarationSet;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\PageChangeBroadcastLog;
-use App\Support\PageComponents;
+use App\Support\PageComponentCheck;
 use App\Support\RefusalReason;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Broadcasting\BroadcastManager;
@@ -93,11 +93,11 @@ final class WebServiceProvider extends ServiceProvider
         Dispatcher $events,
         Router $router,
         ExceptionHandler $exceptions,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
         PolicyCatalogue $policies,
-        InboxMemberRoutes $memberRoutes,
+        InboxMemberRouteRegistry $memberRoutes,
     ): void {
-        $shellProps->add(WebReadProps::class);
+        $shellProps->add(WebPanelReader::class);
         $this->registerAccess($policies, $memberRoutes);
         $this->renderRefusals($exceptions, $responses);
         $this->callAfterResolving(Schedule::class, $this->scheduleInstallationRead(...));
@@ -115,7 +115,7 @@ final class WebServiceProvider extends ServiceProvider
      * Who may edit presence, and the one shell route an inbox member may open: a record's context menu, which admits
      * it again per menu.
      */
-    private function registerAccess(PolicyCatalogue $policies, InboxMemberRoutes $memberRoutes): void
+    private function registerAccess(PolicyCatalogue $policies, InboxMemberRouteRegistry $memberRoutes): void
     {
         $presence = new PolicyDefinition(PresencePolicy::class, [AccessType::Edit]);
         $policies->register('Core', $presence);
@@ -136,7 +136,7 @@ final class WebServiceProvider extends ServiceProvider
      * @param  array<string, string>  $errors
      */
     private static function refusedRedirect(
-        PageActionResponses $responses,
+        PageActionResponder $responses,
         string $code,
         array $errors,
     ): RedirectResponse {
@@ -179,13 +179,13 @@ final class WebServiceProvider extends ServiceProvider
      */
     private function scheduleInstallationRead(Schedule $schedule): void
     {
-        $schedule->call(fn (InstallationChanges $changes) => $changes->observe())
+        $schedule->call(fn (InstallationChangePublisher $changes) => $changes->observe())
             ->name('observe installation changes')
             ->everyTenSeconds()
             ->withoutOverlapping(1);
     }
 
-    private function renderRefusals(ExceptionHandler $exceptions, PageActionResponses $responses): void
+    private function renderRefusals(ExceptionHandler $exceptions, PageActionResponder $responses): void
     {
         if (! $exceptions instanceof Handler) {
             return;
@@ -251,23 +251,23 @@ final class WebServiceProvider extends ServiceProvider
         return new JsonResponse(['code' => $code, 'message' => $message, 'fields' => (object) $fields], $status);
     }
 
-    private function installationFaults(): InstallationFaults
+    private function installationFaults(): InstallationFaultReader
     {
         $files = $this->app->make(FileService::class);
         $path = FilePath::in(RootFolder::Project, (string) config('journal.installation.faults'));
         $logger = $this->app->make(LoggerInterface::class);
 
-        return new InstallationFaults($files, $path, $logger);
+        return new InstallationFaultReader($files, $path, $logger);
     }
 
-    private function pageComponents(Application $app): PageComponents
+    private function pageComponents(Application $app): PageComponentCheck
     {
-        $declarations = $app->make(ClientDeclarations::class);
+        $declarations = $app->make(ClientDeclarationSet::class);
         $paths = $app['config']->get('inertia.pages.paths');
         $extensions = $app['config']->get('inertia.pages.extensions');
         $finder = new FileViewFinder($app['files'], $paths, $extensions);
 
-        return new PageComponents($declarations, $finder, $app->make(FileService::class), $app->basePath());
+        return new PageComponentCheck($declarations, $finder, $app->make(FileService::class), $app->basePath());
     }
 
     /**
@@ -292,12 +292,12 @@ final class WebServiceProvider extends ServiceProvider
         $this->app->alias(DraftBuilderRegistry::class, DraftProducersContract::class);
         $this->app->bind(InstalledVersionContract::class, InstalledVersion::class);
         $this->app->bind(ProtectedViewsContract::class, ProtectedViewInvalidator::class);
-        $this->app->bind(LivePagePropsContract::class, LivePageProps::class);
+        $this->app->bind(LivePagePropsContract::class, LivePagePropMarker::class);
     }
 
     private function bindPageAccess(): void
     {
-        $this->app->bind(InstallationFaults::class, $this->installationFaults(...));
+        $this->app->bind(InstallationFaultReader::class, $this->installationFaults(...));
 
         $this->app->bind(ClientOwnerAvailabilityContract::class, ClientOwnerAvailability::class);
         $this->app->bind(SettingsAccessPolicy::class, OwnerSettingsAccess::class);
@@ -306,14 +306,14 @@ final class WebServiceProvider extends ServiceProvider
     private function bindPageDeclarations(): void
     {
         $this->app->singleton(
-            ClientDeclarations::class,
-            fn ($app) => ClientDeclarations::check(
-                $app->make(DomainRegistry::class)->clientOwners(...CorePages::declarations()),
+            ClientDeclarationSet::class,
+            fn ($app) => ClientDeclarationSet::check(
+                $app->make(DomainRegistry::class)->clientOwners(...CorePageCatalogue::declarations()),
             ),
         );
 
-        $this->app->bind(DeclaredPagesContract::class, DeclaredPages::class);
-        $this->app->bind(AddressRoutesContract::class, AddressRoutes::class);
+        $this->app->bind(DeclaredPagesContract::class, DeclaredPageCatalogue::class);
+        $this->app->bind(AddressRoutesContract::class, AddressRouteMatcher::class);
 
         // Inertia's page check reads the declared components, and the guest layout through its usual finder.
         $this->app->bind('inertia.view-finder', $this->pageComponents(...));

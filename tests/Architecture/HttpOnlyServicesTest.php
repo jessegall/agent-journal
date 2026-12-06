@@ -30,8 +30,8 @@ final class HttpOnlyServicesTest extends TestCase
         $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);
 
         $this->assertSame([
-            'tests/Fixtures/HttpOnlyServices/Contracts/ListedTitles.php:7',
-            'tests/Fixtures/HttpOnlyServices/Support/ListedTitles.php:9',
+            'tests/Fixtures/HttpOnlyServices/Contracts/ListedTitle.php:7',
+            'tests/Fixtures/HttpOnlyServices/Support/ListedTitle.php:9',
             'tests/Fixtures/HttpOnlyServices/Support/NoteOpener.php:12',
             'tests/Fixtures/HttpOnlyServices/Support/NoteOpener.php:20',
         ], $locations);

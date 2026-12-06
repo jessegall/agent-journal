@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Scripts\Commands\RunScriptTest;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Drivers\ScriptTest\ScriptRecordings;
+use App\Drivers\ScriptTest\ScriptRecordingStore;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\ProfileDraft;
@@ -26,7 +26,7 @@ final readonly class RunScriptTestHandler implements CommandHandler
         private ProfileRepository $profiles,
         private ScriptChecker $checks,
         private ScriptEventFactory $events,
-        private ScriptRecordings $recordings,
+        private ScriptRecordingStore $recordings,
         private ScriptExampleLibrary $examples,
         private ProfileDraftService $profileDrafts,
         #[Locked]

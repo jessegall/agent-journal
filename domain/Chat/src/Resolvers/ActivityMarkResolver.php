@@ -12,7 +12,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Chat\Dtos\MarkChange;
 use Domain\Chat\Models\ActivityMark;
 use Domain\Chat\Resolvers\Generated\ActivityMarkResolverMakers;
@@ -34,7 +34,7 @@ use PhpOption\Option;
  * @method static ActivityMarkResolver<Option<ActivityMark>> & OptionResolver<ActivityMark> optionalById(string $id)
  * @method static ActivityMarkResolver<Collection<int, ActivityMark>> & CollectionResolver<ActivityMark> manyById(string ...$ids)
  * @method static ActivityMarkResolver<LengthAwarePaginator<int, ActivityMark>> & PaginatorResolver<ActivityMark> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<ActivityMark, ActivityMarkResolver<ActivityMark> & RecordResolver<ActivityMark>, ActivityMarkResolver<Option<ActivityMark>> & OptionResolver<ActivityMark>, ActivityMarkResolver<Collection<int, ActivityMark>> & CollectionResolver<ActivityMark>, ActivityMarkResolver<LengthAwarePaginator<int, ActivityMark>> & PaginatorResolver<ActivityMark>> forChangedSource(MarkChange $change)
+ * @method static ScopedRecordSelection<ActivityMark, ActivityMarkResolver<ActivityMark> & RecordResolver<ActivityMark>, ActivityMarkResolver<Option<ActivityMark>> & OptionResolver<ActivityMark>, ActivityMarkResolver<Collection<int, ActivityMark>> & CollectionResolver<ActivityMark>, ActivityMarkResolver<LengthAwarePaginator<int, ActivityMark>> & PaginatorResolver<ActivityMark>> forChangedSource(MarkChange $change)
  */
 class ActivityMarkResolver extends ModelResolver implements SubjectResolver
 {
@@ -46,9 +46,9 @@ class ActivityMarkResolver extends ModelResolver implements SubjectResolver
     /**
      * The mark already kept for the change's source in its chat, locked for this write; none before its first change.
      *
-     * @return ScopedRecords<ActivityMark, ActivityMarkResolver<ActivityMark> & RecordResolver<ActivityMark>, ActivityMarkResolver<Option<ActivityMark>> & OptionResolver<ActivityMark>, ActivityMarkResolver<Collection<int, ActivityMark>> & CollectionResolver<ActivityMark>, ActivityMarkResolver<LengthAwarePaginator<int, ActivityMark>> & PaginatorResolver<ActivityMark>>
+     * @return ScopedRecordSelection<ActivityMark, ActivityMarkResolver<ActivityMark> & RecordResolver<ActivityMark>, ActivityMarkResolver<Option<ActivityMark>> & OptionResolver<ActivityMark>, ActivityMarkResolver<Collection<int, ActivityMark>> & CollectionResolver<ActivityMark>, ActivityMarkResolver<LengthAwarePaginator<int, ActivityMark>> & PaginatorResolver<ActivityMark>>
      */
-    protected static function scopeForChangedSource(MarkChange $change): ScopedRecords
+    protected static function scopeForChangedSource(MarkChange $change): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->inChat($change->chatId())

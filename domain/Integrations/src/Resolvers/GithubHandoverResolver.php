@@ -12,7 +12,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Integrations\Models\GithubHandover;
 use Domain\Integrations\Resolvers\Generated\GithubHandoverResolverMakers;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -33,7 +33,7 @@ use PhpOption\Option;
  * @method static GithubHandoverResolver<Option<GithubHandover>> & OptionResolver<GithubHandover> optionalById(string $id)
  * @method static GithubHandoverResolver<Collection<int, GithubHandover>> & CollectionResolver<GithubHandover> manyById(string ...$ids)
  * @method static GithubHandoverResolver<LengthAwarePaginator<int, GithubHandover>> & PaginatorResolver<GithubHandover> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<GithubHandover, GithubHandoverResolver<GithubHandover> & RecordResolver<GithubHandover>, GithubHandoverResolver<Option<GithubHandover>> & OptionResolver<GithubHandover>, GithubHandoverResolver<Collection<int, GithubHandover>> & CollectionResolver<GithubHandover>, GithubHandoverResolver<LengthAwarePaginator<int, GithubHandover>> & PaginatorResolver<GithubHandover>> waitingOn(string $codeDigest)
+ * @method static ScopedRecordSelection<GithubHandover, GithubHandoverResolver<GithubHandover> & RecordResolver<GithubHandover>, GithubHandoverResolver<Option<GithubHandover>> & OptionResolver<GithubHandover>, GithubHandoverResolver<Collection<int, GithubHandover>> & CollectionResolver<GithubHandover>, GithubHandoverResolver<LengthAwarePaginator<int, GithubHandover>> & PaginatorResolver<GithubHandover>> waitingOn(string $codeDigest)
  * @method static GithubHandoverResolver<bool> isWaitingFor(string $codeDigest)
  */
 class GithubHandoverResolver extends ModelResolver implements SubjectResolver
@@ -46,9 +46,9 @@ class GithubHandoverResolver extends ModelResolver implements SubjectResolver
     /**
      * The live handover waiting on the code of this digest; none when no handover waits on it.
      *
-     * @return ScopedRecords<GithubHandover, GithubHandoverResolver<GithubHandover> & RecordResolver<GithubHandover>, GithubHandoverResolver<Option<GithubHandover>> & OptionResolver<GithubHandover>, GithubHandoverResolver<Collection<int, GithubHandover>> & CollectionResolver<GithubHandover>, GithubHandoverResolver<LengthAwarePaginator<int, GithubHandover>> & PaginatorResolver<GithubHandover>>
+     * @return ScopedRecordSelection<GithubHandover, GithubHandoverResolver<GithubHandover> & RecordResolver<GithubHandover>, GithubHandoverResolver<Option<GithubHandover>> & OptionResolver<GithubHandover>, GithubHandoverResolver<Collection<int, GithubHandover>> & CollectionResolver<GithubHandover>, GithubHandoverResolver<LengthAwarePaginator<int, GithubHandover>> & PaginatorResolver<GithubHandover>>
      */
-    protected static function scopeWaitingOn(string $codeDigest): ScopedRecords
+    protected static function scopeWaitingOn(string $codeDigest): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->waitingOn($codeDigest));
     }

@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Pages;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use App\Scripts\Commands\RemoveScriptTemplate\RemoveScriptTemplateCommand;
 use App\Scripts\Models\ScriptTemplate;
 use App\Support\Data\RecordIdentity;
@@ -18,7 +18,7 @@ final readonly class RemoveScriptTemplateController
     public function __invoke(
         string $template,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $identity = new RecordIdentity(ScriptTemplate::linkType(), $template);
         $commands->run(new RemoveScriptTemplateCommand($identity));

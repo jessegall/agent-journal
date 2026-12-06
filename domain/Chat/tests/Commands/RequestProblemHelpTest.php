@@ -8,7 +8,7 @@ use App\Agents\Models\Agent;
 use App\Messages\Models\Message;
 use Carbon\CarbonImmutable;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Support\ChatAgents;
+use Domain\Chat\Support\ChatAgentReader;
 use Domain\Problems\Commands\RequestProblemHelp\RequestProblemHelpCommand;
 use Domain\Problems\Data\ProblemObservation;
 use Domain\Problems\Data\ProblemSubject;
@@ -121,7 +121,7 @@ final class RequestProblemHelpTest extends TestCase
 
     private function recipient(): ProblemHelpRecipient
     {
-        $agent = $this->app->make(ChatAgents::class)->visibleAgent($this->agentId());
+        $agent = $this->app->make(ChatAgentReader::class)->visibleAgent($this->agentId());
 
         return new ProblemHelpRecipient($agent->agentId, $agent->sessionId);
     }

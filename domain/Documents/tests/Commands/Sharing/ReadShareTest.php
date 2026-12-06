@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Commands\Sharing;
 
-use App\Access\AccessSettings;
+use App\Access\AccessConfiguration;
 use App\Access\Exceptions\StackLockTimedOut;
 use App\Sharing\Commands\ReadShare\ReadShareCommand;
 use App\Sharing\Enums\ShareAuditType;
@@ -12,8 +12,8 @@ use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareAudit;
 use App\Sharing\Models\ShareGatewayConfiguration;
-use App\Sharing\Support\Gateways\Data\GatewaySettings;
-use App\Sharing\Support\ReadPermits;
+use App\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
+use App\Sharing\Support\ReadPermitIssuer;
 use App\Sharing\Support\Share\ShareGrant;
 use App\Sharing\Support\Share\ShareToken;
 use App\Sharing\Support\SharedPage;
@@ -30,8 +30,8 @@ use Tests\Commands\Sharing\SharingTestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestActors;
-use Tests\Support\TestProjects;
+use Tests\Support\TestActorFactory;
+use Tests\Support\TestProjectFactory;
 use Tests\Support\TimeLimits\TimeLimit;
 use Throwable;
 
@@ -85,13 +85,13 @@ final class ReadShareTest extends SharingTestCase
 
         $this->journal->owner();
 
-        $project = TestProjects::local()->id;
+        $project = TestProjectFactory::local()->id;
         $this->journal->asOwner(new CreateDocumentCommand('Design', 'What we build', self::BODY, $project));
 
         $this->document = Document::query()->where('number', 1)->sole();
 
         $this->configuration = $this->journal->gatewayRevision(
-            new GatewaySettings('press', '1.0.0', 'example.test', 'https://share.example.test', 8100, []),
+            new GatewayConfigurationPin('press', '1.0.0', 'example.test', 'https://share.example.test', 8100, []),
         );
     }
 
@@ -128,7 +128,7 @@ final class ReadShareTest extends SharingTestCase
         $this->assertFalse($this->read($expired)->isAllowed);
 
         $current = $this->activeShare($this->document->shareIdentity(), CarbonImmutable::now()->addDay());
-        $this->app->instance(AccessSettings::class, TestActors::accessSettings(8));
+        $this->app->instance(AccessConfiguration::class, TestActorFactory::accessSettings(8));
         $refused = $this->read($current);
 
         $this->assertFalse($refused->isAllowed);
@@ -203,7 +203,7 @@ final class ReadShareTest extends SharingTestCase
 
         $share = Share::create(
             $root,
-            TestProjects::localOwner(),
+            TestProjectFactory::localOwner(),
             $expiresAt,
             new ShareGrant(
                 $this->journal->ownerUser()->id,
@@ -225,7 +225,7 @@ final class ReadShareTest extends SharingTestCase
         string|null $cursor = null,
         bool $isHead = false,
     ): SharedPage {
-        $permit = $this->app->make(ReadPermits::class)->issue($token);
+        $permit = $this->app->make(ReadPermitIssuer::class)->issue($token);
 
         return $this->journal->throughEntry(new ReadShareCommand($permit->reference, $path, $cursor, $isHead))->get();
     }

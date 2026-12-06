@@ -11,7 +11,7 @@ use App\Support\AssignmentResult;
 use App\Support\Data\RecordIdentity;
 use Domain\Plans\Commands\ReassignPlanWork\ReassignPlanWorkCommand;
 use Domain\Plans\PlansDomain;
-use Domain\Plans\Tests\Fixtures\PlanFixtures;
+use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -33,7 +33,7 @@ final class ReassignPlanWorkPageControllerReassignWorkPostTest extends GuardedRo
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $plan = $journal->owner()->fixtures(PlanFixtures::class)->createPlan('Release');
+        $plan = $journal->owner()->fixtures(PlanFixtureBuilder::class)->createPlan('Release');
         $holder = $journal->signedStart('Builder');
         $reviewer = $journal->signedStart('Reviewer');
         $journal->actAs('Owner');

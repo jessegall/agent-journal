@@ -6,7 +6,7 @@ namespace Tests\Architecture;
 
 use App\Support\CommandRegistry;
 use Tests\Architecture\Support\CommandReach;
-use Tests\Architecture\Support\EventOwners;
+use Tests\Architecture\Support\EventOwnerScan;
 use Tests\Architecture\Support\EventRole;
 use Tests\Fixtures\EventProducers\Events\FixtureChanged;
 use Tests\Fixtures\EventProducers\Events\FixtureFinished;
@@ -16,7 +16,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * A migrated event has one producer, its model: every send of an event is the raise of its owning model method or a
- * producer its area's list in tests/Architecture/EventOwners names, so a new, moved or duplicate send fails. A migrated
+ * producer its area's list in tests/Architecture/EventOwnerScan names, so a new, moved or duplicate send fails. A migrated
  * fact carries a payload a queue can hold.
  */
 #[TimeLimit(seconds: 30, reason: 'It parses every PHP file of app and the domains.')]
@@ -39,9 +39,9 @@ final class EventOwnerTest extends TestCase
 
     public function test_every_event_is_sent_only_by_its_expected_owners(): void
     {
-        $expected = EventOwners::expected(base_path());
+        $expected = EventOwnerScan::expected(base_path());
         $reach = CommandReach::of($this->app->make(CommandRegistry::class), base_path(), $this->app);
-        $violations = EventOwners::across(base_path(), $expected, $reach->handlersByFile)
+        $violations = EventOwnerScan::across(base_path(), $expected, $reach->handlersByFile)
             ->violations($expected, self::BUS_PUBLISHER);
 
         $this->assertNoResults(
@@ -74,7 +74,7 @@ final class EventOwnerTest extends TestCase
             ],
         ];
 
-        $violations = EventOwners::in(base_path(), [base_path(self::FIXTURES)], $expected)
+        $violations = EventOwnerScan::in(base_path(), [base_path(self::FIXTURES)], $expected)
             ->violations($expected, self::BUS_PUBLISHER);
 
         $locations = array_map(fn (string $violation) => strtok($violation, ' '), $violations);

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Memory\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Domain\Memory\Commands\EditMemory\EditMemoryCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -30,7 +30,7 @@ final class EditMemoryTool extends MemoryWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): EditMemoryCommand
+    protected function command(ToolArgumentSet $arguments): EditMemoryCommand
     {
         $memoryId = $arguments->ulid('memory_id');
         $expectedRevision = $arguments->positiveInteger('expected_revision');

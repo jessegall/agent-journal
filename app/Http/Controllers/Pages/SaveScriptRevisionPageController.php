@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Pages;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Scripts\SaveScriptRevisionRequest;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use App\Profiles\Commands\SaveScriptRevision\SaveScriptRevisionCommand;
 use App\Profiles\ProfileKey;
 use Illuminate\Http\RedirectResponse;
@@ -19,7 +19,7 @@ final readonly class SaveScriptRevisionPageController
         string $profile,
         SaveScriptRevisionRequest $request,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $key = ProfileKey::fromString($profile);
         $input = $request->toData();

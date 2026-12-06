@@ -7,7 +7,7 @@ namespace App\Agents\Inputs;
 use App\Agents\Contracts\HookInput;
 use App\Agents\Contracts\RunningToolTracker;
 use App\Agents\Dtos\ToolLine;
-use App\Agents\Inputs\Dtos\FileChanges;
+use App\Agents\Inputs\Dtos\FileChangeList;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\States\AgentState;
@@ -25,7 +25,7 @@ final readonly class FileEditRequested implements HookInput
 {
     public function __construct(
         public HookIdentity $hook,
-        public FileChanges $changes,
+        public FileChangeList $changes,
     ) {}
 
     public function identity(): HookIdentity

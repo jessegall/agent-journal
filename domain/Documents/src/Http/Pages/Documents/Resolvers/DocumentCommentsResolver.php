@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Documents\Resolvers;
 
-use App\Http\Contracts\ScrollPages;
+use App\Http\Contracts\ScrollPageResolver;
 use App\Http\Pages\PageDataResolver;
 use App\Records\Contracts\RecordRepository;
 use App\Support\Data\RecordIdentity;
@@ -22,10 +22,10 @@ use Inertia\ScrollMetadata;
  *
  * @extends PageDataResolver<CommentList>
  *
- * @implements ScrollPages<CommentList>
+ * @implements ScrollPageResolver<CommentList>
  */
 #[Scoped]
-final class DocumentCommentsResolver extends PageDataResolver implements ScrollPages
+final class DocumentCommentsResolver extends PageDataResolver implements ScrollPageResolver
 {
     public function __construct(
         private readonly DocumentPageRequest $request,

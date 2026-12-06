@@ -7,7 +7,7 @@ namespace App\Http\Pages\Profiles\Resolvers;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Profiles\ProfilesRequest;
 use App\Http\View\Profiles\GivenSkill;
-use App\Http\View\Profiles\ProfileSkills;
+use App\Http\View\Profiles\ProfileSkillList;
 use App\Http\View\Skills\SkillItemBuilder;
 use App\Profiles\Models\Profile;
 use App\Resolvers\Profiles\ProfileResolver;
@@ -18,7 +18,7 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * The skills the shown profile's agents get, Access unless set otherwise, and those set to No access, which Add a skill offers.
  *
- * @extends PageDataResolver<ProfileSkills>
+ * @extends PageDataResolver<ProfileSkillList>
  */
 #[Scoped]
 final class ProfileSkillsResolver extends PageDataResolver
@@ -28,7 +28,7 @@ final class ProfileSkillsResolver extends PageDataResolver
         private readonly SkillItemBuilder $skillItems,
     ) {}
 
-    protected function resolveValue(): ProfileSkills
+    protected function resolveValue(): ProfileSkillList
     {
         $accesses = ProfileSkillResolver::accessesFor(ProfileResolver::byKey($this->request->targetProfileKey())->one()->resolve()->id)->resolve();
         $given = [];
@@ -44,6 +44,6 @@ final class ProfileSkillsResolver extends PageDataResolver
             }
         }
 
-        return ProfileSkills::from(['given' => $given, 'addable' => $addable]);
+        return ProfileSkillList::from(['given' => $given, 'addable' => $addable]);
     }
 }

@@ -8,11 +8,11 @@ use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Contracts\TextFieldPager as TextFieldPagerContract;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\McpReadContinuation;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Shell\Enums\ReadView;
 use App\Support\Reads\Data\ReadRequest;
 use Domain\Tasks\Contracts\TaskRepository;
-use Domain\Tasks\Data\TaskDetails;
+use Domain\Tasks\Data\TaskDetail;
 use Domain\Tasks\Data\TaskText;
 use Domain\Tasks\Dtos\TaskBriefLocation;
 use Domain\Tasks\Exceptions\TaskLocationUnavailable;
@@ -43,7 +43,7 @@ final readonly class TaskReadResult
         return ReadRequest::forRecord(self::TOOL, self::ID_ARGUMENT, $taskId);
     }
 
-    public function read(string $taskId, ToolArguments $arguments): ToolResult
+    public function read(string $taskId, ToolArgumentSet $arguments): ToolResult
     {
         $excerpt = $arguments->optionalString('passage');
 
@@ -84,7 +84,7 @@ final readonly class TaskReadResult
     /**
      * @return array<string, string>
      */
-    private function text(TaskDetails $task): array
+    private function text(TaskDetail $task): array
     {
         if (! $task->text instanceof TaskText) {
             return [];
@@ -98,7 +98,7 @@ final readonly class TaskReadResult
         ], is_string(...));
     }
 
-    private function view(string|null $cursor, ToolArguments $arguments): mixed
+    private function view(string|null $cursor, ToolArgumentSet $arguments): mixed
     {
         if ($cursor !== null) {
             return ReadView::Context;
@@ -107,7 +107,7 @@ final readonly class TaskReadResult
         return $arguments->enumOr('view', ReadView::Summary);
     }
 
-    private function readText(string $taskId, TaskDetails $task, string|null $cursor): ToolResult
+    private function readText(string $taskId, TaskDetail $task, string|null $cursor): ToolResult
     {
         $summary = $task->summaryFields();
         $text = $this->text($task);

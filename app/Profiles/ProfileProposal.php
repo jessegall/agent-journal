@@ -9,7 +9,7 @@ use App\Profiles\Data\ProfileBase;
 use App\Profiles\Dtos\ProfileConfiguration;
 use App\Profiles\Dtos\ProfileSettingsAmendment;
 use App\Profiles\Dtos\ProposedPolicyOverride;
-use App\Profiles\Dtos\ProposedProfileFields;
+use App\Profiles\Dtos\ProposedProfileFieldSet;
 use App\Profiles\Dtos\ProposedRefusedGrant;
 use App\Profiles\Dtos\ProposedStopCondition;
 use App\Profiles\Enums\ModelTier;
@@ -78,7 +78,7 @@ final readonly class ProfileProposal
      */
     public function withBuiltIns(): self
     {
-        return clone ($this, ['profiles' => [...BuiltInProfiles::proposed(), ...$this->profiles]]);
+        return clone ($this, ['profiles' => [...BuiltInProfileCatalogue::proposed(), ...$this->profiles]]);
     }
 
     /**
@@ -122,7 +122,7 @@ final readonly class ProfileProposal
             }
         }
 
-        $fields = ProposedProfileFields::from($profile);
+        $fields = ProposedProfileFieldSet::from($profile);
         $base = ProfileBase::of($fields->base);
 
         $profileKey = ProfileKey::fromString($key);
@@ -174,7 +174,7 @@ final readonly class ProfileProposal
         };
     }
 
-    private static function container(ProposedProfileFields $fields): ExecutionModeType|null
+    private static function container(ProposedProfileFieldSet $fields): ExecutionModeType|null
     {
         if ($fields->container === null) {
             return null;

@@ -7,7 +7,7 @@ namespace Domain\Sequences\Tests\States;
 use App\States\Contracts\StateBuilder;
 use Domain\Sequences\Support\States\SequenceRootState;
 use Domain\Sequences\Support\States\StartPayloads\SequenceRunStart;
-use Domain\Sequences\Tests\Fixtures\SequenceFixtures;
+use Domain\Sequences\Tests\Fixtures\SequenceFixtureBuilder;
 use Domain\Sequences\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
@@ -28,7 +28,7 @@ final class SequenceRootStateTest extends TestCase
     public function test_the_run_is_on_the_stack_once(): void
     {
         $this->journal->owner()->agent('Writer')->actAs('Writer');
-        $runs = $this->journal->fixtures(SequenceFixtures::class)->run(self::RUN, ['Read the brief.'])
+        $runs = $this->journal->fixtures(SequenceFixtureBuilder::class)->run(self::RUN, ['Read the brief.'])
             ->startRun(self::RUN, 'Writer');
         $run = $runs->runCalled(self::RUN);
 

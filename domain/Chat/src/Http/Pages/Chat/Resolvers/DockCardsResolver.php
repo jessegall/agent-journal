@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 
-use App\Http\Contracts\ScrollPages;
+use App\Http\Contracts\ScrollPageResolver;
 use App\Http\Pages\PageDataResolver;
 use App\Inboxes\Models\Inbox;
 use Domain\Chat\Data\ChatScrollScopeData;
@@ -17,10 +17,10 @@ use Inertia\ScrollMetadata;
 /**
  * @extends PageDataResolver<DockPageData>
  *
- * @implements ScrollPages<DockPageData>
+ * @implements ScrollPageResolver<DockPageData>
  */
 #[Scoped]
-final class DockCardsResolver extends PageDataResolver implements ScrollPages
+final class DockCardsResolver extends PageDataResolver implements ScrollPageResolver
 {
     private function __construct(
         private readonly DockPageReader $dock,

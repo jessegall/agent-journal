@@ -23,7 +23,7 @@ final readonly class ChildCommand implements ChildOperation
         public Command $command,
         private ChildScope $scope,
         private Closure $dispatch,
-        private ChildCommands $children,
+        private ChildCommandDeclaration $children,
     ) {}
 
     public function execute(): mixed

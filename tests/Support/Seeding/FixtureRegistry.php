@@ -9,7 +9,7 @@ use App\Domains\DomainRegistry;
 use App\Support\Reflection\Reflector;
 use Closure;
 use Illuminate\Support\Str;
-use Tests\Support\Seeding\Contracts\DomainFixtures;
+use Tests\Support\Seeding\Contracts\DomainFixtureCatalogue;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 
 /**
@@ -90,7 +90,7 @@ final class FixtureRegistry
                 continue;
             }
 
-            if (! Reflector::of($registrar)->implements(DomainFixtures::class)) {
+            if (! Reflector::of($registrar)->implements(DomainFixtureCatalogue::class)) {
                 throw FixtureRefused::invalidRegistrar($registrar, 'it does not implement DomainFixtures');
             }
 

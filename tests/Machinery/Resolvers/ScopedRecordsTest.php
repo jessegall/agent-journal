@@ -7,7 +7,7 @@ namespace Tests\Machinery\Resolvers;
 use App\Access\Models\User;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Resolvers\Access\UserResolver;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -15,7 +15,7 @@ use Tests\TestCase;
 /**
  * A subject's records picked out by a scope answer the one record they hold, or throw the refusal the caller gave.
  */
-#[TestsMachinery(ScopedRecords::class)]
+#[TestsMachinery(ScopedRecordSelection::class)]
 final class ScopedRecordsTest extends TestCase
 {
     use RefreshHookDatabase;

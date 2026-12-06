@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Search\Contracts;
 
 use App\Records\Contracts\ReferenceRecognizer;
-use App\Search\Dtos\RefreshCandidates;
+use App\Search\Dtos\RefreshCandidateQuery;
 use App\Search\Dtos\SearchBatch;
 use App\Search\Dtos\SearchQuery;
 use App\Search\Dtos\SearchResult;
@@ -37,7 +37,7 @@ interface TieredSearch
      * @throws StatementTimedOut
      * @throws WorkBudgetSpent
      */
-    public function search(SearchQuery|RefreshCandidates $query, TieredSearchSource $source): SearchBatch;
+    public function search(SearchQuery|RefreshCandidateQuery $query, TieredSearchSource $source): SearchBatch;
 
     /**
      * The hit of the numbered record the words name in full, when the reader may open it.

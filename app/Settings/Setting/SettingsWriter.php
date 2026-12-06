@@ -6,7 +6,7 @@ namespace App\Settings\Setting;
 
 use App\Bus\Contracts\CommandTransaction;
 use App\Bus\Exceptions\CommandTransactionMissing;
-use App\Bus\Results\ResultFrames;
+use App\Bus\Results\ResultFrameFactory;
 use App\Records\Models\SettingsRecord;
 use App\Resolvers\Records\SettingsRecordResolver;
 use App\Settings\Contracts\Setting;
@@ -22,7 +22,7 @@ use App\Settings\Exceptions\SettingStorageInvalid;
 use App\Settings\Repositories\SettingsRepository;
 use App\Settings\Storage\EncodedEntry;
 use App\Settings\Storage\EncodedValue;
-use App\Settings\StoredSettings;
+use App\Settings\StoredSettingSet;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Storage\SettingsDocument;
 
@@ -40,7 +40,7 @@ final readonly class SettingsWriter
         private SettingRegistry $registry,
         private SettingCodec $codec,
         private SettingsRepository $resolver,
-        private ResultFrames $replies,
+        private ResultFrameFactory $replies,
         #[Locked]
         private SettingsRecordResolver $settingsRecordResolver,
     ) {}
@@ -186,7 +186,7 @@ final readonly class SettingsWriter
             return;
         }
 
-        $stored = new StoredSettings(
+        $stored = new StoredSettingSet(
             $record->owner,
             $record->revision,
             $record->document,

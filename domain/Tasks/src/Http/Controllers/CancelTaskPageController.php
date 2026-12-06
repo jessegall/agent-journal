@@ -6,7 +6,7 @@ namespace Domain\Tasks\Http\Controllers;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use Domain\Tasks\Commands\CancelTask\CancelTaskCommand;
 use Domain\Tasks\Http\Requests\TaskActionRequest;
 use Illuminate\Http\RedirectResponse;
@@ -14,7 +14,7 @@ use Illuminate\Http\RedirectResponse;
 final readonly class CancelTaskPageController
 {
     #[DispatchesCommand(CancelTaskCommand::class)]
-    public function __invoke(TaskActionRequest $request, CommandBus $commands, PageActionResponses $responses): RedirectResponse
+    public function __invoke(TaskActionRequest $request, CommandBus $commands, PageActionResponder $responses): RedirectResponse
     {
         $commands->run(new CancelTaskCommand(
             $request->taskId(),

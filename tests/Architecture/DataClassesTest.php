@@ -7,7 +7,7 @@ namespace Tests\Architecture;
 use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Contracts\BaseData;
 use Tests\Architecture\Support\DataClassScan;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -31,7 +31,7 @@ final class DataClassesTest extends TestCase
 
     public function test_every_data_class_is_a_spatie_class_and_no_values_folder_is_left(): void
     {
-        $this->assertNoResults(self::faultsIn([app_path(), ...DomainFiles::domainCode()]));
+        $this->assertNoResults(self::faultsIn([app_path(), ...DomainFileReader::domainCode()]));
     }
 
     /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Jobs;
 
-use App\Bus\Contracts\JournalCommands;
+use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use App\Profiles\Commands\StopIdleScriptEditor\StopIdleScriptEditorCommand;
 use App\Profiles\Models\ScriptEditorBinding;
@@ -24,7 +24,7 @@ final class StopIdleScriptEditor implements ShouldQueueAfterCommit
 
     public function __construct(public readonly string $binding, public readonly int $generation) {}
 
-    public function handle(JournalCommands $journal): void
+    public function handle(JournalCommandDispatcher $journal): void
     {
         $journal->runAsJournal(
             CommandEntry::DriverWorker,

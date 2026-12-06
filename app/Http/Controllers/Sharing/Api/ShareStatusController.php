@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Sharing\Api;
 
 use App\Http\Sharing\ShareProposalReader;
-use App\Sharing\Data\ShareProposals;
+use App\Sharing\Data\ShareProposalList;
 
 /**
  * Answers the current actor's share proposals.
  */
 final readonly class ShareStatusController
 {
-    public function __invoke(ShareProposalReader $proposals): ShareProposals
+    public function __invoke(ShareProposalReader $proposals): ShareProposalList
     {
-        return ShareProposals::from(['proposals' => $proposals->ownedProposals()]);
+        return ShareProposalList::from(['proposals' => $proposals->ownedProposals()]);
     }
 }

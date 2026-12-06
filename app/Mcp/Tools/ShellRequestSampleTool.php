@@ -6,7 +6,7 @@ namespace App\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Shell\Commands\StartSample\StartSampleCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -33,7 +33,7 @@ final class ShellRequestSampleTool extends JournalWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): StartSampleCommand
+    protected function command(ToolArgumentSet $arguments): StartSampleCommand
     {
         $shellRequestId = $arguments->ulid('request');
         $permitId = $arguments->text('permit');

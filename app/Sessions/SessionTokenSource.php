@@ -35,10 +35,10 @@ final readonly class SessionTokenSource implements SessionTokenSourceContract
      * @throws StartSettingMissing
      * @throws SessionTokenRefused
      */
-    public function forCurrentStart(): AgentClientSettings
+    public function forCurrentStart(): AgentClientConfiguration
     {
-        $journalUrl = rtrim($this->usable(AgentClientSettings::JOURNAL_URL), '/');
-        $token = $this->usable(AgentClientSettings::START_TOKEN);
+        $journalUrl = rtrim($this->usable(AgentClientConfiguration::JOURNAL_URL), '/');
+        $token = $this->usable(AgentClientConfiguration::START_TOKEN);
 
         $isPrivate = in_array(parse_url($journalUrl, PHP_URL_HOST), self::LOOPBACK_HOSTS, true)
             || $journalUrl === rtrim($this->privateJournalUrl, '/');
@@ -47,7 +47,7 @@ final readonly class SessionTokenSource implements SessionTokenSourceContract
             throw SessionTokenRefused::insecureUrl($journalUrl);
         }
 
-        return new AgentClientSettings($journalUrl, $token, $this->profile());
+        return new AgentClientConfiguration($journalUrl, $token, $this->profile());
     }
 
     /**
@@ -58,11 +58,11 @@ final readonly class SessionTokenSource implements SessionTokenSourceContract
      */
     private function profile(): StartProfilePin
     {
-        $key = $this->usable(AgentClientSettings::PROFILE);
-        $revision = $this->usable(AgentClientSettings::PROFILE_REVISION);
+        $key = $this->usable(AgentClientConfiguration::PROFILE);
+        $revision = $this->usable(AgentClientConfiguration::PROFILE_REVISION);
 
         if (preg_match('/^[1-9][0-9]{0,8}$/', $revision) !== 1) {
-            throw SessionTokenRefused::placeholder(AgentClientSettings::PROFILE_REVISION);
+            throw SessionTokenRefused::placeholder(AgentClientConfiguration::PROFILE_REVISION);
         }
 
         return new StartProfilePin(ProfileKey::fromString($key), (int) $revision);

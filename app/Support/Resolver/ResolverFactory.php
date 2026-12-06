@@ -49,10 +49,9 @@ final class ResolverFactory
     ];
 
     /**
-     * Builds a class through the container, giving each constructor parameter typed as a subject resolver and a result
-     * shape, such as ProjectFolderResolver & CollectionResolver, the subject's reader in that shape, inside the scopes
-     * the class declares with #[Scoped] in the running entry. A parameter marked #[Resolver] keeps the attribute's way,
-     * and a subject resolver with no shape is refused.
+     * Builds a class, giving each parameter typed as a subject and a shape, such as ProjectFolderResolver &
+     * CollectionResolver, the subject's reader in that shape inside the class's #[Scoped] scopes; a parameter marked
+     * #[Resolver] keeps the attribute's way, and a subject with no shape is refused.
      *
      * @template C of object
      *
@@ -83,7 +82,7 @@ final class ResolverFactory
         }
 
         $declared = iterator_to_array($declaration->attributes(Scoped::class), false);
-        $scopes = new ClassScopes($declared);
+        $scopes = new ClassScopeDeclaration($declared);
 
         return self::readersOf($constructor->get(), $scopes, $context);
     }
@@ -108,7 +107,7 @@ final class ResolverFactory
         }
 
         $declared = iterator_to_array($declaration->attributes(Scoped::class), false);
-        $scopes = new ClassScopes($declared);
+        $scopes = new ClassScopeDeclaration($declared);
 
         foreach ($constructor->get()->parameters() as $parameter) {
             $subject = self::readerSubjectOf($parameter);
@@ -173,7 +172,7 @@ final class ResolverFactory
      *
      * @return array<string, Resolver<mixed>>
      */
-    private static function readersOf(ReflectedMethod $constructor, ClassScopes $scopes, ResolverContext $context): array
+    private static function readersOf(ReflectedMethod $constructor, ClassScopeDeclaration $scopes, ResolverContext $context): array
     {
         $readers = [];
 
@@ -196,7 +195,7 @@ final class ResolverFactory
      */
     private static function readerOf(
         ReflectedParameter $parameter,
-        ClassScopes $scopes,
+        ClassScopeDeclaration $scopes,
         ResolverContext $context,
     ): Option {
         $isMarked = $parameter->attributes(ResolverAttribute::class)->first()->isDefined();
@@ -255,7 +254,7 @@ final class ResolverFactory
     {
         $declaration = Reflector::of($class);
         $declared = iterator_to_array($declaration->attributes(Scoped::class), false);
-        $scopes = new ClassScopes($declared);
+        $scopes = new ClassScopeDeclaration($declared);
         $parameters = $declaration->method($method)->parameters();
         array_shift($parameters);
         $readers = [];

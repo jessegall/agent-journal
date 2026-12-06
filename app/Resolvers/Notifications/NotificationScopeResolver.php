@@ -16,7 +16,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -36,7 +36,7 @@ use PhpOption\Option;
  * @method static NotificationScopeResolver<Option<NotificationScope>> & OptionResolver<NotificationScope> optionalById(string $id)
  * @method static NotificationScopeResolver<Collection<int, NotificationScope>> & CollectionResolver<NotificationScope> manyById(string ...$ids)
  * @method static NotificationScopeResolver<LengthAwarePaginator<int, NotificationScope>> & PaginatorResolver<NotificationScope> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<NotificationScope, NotificationScopeResolver<NotificationScope> & RecordResolver<NotificationScope>, NotificationScopeResolver<Option<NotificationScope>> & OptionResolver<NotificationScope>, NotificationScopeResolver<Collection<int, NotificationScope>> & CollectionResolver<NotificationScope>, NotificationScopeResolver<LengthAwarePaginator<int, NotificationScope>> & PaginatorResolver<NotificationScope>> for(string $key, ActorReference $recipient)
+ * @method static ScopedRecordSelection<NotificationScope, NotificationScopeResolver<NotificationScope> & RecordResolver<NotificationScope>, NotificationScopeResolver<Option<NotificationScope>> & OptionResolver<NotificationScope>, NotificationScopeResolver<Collection<int, NotificationScope>> & CollectionResolver<NotificationScope>, NotificationScopeResolver<LengthAwarePaginator<int, NotificationScope>> & PaginatorResolver<NotificationScope>> for(string $key, ActorReference $recipient)
  * @method static NotificationScopeResolver<Option<string>> userFor(string $id)
  * @method static NotificationScopeResolver<list<string>> pendingMarkAllIds()
  * @method static NotificationScopeResolver<NotificationScope> forRecipient(string $key, ActorReference $recipient)
@@ -53,9 +53,9 @@ class NotificationScopeResolver extends ModelResolver implements SubjectResolver
     /**
      * The recipient's scope, when it has ever received a notification.
      *
-     * @return ScopedRecords<NotificationScope, NotificationScopeResolver<NotificationScope> & RecordResolver<NotificationScope>, NotificationScopeResolver<Option<NotificationScope>> & OptionResolver<NotificationScope>, NotificationScopeResolver<Collection<int, NotificationScope>> & CollectionResolver<NotificationScope>, NotificationScopeResolver<LengthAwarePaginator<int, NotificationScope>> & PaginatorResolver<NotificationScope>>
+     * @return ScopedRecordSelection<NotificationScope, NotificationScopeResolver<NotificationScope> & RecordResolver<NotificationScope>, NotificationScopeResolver<Option<NotificationScope>> & OptionResolver<NotificationScope>, NotificationScopeResolver<Collection<int, NotificationScope>> & CollectionResolver<NotificationScope>, NotificationScopeResolver<LengthAwarePaginator<int, NotificationScope>> & PaginatorResolver<NotificationScope>>
      */
-    protected static function scopeFor(string $key, ActorReference $recipient): ScopedRecords
+    protected static function scopeFor(string $key, ActorReference $recipient): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofRecipient($key, $recipient));
     }

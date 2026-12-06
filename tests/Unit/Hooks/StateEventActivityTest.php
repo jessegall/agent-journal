@@ -12,7 +12,7 @@ use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Modules\Notes\Events\NoteWritten;
 use Tests\Support\Projects\BuildsCurrentProject;
-use Tests\Support\TestActors;
+use Tests\Support\TestActorFactory;
 
 final class StateEventActivityTest extends TestCase
 {
@@ -46,7 +46,7 @@ final class StateEventActivityTest extends TestCase
         }
 
         return $activity->delivering(function () use ($activity, $remaining): int {
-            $activity->trackOrigin(TestActors::stack(1, 10), "frame-{$remaining}", NoteWritten::class);
+            $activity->trackOrigin(TestActorFactory::stack(1, 10), "frame-{$remaining}", NoteWritten::class);
 
             return 1 + $this->nest($activity, $remaining - 1);
         });

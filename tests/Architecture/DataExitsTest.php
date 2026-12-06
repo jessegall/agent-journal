@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\DataExits;
+use Tests\Architecture\Support\DataExitRule;
 use Tests\Fixtures\DataExits\Data\BookcaseLine;
 use Tests\Fixtures\DataExits\Data\CartLine;
 use Tests\Fixtures\DataExits\Data\OrderRecord;
 use Tests\Fixtures\DataExits\Data\OrderSubmission;
-use Tests\Fixtures\DataExits\Data\OrderTotals;
+use Tests\Fixtures\DataExits\Data\OrderTotal;
 use Tests\Fixtures\DataExits\Data\Receipt;
 use Tests\Fixtures\DataExits\Data\ReceiptLine;
 use Tests\Fixtures\DataExits\Data\RefundRecord;
@@ -32,24 +32,24 @@ final class DataExitsTest extends TestCase
     public function test_a_crossing_dto_an_internal_data_a_model_data_and_a_dto_named_data_are_named_and_the_right_bases_pass(): void
     {
         $this->assertSame([
-            DataExits::wrongBase(BookcaseLine::class, 'Dto', 'Data'),
-            DataExits::wrongBase(CartLine::class, 'Dto', 'Data'),
-            DataExits::wrongBase(OrderRecord::class, 'Data', 'Resource'),
-            DataExits::wrongBase(OrderSubmission::class, 'Dto', 'Data'),
-            DataExits::wrongBase(OrderTotals::class, 'Data', 'Dto'),
-            DataExits::wrongBase(Receipt::class, 'Dto', 'Data'),
-            DataExits::wrongBase(ReceiptLine::class, 'Dto', 'Data'),
-            DataExits::wrongBase(RefundRecord::class, 'Dto', 'Resource'),
-            DataExits::wrongBase(ReturnNote::class, 'Dto', 'Data'),
-            DataExits::wrongBase(ShipmentReceipt::class, 'Dto', 'Data'),
-            DataExits::namedData(SummaryData::class),
-        ], DataExits::wrongBaseIn([base_path(self::FIXTURE)]));
+            DataExitRule::wrongBase(BookcaseLine::class, 'Dto', 'Data'),
+            DataExitRule::wrongBase(CartLine::class, 'Dto', 'Data'),
+            DataExitRule::wrongBase(OrderRecord::class, 'Data', 'Resource'),
+            DataExitRule::wrongBase(OrderSubmission::class, 'Dto', 'Data'),
+            DataExitRule::wrongBase(OrderTotal::class, 'Data', 'Dto'),
+            DataExitRule::wrongBase(Receipt::class, 'Dto', 'Data'),
+            DataExitRule::wrongBase(ReceiptLine::class, 'Dto', 'Data'),
+            DataExitRule::wrongBase(RefundRecord::class, 'Dto', 'Resource'),
+            DataExitRule::wrongBase(ReturnNote::class, 'Dto', 'Data'),
+            DataExitRule::wrongBase(ShipmentReceipt::class, 'Dto', 'Data'),
+            DataExitRule::namedData(SummaryData::class),
+        ], DataExitRule::wrongBaseIn([base_path(self::FIXTURE)]));
     }
 
     public function test_every_value_class_of_the_project_extends_the_base_its_values_need(): void
     {
         $folders = [base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
 
-        $this->assertNoResults(DataExits::wrongBaseIn($folders), self::FIX);
+        $this->assertNoResults(DataExitRule::wrongBaseIn($folders), self::FIX);
     }
 }

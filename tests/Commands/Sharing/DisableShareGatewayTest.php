@@ -27,13 +27,13 @@ use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Sharing\Support\ShareGatewayRegistry;
 use App\Support\Data\RecordIdentity;
 use Illuminate\Support\Str;
-use Tests\Fixtures\Domains\Binders\BinderPublications;
+use Tests\Fixtures\Domains\Binders\BinderPublication;
 use Tests\Fixtures\Domains\Binders\BindersDomain;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Sharing\FakeShareGateway;
 use Tests\Support\Sharing\RegistersShareDomains;
-use Tests\Support\TestActors;
+use Tests\Support\TestActorFactory;
 
 /**
  * Disabling a gateway revokes its shares before one close, a preview without a gateway is refused once the default
@@ -57,8 +57,8 @@ final class DisableShareGatewayTest extends SharingTestCase
         $this->app->make(ShareRecordRegistry::class)->checkRelations();
         $this->app->make(ShareGatewayRegistry::class)->register(FakeShareGateway::KEY, FakeShareGateway::class);
         $this->journal->owner();
-        $this->app->instance(BinderPublications::class, new BinderPublications());
-        $this->root = TestActors::record('binders.binder', 1);
+        $this->app->instance(BinderPublication::class, new BinderPublication());
+        $this->root = TestActorFactory::record('binders.binder', 1);
     }
 
     public function test_disabling_a_gateway_revokes_its_three_shares_before_one_close(): void
@@ -71,7 +71,7 @@ final class DisableShareGatewayTest extends SharingTestCase
             2,
             3,
         ] as $number) {
-            $share = $this->grantForADay(TestActors::record('binders.binder', $number), $configuration);
+            $share = $this->grantForADay(TestActorFactory::record('binders.binder', $number), $configuration);
             $share->activate();
         }
 
@@ -125,7 +125,7 @@ final class DisableShareGatewayTest extends SharingTestCase
 
         $configuration->disabled_at = null;
         $configuration->save();
-        $this->grantForADay(TestActors::record('binders.binder', 2), $configuration);
+        $this->grantForADay(TestActorFactory::record('binders.binder', 2), $configuration);
         ShareGatewayOperation::create($configuration, GatewayOperationType::Open);
 
         $this->assertSame(

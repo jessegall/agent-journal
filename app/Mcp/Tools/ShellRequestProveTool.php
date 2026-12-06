@@ -6,7 +6,7 @@ namespace App\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Shell\Commands\ProveReader\ProveReaderCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -43,7 +43,7 @@ final class ShellRequestProveTool extends JournalWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): ProveReaderCommand
+    protected function command(ToolArgumentSet $arguments): ProveReaderCommand
     {
         $shellRequestId = $arguments->ulid('request');
         $readerRevisionId = $arguments->text('reader_revision');

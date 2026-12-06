@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Sharing;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Sharing\GatewayActionRequest;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use App\Sharing\Commands\DisableShareGateway\DisableShareGatewayCommand;
 use Illuminate\Http\RedirectResponse;
 
@@ -21,7 +21,7 @@ final readonly class DisableShareGatewayController
     public function __invoke(
         GatewayActionRequest $request,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $commands->run(new DisableShareGatewayCommand($request->configurationId(), $request->requestKey()));
 

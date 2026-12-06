@@ -12,7 +12,7 @@ use Domain\Documents\Models\Report;
 use Domain\Documents\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * A reader comments on a report named by its number or id, as themselves; a report that is not there is refused
@@ -40,7 +40,7 @@ final class CommentOnReportTest extends TestCase
             'Design',
             'What we build',
             "# Goal\nShip it.\n",
-            TestProjects::local()->id,
+            TestProjectFactory::local()->id,
         ));
     }
 

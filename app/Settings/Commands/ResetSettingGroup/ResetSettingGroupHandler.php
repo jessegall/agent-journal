@@ -7,7 +7,7 @@ namespace App\Settings\Commands\ResetSettingGroup;
 use App\Bus\Contracts\CommandHandler;
 use App\Settings\Data\SettingsChange;
 use App\Settings\Setting\SettingsWriter;
-use App\Settings\Setting\SettingTargets;
+use App\Settings\Setting\SettingTargetResolver;
 
 /**
  * Removes a group's stored switch after checking who asks and that the group can be switched, so it follows its
@@ -15,7 +15,7 @@ use App\Settings\Setting\SettingTargets;
  */
 final readonly class ResetSettingGroupHandler implements CommandHandler
 {
-    public function __construct(private SettingTargets $targets, private SettingsWriter $writer) {}
+    public function __construct(private SettingTargetResolver $targets, private SettingsWriter $writer) {}
 
     public function handle(ResetSettingGroupCommand $command): SettingsChange
     {

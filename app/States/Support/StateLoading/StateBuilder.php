@@ -25,6 +25,6 @@ final readonly class StateBuilder
      */
     public function restore(RegisteredStateType $type, array $values): AgentState
     {
-        return $this->pipelines->run(BuildStatePipeline::class, new StateArguments($type, $values), AgentState::class);
+        return $this->pipelines->run(BuildStatePipeline::class, new StateArgumentList($type, $values), AgentState::class);
     }
 }

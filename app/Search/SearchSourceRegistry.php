@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Search;
 
 use App\Search\Dtos\DeclaredSearchable;
-use App\Search\Dtos\SearchWords;
+use App\Search\Dtos\SearchText;
 use App\Search\Exceptions\SearchableInvalid;
 use App\Search\Exceptions\SearchableMissing;
 use App\Support\Registry;
@@ -115,7 +115,7 @@ final class SearchSourceRegistry
             throw SearchableInvalid::forQualifiedLength($qualifiedKey, self::QUALIFIED_KEY_BYTE_LIMIT);
         }
 
-        if (self::isQualifiedKey(SearchWords::fold($searchable->label))) {
+        if (self::isQualifiedKey(SearchText::fold($searchable->label))) {
             throw SearchableInvalid::forQualifiedLabel($qualifiedKey, $searchable->label);
         }
 

@@ -15,7 +15,7 @@ use App\Bus\Exceptions\ConsoleOwnerMissing;
  */
 final readonly class JournalAdmission implements JournalAdmissionContract
 {
-    public function __construct(private AccessSettings $settings) {}
+    public function __construct(private AccessConfiguration $settings) {}
 
     public function admits(Actor $actor): bool
     {

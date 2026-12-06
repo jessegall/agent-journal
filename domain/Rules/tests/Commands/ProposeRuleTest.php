@@ -12,13 +12,13 @@ use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Exceptions\RuleMissing;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Support\ActiveRuleReader;
-use Domain\Rules\Tests\Fixtures\RuleFixtures;
+use Domain\Rules\Tests\Fixtures\RuleFixtureBuilder;
 use Domain\Rules\Tests\TestCase;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 use Tests\Support\TestText;
 
 /**
@@ -71,7 +71,7 @@ final class ProposeRuleTest extends TestCase
     public function test_a_proposal_keeps_its_reason_proposer_and_replaced_rule_and_does_not_hold(): void
     {
         $reason = 'The old one is too vague.';
-        $old = $this->journal->fixtures(RuleFixtures::class)
+        $old = $this->journal->fixtures(RuleFixtureBuilder::class)
             ->holdingRule('Old', 'Old rule.', proposer: 'Planner', approver: 'Owner')
             ->ruleCalled('Old');
 
@@ -144,7 +144,7 @@ final class ProposeRuleTest extends TestCase
 
     private function proposal(string $text, string $reason, string|null $replacesRuleId = null): ProposeRuleCommand
     {
-        $projectId = TestProjects::ownerOf($this->journal->agentCalled('Planner'))->projectId();
+        $projectId = TestProjectFactory::ownerOf($this->journal->agentCalled('Planner'))->projectId();
 
         return new ProposeRuleCommand($text, $reason, $projectId, $replacesRuleId);
     }

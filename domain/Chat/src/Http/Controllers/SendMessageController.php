@@ -7,7 +7,7 @@ namespace Domain\Chat\Http\Controllers;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\RequestKey;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use Domain\Chat\Commands\PostChatMessage\PostChatMessageCommand;
 use Domain\Chat\Data\MessageInput;
 use Illuminate\Http\RedirectResponse;
@@ -22,7 +22,7 @@ final readonly class SendMessageController
     public function __invoke(
         MessageInput $input,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
         RequestKey $requestKey,
     ): RedirectResponse {
         $messageId = $commands->run(new PostChatMessageCommand(

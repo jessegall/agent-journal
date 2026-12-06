@@ -8,7 +8,7 @@ use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Exceptions\ToolArgumentInvalid;
 use App\Mcp\Support\McpReadContinuation;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Support\Data\RecordIdentity;
 use App\Support\MarkdownText;
 use App\Support\Resolver\Attributes\Resolver;
@@ -17,8 +17,8 @@ use Domain\Documents\Data\ReportReadCard;
 use Domain\Documents\Enums\PublicationView;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Resolvers\ReportResolver;
-use Domain\Documents\Support\Mcp\PublicationChunks;
-use Domain\Documents\Support\Mcp\PublicationPages;
+use Domain\Documents\Support\Mcp\PublicationChunker;
+use Domain\Documents\Support\Mcp\PublicationPageReader;
 
 final readonly class ReportReader implements ReportReaderContract
 {
@@ -28,13 +28,13 @@ final readonly class ReportReader implements ReportReaderContract
 
     public function __construct(
         private ContinuationCodecContract $continuations,
-        private PublicationChunks $chunks,
-        private PublicationPages $pages,
+        private PublicationChunker $chunks,
+        private PublicationPageReader $pages,
         #[Resolver]
         private ReportResolver $reportResolver,
     ) {}
 
-    public function report(int|string $id, ToolArguments $arguments): ToolResult
+    public function report(int|string $id, ToolArgumentSet $arguments): ToolResult
     {
         $report = $this->reportResolver->published($id)->resolve();
         $cursor = $arguments->continuation();
@@ -72,7 +72,7 @@ final readonly class ReportReader implements ReportReaderContract
         MarkdownText $body,
         string|null $cursor,
         McpReadContinuation $position,
-        ToolArguments $arguments,
+        ToolArgumentSet $arguments,
         ReportReadCard $card,
     ): ToolResult {
         $range = $this->range($cursor, $position, $body, $arguments);
@@ -84,7 +84,7 @@ final readonly class ReportReader implements ReportReaderContract
         string|null $cursor,
         McpReadContinuation $position,
         MarkdownText $body,
-        ToolArguments $arguments,
+        ToolArgumentSet $arguments,
     ): McpReadContinuation {
         if ($cursor !== null) {
             return $position;
@@ -93,7 +93,7 @@ final readonly class ReportReader implements ReportReaderContract
         return $this->chunks->range($position, $body, $arguments);
     }
 
-    private function position(string|null $cursor, int|string $id, ToolArguments $arguments): McpReadContinuation
+    private function position(string|null $cursor, int|string $id, ToolArgumentSet $arguments): McpReadContinuation
     {
         if ($cursor === null) {
             return new McpReadContinuation(

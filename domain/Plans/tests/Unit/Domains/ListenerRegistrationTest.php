@@ -11,7 +11,7 @@ use App\Domains\DomainRegistry;
 use App\Http\Listeners\BroadcastPageChange;
 use App\Http\Navigation\Contracts\ClientUpdate;
 use App\Providers\DomainEventServiceProvider;
-use App\Support\Bootstrap\CoreListenerFolders;
+use App\Support\Bootstrap\CoreListenerFolderList;
 use App\Support\Reflection\CatalogueReflectorFactory;
 use App\Support\Registration\ListenerRegistration;
 use Domain\Plans\Events\PlanProgressChanged;
@@ -79,7 +79,7 @@ final class ListenerRegistrationTest extends TestCase
     {
         return new ListenerRegistration(
             $this->app->make(PipelineRunner::class),
-            new ListenerOwnership($registry, CoreListenerFolders::all(), new CatalogueReflectorFactory(), app_path()),
+            new ListenerOwnership($registry, CoreListenerFolderList::all(), new CatalogueReflectorFactory(), app_path()),
         );
     }
 }

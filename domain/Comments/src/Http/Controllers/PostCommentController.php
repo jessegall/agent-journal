@@ -6,7 +6,7 @@ namespace Domain\Comments\Http\Controllers;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\Commands\PostTextComment\PostTextCommentCommand;
 use Domain\Comments\Http\Requests\PostCommentRequest;
@@ -30,7 +30,7 @@ final readonly class PostCommentController
         PostCommentRequest $request,
         CommandBus $commands,
         CommentTargetResolver $target,
-        PageActionResponses $replies,
+        PageActionResponder $replies,
     ): RedirectResponse {
         $command = $request->command($target->resolve());
 

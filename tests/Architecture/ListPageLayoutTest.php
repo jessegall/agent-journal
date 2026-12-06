@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use PHPUnit\Framework\TestCase;
-use Tests\Architecture\Support\FrontendFiles;
+use Tests\Architecture\Support\FrontendFileList;
 
 final class ListPageLayoutTest extends TestCase
 {
@@ -27,7 +27,7 @@ final class ListPageLayoutTest extends TestCase
     {
         $files = [];
 
-        foreach (new FrontendFiles($root)->paths(['vue']) as $path) {
+        foreach (new FrontendFileList($root)->paths(['vue']) as $path) {
             if (! str_contains($path, '/pages/') || str_contains($path, '/partials/')) {
                 continue;
             }

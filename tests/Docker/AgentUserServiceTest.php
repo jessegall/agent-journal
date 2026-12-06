@@ -10,7 +10,7 @@ use App\Docker\Dtos\Mount;
 use App\Projects\Project\ProjectFolderService;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Permissions;
+use App\Support\Files\Enums\Permission;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
@@ -36,7 +36,7 @@ final class AgentUserServiceTest extends DockerTestCase
 
         $user = $this->app->make(AgentUserService::class)->onVolume();
         $folder = FilePath::in(RootFolder::Accounts, 'agent-user-test-'.Str::lower(Str::random(8)));
-        $files->makeFolder($folder, Permissions::OwnerOnly);
+        $files->makeFolder($folder, Permission::OwnerOnly);
         $files->changeOwner($folder, $user);
 
         $source = (string) config('journal.accounts.root')."/{$folder->relative}";

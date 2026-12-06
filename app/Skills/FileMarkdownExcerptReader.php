@@ -11,7 +11,7 @@ use App\Skills\Exceptions\ContentTooLarge;
 use App\Skills\Exceptions\FolderMissing;
 use App\Skills\Exceptions\MarkdownInvalid;
 use App\Skills\Exceptions\SkillSourceInvalid;
-use App\Skills\Navigation\Exceptions\FileOutsideRootFolders;
+use App\Skills\Navigation\Exceptions\FileOutsideRootFolder;
 use App\Skills\Navigation\Exceptions\FilePathInvalid;
 use App\Skills\Navigation\Exceptions\FolderClosed;
 use App\Skills\Navigation\Exceptions\LinkLeavesRootFolder;
@@ -138,7 +138,7 @@ final readonly class FileMarkdownExcerptReader implements MarkdownExcerptReader
     {
         try {
             return $this->files->read($this->files->filePathOf($owner->skillsFolder())->child($file));
-        } catch (FilePathInvalid|FileOutsideRootFolders|FolderClosed|LinkLeavesRootFolder $refusal) {
+        } catch (FilePathInvalid|FileOutsideRootFolder|FolderClosed|LinkLeavesRootFolder $refusal) {
             throw SkillSourceInvalid::outsideFolder($file, $refusal);
         } catch (FileMissing|FolderMissing|LinkLoop $refusal) {
             throw SkillSourceInvalid::missingFile($file, $refusal);

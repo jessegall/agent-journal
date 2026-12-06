@@ -9,7 +9,7 @@ use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
 use Domain\Memory\Dtos\MemoryWeight;
 use Domain\Memory\Enums\MemoryWeightLimit;
 use Domain\Memory\Models\Memory;
-use Domain\Memory\Tests\Fixtures\MemoryFixtures;
+use Domain\Memory\Tests\Fixtures\MemoryFixtureBuilder;
 use Domain\Memory\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -36,7 +36,7 @@ final class WeighMemoriesTest extends TestCase
             ->agent('Other', 'read-only-subagent')
             ->actAs('Keeper');
 
-        $memories = $this->journal->fixtures(MemoryFixtures::class);
+        $memories = $this->journal->fixtures(MemoryFixtureBuilder::class);
         $this->first = $memories->createMemory('First', 'Keeper', 'Port 8080 is the gateway.', 4);
         $this->second = $memories->createMemory('Second', 'Keeper', 'The deploy waits on the build.', 7);
     }

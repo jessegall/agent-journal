@@ -14,7 +14,7 @@ use App\Support\Data\RecordIdentity;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Sharing\FakeShareGateway;
-use Tests\Support\TestActors;
+use Tests\Support\TestActorFactory;
 
 /**
  * The sharing supervisor ends every share past its deadline as expired and counts them; a share still within its
@@ -37,9 +37,9 @@ final class ExpireSharesTest extends SharingTestCase
     public function test_a_share_past_its_deadline_expires_and_one_within_it_stays(): void
     {
         $configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());
-        $due = $this->grantForADay(TestActors::record('binders.binder', 1), $configuration);
+        $due = $this->grantForADay(TestActorFactory::record('binders.binder', 1), $configuration);
         $this->travel(2)->days();
-        $current = $this->grantForADay(TestActors::record('binders.binder', 2), $configuration);
+        $current = $this->grantForADay(TestActorFactory::record('binders.binder', 2), $configuration);
 
         $expiry = $this->journal->runAsJournal(
             CommandEntry::ShareGateway,

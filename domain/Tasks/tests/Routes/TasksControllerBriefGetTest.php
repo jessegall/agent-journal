@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Routes;
 
 use Domain\Tasks\TasksDomain;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -22,7 +22,7 @@ final class TasksControllerBriefGetTest extends GuardedRouteEntryTestCase
     public function test_the_brief_arrives_with_its_markdown_drawn_as_safe_html(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $task = $journal->fixtures(TaskFixtures::class)->createTask('Ship the dock', 'Done when **ready** <b>now</b>');
+        $task = $journal->fixtures(TaskFixtureBuilder::class)->createTask('Ship the dock', 'Done when **ready** <b>now</b>');
 
         $html = $this->actingAs($journal->ownerUser())
             ->get(route('tasks.brief', ['task' => $task->number]))
@@ -38,7 +38,7 @@ final class TasksControllerBriefGetTest extends GuardedRouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $task = $journal->owner()->installProfiles()->fixtures(TaskFixtures::class)->createTask('Ship the dock');
+        $task = $journal->owner()->installProfiles()->fixtures(TaskFixtureBuilder::class)->createTask('Ship the dock');
 
         return RouteCall::as(Caller::User)
             ->parameters(['task' => $task->number]);

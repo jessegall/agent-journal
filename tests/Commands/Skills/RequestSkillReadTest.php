@@ -7,7 +7,7 @@ namespace Tests\Commands\Skills;
 use App\Resolvers\Skills\Scopes\ReadyGenerationScope;
 use App\Resolvers\Skills\SkillGenerationResolver;
 use App\Skills\Commands\RequestSkillRead\RequestSkillReadCommand;
-use App\Skills\Data\RequestedSkillReads;
+use App\Skills\Data\RequestedSkillRead;
 use App\Skills\Dtos\SectionDraft;
 use App\Skills\Dtos\SkillDraft;
 use App\Skills\Exceptions\SkillReadRefused;
@@ -47,7 +47,7 @@ final class RequestSkillReadTest extends TestCase
 
         $requested = $this->journal->asOwner(new RequestSkillReadCommand($session->id, [self::HANDED]))->get();
 
-        $this->assertEquals(new RequestedSkillReads([self::HANDED]), $requested);
+        $this->assertEquals(new RequestedSkillRead([self::HANDED]), $requested);
     }
 
     public function test_a_skill_the_session_was_not_handed_is_refused(): void

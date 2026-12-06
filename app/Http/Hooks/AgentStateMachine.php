@@ -9,7 +9,7 @@ use App\Agents\Contracts\HookInput;
 use App\Agents\Hooks\Exceptions\HookDeadlineExpired;
 use App\Bus\Contracts\PipelineRunner;
 use App\Drivers\Hooks\CallStages\HookCallStage;
-use App\Drivers\Hooks\DriverCapabilities;
+use App\Drivers\Hooks\DriverCapability;
 use App\Drivers\Hooks\DriverReply;
 use App\Drivers\Hooks\NativeHookObservation;
 use App\Drivers\Hooks\Pipelines\ReplyHookPipeline;
@@ -41,7 +41,7 @@ final readonly class AgentStateMachine
      */
     public function reply(
         HookInput $input,
-        DriverCapabilities $capabilities,
+        DriverCapability $capabilities,
         StackOperationDeadline $deadline,
         Closure $render,
         NativeHookObservation|null $observation = null,

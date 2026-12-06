@@ -13,7 +13,7 @@ use Domain\Questions\Models\Question;
 use Domain\Questions\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * A chat member asks another an open question or a choice between options, kept with its asker, target and trimmed
@@ -108,7 +108,7 @@ final class PostQuestionTest extends TestCase
                 $this->journal->actorCalled('Stranger'),
                 'Which?',
                 QuestionType::Open,
-                TestProjects::local()->id,
+                TestProjectFactory::local()->id,
             )),
             QuestionRefused::class,
             QuestionRefused::targetNotInInbox($this->journal->actorCalled('Stranger'))->getMessage(),
@@ -155,7 +155,7 @@ final class PostQuestionTest extends TestCase
             $this->journal->actorCalled('Owner'),
             $text,
             $type,
-            TestProjects::local()->id,
+            TestProjectFactory::local()->id,
             $options,
         );
     }

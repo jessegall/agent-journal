@@ -11,8 +11,8 @@ use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareMember;
-use App\Sharing\Support\Gateways\Data\GatewaySettings;
-use App\Sharing\Support\ReadPermits;
+use App\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
+use App\Sharing\Support\ReadPermitIssuer;
 use App\Sharing\Support\Share\Data\ShareSelectedTarget;
 use App\Sharing\Support\Share\ShareGrant;
 use App\Sharing\Support\Share\ShareRecordRegistry;
@@ -20,15 +20,15 @@ use App\Sharing\Support\Share\ShareToken;
 use App\Sharing\Support\SharedPage;
 use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
-use Tests\Fixtures\Domains\Binders\BinderPublications;
+use Tests\Fixtures\Domains\Binders\BinderPublication;
 use Tests\Fixtures\Domains\Binders\BindersDomain;
 use Tests\Fixtures\Domains\Binders\BinderShareProvider;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Sharing\RegistersShareDomains;
 use Tests\Support\Sharing\SelectsShareTargets;
-use Tests\Support\TestActors;
-use Tests\Support\TestIds;
+use Tests\Support\TestActorFactory;
+use Tests\Support\TestId;
 use Tests\TestCase;
 
 /**
@@ -56,17 +56,17 @@ final class SharedPageLinkedShareReadsTest extends TestCase
 
         $this->registerShareDomain(BindersDomain::class);
         $this->app->make(ShareRecordRegistry::class)->checkRelations();
-        $this->app->instance(BinderPublications::class, new BinderPublications());
+        $this->app->instance(BinderPublication::class, new BinderPublication());
         $this->journal->owner();
         $this->configuration = $this->journal->gatewayRevision(
-            new GatewaySettings('press', '1.0.0', 'example.test', 'https://share.example.test', 8100, []),
+            new GatewayConfigurationPin('press', '1.0.0', 'example.test', 'https://share.example.test', 8100, []),
         );
-        $this->root = TestActors::record('binders.binder', 1);
+        $this->root = TestActorFactory::record('binders.binder', 1);
     }
 
     public function test_a_linked_record_reads_once_it_is_approved_and_an_unapproved_step_is_refused(): void
     {
-        $sheet = $this->linkedSheet(TestIds::of(101));
+        $sheet = $this->linkedSheet(TestId::of(101));
         $token = $this->activeShare();
         $step = "records/{$sheet->record->type}/{$sheet->record->id}";
 
@@ -82,7 +82,7 @@ final class SharedPageLinkedShareReadsTest extends TestCase
 
     public function test_a_linked_record_no_longer_disclosed_is_refused_while_its_sibling_still_reads(): void
     {
-        $sibling = $this->linkedSheet(TestIds::of(102));
+        $sibling = $this->linkedSheet(TestId::of(102));
         $cancelled = $this->linkedSheet(BinderShareProvider::INELIGIBLE_ID);
         $token = $this->activeShare();
         $this->approve($sibling);
@@ -130,7 +130,7 @@ final class SharedPageLinkedShareReadsTest extends TestCase
 
     private function read(string $token, string $path = ''): SharedPage
     {
-        $permit = $this->app->make(ReadPermits::class)->issue($token);
+        $permit = $this->app->make(ReadPermitIssuer::class)->issue($token);
 
         return $this->journal->throughEntry(new ReadShareCommand($permit->reference, $path, null, false))->get();
     }

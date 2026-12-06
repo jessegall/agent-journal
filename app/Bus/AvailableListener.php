@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Domains\Contracts\DomainAvailability;
-use App\Domains\DependedDomains;
+use App\Domains\DependedDomainCheck;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
 
@@ -39,6 +39,6 @@ final readonly class AvailableListener
         $listenerClass = explode('@', $this->listener, 2)[0];
 
         return $container->make(DomainAvailability::class)->isEnabled($this->owner)
-            && $container->make(DependedDomains::class)->isRunnable($listenerClass);
+            && $container->make(DependedDomainCheck::class)->isRunnable($listenerClass);
     }
 }

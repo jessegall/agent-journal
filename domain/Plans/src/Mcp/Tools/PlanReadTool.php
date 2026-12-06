@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Mcp\Tools;
 
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalReadTool;
 use App\Shell\Enums\ReadView;
 use App\Support\Reads\Data\ReadRequest;
@@ -31,12 +31,12 @@ final class PlanReadTool extends JournalReadTool
         ];
     }
 
-    public function readRequest(ToolArguments $arguments): ReadRequest
+    public function readRequest(ToolArgumentSet $arguments): ReadRequest
     {
         return $this->recordReadRequest($arguments, PlanReadResult::ID_ARGUMENT);
     }
 
-    protected function read(ToolArguments $arguments): ToolResult
+    protected function read(ToolArgumentSet $arguments): ToolResult
     {
         return $this->plans->read($arguments->ulid('plan_id'), $arguments);
     }

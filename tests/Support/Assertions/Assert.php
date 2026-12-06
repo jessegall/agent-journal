@@ -7,7 +7,7 @@ namespace Tests\Support\Assertions;
 use BackedEnum;
 use Closure;
 use PHPUnit\Framework\Assert as PHPUnit;
-use Tests\Support\Assertions\Contracts\Facts;
+use Tests\Support\Assertions\Contracts\FactScope;
 use UnitEnum;
 
 /**
@@ -29,10 +29,10 @@ class Assert
     private bool $allowsUntouched = false;
 
     /**
-     * @param  Facts|array<string|int, mixed>  $facts
+     * @param  FactScope|array<string|int, mixed>  $facts
      */
     protected function __construct(
-        private readonly Facts|array $facts,
+        private readonly FactScope|array $facts,
         private readonly string $path,
         private readonly bool $isScope,
     ) {}
@@ -40,7 +40,7 @@ class Assert
     /**
      * The journal's own facts, the root of every assertion: a fact a test does not touch there passes.
      */
-    public static function root(Facts $facts): self
+    public static function root(FactScope $facts): self
     {
         return new self($facts, '', false);
     }
@@ -228,7 +228,7 @@ class Assert
      */
     private function opened(): array
     {
-        return $this->opened ??= $this->facts instanceof Facts ? $this->facts->facts() : $this->facts;
+        return $this->opened ??= $this->facts instanceof FactScope ? $this->facts->facts() : $this->facts;
     }
 
     private function pathOf(string $key): string
@@ -255,7 +255,7 @@ class Assert
     {
         $value = self::resolved($value);
 
-        return $value instanceof Facts ? $value->facts() : $value;
+        return $value instanceof FactScope ? $value->facts() : $value;
     }
 
     private static function keysOf(mixed $facts): string

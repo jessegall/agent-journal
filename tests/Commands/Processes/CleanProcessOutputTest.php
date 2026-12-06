@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Storage;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Processes\RunsAcmeRequests;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 use Tests\TestCase;
 
 /**
@@ -41,12 +41,12 @@ final class CleanProcessOutputTest extends TestCase
     {
         $this->storedRun()->markStopped('done');
 
-        $preview = $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new CleanProcessOutputCommand([$this->segment->process_run_id], true))->get();
+        $preview = $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(new CleanProcessOutputCommand([$this->segment->process_run_id], true))->get();
         $this->assertSame([$this->segment->id], $preview->segmentRunIds);
         $this->assertSame(strlen(self::PASSED_OUTPUT), $preview->bytes);
         $this->assertSame(CaptureStatus::Complete, $this->segment->refresh()->capture_state);
 
-        $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new CleanProcessOutputCommand([$this->segment->process_run_id], false));
+        $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(new CleanProcessOutputCommand([$this->segment->process_run_id], false));
 
         $this->assertSame(CaptureStatus::Removed, $this->segment->refresh()->capture_state);
         $chunk = OutputChunk::query()->where('segment_run_id', $this->segment->id)->sole();
@@ -56,7 +56,7 @@ final class CleanProcessOutputTest extends TestCase
     public function test_a_run_that_has_not_ended_keeps_its_output(): void
     {
         $this->assertThrows(
-            fn () => $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new CleanProcessOutputCommand([$this->segment->process_run_id], false)),
+            fn () => $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(new CleanProcessOutputCommand([$this->segment->process_run_id], false)),
             CleanRefused::class,
         );
     }

@@ -11,14 +11,14 @@ use App\Records\Dtos\ShareRelationSet;
 use App\Records\Enums\ShareRelationType;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Enums\ShareStatus;
-use App\Sharing\Support\Gateways\Data\GatewaySettings;
+use App\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewayEndpoint;
 use App\Sharing\Support\Gateways\GatewayHealth;
 use App\Sharing\Support\Gateways\GatewayOperation;
 use App\Sharing\Support\Gateways\GatewaySetupCheck;
 use App\Sharing\Support\Share\Data\ShareSelectedTarget;
-use App\Sharing\Support\Share\ShareCandidates;
+use App\Sharing\Support\Share\ShareCandidateReader;
 use App\Sharing\Support\Share\ShareLinkedCandidate;
 use App\Support\Data\RecordIdentity;
 use App\Support\ShareContentRequest;
@@ -97,7 +97,7 @@ final class SharingValuesTest extends TestCase
             ShareRecordDefinition::class,
             ShareRecordCard::class,
             ShareRecordEligibility::class,
-            ShareCandidates::class,
+            ShareCandidateReader::class,
             ShareLinkedCandidate::class,
             ShareSelection::class,
             ShareTargetRequest::class,
@@ -109,7 +109,7 @@ final class SharingValuesTest extends TestCase
             GatewayEndpoint::class,
             GatewaySetupCheck::class,
             GatewayHealth::class,
-            GatewaySettings::class,
+            GatewayConfigurationPin::class,
             ShareSelectedTarget::class,
         ] as $class) {
             yield class_basename($class) => [$class];

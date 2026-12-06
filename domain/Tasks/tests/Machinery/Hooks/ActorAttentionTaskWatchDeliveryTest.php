@@ -27,7 +27,7 @@ use Tests\Support\CommittedHookStack;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\InstallsCommandModules;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 
 #[TestsMachinery(ActorAttention::class)]
 final class ActorAttentionTaskWatchDeliveryTest extends TestCase
@@ -55,7 +55,7 @@ final class ActorAttentionTaskWatchDeliveryTest extends TestCase
 
     public function test_real_task_events_visit_every_live_watch_from_the_top_and_each_watch_replies_the_stop(): void
     {
-        $taskId = TestIds::of(42);
+        $taskId = TestId::of(42);
         $this->journal->pushState($this->target, $this->task(42));
 
         $this->journal->pushState(
@@ -91,7 +91,7 @@ final class ActorAttentionTaskWatchDeliveryTest extends TestCase
 
         $this->app->instance(LoggerInterface::class, $logger);
 
-        $this->dispatch(new TaskFinished(TestIds::of(43), TaskStatus::Started, 'entry'));
+        $this->dispatch(new TaskFinished(TestId::of(43), TaskStatus::Started, 'entry'));
         $this->assertSame([], $this->app->make(TaskWatchLog::class)->records);
         $this->assertSame([], $attention->turnRequests);
         $trace = [];

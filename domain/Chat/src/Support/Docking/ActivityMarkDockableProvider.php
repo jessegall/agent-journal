@@ -16,7 +16,7 @@ use Domain\Chat\Exceptions\DockSourceUnavailable;
 use Domain\Chat\Models\ActivityMark;
 use Domain\Chat\Resolvers\ActivityMarkResolver;
 use Domain\Chat\Support\Cards\ComposedCard;
-use Domain\Chat\Support\Marks\MarkContents;
+use Domain\Chat\Support\Marks\MarkContent;
 
 /**
  * Reads the activity marks an agent's chat shows; a mark belongs to its agent's project.
@@ -24,7 +24,7 @@ use Domain\Chat\Support\Marks\MarkContents;
 final readonly class ActivityMarkDockableProvider implements DockableProvider
 {
     public function __construct(
-        private MarkContents $contents,
+        private MarkContent $contents,
         #[Resolver]
         private AgentResolver $agentResolver,
         #[Resolver]

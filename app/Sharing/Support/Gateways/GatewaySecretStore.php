@@ -7,7 +7,7 @@ namespace App\Sharing\Support\Gateways;
 use App\Sharing\Exceptions\GatewaySecretRefused;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Permissions;
+use App\Support\Files\Enums\Permission;
 use App\Support\Files\Enums\RootFolder;
 
 /**
@@ -41,7 +41,7 @@ final readonly class GatewaySecretStore
      */
     public function store(string $reference, string $secret): void
     {
-        $this->files->write($this->path($reference), $secret, Permissions::OwnerOnly);
+        $this->files->write($this->path($reference), $secret, Permission::OwnerOnly);
     }
 
     /**

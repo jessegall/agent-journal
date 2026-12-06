@@ -12,7 +12,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Problems\Models\ProblemChange;
 use Domain\Problems\Resolvers\Generated\ProblemChangeResolverMakers;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static ProblemChangeResolver<LengthAwarePaginator<int, ProblemChange>> & PaginatorResolver<ProblemChange> pageById(RecordPage $page, string ...$ids)
  * @method static ProblemChangeResolver<int> nextSequence()
  * @method static ProblemChangeResolver<int> latestSequence()
- * @method static ScopedRecords<ProblemChange, ProblemChangeResolver<ProblemChange> & RecordResolver<ProblemChange>, ProblemChangeResolver<Option<ProblemChange>> & OptionResolver<ProblemChange>, ProblemChangeResolver<Collection<int, ProblemChange>> & CollectionResolver<ProblemChange>, ProblemChangeResolver<LengthAwarePaginator<int, ProblemChange>> & PaginatorResolver<ProblemChange>> afterSequence(int $sequence, int $limit)
+ * @method static ScopedRecordSelection<ProblemChange, ProblemChangeResolver<ProblemChange> & RecordResolver<ProblemChange>, ProblemChangeResolver<Option<ProblemChange>> & OptionResolver<ProblemChange>, ProblemChangeResolver<Collection<int, ProblemChange>> & CollectionResolver<ProblemChange>, ProblemChangeResolver<LengthAwarePaginator<int, ProblemChange>> & PaginatorResolver<ProblemChange>> afterSequence(int $sequence, int $limit)
  * @method static ProblemChangeResolver<int> oldestSequence()
  */
 class ProblemChangeResolver extends ModelResolver implements SubjectResolver
@@ -85,9 +85,9 @@ class ProblemChangeResolver extends ModelResolver implements SubjectResolver
     /**
      * The changes after this sequence, at most the limit.
      *
-     * @return ScopedRecords<ProblemChange, ProblemChangeResolver<ProblemChange> & RecordResolver<ProblemChange>, ProblemChangeResolver<Option<ProblemChange>> & OptionResolver<ProblemChange>, ProblemChangeResolver<Collection<int, ProblemChange>> & CollectionResolver<ProblemChange>, ProblemChangeResolver<LengthAwarePaginator<int, ProblemChange>> & PaginatorResolver<ProblemChange>>
+     * @return ScopedRecordSelection<ProblemChange, ProblemChangeResolver<ProblemChange> & RecordResolver<ProblemChange>, ProblemChangeResolver<Option<ProblemChange>> & OptionResolver<ProblemChange>, ProblemChangeResolver<Collection<int, ProblemChange>> & CollectionResolver<ProblemChange>, ProblemChangeResolver<LengthAwarePaginator<int, ProblemChange>> & PaginatorResolver<ProblemChange>>
      */
-    protected static function scopeAfterSequence(int $sequence, int $limit): ScopedRecords
+    protected static function scopeAfterSequence(int $sequence, int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->afterSequence($sequence)->limit($limit));
     }

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\FrontendFiles;
-use Tests\Architecture\Support\FrontendTexts;
+use Tests\Architecture\Support\FrontendFileList;
+use Tests\Architecture\Support\FrontendTextScan;
 use Tests\Architecture\Support\StringLiteralScan;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 
 final class MachineTextsTest extends TestCase
@@ -32,12 +32,12 @@ final class MachineTextsTest extends TestCase
     {
         $findings = [];
 
-        foreach (new FrontendFiles($root)->paths(['js', 'ts', 'vue']) as $file) {
+        foreach (new FrontendFileList($root)->paths(['js', 'ts', 'vue']) as $file) {
             if (str_contains($file, '.test.') || str_contains($file, '/generated/')) {
                 continue;
             }
 
-            $texts = [...FrontendTexts::inTemplate($file), ...FrontendTexts::inScript($file)];
+            $texts = [...FrontendTextScan::inTemplate($file), ...FrontendTextScan::inScript($file)];
 
             foreach ($texts as $text) {
                 if (preg_match(self::COMPUTER, $text->text) === 1) {
@@ -53,7 +53,7 @@ final class MachineTextsTest extends TestCase
             ...(glob($root.'/domain/*/src/Http/View') ?: []),
         ];
 
-        $files = DomainFiles::in(array_values(array_filter($folders, is_dir(...))));
+        $files = DomainFileReader::in(array_values(array_filter($folders, is_dir(...))));
 
         foreach (ScanCache::findingsByFile(new StringLiteralScan(), $files) as $file => $literals) {
             foreach ($literals as $literal) {

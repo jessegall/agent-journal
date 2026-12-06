@@ -6,7 +6,7 @@ namespace Tests\Machinery\Settings;
 
 use App\Http\Requests\Services\Data\ServiceLogInput;
 use App\Http\Requests\Services\Enums\ServiceGroup;
-use App\Http\Requests\Services\ServiceLogs;
+use App\Http\Requests\Services\ServiceLogReader;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -16,7 +16,7 @@ use Tests\TestCase;
  * A service's last log lines are read only for a service the page lists: an engine service's from what the updater
  * wrote, an agent container's from the daemon.
  */
-#[TestsMachinery(ServiceLogs::class)]
+#[TestsMachinery(ServiceLogReader::class)]
 final class ServiceLogsTest extends TestCase
 {
     public function test_an_observed_engine_service_reads_its_written_log(): void
@@ -61,8 +61,8 @@ final class ServiceLogsTest extends TestCase
         File::put("{$folder}/{$service}.log", $text);
     }
 
-    private function logs(): ServiceLogs
+    private function logs(): ServiceLogReader
     {
-        return $this->app->make(ServiceLogs::class);
+        return $this->app->make(ServiceLogReader::class);
     }
 }

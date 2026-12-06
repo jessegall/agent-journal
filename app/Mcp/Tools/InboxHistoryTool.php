@@ -9,9 +9,9 @@ use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ContinuationCodec;
 use App\Mcp\Support\McpReadContinuation;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Messages\Contracts\MessageParticipant;
-use App\Messages\Message\MessageParticipants;
+use App\Messages\Message\MessageParticipantSource;
 use App\Messages\ShownMessage;
 use App\Resolvers\Messages\MessageResolver;
 use App\Support\Resolver\Attributes\Resolver;
@@ -36,7 +36,7 @@ final class InboxHistoryTool extends JournalReadTool
     public function __construct(
         private readonly CurrentActor $actors,
         private readonly ContinuationCodec $continuations,
-        private readonly MessageParticipants $participants,
+        private readonly MessageParticipantSource $participants,
         #[Resolver]
         private readonly MessageResolver $messageResolver,
     ) {}
@@ -50,7 +50,7 @@ final class InboxHistoryTool extends JournalReadTool
         ];
     }
 
-    protected function read(ToolArguments $arguments): ToolResult
+    protected function read(ToolArgumentSet $arguments): ToolResult
     {
         $cursor = $arguments->continuation();
 
@@ -79,7 +79,7 @@ final class InboxHistoryTool extends JournalReadTool
     /**
      * @return array<string, mixed>
      */
-    private function filters(string|null $cursor, ToolArguments $arguments): array
+    private function filters(string|null $cursor, ToolArgumentSet $arguments): array
     {
         if ($cursor === null) {
             return [

@@ -14,7 +14,7 @@ use Domain\Integrations\Exceptions\IntegrationNotConnected;
 use Domain\Integrations\Jobs\CloneGithubRepository;
 use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Resolvers\GithubImportResolver;
-use Domain\Integrations\Support\GithubRepositories;
+use Domain\Integrations\Support\GithubRepositoryReader;
 use Generator;
 use Illuminate\Contracts\Bus\Dispatcher;
 
@@ -23,7 +23,7 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
 {
     public function __construct(
         private Dispatcher $jobs,
-        private GithubRepositories $repositories,
+        private GithubRepositoryReader $repositories,
         #[Resolver]
         private GithubImportResolver $githubImportResolver,
     ) {}

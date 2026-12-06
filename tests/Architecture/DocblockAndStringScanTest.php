@@ -10,7 +10,7 @@ use Tests\Architecture\Support\DocblockScan;
 use Tests\Architecture\Support\DocblockTagInvalid;
 use Tests\Architecture\Support\NameType;
 use Tests\Architecture\Support\NameUse;
-use Tests\Architecture\Support\ProjectRoots;
+use Tests\Architecture\Support\ProjectRootList;
 use Tests\Architecture\Support\StringScan;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -151,8 +151,8 @@ final class DocblockAndStringScanTest extends TestCase
         return ParsedFile::fromPath(dirname(__DIR__)."/Fixtures/Names/Plans/{$name}.php");
     }
 
-    private function roots(): ProjectRoots
+    private function roots(): ProjectRootList
     {
-        return ProjectRoots::fromComposer(dirname(__DIR__, 2).'/composer.json');
+        return ProjectRootList::fromComposer(dirname(__DIR__, 2).'/composer.json');
     }
 }

@@ -26,6 +26,6 @@ final class RecordCommentView extends Data implements CommentView
 
     public function __construct(
         public readonly RecordCard $target,
-        public readonly CommentDetails $comment,
+        public readonly CommentDetail $comment,
     ) {}
 }

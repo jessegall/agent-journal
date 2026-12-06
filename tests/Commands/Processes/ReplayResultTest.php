@@ -16,7 +16,7 @@ use App\Processes\Models\SegmentRun;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Processes\StartsWithApprovedAcmePair;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 use Tests\TestCase;
 
 /**
@@ -38,7 +38,7 @@ final class ReplayResultTest extends TestCase
         )->runUnkeyed(new AssessSegmentOutputCommand($segment->id))->get();
         $runs = ProcessRun::query()->withoutGlobalScopes()->count();
 
-        $second = $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new ReplayResultCommand($segment->id))->get();
+        $second = $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(new ReplayResultCommand($segment->id))->get();
 
         $assessments = OutputAssessment::query()
             ->where('segment_run_id', $segment->id)
@@ -55,7 +55,7 @@ final class ReplayResultTest extends TestCase
     {
         $evidence = $this->normalRun(0, self::PASSED_OUTPUT, RunMode::Evidence);
         $this->assertThrows(
-            fn () => $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new ReplayResultCommand($evidence->id)),
+            fn () => $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(new ReplayResultCommand($evidence->id)),
             ReplayRefused::class,
         );
 
@@ -64,7 +64,7 @@ final class ReplayResultTest extends TestCase
             new SegmentKey(2, 1, 'acme verify'),
         );
         $this->assertThrows(
-            fn () => $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new ReplayResultCommand($running->id)),
+            fn () => $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(new ReplayResultCommand($running->id)),
             ReplayRefused::class,
         );
     }

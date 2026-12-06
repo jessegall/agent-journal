@@ -22,7 +22,7 @@ final readonly class RunReconciler
     public const int REPLAY_WINDOW_SECONDS = 60;
 
     public function __construct(
-        private RunOutcomes $outcomes,
+        private RunOutcomeRecorder $outcomes,
         #[Resolver]
         private ProcessRunResolver $processRunResolver,
     ) {}

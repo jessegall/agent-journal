@@ -14,7 +14,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Resolvers\Generated\PhaseResolverMakers;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -36,13 +36,13 @@ use PhpOption\Option;
  * @method static PhaseResolver<Option<Phase>> & OptionResolver<Phase> optionalById(string $id)
  * @method static PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase> manyById(string ...$ids)
  * @method static PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>> numberedInPlanId(string $planId, int $number)
+ * @method static ScopedRecordSelection<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>> numberedInPlanId(string $planId, int $number)
  * @method static PhaseResolver<array<string, int>> currentNumbersFor(list<string> $planIds)
  * @method static PhaseResolver<EloquentCollection<int, Phase>> headingsIn(string $planId, int $after, int $limit)
- * @method static ScopedRecords<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>> holdingTask(string $taskId)
- * @method static ScopedRecords<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>> forPlanByNumber(string $planId)
+ * @method static ScopedRecordSelection<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>> holdingTask(string $taskId)
+ * @method static ScopedRecordSelection<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>> forPlanByNumber(string $planId)
  * @method static PhaseResolver<list<string>> existingIdsAmong(list<string> $ids)
- * @method static ScopedRecords<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>> forPlans(list<string> $ids)
+ * @method static ScopedRecordSelection<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>> forPlans(list<string> $ids)
  */
 class PhaseResolver extends ModelResolver implements SubjectResolver
 {
@@ -54,9 +54,9 @@ class PhaseResolver extends ModelResolver implements SubjectResolver
     /**
      * The phase with this number in the plan, counted within the plan; none is refused as unavailable.
      *
-     * @return ScopedRecords<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>>
+     * @return ScopedRecordSelection<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>>
      */
-    protected static function scopeNumberedInPlanId(string $planId, int $number): ScopedRecords
+    protected static function scopeNumberedInPlanId(string $planId, int $number): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->ofPlan($planId)
@@ -119,9 +119,9 @@ class PhaseResolver extends ModelResolver implements SubjectResolver
     /**
      * The phase that holds the task, with its plan.
      *
-     * @return ScopedRecords<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>>
+     * @return ScopedRecordSelection<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>>
      */
-    protected static function scopeHoldingTask(string $taskId): ScopedRecords
+    protected static function scopeHoldingTask(string $taskId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->holdingTask($taskId)->withPlan());
     }
@@ -129,9 +129,9 @@ class PhaseResolver extends ModelResolver implements SubjectResolver
     /**
      * The plan's phases in their order.
      *
-     * @return ScopedRecords<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>>
+     * @return ScopedRecordSelection<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>>
      */
-    protected static function scopeForPlanByNumber(string $planId): ScopedRecords
+    protected static function scopeForPlanByNumber(string $planId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofPlan($planId)->byNumber());
     }
@@ -163,9 +163,9 @@ class PhaseResolver extends ModelResolver implements SubjectResolver
      * The phases of these plans with only their plan, number and title.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecords<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>>
+     * @return ScopedRecordSelection<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>>
      */
-    protected static function scopeForPlans(array $ids): ScopedRecords
+    protected static function scopeForPlans(array $ids): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->ofPlans($ids)

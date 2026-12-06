@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Bus\Contracts;
+
+use App\Processes\Dtos\PublishedResult;
+use PhpOption\Option;
+
+/**
+ * The one gate every consumer reads results through: a current receipt of the
+ * project, or none; a superseded receipt is never answered.
+ */
+interface ResultReceiptGate
+{
+    /**
+     * @return Option<PublishedResult>
+     */
+    public function find(string $receiptId): Option;
+
+    /**
+     * @return Option<PublishedResult>
+     */
+    public function forSegment(string $segmentRunId): Option;
+}

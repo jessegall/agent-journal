@@ -18,8 +18,8 @@ use Tests\Commands\Sharing\SharingTestCase;
 use Tests\Fixtures\Domains\Binders\BindersDomain;
 use Tests\Fixtures\Domains\Binders\BinderShareProvider;
 use Tests\Support\Sharing\RegistersShareDomains;
-use Tests\Support\TestActors;
-use Tests\Support\TestIds;
+use Tests\Support\TestActorFactory;
+use Tests\Support\TestId;
 
 /**
  * Scope discovery for a preview: linked targets are read by their own providers in batches, so queries grow with
@@ -49,7 +49,7 @@ final class ShareScopeTest extends SharingTestCase
     public function test_an_unregistered_or_hidden_root_fails_closed(): void
     {
         $this->assertThrows(
-            fn () => $this->scope()->discover(TestActors::record('binders.unknown', 1), $this->budget()),
+            fn () => $this->scope()->discover(TestActorFactory::record('binders.unknown', 1), $this->budget()),
             UnknownShareRecordType::class,
         );
 
@@ -74,7 +74,7 @@ final class ShareScopeTest extends SharingTestCase
 
     private function root(int $number): RecordIdentity
     {
-        return TestActors::record('binders.binder', $number);
+        return TestActorFactory::record('binders.binder', $number);
     }
 
     /**
@@ -86,7 +86,7 @@ final class ShareScopeTest extends SharingTestCase
         $records = [];
 
         for ($number = 0; $number < $count; $number++) {
-            $target = [self::TARGET_TYPES[$number % 3], TestIds::of($firstNumber + $number)];
+            $target = [self::TARGET_TYPES[$number % 3], TestId::of($firstNumber + $number)];
 
             [$source, $other] = $number % 2 === 0 ? [
                 [

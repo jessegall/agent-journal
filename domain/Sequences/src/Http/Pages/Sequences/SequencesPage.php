@@ -19,7 +19,7 @@ use Domain\Sequences\Http\Pages\Sequences\Resolvers\SequenceDetailResolver;
 use Domain\Sequences\Http\Pages\Sequences\Resolvers\SequenceEditorResolver;
 use Domain\Sequences\Http\Pages\Sequences\Resolvers\SequenceIdResolver;
 use Domain\Sequences\Http\View\SequenceDetail;
-use Domain\Sequences\Http\View\SequenceViews;
+use Domain\Sequences\Http\View\SequenceViewList;
 use Domain\Sequences\Models\Sequence;
 use Illuminate\Database\Eloquent\Builder;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -107,7 +107,7 @@ final class SequencesPage extends ListPageLayout
 
     protected function views(): array
     {
-        return SequenceViews::of($this->canReadRuns, SequenceViews::SEQUENCES);
+        return SequenceViewList::of($this->canReadRuns, SequenceViewList::SEQUENCES);
     }
 
     protected function selectedKey(): string|null

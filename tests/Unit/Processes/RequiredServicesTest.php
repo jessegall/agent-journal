@@ -6,7 +6,7 @@ namespace Tests\Unit\Processes;
 
 use App\Processes\Contracts\ShellCommandParser;
 use App\Processes\Exceptions\ProcessesServiceMissing;
-use App\Processes\RequiredServices;
+use App\Processes\RequiredServiceSet;
 use Illuminate\Container\Container;
 use PHPUnit\Framework\TestCase;
 
@@ -21,6 +21,6 @@ final class RequiredServicesTest extends TestCase
         $this->expectException(ProcessesServiceMissing::class);
         $this->expectExceptionMessage(ShellCommandParser::class);
 
-        RequiredServices::assertBound(new Container());
+        RequiredServiceSet::assertBound(new Container());
     }
 }

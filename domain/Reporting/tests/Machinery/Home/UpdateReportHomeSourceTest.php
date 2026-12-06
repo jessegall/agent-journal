@@ -11,11 +11,11 @@ use Domain\Documents\Commands\CloseReport\CloseReportCommand;
 use Domain\Documents\Commands\CreateReport\CreateReportCommand;
 use Domain\Documents\Data\CreatedRecord;
 use Domain\Reporting\Http\Support\UpdateReportHomeSource;
-use Domain\Reporting\Tests\Fixtures\ReporterFixtures;
+use Domain\Reporting\Tests\Fixtures\ReporterFixtureBuilder;
 use Domain\Reporting\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * Home shows the owner an update report is ready while the newest filed one is still open, and links to it; a
@@ -30,7 +30,7 @@ final class UpdateReportHomeSourceTest extends TestCase
 
     private const string REPORT_TITLE = 'Update report';
 
-    private ReporterFixtures $runs;
+    private ReporterFixtureBuilder $runs;
 
     protected function setUp(): void
     {
@@ -38,7 +38,7 @@ final class UpdateReportHomeSourceTest extends TestCase
 
         $until = CarbonImmutable::parse('2026-12-05 12:00');
         $this->journal->owner()->createAgent('Reporter', 'reporter');
-        $this->runs = $this->journal->fixtures(ReporterFixtures::class)->run('Reporter', $until->subHours(4), $until);
+        $this->runs = $this->journal->fixtures(ReporterFixtureBuilder::class)->run('Reporter', $until->subHours(4), $until);
     }
 
     public function test_the_newest_filed_report_needs_the_owner_and_opens_in_a_side_panel(): void
@@ -70,7 +70,7 @@ final class UpdateReportHomeSourceTest extends TestCase
 
     private function fileReport(): CreatedRecord
     {
-        $command = new CreateReportCommand(self::REPORT_TITLE, 'What changed', "Text\n", TestProjects::local()->id);
+        $command = new CreateReportCommand(self::REPORT_TITLE, 'What changed', "Text\n", TestProjectFactory::local()->id);
         $report = $this->journal->asOwner($command)->get();
         $this->runs->filed('Reporter', $report->id);
 

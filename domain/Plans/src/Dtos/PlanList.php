@@ -16,7 +16,7 @@ final class PlanList extends Dto
      */
     public function __construct(
         public readonly array $cards,
-        public readonly PlanFilters $filters,
+        public readonly PlanFilter $filters,
         public readonly int $page,
         public readonly int $perPage,
         public readonly int $lastPage,

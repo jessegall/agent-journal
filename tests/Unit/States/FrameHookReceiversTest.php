@@ -9,7 +9,7 @@ use App\Agents\Contracts\HookInput;
 use App\Agents\Inputs\PromptSubmitted;
 use App\Agents\Inputs\ShellCommandRequested;
 use App\Drivers\Hooks\Enums\ReplyType;
-use App\Drivers\Inputs\Dtos\PromptDetails;
+use App\Drivers\Inputs\Dtos\PromptDetail;
 use App\Processes\Dtos\ShellCommand;
 use App\Processes\Enums\ShellDialect;
 use App\Shell\Enums\ParseOutcome;
@@ -76,7 +76,7 @@ final class FrameHookReceiversTest extends TestCase
     public function test_even_a_losing_sibling_cannot_rewrite_a_prompt(): void
     {
         $hook = new HookIdentity('agent', 'session', 'hook', 'digest');
-        $prompt = new PromptDetails('prompt', 'Continue', null);
+        $prompt = new PromptDetail('prompt', 'Continue', null);
         $input = new PromptSubmitted($hook, $prompt);
         $state = $this->state(StateReplyDecision::allow(), StateReplyDecision::rewrite('ls'));
 

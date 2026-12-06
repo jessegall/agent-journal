@@ -15,7 +15,7 @@ use App\Support\Reflection\Reflector;
 use Tests\Architecture\Support\TypesDeclared;
 use Tests\Support\InstallsCommandModules;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 use Throwable;
@@ -153,7 +153,7 @@ final class CommandFolderTest extends TestCase
 
         foreach (ScanCache::findings(
             new TypesDeclared(),
-            DomainFiles::in([app_path(), base_path('tests/Fixtures/Modules')]),
+            DomainFileReader::in([app_path(), base_path('tests/Fixtures/Modules')]),
         ) as $declaration) {
             $name = $declaration['name'];
 

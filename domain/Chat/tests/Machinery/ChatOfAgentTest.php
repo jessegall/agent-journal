@@ -6,7 +6,7 @@ namespace Domain\Chat\Tests\Machinery;
 
 use App\Http\Pages\ListPage\Data\PageActionData;
 use Domain\Chat\Http\Support\ChatOfAgent;
-use Domain\Chat\Tests\Fixtures\ChatFixtures;
+use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -26,7 +26,7 @@ final class ChatOfAgentTest extends TestCase
     {
         $this->journal->owner()->installProfiles()->idleAgent('Agent 2', 'agent');
         $agent = $this->journal->agentCalled('Agent 2');
-        $inbox = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Agent 2')
+        $inbox = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Agent 2')
             ->pairChatOf('Owner', 'Agent 2');
         $this->actingAs($this->journal->ownerUser());
 

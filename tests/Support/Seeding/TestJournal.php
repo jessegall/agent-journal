@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
-use App\Access\AccessSettings;
+use App\Access\AccessConfiguration;
 use App\Access\Models\User;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Models\Account;
@@ -21,7 +21,7 @@ use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
 use App\Http\Handover\OneTimeCode;
 use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand;
-use App\Inboxes\Dtos\InboxMembers;
+use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Installation\Contracts\AppContext;
@@ -64,14 +64,14 @@ use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Str;
 use PhpOption\Option;
 use Tests\Fixtures\Agents\TestStart;
-use Tests\Fixtures\Projects\LocalAgentProjects;
+use Tests\Fixtures\Projects\LocalAgentProjectSource;
 use Tests\Support\Agents\TestAgent;
 use Tests\Support\Assertions\Assert;
-use Tests\Support\Assertions\Facts\JournalFacts;
+use Tests\Support\Assertions\Facts\JournalFact;
 use Tests\Support\FakeServerClock;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 use Tests\Support\Storage\TestStorage;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * The start position of a test, written as the journal it needs: its owner, other users and agents, each with the
@@ -162,11 +162,11 @@ final class TestJournal
      */
     private array $members = [];
 
-    private readonly FixtureRequests $requests;
+    private readonly FixtureRequest $requests;
 
     private bool $hasMockOwner = false;
 
-    private readonly FixtureInboxes $inboxes;
+    private readonly FixtureInboxBuilder $inboxes;
 
     private readonly FixtureRegistry $registry;
 
@@ -179,8 +179,8 @@ final class TestJournal
 
     public function __construct(private readonly Application $app, private readonly TestCase $test)
     {
-        $this->requests = new FixtureRequests($app);
-        $this->inboxes = new FixtureInboxes($app);
+        $this->requests = new FixtureRequest($app);
+        $this->inboxes = new FixtureInboxBuilder($app);
         $this->registry = new FixtureRegistry($app->make(DomainRegistry::class));
     }
 
@@ -221,7 +221,7 @@ final class TestJournal
      */
     public function assertJournal(Closure $scope): self
     {
-        $scope(Assert::root(new JournalFacts($this->agents)));
+        $scope(Assert::root(new JournalFact($this->agents)));
 
         return $this;
     }
@@ -715,7 +715,7 @@ final class TestJournal
             throw FixtureRefused::selfShare($first);
         }
 
-        $key = InboxMembers::of([$one, $other])->key();
+        $key = InboxMemberGroup::of([$one, $other])->key();
 
         if (array_key_exists($key, $this->sharedInboxes)) {
             throw FixtureRefused::occupiedAlias("{$first} and {$second}", 'shared inbox');
@@ -801,7 +801,7 @@ final class TestJournal
     public function actAsUserId(string $userId): self
     {
         if ($this->owner === null && ! $this->hasMockOwner) {
-            $this->app->instance(AccessSettings::class, new AccessSettings($userId));
+            $this->app->instance(AccessConfiguration::class, new AccessConfiguration($userId));
             $this->hasMockOwner = true;
         }
 
@@ -826,7 +826,7 @@ final class TestJournal
      */
     public function putBareAgentsInLocalProject(): self
     {
-        $this->app->instance(AgentProjects::class, new LocalAgentProjects());
+        $this->app->instance(AgentProjects::class, new LocalAgentProjectSource());
 
         return $this;
     }
@@ -1037,14 +1037,14 @@ final class TestJournal
      * The inboxes of actors the journal does not name: an actor's own inbox, an inbox two actors share and a numbered
      * post.
      */
-    public function inboxes(): FixtureInboxes
+    public function inboxes(): FixtureInboxBuilder
     {
         return $this->inboxes;
     }
 
     public function sharedInboxOf(string $first, string $second): Inbox
     {
-        $key = InboxMembers::of([$this->actorCalled($first), $this->actorCalled($second)])->key();
+        $key = InboxMemberGroup::of([$this->actorCalled($first), $this->actorCalled($second)])->key();
 
         return $this->sharedInboxes[$key]
             ?? throw FixtureRefused::missingAlias('shared inbox', "{$first} and {$second}", self::OWNER);
@@ -1114,6 +1114,6 @@ final class TestJournal
             return null;
         }
 
-        return $project === null ? TestProjects::local() : $this->projectCalled($project);
+        return $project === null ? TestProjectFactory::local() : $this->projectCalled($project);
     }
 }

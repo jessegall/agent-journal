@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Settings\Data;
 
-use App\Settings\Contracts\CatalogueConstraints;
+use App\Settings\Contracts\CatalogueConstraint;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
@@ -14,7 +14,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The whole-number options of a choice setting, in declaration order.
  */
 #[TypeScript]
-final class IntegerChoiceConstraintsData extends Data implements CatalogueConstraints
+final class IntegerChoiceConstraintsData extends Data implements CatalogueConstraint
 {
     /**
      * @param  list<IntegerChoiceOptionData>  $options

@@ -6,7 +6,7 @@ namespace Domain\Tasks\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Domain\Tasks\Commands\CancelTask\CancelTaskCommand;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Enums\TaskTextLimit;
@@ -33,7 +33,7 @@ final class CancelTaskTool extends TaskWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): CancelTaskCommand
+    protected function command(ToolArgumentSet $arguments): CancelTaskCommand
     {
         return new CancelTaskCommand($arguments->ulid(TaskReadResult::ID_ARGUMENT), $arguments->text('reason'));
     }

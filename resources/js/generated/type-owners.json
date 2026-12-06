@@ -756,7 +756,7 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\Pages\\Agents\\Data\\AgentRunFacts",
+        "class": "App\\Http\\Pages\\Agents\\Data\\AgentRunFactList",
         "owner": "core",
         "symbol": "AgentRunFacts",
         "module": "generated/types/core/index.ts"
@@ -1272,7 +1272,7 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\View\\Profiles\\ProfileSkills",
+        "class": "App\\Http\\View\\Profiles\\ProfileSkillList",
         "owner": "core",
         "symbol": "ProfileSkills",
         "module": "generated/types/core/index.ts"
@@ -1314,7 +1314,7 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\View\\Settings\\ServiceListLabels",
+        "class": "App\\Http\\View\\Settings\\ServiceListLabel",
         "owner": "core",
         "symbol": "ServiceListLabels",
         "module": "generated/types/core/index.ts"
@@ -1902,7 +1902,7 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Profiles\\Data\\ProfileDriverDefaults",
+        "class": "App\\Profiles\\Data\\ProfileDriverDefaultSet",
         "owner": "core",
         "symbol": "ProfileDriverDefaults",
         "module": "generated/types/core/index.ts"
@@ -2268,7 +2268,7 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Records\\Data\\TextSections",
+        "class": "App\\Records\\Data\\TextSectionPage",
         "owner": "core",
         "symbol": "TextSections",
         "module": "generated/types/core/index.ts"
@@ -2376,7 +2376,7 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Scripts\\Data\\ScriptTemplateChoices",
+        "class": "App\\Scripts\\Data\\ScriptTemplateChoiceList",
         "owner": "core",
         "symbol": "ScriptTemplateChoices",
         "module": "generated/types/core/index.ts"
@@ -2496,7 +2496,7 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Sessions\\Data\\ProfileRuleGroups",
+        "class": "App\\Sessions\\Data\\ProfileRuleGroupResult",
         "owner": "core",
         "symbol": "ProfileRuleGroups",
         "module": "generated/types/core/index.ts"
@@ -3498,7 +3498,7 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Support\\Files\\Enums\\Permissions",
+        "class": "App\\Support\\Files\\Enums\\Permission",
         "owner": "core",
         "symbol": "Permissions",
         "module": "generated/types/core/index.ts"
@@ -3984,7 +3984,7 @@
         "module": "generated/types/chat/index.ts"
     },
     {
-        "class": "Domain\\Comments\\Data\\CommentDetails",
+        "class": "Domain\\Comments\\Data\\CommentDetail",
         "owner": "comments",
         "symbol": "CommentDetails",
         "module": "generated/types/comments/index.ts"
@@ -4080,7 +4080,7 @@
         "module": "generated/types/documents/index.ts"
     },
     {
-        "class": "Domain\\Documents\\Data\\DocumentFilters",
+        "class": "Domain\\Documents\\Data\\DocumentFilter",
         "owner": "documents",
         "symbol": "DocumentFilters",
         "module": "generated/types/documents/index.ts"
@@ -4986,7 +4986,7 @@
         "module": "generated/types/tasks/index.ts"
     },
     {
-        "class": "Domain\\Tasks\\Data\\TaskGraphDestinations",
+        "class": "Domain\\Tasks\\Data\\TaskGraphDestination",
         "owner": "tasks",
         "symbol": "TaskGraphDestinations",
         "module": "generated/types/tasks/index.ts"

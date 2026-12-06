@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\States;
 
-use App\Sessions\States\Support\SessionBaseStates;
+use App\Sessions\States\Support\SessionBaseStateFactory;
 use App\States\Contracts\FrameFactory;
 use App\States\Data\StackTarget;
-use App\States\Declarations\StateMethods;
+use App\States\Declarations\StateMethodRegistry;
 use App\States\Exceptions\StackTooDeep;
 use App\States\Exceptions\StateSchemaUnknown;
 use App\States\Frames\Frame;
 use App\States\Support\StateLoading\StateBuilder;
-use App\Support\Storage\FrameRecords;
+use App\Support\Storage\FrameRecordList;
 
 /**
  * Rebuilds an agent's stack from its stored frames: the one ready bottom state and every state built from the values
@@ -21,14 +21,14 @@ use App\Support\Storage\FrameRecords;
 final readonly class StackRestorer
 {
     public function __construct(
-        private StateTypes $types,
+        private StateTypeRegistryCache $types,
         private FrameFactory $factory,
         private StateBuilder $builder,
-        private SessionBaseStates $baseStates,
-        private StateMethodSelector $selector = new StateMethodSelector(new StateMethods()),
+        private SessionBaseStateFactory $baseStates,
+        private StateMethodSelector $selector = new StateMethodSelector(new StateMethodRegistry()),
     ) {}
 
-    public function restore(FrameRecords $records, StackTarget $target): AgentStack
+    public function restore(FrameRecordList $records, StackTarget $target): AgentStack
     {
         $rooted = $this->baseStates->rooted($records, $target);
         $rooted->assertBottom();

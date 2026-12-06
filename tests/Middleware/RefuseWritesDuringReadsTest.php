@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Middleware;
 
-use App\Bus\CommandMiddleware\RefuseWritesDuringReads;
+use App\Bus\CommandMiddleware\RefuseWriteDuringRead;
 use App\Bus\Exceptions\ReadOnlyWriteRefused;
 use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
 use App\Settings\Dtos\SettingReference;
@@ -18,7 +18,7 @@ use Tests\TestCase;
  * Before anything else checks it, every command run while something only reads is refused and writes nothing; once the
  * read ends, the same command runs.
  */
-#[TestsMiddleware(RefuseWritesDuringReads::class)]
+#[TestsMiddleware(RefuseWriteDuringRead::class)]
 final class RefuseWritesDuringReadsTest extends TestCase
 {
     use RefreshHookDatabase;

@@ -7,18 +7,18 @@ namespace Tests\Fixtures\Pipelines;
 use App\Bus\Contracts\PipelineDefinition;
 
 /**
- * A fixture pipeline that declares Words as its output but ends on the Counted its one pipe hands out.
+ * A fixture pipeline that declares WordText as its output but ends on the Counted its one pipe hands out.
  *
- * @implements PipelineDefinition<Words, Words>
+ * @implements PipelineDefinition<WordText, WordText>
  */
 final readonly class CountIntoWordsPipeline implements PipelineDefinition
 {
-    public string $input = Words::class;
+    public string $input = WordText::class;
 
-    public string $output = Words::class;
+    public string $output = WordText::class;
 
     public function pipes(): array
     {
-        return [CountWords::class];
+        return [CountWord::class];
     }
 }

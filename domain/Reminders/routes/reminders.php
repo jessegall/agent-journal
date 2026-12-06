@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Http\Navigation\DeclaredPages;
+use App\Http\Navigation\DeclaredPageCatalogue;
 use Domain\Reminders\Http\Controllers\RemindersController;
 use Illuminate\Support\Facades\Route;
 
@@ -10,5 +10,5 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Reminders'])
     ->prefix('reminders')
     ->name('reminders.')
     ->group(function (): void {
-        Route::get('', RemindersController::class)->name('list')->defaults(DeclaredPages::PAGE_MARK, true);
+        Route::get('', RemindersController::class)->name('list')->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
     });

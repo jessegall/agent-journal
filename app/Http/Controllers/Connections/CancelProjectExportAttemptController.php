@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Connections;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use App\Projects\Commands\CancelProjectExportAttempt\CancelProjectExportAttemptCommand;
 use Illuminate\Http\RedirectResponse;
 
@@ -16,7 +16,7 @@ use Illuminate\Http\RedirectResponse;
 final readonly class CancelProjectExportAttemptController
 {
     #[DispatchesCommand(CancelProjectExportAttemptCommand::class)]
-    public function __invoke(string $attempt, CommandBus $commands, PageActionResponses $responses): RedirectResponse
+    public function __invoke(string $attempt, CommandBus $commands, PageActionResponder $responses): RedirectResponse
     {
         $commands->run(new CancelProjectExportAttemptCommand($attempt));
 

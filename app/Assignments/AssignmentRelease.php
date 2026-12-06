@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Assignments;
 
-use App\Assignments\Contracts\AssignmentProviders;
+use App\Assignments\Contracts\AssignmentProviderRegistry;
 use App\Assignments\Contracts\AssignmentStorage;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Exceptions\CrossProjectEdge;
@@ -18,7 +18,7 @@ final readonly class AssignmentRelease
 {
     private const int OWNER_READ_LIMIT = 100;
 
-    public function __construct(private AssignmentStorage $storage, private AssignmentProviders $providers) {}
+    public function __construct(private AssignmentStorage $storage, private AssignmentProviderRegistry $providers) {}
 
     public function releaseWhoCannotJoin(AssigneeIdentity $holder, ProjectOwner $owner): AssignmentResult
     {

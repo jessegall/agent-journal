@@ -59,7 +59,7 @@ use App\Sessions\Events\TurnWorkArrived;
 use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Tests\Architecture\Support\EventRole;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 
 /**
  * The events of Agents with their role, owning transition or the files that send them.
@@ -148,14 +148,14 @@ return [
         'owner' => 'AgentFocus::clear',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new AgentFocusCleared('agent', new RecordIdentity('tasks.task', TestIds::of(1))),
+        'sample' => fn () => new AgentFocusCleared('agent', new RecordIdentity('tasks.task', TestId::of(1))),
     ],
     AgentFocusMoved::class => [
         'role' => EventRole::RecordFact,
         'owner' => 'AgentFocus::moveTo',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new AgentFocusMoved('agent', new RecordIdentity('tasks.task', TestIds::of(1))),
+        'sample' => fn () => new AgentFocusMoved('agent', new RecordIdentity('tasks.task', TestId::of(1))),
     ],
     AgentStopped::class => [
         'role' => EventRole::RecordFact,

@@ -89,7 +89,7 @@ return [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'builders' => [
-            'app/Processes/SegmentAssessments.php',
+            'app/Processes/SegmentAssessor.php',
         ],
     ],
     OutputChunkCommitted::class => [
@@ -124,7 +124,7 @@ return [
         'role' => EventRole::Projection,
         'migrated' => false,
         'builders' => [
-            'app/Processes/RunUpdates.php',
+            'app/Processes/RunUpdateSender.php',
         ],
     ],
     RunOutcomeRecorded::class => [

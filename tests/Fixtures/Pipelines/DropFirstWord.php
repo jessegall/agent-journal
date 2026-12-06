@@ -11,10 +11,10 @@ use App\Bus\Contracts\Pipe;
  */
 final readonly class DropFirstWord implements Pipe
 {
-    public function handle(Words $words): Words
+    public function handle(WordText $words): WordText
     {
         $rest = strstr($words->text, ' ');
 
-        return new Words($rest === false ? '' : ltrim($rest));
+        return new WordText($rest === false ? '' : ltrim($rest));
     }
 }

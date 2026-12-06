@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\WordLines;
+use Tests\Architecture\Support\WordLineScan;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -20,7 +20,7 @@ final class UserWordTest extends TestCase
                 base_path('tests/Fixtures/UserWords/SaysPerson.php').':10',
                 base_path('tests/Fixtures/UserWords/SaysPerson.php').':8',
             ],
-            WordLines::in(WordLines::USER_WORDS, [base_path('tests/Fixtures/UserWords')]),
+            WordLineScan::in(WordLineScan::USER_WORDS, [base_path('tests/Fixtures/UserWords')]),
         );
     }
 
@@ -28,6 +28,6 @@ final class UserWordTest extends TestCase
     // code alone never read. Every file the project writes is read now.
     public function test_nothing_in_the_project_calls_the_user_a_human_or_a_person(): void
     {
-        $this->assertNoResults(WordLines::inProject(WordLines::USER_WORDS));
+        $this->assertNoResults(WordLineScan::inProject(WordLineScan::USER_WORDS));
     }
 }

@@ -8,15 +8,15 @@ use App\Access\AuthorizerProviderRegistry;
 use App\Access\Contracts\AuthorizerProviderRegistry as AuthorizerProviderRegistryContract;
 use App\Access\Contracts\CurrentAuthorizer as CurrentAuthorizerContract;
 use App\Access\Contracts\PolicyCatalogue as PolicyCatalogueContract;
-use App\Access\Contracts\ReadEntitlements as ReadEntitlementsContract;
-use App\Access\Contracts\SystemEntryPolicies as SystemEntryPoliciesContract;
+use App\Access\Contracts\ReadEntitlementRegistry as ReadEntitlementsContract;
+use App\Access\Contracts\SystemEntryPolicyRegistry as SystemEntryPoliciesContract;
 use App\Access\Contracts\TargetAuthorizer as TargetAuthorizerContract;
 use App\Access\CurrentAuthorizer;
 use App\Access\JournalVisibility;
 use App\Access\PolicyCatalogue;
-use App\Access\ReadEntitlements;
+use App\Access\ReadEntitlementRegistry;
 use App\Access\System\SystemAuthorizerProvider;
-use App\Access\System\SystemEntryPolicies;
+use App\Access\System\SystemEntryPolicyRegistry;
 use App\Access\TargetAuthorizer;
 use App\Actors\ActiveActorCounterRegistry;
 use App\Actors\ActorProviderRegistry;
@@ -27,7 +27,7 @@ use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\Actors\Contracts\ActorProviderRegistration;
 use App\Actors\Contracts\ActorRepository;
 use App\Actors\Contracts\ActorRunner;
-use App\Actors\Contracts\ActorTypes;
+use App\Actors\Contracts\ActorTypeRegistry;
 use App\Actors\Contracts\ActorVisibility;
 use App\Actors\Contracts\CurrentActor;
 use App\Actors\Contracts\CurrentActorSetter;
@@ -39,7 +39,7 @@ use App\Agents\Status\Contracts\UserPresenceCounter as UserPresencesContract;
 use App\Inboxes\Contracts\InboxMemberPolicyRegistry as InboxMemberPolicyRegistryContract;
 use App\Inboxes\InboxMemberPolicyRegistry;
 use App\Providers\Concerns\LoadsCoreRoutes;
-use App\States\Contracts\Work\ActorStackSessions;
+use App\States\Contracts\Work\ActorStackSessionReader;
 use App\Support\ServerClock;
 use App\Support\Time\Contracts\ServerClock as ServerClockContract;
 use Illuminate\Contracts\Foundation\Application;
@@ -69,7 +69,7 @@ final class ActorsServiceProvider extends ServiceProvider
     public function boot(
         ActorProviderRegistration $actors,
         AuthorizerProviderRegistry $authorizers,
-        ActorTypes $types,
+        ActorTypeRegistry $types,
     ): void {
         $actors->register(SystemActor::class, SystemActorProvider::class);
         $actors->registerVisibility(SystemActor::class, JournalVisibility::class);
@@ -90,15 +90,15 @@ final class ActorsServiceProvider extends ServiceProvider
 
     private function bindActorAccess(): void
     {
-        $this->app->singleton(SystemEntryPolicies::class);
+        $this->app->singleton(SystemEntryPolicyRegistry::class);
         $this->app->singleton(InboxMemberPolicyRegistry::class);
         $this->app->alias(InboxMemberPolicyRegistry::class, InboxMemberPolicyRegistryContract::class);
-        $this->app->alias(SystemEntryPolicies::class, SystemEntryPoliciesContract::class);
+        $this->app->alias(SystemEntryPolicyRegistry::class, SystemEntryPoliciesContract::class);
         $this->app->bind(CurrentActor::class, ActorStore::class);
         $this->app->bind(CurrentActorSetter::class, ActorStore::class);
         $this->app->bind(ActorRunner::class, ActorStore::class);
         $this->app->singleton(PolicyCatalogueContract::class, PolicyCatalogue::class);
-        $this->app->singleton(ReadEntitlementsContract::class, ReadEntitlements::class);
+        $this->app->singleton(ReadEntitlementsContract::class, ReadEntitlementRegistry::class);
         $this->app->bind(ActorReference::class, fn (Application $app) => $app->make(CurrentActor::class)->actor());
     }
 
@@ -119,7 +119,7 @@ final class ActorsServiceProvider extends ServiceProvider
         $this->app->alias(ActorProviderRegistry::class, ActorProviderRegistration::class);
         $this->app->alias(ActorProviderRegistry::class, ActorBatchLabelProvider::class);
         $this->app->alias(ActorProviderRegistry::class, ActorVisibility::class);
-        $this->app->alias(ActorProviderRegistry::class, ActorStackSessions::class);
-        $this->app->alias(ActorProviderRegistry::class, ActorTypes::class);
+        $this->app->alias(ActorProviderRegistry::class, ActorStackSessionReader::class);
+        $this->app->alias(ActorProviderRegistry::class, ActorTypeRegistry::class);
     }
 }

@@ -9,7 +9,7 @@ use App\Bus\Exceptions\InvalidListener;
 use App\Domains\Domain;
 use App\Domains\DomainRegistry;
 use App\Providers\DomainEventServiceProvider;
-use App\States\StateTypes;
+use App\States\StateTypeRegistryCache;
 use Illuminate\Events\Dispatcher;
 use Tests\Fixtures\Modules\Notes\Events\NoteWritten;
 use Tests\Fixtures\Modules\Notes\WriteNoteState;
@@ -38,7 +38,7 @@ final class StateEventRegistrationTest extends TestCase
         $events = $provider->discoverEvents();
         $expected = implode('|', [
             NoteWritten::class,
-            StateTypes::keyOf(WriteNoteState::class),
+            StateTypeRegistryCache::keyOf(WriteNoteState::class),
             WriteNoteState::class,
             WriteNoteState::class,
             'onNoteWritten',

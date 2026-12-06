@@ -32,7 +32,7 @@ final class SequenceFixturesTest extends TestCase
 
     public function test_a_started_run_follows_the_agent_at_its_first_step(): void
     {
-        $runs = $this->journal->owner()->agent('Ada')->fixtures(SequenceFixtures::class)
+        $runs = $this->journal->owner()->agent('Ada')->fixtures(SequenceFixtureBuilder::class)
             ->run('Close', ['Read the brief.', 'Run the phase tests.'])
             ->startRun('Close', 'Ada');
 
@@ -41,14 +41,14 @@ final class SequenceFixturesTest extends TestCase
 
     public function test_a_created_run_is_given_back_and_still_found_by_its_name(): void
     {
-        $runs = $this->journal->owner()->fixtures(SequenceFixtures::class);
+        $runs = $this->journal->owner()->fixtures(SequenceFixtureBuilder::class);
 
         $this->assertTrue($runs->createRun('Close', ['Read the brief.'])->is($runs->runCalled('Close')));
     }
 
     public function test_a_run_without_steps_is_refused_when_created(): void
     {
-        $runs = $this->journal->owner()->fixtures(SequenceFixtures::class);
+        $runs = $this->journal->owner()->fixtures(SequenceFixtureBuilder::class);
         $this->expectExceptionObject(SequenceRunInvalid::steps());
 
         $runs->createRun('Empty', []);
@@ -56,7 +56,7 @@ final class SequenceFixturesTest extends TestCase
 
     public function test_a_failed_push_leaves_the_run_unassigned_where_it_was(): void
     {
-        $runs = $this->journal->owner()->agent('Ada')->fixtures(SequenceFixtures::class)->run(
+        $runs = $this->journal->owner()->agent('Ada')->fixtures(SequenceFixtureBuilder::class)->run(
             'Close',
             ['Read the brief.'],
         );
@@ -71,7 +71,7 @@ final class SequenceFixturesTest extends TestCase
 
     public function test_a_run_past_its_last_step_is_finished_and_a_running_one_is_not(): void
     {
-        $runs = $this->journal->owner()->agent('Ada')->fixtures(SequenceFixtures::class)
+        $runs = $this->journal->owner()->agent('Ada')->fixtures(SequenceFixtureBuilder::class)
             ->run('Close', ['Read the brief.'])
             ->run('Open', ['Read the brief.'])
             ->startRun('Close', 'Ada');

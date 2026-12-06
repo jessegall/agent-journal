@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Profiles\Script\Resolvers;
 
-use App\Drivers\ScriptTest\ScriptRecordings;
+use App\Drivers\ScriptTest\ScriptRecordingStore;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Scripts\ProfileScriptRequest;
 use App\Resolvers\Scripts\ScriptTestRunResolver;
@@ -20,7 +20,7 @@ final class ScriptTestPanelResolver extends PageDataResolver
     private const int RUN_LIMIT = 12;
 
     public function __construct(
-        private readonly ScriptRecordings $recordings,
+        private readonly ScriptRecordingStore $recordings,
         private readonly ProfileScriptRequest $request,
     ) {}
 

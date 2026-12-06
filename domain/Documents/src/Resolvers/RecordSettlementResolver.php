@@ -12,7 +12,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Documents\Models\RecordSettlement;
 use Domain\Documents\Resolvers\Generated\RecordSettlementResolverMakers;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -33,7 +33,7 @@ use PhpOption\Option;
  * @method static RecordSettlementResolver<Option<RecordSettlement>> & OptionResolver<RecordSettlement> optionalById(string $id)
  * @method static RecordSettlementResolver<Collection<int, RecordSettlement>> & CollectionResolver<RecordSettlement> manyById(string ...$ids)
  * @method static RecordSettlementResolver<LengthAwarePaginator<int, RecordSettlement>> & PaginatorResolver<RecordSettlement> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<RecordSettlement, RecordSettlementResolver<RecordSettlement> & RecordResolver<RecordSettlement>, RecordSettlementResolver<Option<RecordSettlement>> & OptionResolver<RecordSettlement>, RecordSettlementResolver<Collection<int, RecordSettlement>> & CollectionResolver<RecordSettlement>, RecordSettlementResolver<LengthAwarePaginator<int, RecordSettlement>> & PaginatorResolver<RecordSettlement>> onRecord(string $type, string $id)
+ * @method static ScopedRecordSelection<RecordSettlement, RecordSettlementResolver<RecordSettlement> & RecordResolver<RecordSettlement>, RecordSettlementResolver<Option<RecordSettlement>> & OptionResolver<RecordSettlement>, RecordSettlementResolver<Collection<int, RecordSettlement>> & CollectionResolver<RecordSettlement>, RecordSettlementResolver<LengthAwarePaginator<int, RecordSettlement>> & PaginatorResolver<RecordSettlement>> onRecord(string $type, string $id)
  */
 class RecordSettlementResolver extends ModelResolver implements SubjectResolver
 {
@@ -45,9 +45,9 @@ class RecordSettlementResolver extends ModelResolver implements SubjectResolver
     /**
      * The record's settlements, in their order.
      *
-     * @return ScopedRecords<RecordSettlement, RecordSettlementResolver<RecordSettlement> & RecordResolver<RecordSettlement>, RecordSettlementResolver<Option<RecordSettlement>> & OptionResolver<RecordSettlement>, RecordSettlementResolver<Collection<int, RecordSettlement>> & CollectionResolver<RecordSettlement>, RecordSettlementResolver<LengthAwarePaginator<int, RecordSettlement>> & PaginatorResolver<RecordSettlement>>
+     * @return ScopedRecordSelection<RecordSettlement, RecordSettlementResolver<RecordSettlement> & RecordResolver<RecordSettlement>, RecordSettlementResolver<Option<RecordSettlement>> & OptionResolver<RecordSettlement>, RecordSettlementResolver<Collection<int, RecordSettlement>> & CollectionResolver<RecordSettlement>, RecordSettlementResolver<LengthAwarePaginator<int, RecordSettlement>> & PaginatorResolver<RecordSettlement>>
      */
-    protected static function scopeOnRecord(string $type, string $id): ScopedRecords
+    protected static function scopeOnRecord(string $type, string $id): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->onRecord($type, $id));
     }

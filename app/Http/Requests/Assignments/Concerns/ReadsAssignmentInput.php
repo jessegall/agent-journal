@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Assignments\Concerns;
 
-use App\Actors\Contracts\ActorTypes;
+use App\Actors\Contracts\ActorTypeRegistry;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssignmentReference;
 use App\Support\Data\RecordIdentity;
@@ -43,7 +43,7 @@ trait ReadsAssignmentInput
     /**
      * @return array<string, list<mixed>>
      */
-    protected function recipientRules(ActorTypes $actorTypes): array
+    protected function recipientRules(ActorTypeRegistry $actorTypes): array
     {
         return [
             'recipientType' => [
@@ -60,7 +60,7 @@ trait ReadsAssignmentInput
     /**
      * @return array<string, list<mixed>>
      */
-    protected function expectedRules(ActorTypes $actorTypes): array
+    protected function expectedRules(ActorTypeRegistry $actorTypes): array
     {
         return [
             'assignmentId' => [

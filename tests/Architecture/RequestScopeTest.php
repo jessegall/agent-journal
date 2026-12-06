@@ -6,7 +6,7 @@ namespace Tests\Architecture;
 
 use Tests\Architecture\Support\RequestScopeScan;
 use Tests\Fixtures\RequestScope\ScopedResolver;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -15,7 +15,7 @@ final class RequestScopeTest extends TestCase
     #[TimeLimit(seconds: 20, reason: 'Reads all application classes and checks request and resolver inheritance.')]
     public function test_form_requests_and_resolvers_are_scoped(): void
     {
-        $this->assertNoResults(self::findingsIn([app_path(), ...DomainFiles::domainCode()]));
+        $this->assertNoResults(self::findingsIn([app_path(), ...DomainFileReader::domainCode()]));
     }
 
     public function test_an_unscoped_request_and_resolver_are_reported(): void

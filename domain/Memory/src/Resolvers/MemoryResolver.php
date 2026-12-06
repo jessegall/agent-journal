@@ -13,7 +13,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Memory\Models\Memory;
 use Domain\Memory\Resolvers\Generated\MemoryResolverMakers;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -34,12 +34,12 @@ use PhpOption\Option;
  * @method static MemoryResolver<Option<Memory>> & OptionResolver<Memory> optionalById(string $id)
  * @method static MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory> manyById(string ...$ids)
  * @method static MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<Memory, MemoryResolver<Memory> & RecordResolver<Memory>, MemoryResolver<Option<Memory>> & OptionResolver<Memory>, MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>, MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>> owned()
+ * @method static ScopedRecordSelection<Memory, MemoryResolver<Memory> & RecordResolver<Memory>, MemoryResolver<Option<Memory>> & OptionResolver<Memory>, MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>, MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>> owned()
  * @method static MemoryResolver<list<string>> textsFor(ActorReference $owner)
  * @method static MemoryResolver<bool> hasAnyFor(ActorReference $owner)
- * @method static ScopedRecords<Memory, MemoryResolver<Memory> & RecordResolver<Memory>, MemoryResolver<Option<Memory>> & OptionResolver<Memory>, MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>, MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>> ownedPage(ActorReference $owner, int $page, int $size)
+ * @method static ScopedRecordSelection<Memory, MemoryResolver<Memory> & RecordResolver<Memory>, MemoryResolver<Option<Memory>> & OptionResolver<Memory>, MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>, MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>> ownedPage(ActorReference $owner, int $page, int $size)
  * @method static MemoryResolver<int> countOwned(ActorReference $owner)
- * @method static ScopedRecords<Memory, MemoryResolver<Memory> & RecordResolver<Memory>, MemoryResolver<Option<Memory>> & OptionResolver<Memory>, MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>, MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>> ownedWithId(ActorReference $owner, string $id)
+ * @method static ScopedRecordSelection<Memory, MemoryResolver<Memory> & RecordResolver<Memory>, MemoryResolver<Option<Memory>> & OptionResolver<Memory>, MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>, MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>> ownedWithId(ActorReference $owner, string $id)
  */
 class MemoryResolver extends ModelResolver implements SubjectResolver
 {
@@ -51,9 +51,9 @@ class MemoryResolver extends ModelResolver implements SubjectResolver
     /**
      * The calling actor's memories, locked for a change to each.
      *
-     * @return ScopedRecords<Memory, MemoryResolver<Memory> & RecordResolver<Memory>, MemoryResolver<Option<Memory>> & OptionResolver<Memory>, MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>, MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>>
+     * @return ScopedRecordSelection<Memory, MemoryResolver<Memory> & RecordResolver<Memory>, MemoryResolver<Option<Memory>> & OptionResolver<Memory>, MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>, MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>>
      */
-    protected static function scopeOwned(): ScopedRecords
+    protected static function scopeOwned(): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query);
     }
@@ -98,9 +98,9 @@ class MemoryResolver extends ModelResolver implements SubjectResolver
     /**
      * One page of the owner's memories, heaviest first.
      *
-     * @return ScopedRecords<Memory, MemoryResolver<Memory> & RecordResolver<Memory>, MemoryResolver<Option<Memory>> & OptionResolver<Memory>, MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>, MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>>
+     * @return ScopedRecordSelection<Memory, MemoryResolver<Memory> & RecordResolver<Memory>, MemoryResolver<Option<Memory>> & OptionResolver<Memory>, MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>, MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>>
      */
-    protected static function scopeOwnedPage(ActorReference $owner, int $page, int $size): ScopedRecords
+    protected static function scopeOwnedPage(ActorReference $owner, int $page, int $size): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->ownedBy($owner)
@@ -130,9 +130,9 @@ class MemoryResolver extends ModelResolver implements SubjectResolver
     /**
      * The owner's memory with this id.
      *
-     * @return ScopedRecords<Memory, MemoryResolver<Memory> & RecordResolver<Memory>, MemoryResolver<Option<Memory>> & OptionResolver<Memory>, MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>, MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>>
+     * @return ScopedRecordSelection<Memory, MemoryResolver<Memory> & RecordResolver<Memory>, MemoryResolver<Option<Memory>> & OptionResolver<Memory>, MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>, MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>>
      */
-    protected static function scopeOwnedWithId(ActorReference $owner, string $id): ScopedRecords
+    protected static function scopeOwnedWithId(ActorReference $owner, string $id): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($owner)->whereKey($id));
     }

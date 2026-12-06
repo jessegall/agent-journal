@@ -71,8 +71,8 @@ final readonly class DraftHistory
 
         foreach ($edits as $edit) {
             $rebased->assertMatches($source);
-            $incoming = DraftLines::touchedBy($source, $rebased);
-            $committed = DraftLines::touchedBy($source, $edit);
+            $incoming = DraftLineReader::touchedBy($source, $rebased);
+            $committed = DraftLineReader::touchedBy($source, $edit);
 
             if ($committed->isBefore($incoming)) {
                 $rebased = $rebased->shiftedBy(strlen($edit->after) - strlen($edit->before));

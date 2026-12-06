@@ -30,7 +30,7 @@ final readonly class SkillPreview
     private const int MOST_AGENTS = 200;
 
     public function __construct(
-        private SkillSelection $selection,
+        private SelectedSkillList $selection,
         #[Resolver]
         private AgentResolver $agentResolver,
         #[Resolver]

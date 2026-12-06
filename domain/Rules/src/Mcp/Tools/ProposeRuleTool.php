@@ -7,7 +7,7 @@ namespace Domain\Rules\Mcp\Tools;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Concerns\CreatesInSelectedProject;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalWriteTool;
 use App\Projects\Contracts\ProjectDestination;
 use Domain\Rules\Commands\ProposeRule\ProposeRuleCommand;
@@ -39,7 +39,7 @@ final class ProposeRuleTool extends JournalWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): ProposeRuleCommand
+    protected function command(ToolArgumentSet $arguments): ProposeRuleCommand
     {
         $text = $arguments->text('text');
         $reason = $arguments->text('reason');

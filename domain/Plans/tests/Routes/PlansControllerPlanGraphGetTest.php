@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Tests\Routes;
 
 use Domain\Plans\PlansDomain;
-use Domain\Plans\Tests\Fixtures\PlanFixtures;
+use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -23,7 +23,7 @@ final class PlansControllerPlanGraphGetTest extends GuardedRouteEntryTestCase
     public function test_the_graph_tab_reads_the_graph_and_not_the_outline(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $plan = $journal->fixtures(PlanFixtures::class)->createPlan('Release');
+        $plan = $journal->fixtures(PlanFixtureBuilder::class)->createPlan('Release');
 
         $this->actingAs($journal->ownerUser())
             ->get(route('plans.plan-graph', ['plan' => $plan->number]))
@@ -42,7 +42,7 @@ final class PlansControllerPlanGraphGetTest extends GuardedRouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $plan = $journal->owner()->installProfiles()->fixtures(PlanFixtures::class)->createPlan('Release');
+        $plan = $journal->owner()->installProfiles()->fixtures(PlanFixtureBuilder::class)->createPlan('Release');
 
         return RouteCall::as(Caller::User)
             ->parameters(['plan' => $plan->number]);

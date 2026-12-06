@@ -14,11 +14,11 @@ use App\Shell\Exceptions\SampleRefused;
 use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\ShellRequest;
 use Tests\Fixtures\Agents\TestStart;
-use Tests\Fixtures\Processes\AcmeDeclarations;
+use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Processes\ProcessOutputDisk;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 use Tests\TestCase;
 
 /**
@@ -52,7 +52,7 @@ final class ApproveSampleTest extends TestCase
         ))->get();
         $this->journal->runAsStart(
             $this->start,
-            new ProposeShellRuleCommand($this->requestId, 'request-1', AcmeDeclarations::proposedVerify()),
+            new ProposeShellRuleCommand($this->requestId, 'request-1', AcmeDeclaration::proposedVerify()),
         );
     }
 
@@ -77,9 +77,9 @@ final class ApproveSampleTest extends TestCase
             sys_get_temp_dir(),
             RequestPauseReason::UnknownCommand,
         ))->get();
-        $rule = AcmeDeclarations::verify()->toArray();
+        $rule = AcmeDeclaration::verify()->toArray();
         $rule['classes'] = ['classes' => []];
-        $noEffects = AcmeDeclarations::proposed(ShellRule::from($rule));
+        $noEffects = AcmeDeclaration::proposed(ShellRule::from($rule));
         $this->journal->runAsStart(
             $this->start,
             new ProposeShellRuleCommand($other, 'request-2', $noEffects),
@@ -87,7 +87,7 @@ final class ApproveSampleTest extends TestCase
         $digest = ShellRequest::query()->findOrFail($other)->source_digest;
 
         $this->assertThrows(
-            fn () => $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new ApproveSampleCommand($other, 1, $digest))->get(),
+            fn () => $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(new ApproveSampleCommand($other, 1, $digest))->get(),
             SampleRefused::class,
         );
     }

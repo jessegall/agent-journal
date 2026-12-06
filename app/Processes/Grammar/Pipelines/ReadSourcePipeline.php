@@ -10,7 +10,7 @@ use App\Processes\Grammar\Lines\ShellSource;
 use App\Processes\Grammar\Pipes\AddSequenceNode;
 use App\Processes\Grammar\Pipes\GuardDepth;
 use App\Processes\Grammar\Pipes\RequireEndOfSource;
-use App\Processes\Grammar\Pipes\ScanTokens;
+use App\Processes\Grammar\Pipes\ScanToken;
 
 /**
  * One source, the whole line or a substitution inside it: its depth checked, its tokens scanned and its list read
@@ -28,7 +28,7 @@ final readonly class ReadSourcePipeline implements PipelineDefinition
     {
         return [
             GuardDepth::class,
-            ScanTokens::class,
+            ScanToken::class,
             AddSequenceNode::class,
             ReadListPipeline::class,
             RequireEndOfSource::class,

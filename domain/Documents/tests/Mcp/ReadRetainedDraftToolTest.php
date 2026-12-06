@@ -17,7 +17,7 @@ use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
 use Tests\Support\Entries\ToolCall;
 use Tests\Support\Seeding\TestJournal;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * A parent agent reads the draft its subagent's session left broken when it closed, which the journal kept.
@@ -39,7 +39,7 @@ final class ReadRetainedDraftToolTest extends McpToolEntryTestCase
         $journal->actAsAgentIds($subagent->id, $session->id);
 
         $document = $journal->run(
-            new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),
+            new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjectFactory::local()->id),
         )->get();
 
         $opened = $journal->run(new OpenDocumentCommand($document->id, 1))->get();

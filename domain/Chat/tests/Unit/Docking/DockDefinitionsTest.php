@@ -27,10 +27,10 @@ use Domain\Chat\Support\Docking\SummaryDockable;
 use Domain\Chat\Support\Docking\SummaryDockableProvider;
 use Domain\Chat\Tests\Fixtures\Docking\FixtureDockable;
 use Domain\Chat\Tests\Fixtures\Docking\FixtureDockableProvider;
-use Domain\Chat\Tests\Fixtures\Docking\FixtureSummaries;
+use Domain\Chat\Tests\Fixtures\Docking\FixtureSummaryWriter;
 use Domain\Chat\Tests\Fixtures\Docking\OpenGate;
 use Domain\Chat\Tests\TestCase;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 
 /**
  * Every record type is dockable through its fallback card, a summarized type as its owner's summary, a registration
@@ -89,7 +89,7 @@ final class DockDefinitionsTest extends TestCase
             'route' => null,
         ]);
 
-        $context = new OpenGate()->contextFor(ActorReference::forUser(TestIds::of(1)));
+        $context = new OpenGate()->contextFor(ActorReference::forUser(TestId::of(1)));
 
         $card = new LinkCardDockable($record, null)->composeDockCard($context);
 
@@ -100,7 +100,7 @@ final class DockDefinitionsTest extends TestCase
 
     public function test_a_summarized_record_type_docks_as_its_owners_summary(): void
     {
-        $this->app->make(RecordSummaryRegistryContract::class)->register(self::SUMMARIZED_TYPE, FixtureSummaries::class);
+        $this->app->make(RecordSummaryRegistryContract::class)->register(self::SUMMARIZED_TYPE, FixtureSummaryWriter::class);
 
         $definition = $this->definitions()->definition(self::SUMMARIZED_TYPE);
 
@@ -112,7 +112,7 @@ final class DockDefinitionsTest extends TestCase
     public function test_a_summary_without_steps_has_no_progress_element(): void
     {
         $summary = new RecordSummary('r1', 'Release', progress: SummaryProgress::forCounts(0, 0));
-        $context = new OpenGate()->contextFor(ActorReference::forUser(TestIds::of(1)));
+        $context = new OpenGate()->contextFor(ActorReference::forUser(TestId::of(1)));
 
         $card = new SummaryDockable($summary, Icon::Plan)->composeDockCard($context);
 
@@ -134,7 +134,7 @@ final class DockDefinitionsTest extends TestCase
             new SummaryPage('plans.plan', 'plan', '12'),
         );
 
-        $context = new OpenGate()->contextFor(ActorReference::forUser(TestIds::of(1)));
+        $context = new OpenGate()->contextFor(ActorReference::forUser(TestId::of(1)));
 
         $card = new SummaryDockable($summary, Icon::Plan)->composeDockCard($context);
 
@@ -149,7 +149,7 @@ final class DockDefinitionsTest extends TestCase
 
     public function test_a_summary_with_no_page_offers_no_open(): void
     {
-        $context = new OpenGate()->contextFor(ActorReference::forUser(TestIds::of(1)));
+        $context = new OpenGate()->contextFor(ActorReference::forUser(TestId::of(1)));
 
         $card = new SummaryDockable(new RecordSummary('r1', 'Release'), Icon::Plan)->composeDockCard($context);
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\PrivateRootFolderScan;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -80,7 +80,7 @@ final class PrivateRootFolderOwnerTest extends TestCase
         $folders = ["{$projectRoot}/app", ...glob("{$projectRoot}/domain/*/src", GLOB_ONLYDIR) ?: []];
         $strangers = [];
 
-        foreach (ScanCache::findingsByFile(new PrivateRootFolderScan(), DomainFiles::in($folders)) as $path => $found) {
+        foreach (ScanCache::findingsByFile(new PrivateRootFolderScan(), DomainFileReader::in($folders)) as $path => $found) {
             $relative = substr($path, strlen($projectRoot) + 1);
 
             foreach ($found as $result) {

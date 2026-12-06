@@ -9,7 +9,7 @@ use App\Sharing\Events\ShareGatewayChanged;
 use App\Sharing\Events\ShareGatewayDefaultLost;
 use App\Sharing\Events\ShareGatewayMadeDefault;
 use App\Sharing\Resources\ShareGatewayConfigurationResource;
-use App\Sharing\Support\Gateways\Data\GatewaySettings;
+use App\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\SourceAddressRule;
 use App\Support\Concerns\OrdersById;
@@ -24,7 +24,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property string $id
  * @property string $gateway_key
  * @property int $configuration_version
- * @property GatewaySettings $settings
+ * @property GatewayConfigurationPin $settings
  * @property bool $is_default
  * @property CarbonImmutable|null $disabled_at
  * @property CarbonImmutable|null $created_at
@@ -46,7 +46,7 @@ final class ShareGatewayConfiguration extends JournalModel
     {
         return [
             'configuration_version' => 'integer',
-            'settings' => GatewaySettings::class,
+            'settings' => GatewayConfigurationPin::class,
             'is_default' => 'boolean',
             'disabled_at' => 'immutable_datetime',
         ];
@@ -59,7 +59,7 @@ final class ShareGatewayConfiguration extends JournalModel
      * revisions stay for the shares that pin them. A command calls it under the installation lock, so two revisions
      * never take one number.
      */
-    public static function create(GatewaySettings $settings, int $version): self
+    public static function create(GatewayConfigurationPin $settings, int $version): self
     {
         $configuration = new self();
         $configuration->gateway_key = $settings->gatewayKey;

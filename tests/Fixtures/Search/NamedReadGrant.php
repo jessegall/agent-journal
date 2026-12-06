@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Search;
 
 use App\Access\Contracts\ReadGrant;
 use App\Access\Exceptions\ReadGrantRefused;
-use App\Shell\Dtos\AllowedNames;
+use App\Shell\Dtos\AllowedNameList;
 use App\Support\Reads\Data\ReadRequest;
 
 /**
@@ -31,8 +31,8 @@ final readonly class NamedReadGrant implements ReadGrant
         }
     }
 
-    public function allowedTargets(string $name): AllowedNames
+    public function allowedTargets(string $name): AllowedNameList
     {
-        return in_array($name, $this->allowedReads, true) ? AllowedNames::all() : AllowedNames::only([]);
+        return in_array($name, $this->allowedReads, true) ? AllowedNameList::all() : AllowedNameList::only([]);
     }
 }

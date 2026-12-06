@@ -6,7 +6,7 @@ namespace App\Accounts\Jobs;
 
 use App\Accounts\AccountSignInService;
 use App\Accounts\Commands\WatchSignIn\WatchSignInCommand;
-use App\Bus\Contracts\JournalCommands;
+use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
@@ -27,7 +27,7 @@ final class WatchSignIn implements ShouldQueueAfterCommit
 
     public function __construct(public readonly string $attemptId) {}
 
-    public function handle(AccountSignInService $accounts, JournalCommands $commands, Dispatcher $jobs): void
+    public function handle(AccountSignInService $accounts, JournalCommandDispatcher $commands, Dispatcher $jobs): void
     {
         $isRunning = $accounts->withinAttempt(
             $this->attemptId,
@@ -39,7 +39,7 @@ final class WatchSignIn implements ShouldQueueAfterCommit
         }
     }
 
-    private function observe(AccountSignInService $accounts, JournalCommands $commands): bool
+    private function observe(AccountSignInService $accounts, JournalCommandDispatcher $commands): bool
     {
         $started = $accounts->prepareContainer($this->attemptId);
 

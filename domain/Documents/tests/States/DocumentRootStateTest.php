@@ -15,7 +15,7 @@ use Domain\Documents\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\Seeding\StateHandle;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * An agent's draft goes on its stack, and a user's draft keeps no state.
@@ -36,7 +36,7 @@ final class DocumentRootStateTest extends TestCase
     public function test_an_agent_draft_goes_on_its_stack(): void
     {
         $this->journal->owner()->agent('Writer');
-        $localId = TestProjects::local()->id;
+        $localId = TestProjectFactory::local()->id;
         $bus = $this->app->make(CommandBus::class);
         $bus->run(new CreateDocumentCommand('Design', 'What we build', "Text\n", $localId));
         $this->journal->actAs('Writer')->run(new OpenDocumentCommand('1'));

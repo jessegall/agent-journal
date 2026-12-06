@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Sharing;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Sharing\ShareActionRequest;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use App\Sharing\Commands\RevokeShare\RevokeShareCommand;
 use Illuminate\Http\RedirectResponse;
 
@@ -17,7 +17,7 @@ use Illuminate\Http\RedirectResponse;
 final readonly class RevokeShareController
 {
     #[DispatchesCommand(RevokeShareCommand::class)]
-    public function __invoke(ShareActionRequest $request, CommandBus $commands, PageActionResponses $responses): RedirectResponse
+    public function __invoke(ShareActionRequest $request, CommandBus $commands, PageActionResponder $responses): RedirectResponse
     {
         $commands->run(new RevokeShareCommand($request->shareId(), $request->requestKey()));
 

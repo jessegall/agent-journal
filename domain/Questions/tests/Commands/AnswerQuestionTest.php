@@ -10,7 +10,7 @@ use Domain\Questions\Enums\QuestionType;
 use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Models\QuestionAnswerNotice;
-use Domain\Questions\Tests\Fixtures\QuestionFixtures;
+use Domain\Questions\Tests\Fixtures\QuestionFixtureBuilder;
 use Domain\Questions\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -103,7 +103,7 @@ final class AnswerQuestionTest extends TestCase
      */
     private function requested(QuestionType $type, array $options = []): Question
     {
-        return $this->journal->fixtures(QuestionFixtures::class)
+        return $this->journal->fixtures(QuestionFixtureBuilder::class)
             ->createQuestion(
                 'Database',
                 $this->journal->sharedInboxOf('Owner', 'Planner'),

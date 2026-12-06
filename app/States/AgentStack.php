@@ -11,7 +11,7 @@ use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\Contracts\HookResponder;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\Drivers\Hooks\NativeHookObservation;
-use App\States\Contracts\AcknowledgesContextLines;
+use App\States\Contracts\AcknowledgesContextLine;
 use App\States\Contracts\Events\Event;
 use App\States\Contracts\FrameFactory;
 use App\States\Contracts\Work\BaseState;
@@ -23,14 +23,14 @@ use App\States\Data\StackTarget;
 use App\States\Decisions\ContextLine;
 use App\States\Decisions\MessageLine;
 use App\States\Decisions\StateReplyDecision;
-use App\States\Declarations\StateMethods;
+use App\States\Declarations\StateMethodRegistry;
 use App\States\Dtos\ContextReceipt;
 use App\States\Exceptions\BottomStateCannotFinish;
 use App\States\Exceptions\InvalidHookReply;
 use App\States\Exceptions\MissingBottomState;
 use App\States\Exceptions\StackTooDeep;
 use App\States\Frames\Frame;
-use App\Support\Storage\FrameRecords;
+use App\Support\Storage\FrameRecordList;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -52,7 +52,7 @@ final readonly class AgentStack implements HookResponder
         private array $frames,
         private FrameFactory $factory,
         private StackTarget $target,
-        private StateMethodSelector $selector = new StateMethodSelector(new StateMethods()),
+        private StateMethodSelector $selector = new StateMethodSelector(new StateMethodRegistry()),
     ) {}
 
     /**
@@ -105,7 +105,7 @@ final readonly class AgentStack implements HookResponder
     public function acknowledgeContextLine(string $receiptKey): void
     {
         foreach ($this->frames as $frame) {
-            if ($frame->isLive() && $frame->state instanceof AcknowledgesContextLines) {
+            if ($frame->isLive() && $frame->state instanceof AcknowledgesContextLine) {
                 $frame->state->acknowledgeContextLine($receiptKey);
             }
         }
@@ -385,9 +385,9 @@ final readonly class AgentStack implements HookResponder
         return array_map(fn (Frame $frame) => $frame->id, $this->frames);
     }
 
-    public function records(): FrameRecords
+    public function records(): FrameRecordList
     {
-        return new FrameRecords(array_map(fn (Frame $frame) => $frame->record(), $this->frames));
+        return new FrameRecordList(array_map(fn (Frame $frame) => $frame->record(), $this->frames));
     }
 
     /** @param iterable<list<SelectedStateMethod>> $selected */

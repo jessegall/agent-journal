@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\LiteralSentenceAssertionScan;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -52,7 +52,7 @@ final class LiteralSentenceAssertionTest extends TestCase
      */
     private static function foldersWithTests(): array
     {
-        $domainTests = array_map(fn (string $code) => dirname($code).'/tests', DomainFiles::domainCode());
+        $domainTests = array_map(fn (string $code) => dirname($code).'/tests', DomainFileReader::domainCode());
 
         return array_values(array_filter([base_path('tests'), ...$domainTests], is_dir(...)));
     }

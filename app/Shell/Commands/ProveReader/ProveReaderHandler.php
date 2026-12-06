@@ -14,7 +14,7 @@ use App\Resolvers\Shell\ClassificationRuleResolver;
 use App\Resolvers\Shell\RuleProposalResolver;
 use App\Resolvers\Shell\RuleProposalRevisionResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
-use App\Shell\ActiveRules;
+use App\Shell\ActiveRuleSet;
 use App\Shell\Commands\ApproveProvenReader\ApproveProvenReaderCommand;
 use App\Shell\Data\ReaderApproval;
 use App\Shell\Data\ShellRule;
@@ -39,7 +39,7 @@ final readonly class ProveReaderHandler implements CommandHandler
 {
     public function __construct(
         private ReaderProofCheck $check,
-        private ActiveRules $rules,
+        private ActiveRuleSet $rules,
         #[Locked]
         private ShellRequestResolver $shellRequestResolver,
         #[Locked]

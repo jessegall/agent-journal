@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\StatePushScan;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -16,7 +16,7 @@ final class StatePushesTest extends TestCase
     {
         $findings = [];
 
-        foreach (ScanCache::findingsInFolders(new StatePushScan(), [app_path(), ...DomainFiles::domainCode()]) as $file => $lines) {
+        foreach (ScanCache::findingsInFolders(new StatePushScan(), [app_path(), ...DomainFileReader::domainCode()]) as $file => $lines) {
             foreach ($lines as $finding) {
                 $findings[] = "{$file}:{$finding}";
             }

@@ -6,14 +6,14 @@ namespace App\Console\Commands;
 
 use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
-use App\Bus\Contracts\JournalCommands;
+use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\Exceptions\ConsoleOwnerMissing;
 use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use App\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
 use App\Profiles\Data\ActivatedProfile;
 use App\Profiles\Data\ProfileActivation;
-use App\Profiles\Dtos\DraftExpectations;
+use App\Profiles\Dtos\DraftExpectation;
 use App\Profiles\ProfileProposal;
 use Illuminate\Console\Command;
 use Illuminate\Container\Attributes\Config;
@@ -43,7 +43,7 @@ final class ProfileActivateCommand extends Command
     public function handle(
         ConsoleOwner $owner,
         CommandBus $commands,
-        JournalCommands $journal,
+        JournalCommandDispatcher $journal,
         #[Config('journal.profiles')]
         array $profiles,
     ): int {
@@ -81,6 +81,6 @@ final class ProfileActivateCommand extends Command
         $proposal = ProfileProposal::fromConfiguration($profiles)->withBuiltIns();
         $drafts = array_values(array_filter($this->option('draft'), is_string(...)));
 
-        return $commands->run(new ActivateProfilesCommand($proposal, DraftExpectations::fromOptions($drafts)))->get();
+        return $commands->run(new ActivateProfilesCommand($proposal, DraftExpectation::fromOptions($drafts)))->get();
     }
 }

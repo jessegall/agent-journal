@@ -15,14 +15,14 @@ use App\States\Engine\Engine\EngineAccess;
 
 /**
  * The journal itself acts as the system through several trusted entries; each entry may act only on the subjects of
- * the policies SystemEntryPolicies lists for it, and a system actor outside a listed entry may do nothing. Each
+ * the policies SystemEntryPolicyRegistry lists for it, and a system actor outside a listed entry may do nothing. Each
  * family of commands adds its policies to the entries that need them.
  */
 final readonly class SystemAuthorizerProvider implements AuthorizerProvider
 {
     public function __construct(
         private CurrentActor $actors,
-        private SystemEntryPolicies $systemPolicies,
+        private SystemEntryPolicyRegistry $systemPolicies,
         private EngineAccess $engine,
     ) {}
 

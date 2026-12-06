@@ -7,7 +7,7 @@ namespace Domain\Plans\Tests\Mcp;
 use Domain\Plans\Commands\RecordPhaseCheck\RecordPhaseCheckCommand;
 use Domain\Plans\Mcp\Tools\RecordPhaseCheckTool;
 use Domain\Plans\PlansDomain;
-use Domain\Plans\Tests\Fixtures\PlanFixtures;
+use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\Fixtures\TestPlan;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
@@ -33,7 +33,7 @@ final class RecordPhaseCheckToolTest extends McpToolEntryTestCase
         $start = $journal->owner()->signedStart('Planner');
 
         $phase = $journal->fixtures(
-            PlanFixtures::class,
+            PlanFixtureBuilder::class,
         )->plan('Release')->withPlan('Release', fn (TestPlan $plan) => $plan
             ->addPhase('Design'))->phaseCalled('Design');
 

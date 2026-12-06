@@ -12,7 +12,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Documents\Models\DocumentClose;
 use Domain\Documents\Resolvers\Generated\DocumentCloseResolverMakers;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -33,8 +33,8 @@ use PhpOption\Option;
  * @method static DocumentCloseResolver<Option<DocumentClose>> & OptionResolver<DocumentClose> optionalById(string $id)
  * @method static DocumentCloseResolver<Collection<int, DocumentClose>> & CollectionResolver<DocumentClose> manyById(string ...$ids)
  * @method static DocumentCloseResolver<LengthAwarePaginator<int, DocumentClose>> & PaginatorResolver<DocumentClose> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<DocumentClose, DocumentCloseResolver<DocumentClose> & RecordResolver<DocumentClose>, DocumentCloseResolver<Option<DocumentClose>> & OptionResolver<DocumentClose>, DocumentCloseResolver<Collection<int, DocumentClose>> & CollectionResolver<DocumentClose>, DocumentCloseResolver<LengthAwarePaginator<int, DocumentClose>> & PaginatorResolver<DocumentClose>> lastClosedFirstFor(string $documentId)
- * @method static ScopedRecords<DocumentClose, DocumentCloseResolver<DocumentClose> & RecordResolver<DocumentClose>, DocumentCloseResolver<Option<DocumentClose>> & OptionResolver<DocumentClose>, DocumentCloseResolver<Collection<int, DocumentClose>> & CollectionResolver<DocumentClose>, DocumentCloseResolver<LengthAwarePaginator<int, DocumentClose>> & PaginatorResolver<DocumentClose>> withToken(string $documentId, string $token)
+ * @method static ScopedRecordSelection<DocumentClose, DocumentCloseResolver<DocumentClose> & RecordResolver<DocumentClose>, DocumentCloseResolver<Option<DocumentClose>> & OptionResolver<DocumentClose>, DocumentCloseResolver<Collection<int, DocumentClose>> & CollectionResolver<DocumentClose>, DocumentCloseResolver<LengthAwarePaginator<int, DocumentClose>> & PaginatorResolver<DocumentClose>> lastClosedFirstFor(string $documentId)
+ * @method static ScopedRecordSelection<DocumentClose, DocumentCloseResolver<DocumentClose> & RecordResolver<DocumentClose>, DocumentCloseResolver<Option<DocumentClose>> & OptionResolver<DocumentClose>, DocumentCloseResolver<Collection<int, DocumentClose>> & CollectionResolver<DocumentClose>, DocumentCloseResolver<LengthAwarePaginator<int, DocumentClose>> & PaginatorResolver<DocumentClose>> withToken(string $documentId, string $token)
  */
 class DocumentCloseResolver extends ModelResolver implements SubjectResolver
 {
@@ -46,9 +46,9 @@ class DocumentCloseResolver extends ModelResolver implements SubjectResolver
     /**
      * How the document's drafts ended, newest first.
      *
-     * @return ScopedRecords<DocumentClose, DocumentCloseResolver<DocumentClose> & RecordResolver<DocumentClose>, DocumentCloseResolver<Option<DocumentClose>> & OptionResolver<DocumentClose>, DocumentCloseResolver<Collection<int, DocumentClose>> & CollectionResolver<DocumentClose>, DocumentCloseResolver<LengthAwarePaginator<int, DocumentClose>> & PaginatorResolver<DocumentClose>>
+     * @return ScopedRecordSelection<DocumentClose, DocumentCloseResolver<DocumentClose> & RecordResolver<DocumentClose>, DocumentCloseResolver<Option<DocumentClose>> & OptionResolver<DocumentClose>, DocumentCloseResolver<Collection<int, DocumentClose>> & CollectionResolver<DocumentClose>, DocumentCloseResolver<LengthAwarePaginator<int, DocumentClose>> & PaginatorResolver<DocumentClose>>
      */
-    protected static function scopeLastClosedFirstFor(string $documentId): ScopedRecords
+    protected static function scopeLastClosedFirstFor(string $documentId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofDocument($documentId)->lastClosedFirst());
     }
@@ -56,9 +56,9 @@ class DocumentCloseResolver extends ModelResolver implements SubjectResolver
     /**
      * The close already recorded for a draft token of the document.
      *
-     * @return ScopedRecords<DocumentClose, DocumentCloseResolver<DocumentClose> & RecordResolver<DocumentClose>, DocumentCloseResolver<Option<DocumentClose>> & OptionResolver<DocumentClose>, DocumentCloseResolver<Collection<int, DocumentClose>> & CollectionResolver<DocumentClose>, DocumentCloseResolver<LengthAwarePaginator<int, DocumentClose>> & PaginatorResolver<DocumentClose>>
+     * @return ScopedRecordSelection<DocumentClose, DocumentCloseResolver<DocumentClose> & RecordResolver<DocumentClose>, DocumentCloseResolver<Option<DocumentClose>> & OptionResolver<DocumentClose>, DocumentCloseResolver<Collection<int, DocumentClose>> & CollectionResolver<DocumentClose>, DocumentCloseResolver<LengthAwarePaginator<int, DocumentClose>> & PaginatorResolver<DocumentClose>>
      */
-    protected static function scopeWithToken(string $documentId, string $token): ScopedRecords
+    protected static function scopeWithToken(string $documentId, string $token): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofDocument($documentId)->withToken($token));
     }

@@ -10,8 +10,8 @@ use App\Projects\Data\RepositoryPageInput;
 use App\Setups\Commands\ChooseSetupRepository\ChooseSetupRepositoryCommand;
 use Domain\Integrations\Jobs\CloneGithubRepository;
 use Domain\Integrations\Models\GithubImport;
-use Domain\Integrations\Support\GithubRepositoryAccounts;
-use Domain\Integrations\Tests\Fixtures\IntegrationFixtures;
+use Domain\Integrations\Support\GithubRepositoryAccountSource;
+use Domain\Integrations\Tests\Fixtures\IntegrationFixtureBuilder;
 use Domain\Integrations\Tests\TestCase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 
-#[TestsMachinery(GithubRepositoryAccounts::class)]
+#[TestsMachinery(GithubRepositoryAccountSource::class)]
 final class GithubRepositoryAccountsTest extends TestCase
 {
     use RefreshHookDatabase;
@@ -28,7 +28,7 @@ final class GithubRepositoryAccountsTest extends TestCase
     {
         Queue::fake();
         $run = $this->journal->welcomeRunAtRepository();
-        $this->journal->fixtures(IntegrationFixtures::class)->githubAccount('Owner');
+        $this->journal->fixtures(IntegrationFixtureBuilder::class)->githubAccount('Owner');
 
         $this->journal->asOwner(new ChooseSetupRepositoryCommand($run->id, 3, '9000', 'octo-owner/shop'));
 
@@ -40,7 +40,7 @@ final class GithubRepositoryAccountsTest extends TestCase
 
     public function test_the_unsearched_list_is_githubs_page_with_more_when_github_has_one(): void
     {
-        $this->journal->owner()->fixtures(IntegrationFixtures::class)->githubAccount('Owner');
+        $this->journal->owner()->fixtures(IntegrationFixtureBuilder::class)->githubAccount('Owner');
         $this->githubListsPages(['repositories.json', 'repositories.json']);
 
         $page = $this->read(1, '');
@@ -51,7 +51,7 @@ final class GithubRepositoryAccountsTest extends TestCase
 
     public function test_a_search_reads_githubs_pages_until_they_end_and_keeps_the_names_that_hold_the_words(): void
     {
-        $this->journal->owner()->fixtures(IntegrationFixtures::class)->githubAccount('Owner');
+        $this->journal->owner()->fixtures(IntegrationFixtureBuilder::class)->githubAccount('Owner');
         $this->githubListsPages(['repositories.json', 'repositories.json']);
 
         $page = $this->read(1, 'HANDBOOK');
@@ -71,7 +71,7 @@ final class GithubRepositoryAccountsTest extends TestCase
         $owner = $this->journal->actorCalled('Owner');
         $input = RepositoryPageInput::validateAndCreate(['page' => $page, 'words' => $words]);
 
-        return $this->app->make(GithubRepositoryAccounts::class)->githubRepositories($owner, $input);
+        return $this->app->make(GithubRepositoryAccountSource::class)->githubRepositories($owner, $input);
     }
 
     /**

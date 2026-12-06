@@ -7,7 +7,7 @@ namespace App\Support\Files\Contracts;
 use App\Actors\ActorReference;
 use App\Scripts\Dtos\WorkspaceReadReference;
 use App\States\Dtos\WorkReference;
-use App\Support\Files\Dtos\WorkspaceFacts;
+use App\Support\Files\Dtos\WorkspaceFact;
 
 interface WorkspaceReader
 {
@@ -15,5 +15,5 @@ interface WorkspaceReader
      * What the actor's workspace for the work holds at the read the reference names: whether it is there, clean and at
      * which commit.
      */
-    public function read(ActorReference $actor, WorkReference $work, WorkspaceReadReference $reference): WorkspaceFacts;
+    public function read(ActorReference $actor, WorkReference $work, WorkspaceReadReference $reference): WorkspaceFact;
 }

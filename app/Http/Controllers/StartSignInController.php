@@ -8,7 +8,7 @@ use App\Accounts\Commands\StartSignIn\StartSignInCommand;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Profiles\StartSignInRequest;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -20,7 +20,7 @@ final readonly class StartSignInController
     public function __invoke(
         StartSignInRequest $request,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $commands->run(new StartSignInCommand(
             $request->driver(),

@@ -14,7 +14,7 @@ use App\Http\Pages\PageDataResolver;
  */
 final class NoteTitleResolver extends PageDataResolver
 {
-    public function __construct(ResolverCalls $calls)
+    public function __construct(ResolverCallCounter $calls)
     {
         $calls->count++;
     }

@@ -6,7 +6,7 @@ namespace App\Shell;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\AgentTextRenderer;
-use App\Bus\Results\ResultFrames;
+use App\Bus\Results\ResultFrameFactory;
 use App\Processes\Data\ProvenBranch;
 use App\Processes\Models\ReaderProof;
 use App\Resolvers\Processes\ReaderProofResolver;
@@ -40,8 +40,8 @@ final readonly class RuleProposalApprover
 {
     public function __construct(
         private ShellRuleRegistry $rules,
-        private ProjectRules $projectRules,
-        private ResultFrames $replies,
+        private ProjectRuleReader $projectRules,
+        private ResultFrameFactory $replies,
         private AgentTextRenderer $texts,
         #[Resolver]
         private RuleRevisionResolver $ruleRevisionResolver,

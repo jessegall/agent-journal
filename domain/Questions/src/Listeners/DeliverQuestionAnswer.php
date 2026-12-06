@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Questions\Listeners;
 
 use App\Bus\Contracts\Events\Listener;
-use App\Bus\Contracts\JournalCommands;
+use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use Domain\Questions\Commands\DeliverWaitingQuestionAnswers\DeliverWaitingQuestionAnswersCommand;
 use Domain\Questions\Events\QuestionAnswered;
@@ -20,7 +20,7 @@ final readonly class DeliverQuestionAnswer implements Listener
 {
     private const string TRUSTED_ENTRY = 'answered question';
 
-    public function __construct(private JournalCommands $journal) {}
+    public function __construct(private JournalCommandDispatcher $journal) {}
 
     public function handle(QuestionAnswered $event): void
     {

@@ -21,15 +21,15 @@ final readonly class UnparsedRedirect
         public int $depth,
     ) {}
 
-    public function substitutions(Word $word, int $owner): UnparsedSubstitutions
+    public function substitutions(Word $word, int $owner): UnparsedSubstitutionWord
     {
-        return new UnparsedSubstitutions($this->context, $word, $owner, $this->depth);
+        return new UnparsedSubstitutionWord($this->context, $word, $owner, $this->depth);
     }
 
     /**
      * No word to read substitutions from: a close has no target, and a quoted here-document body is only text.
      */
-    public function nothingToRead(SourceRange $range): UnparsedSubstitutions
+    public function nothingToRead(SourceRange $range): UnparsedSubstitutionWord
     {
         return $this->substitutions(new Word([], $range), $this->owner);
     }

@@ -6,7 +6,7 @@ namespace Domain\Sequences\Tests\Routes;
 
 use Domain\Sequences\Http\Pages\Sequences\Runs\SequenceRunsPage;
 use Domain\Sequences\SequencesDomain;
-use Domain\Sequences\Tests\Fixtures\SequenceFixtures;
+use Domain\Sequences\Tests\Fixtures\SequenceFixtureBuilder;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -24,7 +24,7 @@ final class SequenceRunsControllerRunGetTest extends GuardedRouteEntryTestCase
     public function test_the_run_requested_for_is_read_beside_its_actors_runs(): void
     {
         $journal = $this->journal->owner()->installProfiles()->agent('Ada');
-        $runs = $journal->fixtures(SequenceFixtures::class)->run('Release', ['Build', 'Ship'])->startRun('Release', 'Ada');
+        $runs = $journal->fixtures(SequenceFixtureBuilder::class)->run('Release', ['Build', 'Ship'])->startRun('Release', 'Ada');
         $run = $runs->runCalled('Release');
         $standing = "{$run->name} · step {$run->current_step} of 2 · Build";
 
@@ -45,7 +45,7 @@ final class SequenceRunsControllerRunGetTest extends GuardedRouteEntryTestCase
     {
         $journal->owner()->installProfiles();
 
-        $run = $journal->fixtures(SequenceFixtures::class)->createRun('Release', ['Build', 'Ship']);
+        $run = $journal->fixtures(SequenceFixtureBuilder::class)->createRun('Release', ['Build', 'Ship']);
 
         return RouteCall::as(Caller::User)
             ->parameters(['run' => $run->number]);

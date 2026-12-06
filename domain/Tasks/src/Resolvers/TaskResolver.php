@@ -14,7 +14,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskMissing;
@@ -40,18 +40,18 @@ use PhpOption\Option;
  * @method static TaskResolver<Option<Task>> & OptionResolver<Task> optionalById(string $id)
  * @method static TaskResolver<Collection<int, Task>> & CollectionResolver<Task> manyById(string ...$ids)
  * @method static TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> forId(string $id)
+ * @method static ScopedRecordSelection<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> forId(string $id)
  * @method static TaskResolver<list<Task>> madeByDuring(ActorReference $creator, CarbonImmutable $from, CarbonImmutable $until, int $limit)
  * @method static TaskResolver<array<string, Task>> forIds(list<string> $ids)
  * @method static TaskResolver<int> numberFor(string $id)
- * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> numbered(int $number)
+ * @method static ScopedRecordSelection<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> numbered(int $number)
  * @method static TaskResolver<int> finishedCountSince(CarbonImmutable $since)
- * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> blockedLongestFirst(int $limit)
+ * @method static ScopedRecordSelection<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> blockedLongestFirst(int $limit)
  * @method static TaskResolver<array<string, string>> projectIdsFor(list<string> $ids)
- * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> listed(string|null $search, list<TaskStatus> $states)
- * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> listedAmong(QueryBuilder $ids, string|null $search, list<TaskStatus> $states)
- * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> listedOutside(QueryBuilder $ids, string|null $search, list<TaskStatus> $states)
- * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> listedHeld(list<string> $ids, string|null $search, list<TaskStatus> $states)
+ * @method static ScopedRecordSelection<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> listed(string|null $search, list<TaskStatus> $states)
+ * @method static ScopedRecordSelection<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> listedAmong(QueryBuilder $ids, string|null $search, list<TaskStatus> $states)
+ * @method static ScopedRecordSelection<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> listedOutside(QueryBuilder $ids, string|null $search, list<TaskStatus> $states)
+ * @method static ScopedRecordSelection<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> listedHeld(list<string> $ids, string|null $search, list<TaskStatus> $states)
  * @method static TaskResolver<array<string, TaskStatus>> statusesById(list<string> $ids)
  * @method static TaskResolver<list<string>> existingIdsAmong(list<string> $ids)
  */
@@ -70,9 +70,9 @@ class TaskResolver extends ModelResolver implements SubjectResolver
     /**
      * The task with this id, unlocked; none is refused as missing.
      *
-     * @return ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
+     * @return ScopedRecordSelection<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
      */
-    protected static function scopeForId(string $id): ScopedRecords
+    protected static function scopeForId(string $id): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id))
             ->refusing(TaskMissing::forId($id));
@@ -165,9 +165,9 @@ class TaskResolver extends ModelResolver implements SubjectResolver
     /**
      * The task with this journal number.
      *
-     * @return ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
+     * @return ScopedRecordSelection<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
      */
-    protected static function scopeNumbered(int $number): ScopedRecords
+    protected static function scopeNumbered(int $number): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->numberedInJournal($number));
     }
@@ -193,9 +193,9 @@ class TaskResolver extends ModelResolver implements SubjectResolver
     /**
      * The blocked tasks, the longest blocked first, at most the limit.
      *
-     * @return ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
+     * @return ScopedRecordSelection<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
      */
-    protected static function scopeBlockedLongestFirst(int $limit): ScopedRecords
+    protected static function scopeBlockedLongestFirst(int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->blockedLongestFirst()->limit($limit));
     }
@@ -225,9 +225,9 @@ class TaskResolver extends ModelResolver implements SubjectResolver
      * The tasks that match the search and states, by id.
      *
      * @param  list<TaskStatus>  $states
-     * @return ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
+     * @return ScopedRecordSelection<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
      */
-    protected static function scopeListed(string|null $search, array $states): ScopedRecords
+    protected static function scopeListed(string|null $search, array $states): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->matching($search)
@@ -239,9 +239,9 @@ class TaskResolver extends ModelResolver implements SubjectResolver
      * The tasks the subquery selects that match the search and states, by id.
      *
      * @param  list<TaskStatus>  $states
-     * @return ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
+     * @return ScopedRecordSelection<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
      */
-    protected static function scopeListedAmong(QueryBuilder $ids, string|null $search, array $states): ScopedRecords
+    protected static function scopeListedAmong(QueryBuilder $ids, string|null $search, array $states): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->amongSelectedIds($ids)
@@ -254,9 +254,9 @@ class TaskResolver extends ModelResolver implements SubjectResolver
      * The tasks the subquery does not select that match the search and states, by id.
      *
      * @param  list<TaskStatus>  $states
-     * @return ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
+     * @return ScopedRecordSelection<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
      */
-    protected static function scopeListedOutside(QueryBuilder $ids, string|null $search, array $states): ScopedRecords
+    protected static function scopeListedOutside(QueryBuilder $ids, string|null $search, array $states): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->outsideSelectedIds($ids)
@@ -270,9 +270,9 @@ class TaskResolver extends ModelResolver implements SubjectResolver
      *
      * @param  list<string>  $ids
      * @param  list<TaskStatus>  $states
-     * @return ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
+     * @return ScopedRecordSelection<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
      */
-    protected static function scopeListedHeld(array $ids, string|null $search, array $states): ScopedRecords
+    protected static function scopeListedHeld(array $ids, string|null $search, array $states): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->amongIds($ids)

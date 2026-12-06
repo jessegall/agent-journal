@@ -6,7 +6,7 @@ namespace Domain\Documents\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalWriteTool;
 use Domain\Documents\Commands\AppendUpload\AppendUploadCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -33,7 +33,7 @@ final class AppendUploadTool extends JournalWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): AppendUploadCommand
+    protected function command(ToolArgumentSet $arguments): AppendUploadCommand
     {
         $uploadId = $arguments->ulid('upload_id');
         $index = $arguments->wholeNumber('index');

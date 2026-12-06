@@ -71,9 +71,9 @@ final class SkillConditionFactory
         return new NamedSkillCondition($key, $version, $parameters->toArray());
     }
 
-    public static function all(SkillCondition ...$children): AllSkillConditions
+    public static function all(SkillCondition ...$children): AllSkillCondition
     {
-        return new AllSkillConditions(array_values($children));
+        return new AllSkillCondition(array_values($children));
     }
 
     public static function any(SkillCondition ...$children): AnySkillCondition

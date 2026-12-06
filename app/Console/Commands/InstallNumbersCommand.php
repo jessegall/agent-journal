@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Bus\Enums\CommandEntry;
-use App\Bus\JournalCommands;
+use App\Bus\JournalCommandDispatcher;
 use App\Records\Commands\InstallNumbers\InstallNumbersCommand as InstallNumbers;
 use Illuminate\Console\Command;
 
@@ -15,7 +15,7 @@ final class InstallNumbersCommand extends Command
 
     protected $description = 'Create the global number group the journal numbers its records in';
 
-    public function handle(JournalCommands $dispatchers): int
+    public function handle(JournalCommandDispatcher $dispatchers): int
     {
         $dispatchers->runAsJournal(CommandEntry::HostControl, 'number install', new InstallNumbers());
         $this->info('The journal number group is installed.');

@@ -6,7 +6,7 @@ namespace Domain\Documents\Queries;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorBatchLabelProvider;
-use App\Http\Navigation\Contracts\DeclaredPages;
+use App\Http\Navigation\Contracts\DeclaredPageCatalogue;
 use App\Notifications\Contracts\NotificationTargetQuery;
 use App\Notifications\Dtos\NotificationLink;
 use App\Support\Resolver\Attributes\Resolver;
@@ -24,7 +24,7 @@ final readonly class ReportNotificationTargetQuery implements NotificationTarget
     private const string REPORT_PAGE = 'documents.report';
 
     public function __construct(
-        private DeclaredPages $pages,
+        private DeclaredPageCatalogue $pages,
         private ActorBatchLabelProvider $labels,
         #[Resolver]
         private ReportResolver $reportResolver,

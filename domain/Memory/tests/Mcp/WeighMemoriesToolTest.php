@@ -8,7 +8,7 @@ use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
 use Domain\Memory\Dtos\MemoryWeight;
 use Domain\Memory\Mcp\Tools\WeighMemoriesTool;
 use Domain\Memory\MemoryDomain;
-use Domain\Memory\Tests\Fixtures\MemoryFixtures;
+use Domain\Memory\Tests\Fixtures\MemoryFixtureBuilder;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
@@ -29,7 +29,7 @@ final class WeighMemoriesToolTest extends McpToolEntryTestCase
     protected function arrange(TestJournal $journal): ToolCall
     {
         $start = $journal->owner()->signedStart('Builder');
-        $memories = $journal->fixtures(MemoryFixtures::class);
+        $memories = $journal->fixtures(MemoryFixtureBuilder::class);
         $kept = $memories->createMemory('Kept', 'Builder', 'Run the phase tests once.');
         $dropped = $memories->createMemory('Dropped', 'Builder', 'An old port number.');
 

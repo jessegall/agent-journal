@@ -7,7 +7,7 @@ namespace App\Assignments;
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
-use App\Assignments\Contracts\AssignmentProviders;
+use App\Assignments\Contracts\AssignmentProviderRegistry;
 use App\Assignments\Contracts\AssignmentTransaction;
 use App\Assignments\Contracts\AssignmentWriter;
 use App\Assignments\Contracts\CleanupAssignmentWriter;
@@ -18,7 +18,7 @@ use App\Assignments\Exceptions\AssignmentRootFinished;
 use App\Assignments\Policies\AssignmentPolicy;
 use App\Assignments\Storage\AssignmentStorage;
 use App\Assignments\Support\AssignmentBatch;
-use App\Bus\Results\ResultFrames;
+use App\Bus\Results\ResultFrameFactory;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\Assignment;
 use App\Support\Assign\AssignmentReference;
@@ -38,10 +38,10 @@ final readonly class StoredAssignmentWriter implements
     public function __construct(
         private CurrentActor $actors,
         private CurrentAuthorizer $authorizer,
-        private AssignmentProviders $providers,
+        private AssignmentProviderRegistry $providers,
         private AssignmentTransaction $transaction,
         private AssignmentStorage $store,
-        private ResultFrames $replies,
+        private ResultFrameFactory $replies,
         private AssignmentBatch $batch,
         private AssignmentAdmissionService $admission,
     ) {}

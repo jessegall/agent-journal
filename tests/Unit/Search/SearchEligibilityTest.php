@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\Domains\Searching\Logs\LogsDomain;
 use Tests\Fixtures\Domains\Searching\Tasks\TasksDomain;
 use Tests\Fixtures\Search\NamedReadGrant;
-use Tests\Fixtures\Search\SwitchedOffDomains;
+use Tests\Fixtures\Search\SwitchedOffDomainSource;
 
 /**
  * A source the reader may not search, because its domain is off or its policy refuses the reader, reads exactly as
@@ -123,7 +123,7 @@ final class SearchEligibilityTest extends TestCase
 
         return new SearchSourceCatalogue(
             SearchSourceRegistry::publishing($domains->searchableDeclarations()),
-            new SwitchedOffDomains($switchedOff),
+            new SwitchedOffDomainSource($switchedOff),
             new NamedReadGrant($agentReads),
             new Container(),
         );

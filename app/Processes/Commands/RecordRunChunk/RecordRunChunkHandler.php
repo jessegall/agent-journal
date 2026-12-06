@@ -7,7 +7,7 @@ namespace App\Processes\Commands\RecordRunChunk;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Exceptions\ChunkRefused;
-use App\Processes\Execution\RunEvents;
+use App\Processes\Execution\RunEventSink;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Support\Reads\Contracts\OutputRecorder;
 use App\Resolvers\Processes\ProcessRunResolver;
@@ -32,7 +32,7 @@ final readonly class RecordRunChunkHandler implements CommandHandler
         // The run's lock holds every chunk of it in turn, so one offset is published once.
         $processRun = $this->processRunResolver->lockedForAnyActor($command->processRunId)->resolve();
 
-        $events = new RunEvents($processRun, $this->recorder);
+        $events = new RunEventSink($processRun, $this->recorder);
         $segment = new SegmentKey($command->node, $command->attempt, $command->operation);
         $stored = $events->outputOffset($segment, $command->stream);
         $bytes = $this->decodeChunk($command, $processRun, $stored);

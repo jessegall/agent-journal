@@ -7,7 +7,7 @@ namespace Domain\Rules\Support\Skills;
 use App\Skills\Conditions\SkillConditionFactory;
 use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Dtos\SkillSections;
+use App\Skills\Dtos\SkillSectionList;
 
 /**
  * The Rules domain's skill, written in resources/skills/rules.md.
@@ -34,8 +34,8 @@ final class RulesSkill implements Skill
         return SkillConditionFactory::everyone();
     }
 
-    public function sections(): SkillSections
+    public function sections(): SkillSectionList
     {
-        return SkillSections::fromFile('rules.md');
+        return SkillSectionList::fromFile('rules.md');
     }
 }

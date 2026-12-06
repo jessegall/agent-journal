@@ -22,7 +22,7 @@ use Domain\Documents\Exceptions\DraftMarkdownInvalid;
 use Domain\Documents\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 #[TestsCommand(EditDocumentCommand::class)]
 final class EditDocumentTest extends TestCase
@@ -56,7 +56,7 @@ final class EditDocumentTest extends TestCase
             'Design',
             'The next design.',
             "# Design\nOld text.\n",
-            TestProjects::local()->id,
+            TestProjectFactory::local()->id,
         ))->get();
 
         $draft = $bus->run(new OpenDocumentCommand($created->id, 1))->get();
@@ -67,7 +67,7 @@ final class EditDocumentTest extends TestCase
             UploadType::EditReplacement,
             strlen($replacement),
             hash('sha256', $replacement),
-            TestProjects::local()->id,
+            TestProjectFactory::local()->id,
         ))->get();
 
         foreach (str_split($replacement, AppendUploadCommand::CHUNK_BYTE_LIMIT) as $index => $chunk) {
@@ -99,7 +99,7 @@ final class EditDocumentTest extends TestCase
             'Design',
             'The next design.',
             "# Design\nOld text.\n",
-            TestProjects::local()->id,
+            TestProjectFactory::local()->id,
         ))->get();
 
         $draft = $bus->run(new OpenDocumentCommand($created->id, 1))->get();

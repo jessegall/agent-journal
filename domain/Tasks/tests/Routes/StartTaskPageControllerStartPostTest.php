@@ -6,7 +6,7 @@ namespace Domain\Tasks\Tests\Routes;
 
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\TasksDomain;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -27,7 +27,7 @@ final class StartTaskPageControllerStartPostTest extends GuardedRouteEntryTestCa
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $task = $journal->owner()->fixtures(TaskFixtures::class)->createTask('Ship the dock');
+        $task = $journal->owner()->fixtures(TaskFixtureBuilder::class)->createTask('Ship the dock');
 
         return RouteCall::as(Caller::User)
             ->parameters(['task' => $task->number])

@@ -9,7 +9,7 @@ use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandAdmission;
 use App\Drivers\Hooks\NativeHookObservation;
 use App\Profiles\Enums\ScriptOperandType;
-use App\Scripts\Contracts\ProfileScripts;
+use App\Scripts\Contracts\ProfileScriptReader;
 use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\Instruction;
 use App\Scripts\Data\ScriptHandler;
@@ -25,7 +25,7 @@ final readonly class ScriptMomentExecution
     public const int DISPATCH_LIMIT = 10;
 
     public function __construct(
-        private ProfileScripts $scripts,
+        private ProfileScriptReader $scripts,
         private SessionPolicyReader $policies,
         private ScriptCatalogue $catalogue,
         private ScriptDispatch $dispatch,

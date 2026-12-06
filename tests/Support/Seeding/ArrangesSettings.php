@@ -7,7 +7,7 @@ namespace Tests\Support\Seeding;
 use App\Records\Models\SettingsRecord;
 use App\Resolvers\Records\SettingsRecordResolver;
 use App\Settings\Contracts\Setting;
-use App\Settings\Contracts\SettingCommands;
+use App\Settings\Contracts\SettingCommandFactory;
 use App\Settings\Contracts\SettingsRepository;
 use App\Settings\Declarations\BooleanSetting;
 use App\Settings\Declarations\DecimalSetting;
@@ -29,7 +29,7 @@ trait ArrangesSettings
      */
     public function setting(string $owner, Setting $setting, string|bool|int|Decimal $value): self
     {
-        $commands = $this->app->make(SettingCommands::class);
+        $commands = $this->app->make(SettingCommandFactory::class);
         $revision = $this->settingsRevision($owner);
 
         $this->run(match (true) {
@@ -52,7 +52,7 @@ trait ArrangesSettings
      */
     public function switchGroupOff(string $owner, ToggleGroup $group): self
     {
-        $commands = $this->app->make(SettingCommands::class);
+        $commands = $this->app->make(SettingCommandFactory::class);
         $revision = $this->settingsRevision($owner);
         $this->run($commands->disable($group, $revision));
 

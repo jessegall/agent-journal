@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Jobs;
 
-use App\Bus\Contracts\JournalCommands;
+use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use App\Projects\Commands\SettleWorktreeRemoval\SettleWorktreeRemovalCommand;
 use App\Projects\Project\ProjectWorktreeService;
@@ -30,7 +30,7 @@ final class RemoveProjectCheckout implements ShouldQueueAfterCommit
         return [new WithoutOverlapping($this->operationId)->dontRelease()->expireAfter(300)];
     }
 
-    public function handle(ProjectWorktreeService $worktrees, JournalCommands $commands): void
+    public function handle(ProjectWorktreeService $worktrees, JournalCommandDispatcher $commands): void
     {
         $found = ProjectWorktreeResolver::removingByOperation($this->treeId, $this->operationId)->optional()->resolve();
 

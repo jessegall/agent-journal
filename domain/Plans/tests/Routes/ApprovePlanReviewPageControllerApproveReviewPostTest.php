@@ -6,7 +6,7 @@ namespace Domain\Plans\Tests\Routes;
 
 use Domain\Plans\Commands\ApprovePlanReview\ApprovePlanReviewCommand;
 use Domain\Plans\PlansDomain;
-use Domain\Plans\Tests\Fixtures\PlanFixtures;
+use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -28,7 +28,7 @@ final class ApprovePlanReviewPageControllerApproveReviewPostTest extends Guarded
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $plan = $journal->owner()->fixtures(PlanFixtures::class)->createPlan('Release');
+        $plan = $journal->owner()->fixtures(PlanFixtureBuilder::class)->createPlan('Release');
 
         return RouteCall::as(Caller::User)
             ->parameters(['plan' => $plan->number])

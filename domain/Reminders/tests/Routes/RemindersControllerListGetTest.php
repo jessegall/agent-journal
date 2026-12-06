@@ -7,7 +7,7 @@ namespace Domain\Reminders\Tests\Routes;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Http\Pages\Reminders\RemindersPage;
 use Domain\Reminders\RemindersDomain;
-use Domain\Reminders\Tests\Fixtures\ReminderFixtures;
+use Domain\Reminders\Tests\Fixtures\ReminderFixtureBuilder;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -26,7 +26,7 @@ final class RemindersControllerListGetTest extends GuardedRouteEntryTestCase
     {
         $journal = $this->journal->owner()->installProfiles();
 
-        $journal->fixtures(ReminderFixtures::class)
+        $journal->fixtures(ReminderFixtureBuilder::class)
             ->reminder('Standup', 'Owner', CarbonImmutable::parse('2026-12-01 09:00'));
 
         $this->actingAs($journal->ownerUser())->get(route('reminders.list'))->assertInertia(

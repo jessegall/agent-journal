@@ -9,7 +9,7 @@ use App\Domains\DomainRegistry;
 use Tests\Architecture\Support\DependsOnResultScan;
 use Tests\Architecture\Support\DomainSwitchCheckScan;
 use Tests\Architecture\Support\OptionalDomainUseScan;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -26,11 +26,11 @@ final class OptionalDomainsTest extends TestCase
 
     public function test_only_marked_classes_name_an_optional_domain(): void
     {
-        $findings = ScanCache::findings(new OptionalDomainUseScan([]), DomainFiles::in([app_path()]));
+        $findings = ScanCache::findings(new OptionalDomainUseScan([]), DomainFileReader::in([app_path()]));
 
         foreach ($this->app->make(DomainRegistry::class)->all() as $entry) {
             $scan = new OptionalDomainUseScan(self::optionalNamespacesOf($entry));
-            $files = DomainFiles::in([$entry->folder]);
+            $files = DomainFileReader::in([$entry->folder]);
             array_push($findings, ...ScanCache::findings($scan, $files));
         }
 
@@ -51,8 +51,8 @@ final class OptionalDomainsTest extends TestCase
 
     public function test_a_handler_marked_depends_on_returns_nothing(): void
     {
-        $folders = [app_path(), ...DomainFiles::domainCode()];
-        $findings = ScanCache::findings(new DependsOnResultScan(), DomainFiles::in($folders));
+        $folders = [app_path(), ...DomainFileReader::domainCode()];
+        $findings = ScanCache::findings(new DependsOnResultScan(), DomainFileReader::in($folders));
 
         $this->assertNoResults($findings, implode("\n", $findings));
     }
@@ -68,7 +68,7 @@ final class OptionalDomainsTest extends TestCase
 
     public function test_no_domain_code_reads_whether_a_domain_is_on(): void
     {
-        $findings = ScanCache::findings(new DomainSwitchCheckScan(), DomainFiles::in(DomainFiles::domainCode()));
+        $findings = ScanCache::findings(new DomainSwitchCheckScan(), DomainFileReader::in(DomainFileReader::domainCode()));
 
         $this->assertNoResults($findings, implode("\n", $findings));
     }

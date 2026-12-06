@@ -7,7 +7,7 @@ namespace App\Http\Controllers;
 use App\Accounts\Commands\RemoveAccount\RemoveAccountCommand;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -16,7 +16,7 @@ use Illuminate\Http\RedirectResponse;
 final readonly class RemoveAccountController
 {
     #[DispatchesCommand(RemoveAccountCommand::class)]
-    public function __invoke(string $account, CommandBus $commands, PageActionResponses $responses): RedirectResponse
+    public function __invoke(string $account, CommandBus $commands, PageActionResponder $responses): RedirectResponse
     {
         $commands->run(new RemoveAccountCommand($account));
 

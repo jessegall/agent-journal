@@ -12,7 +12,7 @@ use App\Drivers\DriverKey;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\ProfileKey;
 use App\Shell\Attributes\DecodesAnyJson;
-use App\Skills\Conditions\AllSkillConditions;
+use App\Skills\Conditions\AllSkillCondition;
 use App\Skills\Conditions\AnySkillCondition;
 use App\Skills\Conditions\EveryoneSkillCondition;
 use App\Skills\Conditions\NamedSkillCondition;
@@ -174,7 +174,7 @@ final readonly class ConditionTree
                 fn (array $keys) => new SkillEnvironmentCondition($this->environmentKeys($keys, $node->path)),
             ),
             NamedSkillCondition::TYPE => $this->named($node),
-            AllSkillConditions::TYPE => new AllSkillConditions($this->conditionsUnder($node, AllSkillConditions::VERSION)),
+            AllSkillCondition::TYPE => new AllSkillCondition($this->conditionsUnder($node, AllSkillCondition::VERSION)),
             AnySkillCondition::TYPE => new AnySkillCondition($this->conditionsUnder($node, AnySkillCondition::VERSION)),
             NegatedSkillCondition::TYPE => new NegatedSkillCondition($this->onlyChild($node)),
             default => throw SkillConditionInvalid::field($node->at('type'), "names the unknown type {$node->type}"),

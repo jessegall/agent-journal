@@ -14,7 +14,7 @@ use App\Support\Inputs\Data\HookIdentity;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsHook;
 use Tests\Support\ProgramFixture;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 use Tests\TestCase;
 
 /**
@@ -45,7 +45,7 @@ final class ClaudeAdapterPostToolUseTest extends TestCase
         $recorded = ProgramFixture::load('ClaudeCode')->sentPayload('skill loaded');
         unset($recorded['tool_response']);
         $payload = HookPayload::from($recorded);
-        $hook = new HookIdentity(TestIds::of(1), TestIds::of(2), 'hook', 'digest');
+        $hook = new HookIdentity(TestId::of(1), TestId::of(2), 'hook', 'digest');
 
         $call = $this->journal->service(ClaudeAdapter::class)->callFor($payload, $hook);
 

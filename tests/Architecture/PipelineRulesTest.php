@@ -13,7 +13,7 @@ use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\Reflector;
 use Illuminate\Contracts\Container\Container;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -182,9 +182,9 @@ final class PipelineRulesTest extends TestCase
     private static function classes(): array
     {
         $classes = [];
-        $folders = [app_path(), ...DomainFiles::domainCode(), base_path('tests/Fixtures/Modules')];
+        $folders = [app_path(), ...DomainFileReader::domainCode(), base_path('tests/Fixtures/Modules')];
 
-        foreach (DomainFiles::in($folders) as $file) {
+        foreach (DomainFileReader::in($folders) as $file) {
             $source = (string) file_get_contents($file);
             $namespace = preg_match('/^namespace ([^;]+);/m', $source, $namespaceMatch) === 1;
             $name = preg_match('/^(?:final |abstract )?(?:readonly )?class (\w+)/m', $source, $nameMatch) === 1;

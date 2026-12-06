@@ -18,7 +18,7 @@ class MemberPackage
     #[MemberMarker('property')]
     public int|null $weight = null;
 
-    public function __construct(public readonly Labelled&Stamps $label) {}
+    public function __construct(public readonly Labelled&Stamp $label) {}
 
     #[MemberMarker('method')]
     public function weight(int|null $grams, Package $package): Package|int

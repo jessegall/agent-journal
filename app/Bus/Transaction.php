@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
-use App\Bus\Dtos\TransactionOptions;
+use App\Bus\Dtos\TransactionSetup;
 use App\Bus\Enums\TransactionIsolation;
 use Closure;
 use Illuminate\Database\DatabaseManager;
@@ -27,7 +27,7 @@ final readonly class Transaction
      * @param  Closure(): TResult  $work
      * @return TResult
      */
-    public function run(Closure $work, TransactionOptions $options): mixed
+    public function run(Closure $work, TransactionSetup $options): mixed
     {
         return $this->databases->connection()->transaction(fn (): mixed => $this->runWith($options, $work));
     }
@@ -76,7 +76,7 @@ final readonly class Transaction
         return $this->databases->connection()->scalar("SELECT current_setting('lock_timeout')") !== self::NO_LIMIT;
     }
 
-    private function apply(TransactionOptions $options): void
+    private function apply(TransactionSetup $options): void
     {
         $connection = $this->databases->connection();
 
@@ -88,7 +88,7 @@ final readonly class Transaction
         $connection->statement("SET LOCAL statement_timeout = '{$options->statementMilliseconds}ms'");
     }
 
-    private function runWith(TransactionOptions $options, Closure $work): mixed
+    private function runWith(TransactionSetup $options, Closure $work): mixed
     {
         $this->apply($options);
 

@@ -7,7 +7,7 @@ namespace App\Http\Middleware\Web;
 use App\Domains\Contracts\DomainAvailability;
 use App\Domains\DomainRegistry;
 use App\Http\Pages\Settings\SettingsPage;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -19,7 +19,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class RequireDomain
 {
-    public function __construct(private DomainAvailability $domains, private PageActionResponses $responses) {}
+    public function __construct(private DomainAvailability $domains, private PageActionResponder $responses) {}
 
     /**
      * @param  Closure(Request): Response  $next

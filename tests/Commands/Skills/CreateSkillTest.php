@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Skills;
 
-use App\Access\AccessSettings;
+use App\Access\AccessConfiguration;
 use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActorSetter;
@@ -26,8 +26,8 @@ use App\Support\Eloquent\JournalBuilder;
 use Illuminate\Support\Facades\Artisan;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestActors;
-use Tests\Support\TestIds;
+use Tests\Support\TestActorFactory;
+use Tests\Support\TestId;
 use Tests\Support\TestStartAuthority;
 use Tests\TestCase;
 use Throwable;
@@ -65,7 +65,7 @@ final class CreateSkillTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->actAsUserId(TestIds::of(7));
+        $this->journal->actAsUserId(TestId::of(7));
     }
 
     public function test_a_repeated_request_id_returns_the_same_result_and_other_content_under_it_is_refused(): void
@@ -86,8 +86,8 @@ final class CreateSkillTest extends TestCase
     public function test_an_agent_is_refused_before_any_record_changes(): void
     {
         $this->app->make(CurrentActorSetter::class)->set(
-            ActorReference::forAgent(TestIds::of(3)),
-            TestStartAuthority::forAgent(TestIds::of(3)),
+            ActorReference::forAgent(TestId::of(3)),
+            TestStartAuthority::forAgent(TestId::of(3)),
         );
 
         $this->assertRefused(
@@ -139,7 +139,7 @@ final class CreateSkillTest extends TestCase
 
     public function test_make_edit_preview_and_restore_run_end_to_end(): void
     {
-        $this->app->instance(AccessSettings::class, TestActors::accessSettings(7));
+        $this->app->instance(AccessConfiguration::class, TestActorFactory::accessSettings(7));
 
         $this->artisan(
             'skill:make',
@@ -190,7 +190,7 @@ final class CreateSkillTest extends TestCase
 
     public function test_conditions_and_audience_flags_are_not_mixed_and_flags_compile_to_one_all_group(): void
     {
-        $this->app->instance(AccessSettings::class, TestActors::accessSettings(7));
+        $this->app->instance(AccessConfiguration::class, TestActorFactory::accessSettings(7));
 
         $this->artisan(
             'skill:make',

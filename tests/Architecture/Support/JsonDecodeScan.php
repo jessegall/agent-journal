@@ -60,7 +60,7 @@ final readonly class JsonDecodeScan implements FileScan
             return $name->toString();
         }
 
-        $class = DeclaredTypes::enclosing($call, Node\Stmt\ClassLike::class);
+        $class = DeclaredTypeReader::enclosing($call, Node\Stmt\ClassLike::class);
 
         return $class?->namespacedName?->toString() ?? $name->toString();
     }

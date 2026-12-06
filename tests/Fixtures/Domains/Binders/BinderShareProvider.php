@@ -17,7 +17,7 @@ use App\Support\ShareSelection;
 use App\Support\ShareTargetRequest;
 
 /**
- * Reads every batch of binder pages at the versions BinderPublications names; the record with the
+ * Reads every batch of binder pages at the versions BinderPublication names; the record with the
  * ineligible id is never disclosable.
  */
 final class BinderShareProvider implements ShareRecordProvider
@@ -26,7 +26,7 @@ final class BinderShareProvider implements ShareRecordProvider
 
     public const string HIDDEN_ROOT_ID = '01jd8x0g9m3qz6v4k200000998';
 
-    public function __construct(private readonly BinderPublications $publications) {}
+    public function __construct(private readonly BinderPublication $publications) {}
 
     public function canDisclose(RecordIdentity $record): bool
     {

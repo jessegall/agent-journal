@@ -17,7 +17,7 @@ use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
 use Tests\Support\Entries\ToolCall;
 use Tests\Support\Seeding\TestJournal;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * A parent agent recovers a draft kept when its subagent ended, into a draft of its own.
@@ -36,7 +36,7 @@ final class RecoverDraftToolTest extends McpToolEntryTestCase
 
         $document = $journal->runAs(
             'Writer',
-            new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),
+            new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjectFactory::local()->id),
         )->get();
 
         $opened = $journal->runAs('Writer', new OpenDocumentCommand((string) $document->number))->get();

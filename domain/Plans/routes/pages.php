@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Http\Navigation\DeclaredPages;
+use App\Http\Navigation\DeclaredPageCatalogue;
 use Domain\Plans\Http\Controllers\ApplyPlanGraphPageController;
 use Domain\Plans\Http\Controllers\ApprovePlanReviewPageController;
 use Domain\Plans\Http\Controllers\AssignPlanWorkPageController;
@@ -22,28 +22,28 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Plans'])->group(function (): void {
     Route::get('plans', [PlansController::class, 'index'])
         ->name('plans.list')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
     Route::get('plans/{plan}/tasks/{task}', [PlansController::class, 'task'])
         ->name('plans.plan-task')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
     Route::get('plans/{plan}', [PlansController::class, 'plan'])
         ->name('plans.plan')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
     // Each tab has its own address: the Tasks tab is the plan's own, and a task chosen in the graph has one too.
     Route::get('plans/{plan}/graph', [PlansController::class, 'graph'])
         ->name('plans.plan-graph')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
     Route::get('plans/{plan}/graph/{node}', [PlansController::class, 'graph'])
         ->name('plans.plan-graph-node')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
     Route::get('plans/{plan}/phases/{phase}', [PlansController::class, 'phase'])
         ->name('plans.phase')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
 
     Route::post('plans/{plan}/start', StartPlanController::class)
         ->name('plans.start');

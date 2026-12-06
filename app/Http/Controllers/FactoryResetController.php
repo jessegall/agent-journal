@@ -7,7 +7,7 @@ namespace App\Http\Controllers;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Settings\FactoryResetRequest;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use App\Installation\Commands\FactoryReset\FactoryResetCommand;
 use Illuminate\Http\RedirectResponse;
 
@@ -21,7 +21,7 @@ final readonly class FactoryResetController
     public function __invoke(
         FactoryResetRequest $request,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $reset = new FactoryResetCommand($request->typedConfirmation());
         $commands->run($reset);

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Support\Reflection\Concerns;
 
-use App\Support\Reflection\Attributes;
-use App\Support\Reflection\DeclarationAttributes;
+use App\Support\Reflection\AttributeList;
+use App\Support\Reflection\DeclarationAttributeList;
 use App\Support\Reflection\Exceptions\AttributeMissing;
 
 /**
  * The attribute reads every reflected declaration answers, a class, a method, a property or a parameter, through the
- * one DeclarationAttributes it keeps.
+ * one DeclarationAttributeList it keeps.
  */
 trait ReadsDeclaredAttributes
 {
@@ -20,9 +20,9 @@ trait ReadsDeclaredAttributes
      * @template A of object
      *
      * @param  class-string<A>  $type
-     * @return Attributes<A>
+     * @return AttributeList<A>
      */
-    public function attributes(string $type): Attributes
+    public function attributes(string $type): AttributeList
     {
         return $this->declaredAttributes()->attributes($type);
     }
@@ -33,9 +33,9 @@ trait ReadsDeclaredAttributes
      * @template A of object
      *
      * @param  class-string<A>  $type
-     * @return Attributes<A>
+     * @return AttributeList<A>
      */
-    public function attributesImplementing(string $type): Attributes
+    public function attributesImplementing(string $type): AttributeList
     {
         return $this->declaredAttributes()->attributesImplementing($type);
     }
@@ -65,5 +65,5 @@ trait ReadsDeclaredAttributes
         return $this->declaredAttributes()->hasAttribute($type);
     }
 
-    abstract private function declaredAttributes(): DeclarationAttributes;
+    abstract private function declaredAttributes(): DeclarationAttributeList;
 }

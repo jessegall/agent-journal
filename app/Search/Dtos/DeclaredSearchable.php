@@ -53,7 +53,7 @@ final class DeclaredSearchable extends Dto
 
     public function hasLabel(string $input): bool
     {
-        return SearchWords::fold(trim($input)) === SearchWords::fold($this->searchable->label);
+        return SearchText::fold(trim($input)) === SearchText::fold($this->searchable->label);
     }
 
     /**
@@ -62,6 +62,6 @@ final class DeclaredSearchable extends Dto
     public function startsWith(string $prefix): bool
     {
         return str_starts_with($this->qualifiedKey, $prefix)
-            || str_starts_with(SearchWords::fold($this->searchable->label), SearchWords::fold($prefix));
+            || str_starts_with(SearchText::fold($this->searchable->label), SearchText::fold($prefix));
     }
 }

@@ -68,13 +68,13 @@ final class DomainBootstrapperOrderFixer implements FixerInterface
 
     public function supports(SplFileInfo $file): bool
     {
-        return new ProjectFolders(['domain', 'tests/Fixtures/Modules'])->holds($file);
+        return new ProjectFolderList(['domain', 'tests/Fixtures/Modules'])->holds($file);
     }
 
     public function fix(SplFileInfo $file, Tokens $tokens): void
     {
-        foreach (array_reverse(MethodSpans::classBodies($tokens)) as $body) {
-            $spans = MethodSpans::of($tokens, $body);
+        foreach (array_reverse(MethodSpanReader::classBodies($tokens)) as $body) {
+            $spans = MethodSpanReader::of($tokens, $body);
 
             if (! isset($spans['description'], $spans['bootstrappers'])) {
                 continue;

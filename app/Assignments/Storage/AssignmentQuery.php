@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Assignments\Storage;
 
 use App\Assignments\Contracts\AssignmentQuery as AssignmentQueryContract;
-use App\Assignments\Contracts\SharedHolders;
+use App\Assignments\Contracts\SharedHolderQuery;
 use App\Records\Models\AssignmentRecord;
 use App\Support\Assign\AssigneeIdentity;
 use Illuminate\Contracts\Database\Query\Builder;
@@ -16,7 +16,7 @@ use Illuminate\Contracts\Database\Query\Builder;
  */
 final readonly class AssignmentQuery implements AssignmentQueryContract
 {
-    public function __construct(private SharedHolders $shared) {}
+    public function __construct(private SharedHolderQuery $shared) {}
 
     public function heldIds(string $type, AssigneeIdentity $holder): Builder
     {

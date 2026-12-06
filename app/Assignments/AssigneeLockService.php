@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Assignments;
 
 use App\Assignments\Contracts\AssigneeLockService as AssigneeLocksContract;
-use App\Assignments\Contracts\AssignmentProviders;
+use App\Assignments\Contracts\AssignmentProviderRegistry;
 use App\Support\Assign\AssigneeIdentity;
 
 /**
@@ -13,7 +13,7 @@ use App\Support\Assign\AssigneeIdentity;
  */
 final readonly class AssigneeLockService implements AssigneeLocksContract
 {
-    public function __construct(private AssignmentProviders $providers) {}
+    public function __construct(private AssignmentProviderRegistry $providers) {}
 
     public function lockShared(array $assignees): void
     {

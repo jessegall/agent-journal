@@ -22,7 +22,7 @@ use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksDomain;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Agents\TestStart;
 use Tests\Support\CommitsHookRecords;
@@ -173,9 +173,9 @@ final class AssignRecordTest extends TestCase
         $this->journal->assertReceiptStatus($this->journal->commandReceipt($command, self::KEY), ReceiptStatus::Completed);
     }
 
-    private function tasks(): TaskFixtures
+    private function tasks(): TaskFixtureBuilder
     {
-        return $this->journal->fixtures(TaskFixtures::class);
+        return $this->journal->fixtures(TaskFixtureBuilder::class);
     }
 
     private function holderOf(RecordIdentity $record): AssigneeIdentity

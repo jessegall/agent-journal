@@ -60,7 +60,7 @@ final readonly class TransitionCallScan implements FileScan
             }
 
             foreach ($type->getMethods() as $method) {
-                $receivers = MethodReceivers::of($name, false, $method);
+                $receivers = MethodReceiverReader::of($name, false, $method);
 
                 foreach (new NodeFinder()->findInstanceOf($method->stmts ?? [], Expr\CallLike::class) as $call) {
                     $called = self::calledMethodOf($call);
@@ -90,7 +90,7 @@ final readonly class TransitionCallScan implements FileScan
         return $isCall && $call->name instanceof Node\Identifier ? $call->name->toString() : null;
     }
 
-    private static function receiverClassOf(Expr\CallLike $call, MethodReceivers $receivers): string|null
+    private static function receiverClassOf(Expr\CallLike $call, MethodReceiverReader $receivers): string|null
     {
         if ($call instanceof Expr\StaticCall) {
             $class = $call->class instanceof Node\Name ? $call->class->toString() : null;

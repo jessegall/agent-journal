@@ -14,7 +14,7 @@ use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * The owner opens a report's page.
@@ -50,7 +50,7 @@ final class DocumentsControllerReportGetTest extends GuardedRouteEntryTestCase
         $journal->owner()->installProfiles();
 
         $report = $journal->run(
-            new CreateReportCommand('Trace', 'The cause.', "# Trace\nFound it.", TestProjects::local()->id),
+            new CreateReportCommand('Trace', 'The cause.', "# Trace\nFound it.", TestProjectFactory::local()->id),
         )->get();
 
         return RouteCall::as(Caller::User)

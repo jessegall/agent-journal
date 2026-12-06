@@ -14,7 +14,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -32,12 +32,12 @@ use PhpOption\Option;
  * @method static UserResolver<Option<User>> & OptionResolver<User> optionalById(string $id)
  * @method static UserResolver<Collection<int, User>> & CollectionResolver<User> manyById(string ...$ids)
  * @method static UserResolver<LengthAwarePaginator<int, User>> & PaginatorResolver<User> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<User, UserResolver<User> & RecordResolver<User>, UserResolver<Option<User>> & OptionResolver<User>, UserResolver<Collection<int, User>> & CollectionResolver<User>, UserResolver<LengthAwarePaginator<int, User>> & PaginatorResolver<User>> withEmail(string $email)
+ * @method static ScopedRecordSelection<User, UserResolver<User> & RecordResolver<User>, UserResolver<Option<User>> & OptionResolver<User>, UserResolver<Collection<int, User>> & CollectionResolver<User>, UserResolver<LengthAwarePaginator<int, User>> & PaginatorResolver<User>> withEmail(string $email)
  * @method static UserResolver<string|null> ownerIdFor(string $email)
  * @method static UserResolver<list<string>> personalValues()
  * @method static UserResolver<list<string>> enabledIds(int $limit)
  * @method static UserResolver<bool> isEnabledUser(string $id)
- * @method static ScopedRecords<User, UserResolver<User> & RecordResolver<User>, UserResolver<Option<User>> & OptionResolver<User>, UserResolver<Collection<int, User>> & CollectionResolver<User>, UserResolver<LengthAwarePaginator<int, User>> & PaginatorResolver<User>> byIdAmong(list<string> $ids)
+ * @method static ScopedRecordSelection<User, UserResolver<User> & RecordResolver<User>, UserResolver<Option<User>> & OptionResolver<User>, UserResolver<Collection<int, User>> & CollectionResolver<User>, UserResolver<LengthAwarePaginator<int, User>> & PaginatorResolver<User>> byIdAmong(list<string> $ids)
  */
 class UserResolver extends ModelResolver implements SubjectResolver
 {
@@ -49,9 +49,9 @@ class UserResolver extends ModelResolver implements SubjectResolver
     /**
      * The user with this email; a missing one fails the read.
      *
-     * @return ScopedRecords<User, UserResolver<User> & RecordResolver<User>, UserResolver<Option<User>> & OptionResolver<User>, UserResolver<Collection<int, User>> & CollectionResolver<User>, UserResolver<LengthAwarePaginator<int, User>> & PaginatorResolver<User>>
+     * @return ScopedRecordSelection<User, UserResolver<User> & RecordResolver<User>, UserResolver<Option<User>> & OptionResolver<User>, UserResolver<Collection<int, User>> & CollectionResolver<User>, UserResolver<LengthAwarePaginator<int, User>> & PaginatorResolver<User>>
      */
-    protected static function scopeWithEmail(string $email): ScopedRecords
+    protected static function scopeWithEmail(string $email): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withEmail($email));
     }
@@ -156,9 +156,9 @@ class UserResolver extends ModelResolver implements SubjectResolver
      * These users, in id order.
      *
      * @param  list<string>  $ids
-     * @return ScopedRecords<User, UserResolver<User> & RecordResolver<User>, UserResolver<Option<User>> & OptionResolver<User>, UserResolver<Collection<int, User>> & CollectionResolver<User>, UserResolver<LengthAwarePaginator<int, User>> & PaginatorResolver<User>>
+     * @return ScopedRecordSelection<User, UserResolver<User> & RecordResolver<User>, UserResolver<Option<User>> & OptionResolver<User>, UserResolver<Collection<int, User>> & CollectionResolver<User>, UserResolver<LengthAwarePaginator<int, User>> & PaginatorResolver<User>>
      */
-    protected static function scopeByIdAmong(array $ids): ScopedRecords
+    protected static function scopeByIdAmong(array $ids): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->byId());
     }

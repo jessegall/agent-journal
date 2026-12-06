@@ -14,7 +14,7 @@ use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * What each method of the classes and traits of one file writes: the writes that leave its own row, each with its
- * line and the call that makes it, the calls it makes on other receivers, which ModelWrites resolves against every
+ * line and the call that makes it, the calls it makes on other receivers, which ModelWriteRule resolves against every
  * model, and whether it writes its own row.
  *
  * @phpstan-type Write array{line: int, form: string, evidence: string}
@@ -222,7 +222,7 @@ final readonly class ModelWriteScan implements FileScan
         $methods = [];
 
         foreach ($type->getMethods() as $method) {
-            $methods[] = $this->methodOf(MethodReceivers::of($name, $records, $method, $recordMakers), $method);
+            $methods[] = $this->methodOf(MethodReceiverReader::of($name, $records, $method, $recordMakers), $method);
         }
 
         return [
@@ -246,7 +246,7 @@ final readonly class ModelWriteScan implements FileScan
         $makers = [];
 
         foreach ($type->getMethods() as $method) {
-            $receivers = MethodReceivers::of($name, false, $method);
+            $receivers = MethodReceiverReader::of($name, false, $method);
             $returns = new NodeFinder()->findInstanceOf($method->stmts ?? [], Stmt\Return_::class);
             $repliesNewRecords = $returns !== [] && array_all(
                 $returns,
@@ -285,7 +285,7 @@ final readonly class ModelWriteScan implements FileScan
     /**
      * @return Method
      */
-    private function methodOf(MethodReceivers $context, Stmt\ClassMethod $method): array
+    private function methodOf(MethodReceiverReader $context, Stmt\ClassMethod $method): array
     {
         $writes = [];
         $calls = [];
@@ -328,7 +328,7 @@ final readonly class ModelWriteScan implements FileScan
      *
      * @return list<string>
      */
-    private function writesOf(Expr\CallLike $call, MethodReceivers $context): array
+    private function writesOf(Expr\CallLike $call, MethodReceiverReader $context): array
     {
         return match (true) {
             $call instanceof Expr\MethodCall => $this->methodWrites($call, $context),
@@ -343,7 +343,7 @@ final readonly class ModelWriteScan implements FileScan
     /**
      * @return list<string>
      */
-    private function methodWrites(Expr\MethodCall|Expr\NullsafeMethodCall $call, MethodReceivers $context): array
+    private function methodWrites(Expr\MethodCall|Expr\NullsafeMethodCall $call, MethodReceiverReader $context): array
     {
         $method = self::methodNameOf($call);
 
@@ -380,7 +380,7 @@ final readonly class ModelWriteScan implements FileScan
     /**
      * @return list<string>
      */
-    private function selfRecordWrites(string $method, MethodReceivers $context): array
+    private function selfRecordWrites(string $method, MethodReceiverReader $context): array
     {
         if ($context->records && in_array($method, self::QUIET_WRITES, true)) {
             return ['writes quietly, where the capture cannot see it'];
@@ -397,7 +397,7 @@ final readonly class ModelWriteScan implements FileScan
     private function queryWrites(
         string $method,
         Expr\MethodCall|Expr\NullsafeMethodCall $call,
-        MethodReceivers $context,
+        MethodReceiverReader $context,
     ): array {
         $makesRecords = $method === 'create' || $method === 'insert';
         $isNewRecord = $makesRecords && $context->isStatic && $context->isPlainQuery($call->var);
@@ -413,7 +413,7 @@ final readonly class ModelWriteScan implements FileScan
     /**
      * @return list<string>
      */
-    private function staticWrites(Expr\StaticCall $call, MethodReceivers $context): array
+    private function staticWrites(Expr\StaticCall $call, MethodReceiverReader $context): array
     {
         $named = self::staticCallOf($call);
 
@@ -434,7 +434,7 @@ final readonly class ModelWriteScan implements FileScan
     /**
      * @return list<string>
      */
-    private function selfStaticWrites(string $method, Expr\StaticCall $call, MethodReceivers $context): array
+    private function selfStaticWrites(string $method, Expr\StaticCall $call, MethodReceiverReader $context): array
     {
         $listener = $call->args[0] ?? null;
         $isClosure = $listener instanceof Node\Arg
@@ -452,7 +452,7 @@ final readonly class ModelWriteScan implements FileScan
     /**
      * @return list<string>
      */
-    private function functionWrites(Expr\FuncCall $call, MethodReceivers $context): array
+    private function functionWrites(Expr\FuncCall $call, MethodReceiverReader $context): array
     {
         $variable = $call->name instanceof Expr\Variable && is_string($call->name->name) ? $call->name->name : null;
 
@@ -517,7 +517,7 @@ final readonly class ModelWriteScan implements FileScan
         return in_array($name, self::WRITING_SERVICES, true);
     }
 
-    private function writesSelfRecord(Expr\CallLike $call, MethodReceivers $context): bool
+    private function writesSelfRecord(Expr\CallLike $call, MethodReceiverReader $context): bool
     {
         $method = self::methodNameOf($call);
         $static = self::staticCallOf($call);
@@ -535,7 +535,7 @@ final readonly class ModelWriteScan implements FileScan
     /**
      * The method of its own class or trait the call runs on this object or statically, if it is one.
      */
-    private function selfCallOf(Expr\CallLike $call, MethodReceivers $context): string|null
+    private function selfCallOf(Expr\CallLike $call, MethodReceiverReader $context): string|null
     {
         $method = self::methodNameOf($call);
         $static = self::staticCallOf($call);
@@ -553,7 +553,7 @@ final readonly class ModelWriteScan implements FileScan
      *
      * @return array{class: string|null, method: string}|null
      */
-    private function otherCallOf(Expr\CallLike $call, MethodReceivers $context): array|null
+    private function otherCallOf(Expr\CallLike $call, MethodReceiverReader $context): array|null
     {
         $method = self::methodNameOf($call);
         $static = self::staticCallOf($call);

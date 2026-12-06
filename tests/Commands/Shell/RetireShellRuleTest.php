@@ -10,16 +10,16 @@ use App\Processes\Models\ProcessRun;
 use App\Shell\Commands\RetireShellRule\RetireShellRuleCommand;
 use App\Shell\Commands\SaveShellRule\SaveShellRuleCommand;
 use App\Shell\Data\ArgumentGrammar;
-use App\Shell\Data\ProgramSpellings;
+use App\Shell\Data\ProgramSpelling;
 use App\Shell\Data\RuleScope;
 use App\Shell\Data\ShellClassSet;
 use App\Shell\Data\ShellRule;
 use App\Shell\Enums\ShellClass;
 use App\Shell\Models\ClassificationRule;
-use Tests\Fixtures\Processes\AcmeDeclarations;
+use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestRunAdmissions;
+use Tests\Support\TestRunAdmissionFactory;
 use Tests\TestCase;
 
 /**
@@ -36,7 +36,7 @@ final class RetireShellRuleTest extends TestCase
         $start = $this->journal->owner()->signedStart('Test agent');
         $queued = $this->admit(ActorReference::ofClass(Agent::class, $start->agent->id), 'printf queued');
         $this->journal->asOwner(
-            new SaveShellRuleCommand('save-1', AcmeDeclarations::proposed($this->tidyRule()), 0, 'reviewed'),
+            new SaveShellRuleCommand('save-1', AcmeDeclaration::proposed($this->tidyRule()), 0, 'reviewed'),
         );
 
         $this->journal->asOwner(
@@ -50,7 +50,7 @@ final class RetireShellRuleTest extends TestCase
     {
         return ProcessRun::create(
             $actor,
-            TestRunAdmissions::of(line: $line),
+            TestRunAdmissionFactory::of(line: $line),
         );
     }
 
@@ -58,7 +58,7 @@ final class RetireShellRuleTest extends TestCase
     {
         return ShellRule::forProgram(
             'project.tidy.list',
-            new ProgramSpellings('tidy'),
+            new ProgramSpelling('tidy'),
             ['list'],
             ArgumentGrammar::none(),
             ShellClassSet::of(ShellClass::Read),

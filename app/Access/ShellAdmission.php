@@ -33,11 +33,11 @@ use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Shell\ShellCommandClassificationResolver;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Data\ExecutionPolicy;
-use App\Shell\ActiveRules;
+use App\Shell\ActiveRuleSet;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Dtos\Classification;
 use App\Shell\Dtos\SegmentClassification;
-use App\Shell\Dtos\ShellPermissions;
+use App\Shell\Dtos\ShellPermission;
 use App\Shell\Enums\AdmissionRefusalCode;
 use App\Shell\Enums\OutputRequirement;
 use App\Shell\Enums\RequestPauseReason;
@@ -69,7 +69,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         private OutputPolicy $outputs,
         private CommandPermissionQuery $permissions,
         private VerificationTiming $timing,
-        private ActiveRules $rules,
+        private ActiveRuleSet $rules,
         private RunnerCapability $runner,
         private CurrentActor $actors,
         private CommandBus $commands,
@@ -249,7 +249,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
     }
 
     private function permissionRefusal(
-        ShellPermissions $permissions,
+        ShellPermission $permissions,
         ShellTree $tree,
         Classification $classification,
         SegmentClassification $segment,
@@ -319,7 +319,7 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         Classification $classification,
         ExecutionContext $context,
         ExecutionPlan $plan,
-        ShellPermissions $policy,
+        ShellPermission $policy,
     ): ProcessRun {
         $projectId = $this->currentProject->selection()->isForUnassignedAgent() ? null : $this->selected->find()->id;
         $sourceDigest = hash('sha256', $tree->source);

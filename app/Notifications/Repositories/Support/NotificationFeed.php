@@ -13,7 +13,7 @@ use App\Notifications\Exceptions\NotificationCursorInvalid;
 use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
 use App\Notifications\NotificationCursor;
-use App\Notifications\NotificationScopes;
+use App\Notifications\NotificationScopeKeyFactory;
 use App\Notifications\NotificationTargetRegistry;
 use App\Resolvers\Notifications\NotificationReceiptResolver;
 use App\Resolvers\Notifications\NotificationScopeResolver;
@@ -30,7 +30,7 @@ use Spatie\LaravelData\Optional;
 final readonly class NotificationFeed
 {
     public function __construct(
-        private NotificationScopes $scopes,
+        private NotificationScopeKeyFactory $scopes,
         private NotificationTargetRegistry $targets,
         #[Resolver]
         private NotificationScopeResolver $notificationScopeResolver,
@@ -70,7 +70,7 @@ final readonly class NotificationFeed
             'version' => (string) $scopeResource->mutationVersion,
             'unread' => $scopeResource->unreadCount,
             'nextCursor' => $this->nextCursor($hasOlder, $scope, $last),
-            'changesCursor' => NotificationChanges::cursorAt($scope),
+            'changesCursor' => NotificationChangeReader::cursorAt($scope),
             'items' => array_values($this->itemsOf($receipts)),
         ]);
     }

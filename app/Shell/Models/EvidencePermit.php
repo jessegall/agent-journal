@@ -10,7 +10,7 @@ use App\Processes\Models\ProcessRun;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
 use App\Shell\Data\ShellRule;
-use App\Shell\Dtos\PermitLimits;
+use App\Shell\Dtos\PermitLimit;
 use App\Shell\Dtos\PermittedLine;
 use App\Shell\Events\EvidencePermitConsumed;
 use App\Shell\Events\EvidencePermitExpired;
@@ -80,7 +80,7 @@ final class EvidencePermit extends JournalModel implements ProjectOwned
         Project $project,
         PermittedLine $line,
         ActorReference $runner,
-        PermitLimits $limits,
+        PermitLimit $limits,
         ShellRequest|null $request,
         array $candidateRules,
     ): self {
@@ -177,7 +177,7 @@ final class EvidencePermit extends JournalModel implements ProjectOwned
         Project $project,
         PermittedLine $line,
         ActorReference $runner,
-        PermitLimits $limits,
+        PermitLimit $limits,
         ShellRequest|null $request,
         array $candidateRules,
     ): void {

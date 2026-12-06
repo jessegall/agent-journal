@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Hooks\Ticks;
 
 use App\States\Engine\Ticks\TickContext;
-use App\States\Engine\Support\Ticks\TickCommands;
+use App\States\Engine\Support\Ticks\TickCommandList;
 use Closure;
 
 /**
@@ -20,14 +20,14 @@ final class TickScript
     public array $ticks = [];
 
     /**
-     * @var array<string, Closure(TickContext): TickCommands> what a subject's tick does; none means it asks for nothing
+     * @var array<string, Closure(TickContext): TickCommandList> what a subject's tick does; none means it asks for nothing
      */
     public array $scripts = [];
 
-    public function tick(string $subject, TickContext $tick): TickCommands
+    public function tick(string $subject, TickContext $tick): TickCommandList
     {
         $this->ticks[$subject][] = $tick;
 
-        return isset($this->scripts[$subject]) ? ($this->scripts[$subject])($tick) : TickCommands::none();
+        return isset($this->scripts[$subject]) ? ($this->scripts[$subject])($tick) : TickCommandList::none();
     }
 }

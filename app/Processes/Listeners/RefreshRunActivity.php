@@ -7,7 +7,7 @@ namespace App\Processes\Listeners;
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
 use App\Processes\Events\OutputChunkCommitted;
-use App\Processes\RunUpdates;
+use App\Processes\RunUpdateSender;
 use App\Resolvers\Processes\SegmentRunResolver;
 use App\Support\Resolver\Attributes\Resolver;
 
@@ -19,7 +19,7 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class RefreshRunActivity implements Listener
 {
     public function __construct(
-        private RunUpdates $updates,
+        private RunUpdateSender $updates,
         #[Resolver]
         private SegmentRunResolver $segmentRunResolver,
     ) {}

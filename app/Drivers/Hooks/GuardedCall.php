@@ -43,7 +43,7 @@ final readonly class GuardedCall implements DriverCall
 
     private static function observation(HookReply $reply, AgentTextRenderer $texts): DriverReply
     {
-        return DriverReplies::observation(HookEvent::SessionStart, $reply, $texts);
+        return DriverReplyShape::observation(HookEvent::SessionStart, $reply, $texts);
     }
 
     /**
@@ -70,7 +70,7 @@ final readonly class GuardedCall implements DriverCall
 
         return new self(
             new ToolFinished($hook, $finishedTool),
-            fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplies::observation(
+            fn (HookReply $reply, AgentTextRenderer $texts) => DriverReplyShape::observation(
                 HookEvent::PostToolUse,
                 $reply,
                 $texts,

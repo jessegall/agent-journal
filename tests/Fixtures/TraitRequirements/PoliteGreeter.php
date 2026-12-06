@@ -7,7 +7,7 @@ namespace Tests\Fixtures\TraitRequirements;
 /**
  * Uses the greeting trait and implements what it needs.
  */
-final class PoliteGreeter implements Greets
+final class PoliteGreeter implements Greet
 {
     use SaysHello;
 

@@ -13,7 +13,6 @@ declare(strict_types=1);
 use App\Bus\CommandName;
 use App\Mcp\Support\McpCatalogue;
 use App\Providers\DomainEventServiceProvider;
-use App\Support\Bootstrap\CoreListenerFolders;
 use App\Support\Reflection\Reflector;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Routing\Route;

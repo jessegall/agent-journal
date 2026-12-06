@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 
 /**
@@ -22,7 +22,7 @@ final class InterfaceLocation
      */
     public static function misplacedIn(array $folders): array
     {
-        $paths = array_values(array_filter(DomainFiles::in($folders), fn (string $path) => ! self::isPlaced($path)));
+        $paths = array_values(array_filter(DomainFileReader::in($folders), fn (string $path) => ! self::isPlaced($path)));
         $misplacedInterfaces = ScanCache::findings(new InterfacesDeclared(), $paths);
         sort($misplacedInterfaces);
 

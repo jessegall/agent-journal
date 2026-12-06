@@ -13,7 +13,7 @@ use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * The owner opens a document at its History tab, by its own address.
@@ -45,7 +45,7 @@ final class DocumentsControllerDocumentHistoryGetTest extends GuardedRouteEntryT
         $journal->owner()->installProfiles();
 
         $document = $journal->run(
-            new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),
+            new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjectFactory::local()->id),
         )->get();
 
         return RouteCall::as(Caller::User)

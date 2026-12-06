@@ -8,7 +8,7 @@ use App\Access\Contracts\ReadGrant;
 use App\Mcp\Contracts\McpCall;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\Reads\ReadOnlyTransaction;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Support\Reads\Data\ReadRequest;
 use App\Support\Reads\ReadOnlyRange;
 use Laravel\Mcp\Request;
@@ -31,7 +31,7 @@ abstract class JournalReadTool extends JournalTool
     /**
      * The read a call of the tool makes with its arguments.
      */
-    public function readRequest(ToolArguments $arguments): ReadRequest
+    public function readRequest(ToolArgumentSet $arguments): ReadRequest
     {
         return new ReadRequest($this->name());
     }
@@ -39,7 +39,7 @@ abstract class JournalReadTool extends JournalTool
     /**
      * The read of one record, targeted at the record the id argument names so a grant scoped to it admits it.
      */
-    protected function recordReadRequest(ToolArguments $arguments, string $idArgument): ReadRequest
+    protected function recordReadRequest(ToolArgumentSet $arguments, string $idArgument): ReadRequest
     {
         return ReadRequest::forRecord($this->name(), $idArgument, $arguments->ulid($idArgument));
     }
@@ -65,7 +65,7 @@ abstract class JournalReadTool extends JournalTool
     /**
      * The tool's answer to the read its arguments ask for.
      */
-    abstract protected function read(ToolArguments $arguments): ToolResult;
+    abstract protected function read(ToolArgumentSet $arguments): ToolResult;
 
     private function readWithinRange(
         Request $request,
@@ -82,7 +82,7 @@ abstract class JournalReadTool extends JournalTool
         );
     }
 
-    private function readInTransaction(ReadOnlyTransaction $transaction, ToolArguments $arguments): ToolResult
+    private function readInTransaction(ReadOnlyTransaction $transaction, ToolArgumentSet $arguments): ToolResult
     {
         return $transaction->run(fn () => $this->read($arguments));
     }

@@ -6,7 +6,7 @@ namespace Domain\Chat\Http\Controllers;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use Domain\Chat\Dtos\QuestionAnswerInput;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Illuminate\Http\RedirectResponse;
@@ -17,7 +17,7 @@ use Illuminate\Http\RedirectResponse;
 final readonly class AnswerQuestionController
 {
     #[DispatchesCommand(AnswerQuestionCommand::class)]
-    public function __invoke(QuestionAnswerInput $input, CommandBus $commands, PageActionResponses $responses): RedirectResponse
+    public function __invoke(QuestionAnswerInput $input, CommandBus $commands, PageActionResponder $responses): RedirectResponse
     {
         $commands->run(new AnswerQuestionCommand($input->questionId, $input->answer));
 

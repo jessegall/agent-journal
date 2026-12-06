@@ -9,7 +9,7 @@ use App\Settings\Contracts\EnabledSettingsGroup;
 use App\Settings\Contracts\SettingsRepository;
 use App\Settings\DisabledSettingsGroup;
 use Domain\Reporting\Http\Pages\Data\ReporterSwitchData;
-use Domain\Reporting\Settings\ReporterSettings;
+use Domain\Reporting\Settings\ReporterConfiguration;
 use Illuminate\Container\Attributes\Scoped;
 use Spatie\LaravelData\Optional;
 
@@ -21,7 +21,7 @@ final class ReporterSwitchResolver extends PageDataResolver
 {
     public function __construct(
         private readonly SettingsRepository $values,
-        private readonly ReporterSettings $settings,
+        private readonly ReporterConfiguration $settings,
     ) {}
 
     protected function resolveValue(): ReporterSwitchData

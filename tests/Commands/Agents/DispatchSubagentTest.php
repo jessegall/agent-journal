@@ -22,7 +22,7 @@ use App\Profiles\Dtos\RefusedGrant;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Inboxes\InboxMemberResolver;
-use Tests\Fixtures\Profiles\TestProposals;
+use Tests\Fixtures\Profiles\TestProposal;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -110,8 +110,8 @@ final class DispatchSubagentTest extends TestCase
     private function profileWithoutStarts(): string
     {
         $refusal = new RefusedGrant(AgentPolicy::class, AccessType::Create);
-        $profile = TestProposals::profile('no-starts', ProfileBase::writingSubagent(), refusedGrants: [$refusal]);
-        $this->journal->activatedProfile(TestProposals::of($profile));
+        $profile = TestProposal::profile('no-starts', ProfileBase::writingSubagent(), refusedGrants: [$refusal]);
+        $this->journal->activatedProfile(TestProposal::of($profile));
 
         return 'no-starts';
     }

@@ -10,7 +10,7 @@ use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Contracts\Documents\DocumentRepository as DocumentResolverContract;
 use Domain\Documents\Contracts\Drafts\DraftRepository;
 use Domain\Documents\Data\CloseCard;
-use Domain\Documents\Data\DocumentFilters;
+use Domain\Documents\Data\DocumentFilter;
 use Domain\Documents\Data\DocumentView;
 use Domain\Documents\Data\PublicationCard;
 use Domain\Documents\Data\PublicationList;
@@ -47,7 +47,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
         private DocumentResolver $documentResolver,
     ) {}
 
-    public function list(DocumentFilters $filters): PublicationList
+    public function list(DocumentFilter $filters): PublicationList
     {
         $size = $filters->pageSize()->records;
         $searched = $filters->revisions ? 'revisions' : 'currentRevision';
@@ -99,7 +99,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
     /**
      * @return Builder<Document>
      */
-    private function matching(DocumentFilters $filters): Builder
+    private function matching(DocumentFilter $filters): Builder
     {
         $words = $filters->searchWords();
 
@@ -208,7 +208,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
      * @param  Collection<int, Document>  $page
      * @return Collection<int, mixed>
      */
-    private function recordsOf(Collection $page, DocumentFilters $filters, string $searched): Collection
+    private function recordsOf(Collection $page, DocumentFilter $filters, string $searched): Collection
     {
         if (! $filters->searches()) {
             return $page->map(fn (Document $document) => $document->card);
@@ -246,7 +246,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
     private function publicationPage(
         ModelCollection $documents,
         Builder $matches,
-        DocumentFilters $filters,
+        DocumentFilter $filters,
         int $size,
         string $searched,
     ): PublicationList {

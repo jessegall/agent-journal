@@ -24,7 +24,7 @@ final class ReporterFixturesTest extends TestCase
         $until = CarbonImmutable::parse('2026-12-05 12:00');
         $this->journal->owner()->createAgent('Reporter', 'reporter');
 
-        $run = $this->journal->fixtures(ReporterFixtures::class)->run('Reporter', $from, $until)->runOf('Reporter');
+        $run = $this->journal->fixtures(ReporterFixtureBuilder::class)->run('Reporter', $from, $until)->runOf('Reporter');
 
         $this->assertSame(ReporterRunStatus::Running, $run->status);
         $this->assertTrue($run->window_from->equalTo($from));
@@ -37,7 +37,7 @@ final class ReporterFixturesTest extends TestCase
         $reportId = strtolower((string) Str::ulid());
         $this->journal->owner()->createAgent('Reporter', 'reporter');
 
-        $run = $this->journal->fixtures(ReporterFixtures::class)
+        $run = $this->journal->fixtures(ReporterFixtureBuilder::class)
             ->run('Reporter', $until->subHours(4), $until)
             ->filed('Reporter', $reportId)
             ->runOf('Reporter');

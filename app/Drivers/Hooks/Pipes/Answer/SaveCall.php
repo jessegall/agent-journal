@@ -8,10 +8,10 @@ use App\Bus\Contracts\Pipe;
 use App\Drivers\Hooks\CallStages\RenderedCall;
 use App\Drivers\Hooks\DriverReply;
 use App\Drivers\Models\HookCall;
-use App\Drivers\Support\Storage\Data\RecordedSteps;
+use App\Drivers\Support\Storage\Data\RecordedStepList;
 use App\Records\Models\Link;
 use App\Resolvers\Agents\PendingAgentMessageResolver;
-use App\States\StateTypes;
+use App\States\StateTypeRegistryCache;
 use App\Support\Resolver\Attributes\Locked;
 
 /**
@@ -21,7 +21,7 @@ use App\Support\Resolver\Attributes\Locked;
 final readonly class SaveCall implements Pipe
 {
     public function __construct(
-        private StateTypes $types,
+        private StateTypeRegistryCache $types,
         #[Locked]
         private PendingAgentMessageResolver $pendingAgentMessageResolver,
     ) {}
@@ -60,7 +60,7 @@ final readonly class SaveCall implements Pipe
         $call = new HookCall();
 
         $recordedAs = $rendered->reply->recordedAs($hookReply->decision->replyType());
-        $recordedSteps = RecordedSteps::of($hookReply->steps);
+        $recordedSteps = RecordedStepList::of($hookReply->steps);
 
         $call->recordFor(
             $rendered->call->identity,

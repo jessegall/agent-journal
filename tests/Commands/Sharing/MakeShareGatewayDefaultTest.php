@@ -10,7 +10,7 @@ use App\Sharing\Commands\MakeShareGatewayDefault\MakeShareGatewayDefaultCommand;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Exceptions\GatewayNotSetUp;
 use App\Sharing\Models\ShareAudit;
-use App\Sharing\Support\Gateways\Data\GatewaySettings;
+use App\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
 use App\Sharing\Support\ShareGatewayRegistry;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -55,7 +55,7 @@ final class MakeShareGatewayDefaultTest extends SharingTestCase
         $previous = $this->journal->gatewayRevision(FakeShareGateway::settings());
         $this->makeDefault($previous->id);
         $origin = FakeShareGateway::PUBLIC_ORIGIN;
-        $unready = new GatewaySettings(UnconfiguredShareGateway::KEY, '1.0.0', 'fake.test', $origin, 8100, []);
+        $unready = new GatewayConfigurationPin(UnconfiguredShareGateway::KEY, '1.0.0', 'fake.test', $origin, 8100, []);
         $chosen = $this->journal->gatewayRevision($unready);
 
         $this->assertThrows(fn () => $this->makeDefault($chosen->id), GatewayNotSetUp::class);

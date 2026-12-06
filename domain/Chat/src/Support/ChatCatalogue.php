@@ -10,7 +10,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
 use App\Inboxes\Contracts\InboxEligibility;
 use App\Inboxes\Contracts\InboxRepository;
-use App\Inboxes\Dtos\InboxMembers;
+use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Enums\InboxPermission;
 use App\Messages\Exceptions\InboxUnavailable;
@@ -48,7 +48,7 @@ final readonly class ChatCatalogue
      */
     public function existingOf(array $members): Option
     {
-        $inbox = InboxResolver::addressedTo(InboxMembers::of($members))->optional()->resolve();
+        $inbox = InboxResolver::addressedTo(InboxMemberGroup::of($members))->optional()->resolve();
 
         return $inbox->filter(self::isChat(...));
     }

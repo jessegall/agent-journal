@@ -16,7 +16,7 @@ use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * The owner files a new document from the library.
@@ -47,7 +47,7 @@ final class CreateDocumentPageControllerCreateDocumentPostTest extends GuardedRo
             'title' => 'Design',
             'abstract' => '',
             'body' => '# Design',
-        ], headers: [SelectProject::HEADER => TestProjects::local()->id])->assertSessionHasErrors(['abstract' => $expected]);
+        ], headers: [SelectProject::HEADER => TestProjectFactory::local()->id])->assertSessionHasErrors(['abstract' => $expected]);
 
         $this->journal->assertNothingDispatched();
     }
@@ -57,7 +57,7 @@ final class CreateDocumentPageControllerCreateDocumentPostTest extends GuardedRo
         $journal->owner();
 
         return RouteCall::as(Caller::User)
-            ->headers([SelectProject::HEADER => TestProjects::local()->id])
+            ->headers([SelectProject::HEADER => TestProjectFactory::local()->id])
             ->payload(['title' => 'Design', 'abstract' => 'The plan.', 'body' => '# Design'])
             ->reply(CreateDocumentCommand::class, new CreatedRecord(
                 strtolower((string) Str::ulid()),

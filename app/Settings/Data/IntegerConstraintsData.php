@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Settings\Data;
 
-use App\Settings\Contracts\CatalogueConstraints;
+use App\Settings\Contracts\CatalogueConstraint;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -13,7 +13,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The smallest and largest whole number a setting accepts.
  */
 #[TypeScript]
-final class IntegerConstraintsData extends Data implements CatalogueConstraints
+final class IntegerConstraintsData extends Data implements CatalogueConstraint
 {
     public function __construct(
         public readonly int $minimum,

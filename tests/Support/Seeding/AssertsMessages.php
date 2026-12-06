@@ -12,7 +12,7 @@ use App\Notifications\Enums\NotificationSourceType;
 use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
 use App\Notifications\NotificationDelivery;
-use App\Notifications\NotificationScopes;
+use App\Notifications\NotificationScopeKeyFactory;
 use App\Processes\Queries\RunNotificationTargetQuery;
 use App\Resolvers\Notifications\NotificationReceiptResolver;
 use App\Resolvers\Notifications\NotificationScopeResolver;
@@ -133,6 +133,6 @@ trait AssertsMessages
 
     private function scopeOf(ActorReference $actor): NotificationScope
     {
-        return NotificationScopeResolver::for($this->app->make(NotificationScopes::class)->keyFor($actor), $actor)->optional()->resolve()->get();
+        return NotificationScopeResolver::for($this->app->make(NotificationScopeKeyFactory::class)->keyFor($actor), $actor)->optional()->resolve()->get();
     }
 }

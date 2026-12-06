@@ -14,7 +14,7 @@ use App\Resolvers\Profiles\ProfileRevisionResolver;
 use App\Resolvers\Profiles\Scopes\CurrentProfileRevisionScope;
 use App\Resolvers\Profiles\Scopes\NumberedProfileRevisionScope;
 use App\Resolvers\Profiles\Scopes\ProfileKeyScope;
-use App\Scripts\Contracts\ProfileScripts;
+use App\Scripts\Contracts\ProfileScriptReader;
 use App\Sessions\Contracts\ProfileRepository as ProfileRepositoryContract;
 use App\Sessions\Exceptions\ProfileRetired;
 use App\Support\Resolver\Attributes\Resolver;
@@ -22,7 +22,7 @@ use App\Support\Resolver\Attributes\Resolver;
 /**
  * Reads profiles from their stored revisions: the current revision of a profile that is not retired.
  */
-final readonly class ProfileRepository implements ProfileRepositoryContract, ProfileScripts
+final readonly class ProfileRepository implements ProfileRepositoryContract, ProfileScriptReader
 {
     public function __construct(
         #[Resolver]

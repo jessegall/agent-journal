@@ -10,7 +10,7 @@ use App\Processes\Enums\ShellDialect;
 use App\Shell\Dtos\Classification;
 use App\Shell\Enums\ShellClass;
 use App\Shell\Enums\ShellType;
-use App\Shell\PackageScripts;
+use App\Shell\PackageScriptFinder;
 use App\Support\Syntax\TreeParser;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
@@ -19,7 +19,7 @@ use Tests\TestCase;
 /**
  * A composer or npm script is classified by what its body runs, never by its name.
  */
-#[TestsMachinery(PackageScripts::class)]
+#[TestsMachinery(PackageScriptFinder::class)]
 final class PackageScriptsTest extends TestCase
 {
     use RefreshHookDatabase;
@@ -61,12 +61,12 @@ final class PackageScriptsTest extends TestCase
 
     public function test_a_changed_body_gives_a_new_digest(): void
     {
-        $before = $this->app->make(PackageScripts::class)->bodyOf(
+        $before = $this->app->make(PackageScriptFinder::class)->bodyOf(
             'npm',
             'check',
             $this->project(['check' => 'vp check']),
         )[0]->binding->digest;
-        $after = $this->app->make(PackageScripts::class)->bodyOf(
+        $after = $this->app->make(PackageScriptFinder::class)->bodyOf(
             'npm',
             'check',
             $this->project(['check' => 'vp check --fix']),

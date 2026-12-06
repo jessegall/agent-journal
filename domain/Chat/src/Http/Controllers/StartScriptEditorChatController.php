@@ -6,7 +6,7 @@ namespace Domain\Chat\Http\Controllers;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use App\Profiles\ProfileKey;
 use Domain\Chat\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
 use Illuminate\Http\RedirectResponse;
@@ -17,7 +17,7 @@ final readonly class StartScriptEditorChatController
     public function __invoke(
         string $profile,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $commands->run(new StartScriptEditorChatCommand(ProfileKey::fromString($profile)));
 

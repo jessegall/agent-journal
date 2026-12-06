@@ -26,7 +26,7 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Sharing\FakeShareGateway;
 use Tests\Support\Sharing\UnconfiguredShareGateway;
 use Tests\Support\Sharing\UsesSecretsFolder;
-use Tests\Support\TestActors;
+use Tests\Support\TestActorFactory;
 
 /**
  * The owner configures a gateway as numbered settings revisions: a second revision leaves earlier shares on the first,
@@ -58,7 +58,7 @@ final class ConfigureShareGatewayTest extends SharingTestCase
         $first = $this->configure(FakeShareGateway::KEY, false);
 
         $share = $this->grantForADay(
-            TestActors::record('binders.binder', 1),
+            TestActorFactory::record('binders.binder', 1),
             ShareGatewayConfiguration::query()->findOrFail($first->configurationId),
         );
 

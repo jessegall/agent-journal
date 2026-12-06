@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Scripts\Jobs;
 
-use App\Bus\Contracts\JournalCommands;
+use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use App\Scripts\Commands\AdvanceScriptTestStep\AdvanceScriptTestStepCommand;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -18,7 +18,7 @@ final class AdvanceScriptTest implements ShouldQueue
 
     public function __construct(public readonly string $runId) {}
 
-    public function handle(JournalCommands $journal): void
+    public function handle(JournalCommandDispatcher $journal): void
     {
         do {
             $command = new AdvanceScriptTestStepCommand($this->runId);

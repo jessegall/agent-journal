@@ -8,7 +8,7 @@ use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Services\Data\ServicesPageData;
 use App\Http\Requests\Services\Enums\ServiceGroup;
 use App\Http\Requests\Settings\SettingsRequest;
-use App\Http\ServiceReports;
+use App\Http\ServiceReport;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -21,7 +21,7 @@ final class ServiceReportsResolver extends PageDataResolver
 {
     public const string SECTION = 'services';
 
-    public function __construct(private readonly SettingsRequest $settings, private readonly ServiceReports $reports) {}
+    public function __construct(private readonly SettingsRequest $settings, private readonly ServiceReport $reports) {}
 
     /**
      * @return list<ServicesPageData>|null

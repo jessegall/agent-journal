@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Resources;
 
-use App\Profiles\Data\ProfileDriverDefaults;
+use App\Profiles\Data\ProfileDriverDefaultSet;
 use App\Profiles\ProfileKey;
 use Spatie\LaravelData\Optional;
 use Spatie\LaravelData\Resource;
@@ -20,6 +20,6 @@ final class ProfileResource extends Resource
         public readonly ProfileKey $key,
         public readonly string $label,
         public readonly string $description,
-        public readonly ProfileDriverDefaults|Optional $driverDefaults = new Optional(),
+        public readonly ProfileDriverDefaultSet|Optional $driverDefaults = new Optional(),
     ) {}
 }

@@ -7,7 +7,7 @@ namespace Domain\Tasks\Mcp\Tools;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Concerns\CreatesInSelectedProject;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Projects\Contracts\ProjectDestination;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Enums\TaskTextLimit;
@@ -38,7 +38,7 @@ final class CreateTaskTool extends TaskWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): CreateTaskCommand
+    protected function command(ToolArgumentSet $arguments): CreateTaskCommand
     {
         $title = $arguments->text('title');
         $brief = $arguments->text('brief');

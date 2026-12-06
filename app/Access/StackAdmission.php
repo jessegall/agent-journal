@@ -10,7 +10,7 @@ use App\Access\StateEvents\StateEventScope;
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\AdvisoryLock;
 use App\Bus\Transaction;
-use App\States\Contracts\Work\ActorStackSessions;
+use App\States\Contracts\Work\ActorStackSessionReader;
 use App\States\Data\StackTarget;
 use App\Support\StackOperationDeadline;
 use Closure;
@@ -31,7 +31,7 @@ final class StackAdmission implements StackAdmissionContract
     public function __construct(
         private readonly DatabaseManager $databases,
         private readonly AdvisoryLock $lock,
-        private readonly ActorStackSessions $stackSessions,
+        private readonly ActorStackSessionReader $stackSessions,
         private readonly CurrentActor $actors,
         private readonly EngineTargetAccess $engine,
         private readonly StateEventScope $eventScope,

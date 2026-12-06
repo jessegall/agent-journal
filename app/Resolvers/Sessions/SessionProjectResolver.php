@@ -16,7 +16,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static SessionProjectResolver<Option<SessionProject>> & OptionResolver<SessionProject> optionalById(string $id)
  * @method static SessionProjectResolver<Collection<int, SessionProject>> & CollectionResolver<SessionProject> manyById(string ...$ids)
  * @method static SessionProjectResolver<LengthAwarePaginator<int, SessionProject>> & PaginatorResolver<SessionProject> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecords<SessionProject, SessionProjectResolver<SessionProject> & RecordResolver<SessionProject>, SessionProjectResolver<Option<SessionProject>> & OptionResolver<SessionProject>, SessionProjectResolver<Collection<int, SessionProject>> & CollectionResolver<SessionProject>, SessionProjectResolver<LengthAwarePaginator<int, SessionProject>> & PaginatorResolver<SessionProject>> forSession(string $sessionId)
+ * @method static ScopedRecordSelection<SessionProject, SessionProjectResolver<SessionProject> & RecordResolver<SessionProject>, SessionProjectResolver<Option<SessionProject>> & OptionResolver<SessionProject>, SessionProjectResolver<Collection<int, SessionProject>> & CollectionResolver<SessionProject>, SessionProjectResolver<LengthAwarePaginator<int, SessionProject>> & PaginatorResolver<SessionProject>> forSession(string $sessionId)
  * @method static SessionProjectResolver<list<string>> holderSessionIds(string $projectId)
  * @method static SessionProjectResolver<bool> hasVersion(SessionProjectVersion $version)
  * @method static SessionProjectResolver<bool> hasProject(string $sessionId, string $projectId)
@@ -50,9 +50,9 @@ class SessionProjectResolver extends ModelResolver implements SubjectResolver
     /**
      * The session's projects, the one it starts in first.
      *
-     * @return ScopedRecords<SessionProject, SessionProjectResolver<SessionProject> & RecordResolver<SessionProject>, SessionProjectResolver<Option<SessionProject>> & OptionResolver<SessionProject>, SessionProjectResolver<Collection<int, SessionProject>> & CollectionResolver<SessionProject>, SessionProjectResolver<LengthAwarePaginator<int, SessionProject>> & PaginatorResolver<SessionProject>>
+     * @return ScopedRecordSelection<SessionProject, SessionProjectResolver<SessionProject> & RecordResolver<SessionProject>, SessionProjectResolver<Option<SessionProject>> & OptionResolver<SessionProject>, SessionProjectResolver<Collection<int, SessionProject>> & CollectionResolver<SessionProject>, SessionProjectResolver<LengthAwarePaginator<int, SessionProject>> & PaginatorResolver<SessionProject>>
      */
-    protected static function scopeForSession(string $sessionId): ScopedRecords
+    protected static function scopeForSession(string $sessionId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofSession($sessionId)->mainFirst());
     }

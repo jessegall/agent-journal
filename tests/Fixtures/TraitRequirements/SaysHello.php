@@ -7,9 +7,9 @@ namespace Tests\Fixtures\TraitRequirements;
 use App\Domains\Bootstrap\Attributes\Rules\RequiresInterface;
 
 /**
- * A trait that needs its class to implement Greets.
+ * A trait that needs its class to implement Greet.
  */
-#[RequiresInterface(Greets::class)]
+#[RequiresInterface(Greet::class)]
 trait SaysHello
 {
     public function hello(): string

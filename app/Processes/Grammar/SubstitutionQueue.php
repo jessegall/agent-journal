@@ -6,7 +6,7 @@ namespace App\Processes\Grammar;
 
 use App\Processes\Grammar\Exceptions\NoSubstitutionFound;
 use App\Processes\Grammar\Lines\ShellSource;
-use App\Processes\Grammar\Unparsed\UnparsedSubstitutions;
+use App\Processes\Grammar\Unparsed\UnparsedSubstitutionWord;
 
 /**
  * The segments of a word still to search for substitutions, in reading order, and the substitution found last, which
@@ -19,7 +19,7 @@ final readonly class SubstitutionQueue
      */
     private function __construct(public int $owner, public array $pending, public ShellSource|null $found) {}
 
-    public static function of(UnparsedSubstitutions $toParse): self
+    public static function of(UnparsedSubstitutionWord $toParse): self
     {
         return new self($toParse->owner, PendingSegment::allOf($toParse), null);
     }

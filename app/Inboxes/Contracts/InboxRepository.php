@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Inboxes\Contracts;
 
 use App\Actors\ActorReference;
-use App\Inboxes\Dtos\InboxMembers;
+use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Exceptions\InboxUnavailable;
 
@@ -18,12 +18,12 @@ interface InboxRepository
     /**
      * The inbox the member set's address names, only while the current actor is attached to it; none otherwise.
      */
-    public function addressedTo(InboxMembers $members): Inbox|null;
+    public function addressedTo(InboxMemberGroup $members): Inbox|null;
 
     /**
      * The oldest inbox whose current members are exactly these, locked for update; none when no inbox has them.
      */
-    public function oldestWithExactly(InboxMembers $members): Inbox|null;
+    public function oldestWithExactly(InboxMemberGroup $members): Inbox|null;
 
     /**
      * The members attached now to an inbox the current actor is attached to.

@@ -9,7 +9,7 @@ use App\Http\Pages\ReaderPage\ReaderPage;
 use App\Support\Assign\Data\AssignmentData;
 use App\Support\MarkdownText;
 use Domain\Tasks\Data\TaskActionsData;
-use Domain\Tasks\Data\TaskDetails;
+use Domain\Tasks\Data\TaskDetail;
 use Domain\Tasks\Data\TaskExecution;
 use Domain\Tasks\Data\TaskRunnerData;
 use Domain\Tasks\Data\TaskText;
@@ -60,7 +60,7 @@ final class TaskPageTargetData extends Data
      * @param  list<ChildPageTabData>  $tabs
      */
     public static function fromDetails(
-        TaskDetails $details,
+        TaskDetail $details,
         TaskActionsData $actions,
         string|null $planLabel,
         TaskWaitsData $waits,
@@ -99,7 +99,7 @@ final class TaskPageTargetData extends Data
         return self::from($payloads);
     }
 
-    private static function briefHtml(TaskDetails $details): string
+    private static function briefHtml(TaskDetail $details): string
     {
         if (! $details->text instanceof TaskText) {
             return '';

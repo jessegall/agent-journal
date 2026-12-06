@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Machinery;
 
-use App\Bus\PendingFactDeliveries;
+use App\Bus\PendingFactDeliverer;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Records\Enums\FactDeliveryStatus;
 use App\Records\Models\PendingFactDelivery;
@@ -107,7 +107,7 @@ final class RecordChatMarkTest extends TestCase
         ActivityMark::query()->delete();
         ChatMessage::query()->where('inbox_id', $chat)->where('type', ChatMessageType::Event)->delete();
         PendingFactDelivery::query()->update(['status' => FactDeliveryStatus::Pending, 'fields' => '{"values": {}}', 'due_at' => now()]);
-        $deliveries = $this->app->make(PendingFactDeliveries::class);
+        $deliveries = $this->app->make(PendingFactDeliverer::class);
 
         $deliveries->deliverDue(10);
 

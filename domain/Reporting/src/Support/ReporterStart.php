@@ -17,7 +17,7 @@ use App\Support\Time\Contracts\ServerClock;
 use Carbon\CarbonImmutable;
 use Domain\Reporting\Exceptions\ReporterUnavailable;
 use Domain\Reporting\Resolvers\ReporterRunResolver;
-use Domain\Reporting\Settings\ReporterSettings;
+use Domain\Reporting\Settings\ReporterConfiguration;
 
 /**
  * What the next reporter starts with, read from the reporter's settings: the provider, its signed-in account, the
@@ -28,7 +28,7 @@ final readonly class ReporterStart
     public const string AGENT_NAME = 'Reporter';
 
     public function __construct(
-        private ReporterSettings $settings,
+        private ReporterConfiguration $settings,
         private SettingsRepository $values,
         private AccountList $accounts,
         private DriverService $drivers,

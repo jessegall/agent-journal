@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Support;
 
-use App\Bus\Contracts\JournalCommands;
+use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use Domain\Integrations\Commands\HandOverGithubLogin\HandOverGithubLoginCommand;
 use Domain\Integrations\Dtos\VerifiedCredential;
@@ -14,7 +14,7 @@ use Domain\Integrations\Dtos\VerifiedCredential;
  */
 final readonly class GithubLoginHandover
 {
-    public function __construct(private JournalCommands $dispatchers, private string $codeDigest) {}
+    public function __construct(private JournalCommandDispatcher $dispatchers, private string $codeDigest) {}
 
     public function __invoke(VerifiedCredential $credential): void
     {

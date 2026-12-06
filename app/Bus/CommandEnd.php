@@ -12,7 +12,7 @@ use Closure;
  */
 final readonly class CommandEnd implements CommandEndContract
 {
-    public function __construct(private CommandTargets $targets) {}
+    public function __construct(private CommandTargetAuthorizer $targets) {}
 
     public function finish(CommandCall $call, Closure $handler): mixed
     {

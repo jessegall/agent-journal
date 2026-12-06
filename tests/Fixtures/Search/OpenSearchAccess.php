@@ -8,7 +8,7 @@ use App\Actors\ActorReference;
 use App\Search\Contracts\SearchAccess;
 use App\Search\Data\OpenAction;
 use App\Search\Data\RecordLocation;
-use App\Search\Dtos\AdmittedConstraints;
+use App\Search\Dtos\AdmittedConstraint;
 use App\Search\Dtos\SearchReader;
 use App\Support\Reads\Data\ReadRequest;
 
@@ -27,9 +27,9 @@ final class OpenSearchAccess implements SearchAccess
         return true;
     }
 
-    public function constraints(SearchReader $reader): AdmittedConstraints
+    public function constraints(SearchReader $reader): AdmittedConstraint
     {
-        return AdmittedConstraints::unrestricted();
+        return AdmittedConstraint::unrestricted();
     }
 
     public function admitsOpen(SearchReader $reader, string $recordId): bool

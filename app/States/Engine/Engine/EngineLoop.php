@@ -41,7 +41,7 @@ final class EngineLoop
         private readonly Sleeper $sleeper,
         private readonly LoopTimeout $loopTimeout,
         private readonly EnginePass $pass,
-        private readonly EngineSettings $settings,
+        private readonly EngineConfiguration $settings,
         private readonly Container $container,
         private readonly DatabaseManager $databases,
         private readonly LoggerInterface $log,

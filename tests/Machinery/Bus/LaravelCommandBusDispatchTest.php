@@ -23,7 +23,7 @@ use Tests\Fixtures\Modules\Cards\Exceptions\DealFailed;
 use Tests\Fixtures\Modules\Notes\Commands\ClearNotes\ClearNotesCommand;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
 use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 
 /**
  * The command bus: a registered command's result comes back unchanged, an unregistered one is refused, nesting stops
@@ -38,7 +38,7 @@ final class LaravelCommandBusDispatchTest extends CommandBusTestCase
     public function test_every_registered_command_has_its_handler_and_its_result_comes_back_unchanged(): void
     {
         $this->installCommandModules();
-        $this->journal->actAsUserId(TestIds::of(1));
+        $this->journal->actAsUserId(TestId::of(1));
         $bus = $this->app->make(CommandBus::class);
 
         $this->assertInstanceOf(LaravelCommandBus::class, $bus);
@@ -94,7 +94,7 @@ final class LaravelCommandBusDispatchTest extends CommandBusTestCase
     public function test_an_unregistered_command_is_refused_before_anything_runs(): void
     {
         $this->installCommandModules();
-        $this->journal->actAsUserId(TestIds::of(1));
+        $this->journal->actAsUserId(TestId::of(1));
 
         $this->expectException(CommandNotRegistered::class);
 
@@ -115,7 +115,7 @@ final class LaravelCommandBusDispatchTest extends CommandBusTestCase
     private function cardBus(): CommandBus
     {
         $this->installCommandModules();
-        $this->journal->actAsUserId(TestIds::of(1));
+        $this->journal->actAsUserId(TestId::of(1));
 
         return $this->app->make(CommandBus::class);
     }

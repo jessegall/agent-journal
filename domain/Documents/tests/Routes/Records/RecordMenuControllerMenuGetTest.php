@@ -13,7 +13,7 @@ use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\RouteCall;
 use Tests\Support\Entries\RouteEntryTestCase;
 use Tests\Support\Seeding\TestJournal;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 #[TestsRoute('GET', 'records.menu')]
 final class RecordMenuControllerMenuGetTest extends RouteEntryTestCase
@@ -37,7 +37,7 @@ final class RecordMenuControllerMenuGetTest extends RouteEntryTestCase
             'Published',
             'Description',
             '# Body',
-            TestProjects::local()->id,
+            TestProjectFactory::local()->id,
         ))->get();
 
         return RouteCall::as(Caller::User)->query([

@@ -30,8 +30,8 @@ final readonly class BoundaryChecker
      */
     public function __construct(
         private array $entries,
-        private ProjectRoots $roots,
-        private BoundaryRoots|null $extraRoots = null,
+        private ProjectRootList $roots,
+        private BoundaryRootList|null $extraRoots = null,
     ) {}
 
     /**

@@ -7,7 +7,7 @@ namespace Domain\Integrations\Tests\Commands;
 use App\Bus\Enums\CommandEntry;
 use App\Projects\Data\CloneProgressData;
 use Domain\Integrations\Commands\RecordGithubCloneProgress\RecordGithubCloneProgressCommand;
-use Domain\Integrations\Tests\Fixtures\IntegrationFixtures;
+use Domain\Integrations\Tests\Fixtures\IntegrationFixtureBuilder;
 use Domain\Integrations\Tests\TestCase;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -21,7 +21,7 @@ final class RecordGithubCloneProgressTest extends TestCase
     public function test_it_records_the_transfer_the_projects_page_displays(): void
     {
         Queue::fake();
-        $import = $this->journal->owner()->fixtures(IntegrationFixtures::class)
+        $import = $this->journal->owner()->fixtures(IntegrationFixtureBuilder::class)
             ->githubAccount('Owner')->githubImport('Owner', credential: 'one-use');
         $progress = CloneProgressData::from(['percent' => 42, 'received' => '8.15 MiB']);
 

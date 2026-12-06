@@ -14,7 +14,7 @@ use App\Shell\Enums\RequestStatus;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\ShellRequest;
-use Tests\Fixtures\Processes\AcmeDeclarations;
+use Tests\Fixtures\Processes\AcmeDeclaration;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -39,7 +39,7 @@ final class ReviseRuleProposalTest extends TestCase
     public function test_the_author_revises_to_revision_two_and_another_agent_cannot(): void
     {
         $request = $this->openRequest('agent-1', RequestPauseReason::UnknownCommand);
-        $receipt = $this->propose('agent-1', $request, 'request-1', AcmeDeclarations::proposedVerify());
+        $receipt = $this->propose('agent-1', $request, 'request-1', AcmeDeclaration::proposedVerify());
 
         $this->assertThrows(
             fn () => $this->revise('agent-2', $receipt->proposalId, 1),
@@ -59,7 +59,7 @@ final class ReviseRuleProposalTest extends TestCase
 
     private function revise(string $agentId, string $proposalId, int $expectedRevision): ProposalReceipt
     {
-        $command = new ReviseRuleProposalCommand($proposalId, $expectedRevision, AcmeDeclarations::proposedVerify());
+        $command = new ReviseRuleProposalCommand($proposalId, $expectedRevision, AcmeDeclaration::proposedVerify());
 
         return $this->journal->runAsAgentId($agentId, $command);
     }

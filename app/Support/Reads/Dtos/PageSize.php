@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Reads\Dtos;
 
-use App\Support\Reads\ReadSettings;
+use App\Support\Reads\ReadConfiguration;
 use Illuminate\Container\Container;
 use Illuminate\Validation\ValidationException;
 use Spatie\LaravelData\Dto;
@@ -21,7 +21,7 @@ final class PageSize extends Dto
      */
     public static function of(int|null $records): self
     {
-        $settings = Container::getInstance()->make(ReadSettings::class);
+        $settings = Container::getInstance()->make(ReadConfiguration::class);
         $requested = $records ?? $settings->defaultLimit;
         $maximum = $settings->pageMax;
 

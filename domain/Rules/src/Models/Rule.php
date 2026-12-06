@@ -16,7 +16,7 @@ use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectOrGlobalMembership;
 use App\Support\TextSearch;
 use Carbon\CarbonImmutable;
-use Domain\Rules\Dtos\RuleDetails;
+use Domain\Rules\Dtos\RuleDetail;
 use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Events\RuleApproved;
 use Domain\Rules\Events\RuleRefused;
@@ -152,9 +152,9 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned
     /**
      * The rule as a read shows it, with the number of the rule it replaces, if any.
      */
-    public function details(int|null $replacedNumber): RuleDetails
+    public function details(int|null $replacedNumber): RuleDetail
     {
-        return new RuleDetails(
+        return new RuleDetail(
             $this->id,
             $this->number,
             $this->text,

@@ -6,25 +6,25 @@ namespace Tests\Architecture;
 
 use App\Drivers\Contracts\DriverAdapterRegistry;
 use App\Mcp\Support\McpCatalogue;
-use App\States\Contracts\StateTypes;
+use App\States\Contracts\StateTypeCatalogue;
 use App\Support\CommandRegistry;
 use Illuminate\Routing\Router;
 use SimpleXMLElement;
-use Tests\Architecture\Support\EntryPoints\CommandEntries;
-use Tests\Architecture\Support\EntryPoints\EntryAttributes;
+use Tests\Architecture\Support\EntryPoints\CommandEntryList;
+use Tests\Architecture\Support\EntryPoints\EntryAttributeReader;
 use Tests\Architecture\Support\EntryPoints\EntryPoint;
 use Tests\Architecture\Support\EntryPoints\EntryTestFault;
-use Tests\Architecture\Support\EntryPoints\EntryTestResults;
+use Tests\Architecture\Support\EntryPoints\EntryTestResult;
 use Tests\Architecture\Support\EntryPoints\EntryType;
-use Tests\Architecture\Support\EntryPoints\HookEntries;
-use Tests\Architecture\Support\EntryPoints\LoaderEntries;
-use Tests\Architecture\Support\EntryPoints\McpToolEntries;
-use Tests\Architecture\Support\EntryPoints\MiddlewareEntries;
+use Tests\Architecture\Support\EntryPoints\HookEntryList;
+use Tests\Architecture\Support\EntryPoints\LoaderEntryList;
+use Tests\Architecture\Support\EntryPoints\McpToolEntryList;
+use Tests\Architecture\Support\EntryPoints\MiddlewareEntryList;
 use Tests\Architecture\Support\EntryPoints\NamedEntry;
-use Tests\Architecture\Support\EntryPoints\PageRecordings;
-use Tests\Architecture\Support\EntryPoints\RouteEntries;
-use Tests\Architecture\Support\EntryPoints\StateEntries;
-use Tests\Architecture\Support\MachineryTests;
+use Tests\Architecture\Support\EntryPoints\PageRecordingReader;
+use Tests\Architecture\Support\EntryPoints\RouteEntryList;
+use Tests\Architecture\Support\EntryPoints\StateEntryList;
+use Tests\Architecture\Support\MachineryTestScan;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -111,7 +111,7 @@ final class EntryPointTestsTest extends TestCase
 
     public function test_every_machinery_test_names_the_engine_class_it_proves(): void
     {
-        $this->assertNoResults(self::messagesOf(new MachineryTests(base_path())->faults()));
+        $this->assertNoResults(self::messagesOf(new MachineryTestScan(base_path())->faults()));
     }
 
     public function test_every_entry_has_a_test_naming_it(): void
@@ -146,7 +146,7 @@ final class EntryPointTestsTest extends TestCase
 
     public function test_every_recorded_page_request_is_loaded_by_its_route_test(): void
     {
-        $recordings = new PageRecordings(base_path(), $this->app->make(Router::class));
+        $recordings = new PageRecordingReader(base_path(), $this->app->make(Router::class));
 
         $this->assertNoResults($recordings->unloaded($this->named()));
     }
@@ -178,19 +178,19 @@ final class EntryPointTestsTest extends TestCase
     private function entries(): array
     {
         return [
-            ...new CommandEntries($this->app->make(CommandRegistry::class))->entries(),
-            ...new StateEntries($this->app->make(StateTypes::class))->entries(),
+            ...new CommandEntryList($this->app->make(CommandRegistry::class))->entries(),
+            ...new StateEntryList($this->app->make(StateTypeCatalogue::class))->entries(),
             ...$this->routes()->entries(),
-            ...new McpToolEntries($this->app->make(McpCatalogue::class))->entries(),
+            ...new McpToolEntryList($this->app->make(McpCatalogue::class))->entries(),
             ...$this->hooks()->entries(),
-            ...new MiddlewareEntries($this->app->make(CommandRegistry::class))->entries(),
-            ...new LoaderEntries()->entries(),
+            ...new MiddlewareEntryList($this->app->make(CommandRegistry::class))->entries(),
+            ...new LoaderEntryList()->entries(),
         ];
     }
 
-    private function findings(): EntryTestResults
+    private function findings(): EntryTestResult
     {
-        return new EntryTestResults($this->entries(), $this->named(), $this->attributes()->files());
+        return new EntryTestResult($this->entries(), $this->named(), $this->attributes()->files());
     }
 
     /**
@@ -201,22 +201,22 @@ final class EntryPointTestsTest extends TestCase
         return $this->attributes()->named();
     }
 
-    private function attributes(): EntryAttributes
+    private function attributes(): EntryAttributeReader
     {
-        return new EntryAttributes(base_path());
+        return new EntryAttributeReader(base_path());
     }
 
     /**
      * The hook moments, read from every driver's adapter.
      */
-    private function hooks(): HookEntries
+    private function hooks(): HookEntryList
     {
-        return new HookEntries($this->app->make(DriverAdapterRegistry::class));
+        return new HookEntryList($this->app->make(DriverAdapterRegistry::class));
     }
 
-    private function routes(): RouteEntries
+    private function routes(): RouteEntryList
     {
-        return new RouteEntries($this->app->make(Router::class));
+        return new RouteEntryList($this->app->make(Router::class));
     }
 
     /**

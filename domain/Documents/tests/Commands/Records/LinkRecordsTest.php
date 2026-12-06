@@ -16,7 +16,7 @@ use Domain\Documents\Tests\TestCase;
 use Illuminate\Support\Str;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * A record the actor may change is linked to one they may read, and so is a record the same action just made, such
@@ -39,7 +39,7 @@ final class LinkRecordsTest extends TestCase
     public function test_a_report_the_action_just_made_is_linked_to_its_subject(): void
     {
         $this->journal->owner();
-        $localId = TestProjects::local()->id;
+        $localId = TestProjectFactory::local()->id;
         $document = $this->journal->run(new CreateDocumentCommand('Design', 'What we build', "Text\n", $localId))->get();
         $target = new RecordIdentity(Document::linkType(), $document->id);
 
@@ -53,7 +53,7 @@ final class LinkRecordsTest extends TestCase
     public function test_a_report_an_earlier_action_made_is_no_source(): void
     {
         $this->journal->owner();
-        $localId = TestProjects::local()->id;
+        $localId = TestProjectFactory::local()->id;
         $document = $this->journal->run(new CreateDocumentCommand('Design', 'What we build', "Text\n", $localId))->get();
         $report = $this->journal->run(new CreateReportCommand('Check', 'What we found', "All good\n", $localId))->get();
         $source = new RecordIdentity(Report::linkType(), $report->id);
@@ -68,7 +68,7 @@ final class LinkRecordsTest extends TestCase
     public function test_a_pair_is_linked_once_and_an_unreadable_target_is_refused(): void
     {
         $this->journal->owner();
-        $localId = TestProjects::local()->id;
+        $localId = TestProjectFactory::local()->id;
         $design = $this->journal->run(new CreateDocumentCommand('Design', 'What we build', "Text\n", $localId))->get();
         $notes = $this->journal->run(new CreateDocumentCommand('Notes', 'What we noted', "Text\n", $localId))->get();
         $source = new RecordIdentity(Document::linkType(), $design->id);

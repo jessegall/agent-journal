@@ -6,7 +6,7 @@ namespace Domain\Plans\Tests\Mcp;
 
 use Domain\Plans\Mcp\Tools\PhaseReadTool;
 use Domain\Plans\PlansDomain;
-use Domain\Plans\Tests\Fixtures\PlanFixtures;
+use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\Fixtures\TestPlan;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
@@ -29,11 +29,11 @@ final class PhaseReadToolTest extends McpToolEntryTestCase
     {
         $start = $journal->owner()->signedStart('Planner');
 
-        $journal->withFixtures(PlanFixtures::class, fn (PlanFixtures $plans) => $plans
+        $journal->withFixtures(PlanFixtureBuilder::class, fn (PlanFixtureBuilder $plans) => $plans
             ->plan('Release')
             ->withPlan('Release', fn (TestPlan $release) => $release->addPhase('Design')));
 
-        $phase = $journal->fixtures(PlanFixtures::class)->phaseCalled('Design');
+        $phase = $journal->fixtures(PlanFixtureBuilder::class)->phaseCalled('Design');
 
         return ToolCall::by($start)->arguments(['phase_id' => $phase->id]);
     }

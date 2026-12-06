@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\RecordIdentityScan;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -14,7 +14,7 @@ final class RecordIdentitiesTest extends TestCase
 {
     public function test_models_and_payloads_use_typed_identities(): void
     {
-        $paths = [app_path(), ...DomainFiles::domainCode()];
+        $paths = [app_path(), ...DomainFileReader::domainCode()];
         $findings = ScanCache::findingsInFolders(new RecordIdentityScan(), $paths);
 
         $this->assertNoResults(array_filter($findings));

@@ -6,7 +6,7 @@ namespace Domain\Problems\Http\Controllers;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use Domain\Problems\Commands\RequestProblemHelp\RequestProblemHelpCommand;
 use Domain\Problems\Http\Requests\RequestProblemHelpRequest;
 use Illuminate\Http\RedirectResponse;
@@ -20,7 +20,7 @@ final readonly class RequestProblemHelpController
     public function __invoke(
         RequestProblemHelpRequest $request,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $handoffUrl = $commands->run($request->toData()->command());
 

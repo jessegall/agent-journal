@@ -42,8 +42,8 @@ use Domain\Documents\Support\Document\DocumentSearchProvider;
 use Domain\Documents\Support\DocumentDraftBuilder;
 use Domain\Documents\Support\DocumentShareProvider;
 use Domain\Documents\Support\DocumentType;
-use Domain\Documents\Support\Links\DocumentLinkRecords;
-use Domain\Documents\Support\Links\ReportLinkRecords;
+use Domain\Documents\Support\Links\DocumentLinkSource;
+use Domain\Documents\Support\Links\ReportLinkSource;
 use Domain\Documents\Support\Mcp\OpenReportsOverview;
 use Domain\Documents\Support\Menus\DocumentMenuSubject;
 use Domain\Documents\Support\Menus\DocumentMenuSubjectResolver;
@@ -96,8 +96,8 @@ final class DocumentsDomain extends Domain implements
     public function linkRecords(): array
     {
         return [
-            Document::linkType() => DocumentLinkRecords::class,
-            Report::linkType() => ReportLinkRecords::class,
+            Document::linkType() => DocumentLinkSource::class,
+            Report::linkType() => ReportLinkSource::class,
         ];
     }
 

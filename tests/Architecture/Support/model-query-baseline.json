@@ -74,7 +74,7 @@
         "App\\Inboxes\\Models\\Inbox::withExactly starts InboxMember::query": 1
     },
     "Inboxes/SharedHolders.php": {
-        "App\\Inboxes\\SharedHolders::sharedWith starts InboxMember::query": 1
+        "App\\Inboxes\\SharedHolderQuery::sharedWith starts InboxMember::query": 1
     },
     "Mcp/Models/RetainedPage.php": {
         "App\\Mcp\\Models\\RetainedPage::prunable starts RetainedPage::query": 1
@@ -119,10 +119,10 @@
         "App\\Projects\\Support\\ProjectExportAttemptRetention::prune starts ProjectExportAttempt::query": 1
     },
     "Records/LinkedRecords.php": {
-        "App\\Records\\LinkedRecords::linkedTo starts Link::query": 2
+        "App\\Records\\LinkedRecordQuery::linkedTo starts Link::query": 2
     },
     "Records/MessageLinkRecords.php": {
-        "App\\Records\\MessageLinkRecords::readableRecords starts Message::query": 2
+        "App\\Records\\MessageLinkSource::readableRecords starts Message::query": 2
     },
     "Records/Models/GlobalGroup.php": {
         "App\\Records\\Models\\GlobalGroup::create starts GlobalGroup::findJournal": 1,
@@ -145,7 +145,7 @@
         "App\\Sharing\\Commands\\PruneShareAudit\\PruneShareAuditHandler::removeAll starts ShareAudit::query": 1
     },
     "Sharing/Listeners/InvalidateRemovedLinkMembers.php": {
-        "App\\Sharing\\Listeners\\InvalidateRemovedLinkMembers::invalidateForLinks starts ShareMember::query": 1
+        "App\\Sharing\\Listeners\\InvalidateRemovedLinkMember::invalidateForLinks starts ShareMember::query": 1
     },
     "Sharing/Models/ShareAudit.php": {
         "App\\Sharing\\Models\\ShareAudit::pastRetentionAt starts Share::query": 1
@@ -154,7 +154,7 @@
         "App\\Sharing\\Models\\ShareInstallation::create starts ShareInstallation::locked": 1
     },
     "Sharing/Support/Share/ShareGrants.php": {
-        "App\\Sharing\\Support\\Share\\ShareGrants::forgetAllOf starts ShareMember::query": 1
+        "App\\Sharing\\Support\\Share\\ShareGrantWriter::forgetAllOf starts ShareMember::query": 1
     },
     "States/StackInspectionQuery.php": {
         "App\\States\\StackInspectionQuery::forTarget starts HookCall::query": 1
@@ -208,23 +208,23 @@
     "domain/Documents/src/Support/Document/DocumentSearchProvider.php": {
         "Domain\\Documents\\Support\\Document\\DocumentSearchProvider::admitted starts Document::query": 1
     },
-    "domain/Documents/src/Support/DocumentChanges.php": {
-        "Domain\\Documents\\Support\\DocumentChanges::changesBetween starts Document::findChangedBetween": 1
+    "domain/Documents/src/Support/DocumentChangeReader.php": {
+        "Domain\\Documents\\Support\\DocumentChangeReader::changesBetween starts Document::findChangedBetween": 1
     },
     "domain/Documents/src/Support/DocumentShareProvider.php": {
         "Domain\\Documents\\Support\\DocumentShareProvider::cardQuery starts Document::query": 1
     },
-    "domain/Documents/src/Support/Links/DocumentLinkRecords.php": {
-        "Domain\\Documents\\Support\\Links\\DocumentLinkRecords::readableRecords starts Document::query": 1
+    "domain/Documents/src/Support/Links/DocumentLinkSource.php": {
+        "Domain\\Documents\\Support\\Links\\DocumentLinkSource::readableRecords starts Document::query": 1
     },
-    "domain/Documents/src/Support/Links/ReportLinkRecords.php": {
-        "Domain\\Documents\\Support\\Links\\ReportLinkRecords::readableRecords starts Report::query": 1
+    "domain/Documents/src/Support/Links/ReportLinkSource.php": {
+        "Domain\\Documents\\Support\\Links\\ReportLinkSource::readableRecords starts Report::query": 1
     },
     "domain/Documents/src/Support/Report/ReportSearchProvider.php": {
         "Domain\\Documents\\Support\\Report\\ReportSearchProvider::admitted starts Report::query": 1
     },
-    "domain/Documents/src/Support/ReportChanges.php": {
-        "Domain\\Documents\\Support\\ReportChanges::changesBetween starts Report::findChangedBetween": 1
+    "domain/Documents/src/Support/ReportChangeReader.php": {
+        "Domain\\Documents\\Support\\ReportChangeReader::changesBetween starts Report::findChangedBetween": 1
     },
     "domain/Documents/src/Support/UploadStore.php": {
         "Domain\\Documents\\Support\\UploadStore::pruneExpired starts TextUpload::query": 1
@@ -241,14 +241,14 @@
     "domain/Plans/src/Repositories/PlanRepository.php": {
         "Domain\\Plans\\Repositories\\PlanRepository::query starts Plan::query": 1
     },
-    "domain/Plans/src/Support/PhaseRecords.php": {
-        "Domain\\Plans\\Support\\PhaseRecords::readableRecords starts Phase::query": 1
+    "domain/Plans/src/Support/PhaseLinkSource.php": {
+        "Domain\\Plans\\Support\\PhaseLinkSource::readableRecords starts Phase::query": 1
     },
     "domain/Plans/src/Support/Plan/PlanSearchProvider.php": {
         "Domain\\Plans\\Support\\Plan\\PlanSearchProvider::admitted starts Plan::query": 1
     },
-    "domain/Plans/src/Support/PlanChanges.php": {
-        "Domain\\Plans\\Support\\PlanChanges::changesBetween starts Plan::findChangedBetween": 1
+    "domain/Plans/src/Support/PlanChangeReader.php": {
+        "Domain\\Plans\\Support\\PlanChangeReader::changesBetween starts Plan::findChangedBetween": 1
     },
     "domain/Plans/src/Support/PlanRecordProvider.php": {
         "Domain\\Plans\\Support\\PlanRecordProvider::readableRecords starts Plan::query": 1
@@ -266,11 +266,11 @@
     "domain/Problems/src/Support/ProblemChangePrune.php": {
         "Domain\\Problems\\Support\\ProblemChangePrune::prune starts ProblemChange::query": 1
     },
-    "domain/Problems/src/Support/ProblemLinkRecords.php": {
-        "Domain\\Problems\\Support\\ProblemLinkRecords::readableRecords starts Problem::query": 2
+    "domain/Problems/src/Support/ProblemLinkSource.php": {
+        "Domain\\Problems\\Support\\ProblemLinkSource::readableRecords starts Problem::query": 2
     },
-    "domain/Problems/src/Support/ProblemPreferences.php": {
-        "Domain\\Problems\\Support\\ProblemPreferences::showAll starts ProblemIgnore::query": 1
+    "domain/Problems/src/Support/ProblemPreferenceSet.php": {
+        "Domain\\Problems\\Support\\ProblemPreferenceSet::showAll starts ProblemIgnore::query": 1
     },
     "domain/Problems/src/Support/ProblemScan.php": {
         "Domain\\Problems\\Support\\ProblemScan::scan starts Problem::query": 1
@@ -314,8 +314,8 @@
     "domain/Tasks/src/Support/Task/TaskSearchProvider.php": {
         "Domain\\Tasks\\Support\\Task\\TaskSearchProvider::admitted starts Task::query": 1
     },
-    "domain/Tasks/src/Support/TaskChanges.php": {
-        "Domain\\Tasks\\Support\\TaskChanges::changesBetween starts Task::findChangedBetween": 1
+    "domain/Tasks/src/Support/TaskChangeReader.php": {
+        "Domain\\Tasks\\Support\\TaskChangeReader::changesBetween starts Task::findChangedBetween": 1
     },
     "domain/Tasks/src/Support/TaskLogSearchProvider.php": {
         "Domain\\Tasks\\Support\\TaskLogSearchProvider::lines starts Task::query": 1,
@@ -986,14 +986,14 @@
     "tests/Support/Agents/TestAgent.php": {
         "Tests\\Support\\Agents\\TestAgent::newestSession starts AgentSession::query": 1
     },
-    "tests/Support/Assertions/Facts/AgentFacts.php": {
-        "Tests\\Support\\Assertions\\Facts\\AgentFacts::newestSession starts AgentSession::query": 1
+    "tests/Support/Assertions/Facts/AgentFact.php": {
+        "Tests\\Support\\Assertions\\Facts\\AgentFact::newestSession starts AgentSession::query": 1
     },
-    "tests/Support/Assertions/Facts/JournalFacts.php": {
-        "Tests\\Support\\Assertions\\Facts\\JournalFacts::facts starts Account::query": 1
+    "tests/Support/Assertions/Facts/JournalFact.php": {
+        "Tests\\Support\\Assertions\\Facts\\JournalFact::facts starts Account::query": 1
     },
-    "tests/Support/Assertions/Facts/SessionFacts.php": {
-        "Tests\\Support\\Assertions\\Facts\\SessionFacts::facts starts AgentSession::query": 1
+    "tests/Support/Assertions/Facts/SessionFact.php": {
+        "Tests\\Support\\Assertions\\Facts\\SessionFact::facts starts AgentSession::query": 1
     },
     "tests/Support/Bus/RunsModuleCommands.php": {
         "Tests\\Support\\Bus\\RunsModuleCommands::recordCount starts NoteCommandRecord::query": 1,
@@ -1032,8 +1032,8 @@
     "tests/Support/Seeding/AssertsMessages.php": {
         "Tests\\Support\\Seeding\\AssertsMessages::assertMessageSent starts Message::query": 1
     },
-    "tests/Support/Seeding/FixtureInboxes.php": {
-        "Tests\\Support\\Seeding\\FixtureInboxes::shared starts Inbox::query": 1
+    "tests/Support/Seeding/FixtureInboxBuilder.php": {
+        "Tests\\Support\\Seeding\\FixtureInboxBuilder::shared starts Inbox::query": 1
     },
     "tests/Support/Seeding/StateStack.php": {
         "Tests\\Support\\Seeding\\StateStack::stack starts AgentStackRecord::query": 1

@@ -6,8 +6,8 @@ namespace Domain\Tasks\Commands\StartTask;
 
 use App\Actors\ActorReference;
 use App\Bus\Attributes\AtomicChildren;
-use App\Bus\Contracts\CommandFacts;
-use App\States\Contracts\Work\CallerStackTargets;
+use App\Bus\Contracts\CommandFactCollector;
+use App\States\Contracts\Work\CallerStackTargetReader;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Contracts\TaskWaitRepository;
@@ -35,11 +35,11 @@ use Illuminate\Contracts\Events\Dispatcher;
 final readonly class StartTaskHandler extends TaskCommandHandler
 {
     public function __construct(
-        private CommandFacts $facts,
+        private CommandFactCollector $facts,
         private TaskHolderService $holders,
         private TaskWaitRepository $waits,
         private TaskGraphLock $graphLock,
-        private CallerStackTargets $targets,
+        private CallerStackTargetReader $targets,
         private Dispatcher $events,
         #[Resolver]
         private TaskRunResolver $taskRunResolver,

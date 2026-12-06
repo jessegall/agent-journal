@@ -7,7 +7,7 @@ namespace Domain\Tasks\Support\Skills;
 use App\Skills\Conditions\SkillConditionFactory;
 use App\Skills\Contracts\MandatorySkill;
 use App\Skills\Contracts\SkillCondition;
-use App\Skills\Dtos\SkillSections;
+use App\Skills\Dtos\SkillSectionList;
 
 /**
  * The Tasks domain's skill, written in resources/skills/tasks.md.
@@ -34,8 +34,8 @@ final class TasksSkill implements MandatorySkill
         return SkillConditionFactory::everyone();
     }
 
-    public function sections(): SkillSections
+    public function sections(): SkillSectionList
     {
-        return SkillSections::fromFile('tasks.md');
+        return SkillSectionList::fromFile('tasks.md');
     }
 }

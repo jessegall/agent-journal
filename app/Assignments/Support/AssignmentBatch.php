@@ -6,7 +6,7 @@ namespace App\Assignments\Support;
 
 use App\Assignments\AssignmentGroup;
 use App\Assignments\AssignmentOutcome;
-use App\Assignments\Contracts\AssignmentProviders;
+use App\Assignments\Contracts\AssignmentProviderRegistry;
 use App\Assignments\Enums\AssignmentOutcomeType;
 use App\Assignments\Storage\AssignmentStorage;
 use App\Support\Assign\AssigneeIdentity;
@@ -20,7 +20,7 @@ use App\Support\Data\RecordIdentity;
 final readonly class AssignmentBatch
 {
     public function __construct(
-        private AssignmentProviders $providers,
+        private AssignmentProviderRegistry $providers,
         private AssignmentStorage $store,
     ) {}
 

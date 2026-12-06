@@ -5,18 +5,18 @@ declare(strict_types=1);
 namespace App\Shell\Commands\IssueEvidencePermit;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Processes\EvidenceRuns;
-use App\Shell\Dtos\PermitLimits;
+use App\Processes\EvidenceRunIssuer;
+use App\Shell\Dtos\PermitLimit;
 
 final readonly class IssueEvidencePermitHandler implements CommandHandler
 {
-    public function __construct(private EvidenceRuns $evidence) {}
+    public function __construct(private EvidenceRunIssuer $evidence) {}
 
     public function handle(IssueEvidencePermitCommand $command): string
     {
         $runner = $command->runner;
 
-        $limits = new PermitLimits($command->byteCap, $command->secondsCap, $command->minutesValid);
+        $limits = new PermitLimit($command->byteCap, $command->secondsCap, $command->minutesValid);
 
         return $this->evidence->issue($command->line, $command->workingFolder, $runner, $limits)->getKey();
     }

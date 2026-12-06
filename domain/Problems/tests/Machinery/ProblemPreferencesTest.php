@@ -15,7 +15,7 @@ use Domain\Problems\Enums\ProblemSeverity;
 use Domain\Problems\Enums\ProblemType;
 use Domain\Problems\Exceptions\ProblemRefused;
 use Domain\Problems\Models\Problem;
-use Domain\Problems\Support\ProblemPreferences;
+use Domain\Problems\Support\ProblemPreferenceSet;
 use Domain\Problems\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
@@ -23,7 +23,7 @@ use Tests\Support\RefreshHookDatabase;
 /**
  * The owner's choices decide which problems the console hides.
  */
-#[TestsMachinery(ProblemPreferences::class)]
+#[TestsMachinery(ProblemPreferenceSet::class)]
 final class ProblemPreferencesTest extends TestCase
 {
     use RefreshHookDatabase;
@@ -86,9 +86,9 @@ final class ProblemPreferencesTest extends TestCase
         );
     }
 
-    private function preferences(): ProblemPreferences
+    private function preferences(): ProblemPreferenceSet
     {
-        return $this->app->make(ProblemPreferences::class);
+        return $this->app->make(ProblemPreferenceSet::class);
     }
 
     private function observation(

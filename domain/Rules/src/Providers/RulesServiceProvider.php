@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Providers;
 
-use App\Access\Contracts\ReadEntitlements;
+use App\Access\Contracts\ReadEntitlementRegistry;
 use App\Access\Dtos\ReadEntitlement;
-use App\Http\Pages\Profiles\Contracts\ProfileRules;
+use App\Http\Pages\Profiles\Contracts\ProfileRuleSource;
 use Domain\Rules\Contracts\RuleRepository as RuleResolverContract;
 use Domain\Rules\Exceptions\RuleMissing;
 use Domain\Rules\Exceptions\RuleNotProposed;
@@ -28,10 +28,10 @@ final class RulesServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(RuleResolverContract::class, RuleRepository::class);
-        $this->app->bind(ProfileRules::class, ProfileRuleProvider::class);
+        $this->app->bind(ProfileRuleSource::class, ProfileRuleProvider::class);
     }
 
-    public function boot(ExceptionHandler $exceptions, ReadEntitlements $reads): void
+    public function boot(ExceptionHandler $exceptions, ReadEntitlementRegistry $reads): void
     {
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
 

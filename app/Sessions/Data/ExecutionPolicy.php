@@ -6,7 +6,7 @@ namespace App\Sessions\Data;
 
 use App\Agents\Enums\ExecutionModeType;
 use App\Bus\Support\Validation\ValidationOnRead;
-use App\Processes\Data\ExecutionBudgets;
+use App\Processes\Data\ExecutionBudget;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Attributes\Validation\RequiredIf;
 use Spatie\LaravelData\Data;
@@ -35,7 +35,7 @@ final class ExecutionPolicy extends Data
         public readonly ExecutionModeType $mode,
         #[RequiredIf('mode', ExecutionModeType::RequiredContainer)]
         public readonly string|null $imageReference,
-        public readonly ExecutionBudgets $budgets,
+        public readonly ExecutionBudget $budgets,
         public readonly array $networkCapabilities,
         public readonly bool $isAttachable = false,
     ) {}

@@ -10,7 +10,7 @@ use App\States\Data\StackTarget;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
 use Domain\Memory\Support\States\MemoryState;
-use Domain\Memory\Tests\Fixtures\MemoryFixtures;
+use Domain\Memory\Tests\Fixtures\MemoryFixtureBuilder;
 use Domain\Memory\Tests\TestCase;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRecords;
@@ -42,7 +42,7 @@ final class MemoryStateTest extends TestCase
         parent::setUp();
 
         $this->journal->owner()->agent('Keeper', 'read-only-subagent');
-        $this->journal->fixtures(MemoryFixtures::class)->memory('Release', 'Keeper', self::MEMORY, 9);
+        $this->journal->fixtures(MemoryFixtureBuilder::class)->memory('Release', 'Keeper', self::MEMORY, 9);
     }
 
     public function test_the_memories_are_notified_at_the_first_start_and_after_each_compaction(): void
@@ -60,7 +60,7 @@ final class MemoryStateTest extends TestCase
             ->contextCompacted(fn (StateAssert $state) => $state->isLive())
             ->contextCompacted(fn (StateAssert $state) => $state->isLive()));
 
-        $this->journal->fixtures(MemoryFixtures::class)->assertRevision('Release', 2, 8, self::MEMORY);
+        $this->journal->fixtures(MemoryFixtureBuilder::class)->assertRevision('Release', 2, 8, self::MEMORY);
     }
 
     private function memoryState(): AgentState

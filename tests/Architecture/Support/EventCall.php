@@ -53,7 +53,7 @@ final readonly class EventCall
      * project, a wildcard, a subscriber or a provider property. Framework lifecycle strings such as
      * 'eloquent.booted: X' and framework events are not the project's, so they pass.
      */
-    public function registersListenerByHand(ProjectRoots $roots): bool
+    public function registersListenerByHand(ProjectRootList $roots): bool
     {
         if ($this->raises) {
             return false;

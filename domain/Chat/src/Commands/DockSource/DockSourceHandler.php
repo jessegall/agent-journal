@@ -10,12 +10,12 @@ use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
 use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Resolvers\DockEntryResolver;
-use Domain\Chat\Support\DockRequests;
+use Domain\Chat\Support\DockRequestCheck;
 
 final readonly class DockSourceHandler extends ChatCommandHandler
 {
     public function __construct(
-        private DockRequests $requests,
+        private DockRequestCheck $requests,
         #[Locked]
         private DockEntryResolver $dockEntryResolver,
     ) {}

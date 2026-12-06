@@ -14,7 +14,7 @@ use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * The owner opens the preview of what sharing a record would show.
@@ -44,7 +44,7 @@ final class SharingPagesControllerSharePreviewGetTest extends GuardedRouteEntryT
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $document = $journal->owner()->installProfiles()->run(new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id))->get();
+        $document = $journal->owner()->installProfiles()->run(new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjectFactory::local()->id))->get();
 
         return RouteCall::as(Caller::User)
             ->parameters(['reference' => "doc {$document->number}"]);

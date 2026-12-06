@@ -8,12 +8,12 @@ use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
 use Tests\Fixtures\Domains\Counting\CountingDomain;
 use Tests\Fixtures\Hooks\TestFailure;
-use Tests\Fixtures\Seeding\ReviewerJoins;
+use Tests\Fixtures\Seeding\ReviewerJoin;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Seeding\Enums\FixtureRefusalType;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
-use Tests\Support\Seeding\ScenarioRequirements;
+use Tests\Support\Seeding\ScenarioRequirement;
 use Tests\Support\Seeding\StartScenario;
 use Tests\Support\Seeding\TestJournal;
 use Tests\TestCase;
@@ -36,8 +36,8 @@ final class TestJournalScenariosTest extends TestCase
 
     public function test_both_entry_forms_give_back_the_typed_result_and_leave_the_scenario_actor_acting(): void
     {
-        $default = $this->journal->startScenario(ReviewerJoins::class);
-        $named = $this->journal->startScenario(new ReviewerJoins('Editor'));
+        $default = $this->journal->startScenario(ReviewerJoin::class);
+        $named = $this->journal->startScenario(new ReviewerJoin('Editor'));
 
         $this->assertSame(
             [$this->journal->agentCalled('Reviewer')->id, $this->journal->agentCalled('Editor')->id],
@@ -48,7 +48,7 @@ final class TestJournalScenariosTest extends TestCase
 
     public function test_a_missing_domain_is_refused_by_name_before_anything_is_written(): void
     {
-        $scenario = $this->scenario(new ScenarioRequirements(domains: [CountingDomain::class]), ['Counter']);
+        $scenario = $this->scenario(new ScenarioRequirement(domains: [CountingDomain::class]), ['Counter']);
 
         $this->assertThrows(
             fn () => $this->journal->startScenario($scenario),
@@ -63,13 +63,13 @@ final class TestJournalScenariosTest extends TestCase
         $this->journal->agent('Reviewer');
         $before = Agent::query()->withoutGlobalScopes()->count();
 
-        $this->assertThrows(fn () => $this->journal->startScenario(ReviewerJoins::class), FixtureRefused::class);
+        $this->assertThrows(fn () => $this->journal->startScenario(ReviewerJoin::class), FixtureRefused::class);
         $this->assertThrows(
-            fn () => $this->journal->startScenario($this->scenario(new ScenarioRequirements(makesOwner: true), [])),
+            fn () => $this->journal->startScenario($this->scenario(new ScenarioRequirement(makesOwner: true), [])),
             FixtureRefused::class,
         );
         $this->assertThrows(
-            fn () => $this->journal->startScenario($this->scenario(new ScenarioRequirements(), ['Twin', 'Twin'])),
+            fn () => $this->journal->startScenario($this->scenario(new ScenarioRequirement(), ['Twin', 'Twin'])),
             fn (FixtureRefused $refused) => $refused->type === FixtureRefusalType::FreshNameTwice,
         );
 
@@ -80,9 +80,9 @@ final class TestJournalScenariosTest extends TestCase
     {
         $failing = new class implements StartScenario
         {
-            public function requirements(): ScenarioRequirements
+            public function requirements(): ScenarioRequirement
             {
-                return new ScenarioRequirements();
+                return new ScenarioRequirement();
             }
 
             public function freshNames(): array
@@ -109,16 +109,16 @@ final class TestJournalScenariosTest extends TestCase
      * @param  list<string>  $freshNames
      * @return StartScenario<null>
      */
-    private function scenario(ScenarioRequirements $requirements, array $freshNames): StartScenario
+    private function scenario(ScenarioRequirement $requirements, array $freshNames): StartScenario
     {
         return new readonly class($requirements, $freshNames) implements StartScenario
         {
             /**
              * @param  list<string>  $freshNames
              */
-            public function __construct(private ScenarioRequirements $requirements, private array $freshNames) {}
+            public function __construct(private ScenarioRequirement $requirements, private array $freshNames) {}
 
-            public function requirements(): ScenarioRequirements
+            public function requirements(): ScenarioRequirement
             {
                 return $this->requirements;
             }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Processes;
 
-use App\Bus\Contracts\ResultReceipts;
+use App\Bus\Contracts\ResultReceiptGate;
 use App\Processes\Data\RunSnapshotData;
 use App\Processes\Data\SegmentSnapshotData;
 use App\Processes\Models\ProcessRun;
@@ -23,7 +23,7 @@ final readonly class RunSnapshotReader
 {
     public function __construct(
         private ActivityProjection $activity,
-        private ResultReceipts $receipts,
+        private ResultReceiptGate $receipts,
         #[Resolver]
         private OutputAssessmentResolver $outputAssessmentResolver,
         #[Resolver]

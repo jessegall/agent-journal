@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Pages;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Scripts\RunScriptTestRequest;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use App\Profiles\ProfileKey;
 use App\Scripts\Commands\RunScriptTest\RunScriptTestCommand;
 use Illuminate\Http\RedirectResponse;
@@ -19,7 +19,7 @@ final readonly class RunScriptTestController
         string $profile,
         RunScriptTestRequest $request,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $input = $request->toData();
         $key = ProfileKey::fromString($profile);

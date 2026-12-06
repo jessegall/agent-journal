@@ -19,7 +19,7 @@ use App\Support\Data\RecordIdentity;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Sharing\FakeShareGateway;
-use Tests\Support\TestActors;
+use Tests\Support\TestActorFactory;
 
 /**
  * A gateway run notes a healthy endpoint and never moves a share's deadline.
@@ -42,7 +42,7 @@ final class RecordGatewayHealthTest extends SharingTestCase
         $this->journal->owner();
 
         $this->configuration = $this->journal->gatewayRevision(FakeShareGateway::settings());
-        $this->share = $this->grantForADay(TestActors::record('binders.binder', 1), $this->configuration);
+        $this->share = $this->grantForADay(TestActorFactory::record('binders.binder', 1), $this->configuration);
         ShareGatewayOperation::create($this->configuration, GatewayOperationType::Open);
     }
 

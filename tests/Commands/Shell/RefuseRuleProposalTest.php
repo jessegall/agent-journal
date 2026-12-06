@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Event;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Processes\RunsAcmeRequests;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 use Tests\TestCase;
 
 /**
@@ -37,7 +37,7 @@ final class RefuseRuleProposalTest extends TestCase
     {
         Event::fake([ProposedRuleRefused::class]);
 
-        $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed(new RefuseRuleProposalCommand($this->proposalId(), 'effects are wider than read'));
+        $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(new RefuseRuleProposalCommand($this->proposalId(), 'effects are wider than read'));
 
         $this->assertSame(RequestStatus::Refused, $this->request()->status);
         $this->assertSame(ProposalStatus::Refused, RuleProposal::query()->sole()->status);

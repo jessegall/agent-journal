@@ -13,7 +13,7 @@ use Carbon\CarbonImmutable;
 use Domain\Chat\Data\MessageEntryData;
 use Domain\Chat\Enums\DeliveryStatus;
 use Domain\Chat\Http\Support\ChatWindowReader;
-use Domain\Chat\Tests\Fixtures\ChatFixtures;
+use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -88,7 +88,7 @@ final class ChatWindowReaderDeliveryStatusesTest extends TestCase
     {
         $this->journal->owner()->idleAgent('Planner');
 
-        $chat = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Planner')
+        $chat = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Planner')
             ->pairChatOf('Owner', 'Planner');
 
         $id = $this->journal->runAs('Owner', new SendMessageCommand($chat->id, $text))->get();

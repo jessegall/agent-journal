@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * Version 6 is the new version: no name holds the words this test lists, and no comment calls code old or kept until a
@@ -26,7 +26,7 @@ final class OldCodeWordsTest extends TestCase
     private const array OTHER_PROGRAMS = [
         'app/Mcp/Support/Frame.php' => 'an MCP client that still sends the initialize of an earlier MCP protocol',
         'app/Agents/Drivers/Codex/CodexSkills.php' => "Codex's own earlier skills folder",
-        'app/Shell/Rules/BuiltIn/PackageShellRules.php' => "npm's --legacy-peer-deps flag",
+        'app/Shell/Rules/BuiltIn/PackageShellRuleSet.php' => "npm's --legacy-peer-deps flag",
     ];
 
     public function test_no_name_or_comment_marks_code_as_old(): void
@@ -35,7 +35,7 @@ final class OldCodeWordsTest extends TestCase
 
         $root = base_path().'/';
 
-        foreach (DomainFiles::in([app_path(), ...DomainFiles::domainCode()]) as $file) {
+        foreach (DomainFileReader::in([app_path(), ...DomainFileReader::domainCode()]) as $file) {
             $relative = substr($file, strlen($root));
 
             if (! array_key_exists($relative, self::OTHER_PROGRAMS)) {

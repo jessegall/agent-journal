@@ -8,7 +8,7 @@ use App\Agents\Data\AgentText;
 use App\Bus\Contracts\Pipe;
 use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\ListItem;
-use App\Processes\Grammar\ListItems;
+use App\Processes\Grammar\ListItemReading;
 use App\Processes\Grammar\Unparsed\UnparsedList;
 use App\Shell\Enums\NodeType;
 use App\Shell\Enums\TokenType;
@@ -23,7 +23,7 @@ final readonly class AttachListItem implements Pipe
     /**
      * @throws ShellGrammarStopped
      */
-    public function handle(ListItem $parsedCommand): ListItems
+    public function handle(ListItem $parsedCommand): ListItemReading
     {
         $toParse = $parsedCommand->toParse;
         $cursor = $toParse->cursor();
@@ -31,7 +31,7 @@ final readonly class AttachListItem implements Pipe
         if ($cursor->is(TokenType::Background)) {
             $this->runInBackground($toParse, $parsedCommand->node);
 
-            return new ListItems($toParse, false);
+            return new ListItemReading($toParse, false);
         }
 
         $toParse->draft()->adopt($toParse->parent, $parsedCommand->node);
@@ -44,7 +44,7 @@ final readonly class AttachListItem implements Pipe
             throw $cursor->stoppedWith($agentText);
         }
 
-        return new ListItems($toParse, true);
+        return new ListItemReading($toParse, true);
     }
 
     private function runInBackground(UnparsedList $toParse, int $parsedCommand): void

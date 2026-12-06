@@ -31,14 +31,14 @@ final readonly class RawReflectionScan implements FileScan
         'app/States/Engine/Enums/AttributeMatch.php',
         'app/Support/Reflection/AttributeEntry.php',
         'app/Support/Reflection/Concerns/ReadsDeclaredType.php',
-        'app/Support/Reflection/DeclarationAttributes.php',
+        'app/Support/Reflection/DeclarationAttributeList.php',
         'app/Support/Reflection/DeclaredType.php',
         'app/Support/Reflection/ReflectedEnumCase.php',
         'app/Support/Reflection/ReflectedMethod.php',
         'app/Support/Reflection/ReflectedParameter.php',
         'app/Support/Reflection/ReflectedProperty.php',
         'app/Support/Reflection/ReflectionCatalogue.php',
-        'app/Support/Reflection/SourceNodeAttributes.php',
+        'app/Support/Reflection/SourceNodeAttributeCheck.php',
         'app/Support/Reflection/Reflector.php',
     ];
 
@@ -104,14 +104,14 @@ final readonly class RawReflectionScan implements FileScan
 
     private const string METHOD_HINT = 'the Reflector answer for it; add that answer to the wrapper when it has none';
 
-    private DeclaredTypes $types;
+    private DeclaredTypeReader $types;
 
     /**
      * @param  list<string>  $wrapperFiles  the files allowed to use native reflection, relative to the project root
      */
     public function __construct(private array $wrapperFiles = self::WRAPPER_FILES, private string $root = '')
     {
-        $this->types = new DeclaredTypes(fn (array $receivers, string $method) => self::natives($receivers) === []
+        $this->types = new DeclaredTypeReader(fn (array $receivers, string $method) => self::natives($receivers) === []
             ? null
             : (isset(self::NATIVE_REPLIES[$method]) ? [self::NATIVE_REPLIES[$method]] : []));
     }
@@ -286,7 +286,7 @@ final readonly class RawReflectionScan implements FileScan
      */
     private static function signatureFindings(Node $node, array $types): array
     {
-        $names = array_merge([], ...array_map(fn ($type) => $type === null ? [] : DeclaredTypes::namesIn($type), $types));
+        $names = array_merge([], ...array_map(fn ($type) => $type === null ? [] : DeclaredTypeReader::namesIn($type), $types));
 
         return array_map(
             fn (string $name) => self::finding(
@@ -305,7 +305,7 @@ final readonly class RawReflectionScan implements FileScan
     {
         return array_map(
             fn (string $name) => self::finding($node, "{$name} type", 'a Reflector or the answer it gives'),
-            self::natives($type === null ? [] : DeclaredTypes::namesIn($type)),
+            self::natives($type === null ? [] : DeclaredTypeReader::namesIn($type)),
         );
     }
 

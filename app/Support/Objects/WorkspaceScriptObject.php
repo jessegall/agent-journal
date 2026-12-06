@@ -8,7 +8,7 @@ use App\Scripts\Attributes\ScriptMember;
 use App\Scripts\Attributes\ScriptObject;
 use App\Scripts\Dtos\ScriptContext;
 use App\Support\Files\Contracts\WorkspaceReader;
-use App\Support\Files\Dtos\WorkspaceFacts;
+use App\Support\Files\Dtos\WorkspaceFact;
 
 #[ScriptObject('workspace')]
 final class WorkspaceScriptObject
@@ -33,7 +33,7 @@ final class WorkspaceScriptObject
         private readonly ScriptContext $context,
     ) {}
 
-    private function facts(): WorkspaceFacts
+    private function facts(): WorkspaceFact
     {
         return $this->workspaces->read($this->context->actor, $this->context->work, $this->context->read);
     }

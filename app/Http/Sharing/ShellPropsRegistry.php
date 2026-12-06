@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Sharing;
 
-use App\Http\Pages\AppContext\Contracts\ShellProps;
+use App\Http\Pages\AppContext\Contracts\ShellPropProvider;
 
 /**
  * The shell props each booted domain adds to every page, by class.
@@ -12,12 +12,12 @@ use App\Http\Pages\AppContext\Contracts\ShellProps;
 final class ShellPropsRegistry
 {
     /**
-     * @var list<class-string<ShellProps>>
+     * @var list<class-string<ShellPropProvider>>
      */
     private array $sources = [];
 
     /**
-     * @param  class-string<ShellProps>  $source
+     * @param  class-string<ShellPropProvider>  $source
      */
     public function add(string $source): void
     {
@@ -25,7 +25,7 @@ final class ShellPropsRegistry
     }
 
     /**
-     * @return list<class-string<ShellProps>>
+     * @return list<class-string<ShellPropProvider>>
      */
     public function sources(): array
     {

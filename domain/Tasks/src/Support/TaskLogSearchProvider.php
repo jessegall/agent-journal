@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support;
 
-use App\Processes\Contracts\StatementDeadlines;
+use App\Processes\Contracts\StatementDeadlineRunner;
 use App\Search\Contracts\SearchProvider;
-use App\Search\Dtos\AdmittedConstraints;
-use App\Search\Dtos\RefreshCandidates;
+use App\Search\Dtos\AdmittedConstraint;
+use App\Search\Dtos\RefreshCandidateQuery;
 use App\Search\Dtos\SearchBatch;
 use App\Search\Dtos\SearchQuery;
 use App\Search\Dtos\SearchResult;
@@ -51,10 +51,10 @@ final readonly class TaskLogSearchProvider implements SearchProvider
 
     public function __construct(
         private TaskLogSearchAccess $access,
-        private StatementDeadlines $deadline,
+        private StatementDeadlineRunner $deadline,
     ) {}
 
-    public function search(SearchQuery|RefreshCandidates $query): SearchBatch
+    public function search(SearchQuery|RefreshCandidateQuery $query): SearchBatch
     {
         $constraints = $this->access->constraints($query->reader);
 
@@ -62,7 +62,7 @@ final readonly class TaskLogSearchProvider implements SearchProvider
             return SearchBatch::nothing();
         }
 
-        if ($query instanceof RefreshCandidates) {
+        if ($query instanceof RefreshCandidateQuery) {
             return $this->refresh($query, $constraints);
         }
 
@@ -83,7 +83,7 @@ final readonly class TaskLogSearchProvider implements SearchProvider
      * One block of the current tier: certified, since every later line of this tier sorts after these by task and
      * line id, and every other unseen hit sits in a lower tier.
      */
-    private function scan(SearchQuery $query, SourcePosition $position, AdmittedConstraints $constraints): SearchBatch
+    private function scan(SearchQuery $query, SourcePosition $position, AdmittedConstraint $constraints): SearchBatch
     {
         $tier = ScoreTier::from($position->integer(self::TIER));
         $highLimit = $position->text(self::HIGH_LIMIT);
@@ -140,7 +140,7 @@ final readonly class TaskLogSearchProvider implements SearchProvider
      * Rereads the held lines in one query, inside the tasks the reader may read now, and answers each that still
      * matches at its current tier.
      */
-    private function refresh(RefreshCandidates $query, AdmittedConstraints $constraints): SearchBatch
+    private function refresh(RefreshCandidateQuery $query, AdmittedConstraint $constraints): SearchBatch
     {
         $entryIds = array_values(array_filter(array_map(fn ($held) => $held->locationId, $query->candidates)));
         $query->budget()->chargePolicyChecks($entryIds);
@@ -171,7 +171,7 @@ final readonly class TaskLogSearchProvider implements SearchProvider
      *
      * @return JournalBuilder<TaskLogEntry>
      */
-    private function lines(AdmittedConstraints $constraints): JournalBuilder
+    private function lines(AdmittedConstraint $constraints): JournalBuilder
     {
         $tasks = $constraints->applyTo(Task::query());
 

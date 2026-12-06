@@ -10,7 +10,7 @@ use App\States\Engine\Ticks\TickContext;
 use App\States\AgentState;
 use App\States\Attributes\StateTickGuard;
 use App\States\References\SubjectReference;
-use App\States\Engine\Support\Ticks\TickCommands;
+use App\States\Engine\Support\Ticks\TickCommandList;
 
 /**
  * A ticking state whose tick answers what the test's script says for its subject.
@@ -25,7 +25,7 @@ final class ScriptedTickState extends AgentState implements TickableState, Subje
         return new SubjectReference($this->subject, 1);
     }
 
-    public function onTick(TickContext $tick): TickCommands
+    public function onTick(TickContext $tick): TickCommandList
     {
         return $this->script->tick($this->subject, $tick);
     }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\States\Contracts\StateTypes;
+use App\States\Contracts\StateTypeCatalogue;
 use App\Support\Reflection\Reflector;
 use Tests\Architecture\Support\InterfaceOptionScan;
 use Tests\Support\ScanCache\ScanCache;
@@ -41,7 +41,7 @@ final class StateContractsGiveNoOptionTest extends TestCase
     {
         $files = [];
 
-        foreach ($this->app->make(StateTypes::class)->registry()->types() as $type) {
+        foreach ($this->app->make(StateTypeCatalogue::class)->registry()->types() as $type) {
             foreach (Reflector::of($type->stateClass)->interfaces() as $contract) {
                 $path = $contract->fileName()->get();
                 $files[] = substr($path, strlen(base_path()) + 1);

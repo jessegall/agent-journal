@@ -7,16 +7,16 @@ namespace App\Support;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\ReceiptPartition;
 use App\Bus\CommandCall;
-use App\Bus\CommandDeclarations;
+use App\Bus\CommandDeclarationSet;
 use App\Bus\CommandOwner;
 use App\Bus\Contracts\PipelineRunner;
 use App\Bus\Dtos\EffectiveCommand;
 use App\Bus\Enums\CommandEntry;
-use App\Bus\Pipes\CheckCommandHandlers;
+use App\Bus\Pipes\CheckCommandHandler;
 use App\Bus\Pipes\CheckCommandMiddleware;
-use App\Bus\Pipes\CheckHandlerScopes;
-use App\Bus\Pipes\ReadCommandHandlers;
-use App\Bus\Pipes\RegisterCommands;
+use App\Bus\Pipes\CheckHandlerScope;
+use App\Bus\Pipes\ReadCommandHandler;
+use App\Bus\Pipes\RegisterCommand;
 use App\Bus\RegisteredCommand;
 use App\Bus\RegisteredMiddleware;
 use App\States\Engine\Enums\CommandAdmissionStage;
@@ -44,13 +44,13 @@ final readonly class CommandRegistry
     {
         return $runner->runSteps(
             [
-                ReadCommandHandlers::class,
-                CheckCommandHandlers::class,
-                CheckHandlerScopes::class,
+                ReadCommandHandler::class,
+                CheckCommandHandler::class,
+                CheckHandlerScope::class,
                 CheckCommandMiddleware::class,
-                RegisterCommands::class,
+                RegisterCommand::class,
             ],
-            new CommandDeclarations($owners),
+            new CommandDeclarationSet($owners),
             self::class,
         );
     }

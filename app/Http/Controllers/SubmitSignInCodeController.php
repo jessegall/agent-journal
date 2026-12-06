@@ -8,7 +8,7 @@ use App\Accounts\Commands\SubmitSignInCode\SubmitSignInCodeCommand;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Profiles\SubmitSignInCodeRequest;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -21,7 +21,7 @@ final readonly class SubmitSignInCodeController
         SubmitSignInCodeRequest $request,
         string $attempt,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $commands->run(new SubmitSignInCodeCommand($attempt, $request->toData()->code));
 

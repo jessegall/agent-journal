@@ -9,7 +9,7 @@ use App\Bus\Contracts\CommandReader;
 use App\Bus\Contracts\Pipe;
 use App\Processes\Exceptions\ShellGrammarStopped;
 use App\Processes\Grammar\NodeRead;
-use App\Processes\Grammar\Syntax\UnsupportedConstructs;
+use App\Processes\Grammar\Syntax\UnsupportedConstructRefusal;
 use App\Processes\Grammar\Unparsed\UnparsedCommand;
 
 /**
@@ -21,7 +21,7 @@ abstract readonly class UnsupportedCommandReader implements CommandReader, Pipe
     /**
      * Takes the list of shell constructs the parser skips.
      */
-    public function __construct(private UnsupportedConstructs $unsupported) {}
+    public function __construct(private UnsupportedConstructRefusal $unsupported) {}
 
     /**
      * @throws ShellGrammarStopped

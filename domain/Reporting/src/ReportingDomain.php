@@ -12,7 +12,7 @@ use App\Mcp\Contracts\McpToolProvider;
 use App\Settings\Contracts\SettingsProvider;
 use Domain\Documents\DocumentsDomain;
 use Domain\Reporting\Policies\ReporterRunPolicy;
-use Domain\Reporting\Settings\ReporterSettings;
+use Domain\Reporting\Settings\ReporterConfiguration;
 
 final class ReportingDomain extends Domain implements McpToolProvider, PolicyProvider, SettingsProvider
 {
@@ -49,8 +49,8 @@ final class ReportingDomain extends Domain implements McpToolProvider, PolicyPro
         return [new PolicyDefinition(ReporterRunPolicy::class, [AccessType::Read, AccessType::Create])];
     }
 
-    public function settings(): ReporterSettings
+    public function settings(): ReporterConfiguration
     {
-        return new ReporterSettings();
+        return new ReporterConfiguration();
     }
 }

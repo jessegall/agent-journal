@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Watched;
 
-use App\Bus\JournalCommands;
+use App\Bus\JournalCommandDispatcher;
 use App\Docker\Contracts\DockerService as Docker;
 use App\Docker\Dtos\ExecStart;
 use App\Docker\Dtos\ExecState;
@@ -17,7 +17,7 @@ use App\Processes\Enums\OutputStream;
 use App\Processes\Exceptions\WatchedStartFailed;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Support\Docker\Dtos\ExecFrame;
-use App\Processes\Support\Docker\ExecFrames;
+use App\Processes\Support\Docker\ExecFrameCollector;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\States\StackTransaction;
@@ -57,7 +57,7 @@ final readonly class WatchedProcessService
 
     public function __construct(
         private Docker $docker,
-        private JournalCommands $commands,
+        private JournalCommandDispatcher $commands,
         private ProcessFactory $processes,
         private StackTransaction $transaction,
         private AgentContainerService $containers,
@@ -159,7 +159,7 @@ final readonly class WatchedProcessService
         WatchedStop $stop,
     ): bool {
         $output = $this->docker->streamExec($execId);
-        $frames = new ExecFrames();
+        $frames = new ExecFrameCollector();
         $handshake = new WatchedHandshake();
         $lastHeartbeat = hrtime(true);
 

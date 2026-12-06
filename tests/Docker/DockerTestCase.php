@@ -11,7 +11,7 @@ use App\Docker\Dtos\Mount;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\Permissions;
+use App\Support\Files\Enums\Permission;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Http\Client\Factory;
@@ -87,10 +87,10 @@ abstract class DockerTestCase extends TestCase
         $this->sessionIds[] = $sessionId;
         $files = $this->app->make(FileService::class);
         $folder = FilePath::in(RootFolder::SessionSkills, $sessionId);
-        $files->makeFolder($folder, Permissions::Shared);
+        $files->makeFolder($folder, Permission::Shared);
 
         foreach ($skills as $key => $markdown) {
-            $files->makeFolder($folder->child($key), Permissions::Shared);
+            $files->makeFolder($folder->child($key), Permission::Shared);
             $files->write($folder->child("{$key}/SKILL.md"), $markdown);
         }
 

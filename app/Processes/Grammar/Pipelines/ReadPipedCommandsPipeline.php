@@ -12,7 +12,7 @@ use App\Processes\Grammar\Pipes\NoteNegation;
 use App\Processes\Grammar\Pipes\ParseFirstPipedCommand;
 use App\Processes\Grammar\Pipes\ParseNextPipedCommand;
 use App\Processes\Grammar\Pipes\SkipPipeSymbol;
-use App\Processes\Grammar\Unparsed\PipedCommands;
+use App\Processes\Grammar\Unparsed\PipedCommandList;
 use App\Processes\Grammar\Unparsed\UnparsedNode;
 
 /**
@@ -33,7 +33,7 @@ final readonly class ReadPipedCommandsPipeline implements PipelineDefinition
             ParseFirstPipedCommand::class,
             Step::repeated(
                 [SkipPipeSymbol::class, ParseNextPipedCommand::class],
-                while: fn (PipedCommands $commands) => $commands->isAtPipeSymbol()
+                while: fn (PipedCommandList $commands) => $commands->isAtPipeSymbol()
             ),
             AddPipedCommandsNode::class,
         ];

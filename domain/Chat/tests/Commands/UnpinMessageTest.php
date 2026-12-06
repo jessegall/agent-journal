@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Commands;
 use App\Messages\Models\Message;
 use App\Support\Exceptions\MessageMissing;
 use Domain\Chat\Commands\UnpinMessage\UnpinMessageCommand;
-use Domain\Chat\Tests\Fixtures\ChatFixtures;
+use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -35,21 +35,21 @@ final class UnpinMessageTest extends TestCase
         parent::setUp();
 
         $this->journal->owner()->agent('Planner');
-        $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Planner');
-        $this->chatId = $this->journal->fixtures(ChatFixtures::class)->pairChatOf('Owner', 'Planner')->id;
+        $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Planner');
+        $this->chatId = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatOf('Owner', 'Planner')->id;
 
         $this->message = $this->journal->postMessage(
             'Planner',
-            $this->journal->fixtures(ChatFixtures::class)->pairChatOf('Owner', 'Planner'),
+            $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatOf('Owner', 'Planner'),
             'Keep this.',
         );
     }
 
     public function test_a_member_takes_away_their_pin_and_leaves_the_others(): void
     {
-        $chat = $this->journal->fixtures(ChatFixtures::class)->pairChatOf('Owner', 'Planner');
+        $chat = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatOf('Owner', 'Planner');
 
-        $pins = $this->journal->fixtures(ChatFixtures::class)
+        $pins = $this->journal->fixtures(ChatFixtureBuilder::class)
             ->pin($chat, $this->message, 'Owner')
             ->pin($chat, $this->message, 'Planner');
 

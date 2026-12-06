@@ -13,7 +13,7 @@ use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecords;
+use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Tasks\Models\TaskStartWait;
 use Domain\Tasks\Resolvers\Generated\TaskStartWaitResolverMakers;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static TaskStartWaitResolver<Collection<int, TaskStartWait>> & CollectionResolver<TaskStartWait> manyById(string ...$ids)
  * @method static TaskStartWaitResolver<LengthAwarePaginator<int, TaskStartWait>> & PaginatorResolver<TaskStartWait> pageById(RecordPage $page, string ...$ids)
  * @method static TaskStartWaitResolver<TaskStartWait> forAnyoneWithId(string $id)
- * @method static ScopedRecords<TaskStartWait, TaskStartWaitResolver<TaskStartWait> & RecordResolver<TaskStartWait>, TaskStartWaitResolver<Option<TaskStartWait>> & OptionResolver<TaskStartWait>, TaskStartWaitResolver<Collection<int, TaskStartWait>> & CollectionResolver<TaskStartWait>, TaskStartWaitResolver<LengthAwarePaginator<int, TaskStartWait>> & PaginatorResolver<TaskStartWait>> openFor(string $taskId)
+ * @method static ScopedRecordSelection<TaskStartWait, TaskStartWaitResolver<TaskStartWait> & RecordResolver<TaskStartWait>, TaskStartWaitResolver<Option<TaskStartWait>> & OptionResolver<TaskStartWait>, TaskStartWaitResolver<Collection<int, TaskStartWait>> & CollectionResolver<TaskStartWait>, TaskStartWaitResolver<LengthAwarePaginator<int, TaskStartWait>> & PaginatorResolver<TaskStartWait>> openFor(string $taskId)
  */
 class TaskStartWaitResolver extends ModelResolver implements SubjectResolver
 {
@@ -68,9 +68,9 @@ class TaskStartWaitResolver extends ModelResolver implements SubjectResolver
     /**
      * The task's start waits that are still open.
      *
-     * @return ScopedRecords<TaskStartWait, TaskStartWaitResolver<TaskStartWait> & RecordResolver<TaskStartWait>, TaskStartWaitResolver<Option<TaskStartWait>> & OptionResolver<TaskStartWait>, TaskStartWaitResolver<Collection<int, TaskStartWait>> & CollectionResolver<TaskStartWait>, TaskStartWaitResolver<LengthAwarePaginator<int, TaskStartWait>> & PaginatorResolver<TaskStartWait>>
+     * @return ScopedRecordSelection<TaskStartWait, TaskStartWaitResolver<TaskStartWait> & RecordResolver<TaskStartWait>, TaskStartWaitResolver<Option<TaskStartWait>> & OptionResolver<TaskStartWait>, TaskStartWaitResolver<Collection<int, TaskStartWait>> & CollectionResolver<TaskStartWait>, TaskStartWaitResolver<LengthAwarePaginator<int, TaskStartWait>> & PaginatorResolver<TaskStartWait>>
      */
-    protected static function scopeOpenFor(string $taskId): ScopedRecords
+    protected static function scopeOpenFor(string $taskId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->openFor($taskId));
     }

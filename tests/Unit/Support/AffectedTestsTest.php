@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Support;
 
-use Tests\Support\AffectedTests;
+use Tests\Support\AffectedTestPicker;
 use Tests\Support\AffectedTestSelection;
 use Tests\TestCase;
 
@@ -95,6 +95,6 @@ final class AffectedTestsTest extends TestCase
 
     private function affectedBy(string $file): AffectedTestSelection
     {
-        return new AffectedTests(base_path(self::TREE))->for([$file]);
+        return new AffectedTestPicker(base_path(self::TREE))->for([$file]);
     }
 }

@@ -6,7 +6,7 @@ namespace App\Mcp\Tools;
 
 use App\Assignments\Commands\ReassignRecord\ReassignRecordCommand;
 use App\Bus\Attributes\DispatchesCommand;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -29,7 +29,7 @@ final class ReassignRecordTool extends AssignmentWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): ReassignRecordCommand
+    protected function command(ToolArgumentSet $arguments): ReassignRecordCommand
     {
         $record = $this->record($arguments);
         $expected = $this->expected($arguments);

@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use PHPUnit\Framework\TestCase;
-use Tests\Architecture\Support\EntryPoints\EntryAttributes;
+use Tests\Architecture\Support\EntryPoints\EntryAttributeReader;
 use Tests\Architecture\Support\EntryPoints\EntryFault;
 use Tests\Architecture\Support\EntryPoints\EntryPoint;
 use Tests\Architecture\Support\EntryPoints\EntryTestFault;
-use Tests\Architecture\Support\EntryPoints\EntryTestResults;
+use Tests\Architecture\Support\EntryPoints\EntryTestResult;
 use Tests\Architecture\Support\EntryPoints\EntryType;
-use Tests\Architecture\Support\EntryPoints\LoaderEntries;
+use Tests\Architecture\Support\EntryPoints\LoaderEntryList;
 use Tests\Architecture\Support\EntryPoints\NamedEntry;
-use Tests\Architecture\Support\MachineryTests;
+use Tests\Architecture\Support\MachineryTestScan;
 use Tests\Fixtures\EntryPointTests\TestedRead;
 use Tests\Fixtures\EntryPointTests\UntestedRead;
 
@@ -36,8 +36,8 @@ final class EntryPointTestsFixtureTest extends TestCase
             EntryType::Read,
             TestedRead::class,
         );
-        $results = new EntryTestResults(
-            [LoaderEntries::entryOf(UntestedRead::class), LoaderEntries::entryOf(TestedRead::class)],
+        $results = new EntryTestResult(
+            [LoaderEntryList::entryOf(UntestedRead::class), LoaderEntryList::entryOf(TestedRead::class)],
             [$misplacedTest],
             [],
         );
@@ -60,14 +60,14 @@ final class EntryPointTestsFixtureTest extends TestCase
             EntryType::Read,
             TestedRead::class,
         );
-        $results = new EntryTestResults([LoaderEntries::entryOf(TestedRead::class)], [$domainTest, $strayTest], []);
+        $results = new EntryTestResult([LoaderEntryList::entryOf(TestedRead::class)], [$domainTest, $strayTest], []);
 
         $this->assertSame([[EntryFault::Misplaced, TestedRead::class]], self::keysOf($results->misplaced()));
     }
 
     public function test_each_entry_no_test_names_is_listed_with_what_to_write(): void
     {
-        $results = new EntryTestResults(
+        $results = new EntryTestResult(
             [
                 new EntryPoint(
                     EntryType::Command,
@@ -96,14 +96,14 @@ final class EntryPointTestsFixtureTest extends TestCase
 
     public function test_a_test_outside_every_type_is_listed_and_a_unit_or_stand_in_test_is_not(): void
     {
-        $attributes = new EntryAttributes(base_path('tests/Fixtures/EntryPointTests/Kinds'));
+        $attributes = new EntryAttributeReader(base_path('tests/Fixtures/EntryPointTests/Kinds'));
 
         $this->assertSame([[EntryFault::OfNoType, 'tests/Loose/LooseTest.php']], self::keysOf($attributes->ofNoType()));
     }
 
     public function test_a_machinery_test_naming_nothing_a_missing_class_or_an_entry_is_listed(): void
     {
-        $tests = new MachineryTests(base_path('tests/Fixtures/EntryPointTests/Machinery'));
+        $tests = new MachineryTestScan(base_path('tests/Fixtures/EntryPointTests/Machinery'));
 
         $this->assertEqualsCanonicalizing([
             [EntryFault::NamesEntry, 'tests/Machinery/CommandSubjectTest.php'],
@@ -114,7 +114,7 @@ final class EntryPointTestsFixtureTest extends TestCase
 
     public function test_an_entry_two_test_classes_name_is_listed_with_both_files(): void
     {
-        $results = new EntryTestResults([], [
+        $results = new EntryTestResult([], [
             new NamedEntry('tests/Routes/Settings/SaveSettingsPageControllerSavePostTest.php', 'SavePostTest', EntryType::Route, self::SAVE),
             new NamedEntry('tests/Routes/Settings/OtherPostTest.php', 'OtherPostTest', EntryType::Route, self::SAVE),
             new NamedEntry('tests/Hooks/StopTest.php', 'StopTest', EntryType::Hook, self::STOP),

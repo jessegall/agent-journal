@@ -13,7 +13,7 @@ use App\Agents\Exceptions\ProfileRefused;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Jobs\WatchTurn;
 use App\Bus\AdvisoryLock;
-use App\Bus\Contracts\JournalCommands;
+use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use App\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
 use App\Drivers\DriverService;
@@ -37,7 +37,7 @@ final readonly class TurnStartService
 
     public function __construct(
         private SessionDriverLock $locks,
-        private JournalCommands $commands,
+        private JournalCommandDispatcher $commands,
         private DriverService $drivers,
         private Dispatcher $jobs,
         private AdvisoryLock $requestLocks,

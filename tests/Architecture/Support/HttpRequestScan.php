@@ -67,7 +67,7 @@ final readonly class HttpRequestScan implements FileScan
         $counts = [];
 
         foreach ($requests as [, $call]) {
-            $method = DeclaredTypes::enclosing($call, Stmt\ClassMethod::class);
+            $method = DeclaredTypeReader::enclosing($call, Stmt\ClassMethod::class);
             $key = $method === null ? 0 : spl_object_id($method);
             $counts[$key] = ($counts[$key] ?? 0) + 1;
         }
@@ -75,7 +75,7 @@ final readonly class HttpRequestScan implements FileScan
         $results = [];
 
         foreach ($requests as [$class, $call]) {
-            $method = DeclaredTypes::enclosing($call, Stmt\ClassMethod::class);
+            $method = DeclaredTypeReader::enclosing($call, Stmt\ClassMethod::class);
 
             $results[] = [
                 'line' => $call->getStartLine(),
@@ -207,7 +207,7 @@ final readonly class HttpRequestScan implements FileScan
 
     private static function isClientType(Node\Identifier|Node\Name|Node\ComplexType $type): bool
     {
-        return array_intersect(DeclaredTypes::namesIn($type), self::CLIENT_TYPES) !== [];
+        return array_intersect(DeclaredTypeReader::namesIn($type), self::CLIENT_TYPES) !== [];
     }
 
     /**

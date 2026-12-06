@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Attributes;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Http\Contracts\LivePageProps;
+use App\Http\Contracts\LivePagePropMarker;
 use App\Http\Contracts\LiveSubject;
-use App\Http\Contracts\ScrollPages;
+use App\Http\Contracts\ScrollPageResolver;
 use App\Http\Enums\PageData;
 use App\Http\Pages\Attributes\Exceptions\ResolverRefused;
 use App\Http\Pages\Dtos\PageEntry;
@@ -196,7 +196,7 @@ final class Resolver extends ResolverBase implements InjectsPropertyValue
 
     private function inertiaValueOf(string $valueType): mixed
     {
-        $live = Container::getInstance()->make(LivePageProps::class);
+        $live = Container::getInstance()->make(LivePagePropMarker::class);
 
         $events = $this->liveEvents();
 
@@ -226,7 +226,7 @@ final class Resolver extends ResolverBase implements InjectsPropertyValue
     {
         $resolver = $this->builtResolver();
 
-        if (! $resolver instanceof ScrollPages) {
+        if (! $resolver instanceof ScrollPageResolver) {
             throw ResolverRefused::notScrolled($this->resolver);
         }
 

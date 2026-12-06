@@ -8,7 +8,7 @@ use App\Access\Contracts\CurrentAuthorizer;
 use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
-use App\Support\Reflection\Contracts\TypeReflections;
+use App\Support\Reflection\Contracts\TypeReflector;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Policies\DocumentPolicy;
 use Illuminate\Database\Eloquent\Model;
@@ -21,7 +21,7 @@ final readonly class RecordChangeGuard
     public function __construct(
         private CurrentActor $actors,
         private CurrentAuthorizer $authorizer,
-        private TypeReflections $reflections,
+        private TypeReflector $reflections,
     ) {}
 
     /**

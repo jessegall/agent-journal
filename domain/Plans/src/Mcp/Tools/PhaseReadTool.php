@@ -8,10 +8,10 @@ use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\McpReadContinuation;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalReadTool;
 use Domain\Plans\Contracts\PlanRepository;
-use Domain\Plans\Dtos\PhaseDetails;
+use Domain\Plans\Dtos\PhaseDetail;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -35,7 +35,7 @@ final class PhaseReadTool extends JournalReadTool
         ];
     }
 
-    protected function read(ToolArguments $arguments): ToolResult
+    protected function read(ToolArgumentSet $arguments): ToolResult
     {
         $phase = $this->plans->phase($arguments->ulid('phase_id'));
         $cursor = $arguments->continuation();
@@ -80,7 +80,7 @@ final class PhaseReadTool extends JournalReadTool
     /**
      * @return array{}|array{NextAction}
      */
-    private function nextActions(int $next, PhaseDetails $phase, McpReadContinuation $position): array
+    private function nextActions(int $next, PhaseDetail $phase, McpReadContinuation $position): array
     {
         if ($next >= count($phase->taskIds)) {
             return [];

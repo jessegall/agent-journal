@@ -8,7 +8,7 @@ use App\Records\Contracts\AuthoredModel;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Exceptions\ChatSourceRefused;
-use Domain\Chat\Support\ChatEntries;
+use Domain\Chat\Support\ChatEntryRecorder;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
 /**
@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\Relation;
  */
 final readonly class CreateChatMessageHandler extends ChatCommandHandler
 {
-    public function __construct(private ServerClock $clock, private ChatEntries $entries) {}
+    public function __construct(private ServerClock $clock, private ChatEntryRecorder $entries) {}
 
     /**
      * @throws ChatSourceRefused

@@ -9,7 +9,7 @@ use App\Shell\Data\ProposalReceipt;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\RuleProposal;
-use App\Shell\ProposalChecks;
+use App\Shell\ProposalCheck;
 use App\Shell\ShellRuleProposalService;
 
 /**
@@ -17,7 +17,7 @@ use App\Shell\ShellRuleProposalService;
  */
 final readonly class ReviseRuleProposalHandler implements CommandHandler
 {
-    public function __construct(private ProposalChecks $checks, private ShellRuleProposalService $proposals) {}
+    public function __construct(private ProposalCheck $checks, private ShellRuleProposalService $proposals) {}
 
     /**
      * @throws RuleProposalRefused

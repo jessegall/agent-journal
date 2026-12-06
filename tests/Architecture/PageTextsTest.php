@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use PHPUnit\Framework\TestCase;
-use Tests\Architecture\Support\PageTexts;
+use Tests\Architecture\Support\PageTextScan;
 
 /**
  * A layout and a page drawn on the list page layout take every text they show from the page object the server sends:
@@ -15,7 +15,7 @@ final class PageTextsTest extends TestCase
 {
     public function test_a_layout_or_list_page_that_writes_its_words_is_caught_and_partials_are_not(): void
     {
-        $faults = new PageTexts(dirname(__DIR__).'/Fixtures/PageTexts')->faults();
+        $faults = new PageTextScan(dirname(__DIR__).'/Fixtures/PageTexts')->faults();
 
         $this->assertSame(
             [
@@ -28,6 +28,6 @@ final class PageTextsTest extends TestCase
 
     public function test_no_layout_or_list_page_of_the_project_writes_its_words(): void
     {
-        $this->assertSame([], new PageTexts(dirname(__DIR__, 2))->faults());
+        $this->assertSame([], new PageTextScan(dirname(__DIR__, 2))->faults());
     }
 }

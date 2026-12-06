@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Pages;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Scripts\SaveScriptTemplateRequest;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use App\Scripts\Commands\SaveScriptTemplate\SaveScriptTemplateCommand;
 use Illuminate\Http\RedirectResponse;
 
@@ -17,7 +17,7 @@ final readonly class SaveScriptTemplateController
     public function __invoke(
         SaveScriptTemplateRequest $request,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $input = $request->toData();
         $commands->run(new SaveScriptTemplateCommand($input->name, $input->description, $input->scriptSource()));

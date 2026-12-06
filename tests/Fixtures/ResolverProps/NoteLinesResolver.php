@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ResolverProps;
 
-use App\Http\Contracts\ScrollPages;
+use App\Http\Contracts\ScrollPageResolver;
 use App\Http\Pages\PageDataResolver;
 use Inertia\ScrollMetadata;
 
@@ -13,9 +13,9 @@ use Inertia\ScrollMetadata;
  *
  * @extends PageDataResolver<array{lines: list<string>, next: string}>
  *
- * @implements ScrollPages<array{lines: list<string>, next: string}>
+ * @implements ScrollPageResolver<array{lines: list<string>, next: string}>
  */
-final class NoteLinesResolver extends PageDataResolver implements ScrollPages
+final class NoteLinesResolver extends PageDataResolver implements ScrollPageResolver
 {
     public const string PAGE_NAME = 'linesAfter';
 

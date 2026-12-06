@@ -18,8 +18,8 @@ use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestIds;
-use Tests\Support\TestProjects;
+use Tests\Support\TestId;
+use Tests\Support\TestProjectFactory;
 
 /**
  * A save replaces text in the open draft; a save on an old version, an edit with no open draft and an edit the text
@@ -67,8 +67,8 @@ final class ReplaceDocumentTextTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->actAsUserId(TestIds::of(1));
-        $this->bus()->run(new CreateDocumentCommand('Design', 'What we build', self::BODY, TestProjects::local()->id));
+        $this->journal->actAsUserId(TestId::of(1));
+        $this->bus()->run(new CreateDocumentCommand('Design', 'What we build', self::BODY, TestProjectFactory::local()->id));
     }
 
     public function test_a_save_on_an_old_version_is_refused_and_the_first_save_stands(): void

@@ -12,7 +12,7 @@ use App\Drivers\Claude\ClaudeTokenSignIn;
 use App\Drivers\Codex\CodexKeySignIn;
 use App\Http\Agents\TerminalWake;
 use App\Http\Handover\OneTimeCode;
-use App\Inboxes\Dtos\InboxMembers;
+use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Projects\Commands\CancelProjectExportAttempt\CancelProjectExportAttemptCommand;
@@ -494,7 +494,7 @@ final class FolderReportScriptTest extends TestCase
         $this->recordedClaudeHook('session start', $headers)->assertOk();
         $session = AgentSessionResolver::oneById($registration['session'])->resolve();
         $agent = AgentResolver::oneById($session->agent_id)->resolve();
-        $members = InboxMembers::of([ActorReference::of($agent), ActorReference::of($this->journal->ownerUser())]);
+        $members = InboxMemberGroup::of([ActorReference::of($agent), ActorReference::of($this->journal->ownerUser())]);
         $inbox = InboxResolver::addressedTo($members)->optional()->resolve()->getOrElse(null);
         $this->assertNotNull($inbox);
 

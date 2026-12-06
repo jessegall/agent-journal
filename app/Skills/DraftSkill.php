@@ -8,7 +8,7 @@ use App\Skills\Contracts\Skill;
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Dtos\SectionDraft;
 use App\Skills\Dtos\SkillDraft;
-use App\Skills\Dtos\SkillSections;
+use App\Skills\Dtos\SkillSectionList;
 
 /**
  * A submitted draft seen as a skill, so it is rendered and checked against every limit before anything is saved.
@@ -41,9 +41,9 @@ final readonly class DraftSkill implements Skill
         return $this->condition;
     }
 
-    public function sections(): SkillSections
+    public function sections(): SkillSectionList
     {
-        return SkillSections::listed(
+        return SkillSectionList::listed(
             ...array_map(fn (SectionDraft $section) => $section->toSection(), $this->draft->sections),
         );
     }

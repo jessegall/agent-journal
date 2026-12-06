@@ -17,13 +17,13 @@ use App\Agents\Models\AgentStackRecord;
 use App\Agents\States\Delivery\StateDeliveryFactStaging;
 use App\Agents\States\Delivery\StateEventDispatcher;
 use App\Bus\Contracts\Events\FactStaging;
-use App\Bus\Contracts\StatePushes;
+use App\Bus\Contracts\StatePushOwner;
 use App\Console\Commands\PruneHookHistoryCommand;
 use App\Drivers\Contracts\DriverAdapterRegistry as DriverAdapterRegistryContract;
 use App\Drivers\Hooks\ContextBudget;
 use App\Drivers\Hooks\DriverAdapterRegistry;
 use App\Drivers\Hooks\Hook\HookRetryWindow;
-use App\Drivers\Hooks\Hook\RetentionPeriods;
+use App\Drivers\Hooks\Hook\RetentionPeriod;
 use App\Drivers\Models\HookCall;
 use App\Processes\Contracts\StopEvidence as StopEvidenceContract;
 use App\Processes\Contracts\StopPlanner;
@@ -35,23 +35,23 @@ use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Scripts\NoStopPreparation;
 use App\Sessions\Exceptions\InvalidBaseState;
 use App\Sessions\Models\StopCheck;
-use App\Sessions\States\Support\SessionBaseStates;
+use App\Sessions\States\Support\SessionBaseStateFactory;
 use App\Skills\Contracts\Work\StackTransactionRunner;
 use App\States\ActorStackSessionProvider;
 use App\States\AgentFocusStore;
 use App\States\AgentState;
-use App\States\CallerStackTargets;
+use App\States\CallerStackTargetReader;
 use App\States\Contracts\FrameFactory as FrameFactoryContract;
 use App\States\Contracts\StackInspectionQuery as StackInspectionQueryContract;
 use App\States\Contracts\StateBuilder as StateBuilderContract;
-use App\States\Contracts\StateTypes as StateTypesContract;
+use App\States\Contracts\StateTypeCatalogue as StateTypesContract;
 use App\States\Contracts\Work\AgentFocusStore as AgentFocusStoreContract;
-use App\States\Contracts\Work\CallerStackTargets as CallerStackTargetsContract;
+use App\States\Contracts\Work\CallerStackTargetReader as CallerStackTargetsContract;
 use App\States\Contracts\Work\CurrentState as CurrentStateContract;
 use App\States\Contracts\Work\IncomingWorkRegistry as IncomingWorkRegistryContract;
 use App\States\Contracts\Work\UserStack as UserStackContract;
 use App\States\CurrentState;
-use App\States\Declarations\StateMethods;
+use App\States\Declarations\StateMethodRegistry;
 use App\States\FrameFactory;
 use App\States\IncomingWorkRegistry;
 use App\States\RootState;
@@ -60,7 +60,7 @@ use App\States\StackStatePushService;
 use App\States\StackTransaction;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
-use App\States\StateTypes;
+use App\States\StateTypeRegistryCache;
 use App\States\UserStack;
 use App\Support\Eloquent\AgentSessionScope;
 use App\Support\Reflection\Reflector;
@@ -85,7 +85,7 @@ final class HooksServiceProvider extends ServiceProvider
     {
         $this->bindStateEventDispatcher();
         $this->bindStackTargets();
-        $this->app->scoped(StatePushes::class, StackStatePushService::class);
+        $this->app->scoped(StatePushOwner::class, StackStatePushService::class);
         $this->bindStackAccess();
         $this->app->bind(UserStackContract::class, UserStack::class);
         $this->bindStateDeclarations();
@@ -162,12 +162,12 @@ final class HooksServiceProvider extends ServiceProvider
         return $type->name();
     }
 
-    private function retentionPeriods(): RetentionPeriods
+    private function retentionPeriods(): RetentionPeriod
     {
         $hookCallDays = $this->app->make('config')->integer('journal.hooks.hook_call_days');
         $closedStackDays = $this->app->make('config')->integer('journal.hooks.closed_stack_days');
 
-        return new RetentionPeriods($hookCallDays, $closedStackDays);
+        return new RetentionPeriod($hookCallDays, $closedStackDays);
     }
 
     private static function entryName(mixed $entry): string
@@ -192,7 +192,7 @@ final class HooksServiceProvider extends ServiceProvider
 
     private function bindStackTargets(): void
     {
-        $this->app->bind(CallerStackTargetsContract::class, CallerStackTargets::class);
+        $this->app->bind(CallerStackTargetsContract::class, CallerStackTargetReader::class);
         $this->app->bind(StateBuilderContract::class, StateBuilder::class);
     }
 
@@ -207,15 +207,15 @@ final class HooksServiceProvider extends ServiceProvider
     {
         $this->app->bind(StackInspectionQueryContract::class, StackInspectionQuery::class);
         $this->app->bind(StackTransactionContract::class, StackTransaction::class);
-        $this->app->bind(StateTypesContract::class, StateTypes::class);
+        $this->app->bind(StateTypesContract::class, StateTypeRegistryCache::class);
 
         $this->app->singleton(IncomingWorkRegistry::class);
         $this->app->singleton(IncomingWorkRegistryContract::class, IncomingWorkRegistry::class);
 
-        $this->app->singleton(StateTypes::class);
-        $this->app->singleton(StateMethods::class);
+        $this->app->singleton(StateTypeRegistryCache::class);
+        $this->app->singleton(StateMethodRegistry::class);
 
-        $this->app->when(SessionBaseStates::class)
+        $this->app->when(SessionBaseStateFactory::class)
             ->needs('$baseStates')
             ->give(self::baseStatesOf($this->app->make(Repository::class)->array('journal.sessions.base_states')));
     }
@@ -234,7 +234,7 @@ final class HooksServiceProvider extends ServiceProvider
 
     private function bindHookBudgets(): void
     {
-        $this->app->singleton(RetentionPeriods::class, $this->retentionPeriods(...));
+        $this->app->singleton(RetentionPeriod::class, $this->retentionPeriods(...));
         $this->app->scoped(FrameFactoryContract::class, FrameFactory::class);
 
         $this->app->singleton(

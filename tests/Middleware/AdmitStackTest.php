@@ -18,7 +18,7 @@ use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteRefused;
 use Tests\Support\Bus\RunsModuleCommands;
 use Tests\Support\Entries\Attributes\TestsMiddleware;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 use Tests\TestCase;
 
 /**
@@ -67,7 +67,7 @@ final class AdmitStackTest extends TestCase
     public function test_a_command_waits_for_its_sessions_stack_and_is_refused_busy_without_spending_retries(): void
     {
         $this->hold(2);
-        $this->journal->actAsAgentIds(TestIds::of(1), TestIds::of(2));
+        $this->journal->actAsAgentIds(TestId::of(1), TestId::of(2));
 
         $this->assertThrows(
             fn () => $this->app->make(CommandBus::class)->run(new WriteNoteCommand('waits')),
@@ -82,9 +82,9 @@ final class AdmitStackTest extends TestCase
         $this->hold(2);
         $this->holder->select(
             'SELECT pg_advisory_unlock(?, hashtext(?))',
-            [AdvisoryLock::SPACE, StackAdmission::lockName(TestIds::of(2))],
+            [AdvisoryLock::SPACE, StackAdmission::lockName(TestId::of(2))],
         );
-        $this->journal->actAsAgentIds(TestIds::of(1), TestIds::of(2));
+        $this->journal->actAsAgentIds(TestId::of(1), TestId::of(2));
 
         $id = $this->app->make(CommandBus::class)->run(new WriteNoteCommand('after'))->get();
 
@@ -94,7 +94,7 @@ final class AdmitStackTest extends TestCase
     public function test_a_command_of_another_session_is_not_held_up(): void
     {
         $this->hold(2);
-        $this->journal->actAsAgentIds(TestIds::of(1), TestIds::of(3));
+        $this->journal->actAsAgentIds(TestId::of(1), TestId::of(3));
 
         $id = $this->app->make(CommandBus::class)->run(new WriteNoteCommand(self::OTHER_SESSION))->get();
 
@@ -103,7 +103,7 @@ final class AdmitStackTest extends TestCase
 
     public function test_a_nested_command_joins_the_outer_admission(): void
     {
-        $this->journal->actAsAgentIds(TestIds::of(1), TestIds::of(2));
+        $this->journal->actAsAgentIds(TestId::of(1), TestId::of(2));
 
         $id = $this->app->make(CommandBus::class)->run(new CopyNoteCommand('nested'))->get();
 
@@ -113,7 +113,7 @@ final class AdmitStackTest extends TestCase
 
     public function test_the_stack_is_given_back_after_a_thrown_handler(): void
     {
-        $this->journal->actAsAgentIds(TestIds::of(1), TestIds::of(2));
+        $this->journal->actAsAgentIds(TestId::of(1), TestId::of(2));
 
         $this->assertThrows(
             fn () => $this->app->make(CommandBus::class)->run(new RefuseNoteCommand('refused')),
@@ -126,7 +126,7 @@ final class AdmitStackTest extends TestCase
     public function test_a_user_command_takes_no_stack_lock(): void
     {
         $this->hold(2);
-        $this->journal->actAsUserId(TestIds::of(4));
+        $this->journal->actAsUserId(TestId::of(4));
 
         $id = $this->app->make(CommandBus::class)->run(new WriteNoteCommand('user'))->get();
 
@@ -135,7 +135,7 @@ final class AdmitStackTest extends TestCase
 
     private function hold(int $sessionIdNumber): void
     {
-        $sessionId = TestIds::of($sessionIdNumber);
+        $sessionId = TestId::of($sessionIdNumber);
         $this->holder->select(
             'SELECT pg_advisory_lock(?, hashtext(?))',
             [AdvisoryLock::SPACE, StackAdmission::lockName($sessionId)],
@@ -144,7 +144,7 @@ final class AdmitStackTest extends TestCase
 
     private function canTake(int $sessionIdNumber): bool
     {
-        $sessionId = TestIds::of($sessionIdNumber);
+        $sessionId = TestId::of($sessionIdNumber);
         $taken = $this->holder->selectOne(
             'SELECT pg_try_advisory_lock(?, hashtext(?)) AS taken',
             [AdvisoryLock::SPACE, StackAdmission::lockName($sessionId)],

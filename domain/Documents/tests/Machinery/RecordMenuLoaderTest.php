@@ -19,7 +19,7 @@ use Domain\Documents\Tests\TestCase;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * A record's context menu reads on demand for the viewer, here on the Documents pilot: the owner gets the document's
@@ -41,7 +41,7 @@ final class RecordMenuLoaderTest extends TestCase
 
         $this->journal->owner();
         $this->created = $this->journal->asOwner(
-            new CreateDocumentCommand('Design', 'What we build', "# Design\n\nThe plan.", TestProjects::local()->id),
+            new CreateDocumentCommand('Design', 'What we build', "# Design\n\nThe plan.", TestProjectFactory::local()->id),
         )->get();
     }
 

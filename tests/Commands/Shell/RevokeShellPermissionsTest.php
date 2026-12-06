@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Commands\Shell;
 
 use App\Resolvers\Profiles\PermissionRevocationResolver;
-use App\Sessions\Data\ProcessGrants;
+use App\Sessions\Data\ProcessGrant;
 use App\Shell\Commands\RevokeShellPermissions\RevokeShellPermissionsCommand;
 use App\Shell\Data\ShellClassSet;
-use App\Shell\Dtos\ShellPermissions;
+use App\Shell\Dtos\ShellPermission;
 use App\Shell\Enums\ShellClass;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -25,7 +25,7 @@ final class RevokeShellPermissionsTest extends TestCase
 
     public function test_a_deny_beats_a_class_allow_and_a_revocation_narrows_the_next_admission(): void
     {
-        $main = ShellPermissions::granted('role:main', ProcessGrants::everything());
+        $main = ShellPermission::granted('role:main', ProcessGrant::everything());
         $this->journal->owner()->run(new RevokeShellPermissionsCommand($main->source, [ShellClass::Delete]));
 
         $narrowed = PermissionRevocationResolver::afterRevocations($main)->resolve();

@@ -6,17 +6,17 @@ namespace App\Domains\Bootstrappers;
 
 use App\Domains\Contracts\DomainBootstrapper;
 use App\Domains\DomainEntry;
-use App\Records\MorphAliases;
+use App\Records\MorphAliasMap;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
 /**
- * Adds the domain's models to the morph map under the aliases their place gives (MorphAliases).
+ * Adds the domain's models to the morph map under the aliases their place gives (MorphAliasMap).
  */
 final readonly class MorphAliasesBootstrapper implements DomainBootstrapper
 {
     public function __invoke(DomainEntry $domain): void
     {
-        $aliases = MorphAliases::ofDomain($domain);
+        $aliases = MorphAliasMap::ofDomain($domain);
 
         Relation::morphMap($aliases);
     }

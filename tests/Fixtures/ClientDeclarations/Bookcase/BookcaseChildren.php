@@ -9,7 +9,7 @@ use App\Http\Navigation\Declarations\NavigationItem;
 
 final readonly class BookcaseChildren implements NavigationChildren
 {
-    public function __construct(private ReaderCalls $calls) {}
+    public function __construct(private ReaderCallCounter $calls) {}
 
     public function children(): array
     {

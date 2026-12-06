@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Support\Mcp\Concerns;
 
 use App\Mcp\Exceptions\ToolArgumentInvalid;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Support\Data\RecordIdentity;
 use Domain\Documents\Dtos\DraftTarget;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -40,7 +40,7 @@ trait PublicationArguments
     /**
      * The draft the document and edit arguments name, at the expected revision when one is given.
      */
-    protected function target(ToolArguments $arguments, int|null $expectedRevision = null): DraftTarget
+    protected function target(ToolArgumentSet $arguments, int|null $expectedRevision = null): DraftTarget
     {
         $documentNumber = $arguments->recordReferenceText('doc_id');
         $token = $arguments->text('edit_id');
@@ -55,7 +55,7 @@ trait PublicationArguments
     /**
      * @return list<RecordIdentity>
      */
-    protected function sources(ToolArguments $arguments): array
+    protected function sources(ToolArgumentSet $arguments): array
     {
         $sources = $arguments->optionalList('source_references');
 

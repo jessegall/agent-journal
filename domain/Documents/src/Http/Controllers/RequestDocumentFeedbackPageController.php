@@ -9,7 +9,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Documents\Http\Requests\DocumentFeedbackRequest;
 use Domain\Documents\Http\Resolvers\FeedbackAgentResolver;
@@ -27,7 +27,7 @@ final readonly class RequestDocumentFeedbackPageController
         FeedbackAgentResolver $feedbackAgent,
         CurrentActor $actors,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $agent = $feedbackAgent->resolve();
 

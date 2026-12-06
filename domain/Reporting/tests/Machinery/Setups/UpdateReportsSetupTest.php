@@ -8,7 +8,7 @@ use App\Settings\Setting\SettingRegistry;
 use App\Setups\Commands\OfferSetups\OfferSetupsCommand;
 use App\Setups\Models\SetupRun;
 use Domain\Reporting\Http\Pages\UpdateReportsSetupPage;
-use Domain\Reporting\Settings\ReporterSettings;
+use Domain\Reporting\Settings\ReporterConfiguration;
 use Domain\Reporting\Setups\UpdateReportsSetup;
 use Domain\Reporting\Tests\TestCase;
 use Illuminate\Testing\TestResponse;
@@ -64,8 +64,8 @@ final class UpdateReportsSetupTest extends TestCase
         return $this->actingAs($this->journal->ownerUser())->get($address);
     }
 
-    private function settings(): ReporterSettings
+    private function settings(): ReporterConfiguration
     {
-        return $this->journal->service(ReporterSettings::class);
+        return $this->journal->service(ReporterConfiguration::class);
     }
 }

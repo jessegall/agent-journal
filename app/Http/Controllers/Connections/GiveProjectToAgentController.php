@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Connections;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Connections\GiveProjectToAgentRequest;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use App\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
 use Illuminate\Http\RedirectResponse;
 
@@ -22,7 +22,7 @@ final readonly class GiveProjectToAgentController
         string $agent,
         GiveProjectToAgentRequest $request,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $commands->run(new GiveProjectToAgentCommand($project, $agent, $request->mode()));
 

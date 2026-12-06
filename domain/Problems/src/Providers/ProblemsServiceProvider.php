@@ -9,10 +9,10 @@ use App\Inboxes\Contracts\ProblemHandoff;
 use App\Records\Contracts\RecordProviderRegistration;
 use Carbon\CarbonImmutable;
 use Domain\Problems\Http\Middleware\CheckProblemOwner;
-use Domain\Problems\Http\ProblemShellProps;
+use Domain\Problems\Http\ProblemPillReader;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Support\ProblemChangePrune;
-use Domain\Problems\Support\ProblemLinkRecords;
+use Domain\Problems\Support\ProblemLinkSource;
 use Domain\Problems\Support\ProblemScan;
 use Domain\Problems\Support\UnavailableProblemHandoff;
 use Illuminate\Console\Scheduling\Schedule;
@@ -32,8 +32,8 @@ final class ProblemsServiceProvider extends ServiceProvider
 
     public function boot(RecordProviderRegistration $records, ShellPropsRegistry $shellProps, Router $router): void
     {
-        $shellProps->add(ProblemShellProps::class);
-        $records->register(Problem::linkType(), ProblemLinkRecords::class);
+        $shellProps->add(ProblemPillReader::class);
+        $records->register(Problem::linkType(), ProblemLinkSource::class);
         $router->aliasMiddleware('journal.problem-owner', CheckProblemOwner::class);
         $this->callAfterResolving(Schedule::class, $this->scheduleProblemWork(...));
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');

@@ -13,8 +13,8 @@ use App\Bus\RequestKey;
 use Domain\Chat\Commands\DockSource\DockSourceCommand;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Models\DockEntry;
-use Domain\Chat\Support\DockRequests;
-use Domain\Chat\Tests\Fixtures\ChatFixtures;
+use Domain\Chat\Support\DockRequestCheck;
+use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreatedRecord;
 use Domain\Documents\Models\Document;
@@ -22,7 +22,7 @@ use Domain\Documents\Tests\TestCase;
 use Illuminate\Support\Str;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
-use Tests\Support\TestProjects;
+use Tests\Support\TestProjectFactory;
 
 /**
  * A docked document's entry carries the document's project, and a dock read under one project shows only that
@@ -55,23 +55,23 @@ final class DockEntryDocumentProjectTest extends TestCase
             ->startSession('Builder', 'Builder')
             ->sessionCalled('Builder')->agent_id;
 
-        $this->journal->fixtures(ChatFixtures::class)->pairChat(
+        $this->journal->fixtures(ChatFixtureBuilder::class)->pairChat(
             ActorReference::of($this->owner),
             ActorReference::ofClass(Agent::class, $agentId),
         );
 
         $this->journal->actAsUserId($this->owner->id);
-        $this->conversationId = $this->app->make(DockRequests::class)->inboxWith($agentId)->id;
+        $this->conversationId = $this->app->make(DockRequestCheck::class)->inboxWith($agentId)->id;
     }
 
     public function test_a_entry_carries_its_documents_project_and_a_dock_under_one_project_shows_only_alone(): void
     {
         $this->journal->project('B');
-        $local = $this->runKeyed($this->dockOf($this->documentIn(TestProjects::local()->id, 'Local')));
+        $local = $this->runKeyed($this->dockOf($this->documentIn(TestProjectFactory::local()->id, 'Local')));
         $inB = $this->runKeyed($this->dockOf($this->documentIn($this->journal->projectCalled('B')->id, 'Elsewhere')));
 
         $this->assertSame(
-            [TestProjects::local()->id, $this->journal->projectCalled('B')->id],
+            [TestProjectFactory::local()->id, $this->journal->projectCalled('B')->id],
             [
                 DockEntry::query()->findOrFail($local->entryId)->project_id,
                 DockEntry::query()->findOrFail($inB->entryId)->project_id,

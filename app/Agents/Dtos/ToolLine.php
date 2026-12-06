@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Dtos;
 
 use App\Access\Dtos\AccessOperationDeclaration;
-use App\Agents\Inputs\Dtos\FileChanges;
+use App\Agents\Inputs\Dtos\FileChangeList;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -43,7 +43,7 @@ final class ToolLine extends Dto
     /**
      * A file edit, named by what it does to its first file and every file it changes.
      */
-    public static function files(FileChanges $changes): self
+    public static function files(FileChangeList $changes): self
     {
         $verb = self::verb($changes);
 
@@ -69,7 +69,7 @@ final class ToolLine extends Dto
         return new self(mb_substr($line, 0, self::TEXT_CHARACTER_LIMIT));
     }
 
-    private static function verb(FileChanges $changes): string
+    private static function verb(FileChangeList $changes): string
     {
         if ($changes->changes === []) {
             return 'Edit';

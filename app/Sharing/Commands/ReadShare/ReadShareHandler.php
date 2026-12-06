@@ -20,10 +20,10 @@ use App\Sharing\Exceptions\UnknownShareRelation;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareAudit;
 use App\Sharing\Support\OwnerSharePolicy;
-use App\Sharing\Support\ReadPermits;
+use App\Sharing\Support\ReadPermitIssuer;
 use App\Sharing\Support\Share\ShareBudget;
 use App\Sharing\Support\Share\ShareCursor;
-use App\Sharing\Support\Share\ShareCursors;
+use App\Sharing\Support\Share\ShareCursorSigner;
 use App\Sharing\Support\Share\ShareLocation;
 use App\Sharing\Support\Share\ShareReadPath;
 use App\Sharing\Support\Share\ShareRecordRegistry;
@@ -48,10 +48,10 @@ final readonly class ReadShareHandler extends SharingCommandHandler
 
     public function __construct(
         private CurrentTransaction $currentTransaction,
-        private ReadPermits $permits,
+        private ReadPermitIssuer $permits,
         private OwnerSharePolicy $policy,
         private ShareRecordRegistry $records,
-        private ShareCursors $cursors,
+        private ShareCursorSigner $cursors,
         private ReadMeter $meter,
         #[Resolver]
         private ShareMemberResolver $shareMemberResolver,

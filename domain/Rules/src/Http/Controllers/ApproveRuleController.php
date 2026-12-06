@@ -6,7 +6,7 @@ namespace Domain\Rules\Http\Controllers;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use Domain\Rules\Commands\ApproveRule\ApproveRuleCommand;
 use Domain\Rules\Http\Requests\ReviewRuleRequest;
 use Domain\Rules\Http\Resolvers\RuleOwnerResolver;
@@ -24,7 +24,7 @@ final readonly class ApproveRuleController
         ReviewRuleRequest $request,
         RuleOwnerResolver $owner,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $commands->run(new ApproveRuleCommand($request->ruleId(), $owner->resolve()));
 

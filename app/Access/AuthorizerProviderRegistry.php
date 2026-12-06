@@ -8,7 +8,7 @@ use App\Access\Contracts\AuthorizerProvider;
 use App\Access\Contracts\AuthorizerProviderRegistry as AuthorizerProviderRegistryContract;
 use App\Access\Exceptions\AuthorizerProviderMissing;
 use App\Access\Exceptions\AuthorizerProviderRepeated;
-use App\Actors\Contracts\ActorTypes;
+use App\Actors\Contracts\ActorTypeRegistry;
 use App\Actors\Contracts\StoredActor;
 use App\Support\Registry;
 use Illuminate\Container\Container;
@@ -56,7 +56,7 @@ final class AuthorizerProviderRegistry implements AuthorizerProviderRegistryCont
      *
      * @throws AuthorizerProviderMissing
      */
-    public function requireEveryType(ActorTypes $types): void
+    public function requireEveryType(ActorTypeRegistry $types): void
     {
         foreach ($types->types() as $type) {
             $this->providers->get($type);

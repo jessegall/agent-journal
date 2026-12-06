@@ -36,7 +36,7 @@ final readonly class RefusingRecordScope implements RefusingScope
      */
     public function apply(JournalBuilder $query): void
     {
-        ScopedRecords::apply($query, $this->scope);
+        ScopedRecordSelection::apply($query, $this->scope);
     }
 
     public function missing(): Exception

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Providers;
 
-use App\Access\Contracts\ReadEntitlements;
+use App\Access\Contracts\ReadEntitlementRegistry;
 use App\Access\Dtos\ReadEntitlement;
 use Domain\Memory\Contracts\MemoryRepository as MemoryResolverContract;
 use Domain\Memory\Models\Memory;
@@ -23,7 +23,7 @@ final class MemoryServiceProvider extends ServiceProvider
         $this->app->scoped(MemoryResolverContract::class, MemoryRepository::class);
     }
 
-    public function boot(ReadEntitlements $reads): void
+    public function boot(ReadEntitlementRegistry $reads): void
     {
         $readGrant = ReadEntitlement::grant(MemoryPolicy::class);
 

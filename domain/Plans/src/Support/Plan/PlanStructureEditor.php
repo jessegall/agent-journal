@@ -24,7 +24,7 @@ final readonly class PlanStructureEditor
 {
     public function __construct(
         private TaskProgressCounter $taskCounts,
-        private PlanReviewChecks $approvals,
+        private PlanReviewCheck $approvals,
         #[Locked]
         private PlanResolver $planResolver,
         #[Resolver]

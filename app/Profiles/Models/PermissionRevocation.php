@@ -11,7 +11,7 @@ use App\Profiles\Resources\PermissionRevocationResource;
 use App\Shell\Data\ShellClassSet;
 use App\Shell\Data\ShellPattern;
 use App\Shell\Data\ShellPatternSet;
-use App\Shell\Dtos\ShellPermissions;
+use App\Shell\Dtos\ShellPermission;
 use App\Shell\Enums\ShellClass;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\JournalModel;
@@ -122,7 +122,7 @@ final class PermissionRevocation extends JournalModel
     /**
      * The permissions with this revocation's classes and patterns taken away.
      */
-    public function narrowing(ShellPermissions $permissions): ShellPermissions
+    public function narrowing(ShellPermission $permissions): ShellPermission
     {
         $revokedClasses = array_map(ShellClass::from(...), $this->revoked_classes);
         $commandClassSet = ShellClassSet::of(...$revokedClasses);

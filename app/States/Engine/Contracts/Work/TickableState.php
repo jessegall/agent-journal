@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States\Engine\Contracts\Work;
 
-use App\States\Engine\Support\Ticks\TickCommands;
+use App\States\Engine\Support\Ticks\TickCommandList;
 use App\States\Engine\Ticks\TickContext;
 
 /**
@@ -15,5 +15,5 @@ interface TickableState
     /**
      * Called on every tick of the engine while the state is on a stack; returns the commands it asks for.
      */
-    public function onTick(TickContext $tick): TickCommands;
+    public function onTick(TickContext $tick): TickCommandList;
 }

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Settings\Declarations;
 
 use App\Actors\Contracts\ChoiceLabel;
-use App\Settings\ChoiceOptions;
-use App\Settings\Contracts\CatalogueConstraints;
+use App\Settings\ChoiceOptionList;
+use App\Settings\Contracts\CatalogueConstraint;
 use App\Settings\Contracts\CatalogueValue;
 use App\Settings\Contracts\OptionSetting;
 use App\Settings\Dtos\Choice;
@@ -32,7 +32,7 @@ final readonly class EnumSetting implements OptionSetting
     /**
      * @param  class-string<TEnum>  $enum
      * @param  TEnum  $defaultValue
-     * @param  ChoiceOptions<string|int>  $options
+     * @param  ChoiceOptionList<string|int>  $options
      */
     private function __construct(
         public string $key,
@@ -40,7 +40,7 @@ final readonly class EnumSetting implements OptionSetting
         public string $enum,
         public BackedEnum $defaultValue,
         public SettingType $backing,
-        public ChoiceOptions $options,
+        public ChoiceOptionList $options,
         public string|null $description = null,
     ) {}
 
@@ -78,7 +78,7 @@ final readonly class EnumSetting implements OptionSetting
 
         $options = array_map(fn (BackedEnum $case) => self::choiceOf($case), $enum::cases());
 
-        $check = ChoiceOptions::check($key, $options, $default->value);
+        $check = ChoiceOptionList::check($key, $options, $default->value);
 
         return new self(
             $key,
@@ -160,12 +160,12 @@ final readonly class EnumSetting implements OptionSetting
 
     public function catalogueValue(string|bool|int|Decimal|BackedEnum $input): CatalogueValue
     {
-        return ChoiceOptions::valueData($input instanceof BackedEnum ? $input->value : $input);
+        return ChoiceOptionList::valueData($input instanceof BackedEnum ? $input->value : $input);
     }
 
-    public function catalogueConstraints(): CatalogueConstraints|Optional
+    public function catalogueConstraints(): CatalogueConstraint|Optional
     {
-        return ChoiceOptions::constraintsData($this->options());
+        return ChoiceOptionList::constraintsData($this->options());
     }
 
     private static function caseLabel(BackedEnum $case): string

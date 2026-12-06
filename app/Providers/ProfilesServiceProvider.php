@@ -7,14 +7,14 @@ namespace App\Providers;
 use App\Access\CommandAdmissionService;
 use App\Access\Contracts\AuthorizerProviderRegistry;
 use App\Access\Contracts\CurrentAuthorizer;
-use App\Access\Contracts\OperationNames as OperationNamesContract;
+use App\Access\Contracts\OperationNameCatalogue as OperationNamesContract;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Contracts\ReadAdmission as ReadAdmissionContract;
-use App\Access\Contracts\ReadEntitlements;
+use App\Access\Contracts\ReadEntitlementRegistry;
 use App\Access\Dtos\PolicyDefinition;
 use App\Access\Dtos\ReadEntitlement;
 use App\Access\ReadAdmission;
-use App\Access\System\SystemEntryPolicies;
+use App\Access\System\SystemEntryPolicyRegistry;
 use App\Accounts\Eloquent\AccountOwnerScope;
 use App\Accounts\Models\Account;
 use App\Accounts\Policies\AccountPolicy;
@@ -24,17 +24,17 @@ use App\Agents\Models\Agent;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Contracts\CommandAdmission as CommandAdmissionContract;
 use App\Bus\Contracts\CommandPermissionQuery as CommandPermissionResolverContract;
-use App\Http\Pages\Profiles\Contracts\ProfileRules;
-use App\Http\Profiles\UnreadProfileRules;
-use App\Profiles\BuiltInAuthorizations;
+use App\Http\Pages\Profiles\Contracts\ProfileRuleSource;
+use App\Http\Profiles\UnreadProfileRuleSource;
+use App\Profiles\BuiltInAuthorizationCatalogue;
 use App\Profiles\Jobs\StopIdleScriptEditor;
-use App\Profiles\OperationNames;
+use App\Profiles\OperationNameCatalogue;
 use App\Profiles\Policies\ProfilePolicy;
 use App\Profiles\ProfileAuthorizerProvider;
 use App\Profiles\Queries\CommandPermissionQuery;
 use App\Profiles\Repositories\ProfileRepository;
 use App\Providers\Concerns\LoadsCoreRoutes;
-use App\Scripts\Contracts\ProfileScripts;
+use App\Scripts\Contracts\ProfileScriptReader;
 use App\Sessions\Contracts\ProfileRepository as ProfileRepositoryContract;
 use App\Support\AgentImage;
 use Illuminate\Console\Scheduling\Schedule;
@@ -65,8 +65,8 @@ final class ProfilesServiceProvider extends ServiceProvider
         AuthorizerProviderRegistry $authorizers,
         PolicyCatalogue $policies,
         Dispatcher $events,
-        ReadEntitlements $reads,
-        SystemEntryPolicies $systemEntries,
+        ReadEntitlementRegistry $reads,
+        SystemEntryPolicyRegistry $systemEntries,
     ): void {
         $systemEntries->allowAccesses('idle script editor', AgentPolicy::class, AgentPolicy::AGENT_ACCESSES);
         $systemEntries->allowAccesses('script rehearsal', ProfilePolicy::class, ProfilePolicy::OWNER_ACCESSES);
@@ -104,24 +104,24 @@ final class ProfilesServiceProvider extends ServiceProvider
         $this->app->bind(CommandAdmissionContract::class, CommandAdmissionService::class);
         $this->app->bind(ReadAdmissionContract::class, ReadAdmission::class);
         $this->app->scoped(CommandPermissionResolverContract::class, CommandPermissionQuery::class);
-        $this->app->bind(OperationNamesContract::class, OperationNames::class);
+        $this->app->bind(OperationNamesContract::class, OperationNameCatalogue::class);
     }
 
     private function bindProfileReads(): void
     {
         $this->app->bind(ProfileRepositoryContract::class, ProfileRepository::class);
-        $this->app->bind(ProfileRules::class, UnreadProfileRules::class);
-        $this->app->bind(ProfileScripts::class, ProfileRepository::class);
+        $this->app->bind(ProfileRuleSource::class, UnreadProfileRuleSource::class);
+        $this->app->bind(ProfileScriptReader::class, ProfileRepository::class);
     }
 
-    private function declareOrientationReads(ReadEntitlements $reads): void
+    private function declareOrientationReads(ReadEntitlementRegistry $reads): void
     {
-        foreach (BuiltInAuthorizations::ORIENTATION_READS as $read) {
+        foreach (BuiltInAuthorizationCatalogue::ORIENTATION_READS as $read) {
             $reads->declare($read, ReadEntitlement::named());
         }
     }
 
-    private function registerProfilePolicies(PolicyCatalogue $policies, SystemEntryPolicies $entries): void
+    private function registerProfilePolicies(PolicyCatalogue $policies, SystemEntryPolicyRegistry $entries): void
     {
         $policies->register('Core', new PolicyDefinition(
             ProfilePolicy::class,

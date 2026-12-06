@@ -7,7 +7,7 @@ namespace Tests\Unit\Processes;
 use App\Shell\Data\RuleReference;
 use App\Shell\Data\RuleScope;
 use App\Shell\Data\ShellRule;
-use App\Shell\Rules\BuiltIn\BuiltInShellRules;
+use App\Shell\Rules\BuiltIn\BuiltInShellRuleSet;
 use Tests\TestCase;
 
 /**
@@ -72,7 +72,7 @@ final class StoredRuleShapeTest extends TestCase
     private function checkRule(): ShellRule
     {
         $rules = array_filter(
-            $this->app->make(BuiltInShellRules::class)->rules(),
+            $this->app->make(BuiltInShellRuleSet::class)->rules(),
             fn (ShellRule $rule): bool => $rule->id === self::CHECK_RULE,
         );
 

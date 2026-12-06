@@ -8,7 +8,7 @@ node_modules, and this project's rule for pages.
 
 - A page changes data with `<Form>`, `useForm` or a router visit to the page's own action route, through
   `sendPageAction(route, data, { only })` from `@shared/pageActions` or `keyedPost` from `@shared/keyedPost`. The controller
-  answers with a redirect back through `App\Http\Responses\PageActionResponses` (`back()`, `backWithNotice()`,
+  answers with a redirect back through `App\Http\Responses\PageActionResponder` (`back()`, `backWithNotice()`,
   `backWith()`), never with JSON; a refusal comes back as the page's errors. A flashed `notice` shows as a toast.
 - Declare on-demand data belonging to one page as an `OptionalProp|T` property on that page object, with
   `#[Resolver(Reader::class)]`. The component reads it with `router.reload({ only: ["propName"], preserveErrors: true })`.

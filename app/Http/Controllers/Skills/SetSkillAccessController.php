@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Skills;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Skills\SetSkillAccessRequest;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use App\Profiles\ProfileKey;
 use App\Skills\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use Illuminate\Http\RedirectResponse;
@@ -23,7 +23,7 @@ final readonly class SetSkillAccessController
         string $profile,
         SetSkillAccessRequest $request,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $profileKey = ProfileKey::fromString($profile);
         $commands->run(new SetProfileSkillAccessCommand($profileKey, $skill, $request->access()));

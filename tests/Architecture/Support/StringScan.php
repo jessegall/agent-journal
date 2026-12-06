@@ -17,7 +17,7 @@ final class StringScan
     /**
      * @return list<NameUse>
      */
-    public static function of(ParsedFile $file, ProjectRoots $roots): array
+    public static function of(ParsedFile $file, ProjectRootList $roots): array
     {
         $uses = [];
 
@@ -35,7 +35,7 @@ final class StringScan
             $uses[] = new NameUse(
                 $file->path,
                 $string->getStartLine(),
-                ProjectRoots::withoutLeadingBackslash($string->value),
+                ProjectRootList::withoutLeadingBackslash($string->value),
                 NameType::String,
             );
         }

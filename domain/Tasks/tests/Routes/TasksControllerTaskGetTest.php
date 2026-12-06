@@ -7,7 +7,7 @@ namespace Domain\Tasks\Tests\Routes;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Http\Layouts\Tasks\TasksPageLayout;
 use Domain\Tasks\TasksDomain;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -25,7 +25,7 @@ final class TasksControllerTaskGetTest extends GuardedRouteEntryTestCase
     public function test_the_task_opens_in_the_reader_beside_the_list_at_its_waits(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $task = $journal->fixtures(TaskFixtures::class)->createTask('Ship the dock');
+        $task = $journal->fixtures(TaskFixtureBuilder::class)->createTask('Ship the dock');
 
         $this->actingAs($journal->ownerUser())
             ->get(route('tasks.task', ['task' => $task->number]))
@@ -45,7 +45,7 @@ final class TasksControllerTaskGetTest extends GuardedRouteEntryTestCase
     public function test_a_task_being_worked_on_offers_its_finish_and_no_start(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $tasks = $journal->fixtures(TaskFixtures::class)->taskIn('Ship the dock', TaskStatus::Started);
+        $tasks = $journal->fixtures(TaskFixtureBuilder::class)->taskIn('Ship the dock', TaskStatus::Started);
 
         $this->actingAs($journal->ownerUser())
             ->get(route('tasks.task', ['task' => $tasks->taskCalled('Ship the dock')->number]))
@@ -61,7 +61,7 @@ final class TasksControllerTaskGetTest extends GuardedRouteEntryTestCase
     {
         $journal = $this->journal->owner()->installProfiles();
 
-        $tasks = $journal->fixtures(TaskFixtures::class)
+        $tasks = $journal->fixtures(TaskFixtureBuilder::class)
             ->taskIn('Design', TaskStatus::Open)
             ->taskIn('Ship', TaskStatus::Open)
             ->waitFor('Ship', 'Design')
@@ -91,7 +91,7 @@ final class TasksControllerTaskGetTest extends GuardedRouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $task = $journal->owner()->installProfiles()->fixtures(TaskFixtures::class)->createTask('Ship the dock');
+        $task = $journal->owner()->installProfiles()->fixtures(TaskFixtureBuilder::class)->createTask('Ship the dock');
 
         return RouteCall::as(Caller::User)
             ->parameters(['task' => $task->number]);

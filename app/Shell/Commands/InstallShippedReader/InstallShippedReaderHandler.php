@@ -8,7 +8,7 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Shell\RuleProposalResolver;
-use App\Shell\ActiveRules;
+use App\Shell\ActiveRuleSet;
 use App\Shell\Commands\ApproveRuleProposal\ApproveRuleProposalCommand;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Commands\ProposeReader\ProposeReaderCommand;
@@ -33,7 +33,7 @@ use Generator;
 final readonly class InstallShippedReaderHandler implements CommandHandler
 {
     public function __construct(
-        private ActiveRules $rules,
+        private ActiveRuleSet $rules,
         private ShellRuleRegistry $coreRules,
         #[Resolver]
         private RuleProposalResolver $ruleProposalResolver,

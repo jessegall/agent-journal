@@ -50,7 +50,7 @@ final class TypedClassConstantFixer implements FixerInterface
 
     public function supports(SplFileInfo $file): bool
     {
-        return new ProjectFolders(['app', 'domain', 'tests', 'tools'])->holds($file);
+        return new ProjectFolderList(['app', 'domain', 'tests', 'tools'])->holds($file);
     }
 
     public function fix(SplFileInfo $file, Tokens $tokens): void

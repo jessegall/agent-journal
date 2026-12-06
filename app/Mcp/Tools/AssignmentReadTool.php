@@ -6,7 +6,7 @@ namespace App\Mcp\Tools;
 
 use App\Assignments\Contracts\AssigneeRepository;
 use App\Mcp\Data\ToolResult;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Records\Contracts\RecordRepository;
 use App\Support\Assign\AssignmentHolder;
 use App\Support\Assign\Data\AssignmentData;
@@ -37,7 +37,7 @@ final class AssignmentReadTool extends JournalReadTool
         ];
     }
 
-    protected function read(ToolArguments $arguments): ToolResult
+    protected function read(ToolArgumentSet $arguments): ToolResult
     {
         $record = RecordIdentity::read($arguments->text('record_type'), $arguments->text('record_id'));
         $holders = $this->assignees->holdersOfRecords([$record]);

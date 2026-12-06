@@ -8,20 +8,20 @@ use App\Access\Contracts\OperationRepository as OperationResolverContract;
 use App\Access\Repositories\OperationRepository;
 use App\Bus\AcceptedReceipt;
 use App\Bus\CommandEnd;
-use App\Bus\CommandOriginChecks;
-use App\Bus\CommandStops;
+use App\Bus\CommandOriginCheckSupplier;
+use App\Bus\CommandStopClock;
 use App\Bus\CommandTransaction;
-use App\Bus\CommittedListenerFailures;
+use App\Bus\CommittedListenerFailureReporter;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommandEnd as CommandEndContract;
-use App\Bus\Contracts\CommandFacts;
-use App\Bus\Contracts\CommandStops as CommandStopsContract;
+use App\Bus\Contracts\CommandFactCollector;
+use App\Bus\Contracts\CommandStopClock as CommandStopsContract;
 use App\Bus\Contracts\CommandTransaction as CommandTransactionContract;
-use App\Bus\Contracts\CommittedListenerFailures as CommittedListenerFailuresContract;
+use App\Bus\Contracts\CommittedListenerFailureReporter as CommittedListenerFailuresContract;
 use App\Bus\Contracts\Events\FactStaging;
 use App\Bus\Contracts\GuardedCommandBus;
-use App\Bus\Contracts\JournalCommands as JournalCommandsContract;
-use App\Bus\Contracts\OwnerCommands as OwnerCommandsContract;
+use App\Bus\Contracts\JournalCommandDispatcher as JournalCommandsContract;
+use App\Bus\Contracts\OwnerCommandDispatcher as OwnerCommandsContract;
 use App\Bus\Contracts\Refusals\RefusalMapper as RefusalMapperContract;
 use App\Bus\Contracts\RequestKey as RequestKeyContract;
 use App\Bus\Contracts\Work\UnitOfWork;
@@ -30,21 +30,21 @@ use App\Bus\DispatcherFactStaging;
 use App\Bus\EventUnitCapture;
 use App\Bus\EventUnitLifecycle;
 use App\Bus\FactCodecRegistry;
-use App\Bus\JournalCommands;
+use App\Bus\JournalCommandDispatcher;
 use App\Bus\LaravelCommandBus;
 use App\Bus\MiddlewareRunner;
 use App\Bus\OuterTransactionOwner;
 use App\Bus\OutsideCommandAllowance;
-use App\Bus\OwnerCommands;
-use App\Bus\PendingFactDeliveries;
+use App\Bus\OwnerCommandDispatcher;
+use App\Bus\PendingFactDeliverer;
 use App\Bus\Publication;
 use App\Bus\RefusalMapper;
 use App\Bus\RequestKey;
 use App\Bus\TrustedChildren;
 use App\Console\Commands\PruneReceiptsCommand;
-use App\CoreCommands;
+use App\CoreCommandCatalogue;
 use App\Records\Models\PendingFactDelivery;
-use App\Support\ActiveEventUnits;
+use App\Support\ActiveEventUnitRegistry;
 use App\Support\CommandRegistry;
 use App\Support\Reads\Contracts\RecordCapture;
 use Illuminate\Console\Scheduling\Schedule;
@@ -70,7 +70,7 @@ final class CommandBusServiceProvider extends ServiceProvider
         $this->bindReceiptsAndRefusals();
         $this->bindFactDelivery();
         $this->app->scoped(CommandTransactionContract::class, CommandTransaction::class);
-        $this->app->alias(CommandStops::class, CommandStopsContract::class);
+        $this->app->alias(CommandStopClock::class, CommandStopsContract::class);
 
         $this->bindCommandBus();
     }
@@ -105,7 +105,7 @@ final class CommandBusServiceProvider extends ServiceProvider
     private function commandBus(Container $app): LaravelCommandBus
     {
         $registry = $app->make(CommandRegistry::class);
-        $origins = $app->make(CommandOriginChecks::class);
+        $origins = $app->make(CommandOriginCheckSupplier::class);
         $middleware = $app->make(MiddlewareRunner::class);
 
         return LaravelCommandBus::forRequest($app, $registry, $origins, $middleware);
@@ -116,7 +116,7 @@ final class CommandBusServiceProvider extends ServiceProvider
      */
     private function scheduleFactDeliveries(Schedule $schedule): void
     {
-        $schedule->call(fn (PendingFactDeliveries $deliveries) => $deliveries->deliverDue(self::DUE_DELIVERIES))
+        $schedule->call(fn (PendingFactDeliverer $deliveries) => $deliveries->deliverDue(self::DUE_DELIVERIES))
             ->everyMinute()
             ->name('durable fact deliveries')
             ->withoutOverlapping();
@@ -130,7 +130,7 @@ final class CommandBusServiceProvider extends ServiceProvider
         $this->app->bind(CommandEndContract::class, CommandEnd::class);
         $this->app->bind(OperationResolverContract::class, OperationRepository::class);
         $this->app->bind(RefusalMapperContract::class, RefusalMapper::class);
-        $this->app->bind(OwnerCommandsContract::class, OwnerCommands::class);
+        $this->app->bind(OwnerCommandsContract::class, OwnerCommandDispatcher::class);
         $this->app->scoped(AcceptedReceipt::class);
     }
 
@@ -140,13 +140,13 @@ final class CommandBusServiceProvider extends ServiceProvider
         $this->app->singleton(OutsideCommandAllowance::class);
         $this->app->singleton(OuterTransactionOwner::class);
         $this->app->singleton(FactCodecRegistry::class);
-        $this->app->scoped(ActiveEventUnits::class);
+        $this->app->scoped(ActiveEventUnitRegistry::class);
         $this->app->bind(RecordCapture::class, EventUnitCapture::class);
-        $this->app->bind(CommandFacts::class, EventUnitLifecycle::class);
-        $this->app->bind(JournalCommandsContract::class, JournalCommands::class);
+        $this->app->bind(CommandFactCollector::class, EventUnitLifecycle::class);
+        $this->app->bind(JournalCommandsContract::class, JournalCommandDispatcher::class);
         $this->app->bind(UnitOfWork::class, EventUnitLifecycle::class);
         $this->app->scoped(Publication::class);
-        $this->app->scoped(CommittedListenerFailuresContract::class, CommittedListenerFailures::class);
+        $this->app->scoped(CommittedListenerFailuresContract::class, CommittedListenerFailureReporter::class);
     }
 
     private function bindCommandBus(): void
@@ -158,7 +158,7 @@ final class CommandBusServiceProvider extends ServiceProvider
 
         $this->app->singleton(
             TrustedChildren::class,
-            fn ($app) => TrustedChildren::checked(CoreCommands::trustedChildren(), $app->make(CommandRegistry::class)),
+            fn ($app) => TrustedChildren::checked(CoreCommandCatalogue::trustedChildren(), $app->make(CommandRegistry::class)),
         );
     }
 }

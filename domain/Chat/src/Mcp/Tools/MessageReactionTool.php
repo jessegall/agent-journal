@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Mcp\Tools;
 
 use App\Bus\Attributes\DispatchesCommand;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\MessageWriteTool;
 use Domain\Chat\Commands\React\ReactCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -36,7 +36,7 @@ final class MessageReactionTool extends MessageWriteTool
         ];
     }
 
-    protected function command(ToolArguments $arguments): ReactCommand
+    protected function command(ToolArgumentSet $arguments): ReactCommand
     {
         return new ReactCommand($arguments->ulid('message_id'), $arguments->text('emoji'));
     }

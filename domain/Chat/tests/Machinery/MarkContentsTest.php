@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Machinery;
 use App\Skills\Contracts\SkillRepository;
 use Domain\Chat\Enums\ActivityMarkType;
 use Domain\Chat\Support\Cards\RichText;
-use Domain\Chat\Support\Marks\MarkContents;
+use Domain\Chat\Support\Marks\MarkContent;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
@@ -16,7 +16,7 @@ use Tests\Support\RefreshHookDatabase;
  * A skill mark's dialog shows the skill's text and inspects the skill's page; a mark of a skill the journal no
  * longer has, or of a memory, shows nothing more than its line.
  */
-#[TestsMachinery(MarkContents::class)]
+#[TestsMachinery(MarkContent::class)]
 final class MarkContentsTest extends TestCase
 {
     use RefreshHookDatabase;
@@ -25,7 +25,7 @@ final class MarkContentsTest extends TestCase
     {
         $skill = $this->app->make(SkillRepository::class)->all()[0];
         $shown = ActivityMarkType::SkillRead->snapshotOf($skill->key->key);
-        $contents = $this->app->make(MarkContents::class);
+        $contents = $this->app->make(MarkContent::class);
 
         $pieces = $contents->elementsOf($shown);
         $inspected = $contents->destinationOf($shown);
@@ -37,7 +37,7 @@ final class MarkContentsTest extends TestCase
 
     public function test_a_mark_of_a_skill_that_is_gone_or_of_a_memory_shows_nothing_more(): void
     {
-        $contents = $this->app->make(MarkContents::class);
+        $contents = $this->app->make(MarkContent::class);
 
         $gone = $contents->elementsOf(ActivityMarkType::SkillRead->snapshotOf('no-such-skill'));
         $memory = $contents->elementsOf(ActivityMarkType::MemorySaved->snapshotOf('12'));

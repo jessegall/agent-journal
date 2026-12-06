@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Processes;
 
 use App\Processes\Commands\VerifyRestoredOutput\VerifyRestoredOutputCommand;
-use App\Processes\Data\RestoredCaptures;
+use App\Processes\Data\RestoredCaptureState;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -28,7 +28,7 @@ final class VerifyRestoredOutputPageControllerVerifyRestoredOutputPostTest exten
             ->parameters([
                 'run' => $runId,
             ])
-            ->reply(VerifyRestoredOutputCommand::class, new RestoredCaptures([]))
+            ->reply(VerifyRestoredOutputCommand::class, new RestoredCaptureState([]))
             ->expects(VerifyRestoredOutputCommand::class, [
                 'runId' => $runId,
             ]);

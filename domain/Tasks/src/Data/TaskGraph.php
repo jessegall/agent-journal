@@ -34,6 +34,6 @@ final class TaskGraph extends Data
         #[Ulid]
         public readonly string|Optional $selectedId = new Optional(),
         public readonly TaskGraphSuggestion|Optional $suggestion = new Optional(),
-        public readonly TaskGraphDestinations|Optional $destinations = new Optional(),
+        public readonly TaskGraphDestination|Optional $destinations = new Optional(),
     ) {}
 }

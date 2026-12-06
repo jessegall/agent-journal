@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Access;
 
 use App\Access\Contracts\ReadAdmission as ReadAdmissionContract;
-use App\Access\Contracts\ReadEntitlements;
+use App\Access\Contracts\ReadEntitlementRegistry;
 use App\Access\Dtos\AccessDecision;
 use App\Access\Dtos\ReadEntitlement;
 use App\Access\Dtos\StartProfileAuthority;
@@ -15,7 +15,7 @@ use App\Profiles\Data\ProfileAuthorization;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Enums\AccessRuleType;
 use App\Profiles\Enums\ReadEntitlementType;
-use App\Shell\Dtos\AllowedNames;
+use App\Shell\Dtos\AllowedNameList;
 use App\Support\Reads\Data\ReadRequest;
 
 /**
@@ -26,7 +26,7 @@ final readonly class ReadAdmission implements ReadAdmissionContract
 {
     public function __construct(
         private CurrentActor $actors,
-        private ReadEntitlements $reads,
+        private ReadEntitlementRegistry $reads,
     ) {}
 
     public function assess(ReadRequest $request): AccessDecision
@@ -76,24 +76,24 @@ final readonly class ReadAdmission implements ReadAdmissionContract
      * The targets the caller may run the named read for: every one without a start profile, through a read that
      * checks each record itself or through the policy grant; else those the profile's scoped reads name.
      */
-    public function allowedTargets(string $name): AllowedNames
+    public function allowedTargets(string $name): AllowedNameList
     {
         return $this->actors->startProfileAuthority()->map(
             fn (StartProfileAuthority $authority) => $this->allowedTargetsForProfile($name, $authority->profile),
-        )->getOrCall(fn () => AllowedNames::all());
+        )->getOrCall(fn () => AllowedNameList::all());
     }
 
-    private function allowedTargetsForProfile(string $name, ProfileSnapshot $profile): AllowedNames
+    private function allowedTargetsForProfile(string $name, ProfileSnapshot $profile): AllowedNameList
     {
 
         if ($profile->deniesOperation($name)) {
-            return AllowedNames::only([]);
+            return AllowedNameList::only([]);
         }
 
         $entitlement = $this->reads->of($name);
 
         return match ($entitlement->type) {
-            ReadEntitlementType::Resolver => AllowedNames::all(),
+            ReadEntitlementType::Resolver => AllowedNameList::all(),
             ReadEntitlementType::Grant => $this->grantedNames($entitlement, $profile, $name),
             ReadEntitlementType::Named => $profile->authorization->readTargets($name),
         };
@@ -122,7 +122,7 @@ final readonly class ReadAdmission implements ReadAdmissionContract
         );
     }
 
-    private static function holds(AllowedNames $targets, ReadRequest $request): bool
+    private static function holds(AllowedNameList $targets, ReadRequest $request): bool
     {
         if ($request->isDiscovery) {
             return ! $targets->hasNoneAllowed();
@@ -154,10 +154,10 @@ final readonly class ReadAdmission implements ReadAdmissionContract
         );
     }
 
-    private function grantedNames(ReadEntitlement $entitlement, ProfileSnapshot $profile, string $name): AllowedNames
+    private function grantedNames(ReadEntitlement $entitlement, ProfileSnapshot $profile, string $name): AllowedNameList
     {
         if ($entitlement->isGrantedBy($profile->authorization->grants(...))) {
-            return AllowedNames::all();
+            return AllowedNameList::all();
         }
 
         return $profile->authorization->readTargets($name);

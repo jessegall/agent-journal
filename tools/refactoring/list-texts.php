@@ -17,7 +17,7 @@ declare(strict_types=1);
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\NodeFinder;
-use Tests\Architecture\Support\FrontendTexts;
+use Tests\Architecture\Support\FrontendTextScan;
 use Tests\Architecture\Support\ScreenText;
 
 require dirname(__DIR__, 2).'/vendor/autoload.php';
@@ -103,10 +103,10 @@ function screenTexts(array $folders): array
 
             $found = match ($file->getExtension()) {
                 'vue' => [
-                    ...FrontendTexts::inTemplate($path),
-                    ...FrontendTexts::inScript($path),
+                    ...FrontendTextScan::inTemplate($path),
+                    ...FrontendTextScan::inScript($path),
                 ],
-                'ts' => FrontendTexts::inScript($path),
+                'ts' => FrontendTextScan::inScript($path),
                 'php' => phpTexts($path),
                 default => [],
             };
@@ -142,8 +142,8 @@ function phpTexts(string $path): array
         }
 
         foreach ($finder->findInstanceOf($method->stmts ?? [], String_::class) as $string) {
-            $texts[] = FrontendTexts::isReadable($string->value)
-                ? new ScreenText(FrontendTexts::oneLine($string->value), $path, $string->getStartLine())
+            $texts[] = FrontendTextScan::isReadable($string->value)
+                ? new ScreenText(FrontendTextScan::oneLine($string->value), $path, $string->getStartLine())
                 : null;
         }
     }

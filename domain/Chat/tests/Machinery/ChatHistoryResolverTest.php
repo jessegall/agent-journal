@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Machinery;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use Domain\Chat\Data\ChatItemsPageData;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ChatHistoryResolver;
-use Domain\Chat\Tests\Fixtures\ChatFixtures;
+use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -29,7 +29,7 @@ final class ChatHistoryResolverTest extends TestCase
     {
         $this->journal->owner()->agent('Planner');
 
-        $chat = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Planner')
+        $chat = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Planner')
             ->pairChatOf('Owner', 'Planner');
 
         // A sent message reaches the chat's rows; a message row written by hand would not.
@@ -47,7 +47,7 @@ final class ChatHistoryResolverTest extends TestCase
     {
         $this->journal->owner()->user('Sam')->admitInboxMember('Sam');
 
-        $chat = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Sam')
+        $chat = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Sam')
             ->pairChatOf('Owner', 'Sam');
 
         $this->journal->actAsInboxMember('Sam');

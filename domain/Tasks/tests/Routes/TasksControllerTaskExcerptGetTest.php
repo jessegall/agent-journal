@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Routes;
 
 use Domain\Tasks\TasksDomain;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -23,7 +23,7 @@ final class TasksControllerTaskExcerptGetTest extends GuardedRouteEntryTestCase
     public function test_the_brief_opens_at_the_excerpt_its_address_names(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $task = $journal->fixtures(TaskFixtures::class)->createTask('Ship the dock', 'Done when the dock ships.');
+        $task = $journal->fixtures(TaskFixtureBuilder::class)->createTask('Ship the dock', 'Done when the dock ships.');
 
         $this->actingAs($journal->ownerUser())
             ->get(route('tasks.task-excerpt', ['task' => $task->number, 'excerpt' => 'brief-r1-c0']))
@@ -40,7 +40,7 @@ final class TasksControllerTaskExcerptGetTest extends GuardedRouteEntryTestCase
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $task = $journal->owner()->installProfiles()->fixtures(TaskFixtures::class)->createTask('Ship the dock');
+        $task = $journal->owner()->installProfiles()->fixtures(TaskFixtureBuilder::class)->createTask('Ship the dock');
 
         return RouteCall::as(Caller::User)
             ->parameters(['task' => $task->number, 'excerpt' => 'brief-r1-c0']);

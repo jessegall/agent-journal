@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Drivers\Contracts;
 
 use App\Actors\Contracts\AgentTextRenderer;
-use App\Drivers\Hooks\DriverCapabilities;
+use App\Drivers\Hooks\DriverCapability;
 use App\Drivers\Hooks\DriverReply;
 use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Drivers\Hooks\Enums\HookEvent;
-use App\Drivers\Hooks\GuardedFiles;
+use App\Drivers\Hooks\GuardedFileCheck;
 use App\States\HookReply;
 use App\Support\Inputs\Data\DriverToolInput;
 use App\Support\Inputs\Data\HookIdentity;
@@ -43,7 +43,7 @@ interface DriverAdapter
     /**
      * What the driver's hooks support, such as rewriting a command.
      */
-    public function capabilities(): DriverCapabilities;
+    public function capabilities(): DriverCapability;
 
     /**
      * The allow rules that let the driver call the journal's own MCP tools without a native prompt: the literal
@@ -76,7 +76,7 @@ interface DriverAdapter
     /**
      * The adapter with the guard that checks the files the driver writes.
      */
-    public function withFileGuard(GuardedFiles $files): self;
+    public function withFileGuard(GuardedFileCheck $files): self;
 
     /**
      * The reply to the driver's shell hook, from the answer and the input the agent sent.

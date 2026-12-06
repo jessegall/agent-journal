@@ -70,7 +70,7 @@ final class CommentFixturesTest extends TestCase
         $other = new RecordIdentity(NotePage::linkType(), NotePage::written("# Other\n")->id);
         $target = new RecordIdentity(NotePage::linkType(), $page->id);
 
-        $comments = $this->journal->fixtures(CommentFixtures::class)
+        $comments = $this->journal->fixtures(CommentFixtureBuilder::class)
             ->textComment('Which', $target, 'Owner', 'Which lines?', TextRange::lines('1', 2, 3))
             ->recordComment('Whole', $target, 'Writer', $body);
 

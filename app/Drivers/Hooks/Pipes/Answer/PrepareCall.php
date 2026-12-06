@@ -8,7 +8,7 @@ use App\Agents\Events\ContextStarted;
 use App\Bus\Contracts\Pipe;
 use App\Drivers\Hooks\CallStages\LockedCall;
 use App\Drivers\Hooks\CallStages\PreparedCall;
-use App\Drivers\Hooks\FinishedToolCalls;
+use App\Drivers\Hooks\FinishedToolCallNotifier;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
@@ -19,7 +19,7 @@ final readonly class PrepareCall implements Pipe
 {
     public function __construct(
         private Dispatcher $events,
-        private FinishedToolCalls $toolCalls,
+        private FinishedToolCallNotifier $toolCalls,
     ) {}
 
     public function handle(LockedCall $locked): PreparedCall

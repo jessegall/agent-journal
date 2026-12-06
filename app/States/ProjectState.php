@@ -17,7 +17,7 @@ use App\Sessions\Events\SessionProjectChanged;
 use App\Sessions\Events\SessionProjectReleased;
 use App\States\Attributes\StateType;
 use App\States\Attributes\StoredStateName;
-use App\States\Contracts\AcknowledgesContextLines;
+use App\States\Contracts\AcknowledgesContextLine;
 use App\States\Contracts\Work\FinishingState;
 use App\States\Contracts\Work\PassiveState;
 use App\States\Contracts\Work\SubjectState;
@@ -35,7 +35,7 @@ use App\Support\Data\RecordIdentity;
  * context line until a reply held it, and refuses every request to remove the project while the session holds it. It never wakes the agent and leaves it resting.
  */
 #[StateType('core.projects.project', schemaVersion: 1)]
-final class ProjectState extends AgentState implements AcknowledgesContextLines, FinishingState, PassiveState, SubjectState, UniqueSubjectState
+final class ProjectState extends AgentState implements AcknowledgesContextLine, FinishingState, PassiveState, SubjectState, UniqueSubjectState
 {
     private const string RECEIPT_KEY = 'core.projects.arrived';
 

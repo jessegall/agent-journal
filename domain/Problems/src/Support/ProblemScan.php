@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Support;
 
-use App\Bus\Contracts\JournalCommands;
+use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use Domain\Problems\Commands\ReconcileProblem\ReconcileProblemCommand;
 use Domain\Problems\Data\ProblemSubject;
@@ -24,8 +24,8 @@ final readonly class ProblemScan
 
     public function __construct(
         private InstallationProblemScanner $installation,
-        private ProblemScanContexts $contexts,
-        private JournalCommands $commands,
+        private ProblemScanContextFreezer $contexts,
+        private JournalCommandDispatcher $commands,
         private ExceptionHandler $exceptions,
     ) {}
 

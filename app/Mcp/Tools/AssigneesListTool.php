@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Actors\Contracts\ActorTypes;
+use App\Actors\Contracts\ActorTypeRegistry;
 use App\Assignments\Contracts\AssigneeRepository;
 use App\Assignments\CursorPage;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ContinuationCodec;
 use App\Mcp\Support\McpReadContinuation;
-use App\Mcp\Support\ToolArguments;
+use App\Mcp\Support\ToolArgumentSet;
 use App\Support\Assign\AssigneeName;
 use App\Support\IdListPage;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -32,7 +32,7 @@ final class AssigneesListTool extends JournalReadTool
     public function __construct(
         private readonly AssigneeRepository $assignees,
         private readonly ContinuationCodec $continuations,
-        private readonly ActorTypes $actorTypes,
+        private readonly ActorTypeRegistry $actorTypes,
     ) {}
 
     public function schema(JsonSchema $schema): array
@@ -47,7 +47,7 @@ final class AssigneesListTool extends JournalReadTool
         ];
     }
 
-    protected function read(ToolArguments $arguments): ToolResult
+    protected function read(ToolArgumentSet $arguments): ToolResult
     {
         $type = $arguments->oneOf('type', $this->actorTypes->requestTypes());
         $cursor = $arguments->continuation();
@@ -94,7 +94,7 @@ final class AssigneesListTool extends JournalReadTool
     /**
      * @return array<string, mixed>
      */
-    private function filters(string|null $cursor, ToolArguments $arguments, string $type): array
+    private function filters(string|null $cursor, ToolArgumentSet $arguments, string $type): array
     {
         if ($cursor === null) {
             return [

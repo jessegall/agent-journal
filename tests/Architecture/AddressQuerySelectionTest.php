@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Architecture\Support\AddressQueryReads;
+use Tests\Architecture\Support\AddressQueryReadScan;
 
 /**
  * A page never decides what it shows from a query value: a chosen project, tab or record is its own route path, and
@@ -16,7 +16,7 @@ final class AddressQuerySelectionTest extends TestCase
 
     public function test_no_frontend_code_reads_a_selection_from_the_address_query(): void
     {
-        $this->assertNoResults(new AddressQueryReads(base_path())->findings(), self::HOW_TO_FIX);
+        $this->assertNoResults(new AddressQueryReadScan(base_path())->findings(), self::HOW_TO_FIX);
     }
 
     public function test_query_reads_are_found_outside_the_list_query_module(): void
@@ -26,7 +26,7 @@ final class AddressQuerySelectionTest extends TestCase
                 'domain/Notes/resources/js/NoteTab.vue:3',
                 'resources/js/composables/useChosenNote.ts:3',
             ],
-            new AddressQueryReads(base_path('tests/Fixtures/AddressQueryReads'))->findings(),
+            new AddressQueryReadScan(base_path('tests/Fixtures/AddressQueryReads'))->findings(),
         );
     }
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Support\Reads;
 
-use App\Bus\Dtos\TransactionOptions;
+use App\Bus\Dtos\TransactionSetup;
 use App\Bus\Transaction;
 use Closure;
 
@@ -31,6 +31,6 @@ final readonly class ReadOnlyTransaction
             return $read();
         }
 
-        return $this->transaction->run($read, TransactionOptions::forReading());
+        return $this->transaction->run($read, TransactionSetup::forReading());
     }
 }

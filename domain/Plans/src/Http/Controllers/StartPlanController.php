@@ -6,7 +6,7 @@ namespace Domain\Plans\Http\Controllers;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use Domain\Plans\Commands\StartPlan\StartPlanCommand;
 use Domain\Plans\Http\Requests\StartPlanRequest;
 use Illuminate\Http\RedirectResponse;
@@ -19,7 +19,7 @@ use Illuminate\Http\RedirectResponse;
 final readonly class StartPlanController
 {
     #[DispatchesCommand(StartPlanCommand::class)]
-    public function __invoke(StartPlanRequest $request, CommandBus $commands, PageActionResponses $responses): RedirectResponse
+    public function __invoke(StartPlanRequest $request, CommandBus $commands, PageActionResponder $responses): RedirectResponse
     {
         $commands->run(new StartPlanCommand($request->planId()));
 

@@ -7,12 +7,12 @@ namespace Tests\Architecture;
 use App\Domains\Domain;
 use App\Domains\DomainRegistry;
 use Tests\Architecture\Support\BoundaryReport;
-use Tests\Architecture\Support\DeclarationRules;
-use Tests\Architecture\Support\ProjectRoots;
+use Tests\Architecture\Support\DeclarationRuleCheck;
+use Tests\Architecture\Support\ProjectRootList;
 use Tests\Architecture\Support\Violation;
 use Tests\Fixtures\Declarations\Good\GoodDomain;
 use Tests\Fixtures\Declarations\Wrong\WrongDomain;
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -37,7 +37,7 @@ final class DomainDeclarationTest extends TestCase
         $appFolder = $this->appFolder();
         $starterKitFiles = array_map(fn (string $file) => "{$appFolder}/{$file}", self::STARTER_KIT_FILES);
         $rules = $this->rules($this->app->make(DomainRegistry::class));
-        $files = DomainFiles::in(DomainFiles::domainCode());
+        $files = DomainFileReader::in(DomainFileReader::domainCode());
 
         $violations = [
             ...$rules->misnamedDomainClasses($files, 'Domain'),
@@ -51,7 +51,7 @@ final class DomainDeclarationTest extends TestCase
 
     public function test_a_domain_class_too_deep_or_misnamed_behind_an_abstract_base_fails(): void
     {
-        $files = DomainFiles::in([$this->fixture('Good'), $this->fixture('Deep'), $this->fixture('Based')]);
+        $files = DomainFileReader::in([$this->fixture('Good'), $this->fixture('Deep'), $this->fixture('Based')]);
 
         $violations = $this->rules($this->registry())->misnamedDomainClasses($files, 'Tests\Fixtures\Declarations');
 
@@ -64,7 +64,7 @@ final class DomainDeclarationTest extends TestCase
     public function test_a_file_outside_domains_and_not_on_the_starter_kit_list_fails(): void
     {
         $listed = $this->fixture('App/Http/Listed.php');
-        $files = DomainFiles::in([$this->fixture('App')]);
+        $files = DomainFileReader::in([$this->fixture('App')]);
 
         $violations = $this->rules($this->registry())->filesOutsideDomains(
             $files,
@@ -107,9 +107,9 @@ final class DomainDeclarationTest extends TestCase
         return array_map(fn (Violation $violation) => $violation->reason(), $violations);
     }
 
-    private function rules(DomainRegistry $registry): DeclarationRules
+    private function rules(DomainRegistry $registry): DeclarationRuleCheck
     {
-        return new DeclarationRules($registry->all(), ProjectRoots::fromComposer(base_path('composer.json')));
+        return new DeclarationRuleCheck($registry->all(), ProjectRootList::fromComposer(base_path('composer.json')));
     }
 
     private function registry(): DomainRegistry

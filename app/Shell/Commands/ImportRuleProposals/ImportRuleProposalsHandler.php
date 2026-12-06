@@ -8,13 +8,13 @@ use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Models\Project;
 use App\Projects\SelectedProject;
-use App\Shell\Data\ImportedProposals;
+use App\Shell\Data\ImportedProposalReceipt;
 use App\Shell\Data\ProposalReceipt;
-use App\Shell\Declarations\RuleDeclarations;
+use App\Shell\Declarations\RuleDeclarationReader;
 use App\Shell\Dtos\DeclaredProposal;
 use App\Shell\Exceptions\DeclarationInvalid;
 use App\Shell\Exceptions\RuleProposalRefused;
-use App\Shell\ProposalChecks;
+use App\Shell\ProposalCheck;
 use App\Shell\ShellRuleProposalService;
 
 /**
@@ -24,8 +24,8 @@ use App\Shell\ShellRuleProposalService;
 final readonly class ImportRuleProposalsHandler implements CommandHandler
 {
     public function __construct(
-        private RuleDeclarations $declarations,
-        private ProposalChecks $checks,
+        private RuleDeclarationReader $declarations,
+        private ProposalCheck $checks,
         private SelectedProject $projects,
         private ShellRuleProposalService $proposals,
     ) {}
@@ -34,7 +34,7 @@ final readonly class ImportRuleProposalsHandler implements CommandHandler
      * @throws DeclarationInvalid
      * @throws RuleProposalRefused
      */
-    public function handle(ImportRuleProposalsCommand $command): ImportedProposals
+    public function handle(ImportRuleProposalsCommand $command): ImportedProposalReceipt
     {
         $actor = $command->dispatchedBy();
         $project = $this->projects->find();
@@ -49,7 +49,7 @@ final readonly class ImportRuleProposalsHandler implements CommandHandler
             $declared,
         );
 
-        return new ImportedProposals($receipts);
+        return new ImportedProposalReceipt($receipts);
     }
 
     private function receiptOf(Project $project, ActorReference $actor, DeclaredProposal $declaration): ProposalReceipt

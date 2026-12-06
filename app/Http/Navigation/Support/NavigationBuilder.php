@@ -12,7 +12,7 @@ use App\Http\Navigation\Data\NavigationItemData;
 use App\Http\Navigation\NavigationCandidate;
 use App\Http\Navigation\NavigationIndex;
 use App\Http\Navigation\NavigationIndexBuilder;
-use App\Support\ClientDeclarations;
+use App\Support\ClientDeclarationSet;
 use App\Support\Declarations\RegisteredNavigation;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Routing\UrlGenerator;
@@ -35,7 +35,7 @@ final readonly class NavigationBuilder implements NavigationRecordsContract
 
     public function __construct(
         private NavigationIndexBuilder $merge,
-        private ClientDeclarations $declarations,
+        private ClientDeclarationSet $declarations,
         private Container $container,
         private UrlGenerator $urls,
         private LoggerInterface $log,

@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\RefreshShareScope;
 
 use App\Sharing\Commands\Support\SharingCommandHandler;
-use App\Sharing\Support\Share\ShareGrants;
+use App\Sharing\Support\Share\ShareGrantWriter;
 use App\Sharing\Support\ShareSummary;
 
 final readonly class RefreshShareScopeHandler extends SharingCommandHandler
 {
     public function __construct(
-        private ShareGrants $grants,
+        private ShareGrantWriter $grants,
     ) {}
 
     public function handle(RefreshShareScopeCommand $command): ShareSummary

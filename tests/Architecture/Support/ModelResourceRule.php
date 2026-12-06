@@ -1,0 +1,90 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use App\Support\Eloquent\JournalModel;
+use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\ScanCache;
+
+/**
+ * Every model of the journal gives its own one Resource through asResource(): a model without the method, or two
+ * models giving the same Resource, is listed.
+ */
+final class ModelResourceRule
+{
+    /**
+     * Each model under these folders that declares no asResource(), as path:line.
+     *
+     * @param  list<string>  $folders
+     * @return list<string>
+     */
+    public static function withoutResourceIn(array $folders): array
+    {
+        $models = array_filter(self::modelsIn($folders), fn (array $model) => $model['resource'] === null);
+
+        return self::locationsOf($models);
+    }
+
+    /**
+     * Each model under these folders whose asResource() gives a Resource another model gives too, as path:line.
+     *
+     * @param  list<string>  $folders
+     * @return list<string>
+     */
+    public static function sharingResourceIn(array $folders): array
+    {
+        $models = array_filter(self::modelsIn($folders), fn (array $model) => $model['resource'] !== null);
+        $givers = array_count_values(array_column($models, 'resource'));
+
+        return self::locationsOf(array_filter($models, fn (array $model) => $givers[$model['resource']] > 1));
+    }
+
+    /**
+     * @param  list<string>  $folders
+     * @return list<array{class: string, parent: string, isAbstract: bool, resource: string|null, place: string}>
+     */
+    private static function modelsIn(array $folders): array
+    {
+        $classes = ScanCache::findings(new ModelResourceScan(), DomainFileReader::in($folders));
+        $parents = array_column($classes, 'parent', 'class');
+
+        return array_values(array_filter(
+            $classes,
+            fn (array $class) => ! $class['isAbstract'] && self::isModel($class['class'], $parents),
+        ));
+    }
+
+    /**
+     * @param  array<array{place: string}>  $models
+     * @return list<string>
+     */
+    private static function locationsOf(array $models): array
+    {
+        $locations = array_column($models, 'place');
+        sort($locations);
+
+        return $locations;
+    }
+
+    /**
+     * Whether the class extends JournalModel, directly or through classes the scan read.
+     *
+     * @param  array<string, string>  $parents
+     */
+    private static function isModel(string $class, array $parents): bool
+    {
+        $parent = $parents[$class] ?? null;
+
+        while ($parent !== null) {
+            if ($parent === JournalModel::class) {
+                return true;
+            }
+
+            $parent = $parents[$parent] ?? null;
+        }
+
+        return false;
+    }
+}

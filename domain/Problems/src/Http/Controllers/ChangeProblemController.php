@@ -6,7 +6,7 @@ namespace Domain\Problems\Http\Controllers;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use Domain\Problems\Commands\ChangeProblem\ChangeProblemCommand;
 use Domain\Problems\Http\Requests\ChangeProblemRequest;
 use Illuminate\Http\RedirectResponse;
@@ -20,7 +20,7 @@ final readonly class ChangeProblemController
     public function __invoke(
         ChangeProblemRequest $request,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $commands->run($request->toData()->command());
 

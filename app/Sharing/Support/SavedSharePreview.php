@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support;
 
-use App\Sharing\Support\Share\ShareCandidates;
+use App\Sharing\Support\Share\ShareCandidateReader;
 
 /**
  * A saved preview the owner confirms a share with: its id and digest, and the candidates it was chosen from.
@@ -14,6 +14,6 @@ final readonly class SavedSharePreview
     public function __construct(
         public string $previewId,
         public string $digest,
-        public ShareCandidates $candidates,
+        public ShareCandidateReader $candidates,
     ) {}
 }

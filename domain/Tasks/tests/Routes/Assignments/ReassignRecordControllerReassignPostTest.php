@@ -13,7 +13,7 @@ use App\Support\Assign\AssignmentReference;
 use App\Support\AssignmentResult;
 use App\Support\Data\RecordIdentity;
 use Domain\Tasks\TasksDomain;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -36,7 +36,7 @@ final class ReassignRecordControllerReassignPostTest extends GuardedRouteEntryTe
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner();
-        $task = $journal->fixtures(TaskFixtures::class)->createTask('Ship the dock');
+        $task = $journal->fixtures(TaskFixtureBuilder::class)->createTask('Ship the dock');
         $builder = $journal->signedStart('Builder');
         $reviewer = $journal->signedStart('Reviewer');
         $assignmentId = strtolower((string) Str::ulid());

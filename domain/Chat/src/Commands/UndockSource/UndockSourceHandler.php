@@ -9,12 +9,12 @@ use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
 use Domain\Chat\Resolvers\DockEntryResolver;
-use Domain\Chat\Support\DockRequests;
+use Domain\Chat\Support\DockRequestCheck;
 
 final readonly class UndockSourceHandler extends ChatCommandHandler
 {
     public function __construct(
-        private DockRequests $requests,
+        private DockRequestCheck $requests,
         #[Locked]
         private DockEntryResolver $dockEntryResolver,
     ) {}

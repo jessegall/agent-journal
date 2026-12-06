@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Sharing;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Sharing\ConfigureShareGatewayRequest;
-use App\Http\Responses\PageActionResponses;
+use App\Http\Responses\PageActionResponder;
 use App\Sharing\Commands\ConfigureShareGateway\ConfigureShareGatewayCommand;
 use App\Sharing\Support\Gateways\GatewaySecretStore;
 use Illuminate\Http\RedirectResponse;
@@ -23,7 +23,7 @@ final readonly class ConfigureShareGatewayController
         ConfigureShareGatewayRequest $request,
         GatewaySecretStore $secrets,
         CommandBus $commands,
-        PageActionResponses $responses,
+        PageActionResponder $responses,
     ): RedirectResponse {
         $secrets->storeTyped(...$request->typedSecrets());
         $commands->run($request->command());

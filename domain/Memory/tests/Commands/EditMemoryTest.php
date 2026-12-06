@@ -9,7 +9,7 @@ use App\Records\Exceptions\RecordUnavailable;
 use Domain\Memory\Commands\EditMemory\EditMemoryCommand;
 use Domain\Memory\Exceptions\MemoryRevisionChanged;
 use Domain\Memory\Models\Memory;
-use Domain\Memory\Tests\Fixtures\MemoryFixtures;
+use Domain\Memory\Tests\Fixtures\MemoryFixtureBuilder;
 use Domain\Memory\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -37,7 +37,7 @@ final class EditMemoryTest extends TestCase
             ->agent('Other', 'read-only-subagent')
             ->actAs('Keeper');
 
-        $this->memory = $this->journal->fixtures(MemoryFixtures::class)
+        $this->memory = $this->journal->fixtures(MemoryFixtureBuilder::class)
             ->createMemory('Note', 'Keeper', self::FIRST_TEXT, 4);
     }
 

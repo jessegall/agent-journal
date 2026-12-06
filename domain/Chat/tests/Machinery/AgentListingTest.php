@@ -12,7 +12,7 @@ use Carbon\CarbonImmutable;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\AgentPageCursorData;
 use Domain\Chat\Http\Support\AgentList;
-use Domain\Chat\Tests\Fixtures\ChatFixtures;
+use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Facades\DB;
 use Spatie\LaravelData\Optional;
@@ -45,7 +45,7 @@ final class AgentListingTest extends TestCase
     {
         $this->journal->owner()->agent('Planner')->agent('Reviewer');
 
-        $chat = $this->journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Planner')
+        $chat = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Planner')
             ->pairChatOf('Owner', 'Planner');
 
         // The members joined on the database's clock, so the messages are sent after it, whenever the test runs.
@@ -88,7 +88,7 @@ final class AgentListingTest extends TestCase
     public function test_the_first_page_holds_the_newest_active_agents_and_the_next_follows_it_in_as_many_reads(): void
     {
         $this->journal->owner();
-        $chats = $this->journal->fixtures(ChatFixtures::class);
+        $chats = $this->journal->fixtures(ChatFixtureBuilder::class);
 
         foreach (range(1, AgentList::PAGE_SIZE + 2) as $number) {
             $name = sprintf('Agent %02d', $number);

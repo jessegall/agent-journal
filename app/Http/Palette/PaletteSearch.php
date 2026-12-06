@@ -18,7 +18,7 @@ use App\Search\Dtos\SearchOutput;
 use App\Search\Dtos\SearchOwner;
 use App\Search\Dtos\SearchReader;
 use App\Search\Dtos\SearchRequest;
-use App\Search\Dtos\SearchWords;
+use App\Search\Dtos\SearchText;
 use App\Search\Enums\SearchSurface;
 use App\Search\Exceptions\SearchWordsInvalid;
 use App\Search\SearchOwnerService;
@@ -46,7 +46,7 @@ final readonly class PaletteSearch
     {
         $term = trim($input->query);
 
-        if ($input->continuation === null && mb_strlen($term) < SearchWords::CHARACTER_MINIMUM) {
+        if ($input->continuation === null && mb_strlen($term) < SearchText::CHARACTER_MINIMUM) {
             return $this->tooShort($input->query);
         }
 
@@ -77,7 +77,7 @@ final readonly class PaletteSearch
             'hints' => $this->eligibility->hints($this->reader(), $query),
             'alternatives' => [],
             'narrowerScopes' => [],
-            'reason' => SearchWordsInvalid::tooShort(SearchWords::CHARACTER_MINIMUM)->getMessage(),
+            'reason' => SearchWordsInvalid::tooShort(SearchText::CHARACTER_MINIMUM)->getMessage(),
             'continuation' => null,
         ]);
     }

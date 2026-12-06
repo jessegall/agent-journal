@@ -7,8 +7,8 @@ namespace Domain\Tasks\Tests\Commands;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandBus;
-use App\Bus\Contracts\JournalCommands;
-use App\Bus\Contracts\ResultReceipts;
+use App\Bus\Contracts\JournalCommandDispatcher;
+use App\Bus\Contracts\ResultReceiptGate;
 use App\Bus\Enums\CommandEntry;
 use App\Processes\Contracts\ProcessRunRepository;
 use App\Processes\Dtos\PublishedResult;
@@ -24,7 +24,7 @@ use Domain\Tasks\Events\TaskCheckRecorded;
 use Domain\Tasks\Exceptions\TaskCheckRefused;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskCheck;
-use Domain\Tasks\Tests\Fixtures\TaskFixtures;
+use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\TestCase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
@@ -33,7 +33,7 @@ use PhpOption\Option;
 use PhpOption\Some;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 
 /**
  * A worker makes a process run it opened a check of its current task run; the run's published result is bound to
@@ -78,7 +78,7 @@ final class BindTaskCheckTest extends TestCase
 
         $this->actorsAre([
             $ownerCheckId => ActorReference::of($this->journal->ownerUser()),
-            $other => ActorReference::ofClass(User::class, TestIds::of(9)),
+            $other => ActorReference::ofClass(User::class, TestId::of(9)),
         ]);
 
         $this->journal->actAsUserId($this->journal->ownerUser()->id);
@@ -142,7 +142,7 @@ final class BindTaskCheckTest extends TestCase
 
     private function bind(string $receiptId): void
     {
-        $this->app->make(JournalCommands::class)->runAsJournal(
+        $this->app->make(JournalCommandDispatcher::class)->runAsJournal(
             CommandEntry::Application,
             'task checks',
             new BindTaskCheckCommand($receiptId),
@@ -177,7 +177,7 @@ final class BindTaskCheckTest extends TestCase
      */
     private function assertReceipts(array $receipts): void
     {
-        $this->app->instance(ResultReceipts::class, new readonly class($receipts) implements ResultReceipts
+        $this->app->instance(ResultReceiptGate::class, new readonly class($receipts) implements ResultReceiptGate
         {
             /**
              * @param  array<string, PublishedResult>  $receipts
@@ -205,8 +205,8 @@ final class BindTaskCheckTest extends TestCase
         $this->app->make(CommandBus::class)->run($command);
     }
 
-    private function tasks(): TaskFixtures
+    private function tasks(): TaskFixtureBuilder
     {
-        return $this->journal->fixtures(TaskFixtures::class);
+        return $this->journal->fixtures(TaskFixtureBuilder::class);
     }
 }

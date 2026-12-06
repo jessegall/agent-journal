@@ -30,7 +30,7 @@ use Domain\Plans\Models\Plan;
 use Domain\Plans\Policies\PlanPolicy;
 use Domain\Plans\Support\Mcp\HeldPlansOverview;
 use Domain\Plans\Support\PhaseAssignmentProvider;
-use Domain\Plans\Support\PhaseRecords;
+use Domain\Plans\Support\PhaseLinkSource;
 use Domain\Plans\Support\Plan\PlanReferenceRecognizer;
 use Domain\Plans\Support\Plan\PlanSearchAccess;
 use Domain\Plans\Support\Plan\PlanSearchProvider;
@@ -100,7 +100,7 @@ final class PlansDomain extends Domain implements
     {
         return [
             Plan::linkType() => PlanRecordProvider::class,
-            Phase::linkType() => PhaseRecords::class,
+            Phase::linkType() => PhaseLinkSource::class,
         ];
     }
 

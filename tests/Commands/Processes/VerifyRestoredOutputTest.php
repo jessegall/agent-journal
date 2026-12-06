@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Storage;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Processes\RunsAcmeRequests;
 use Tests\Support\RefreshHookDatabase;
-use Tests\Support\TestIds;
+use Tests\Support\TestId;
 use Tests\TestCase;
 
 /**
@@ -41,9 +41,9 @@ final class VerifyRestoredOutputTest extends TestCase
         Storage::disk(OutputRecorder::DISK)->put($path, 'X'.substr(self::PASSED_OUTPUT, 1));
 
         $check = new VerifyRestoredOutputCommand($this->segment->process_run_id);
-        $this->assertSame([CaptureStatus::Corrupt], $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed($check)->get()->states());
+        $this->assertSame([CaptureStatus::Corrupt], $this->journal->actAsUserId(TestId::of(7))->runUnkeyed($check)->get()->states());
 
         Storage::disk(OutputRecorder::DISK)->put($path, self::PASSED_OUTPUT);
-        $this->assertSame([CaptureStatus::Complete], $this->journal->actAsUserId(TestIds::of(7))->runUnkeyed($check)->get()->states());
+        $this->assertSame([CaptureStatus::Complete], $this->journal->actAsUserId(TestId::of(7))->runUnkeyed($check)->get()->states());
     }
 }

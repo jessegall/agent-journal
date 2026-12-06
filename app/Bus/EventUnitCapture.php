@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Bus\Exceptions\RaisedOutsideUnit;
-use App\Support\ActiveEventUnits;
+use App\Support\ActiveEventUnitRegistry;
 use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Reads\Contracts\RecordCapture;
 use Illuminate\Database\Eloquent\Model;
@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 final readonly class EventUnitCapture implements RecordCapture
 {
-    public function __construct(private ActiveEventUnits $units, private OutsideCommandAllowance $outsideCommands) {}
+    public function __construct(private ActiveEventUnitRegistry $units, private OutsideCommandAllowance $outsideCommands) {}
 
     public function inserted(Model&EventSource $record): void
     {

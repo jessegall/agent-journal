@@ -8,7 +8,7 @@ use App\Domains\Domain;
 use App\Domains\DomainRegistry;
 use App\Domains\Exceptions\SkillDeclarationRefused;
 use App\Skills\Contracts\Skill;
-use App\Skills\CoreSkills;
+use App\Skills\CoreSkillCatalogue;
 use App\Skills\Dtos\SkillOwner;
 use Tests\Fixtures\Domains\FalseSkills\FalseSkillsDomain;
 use Tests\Fixtures\Domains\StraySkills\StraySkillsDomain;
@@ -38,7 +38,7 @@ final class SkillDeclarationsTest extends TestCase
     public function test_core_comes_first_and_a_domain_without_skills_contributes_none(): void
     {
         $domainClasses = DomainRegistry::installedClasses(base_path());
-        $owners = DomainRegistry::from($domainClasses)->skillDeclarations(CoreSkills::owner());
+        $owners = DomainRegistry::from($domainClasses)->skillDeclarations(CoreSkillCatalogue::owner());
 
         $this->assertSame('Core', $owners[0]->name);
         $this->assertSame(base_path(), $owners[0]->sourceRoot);
@@ -52,7 +52,7 @@ final class SkillDeclarationsTest extends TestCase
         $domainClasses = DomainRegistry::installedClasses(base_path());
         $owners = DomainRegistry::from(
             [...$domainClasses, CardsDomain::class, NotesDomain::class],
-        )->skillDeclarations(CoreSkills::owner());
+        )->skillDeclarations(CoreSkillCatalogue::owner());
         $notes = array_values(array_filter($owners, fn (SkillOwner $owner) => $owner->name === 'Notes'))[0];
 
         $this->assertSame([NotesSkill::class], $notes->skills);

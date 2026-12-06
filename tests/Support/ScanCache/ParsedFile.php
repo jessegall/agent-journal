@@ -8,7 +8,7 @@ use PhpParser\Node;
 use Tests\Support\ScanCache\Exceptions\ParseFailed;
 
 /**
- * One PHP file's code and its tree, with every name resolved and every node linked to its parent, as ParsedTrees made
+ * One PHP file's code and its tree, with every name resolved and every node linked to its parent, as ParsedTreeCache made
  * it once; the tree is read only when a scan first asks for it.
  */
 final class ParsedFile
@@ -19,7 +19,7 @@ final class ParsedFile
      * @var list<Node>
      */
     public array $statements {
-        get => $this->tree ??= ParsedTrees::of($this->path, $this->code);
+        get => $this->tree ??= ParsedTreeCache::of($this->path, $this->code);
     }
 
     /**

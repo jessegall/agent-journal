@@ -21,8 +21,8 @@ use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Tests\Support\TestIds;
-use Tests\Support\TestProjects;
+use Tests\Support\TestId;
+use Tests\Support\TestProjectFactory;
 
 /**
  * A user recovers an agent's draft and the revision keeps the agent as author; a blank reason is refused and the
@@ -55,20 +55,20 @@ final class RecoverDocumentTest extends TestCase
 
         $this->journal->putBareAgentsInLocalProject();
 
-        $this->journal->actAsUserId(TestIds::of(1));
+        $this->journal->actAsUserId(TestId::of(1));
 
         $this->bus()->run(new CreateDocumentCommand('Design', 'What we build', <<<'TEXT'
         # Goal
         Ship it.
 
-        TEXT, TestProjects::local()->id));
+        TEXT, TestProjectFactory::local()->id));
     }
 
     public function test_a_blank_recovery_reason_is_refused_and_the_draft_stays_held(): void
     {
-        $this->journal->actAsAgentIds(TestIds::of(9), TestIds::of(90));
+        $this->journal->actAsAgentIds(TestId::of(9), TestId::of(90));
         $draft = $this->bus()->run(new OpenDocumentCommand('1'))->get();
-        $this->journal->actAsUserId(TestIds::of(1));
+        $this->journal->actAsUserId(TestId::of(1));
 
         $this->assertThrows(
             fn () => $this->bus()->run(new RecoverDocumentCommand($draft->target(), ' ')),
@@ -83,11 +83,11 @@ final class RecoverDocumentTest extends TestCase
     public function test_a_user_recovers_an_agents_draft_and_the_revision_keeps_the_agent_as_author(): void
     {
         $reason = 'Agent gone.';
-        $this->journal->actAsAgentIds(TestIds::of(9), TestIds::of(90));
+        $this->journal->actAsAgentIds(TestId::of(9), TestId::of(90));
         $draft = $this->bus()->run(new OpenDocumentCommand('1'))->get();
         $draft = $this->bus()->run(new ReplaceDocumentTextCommand($draft->target(), 'Ship it.', self::SHIPPED_SOON))->get();
 
-        $this->journal->actAsUserId(TestIds::of(1));
+        $this->journal->actAsUserId(TestId::of(1));
         $editing = $this->documents()->inspect(1)->editing;
         $this->assertInstanceOf(DraftView::class, $editing->held);
         $this->assertSame(self::SHIPPED_SOON, trim(substr($editing->held->body, -14)));
@@ -105,10 +105,10 @@ final class RecoverDocumentTest extends TestCase
 
         $this->assertSame([2, true], [$result->revisionNumber, $result->isPublished]);
 
-        $this->assertSame(TestIds::of(9), $this->documents()->revisions(1, 1)[1]->authorId);
+        $this->assertSame(TestId::of(9), $this->documents()->revisions(1, 1)[1]->authorId);
 
         $this->assertSame(
-            [CloseCause::Recovery, TestIds::of(1), $reason],
+            [CloseCause::Recovery, TestId::of(1), $reason],
             [$close->cause, $close->closer_id, $close->reason],
         );
 
@@ -117,7 +117,7 @@ final class RecoverDocumentTest extends TestCase
 
     public function test_an_agent_cannot_recover_a_draft(): void
     {
-        $this->journal->actAsAgentIds(TestIds::of(9), TestIds::of(90));
+        $this->journal->actAsAgentIds(TestId::of(9), TestId::of(90));
         $this->expectException(CommandAdmissionRefused::class);
 
         $this->bus()->run(new RecoverDocumentCommand(new DraftTarget('1', 'any', 1), 'Mine now.'));

@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Settings;
+
+use App\Settings\Contracts\SettingsDefinition;
+use App\Settings\Declarations\SettingGroup;
+use App\Settings\Declarations\StringSetting;
+use App\Settings\Declarations\ToggleGroup;
+
+/**
+ * The settings Core itself declares.
+ */
+final class CoreSettingCatalogue implements SettingsDefinition
+{
+    /**
+     * The key of the journal's name, which the installer seeds.
+     */
+    public const string DISPLAY_NAME = 'display_name';
+
+    public readonly StringSetting $displayName;
+
+    public readonly SettingGroup $general;
+
+    /**
+     * @param  list<ToggleGroup>  $domainSwitches  the groups that switch each domain, listed after Core's own
+     * @param  string  $journalName  the name the installer chose, shown until the owner saves another
+     */
+    public function __construct(private readonly array $domainSwitches = [], string $journalName = 'Journal')
+    {
+        $this->displayName = StringSetting::make(
+            key: self::DISPLAY_NAME,
+            label: 'Journal name',
+            default: $journalName,
+            minimumLength: 1,
+            maximumLength: 200,
+            description: 'Shown at the top of every page and in the browser tab.',
+        );
+
+        $this->general = SettingGroup::make(
+            'general',
+            'General',
+            [$this->displayName],
+            'What this journal is called.',
+        );
+    }
+
+    public function groups(): array
+    {
+        return [
+            $this->general,
+            ...$this->domainSwitches,
+        ];
+    }
+}

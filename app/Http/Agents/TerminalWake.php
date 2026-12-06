@@ -6,7 +6,7 @@ namespace App\Http\Agents;
 
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Inputs\TerminalWorkRequested;
-use App\Drivers\Hooks\DriverCapabilities;
+use App\Drivers\Hooks\DriverCapability;
 use App\Drivers\Hooks\DriverReply;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Http\Hooks\AgentStateMachine;
@@ -86,7 +86,7 @@ final readonly class TerminalWake
     {
         $input = new TerminalWorkRequested($this->access->hookIdentity());
 
-        $capabilities = new DriverCapabilities(
+        $capabilities = new DriverCapability(
             'journal',
             'journal/terminal-wake-v1',
             [$input->methodName()],

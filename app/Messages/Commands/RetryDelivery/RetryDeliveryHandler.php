@@ -7,7 +7,7 @@ namespace App\Messages\Commands\RetryDelivery;
 use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
 use App\Messages\Exceptions\InboxUnavailable;
-use App\Messages\Message\MessageParticipants;
+use App\Messages\Message\MessageParticipantSource;
 use App\Messages\Models\Message;
 use App\Resolvers\Messages\MessageResolver;
 use App\Support\Resolver\Attributes\Resolver;
@@ -18,7 +18,7 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class RetryDeliveryHandler implements CommandHandler
 {
     public function __construct(
-        private MessageParticipants $participants,
+        private MessageParticipantSource $participants,
         #[Resolver]
         private MessageResolver $messageResolver,
     ) {}

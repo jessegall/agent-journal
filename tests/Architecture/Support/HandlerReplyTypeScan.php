@@ -51,11 +51,11 @@ final readonly class HandlerReplyTypeScan implements DependentFileScan
         MessageLine::class,
     ];
 
-    private DeclaredTypes $types;
+    private DeclaredTypeReader $types;
 
     public function __construct()
     {
-        $this->types = new DeclaredTypes(fn (array $receivers, string $method) => null, $this->valueTypes(...));
+        $this->types = new DeclaredTypeReader(fn (array $receivers, string $method) => null, $this->valueTypes(...));
     }
 
     public function key(): string
@@ -87,7 +87,7 @@ final readonly class HandlerReplyTypeScan implements DependentFileScan
      */
     private function handleFindings(Stmt\ClassMethod $method): array
     {
-        $class = DeclaredTypes::enclosing($method, Stmt\ClassLike::class);
+        $class = DeclaredTypeReader::enclosing($method, Stmt\ClassLike::class);
         $handler = $class?->namespacedName?->toString();
         $command = $method->params[0]->type ?? null;
 
@@ -106,7 +106,7 @@ final readonly class HandlerReplyTypeScan implements DependentFileScan
 
         foreach (new NodeFinder()->findInstanceOf((array) $method->stmts, Stmt\Return_::class) as $return) {
             // A return inside a closure answers that closure, not the handler.
-            if (DeclaredTypes::enclosing($return, Node\FunctionLike::class) !== $method) {
+            if (DeclaredTypeReader::enclosing($return, Node\FunctionLike::class) !== $method) {
                 continue;
             }
 

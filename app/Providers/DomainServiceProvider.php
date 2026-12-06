@@ -5,27 +5,27 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Access\Contracts\PolicyCatalogue;
-use App\Access\RecordPolicyMappings;
+use App\Access\RecordPolicyMappingCheck;
 use App\Bus\Contracts\PipelineRunner;
-use App\CoreCommands;
-use App\CoreMcpTools;
-use App\Domains\Bootstrap\Domain\DomainSwitches;
+use App\CoreCommandCatalogue;
+use App\CoreMcpToolCatalogue;
+use App\Domains\Bootstrap\Domain\DomainSwitchSetting;
 use App\Domains\Contracts\DomainAvailability as DomainAvailabilityContract;
 use App\Domains\DomainAvailability;
 use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
 use App\Mcp\Support\McpCatalogue;
-use App\Search\SearchDiagnostics;
+use App\Search\SearchDiagnosticWriter;
 use App\Search\SearchSourceRegistry;
-use App\Settings\CoreSettings;
+use App\Settings\CoreSettingCatalogue;
 use App\Settings\EmptySettingsDefinition;
 use App\Settings\Setting\SettingRegistry;
-use App\Shell\Rules\BuiltIn\BuiltInShellRules;
+use App\Shell\Rules\BuiltIn\BuiltInShellRuleSet;
 use App\Shell\ShellRuleRegistry;
 use App\Skills\ConditionRegistry;
-use App\Skills\CoreSkills;
+use App\Skills\CoreSkillCatalogue;
 use App\Skills\SkillRegistry;
-use App\Support\Bootstrap\Psr4ClassNames;
+use App\Support\Bootstrap\Psr4ClassNameReader;
 use App\Support\CommandRegistry;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Reflection\Contracts\ReflectorFactory;
@@ -62,7 +62,7 @@ class DomainServiceProvider extends ServiceProvider
 
         DiscoverEvents::guessClassNamesUsing(
             static fn (SplFileInfo $file) => Container::getInstance()
-                ->make(Psr4ClassNames::class)
+                ->make(Psr4ClassNameReader::class)
                 ->classOf((string) $file->getRealPath()),
         );
     }
@@ -135,16 +135,16 @@ class DomainServiceProvider extends ServiceProvider
     private function mcpCatalogue(DomainRegistry $registry, CommandRegistry $commands): McpCatalogue
     {
         $catalogue = new McpCatalogue($commands, $this->app->make(ReflectorFactory::class), $this->app);
-        CoreMcpTools::registerIn($catalogue);
+        CoreMcpToolCatalogue::registerIn($catalogue);
         $registry->registerMcpToolsIn($catalogue);
 
         return $catalogue;
     }
 
-    private function settingRegistry(DomainRegistry $registry, DomainSwitches $switches): SettingRegistry
+    private function settingRegistry(DomainRegistry $registry, DomainSwitchSetting $switches): SettingRegistry
     {
         $journalName = (string) $this->app->make('config')->get('journal.installation.journal_name');
-        $core = new CoreSettings($switches->groups(), $journalName);
+        $core = new CoreSettingCatalogue($switches->groups(), $journalName);
 
         $settings = $registry->settingDeclarations($core);
 
@@ -159,7 +159,7 @@ class DomainServiceProvider extends ServiceProvider
 
     private function commandRegistry(DomainRegistry $registry, Application $app): CommandRegistry
     {
-        return $registry->commandDeclarations(CoreCommands::owner(), $app->make(PipelineRunner::class));
+        return $registry->commandDeclarations(CoreCommandCatalogue::owner(), $app->make(PipelineRunner::class));
     }
 
     private function bindDomainDeclarations(DomainRegistry $registry): void
@@ -176,12 +176,12 @@ class DomainServiceProvider extends ServiceProvider
 
         $this->app->singleton(
             ShellRuleRegistry::class,
-            fn () => $registry->commandRules(new BuiltInShellRules()->rules()),
+            fn () => $registry->commandRules(new BuiltInShellRuleSet()->rules()),
         );
 
         $this->app->singleton(
             SkillRegistry::class,
-            fn () => SkillRegistry::of($registry->skillDeclarations(CoreSkills::owner())),
+            fn () => SkillRegistry::of($registry->skillDeclarations(CoreSkillCatalogue::owner())),
         );
 
         $this->app->singleton(
@@ -193,13 +193,13 @@ class DomainServiceProvider extends ServiceProvider
     private function bindDomainSettings(DomainRegistry $registry): void
     {
         $this->app->singleton(
-            DomainSwitches::class,
+            DomainSwitchSetting::class,
             fn () => $registry->domainSwitches($this->app->make(FileService::class)),
         );
 
         $this->app->singleton(
             SettingRegistry::class,
-            fn () => $this->settingRegistry($registry, $this->app->make(DomainSwitches::class)),
+            fn () => $this->settingRegistry($registry, $this->app->make(DomainSwitchSetting::class)),
         );
 
         $this->app->scoped(DomainAvailabilityContract::class, DomainAvailability::class);
@@ -213,8 +213,8 @@ class DomainServiceProvider extends ServiceProvider
         );
 
         $this->app->bind(
-            SearchDiagnostics::class,
-            fn (Application $app) => new SearchDiagnostics($app->make('log')->channel('search')),
+            SearchDiagnosticWriter::class,
+            fn (Application $app) => new SearchDiagnosticWriter($app->make('log')->channel('search')),
         );
     }
 
@@ -224,7 +224,7 @@ class DomainServiceProvider extends ServiceProvider
         $this->app->make(SettingRegistry::class);
         $this->app->make(McpCatalogue::class);
         $this->app->make(SearchSourceRegistry::class);
-        $this->app->make(RecordPolicyMappings::class)->assertResolved();
+        $this->app->make(RecordPolicyMappingCheck::class)->assertResolved();
         $this->app->forgetScopedInstances();
     }
 }

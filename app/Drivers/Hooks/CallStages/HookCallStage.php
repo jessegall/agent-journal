@@ -8,7 +8,7 @@ use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Contracts\HookInput;
 use App\Agents\Contracts\RunningToolTracker;
 use App\Agents\Models\AgentStackRecord;
-use App\Drivers\Hooks\DriverCapabilities;
+use App\Drivers\Hooks\DriverCapability;
 use App\Drivers\Hooks\DriverReply;
 use App\Drivers\Hooks\NativeHookObservation;
 use App\States\Data\StackTarget;
@@ -28,7 +28,7 @@ final readonly class HookCallStage
      */
     public function __construct(
         public HookInput $input,
-        public DriverCapabilities $capabilities,
+        public DriverCapability $capabilities,
         public Closure $render,
         public HookIdentity $identity,
         public StackTarget $target,

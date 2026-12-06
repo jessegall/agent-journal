@@ -7,7 +7,7 @@ namespace Tests\Unit\Sharing;
 use App\Sharing\Exceptions\ShareReadRefused;
 use App\Sharing\Exceptions\UnknownShareRelation;
 use App\Sharing\Support\Share\ShareCursor;
-use App\Sharing\Support\Share\ShareCursors;
+use App\Sharing\Support\Share\ShareCursorSigner;
 use App\Sharing\Support\Share\ShareLocation;
 use App\Sharing\Support\Share\ShareReadPath;
 use App\Sharing\Support\Share\ShareRecordRegistry;
@@ -15,8 +15,8 @@ use App\Support\Data\RecordIdentity;
 use Tests\Commands\Sharing\SharingTestCase;
 use Tests\Fixtures\Domains\Pamphlets\PamphletsDomain;
 use Tests\Support\Sharing\RegistersShareDomains;
-use Tests\Support\TestActors;
-use Tests\Support\TestIds;
+use Tests\Support\TestActorFactory;
+use Tests\Support\TestId;
 
 /**
  * Public read paths follow only declared relations, at most four steps and never in a circle, by record ULID; page
@@ -37,20 +37,20 @@ final class ShareReadPathTest extends SharingTestCase
         $this->registerShareDomain(PamphletsDomain::class);
         $this->records = $this->app->make(ShareRecordRegistry::class);
         $this->records->checkRelations();
-        $this->root = TestActors::record('pamphlets.pamphlet', 1);
+        $this->root = TestActorFactory::record('pamphlets.pamphlet', 1);
     }
 
     public function test_a_declared_step_leads_to_its_record(): void
     {
-        $path = ShareReadPath::parse('notes/pamphlets.note/'.TestIds::of(2), $this->root, $this->records);
+        $path = ShareReadPath::parse('notes/pamphlets.note/'.TestId::of(2), $this->root, $this->records);
 
-        $this->assertEquals(TestActors::record('pamphlets.note', 2), $path->target($this->root));
+        $this->assertEquals(TestActorFactory::record('pamphlets.note', 2), $path->target($this->root));
         $this->assertEquals($this->root, ShareReadPath::parse('', $this->root, $this->records)->target($this->root));
     }
 
     public function test_five_steps_a_circle_an_undeclared_relation_and_a_number_are_refused(): void
     {
-        $five = implode('/', array_map(fn (int $number) => 'notes/pamphlets.note/'.TestIds::of($number), range(2, 6)));
+        $five = implode('/', array_map(fn (int $number) => 'notes/pamphlets.note/'.TestId::of($number), range(2, 6)));
 
         $this->assertThrows(
             fn () => ShareReadPath::parse($five, $this->root, $this->records),
@@ -59,13 +59,13 @@ final class ShareReadPathTest extends SharingTestCase
         );
 
         $this->assertThrows(
-            fn () => ShareReadPath::parse('notes/pamphlets.pamphlet/'.TestIds::of(1), $this->root, $this->records),
+            fn () => ShareReadPath::parse('notes/pamphlets.pamphlet/'.TestId::of(1), $this->root, $this->records),
             ShareReadRefused::class,
             'circle',
         );
 
         $this->assertThrows(
-            fn () => ShareReadPath::parse('records/pamphlets.note/'.TestIds::of(2), $this->root, $this->records),
+            fn () => ShareReadPath::parse('records/pamphlets.note/'.TestId::of(2), $this->root, $this->records),
             UnknownShareRelation::class,
         );
 
@@ -84,8 +84,8 @@ final class ShareReadPathTest extends SharingTestCase
 
     public function test_a_cursor_reads_back_for_its_location_and_is_refused_after_a_scope_refresh_or_tampering(): void
     {
-        $cursors = $this->app->make(ShareCursors::class);
-        $location = new ShareLocation(TestIds::of(9), 1, '', 'notes', ShareLocation::ORDER_WRITTEN_THEN_ID);
+        $cursors = $this->app->make(ShareCursorSigner::class);
+        $location = new ShareLocation(TestId::of(9), 1, '', 'notes', ShareLocation::ORDER_WRITTEN_THEN_ID);
 
         $text = $cursors->write(
             new ShareCursor($location, 'after-50'),
@@ -96,7 +96,7 @@ final class ShareReadPathTest extends SharingTestCase
         $this->assertThrows(
             fn () => $cursors->read(
                 $text,
-                new ShareLocation(TestIds::of(9), 2, '', 'notes', ShareLocation::ORDER_WRITTEN_THEN_ID),
+                new ShareLocation(TestId::of(9), 2, '', 'notes', ShareLocation::ORDER_WRITTEN_THEN_ID),
             ),
             ShareReadRefused::class,
             ShareReadRefused::staleCursor()->getMessage(),
@@ -105,7 +105,7 @@ final class ShareReadPathTest extends SharingTestCase
         $this->assertThrows(
             fn () => $cursors->read(
                 $text,
-                new ShareLocation(TestIds::of(8), 1, '', 'notes', ShareLocation::ORDER_WRITTEN_THEN_ID),
+                new ShareLocation(TestId::of(8), 1, '', 'notes', ShareLocation::ORDER_WRITTEN_THEN_ID),
             ),
             ShareReadRefused::class,
         );

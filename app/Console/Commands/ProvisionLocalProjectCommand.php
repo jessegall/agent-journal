@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Bus\Contracts\JournalCommands;
+use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use App\Projects\Commands\ProvisionLocalProject\ProvisionLocalProjectCommand as ProvisionLocalProject;
 use Illuminate\Console\Command;
@@ -26,7 +26,7 @@ final class ProvisionLocalProjectCommand extends Command
         string $projectKey,
         #[Config('journal.processes.project_label')]
         string $label,
-        JournalCommands $commands,
+        JournalCommandDispatcher $commands,
     ): int {
         if (! $isLocalExecution) {
             $this->info('Local execution is off, so no local project is made.');

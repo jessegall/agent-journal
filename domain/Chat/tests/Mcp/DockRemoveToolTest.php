@@ -10,7 +10,7 @@ use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
 use Domain\Chat\Mcp\Tools\DockRemoveTool;
 use Domain\Chat\Support\Cards\DockIdentity;
-use Domain\Chat\Tests\Fixtures\ChatFixtures;
+use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
@@ -32,7 +32,7 @@ final class DockRemoveToolTest extends McpToolEntryTestCase
     protected function arrange(TestJournal $journal): ToolCall
     {
         $start = $journal->owner()->signedStart('Builder');
-        $chats = $journal->fixtures(ChatFixtures::class)->pairChatBetween('Owner', 'Builder');
+        $chats = $journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Builder');
         $entry = strtolower((string) Str::ulid());
 
         $source = new DockIdentity('tasks.task', strtolower((string) Str::ulid()));

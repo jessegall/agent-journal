@@ -8,12 +8,12 @@ use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Skills\Scopes\VisibleSkillScope;
 use App\Resolvers\Skills\SkillResolver;
 use App\Skills\Data\SkillRevisionResult;
-use App\Skills\StoredSkillWrites;
+use App\Skills\StoredSkillWriter;
 use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class ReviseSkillHandler implements CommandHandler
 {
-    public function __construct(private StoredSkillWrites $writes, #[Resolver]
+    public function __construct(private StoredSkillWriter $writes, #[Resolver]
         private SkillResolver $skillResolver) {}
 
     public function handle(ReviseSkillCommand $command): SkillRevisionResult

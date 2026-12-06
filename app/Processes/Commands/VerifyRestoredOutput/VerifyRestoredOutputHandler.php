@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Commands\VerifyRestoredOutput;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Processes\Data\RestoredCaptures;
+use App\Processes\Data\RestoredCaptureState;
 use App\Processes\Data\SegmentCapture;
 use App\Processes\ManifestCheck;
 use App\Processes\Models\ProcessRun;
@@ -24,7 +24,7 @@ final readonly class VerifyRestoredOutputHandler implements CommandHandler
         private ProcessRunResolver $processRunResolver,
     ) {}
 
-    public function handle(VerifyRestoredOutputCommand $command): RestoredCaptures
+    public function handle(VerifyRestoredOutputCommand $command): RestoredCaptureState
     {
         $run = $this->processRunResolver->forAnyoneWithId($command->runId)->one()->resolve();
         $captures = [];
@@ -34,6 +34,6 @@ final readonly class VerifyRestoredOutputHandler implements CommandHandler
             $captures[] = new SegmentCapture($segment->id, $segment->capture_state);
         }
 
-        return new RestoredCaptures($captures);
+        return new RestoredCaptureState($captures);
     }
 }

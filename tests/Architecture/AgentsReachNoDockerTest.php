@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * Agents and sessions never reach Docker: a turn runs, ends and stops through its session's driver, which alone knows
@@ -16,14 +16,14 @@ final class AgentsReachNoDockerTest extends TestCase
 
     public function test_no_agents_or_sessions_class_imports_docker(): void
     {
-        $files = DomainFiles::in([app_path('Agents'), app_path('Sessions')]);
+        $files = DomainFileReader::in([app_path('Agents'), app_path('Sessions')]);
 
         $this->assertNoResults($this->dockerImportersAmong($files));
     }
 
     public function test_a_class_that_imports_docker_is_caught(): void
     {
-        $files = DomainFiles::in([base_path('tests/Fixtures/Architecture/DockerImports')]);
+        $files = DomainFileReader::in([base_path('tests/Fixtures/Architecture/DockerImports')]);
 
         $this->assertSame(['tests/Fixtures/Architecture/DockerImports/Agents/StartsContainer.php'], $this->dockerImportersAmong($files));
     }

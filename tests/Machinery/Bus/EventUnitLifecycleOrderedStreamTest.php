@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Bus;
 
-use App\Bus\Dtos\TransactionOptions;
+use App\Bus\Dtos\TransactionSetup;
 use App\Bus\Enums\TransactionIsolation;
 use App\Bus\EventUnitLifecycle;
 use App\Bus\ListenerRegistry;
-use App\Bus\Results\ResultFrames;
+use App\Bus\Results\ResultFrameFactory;
 use Generator;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Schema\Blueprint;
@@ -156,7 +156,7 @@ final class EventUnitLifecycleOrderedStreamTest extends TestCase
 
     private function stream(string $label): void
     {
-        $this->app->make(ResultFrames::class)->driveScoped(function () use ($label): Generator {
+        $this->app->make(ResultFrameFactory::class)->driveScoped(function () use ($label): Generator {
             yield new StreamedRenameNoticed($label)->afterCommit();
         });
     }
@@ -177,7 +177,7 @@ final class EventUnitLifecycleOrderedStreamTest extends TestCase
             $database,
             'the test',
             $work(...),
-            TransactionOptions::isolated(TransactionIsolation::ReadCommitted),
+            TransactionSetup::isolated(TransactionIsolation::ReadCommitted),
         );
     }
 }
