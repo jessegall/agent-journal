@@ -273,13 +273,13 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withWaitingAnswer(Builder $query, ActorReference $recipient): void
+    protected function withWaitingAnswer(Builder $query, ActorReference $recipient, int $limit): void
     {
         $waiting = $this->answerNotice()->getRelated()->newQuery()->undeliveredFor($recipient)
             ->reorder()->select(['question_id', 'created_at', 'id']);
 
         $query->joinSub($waiting, 'waiting_answers', 'waiting_answers.question_id', '=', 'questions.id')
-            ->select('questions.*')->orderBy('waiting_answers.created_at')->orderBy('waiting_answers.id');
+            ->select('questions.*')->orderBy('waiting_answers.created_at')->orderBy('waiting_answers.id')->limit($limit);
     }
 
     /**

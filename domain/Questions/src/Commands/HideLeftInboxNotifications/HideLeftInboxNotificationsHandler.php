@@ -5,31 +5,33 @@ declare(strict_types=1);
 namespace Domain\Questions\Commands\HideLeftInboxNotifications;
 
 use App\Notifications\Contracts\NotificationService as NotificationServiceContract;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\InboxScope;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Dtos\QuestionNotificationKey;
 use Domain\Questions\Models\Question;
-use Domain\Questions\Resolvers\QuestionKeyQuery;
 use Domain\Questions\Resolvers\QuestionResolver;
-use Domain\Questions\Resolvers\Scopes\QuestionRecipientScope;
-use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(Question::class, [new InboxScope(), new QuestionRecipientScope('recipient')])]
+#[Scoped(Question::class, [new InboxScope(), new PredicateScope('targetedTo', new Bind('recipient'))])]
+
 final readonly class HideLeftInboxNotificationsHandler extends QuestionCommandHandler
 {
     /**
-     * @param  QuestionResolver<Builder>  $questions
+     * @param  QuestionResolver<JournalBuilder<covariant Model>>  $question
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(QuestionKeyQuery::class)]
-        private QuestionResolver $questions,
+        #[Resolve(Resolve::KEY_QUERY)]
+        private QuestionResolver $question,
 
         // ----------[ Dependencies ]----------
 
@@ -41,7 +43,7 @@ final readonly class HideLeftInboxNotificationsHandler extends QuestionCommandHa
     {
         $recipient = $command->recipient;
 
-        $questions = $this->questions->resolve();
+        $questions = $this->question->resolve();
 
         return $this->notifications->cancelTargets(
             QuestionNotificationKey::target(),

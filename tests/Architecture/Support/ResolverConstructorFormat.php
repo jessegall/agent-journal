@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Support\Eloquent\JournalBuilder;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
@@ -13,6 +14,7 @@ use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\ModelResolver;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -52,6 +54,7 @@ final class ResolverConstructorFormat
         ModelResolver::OPTION => [Option::class],
         ModelResolver::COLLECTION => [Collection::class],
         ModelResolver::PAGINATOR => [LengthAwarePaginator::class],
+        Resolve::KEY_QUERY => [JournalBuilder::class, Model::class],
     ];
 
     /**
@@ -62,6 +65,7 @@ final class ResolverConstructorFormat
         Resolve::OPTIONAL => 'OPTIONAL',
         Resolve::COLLECTION => 'COLLECTION',
         Resolve::PAGINATOR => 'PAGINATOR',
+        Resolve::KEY_QUERY => 'KEY_QUERY',
     ];
 
     private const int WIDTH = 120;

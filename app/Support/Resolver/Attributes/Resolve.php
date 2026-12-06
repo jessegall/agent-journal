@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Resolver\Attributes;
 
 use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\KeyQueryResolver;
 use App\Support\Resolver\Delegates\ModelResolverDelegate;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
@@ -25,6 +26,8 @@ readonly class Resolve
     public const string COLLECTION = CollectionResolver::class;
 
     public const string PAGINATOR = PaginatorResolver::class;
+
+    public const string KEY_QUERY = KeyQueryResolver::class;
 
     /**
      * @param  class-string<ModelResolverDelegate<mixed>>  $delegate
