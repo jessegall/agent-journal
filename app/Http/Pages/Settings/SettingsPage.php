@@ -114,7 +114,7 @@ final class SettingsPage extends ListPageLayout
     }
 
     #[Computed]
-    public ClosureLazy|FactoryResetLabels|null $factoryReset {
+    public ClosureLazy|FactoryResetText|null $factoryReset {
         get => $this->factoryResetForSection();
     }
 
@@ -174,9 +174,9 @@ final class SettingsPage extends ListPageLayout
         return Lazy::closure($this->factoryResetLabels(...));
     }
 
-    private function factoryResetLabels(): FactoryResetLabels
+    private function factoryResetLabels(): FactoryResetText
     {
-        return FactoryResetLabels::from([
+        return FactoryResetText::from([
             'heading' => 'System',
             'group' => 'Danger zone',
             'title' => 'Factory reset',

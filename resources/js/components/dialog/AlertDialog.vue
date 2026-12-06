@@ -3,7 +3,7 @@ import { useId } from "vue";
 import DialogRoot from "./DialogRoot.vue";
 import Scrim from "./Scrim.vue";
 
-defineProps<{ open: boolean; title: string; description: string; initialFocus: string }>();
+defineProps<{ open: boolean; title: string; description: string; initialFocus?: string }>();
 defineEmits<{ close: [] }>();
 const titleId = useId();
 const descriptionId = useId();

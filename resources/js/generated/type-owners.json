@@ -522,7 +522,7 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\Data\\ProjectConnectionLabels",
+        "class": "App\\Http\\Data\\ProjectConnectionText",
         "owner": "core",
         "symbol": "ProjectConnectionLabels",
         "module": "generated/types/core/index.ts"
@@ -1002,7 +1002,7 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\Pages\\Settings\\FactoryResetLabels",
+        "class": "App\\Http\\Pages\\Settings\\FactoryResetText",
         "owner": "core",
         "symbol": "FactoryResetLabels",
         "module": "generated/types/core/index.ts"

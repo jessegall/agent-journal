@@ -21,7 +21,7 @@ use Illuminate\Container\Attributes\Scoped;
  * @extends PageDataResolver<AgentRunFactList>
  */
 #[Scoped]
-final class AgentRunFactsResolver extends PageDataResolver
+final class AgentRunFactListResolver extends PageDataResolver
 {
     public function __construct(
         private readonly AgentsRequest $request,

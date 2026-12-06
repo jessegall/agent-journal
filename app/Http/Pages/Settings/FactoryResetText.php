@@ -8,7 +8,7 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 #[TypeScript]
-final class FactoryResetLabels extends Data
+final class FactoryResetText extends Data
 {
     public function __construct(
         public readonly string $heading,

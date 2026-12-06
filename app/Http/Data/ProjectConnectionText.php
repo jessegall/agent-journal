@@ -8,7 +8,7 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 #[TypeScript]
-final class ProjectConnectionLabels extends Data
+final class ProjectConnectionText extends Data
 {
     /** @param list<string> $instructions */
     public function __construct(

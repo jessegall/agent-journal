@@ -20,6 +20,6 @@ final class InstallationData extends Data
         public readonly string $host,
         public readonly bool $isHosted,
         public readonly bool $isDevelopment,
-        public readonly ProjectConnectionLabels $projectConnection,
+        public readonly ProjectConnectionText $projectConnection,
     ) {}
 }

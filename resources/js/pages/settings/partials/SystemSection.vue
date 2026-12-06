@@ -2,7 +2,8 @@
 import { useForm } from "@inertiajs/vue3";
 import { ref } from "vue";
 import Button from "@components/button/Button.vue";
-import AlertDialog from "@components/dialog/AlertDialog.vue";
+import Dialog from "@components/dialog/Dialog.vue";
+import NameBlock from "@components/Text/NameBlock.vue";
 import Spinner from "@components/feedback/Spinner.vue";
 import Icon from "@components/icon/Icon.vue";
 import ListItemIcon from "@components/list/ListItemIcon.vue";
@@ -41,17 +42,17 @@ function reset(): void {
                     <Spinner />
                 </span>
                 <ListItemIcon v-else name="refresh" tone="danger" />
-                <div class="min-w-0 grow" role="status">
-                    <h4 class="text-card font-semibold">{{ requested ? labels.requestedTitle : labels.title }}</h4>
-                    <p class="text-small text-text-2">{{ requested ? labels.requestedDescription : labels.description }}</p>
-                </div>
+                <NameBlock role="status">
+                    <template #title><span class="text-card font-semibold">{{ requested ? labels.requestedTitle : labels.title }}</span></template>
+                    <template #subline>{{ requested ? labels.requestedDescription : labels.description }}</template>
+                </NameBlock>
                 <Button v-if="!requested" variant="danger" data-factory-reset @click="asking = true">
                     <template #icon><Icon name="refresh" :size="13" /></template>
                     {{ labels.action }}
                 </Button>
             </div>
         </div>
-        <AlertDialog :open="asking" :title="labels.question" :description="labels.warning"
+        <Dialog :open="asking" :title="labels.question" :alert-description="labels.warning"
             initial-focus="[data-factory-reset-cancel]" @close="close">
             <template #mark><Icon name="warning" :size="16" /></template>
             <template #footer>
@@ -61,6 +62,6 @@ function reset(): void {
                     {{ labels.confirm }}
                 </Button>
             </template>
-        </AlertDialog>
+        </Dialog>
     </section>
 </template>
