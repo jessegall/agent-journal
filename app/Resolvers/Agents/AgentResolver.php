@@ -8,7 +8,7 @@ use App\Agents\Models\Agent;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Models\Project;
 use App\Resolvers\Agents\Generated\AgentResolverMakers;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\IdListPage;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<Agent>
+ * @implements TargetResolver<Agent>
  *
  * @method static AgentResolver<Agent> & RecordResolver<Agent> oneById(string $id)
  * @method static AgentResolver<Option<Agent>> & OptionResolver<Agent> optionalById(string $id)
@@ -51,7 +51,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> holdingDefaultInbox(string $inboxId)
  * @method static ScopedRecordSelection<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> unretiredOnPage(IdListPage $page)
  */
-class AgentResolver extends ModelResolver implements SubjectResolver
+class AgentResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use AgentResolverMakers<T>

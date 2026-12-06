@@ -6,7 +6,7 @@ namespace Domain\Documents\Resolvers\Generated;
 
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<Document>
+ * @phpstan-require-implements TargetResolver<Document>
  *
  * @phpstan-type DocumentRecordResult DocumentResolver<Document>&RecordResolver<Document>
  * @phpstan-type DocumentOptionResult DocumentResolver<Option<Document>>&OptionResolver<Document>
@@ -145,7 +145,7 @@ trait DocumentResolverMakers
     }
 
     /**
-     * A resolver of Document records that reads them with the closure, given the subject's query.
+     * A resolver of Document records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<Document>): mixed  $read
      */

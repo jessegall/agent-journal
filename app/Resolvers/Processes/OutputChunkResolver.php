@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Processes;
 
 use App\Processes\Models\OutputChunk;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Processes\Generated\OutputChunkResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<OutputChunk>
+ * @implements TargetResolver<OutputChunk>
  *
  * @method static OutputChunkResolver<OutputChunk> & RecordResolver<OutputChunk> oneById(string $id)
  * @method static OutputChunkResolver<Option<OutputChunk>> & OptionResolver<OutputChunk> optionalById(string $id)
@@ -37,7 +37,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<OutputChunk, OutputChunkResolver<OutputChunk> & RecordResolver<OutputChunk>, OutputChunkResolver<Option<OutputChunk>> & OptionResolver<OutputChunk>, OutputChunkResolver<Collection<int, OutputChunk>> & CollectionResolver<OutputChunk>, OutputChunkResolver<LengthAwarePaginator<int, OutputChunk>> & PaginatorResolver<OutputChunk>> newestForSegment(string $runId)
  * @method static ScopedRecordSelection<OutputChunk, OutputChunkResolver<OutputChunk> & RecordResolver<OutputChunk>, OutputChunkResolver<Option<OutputChunk>> & OptionResolver<OutputChunk>, OutputChunkResolver<Collection<int, OutputChunk>> & CollectionResolver<OutputChunk>, OutputChunkResolver<LengthAwarePaginator<int, OutputChunk>> & PaginatorResolver<OutputChunk>> forSegmentRunsAtMost(list<string> $ids, int $limit)
  */
-class OutputChunkResolver extends ModelResolver implements SubjectResolver
+class OutputChunkResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use OutputChunkResolverMakers<T>

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Records;
 
 use App\Records\Models\Link;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Records\Generated\LinkResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -28,7 +28,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<Link>
+ * @implements TargetResolver<Link>
  *
  * @method static LinkResolver<Link> & RecordResolver<Link> oneById(string $id)
  * @method static LinkResolver<Option<Link>> & OptionResolver<Link> optionalById(string $id)
@@ -41,7 +41,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<Link, LinkResolver<Link> & RecordResolver<Link>, LinkResolver<Option<Link>> & OptionResolver<Link>, LinkResolver<Collection<int, Link>> & CollectionResolver<Link>, LinkResolver<LengthAwarePaginator<int, Link>> & PaginatorResolver<Link>> touchingKeyOldest(string $type, string $id, int $limit)
  * @method static ScopedRecordSelection<Link, LinkResolver<Link> & RecordResolver<Link>, LinkResolver<Option<Link>> & OptionResolver<Link>, LinkResolver<Collection<int, Link>> & CollectionResolver<Link>, LinkResolver<LengthAwarePaginator<int, Link>> & PaginatorResolver<Link>> touchingAll(Model $record)
  */
-class LinkResolver extends ModelResolver implements SubjectResolver
+class LinkResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use LinkResolverMakers<T>

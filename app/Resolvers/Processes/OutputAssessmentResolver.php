@@ -6,7 +6,7 @@ namespace App\Resolvers\Processes;
 
 use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\SegmentRun;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Processes\Generated\OutputAssessmentResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -28,7 +28,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<OutputAssessment>
+ * @implements TargetResolver<OutputAssessment>
  *
  * @method static OutputAssessmentResolver<OutputAssessment> & RecordResolver<OutputAssessment> oneById(string $id)
  * @method static OutputAssessmentResolver<Option<OutputAssessment>> & OptionResolver<OutputAssessment> optionalById(string $id)
@@ -36,7 +36,7 @@ use PhpOption\Option;
  * @method static OutputAssessmentResolver<LengthAwarePaginator<int, OutputAssessment>> & PaginatorResolver<OutputAssessment> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecordSelection<OutputAssessment, OutputAssessmentResolver<OutputAssessment> & RecordResolver<OutputAssessment>, OutputAssessmentResolver<Option<OutputAssessment>> & OptionResolver<OutputAssessment>, OutputAssessmentResolver<Collection<int, OutputAssessment>> & CollectionResolver<OutputAssessment>, OutputAssessmentResolver<LengthAwarePaginator<int, OutputAssessment>> & PaginatorResolver<OutputAssessment>> latestFor(SegmentRun $segment)
  */
-class OutputAssessmentResolver extends ModelResolver implements SubjectResolver
+class OutputAssessmentResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use OutputAssessmentResolverMakers<T>

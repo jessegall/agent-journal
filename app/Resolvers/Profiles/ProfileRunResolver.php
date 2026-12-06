@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Profiles;
 
 use App\Profiles\Models\ProfileRun;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Profiles\Generated\ProfileRunResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ProfileRun>
+ * @implements TargetResolver<ProfileRun>
  *
  * @method static ProfileRunResolver<ProfileRun> & RecordResolver<ProfileRun> oneById(string $id)
  * @method static ProfileRunResolver<Option<ProfileRun>> & OptionResolver<ProfileRun> optionalById(string $id)
@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static ProfileRunResolver<LengthAwarePaginator<int, ProfileRun>> & PaginatorResolver<ProfileRun> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecordSelection<ProfileRun, ProfileRunResolver<ProfileRun> & RecordResolver<ProfileRun>, ProfileRunResolver<Option<ProfileRun>> & OptionResolver<ProfileRun>, ProfileRunResolver<Collection<int, ProfileRun>> & CollectionResolver<ProfileRun>, ProfileRunResolver<LengthAwarePaginator<int, ProfileRun>> & PaginatorResolver<ProfileRun>> withIdAndResults(string $id)
  */
-class ProfileRunResolver extends ModelResolver implements SubjectResolver
+class ProfileRunResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ProfileRunResolverMakers<T>

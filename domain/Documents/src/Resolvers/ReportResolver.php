@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -29,7 +29,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<Report>
+ * @implements TargetResolver<Report>
  *
  * @method static ReportResolver<Report> & RecordResolver<Report> oneById(string $id)
  * @method static ReportResolver<Option<Report>> & OptionResolver<Report> optionalById(string $id)
@@ -46,7 +46,7 @@ use PhpOption\Option;
  * @method static ReportResolver<string> bodyFor(string $id)
  * @method static ReportResolver<int> countOpen()
  */
-class ReportResolver extends ModelResolver implements SubjectResolver
+class ReportResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ReportResolverMakers<T>

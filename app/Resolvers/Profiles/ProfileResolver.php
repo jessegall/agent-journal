@@ -10,7 +10,7 @@ use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\Models\Profile;
 use App\Profiles\ProfileKey;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Profiles\Generated\ProfileResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<Profile>
+ * @implements TargetResolver<Profile>
  *
  * @method static ProfileResolver<Profile> & RecordResolver<Profile> oneById(string $id)
  * @method static ProfileResolver<Option<Profile>> & OptionResolver<Profile> optionalById(string $id)
@@ -44,7 +44,7 @@ use PhpOption\Option;
  * @method static ProfileResolver<bool> hasCurrent(ProfileKey $key)
  * @method static ProfileResolver<Profile> scriptsEditableBy(ProfileKey $profile, ActorReference $actor)
  */
-class ProfileResolver extends ModelResolver implements SubjectResolver
+class ProfileResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ProfileResolverMakers<T>

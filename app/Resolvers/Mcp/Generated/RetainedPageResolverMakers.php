@@ -7,7 +7,7 @@ namespace App\Resolvers\Mcp\Generated;
 use App\Mcp\Models\RetainedPage;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Mcp\RetainedPageResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<RetainedPage>
+ * @phpstan-require-implements TargetResolver<RetainedPage>
  *
  * @phpstan-type RetainedPageRecordResult RetainedPageResolver<RetainedPage>&RecordResolver<RetainedPage>
  * @phpstan-type RetainedPageOptionResult RetainedPageResolver<Option<RetainedPage>>&OptionResolver<RetainedPage>
@@ -145,7 +145,7 @@ trait RetainedPageResolverMakers
     }
 
     /**
-     * A resolver of RetainedPage records that reads them with the closure, given the subject's query.
+     * A resolver of RetainedPage records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<RetainedPage>): mixed  $read
      */

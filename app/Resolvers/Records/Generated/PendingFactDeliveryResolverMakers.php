@@ -7,7 +7,7 @@ namespace App\Resolvers\Records\Generated;
 use App\Projects\Exceptions\ModelMissing;
 use App\Records\Models\PendingFactDelivery;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Records\PendingFactDeliveryResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<PendingFactDelivery>
+ * @phpstan-require-implements TargetResolver<PendingFactDelivery>
  *
  * @phpstan-type PendingFactDeliveryRecordResult PendingFactDeliveryResolver<PendingFactDelivery>&RecordResolver<PendingFactDelivery>
  * @phpstan-type PendingFactDeliveryOptionResult PendingFactDeliveryResolver<Option<PendingFactDelivery>>&OptionResolver<PendingFactDelivery>
@@ -145,7 +145,7 @@ trait PendingFactDeliveryResolverMakers
     }
 
     /**
-     * A resolver of PendingFactDelivery records that reads them with the closure, given the subject's query.
+     * A resolver of PendingFactDelivery records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<PendingFactDelivery>): mixed  $read
      */

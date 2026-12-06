@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Resolvers;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -28,7 +28,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<DocumentDraft>
+ * @implements TargetResolver<DocumentDraft>
  *
  * @method static DocumentDraftResolver<DocumentDraft> & RecordResolver<DocumentDraft> oneById(string $id)
  * @method static DocumentDraftResolver<Option<DocumentDraft>> & OptionResolver<DocumentDraft> optionalById(string $id)
@@ -39,7 +39,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<DocumentDraft, DocumentDraftResolver<DocumentDraft> & RecordResolver<DocumentDraft>, DocumentDraftResolver<Option<DocumentDraft>> & OptionResolver<DocumentDraft>, DocumentDraftResolver<Collection<int, DocumentDraft>> & CollectionResolver<DocumentDraft>, DocumentDraftResolver<LengthAwarePaginator<int, DocumentDraft>> & PaginatorResolver<DocumentDraft>> heldBy(ActorReference $author)
  * @method static DocumentDraftResolver<bool> isBeingEdited(string $documentId)
  */
-class DocumentDraftResolver extends ModelResolver implements SubjectResolver
+class DocumentDraftResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use DocumentDraftResolverMakers<T>

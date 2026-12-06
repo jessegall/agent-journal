@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Skills;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Skills\Generated\DisabledSkillResolverMakers;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Models\DisabledSkill;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<DisabledSkill>
+ * @implements TargetResolver<DisabledSkill>
  *
  * @method static DisabledSkillResolver<DisabledSkill> & RecordResolver<DisabledSkill> oneById(string $id)
  * @method static DisabledSkillResolver<Option<DisabledSkill>> & OptionResolver<DisabledSkill> optionalById(string $id)
@@ -36,7 +36,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<DisabledSkill, DisabledSkillResolver<DisabledSkill> & RecordResolver<DisabledSkill>, DisabledSkillResolver<Option<DisabledSkill>> & OptionResolver<DisabledSkill>, DisabledSkillResolver<Collection<int, DisabledSkill>> & CollectionResolver<DisabledSkill>, DisabledSkillResolver<LengthAwarePaginator<int, DisabledSkill>> & PaginatorResolver<DisabledSkill>> of(SkillKey $key)
  * @method static DisabledSkillResolver<list<string>> keys()
  */
-class DisabledSkillResolver extends ModelResolver implements SubjectResolver
+class DisabledSkillResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use DisabledSkillResolverMakers<T>

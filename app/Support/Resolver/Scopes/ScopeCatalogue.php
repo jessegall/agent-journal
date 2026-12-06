@@ -11,27 +11,27 @@ use Illuminate\Database\Eloquent\Attributes\Scope as ScopeAttribute;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * The scopes a read may declare, checked against the subject resolver that reads: a scope given by its class name is
- * made without arguments, the subject implements the contract each scope names, and a status or type is one of the
- * subject's own.
+ * The scopes a read may declare, checked against the target resolver that reads: a scope given by its class name is
+ * made without arguments, the target implements the contract each scope names, and a status or type is one of the
+ * target's own.
  */
 final class ScopeCatalogue
 {
     /**
      * The scopes as objects, each checked against the resolver's model.
      *
-     * @param  class-string  $subject  the resolver that reads with the scopes
+     * @param  class-string  $target  the resolver that reads with the scopes
      * @param  list<Scope | class-string<Scope>>  $scopes
      * @return list<Scope>
      *
      * @throws ScopeRefused
      */
-    public static function checked(string $subject, array $scopes): array
+    public static function checked(string $target, array $scopes): array
     {
         $made = array_map(self::scopeOf(...), $scopes);
 
         foreach ($made as $scope) {
-            self::assertSupports($subject, $scope);
+            self::assertSupports($target, $scope);
         }
 
         return $made;

@@ -6,7 +6,7 @@ namespace App\Resolvers\Messages;
 
 use App\Actors\ActorReference;
 use App\Messages\Models\MessageHandling;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Messages\Generated\MessageHandlingResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -28,7 +28,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<MessageHandling>
+ * @implements TargetResolver<MessageHandling>
  *
  * @method static MessageHandlingResolver<MessageHandling> & RecordResolver<MessageHandling> oneById(string $id)
  * @method static MessageHandlingResolver<Option<MessageHandling>> & OptionResolver<MessageHandling> optionalById(string $id)
@@ -36,7 +36,7 @@ use PhpOption\Option;
  * @method static MessageHandlingResolver<LengthAwarePaginator<int, MessageHandling>> & PaginatorResolver<MessageHandling> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecordSelection<MessageHandling, MessageHandlingResolver<MessageHandling> & RecordResolver<MessageHandling>, MessageHandlingResolver<Option<MessageHandling>> & OptionResolver<MessageHandling>, MessageHandlingResolver<Collection<int, MessageHandling>> & CollectionResolver<MessageHandling>, MessageHandlingResolver<LengthAwarePaginator<int, MessageHandling>> & PaginatorResolver<MessageHandling>> forMessageAndReader(string $messageId, ActorReference $reader)
  */
-class MessageHandlingResolver extends ModelResolver implements SubjectResolver
+class MessageHandlingResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use MessageHandlingResolverMakers<T>

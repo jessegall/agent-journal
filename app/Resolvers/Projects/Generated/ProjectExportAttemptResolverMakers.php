@@ -7,7 +7,7 @@ namespace App\Resolvers\Projects\Generated;
 use App\Projects\Exceptions\ModelMissing;
 use App\Projects\Models\ProjectExportAttempt;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<ProjectExportAttempt>
+ * @phpstan-require-implements TargetResolver<ProjectExportAttempt>
  *
  * @phpstan-type ProjectExportAttemptRecordResult ProjectExportAttemptResolver<ProjectExportAttempt>&RecordResolver<ProjectExportAttempt>
  * @phpstan-type ProjectExportAttemptOptionResult ProjectExportAttemptResolver<Option<ProjectExportAttempt>>&OptionResolver<ProjectExportAttempt>
@@ -145,7 +145,7 @@ trait ProjectExportAttemptResolverMakers
     }
 
     /**
-     * A resolver of ProjectExportAttempt records that reads them with the closure, given the subject's query.
+     * A resolver of ProjectExportAttempt records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<ProjectExportAttempt>): mixed  $read
      */

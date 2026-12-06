@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Sharing;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Sharing\Generated\SharePreviewResolverMakers;
 use App\Sharing\Exceptions\SharePreviewRefused;
 use App\Sharing\Models\SharePreview;
@@ -29,7 +29,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<SharePreview>
+ * @implements TargetResolver<SharePreview>
  *
  * @method static SharePreviewResolver<SharePreview> & RecordResolver<SharePreview> oneById(string $id)
  * @method static SharePreviewResolver<Option<SharePreview>> & OptionResolver<SharePreview> optionalById(string $id)
@@ -37,7 +37,7 @@ use PhpOption\Option;
  * @method static SharePreviewResolver<LengthAwarePaginator<int, SharePreview>> & PaginatorResolver<SharePreview> pageById(RecordPage $page, string ...$ids)
  * @method static SharePreviewResolver<Option<SharePreview>> openFor(string $ownerUserId, RecordIdentity $root)
  */
-class SharePreviewResolver extends ModelResolver implements SubjectResolver
+class SharePreviewResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use SharePreviewResolverMakers<T>

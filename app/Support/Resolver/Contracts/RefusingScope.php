@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * A scope that names the refusal for finding no record, such as ProfileMissing for a profile key: one() throws it in
- * place of the subject's own missing-record refusal.
+ * place of the target's own missing-record refusal.
  *
  * @template M of Model
  *

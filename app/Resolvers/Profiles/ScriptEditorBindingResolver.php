@@ -10,7 +10,7 @@ use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Profiles\Generated\ScriptEditorBindingResolverMakers;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Resolvers\Sessions\TurnOriginReceiptResolver;
@@ -35,7 +35,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ScriptEditorBinding>
+ * @implements TargetResolver<ScriptEditorBinding>
  *
  * @method static ScriptEditorBindingResolver<ScriptEditorBinding> & RecordResolver<ScriptEditorBinding> oneById(string $id)
  * @method static ScriptEditorBindingResolver<Option<ScriptEditorBinding>> & OptionResolver<ScriptEditorBinding> optionalById(string $id)
@@ -53,7 +53,7 @@ use PhpOption\Option;
  * @method static ScriptEditorBindingResolver<bool> hasSaveMessageReached(ScriptEditorBinding $binding)
  * @method static ScriptEditorBindingResolver<ScriptEditorBinding> boundEditorFor(ProfileKey $profile, ActorReference $actor)
  */
-class ScriptEditorBindingResolver extends ModelResolver implements SubjectResolver
+class ScriptEditorBindingResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ScriptEditorBindingResolverMakers<T>

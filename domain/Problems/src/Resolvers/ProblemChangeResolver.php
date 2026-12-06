@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Resolvers;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ProblemChange>
+ * @implements TargetResolver<ProblemChange>
  *
  * @method static ProblemChangeResolver<ProblemChange> & RecordResolver<ProblemChange> oneById(string $id)
  * @method static ProblemChangeResolver<Option<ProblemChange>> & OptionResolver<ProblemChange> optionalById(string $id)
@@ -38,7 +38,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<ProblemChange, ProblemChangeResolver<ProblemChange> & RecordResolver<ProblemChange>, ProblemChangeResolver<Option<ProblemChange>> & OptionResolver<ProblemChange>, ProblemChangeResolver<Collection<int, ProblemChange>> & CollectionResolver<ProblemChange>, ProblemChangeResolver<LengthAwarePaginator<int, ProblemChange>> & PaginatorResolver<ProblemChange>> afterSequence(int $sequence, int $limit)
  * @method static ProblemChangeResolver<int> oldestSequence()
  */
-class ProblemChangeResolver extends ModelResolver implements SubjectResolver
+class ProblemChangeResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ProblemChangeResolverMakers<T>

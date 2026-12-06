@@ -6,7 +6,7 @@ namespace App\Resolvers\Sharing\Generated;
 
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Sharing\ShareInstallationResolver;
 use App\Sharing\Models\ShareInstallation;
 use App\Support\Eloquent\JournalBuilder;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<ShareInstallation>
+ * @phpstan-require-implements TargetResolver<ShareInstallation>
  *
  * @phpstan-type ShareInstallationRecordResult ShareInstallationResolver<ShareInstallation>&RecordResolver<ShareInstallation>
  * @phpstan-type ShareInstallationOptionResult ShareInstallationResolver<Option<ShareInstallation>>&OptionResolver<ShareInstallation>
@@ -145,7 +145,7 @@ trait ShareInstallationResolverMakers
     }
 
     /**
-     * A resolver of ShareInstallation records that reads them with the closure, given the subject's query.
+     * A resolver of ShareInstallation records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<ShareInstallation>): mixed  $read
      */

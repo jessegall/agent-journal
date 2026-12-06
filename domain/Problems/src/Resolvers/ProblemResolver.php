@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Problems\Resolvers;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -30,7 +30,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<Problem>
+ * @implements TargetResolver<Problem>
  *
  * @method static ProblemResolver<Problem> & RecordResolver<Problem> oneById(string $id)
  * @method static ProblemResolver<Option<Problem>> & OptionResolver<Problem> optionalById(string $id)
@@ -42,7 +42,7 @@ use PhpOption\Option;
  * @method static ProblemResolver<int> countHiddenFrom(ActorReference $owner)
  * @method static ProblemResolver<list<string>> activeKeysAmong(list<string> $keys)
  */
-class ProblemResolver extends ModelResolver implements SubjectResolver
+class ProblemResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ProblemResolverMakers<T>

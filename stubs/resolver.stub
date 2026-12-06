@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace {{ namespace }};
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Resolver\ModelResolver;
 use {{ modelClass }};
 use {{ namespace }}\Generated\{{ model }}ResolverMakers;
@@ -17,9 +17,9 @@ use {{ namespace }}\Generated\{{ model }}ResolverMakers;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<{{ model }}>
+ * @implements TargetResolver<{{ model }}>
  */
-class {{ model }}Resolver extends ModelResolver implements SubjectResolver
+class {{ model }}Resolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use {{ model }}ResolverMakers<T>

@@ -41,7 +41,7 @@ final class RequestScopeScan implements FileScan
                 continue;
             }
 
-            if (self::isSubjectResolver($name) || self::isBuiltByItsMakers($class)) {
+            if (self::isTargetResolver($name) || self::isBuiltByItsMakers($class)) {
                 continue;
             }
 
@@ -60,10 +60,10 @@ final class RequestScopeScan implements FileScan
     }
 
     /**
-     * Whether the class is a model's subject resolver: its makers build it, never the container, so a scope means
+     * Whether the class is a model's target resolver: its makers build it, never the container, so a scope means
      * nothing to it.
      */
-    private static function isSubjectResolver(string $class): bool
+    private static function isTargetResolver(string $class): bool
     {
         return Reflector::extendsType($class, ModelResolver::class);
     }

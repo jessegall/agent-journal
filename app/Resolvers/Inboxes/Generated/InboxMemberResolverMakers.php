@@ -7,7 +7,7 @@ namespace App\Resolvers\Inboxes\Generated;
 use App\Inboxes\Models\InboxMember;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<InboxMember>
+ * @phpstan-require-implements TargetResolver<InboxMember>
  *
  * @phpstan-type InboxMemberRecordResult InboxMemberResolver<InboxMember>&RecordResolver<InboxMember>
  * @phpstan-type InboxMemberOptionResult InboxMemberResolver<Option<InboxMember>>&OptionResolver<InboxMember>
@@ -145,7 +145,7 @@ trait InboxMemberResolverMakers
     }
 
     /**
-     * A resolver of InboxMember records that reads them with the closure, given the subject's query.
+     * A resolver of InboxMember records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<InboxMember>): mixed  $read
      */

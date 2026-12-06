@@ -6,7 +6,7 @@ namespace App\Resolvers\Projects;
 
 use App\Projects\Enums\FolderReportStatus;
 use App\Projects\Models\ProjectExportAttempt;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Projects\Generated\ProjectExportAttemptResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -28,7 +28,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ProjectExportAttempt>
+ * @implements TargetResolver<ProjectExportAttempt>
  *
  * @method static ProjectExportAttemptResolver<ProjectExportAttempt> & RecordResolver<ProjectExportAttempt> oneById(string $id)
  * @method static ProjectExportAttemptResolver<Option<ProjectExportAttempt>> & OptionResolver<ProjectExportAttempt> optionalById(string $id)
@@ -40,7 +40,7 @@ use PhpOption\Option;
  * @method static ProjectExportAttemptResolver<FolderReportStatus> folderReportStatus(string $codeDigest)
  * @method static ProjectExportAttemptResolver<ProjectExportAttempt|null> liveForActor()
  */
-class ProjectExportAttemptResolver extends ModelResolver implements SubjectResolver
+class ProjectExportAttemptResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ProjectExportAttemptResolverMakers<T>

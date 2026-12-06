@@ -13,7 +13,7 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * A subject's records picked out by a scope answer the one record they hold, or throw the refusal the caller gave.
+ * A target's records picked out by a scope answer the one record they hold, or throw the refusal the caller gave.
  */
 #[TestsMachinery(ScopedRecordSelection::class)]
 final class ScopedRecordSelectionTest extends TestCase

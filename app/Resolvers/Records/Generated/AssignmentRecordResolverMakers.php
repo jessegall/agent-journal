@@ -7,7 +7,7 @@ namespace App\Resolvers\Records\Generated;
 use App\Projects\Exceptions\ModelMissing;
 use App\Records\Models\AssignmentRecord;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Records\AssignmentRecordResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<AssignmentRecord>
+ * @phpstan-require-implements TargetResolver<AssignmentRecord>
  *
  * @phpstan-type AssignmentRecordRecordResult AssignmentRecordResolver<AssignmentRecord>&RecordResolver<AssignmentRecord>
  * @phpstan-type AssignmentRecordOptionResult AssignmentRecordResolver<Option<AssignmentRecord>>&OptionResolver<AssignmentRecord>
@@ -145,7 +145,7 @@ trait AssignmentRecordResolverMakers
     }
 
     /**
-     * A resolver of AssignmentRecord records that reads them with the closure, given the subject's query.
+     * A resolver of AssignmentRecord records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<AssignmentRecord>): mixed  $read
      */

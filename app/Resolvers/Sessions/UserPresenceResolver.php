@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Sessions;
 
 use App\Actors\PresenceWindow;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Sessions\Generated\UserPresenceResolverMakers;
 use App\Sessions\Models\UserPresence;
 use App\Support\Eloquent\JournalBuilder;
@@ -29,7 +29,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<UserPresence>
+ * @implements TargetResolver<UserPresence>
  *
  * @method static UserPresenceResolver<UserPresence> & RecordResolver<UserPresence> oneById(string $id)
  * @method static UserPresenceResolver<Option<UserPresence>> & OptionResolver<UserPresence> optionalById(string $id)
@@ -38,7 +38,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<UserPresence, UserPresenceResolver<UserPresence> & RecordResolver<UserPresence>, UserPresenceResolver<Option<UserPresence>> & OptionResolver<UserPresence>, UserPresenceResolver<Collection<int, UserPresence>> & CollectionResolver<UserPresence>, UserPresenceResolver<LengthAwarePaginator<int, UserPresence>> & PaginatorResolver<UserPresence>> forUser(string $userId)
  * @method static UserPresenceResolver<int> countFreshAmong(CarbonImmutable $observedAt, PresenceWindow $window, list<string> $ids)
  */
-class UserPresenceResolver extends ModelResolver implements SubjectResolver
+class UserPresenceResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use UserPresenceResolverMakers<T>

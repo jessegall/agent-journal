@@ -6,7 +6,7 @@ namespace App\Resolvers\Access;
 
 use App\Access\Models\User;
 use App\Resolvers\Access\Generated\UserResolverMakers;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -20,13 +20,13 @@ use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
- * The subject resolver of the journal's users; who may see a user is decided where the user is shown, never here.
+ * The target resolver of the journal's users; who may see a user is decided where the user is shown, never here.
  *
  * @template T = mixed
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<User>
+ * @implements TargetResolver<User>
  *
  * @method static UserResolver<User> & RecordResolver<User> oneById(string $id)
  * @method static UserResolver<Option<User>> & OptionResolver<User> optionalById(string $id)
@@ -39,7 +39,7 @@ use PhpOption\Option;
  * @method static UserResolver<bool> isEnabledUser(string $id)
  * @method static ScopedRecordSelection<User, UserResolver<User> & RecordResolver<User>, UserResolver<Option<User>> & OptionResolver<User>, UserResolver<Collection<int, User>> & CollectionResolver<User>, UserResolver<LengthAwarePaginator<int, User>> & PaginatorResolver<User>> byIdAmong(list<string> $ids)
  */
-class UserResolver extends ModelResolver implements SubjectResolver
+class UserResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use UserResolverMakers<T>

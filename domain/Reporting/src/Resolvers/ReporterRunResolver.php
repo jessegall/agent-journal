@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Reporting\Resolvers;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -29,7 +29,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ReporterRun>
+ * @implements TargetResolver<ReporterRun>
  *
  * @method static ReporterRunResolver<ReporterRun> & RecordResolver<ReporterRun> oneById(string $id)
  * @method static ReporterRunResolver<Option<ReporterRun>> & OptionResolver<ReporterRun> optionalById(string $id)
@@ -40,7 +40,7 @@ use PhpOption\Option;
  * @method static ReporterRunResolver<bool> hasStartedSince(CarbonImmutable $moment)
  * @method static ReporterRunResolver<CarbonImmutable> nextWindowStart(CarbonImmutable $firstStart)
  */
-class ReporterRunResolver extends ModelResolver implements SubjectResolver
+class ReporterRunResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ReporterRunResolverMakers<T>

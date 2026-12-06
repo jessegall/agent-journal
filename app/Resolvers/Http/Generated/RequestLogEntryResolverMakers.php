@@ -7,7 +7,7 @@ namespace App\Resolvers\Http\Generated;
 use App\Http\Models\RequestLogEntry;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Http\RequestLogEntryResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<RequestLogEntry>
+ * @phpstan-require-implements TargetResolver<RequestLogEntry>
  *
  * @phpstan-type RequestLogEntryRecordResult RequestLogEntryResolver<RequestLogEntry>&RecordResolver<RequestLogEntry>
  * @phpstan-type RequestLogEntryOptionResult RequestLogEntryResolver<Option<RequestLogEntry>>&OptionResolver<RequestLogEntry>
@@ -145,7 +145,7 @@ trait RequestLogEntryResolverMakers
     }
 
     /**
-     * A resolver of RequestLogEntry records that reads them with the closure, given the subject's query.
+     * A resolver of RequestLogEntry records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<RequestLogEntry>): mixed  $read
      */

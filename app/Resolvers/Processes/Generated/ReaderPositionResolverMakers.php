@@ -7,7 +7,7 @@ namespace App\Resolvers\Processes\Generated;
 use App\Processes\Models\ReaderPosition;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Processes\ReaderPositionResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<ReaderPosition>
+ * @phpstan-require-implements TargetResolver<ReaderPosition>
  *
  * @phpstan-type ReaderPositionRecordResult ReaderPositionResolver<ReaderPosition>&RecordResolver<ReaderPosition>
  * @phpstan-type ReaderPositionOptionResult ReaderPositionResolver<Option<ReaderPosition>>&OptionResolver<ReaderPosition>
@@ -145,7 +145,7 @@ trait ReaderPositionResolverMakers
     }
 
     /**
-     * A resolver of ReaderPosition records that reads them with the closure, given the subject's query.
+     * A resolver of ReaderPosition records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<ReaderPosition>): mixed  $read
      */

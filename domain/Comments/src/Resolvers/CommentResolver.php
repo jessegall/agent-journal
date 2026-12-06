@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Comments\Resolvers;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -29,7 +29,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<Comment>
+ * @implements TargetResolver<Comment>
  *
  * @method static CommentResolver<Comment> & RecordResolver<Comment> oneById(string $id)
  * @method static CommentResolver<Option<Comment>> & OptionResolver<Comment> optionalById(string $id)
@@ -44,7 +44,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>> amongWithTargets(list<string> $ids)
  * @method static ScopedRecordSelection<Comment, CommentResolver<Comment> & RecordResolver<Comment>, CommentResolver<Option<Comment>> & OptionResolver<Comment>, CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>, CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>> amongWithAnchors(list<string> $ids)
  */
-class CommentResolver extends ModelResolver implements SubjectResolver
+class CommentResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use CommentResolverMakers<T>

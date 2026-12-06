@@ -18,7 +18,7 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * A constructor parameter marked #[Resolver] and typed as a subject and a shape gets that subject's maker: the
+ * A constructor parameter marked #[Resolver] and typed as a target and a shape gets that target's maker: the
  * current record, or the record of the route value named like the parameter.
  */
 #[TestsMachinery(Resolver::class)]

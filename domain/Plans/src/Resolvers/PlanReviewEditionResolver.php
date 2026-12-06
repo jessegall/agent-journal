@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Resolvers;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -29,7 +29,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<PlanReviewEdition>
+ * @implements TargetResolver<PlanReviewEdition>
  *
  * @method static PlanReviewEditionResolver<PlanReviewEdition> & RecordResolver<PlanReviewEdition> oneById(string $id)
  * @method static PlanReviewEditionResolver<Option<PlanReviewEdition>> & OptionResolver<PlanReviewEdition> optionalById(string $id)
@@ -42,7 +42,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<PlanReviewEdition, PlanReviewEditionResolver<PlanReviewEdition> & RecordResolver<PlanReviewEdition>, PlanReviewEditionResolver<Option<PlanReviewEdition>> & OptionResolver<PlanReviewEdition>, PlanReviewEditionResolver<Collection<int, PlanReviewEdition>> & CollectionResolver<PlanReviewEdition>, PlanReviewEditionResolver<LengthAwarePaginator<int, PlanReviewEdition>> & PaginatorResolver<PlanReviewEdition>> currentApprovalFor(string $planId)
  * @method static PlanReviewEditionResolver<int> nextNumberFor(Plan $plan)
  */
-class PlanReviewEditionResolver extends ModelResolver implements SubjectResolver
+class PlanReviewEditionResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use PlanReviewEditionResolverMakers<T>

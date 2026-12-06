@@ -8,7 +8,7 @@ use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\StoredActor;
 use App\Inboxes\Models\InboxMember;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Inboxes\Generated\InboxMemberResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -30,7 +30,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<InboxMember>
+ * @implements TargetResolver<InboxMember>
  *
  * @method static InboxMemberResolver<InboxMember> & RecordResolver<InboxMember> oneById(string $id)
  * @method static InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember> optionalById(string $id)
@@ -47,7 +47,7 @@ use PhpOption\Option;
  * @method static InboxMemberResolver<list<string>> activeInboxIdsFor(ActorReference $actor)
  * @method static InboxMemberResolver<list<string>> activeInboxIdsAmong(ActorReference $actor, list<string> $ids)
  */
-class InboxMemberResolver extends ModelResolver implements SubjectResolver
+class InboxMemberResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use InboxMemberResolverMakers<T>

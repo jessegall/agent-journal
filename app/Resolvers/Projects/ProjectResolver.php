@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Projects;
 
 use App\Projects\Models\Project;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Projects\Generated\ProjectResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<Project>
+ * @implements TargetResolver<Project>
  *
  * @method static ProjectResolver<Project> & RecordResolver<Project> oneById(string $id)
  * @method static ProjectResolver<Option<Project>> & OptionResolver<Project> optionalById(string $id)
@@ -40,7 +40,7 @@ use PhpOption\Option;
  * @method static ProjectResolver<array<string, string>> labelsFor(list<string> $ids)
  * @method static ProjectResolver<bool> existsWithKey(string $key)
  */
-class ProjectResolver extends ModelResolver implements SubjectResolver
+class ProjectResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ProjectResolverMakers<T>

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Resolvers;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<TaskWait>
+ * @implements TargetResolver<TaskWait>
  *
  * @method static TaskWaitResolver<TaskWait> & RecordResolver<TaskWait> oneById(string $id)
  * @method static TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait> optionalById(string $id)
@@ -41,7 +41,7 @@ use PhpOption\Option;
  * @method static TaskWaitResolver<list<string>> dependentIdsAmong(list<string> $ids)
  * @method static TaskWaitResolver<list<TaskWait>> within(list<string> $ids)
  */
-class TaskWaitResolver extends ModelResolver implements SubjectResolver
+class TaskWaitResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use TaskWaitResolverMakers<T>

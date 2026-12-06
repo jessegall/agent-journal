@@ -6,7 +6,7 @@ namespace App\Resolvers\Processes;
 
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Processes\Generated\SegmentRunResolverMakers;
 use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\ShellRequest;
@@ -32,7 +32,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<SegmentRun>
+ * @implements TargetResolver<SegmentRun>
  *
  * @method static SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun> oneById(string $id)
  * @method static SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun> optionalById(string $id)
@@ -49,7 +49,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<SegmentRun, SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>, SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>, SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>, SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>> forRunAt(string $runId, int $node, int $attempt)
  * @method static ScopedRecordSelection<SegmentRun, SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>, SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>, SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>, SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>> latestAttemptAt(string $runId, int $node)
  */
-class SegmentRunResolver extends ModelResolver implements SubjectResolver
+class SegmentRunResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use SegmentRunResolverMakers<T>

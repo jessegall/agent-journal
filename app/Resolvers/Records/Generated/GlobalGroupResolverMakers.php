@@ -7,7 +7,7 @@ namespace App\Resolvers\Records\Generated;
 use App\Projects\Exceptions\ModelMissing;
 use App\Records\Models\GlobalGroup;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Records\GlobalGroupResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<GlobalGroup>
+ * @phpstan-require-implements TargetResolver<GlobalGroup>
  *
  * @phpstan-type GlobalGroupRecordResult GlobalGroupResolver<GlobalGroup>&RecordResolver<GlobalGroup>
  * @phpstan-type GlobalGroupOptionResult GlobalGroupResolver<Option<GlobalGroup>>&OptionResolver<GlobalGroup>
@@ -145,7 +145,7 @@ trait GlobalGroupResolverMakers
     }
 
     /**
-     * A resolver of GlobalGroup records that reads them with the closure, given the subject's query.
+     * A resolver of GlobalGroup records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<GlobalGroup>): mixed  $read
      */

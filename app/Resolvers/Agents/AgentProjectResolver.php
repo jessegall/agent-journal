@@ -9,7 +9,7 @@ use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Agents\Generated\AgentProjectResolverMakers;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<AgentProject>
+ * @implements TargetResolver<AgentProject>
  *
  * @method static AgentProjectResolver<AgentProject> & RecordResolver<AgentProject> oneById(string $id)
  * @method static AgentProjectResolver<Option<AgentProject>> & OptionResolver<AgentProject> optionalById(string $id)
@@ -40,7 +40,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<AgentProject, AgentProjectResolver<AgentProject> & RecordResolver<AgentProject>, AgentProjectResolver<Option<AgentProject>> & OptionResolver<AgentProject>, AgentProjectResolver<Collection<int, AgentProject>> & CollectionResolver<AgentProject>, AgentProjectResolver<LengthAwarePaginator<int, AgentProject>> & PaginatorResolver<AgentProject>> forAgent(string $agentId)
  * @method static AgentProjectResolver<list<ProjectWorkspace>> desiredWorkspacesFor(string $agentId)
  */
-class AgentProjectResolver extends ModelResolver implements SubjectResolver
+class AgentProjectResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use AgentProjectResolverMakers<T>

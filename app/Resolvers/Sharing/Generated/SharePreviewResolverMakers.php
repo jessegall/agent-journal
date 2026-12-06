@@ -6,7 +6,7 @@ namespace App\Resolvers\Sharing\Generated;
 
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Sharing\SharePreviewResolver;
 use App\Sharing\Models\SharePreview;
 use App\Support\Eloquent\JournalBuilder;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<SharePreview>
+ * @phpstan-require-implements TargetResolver<SharePreview>
  *
  * @phpstan-type SharePreviewRecordResult SharePreviewResolver<SharePreview>&RecordResolver<SharePreview>
  * @phpstan-type SharePreviewOptionResult SharePreviewResolver<Option<SharePreview>>&OptionResolver<SharePreview>
@@ -145,7 +145,7 @@ trait SharePreviewResolverMakers
     }
 
     /**
-     * A resolver of SharePreview records that reads them with the closure, given the subject's query.
+     * A resolver of SharePreview records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<SharePreview>): mixed  $read
      */

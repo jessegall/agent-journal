@@ -7,7 +7,7 @@ namespace App\Resolvers\Profiles\Generated;
 use App\Profiles\Models\ProfileRevisionRetirement;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Profiles\ProfileRevisionRetirementResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<ProfileRevisionRetirement>
+ * @phpstan-require-implements TargetResolver<ProfileRevisionRetirement>
  *
  * @phpstan-type ProfileRevisionRetirementRecordResult ProfileRevisionRetirementResolver<ProfileRevisionRetirement>&RecordResolver<ProfileRevisionRetirement>
  * @phpstan-type ProfileRevisionRetirementOptionResult ProfileRevisionRetirementResolver<Option<ProfileRevisionRetirement>>&OptionResolver<ProfileRevisionRetirement>
@@ -145,7 +145,7 @@ trait ProfileRevisionRetirementResolverMakers
     }
 
     /**
-     * A resolver of ProfileRevisionRetirement records that reads them with the closure, given the subject's query.
+     * A resolver of ProfileRevisionRetirement records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<ProfileRevisionRetirement>): mixed  $read
      */

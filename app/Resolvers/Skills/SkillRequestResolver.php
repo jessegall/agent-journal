@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Skills;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Skills\Generated\SkillRequestResolverMakers;
 use App\Skills\Models\SkillRequest;
 use App\Support\Eloquent\JournalBuilder;
@@ -28,7 +28,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<SkillRequest>
+ * @implements TargetResolver<SkillRequest>
  *
  * @method static SkillRequestResolver<SkillRequest> & RecordResolver<SkillRequest> oneById(string $id)
  * @method static SkillRequestResolver<Option<SkillRequest>> & OptionResolver<SkillRequest> optionalById(string $id)
@@ -36,7 +36,7 @@ use PhpOption\Option;
  * @method static SkillRequestResolver<LengthAwarePaginator<int, SkillRequest>> & PaginatorResolver<SkillRequest> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecordSelection<SkillRequest, SkillRequestResolver<SkillRequest> & RecordResolver<SkillRequest>, SkillRequestResolver<Option<SkillRequest>> & OptionResolver<SkillRequest>, SkillRequestResolver<Collection<int, SkillRequest>> & CollectionResolver<SkillRequest>, SkillRequestResolver<LengthAwarePaginator<int, SkillRequest>> & PaginatorResolver<SkillRequest>> forActorRequest(ActorReference $actor, string $requestId)
  */
-class SkillRequestResolver extends ModelResolver implements SubjectResolver
+class SkillRequestResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use SkillRequestResolverMakers<T>

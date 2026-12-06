@@ -9,7 +9,7 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentToolCall;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Agents\Generated\AgentToolCallResolverMakers;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -29,7 +29,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<AgentToolCall>
+ * @implements TargetResolver<AgentToolCall>
  *
  * @method static AgentToolCallResolver<AgentToolCall> & RecordResolver<AgentToolCall> oneById(string $id)
  * @method static AgentToolCallResolver<Option<AgentToolCall>> & OptionResolver<AgentToolCall> optionalById(string $id)
@@ -39,7 +39,7 @@ use PhpOption\Option;
  * @method static AgentToolCallResolver<Collection<int, AgentToolCall>> pastLimitFor(ActorReference $agent)
  * @method static AgentToolCallResolver<AgentToolCall> requiredFor(string $agentId, string $id)
  */
-class AgentToolCallResolver extends ModelResolver implements SubjectResolver
+class AgentToolCallResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use AgentToolCallResolverMakers<T>

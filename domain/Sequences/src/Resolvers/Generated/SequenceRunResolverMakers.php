@@ -6,7 +6,7 @@ namespace Domain\Sequences\Resolvers\Generated;
 
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<SequenceRun>
+ * @phpstan-require-implements TargetResolver<SequenceRun>
  *
  * @phpstan-type SequenceRunRecordResult SequenceRunResolver<SequenceRun>&RecordResolver<SequenceRun>
  * @phpstan-type SequenceRunOptionResult SequenceRunResolver<Option<SequenceRun>>&OptionResolver<SequenceRun>
@@ -145,7 +145,7 @@ trait SequenceRunResolverMakers
     }
 
     /**
-     * A resolver of SequenceRun records that reads them with the closure, given the subject's query.
+     * A resolver of SequenceRun records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<SequenceRun>): mixed  $read
      */

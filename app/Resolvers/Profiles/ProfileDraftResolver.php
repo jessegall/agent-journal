@@ -6,7 +6,7 @@ namespace App\Resolvers\Profiles;
 
 use App\Profiles\Models\ProfileDraft;
 use App\Profiles\ProfileKey;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Profiles\Generated\ProfileDraftResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -28,7 +28,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ProfileDraft>
+ * @implements TargetResolver<ProfileDraft>
  *
  * @method static ProfileDraftResolver<ProfileDraft> & RecordResolver<ProfileDraft> oneById(string $id)
  * @method static ProfileDraftResolver<Option<ProfileDraft>> & OptionResolver<ProfileDraft> optionalById(string $id)
@@ -39,7 +39,7 @@ use PhpOption\Option;
  * @method static ProfileDraftResolver<ProfileDraft> lockedFor(ProfileKey $profile)
  * @method static ProfileDraftResolver<array<string, ProfileDraft>> lockedForProfiles(list<string> $profiles)
  */
-class ProfileDraftResolver extends ModelResolver implements SubjectResolver
+class ProfileDraftResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ProfileDraftResolverMakers<T>

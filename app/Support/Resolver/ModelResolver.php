@@ -28,8 +28,8 @@ use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * The base of every subject that resolves a model's records: a subject's methods each give an anonymous subclass that
- * implements one result shape and reads through the subject's delegate.
+ * The base of every target that resolves a model's records: a target's methods each give an anonymous subclass that
+ * implements one result shape and reads through the target's delegate.
  *
  * @template T
  *
@@ -42,7 +42,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     private ReadRestriction $options;
 
     /**
-     * How a made resolver reads its records from the subject's query; a bare subject, made only for its scopes, has none.
+     * How a made resolver reads its records from the target's query; a bare target, made only for its scopes, has none.
      */
     private Closure $read;
 
@@ -55,7 +55,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     private Option $selection;
 
     /**
-     * @param  list<Scope | class-string<Scope>>  $scopes  the records this subject is limited to, each scope one predicate
+     * @param  list<Scope | class-string<Scope>>  $scopes  the records this target is limited to, each scope one predicate
      */
     final public function __construct(public readonly array $scopes = [])
     {
@@ -64,7 +64,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     }
 
     /**
-     * A maker called by its name: the subject's scope<Name> method, such as usable() for scopeUsable().
+     * A maker called by its name: the target's scope<Name> method, such as usable() for scopeUsable().
      *
      * @param  list<mixed>  $arguments
      */
@@ -105,7 +105,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     }
 
     /**
-     * The subject as an attribute injects it: a resolver whose makers carry the attribute's options.
+     * The target as an attribute injects it: a resolver whose makers carry the attribute's options.
      */
     public static function injected(ReadRestriction $options): static
     {
@@ -113,7 +113,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     }
 
     /**
-     * The subject as #[Locked] injects it, for code the container does not build, such as a state: its makers read
+     * The target as #[Locked] injects it, for code the container does not build, such as a state: its makers read
      * under a lock.
      */
     public static function locking(): static
@@ -124,7 +124,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     }
 
     /**
-     * This resolver, reading its records with the closure, given the subject's query; a resolver is made bare, then
+     * This resolver, reading its records with the closure, given the target's query; a resolver is made bare, then
      * given its read.
      */
     final protected function withRead(Closure $read): static
@@ -136,7 +136,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      * This resolver, knowing the records it reads as the narrowed query the closure gives, so it can ask whether there
      * are any without reading them.
      *
-     * @param  Closure  $select  given the subject's query, narrows it to the records read
+     * @param  Closure  $select  given the target's query, narrows it to the records read
      */
     final protected function selecting(Closure $select): static
     {
@@ -151,20 +151,20 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     {
         $refusal = RecordSelectionRefused::withoutSelection(static::class);
         $select = $this->selection->getOrThrow($refusal);
-        $query = $this->options->restrict(self::subjectQuery(), static::class);
+        $query = $this->options->restrict(self::targetQuery(), static::class);
 
         return $select($query)->exists();
     }
 
     /**
-     * The one record this subject's scopes keep in the running entry, for a scope that takes its value from it; none or
+     * The one record this target's scopes keep in the running entry, for a scope that takes its value from it; none or
      * several are refused, so a source never stands for a set by accident.
      *
      * @throws EntryValueRefused
      */
     final public function recordIn(ResolverContext $context): Model
     {
-        $query = self::subjectQuery();
+        $query = self::targetQuery();
         self::restrictTo($query, $this->scopes, $context);
         $records = $query->limit(2)->get();
 
@@ -176,11 +176,11 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     }
 
     /**
-     * A fresh query of the subject's model, which reads through the journal's builder.
+     * A fresh query of the target's model, which reads through the journal's builder.
      *
      * @return JournalBuilder<Model>
      */
-    private static function subjectQuery(): JournalBuilder
+    private static function targetQuery(): JournalBuilder
     {
         $query = static::modelClass()::query();
 
@@ -192,7 +192,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     }
 
     /**
-     * Narrows the query to the records every scope keeps, each checked against this subject first.
+     * Narrows the query to the records every scope keeps, each checked against this target first.
      *
      * @param  JournalBuilder<*>  $query
      * @param  list<Scope | class-string<Scope>>  $scopes
@@ -227,7 +227,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     }
 
     /**
-     * The records the read takes from the query; a bare subject has no read and is refused.
+     * The records the read takes from the query; a bare target has no read and is refused.
      *
      * @param  JournalBuilder<*>  $query
      */

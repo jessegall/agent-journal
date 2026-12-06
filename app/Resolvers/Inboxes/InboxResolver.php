@@ -10,7 +10,7 @@ use App\Assignments\Exceptions\AssigneeUnavailable;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Exceptions\InboxUnavailable;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Inboxes\Generated\InboxResolverMakers;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Eloquent\JournalBuilder;
@@ -36,7 +36,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<Inbox>
+ * @implements TargetResolver<Inbox>
  *
  * @method static InboxResolver<Inbox> & RecordResolver<Inbox> oneById(string $id)
  * @method static InboxResolver<Option<Inbox>> & OptionResolver<Inbox> optionalById(string $id)
@@ -52,7 +52,7 @@ use PhpOption\Option;
  * @method static InboxResolver<Option<Inbox>> sharedWithParentFor(Agent $agent)
  * @method static ScopedRecordSelection<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>> namedOnPage(IdListPage $page)
  */
-class InboxResolver extends ModelResolver implements SubjectResolver
+class InboxResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use InboxResolverMakers<T>

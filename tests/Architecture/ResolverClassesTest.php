@@ -16,7 +16,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 /**
  * A resolver resolves exactly one value: every class named Resolver implements App\Support\Resolver\Contracts\Resolver, and
  * its only public methods are resolve(), which takes no arguments, the named static makers that build it, and the
- * methods a contract it implements asks for. A model's subject resolver offers its makers instead.
+ * methods a contract it implements asks for. A model's target resolver offers its makers instead.
  */
 #[TimeLimit(seconds: 20, reason: 'It parses every PHP file of the app and the domains.')]
 final class ResolverClassesTest extends TestCase

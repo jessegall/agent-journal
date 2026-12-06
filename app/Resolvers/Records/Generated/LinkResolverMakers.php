@@ -7,7 +7,7 @@ namespace App\Resolvers\Records\Generated;
 use App\Projects\Exceptions\ModelMissing;
 use App\Records\Models\Link;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Records\LinkResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<Link>
+ * @phpstan-require-implements TargetResolver<Link>
  *
  * @phpstan-type LinkRecordResult LinkResolver<Link>&RecordResolver<Link>
  * @phpstan-type LinkOptionResult LinkResolver<Option<Link>>&OptionResolver<Link>
@@ -145,7 +145,7 @@ trait LinkResolverMakers
     }
 
     /**
-     * A resolver of Link records that reads them with the closure, given the subject's query.
+     * A resolver of Link records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<Link>): mixed  $read
      */

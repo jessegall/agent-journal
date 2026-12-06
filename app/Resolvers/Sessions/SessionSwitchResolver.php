@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Sessions;
 
 use App\Agents\Models\AgentSession;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Sessions\Generated\SessionSwitchResolverMakers;
 use App\Sessions\Models\SessionSwitch;
 use App\Support\Eloquent\JournalBuilder;
@@ -28,7 +28,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<SessionSwitch>
+ * @implements TargetResolver<SessionSwitch>
  *
  * @method static SessionSwitchResolver<SessionSwitch> & RecordResolver<SessionSwitch> oneById(string $id)
  * @method static SessionSwitchResolver<Option<SessionSwitch>> & OptionResolver<SessionSwitch> optionalById(string $id)
@@ -36,7 +36,7 @@ use PhpOption\Option;
  * @method static SessionSwitchResolver<LengthAwarePaginator<int, SessionSwitch>> & PaginatorResolver<SessionSwitch> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecordSelection<SessionSwitch, SessionSwitchResolver<SessionSwitch> & RecordResolver<SessionSwitch>, SessionSwitchResolver<Option<SessionSwitch>> & OptionResolver<SessionSwitch>, SessionSwitchResolver<Collection<int, SessionSwitch>> & CollectionResolver<SessionSwitch>, SessionSwitchResolver<LengthAwarePaginator<int, SessionSwitch>> & PaginatorResolver<SessionSwitch>> for(AgentSession $session)
  */
-class SessionSwitchResolver extends ModelResolver implements SubjectResolver
+class SessionSwitchResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use SessionSwitchResolverMakers<T>

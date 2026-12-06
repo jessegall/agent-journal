@@ -6,7 +6,7 @@ namespace Domain\Chat\Resolvers\Generated;
 
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<ProcessCard>
+ * @phpstan-require-implements TargetResolver<ProcessCard>
  *
  * @phpstan-type ProcessCardRecordResult ProcessCardResolver<ProcessCard>&RecordResolver<ProcessCard>
  * @phpstan-type ProcessCardOptionResult ProcessCardResolver<Option<ProcessCard>>&OptionResolver<ProcessCard>
@@ -145,7 +145,7 @@ trait ProcessCardResolverMakers
     }
 
     /**
-     * A resolver of ProcessCard records that reads them with the closure, given the subject's query.
+     * A resolver of ProcessCard records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<ProcessCard>): mixed  $read
      */

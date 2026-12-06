@@ -6,7 +6,7 @@ namespace App\Resolvers\Agents;
 
 use App\Agents\Models\AgentStartChoice;
 use App\Resolvers\Agents\Generated\AgentStartChoiceResolverMakers;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<AgentStartChoice>
+ * @implements TargetResolver<AgentStartChoice>
  *
  * @method static AgentStartChoiceResolver<AgentStartChoice> & RecordResolver<AgentStartChoice> oneById(string $id)
  * @method static AgentStartChoiceResolver<Option<AgentStartChoice>> & OptionResolver<AgentStartChoice> optionalById(string $id)
@@ -36,7 +36,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<AgentStartChoice, AgentStartChoiceResolver<AgentStartChoice> & RecordResolver<AgentStartChoice>, AgentStartChoiceResolver<Option<AgentStartChoice>> & OptionResolver<AgentStartChoice>, AgentStartChoiceResolver<Collection<int, AgentStartChoice>> & CollectionResolver<AgentStartChoice>, AgentStartChoiceResolver<LengthAwarePaginator<int, AgentStartChoice>> & PaginatorResolver<AgentStartChoice>> for(string $agentId)
  * @method static AgentStartChoiceResolver<array<string, AgentStartChoice>> forAgents(array<int, int|string> $ids)
  */
-class AgentStartChoiceResolver extends ModelResolver implements SubjectResolver
+class AgentStartChoiceResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use AgentStartChoiceResolverMakers<T>

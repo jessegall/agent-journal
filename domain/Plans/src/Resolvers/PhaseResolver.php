@@ -6,7 +6,7 @@ namespace Domain\Plans\Resolvers;
 
 use App\Records\Contracts\Numbered;
 use App\Records\Exceptions\RecordUnavailable;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -30,7 +30,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<Phase>
+ * @implements TargetResolver<Phase>
  *
  * @method static PhaseResolver<Phase> & RecordResolver<Phase> oneById(string $id)
  * @method static PhaseResolver<Option<Phase>> & OptionResolver<Phase> optionalById(string $id)
@@ -44,7 +44,7 @@ use PhpOption\Option;
  * @method static PhaseResolver<list<string>> existingIdsAmong(list<string> $ids)
  * @method static ScopedRecordSelection<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>> forPlans(list<string> $ids)
  */
-class PhaseResolver extends ModelResolver implements SubjectResolver
+class PhaseResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use PhaseResolverMakers<T>

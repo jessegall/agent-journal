@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Resolvers;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
@@ -25,14 +25,14 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ProcessCard>
+ * @implements TargetResolver<ProcessCard>
  *
  * @method static ProcessCardResolver<ProcessCard> & RecordResolver<ProcessCard> oneById(string $id)
  * @method static ProcessCardResolver<Option<ProcessCard>> & OptionResolver<ProcessCard> optionalById(string $id)
  * @method static ProcessCardResolver<Collection<int, ProcessCard>> & CollectionResolver<ProcessCard> manyById(string ...$ids)
  * @method static ProcessCardResolver<LengthAwarePaginator<int, ProcessCard>> & PaginatorResolver<ProcessCard> pageById(RecordPage $page, string ...$ids)
  */
-class ProcessCardResolver extends ModelResolver implements SubjectResolver
+class ProcessCardResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ProcessCardResolverMakers<T>

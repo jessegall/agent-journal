@@ -6,7 +6,7 @@ namespace App\Resolvers\Sharing\Generated;
 
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Sharing\ShareAuditResolver;
 use App\Sharing\Models\ShareAudit;
 use App\Support\Eloquent\JournalBuilder;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<ShareAudit>
+ * @phpstan-require-implements TargetResolver<ShareAudit>
  *
  * @phpstan-type ShareAuditRecordResult ShareAuditResolver<ShareAudit>&RecordResolver<ShareAudit>
  * @phpstan-type ShareAuditOptionResult ShareAuditResolver<Option<ShareAudit>>&OptionResolver<ShareAudit>
@@ -145,7 +145,7 @@ trait ShareAuditResolverMakers
     }
 
     /**
-     * A resolver of ShareAudit records that reads them with the closure, given the subject's query.
+     * A resolver of ShareAudit records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<ShareAudit>): mixed  $read
      */

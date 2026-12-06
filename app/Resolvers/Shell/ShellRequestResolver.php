@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Shell;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Shell\Generated\ShellRequestResolverMakers;
 use App\Shell\Models\ShellRequest;
 use App\Support\Eloquent\JournalBuilder;
@@ -28,7 +28,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ShellRequest>
+ * @implements TargetResolver<ShellRequest>
  *
  * @method static ShellRequestResolver<ShellRequest> & RecordResolver<ShellRequest> oneById(string $id)
  * @method static ShellRequestResolver<Option<ShellRequest>> & OptionResolver<ShellRequest> optionalById(string $id)
@@ -38,7 +38,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<ShellRequest, ShellRequestResolver<ShellRequest> & RecordResolver<ShellRequest>, ShellRequestResolver<Option<ShellRequest>> & OptionResolver<ShellRequest>, ShellRequestResolver<Collection<int, ShellRequest>> & CollectionResolver<ShellRequest>, ShellRequestResolver<LengthAwarePaginator<int, ShellRequest>> & PaginatorResolver<ShellRequest>> openForOperation(string $operation)
  * @method static ScopedRecordSelection<ShellRequest, ShellRequestResolver<ShellRequest> & RecordResolver<ShellRequest>, ShellRequestResolver<Option<ShellRequest>> & OptionResolver<ShellRequest>, ShellRequestResolver<Collection<int, ShellRequest>> & CollectionResolver<ShellRequest>, ShellRequestResolver<LengthAwarePaginator<int, ShellRequest>> & PaginatorResolver<ShellRequest>> openFor(ActorReference $actor, string $operation, string $bindingDigest)
  */
-class ShellRequestResolver extends ModelResolver implements SubjectResolver
+class ShellRequestResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ShellRequestResolverMakers<T>

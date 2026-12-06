@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Shell;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Shell\Generated\ShellReceiptResolverMakers;
 use App\Shell\Models\ShellReceipt;
 use App\Shell\ReceiptCaller;
@@ -29,7 +29,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ShellReceipt>
+ * @implements TargetResolver<ShellReceipt>
  *
  * @method static ShellReceiptResolver<ShellReceipt> & RecordResolver<ShellReceipt> oneById(string $id)
  * @method static ShellReceiptResolver<Option<ShellReceipt>> & OptionResolver<ShellReceipt> optionalById(string $id)
@@ -43,7 +43,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<ShellReceipt, ShellReceiptResolver<ShellReceipt> & RecordResolver<ShellReceipt>, ShellReceiptResolver<Option<ShellReceipt>> & OptionResolver<ShellReceipt>, ShellReceiptResolver<Collection<int, ShellReceipt>> & CollectionResolver<ShellReceipt>, ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> & PaginatorResolver<ShellReceipt>> withRequestKey(string $requestKey)
  * @method static ScopedRecordSelection<ShellReceipt, ShellReceiptResolver<ShellReceipt> & RecordResolver<ShellReceipt>, ShellReceiptResolver<Option<ShellReceipt>> & OptionResolver<ShellReceipt>, ShellReceiptResolver<Collection<int, ShellReceipt>> & CollectionResolver<ShellReceipt>, ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> & PaginatorResolver<ShellReceipt>> currentWithRequestKey(string $requestKey)
  */
-class ShellReceiptResolver extends ModelResolver implements SubjectResolver
+class ShellReceiptResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ShellReceiptResolverMakers<T>

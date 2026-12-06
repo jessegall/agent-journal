@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Sharing;
 
 use App\Records\Models\Link;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Sharing\Generated\ShareMemberResolverMakers;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareMember;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ShareMember>
+ * @implements TargetResolver<ShareMember>
  *
  * @method static ShareMemberResolver<ShareMember> & RecordResolver<ShareMember> oneById(string $id)
  * @method static ShareMemberResolver<Option<ShareMember>> & OptionResolver<ShareMember> optionalById(string $id)
@@ -43,7 +43,7 @@ use PhpOption\Option;
  * @method static ShareMemberResolver<bool> isApprovedOverLiveLink(Share $share, RecordIdentity $source, RecordIdentity $target)
  * @method static ShareMemberResolver<array<string, list<RecordIdentity>>> approvedTargetsFrom(Share $share, RecordIdentity $source)
  */
-class ShareMemberResolver extends ModelResolver implements SubjectResolver
+class ShareMemberResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ShareMemberResolverMakers<T>

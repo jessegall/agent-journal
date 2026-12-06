@@ -6,7 +6,7 @@ namespace App\Resolvers\Shell\Generated;
 
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Shell\ShellCommandClassificationResolver;
 use App\Shell\Models\ShellCommandClassification;
 use App\Support\Eloquent\JournalBuilder;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<ShellCommandClassification>
+ * @phpstan-require-implements TargetResolver<ShellCommandClassification>
  *
  * @phpstan-type ShellCommandClassificationRecordResult ShellCommandClassificationResolver<ShellCommandClassification>&RecordResolver<ShellCommandClassification>
  * @phpstan-type ShellCommandClassificationOptionResult ShellCommandClassificationResolver<Option<ShellCommandClassification>>&OptionResolver<ShellCommandClassification>
@@ -145,7 +145,7 @@ trait ShellCommandClassificationResolverMakers
     }
 
     /**
-     * A resolver of ShellCommandClassification records that reads them with the closure, given the subject's query.
+     * A resolver of ShellCommandClassification records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<ShellCommandClassification>): mixed  $read
      */

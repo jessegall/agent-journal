@@ -6,7 +6,7 @@ namespace App\Resolvers\Agents;
 
 use App\Agents\Models\EngineFrameTime;
 use App\Resolvers\Agents\Generated\EngineFrameTimeResolverMakers;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<EngineFrameTime>
+ * @implements TargetResolver<EngineFrameTime>
  *
  * @method static EngineFrameTimeResolver<EngineFrameTime> & RecordResolver<EngineFrameTime> oneById(string $id)
  * @method static EngineFrameTimeResolver<Option<EngineFrameTime>> & OptionResolver<EngineFrameTime> optionalById(string $id)
@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static EngineFrameTimeResolver<LengthAwarePaginator<int, EngineFrameTime>> & PaginatorResolver<EngineFrameTime> pageById(RecordPage $page, string ...$ids)
  * @method static EngineFrameTimeResolver<array<string, CarbonImmutable>> settledAtFor(list<string> $ids)
  */
-class EngineFrameTimeResolver extends ModelResolver implements SubjectResolver
+class EngineFrameTimeResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use EngineFrameTimeResolverMakers<T>

@@ -6,7 +6,7 @@ namespace App\Resolvers\Sessions\Generated;
 
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Eloquent\JournalBuilder;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<SessionTurn>
+ * @phpstan-require-implements TargetResolver<SessionTurn>
  *
  * @phpstan-type SessionTurnRecordResult SessionTurnResolver<SessionTurn>&RecordResolver<SessionTurn>
  * @phpstan-type SessionTurnOptionResult SessionTurnResolver<Option<SessionTurn>>&OptionResolver<SessionTurn>
@@ -145,7 +145,7 @@ trait SessionTurnResolverMakers
     }
 
     /**
-     * A resolver of SessionTurn records that reads them with the closure, given the subject's query.
+     * A resolver of SessionTurn records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<SessionTurn>): mixed  $read
      */

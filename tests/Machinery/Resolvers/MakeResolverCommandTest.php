@@ -13,7 +13,7 @@ use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 /**
- * make:resolver writes a model's subject resolver and its generated makers trait where its area keeps resolvers,
+ * make:resolver writes a model's target resolver and its generated makers trait where its area keeps resolvers,
  * refuses what is no model, and on a second run rewrites only the trait, keeping the resolver's own makers.
  */
 #[TestsMachinery(MakeResolverCommand::class)]
@@ -57,7 +57,7 @@ final class MakeResolverCommandTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_it_writes_the_subject_resolver_of_a_model_under_its_area(): void
+    public function test_it_writes_the_target_resolver_of_a_model_under_its_area(): void
     {
         $this->mockArtisan('make:resolver', ['model' => self::MODEL])->assertSuccessful();
 

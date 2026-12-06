@@ -6,7 +6,7 @@ namespace App\Resolvers\Skills\Generated;
 
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Skills\ProfileSkillResolver;
 use App\Skills\Models\ProfileSkill;
 use App\Support\Eloquent\JournalBuilder;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<ProfileSkill>
+ * @phpstan-require-implements TargetResolver<ProfileSkill>
  *
  * @phpstan-type ProfileSkillRecordResult ProfileSkillResolver<ProfileSkill>&RecordResolver<ProfileSkill>
  * @phpstan-type ProfileSkillOptionResult ProfileSkillResolver<Option<ProfileSkill>>&OptionResolver<ProfileSkill>
@@ -145,7 +145,7 @@ trait ProfileSkillResolverMakers
     }
 
     /**
-     * A resolver of ProfileSkill records that reads them with the closure, given the subject's query.
+     * A resolver of ProfileSkill records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<ProfileSkill>): mixed  $read
      */

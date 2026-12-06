@@ -7,7 +7,7 @@ namespace App\Resolvers\Drivers\Generated;
 use App\Drivers\Models\HookCall;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Drivers\HookCallResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<HookCall>
+ * @phpstan-require-implements TargetResolver<HookCall>
  *
  * @phpstan-type HookCallRecordResult HookCallResolver<HookCall>&RecordResolver<HookCall>
  * @phpstan-type HookCallOptionResult HookCallResolver<Option<HookCall>>&OptionResolver<HookCall>
@@ -145,7 +145,7 @@ trait HookCallResolverMakers
     }
 
     /**
-     * A resolver of HookCall records that reads them with the closure, given the subject's query.
+     * A resolver of HookCall records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<HookCall>): mixed  $read
      */

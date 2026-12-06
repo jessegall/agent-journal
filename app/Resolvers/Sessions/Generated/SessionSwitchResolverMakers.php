@@ -6,7 +6,7 @@ namespace App\Resolvers\Sessions\Generated;
 
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Sessions\SessionSwitchResolver;
 use App\Sessions\Models\SessionSwitch;
 use App\Support\Eloquent\JournalBuilder;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<SessionSwitch>
+ * @phpstan-require-implements TargetResolver<SessionSwitch>
  *
  * @phpstan-type SessionSwitchRecordResult SessionSwitchResolver<SessionSwitch>&RecordResolver<SessionSwitch>
  * @phpstan-type SessionSwitchOptionResult SessionSwitchResolver<Option<SessionSwitch>>&OptionResolver<SessionSwitch>
@@ -145,7 +145,7 @@ trait SessionSwitchResolverMakers
     }
 
     /**
-     * A resolver of SessionSwitch records that reads them with the closure, given the subject's query.
+     * A resolver of SessionSwitch records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<SessionSwitch>): mixed  $read
      */

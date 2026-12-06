@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Notifications;
 
 use App\Notifications\Models\NotificationChange;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Notifications\Generated\NotificationChangeResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -28,7 +28,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<NotificationChange>
+ * @implements TargetResolver<NotificationChange>
  *
  * @method static NotificationChangeResolver<NotificationChange> & RecordResolver<NotificationChange> oneById(string $id)
  * @method static NotificationChangeResolver<Option<NotificationChange>> & OptionResolver<NotificationChange> optionalById(string $id)
@@ -37,7 +37,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<NotificationChange, NotificationChangeResolver<NotificationChange> & RecordResolver<NotificationChange>, NotificationChangeResolver<Option<NotificationChange>> & OptionResolver<NotificationChange>, NotificationChangeResolver<Collection<int, NotificationChange>> & CollectionResolver<NotificationChange>, NotificationChangeResolver<LengthAwarePaginator<int, NotificationChange>> & PaginatorResolver<NotificationChange>> between(string $scopeId, int $afterVersion, int $throughVersion, int $limit)
  * @method static NotificationChangeResolver<Option<int>> oldestVersionFor(string $scopeId)
  */
-class NotificationChangeResolver extends ModelResolver implements SubjectResolver
+class NotificationChangeResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use NotificationChangeResolverMakers<T>

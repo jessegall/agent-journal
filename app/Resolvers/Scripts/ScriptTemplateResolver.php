@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Scripts;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Scripts\Generated\ScriptTemplateResolverMakers;
 use App\Scripts\Models\ScriptTemplate;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -25,14 +25,14 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ScriptTemplate>
+ * @implements TargetResolver<ScriptTemplate>
  *
  * @method static ScriptTemplateResolver<ScriptTemplate> & RecordResolver<ScriptTemplate> oneById(string $id)
  * @method static ScriptTemplateResolver<Option<ScriptTemplate>> & OptionResolver<ScriptTemplate> optionalById(string $id)
  * @method static ScriptTemplateResolver<Collection<int, ScriptTemplate>> & CollectionResolver<ScriptTemplate> manyById(string ...$ids)
  * @method static ScriptTemplateResolver<LengthAwarePaginator<int, ScriptTemplate>> & PaginatorResolver<ScriptTemplate> pageById(RecordPage $page, string ...$ids)
  */
-class ScriptTemplateResolver extends ModelResolver implements SubjectResolver
+class ScriptTemplateResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ScriptTemplateResolverMakers<T>

@@ -23,7 +23,7 @@ final class ResolverFactoryTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_a_parameter_typed_as_a_subject_and_a_shape_gets_the_subjects_reader_in_that_shape(): void
+    public function test_a_parameter_typed_as_a_target_and_a_shape_gets_the_targets_reader_in_that_shape(): void
     {
         $ada = $this->journal->createUser('Ada');
 
@@ -32,7 +32,7 @@ final class ResolverFactoryTest extends TestCase
         $this->assertContains($ada->name, $names);
     }
 
-    public function test_a_subject_resolver_with_no_shape_is_refused_by_its_parameter_name(): void
+    public function test_a_target_resolver_with_no_shape_is_refused_by_its_parameter_name(): void
     {
         $this->assertThrows(
             fn () => ResolverFactory::build(UnshapedUserReader::class, ResolverContext::of([])),
@@ -81,13 +81,13 @@ final class ResolverFactoryTest extends TestCase
     }
 
     /**
-     * Whether a failure is the refusal of this parameter for naming a subject without a shape.
+     * Whether a failure is the refusal of this parameter for naming a target without a shape.
      *
      * @return Closure(Throwable): bool
      */
     private static function refusesUnshaped(string $parameter): Closure
     {
-        $expected = ResolverInjectionRefused::notSubjectAndShape($parameter);
+        $expected = ResolverInjectionRefused::notTargetAndShape($parameter);
 
         return fn (Throwable $failure): bool => $failure instanceof ResolverInjectionRefused
             && $failure->getMessage() === $expected->getMessage();

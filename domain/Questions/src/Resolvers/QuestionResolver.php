@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Resolvers;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<Question>
+ * @implements TargetResolver<Question>
  *
  * @method static QuestionResolver<Question> & RecordResolver<Question> oneById(string $id)
  * @method static QuestionResolver<Option<Question>> & OptionResolver<Question> optionalById(string $id)
@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static QuestionResolver<LengthAwarePaginator<int, Question>> & PaginatorResolver<Question> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecordSelection<Question, QuestionResolver<Question> & RecordResolver<Question>, QuestionResolver<Option<Question>> & OptionResolver<Question>, QuestionResolver<Collection<int, Question>> & CollectionResolver<Question>, QuestionResolver<LengthAwarePaginator<int, Question>> & PaginatorResolver<Question>> unansweredNewestFirst(int $limit)
  */
-class QuestionResolver extends ModelResolver implements SubjectResolver
+class QuestionResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use QuestionResolverMakers<T>

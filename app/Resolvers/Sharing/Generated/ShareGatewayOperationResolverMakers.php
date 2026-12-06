@@ -6,7 +6,7 @@ namespace App\Resolvers\Sharing\Generated;
 
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Sharing\ShareGatewayOperationResolver;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Support\Eloquent\JournalBuilder;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<ShareGatewayOperation>
+ * @phpstan-require-implements TargetResolver<ShareGatewayOperation>
  *
  * @phpstan-type ShareGatewayOperationRecordResult ShareGatewayOperationResolver<ShareGatewayOperation>&RecordResolver<ShareGatewayOperation>
  * @phpstan-type ShareGatewayOperationOptionResult ShareGatewayOperationResolver<Option<ShareGatewayOperation>>&OptionResolver<ShareGatewayOperation>
@@ -145,7 +145,7 @@ trait ShareGatewayOperationResolverMakers
     }
 
     /**
-     * A resolver of ShareGatewayOperation records that reads them with the closure, given the subject's query.
+     * A resolver of ShareGatewayOperation records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<ShareGatewayOperation>): mixed  $read
      */

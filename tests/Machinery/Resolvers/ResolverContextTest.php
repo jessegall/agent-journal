@@ -8,7 +8,7 @@ use App\Actors\ActorReference;
 use App\Actors\Exceptions\ActorContextMissing;
 use App\Support\Resolver\Authentication;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
-use App\Support\Resolver\Exceptions\ScopeSubjectRefused;
+use App\Support\Resolver\Exceptions\ScopeTargetRefused;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\Scopes\AuthenticatedUser;
 use App\Support\Resolver\Scopes\EntryValue;
@@ -39,7 +39,7 @@ final class ResolverContextTest extends TestCase
         $asAgent = self::contextOf(['authentication' => new Authentication(ActorReference::forAgent($agent->id))]);
 
         $this->assertSame($ada->id, new AuthenticatedUser()->resolve($asAda)->id);
-        $this->assertThrows(fn () => new AuthenticatedUser()->resolve($asAgent), ScopeSubjectRefused::class);
+        $this->assertThrows(fn () => new AuthenticatedUser()->resolve($asAgent), ScopeTargetRefused::class);
         $this->assertThrows(fn () => new AuthenticatedUser()->resolve(self::contextOf([])), ActorContextMissing::class);
     }
 

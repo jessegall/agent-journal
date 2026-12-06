@@ -14,12 +14,12 @@ use App\Support\Resolver\RecordPage;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * A model's subject resolver, which reads its records in a scope: one, optional, many and page. Its makers, by id
+ * A model's target resolver, which reads its records in a scope: one, optional, many and page. Its makers, by id
  * included, are called by name and read the records a scope picks out.
  *
  * @template M of Model
  */
-interface SubjectResolver
+interface TargetResolver
 {
     /**
      * @return class-string<M>

@@ -177,7 +177,7 @@ final class ModelQueryOwnershipTest extends TestCase
     }
 
     /**
-     * Whether the class is a trait only a subject resolver may use.
+     * Whether the class is a trait only a target resolver may use.
      */
     private static function isResolverMakers(string $class): bool
     {
@@ -187,6 +187,6 @@ final class ModelQueryOwnershipTest extends TestCase
 
         $comment = Reflector::of($class)->documentationComment()->getOrElse('');
 
-        return str_contains($comment, '@phpstan-require-implements SubjectResolver');
+        return str_contains($comment, '@phpstan-require-implements TargetResolver');
     }
 }

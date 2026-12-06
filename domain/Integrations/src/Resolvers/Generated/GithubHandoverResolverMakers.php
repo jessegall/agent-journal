@@ -6,7 +6,7 @@ namespace Domain\Integrations\Resolvers\Generated;
 
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<GithubHandover>
+ * @phpstan-require-implements TargetResolver<GithubHandover>
  *
  * @phpstan-type GithubHandoverRecordResult GithubHandoverResolver<GithubHandover>&RecordResolver<GithubHandover>
  * @phpstan-type GithubHandoverOptionResult GithubHandoverResolver<Option<GithubHandover>>&OptionResolver<GithubHandover>
@@ -145,7 +145,7 @@ trait GithubHandoverResolverMakers
     }
 
     /**
-     * A resolver of GithubHandover records that reads them with the closure, given the subject's query.
+     * A resolver of GithubHandover records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<GithubHandover>): mixed  $read
      */

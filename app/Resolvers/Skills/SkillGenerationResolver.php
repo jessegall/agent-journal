@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Skills;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Skills\Generated\SkillGenerationResolverMakers;
 use App\Skills\Models\SkillGeneration;
 use App\Support\Eloquent\JournalBuilder;
@@ -26,7 +26,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<SkillGeneration>
+ * @implements TargetResolver<SkillGeneration>
  *
  * @method static SkillGenerationResolver<SkillGeneration> & RecordResolver<SkillGeneration> oneById(string $id)
  * @method static SkillGenerationResolver<Option<SkillGeneration>> & OptionResolver<SkillGeneration> optionalById(string $id)
@@ -34,7 +34,7 @@ use PhpOption\Option;
  * @method static SkillGenerationResolver<LengthAwarePaginator<int, SkillGeneration>> & PaginatorResolver<SkillGeneration> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecordSelection<SkillGeneration, SkillGenerationResolver<SkillGeneration> & RecordResolver<SkillGeneration>, SkillGenerationResolver<Option<SkillGeneration>> & OptionResolver<SkillGeneration>, SkillGenerationResolver<Collection<int, SkillGeneration>> & CollectionResolver<SkillGeneration>, SkillGenerationResolver<LengthAwarePaginator<int, SkillGeneration>> & PaginatorResolver<SkillGeneration>> latest()
  */
-class SkillGenerationResolver extends ModelResolver implements SubjectResolver
+class SkillGenerationResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use SkillGenerationResolverMakers<T>

@@ -6,7 +6,7 @@ namespace Domain\Documents\Resolvers\Generated;
 
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<TextUploadChunk>
+ * @phpstan-require-implements TargetResolver<TextUploadChunk>
  *
  * @phpstan-type TextUploadChunkRecordResult TextUploadChunkResolver<TextUploadChunk>&RecordResolver<TextUploadChunk>
  * @phpstan-type TextUploadChunkOptionResult TextUploadChunkResolver<Option<TextUploadChunk>>&OptionResolver<TextUploadChunk>
@@ -145,7 +145,7 @@ trait TextUploadChunkResolverMakers
     }
 
     /**
-     * A resolver of TextUploadChunk records that reads them with the closure, given the subject's query.
+     * A resolver of TextUploadChunk records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<TextUploadChunk>): mixed  $read
      */

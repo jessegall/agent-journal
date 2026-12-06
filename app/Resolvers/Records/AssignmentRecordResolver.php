@@ -6,7 +6,7 @@ namespace App\Resolvers\Records;
 
 use App\Records\Models\AssignmentRecord;
 use App\Records\Support\Eloquent\SignedInScope;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Records\Generated\AssignmentRecordResolverMakers;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\Assignment;
@@ -32,7 +32,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<AssignmentRecord>
+ * @implements TargetResolver<AssignmentRecord>
  *
  * @method static AssignmentRecordResolver<AssignmentRecord> & RecordResolver<AssignmentRecord> oneById(string $id)
  * @method static AssignmentRecordResolver<Option<AssignmentRecord>> & OptionResolver<AssignmentRecord> optionalById(string $id)
@@ -46,7 +46,7 @@ use PhpOption\Option;
  * @method static AssignmentRecordResolver<list<string>> heldOrSharedRecordIds(AssigneeIdentity $holder, array<string, Builder<*>> $shared, string $type, string|null $after, int $limit)
  * @method static ScopedRecordSelection<AssignmentRecord, AssignmentRecordResolver<AssignmentRecord> & RecordResolver<AssignmentRecord>, AssignmentRecordResolver<Option<AssignmentRecord>> & OptionResolver<AssignmentRecord>, AssignmentRecordResolver<Collection<int, AssignmentRecord>> & CollectionResolver<AssignmentRecord>, AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>> & PaginatorResolver<AssignmentRecord>> heldForRetirement(AssigneeIdentity $holder)
  */
-class AssignmentRecordResolver extends ModelResolver implements SubjectResolver
+class AssignmentRecordResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use AssignmentRecordResolverMakers<T>

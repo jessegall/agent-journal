@@ -30,7 +30,7 @@ use PhpParser\ParserFactory;
 use PhpParser\PrettyPrinter\Standard;
 
 /**
- * Writes a model's subject resolver: the generated Generated/<Model>ResolverMakers trait with every standard maker,
+ * Writes a model's target resolver: the generated Generated/<Model>ResolverMakers trait with every standard maker,
  * rewritten on each run, and the <Model>Resolver that uses it, written once and then left to its own makers; the
  * method lines at its top, one for each of its scope makers, are written anew on each run.
  */
@@ -59,7 +59,7 @@ final class MakeResolverCommand extends Command
 
     protected $signature = 'make:resolver {model : The model class, such as App\Access\Models\User}';
 
-    protected $description = 'Write the subject resolver of a model';
+    protected $description = 'Write the target resolver of a model';
 
     public function handle(FileService $files): int
     {
@@ -256,29 +256,29 @@ final class MakeResolverCommand extends Command
      */
     private static function idMethodsOf(string $model): array
     {
-        $subject = class_basename($model);
-        $resolver = $subject.'Resolver';
+        $target = class_basename($model);
+        $resolver = $target.'Resolver';
 
         return [
             [
                 'name' => 'oneById',
                 'parameters' => 'string $id',
-                'returnType' => "{$resolver}<{$subject}> & RecordResolver<{$subject}>",
+                'returnType' => "{$resolver}<{$target}> & RecordResolver<{$target}>",
             ],
             [
                 'name' => 'optionalById',
                 'parameters' => 'string $id',
-                'returnType' => "{$resolver}<Option<{$subject}>> & OptionResolver<{$subject}>",
+                'returnType' => "{$resolver}<Option<{$target}>> & OptionResolver<{$target}>",
             ],
             [
                 'name' => 'manyById',
                 'parameters' => 'string ...$ids',
-                'returnType' => "{$resolver}<Collection<int, {$subject}>> & CollectionResolver<{$subject}>",
+                'returnType' => "{$resolver}<Collection<int, {$target}>> & CollectionResolver<{$target}>",
             ],
             [
                 'name' => 'pageById',
                 'parameters' => 'RecordPage $page, string ...$ids',
-                'returnType' => "{$resolver}<LengthAwarePaginator<int, {$subject}>> & PaginatorResolver<{$subject}>",
+                'returnType' => "{$resolver}<LengthAwarePaginator<int, {$target}>> & PaginatorResolver<{$target}>",
             ],
         ];
     }
@@ -347,17 +347,17 @@ final class MakeResolverCommand extends Command
             return " * @method static {$called['returnType']} {$called['name']}({$called['parameters']})\n";
         }
 
-        $subject = class_basename($model);
-        $resolver = $subject.'Resolver';
+        $target = class_basename($model);
+        $resolver = $target.'Resolver';
 
         $scopedReturns = implode(', ', [
-            "{$resolver}<{$subject}> & RecordResolver<{$subject}>",
-            "{$resolver}<Option<{$subject}>> & OptionResolver<{$subject}>",
-            "{$resolver}<Collection<int, {$subject}>> & CollectionResolver<{$subject}>",
-            "{$resolver}<LengthAwarePaginator<int, {$subject}>> & PaginatorResolver<{$subject}>",
+            "{$resolver}<{$target}> & RecordResolver<{$target}>",
+            "{$resolver}<Option<{$target}>> & OptionResolver<{$target}>",
+            "{$resolver}<Collection<int, {$target}>> & CollectionResolver<{$target}>",
+            "{$resolver}<LengthAwarePaginator<int, {$target}>> & PaginatorResolver<{$target}>",
         ]);
 
-        return " * @method static ScopedRecords<{$subject}, {$scopedReturns}> {$called['name']}({$called['parameters']})\n";
+        return " * @method static ScopedRecords<{$target}, {$scopedReturns}> {$called['name']}({$called['parameters']})\n";
     }
 
     /**

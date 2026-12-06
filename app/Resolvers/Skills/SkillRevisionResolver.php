@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Skills;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Skills\Generated\SkillRevisionResolverMakers;
 use App\Skills\Models\Skill;
 use App\Skills\Models\SkillRevision;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<SkillRevision>
+ * @implements TargetResolver<SkillRevision>
  *
  * @method static SkillRevisionResolver<SkillRevision> & RecordResolver<SkillRevision> oneById(string $id)
  * @method static SkillRevisionResolver<Option<SkillRevision>> & OptionResolver<SkillRevision> optionalById(string $id)
@@ -38,7 +38,7 @@ use PhpOption\Option;
  * @method static SkillRevisionResolver<SkillRevision> numbered(Skill $skill, int $revision)
  * @method static SkillRevisionResolver<int> nextNumberFor(Skill $skill)
  */
-class SkillRevisionResolver extends ModelResolver implements SubjectResolver
+class SkillRevisionResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use SkillRevisionResolverMakers<T>

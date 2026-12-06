@@ -7,7 +7,7 @@ namespace App\Resolvers\Processes\Generated;
 use App\Processes\Models\ResultReceipt;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Processes\ResultReceiptResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<ResultReceipt>
+ * @phpstan-require-implements TargetResolver<ResultReceipt>
  *
  * @phpstan-type ResultReceiptRecordResult ResultReceiptResolver<ResultReceipt>&RecordResolver<ResultReceipt>
  * @phpstan-type ResultReceiptOptionResult ResultReceiptResolver<Option<ResultReceipt>>&OptionResolver<ResultReceipt>
@@ -145,7 +145,7 @@ trait ResultReceiptResolverMakers
     }
 
     /**
-     * A resolver of ResultReceipt records that reads them with the closure, given the subject's query.
+     * A resolver of ResultReceipt records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<ResultReceipt>): mixed  $read
      */

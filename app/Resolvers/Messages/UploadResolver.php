@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Messages;
 
 use App\Messages\Models\Upload;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Messages\Generated\UploadResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<Upload>
+ * @implements TargetResolver<Upload>
  *
  * @method static UploadResolver<Upload> & RecordResolver<Upload> oneById(string $id)
  * @method static UploadResolver<Option<Upload>> & OptionResolver<Upload> optionalById(string $id)
@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static UploadResolver<LengthAwarePaginator<int, Upload>> & PaginatorResolver<Upload> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecordSelection<Upload, UploadResolver<Upload> & RecordResolver<Upload>, UploadResolver<Option<Upload>> & OptionResolver<Upload>, UploadResolver<Collection<int, Upload>> & CollectionResolver<Upload>, UploadResolver<LengthAwarePaginator<int, Upload>> & PaginatorResolver<Upload>> unsentAmong(list<string> $ids)
  */
-class UploadResolver extends ModelResolver implements SubjectResolver
+class UploadResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use UploadResolverMakers<T>

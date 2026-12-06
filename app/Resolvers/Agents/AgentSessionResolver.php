@@ -9,7 +9,7 @@ use App\Agents\Models\AgentSession;
 use App\Agents\Resources\AgentSessionResource;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Agents\Generated\AgentSessionResolverMakers;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\States\Data\StackTarget;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<AgentSession>
+ * @implements TargetResolver<AgentSession>
  *
  * @method static AgentSessionResolver<AgentSession> & RecordResolver<AgentSession> oneById(string $id)
  * @method static AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession> optionalById(string $id)
@@ -64,7 +64,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<AgentSession, AgentSessionResolver<AgentSession> & RecordResolver<AgentSession>, AgentSessionResolver<Option<AgentSession>> & OptionResolver<AgentSession>, AgentSessionResolver<Collection<int, AgentSession>> & CollectionResolver<AgentSession>, AgentSessionResolver<LengthAwarePaginator<int, AgentSession>> & PaginatorResolver<AgentSession>> forAgentWithId(string $agentId, string $sessionId)
  * @method static AgentSessionResolver<list<string>> runningIdsFor(string $agentId, int $limit)
  */
-class AgentSessionResolver extends ModelResolver implements SubjectResolver
+class AgentSessionResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use AgentSessionResolverMakers<T>

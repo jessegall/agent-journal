@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Resolvers;
 
 use App\Projects\Exceptions\ModelMissing;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -28,7 +28,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<TaskStartWait>
+ * @implements TargetResolver<TaskStartWait>
  *
  * @method static TaskStartWaitResolver<TaskStartWait> & RecordResolver<TaskStartWait> oneById(string $id)
  * @method static TaskStartWaitResolver<Option<TaskStartWait>> & OptionResolver<TaskStartWait> optionalById(string $id)
@@ -37,7 +37,7 @@ use PhpOption\Option;
  * @method static TaskStartWaitResolver<TaskStartWait> forAnyoneWithId(string $id)
  * @method static ScopedRecordSelection<TaskStartWait, TaskStartWaitResolver<TaskStartWait> & RecordResolver<TaskStartWait>, TaskStartWaitResolver<Option<TaskStartWait>> & OptionResolver<TaskStartWait>, TaskStartWaitResolver<Collection<int, TaskStartWait>> & CollectionResolver<TaskStartWait>, TaskStartWaitResolver<LengthAwarePaginator<int, TaskStartWait>> & PaginatorResolver<TaskStartWait>> openFor(string $taskId)
  */
-class TaskStartWaitResolver extends ModelResolver implements SubjectResolver
+class TaskStartWaitResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use TaskStartWaitResolverMakers<T>

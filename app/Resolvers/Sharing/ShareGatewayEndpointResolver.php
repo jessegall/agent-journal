@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Sharing;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Sharing\Generated\ShareGatewayEndpointResolverMakers;
 use App\Sharing\Exceptions\GatewayLeaseRefused;
 use App\Sharing\Models\Share;
@@ -30,7 +30,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ShareGatewayEndpoint>
+ * @implements TargetResolver<ShareGatewayEndpoint>
  *
  * @method static ShareGatewayEndpointResolver<ShareGatewayEndpoint> & RecordResolver<ShareGatewayEndpoint> oneById(string $id)
  * @method static ShareGatewayEndpointResolver<Option<ShareGatewayEndpoint>> & OptionResolver<ShareGatewayEndpoint> optionalById(string $id)
@@ -44,7 +44,7 @@ use PhpOption\Option;
  * @method static ShareGatewayEndpointResolver<int> nextVersionFor(ShareGatewayConfiguration $configuration)
  * @method static ScopedRecordSelection<ShareGatewayEndpoint, ShareGatewayEndpointResolver<ShareGatewayEndpoint> & RecordResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Option<ShareGatewayEndpoint>> & OptionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Collection<int, ShareGatewayEndpoint>> & CollectionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<LengthAwarePaginator<int, ShareGatewayEndpoint>> & PaginatorResolver<ShareGatewayEndpoint>> newestRunningFor(string $configurationId)
  */
-class ShareGatewayEndpointResolver extends ModelResolver implements SubjectResolver
+class ShareGatewayEndpointResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ShareGatewayEndpointResolverMakers<T>

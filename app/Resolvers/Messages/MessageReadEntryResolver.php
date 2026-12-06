@@ -9,7 +9,7 @@ use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
 use App\Messages\Models\Message;
 use App\Messages\Models\MessageReadEntry;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Messages\Generated\MessageReadEntryResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<MessageReadEntry>
+ * @implements TargetResolver<MessageReadEntry>
  *
  * @method static MessageReadEntryResolver<MessageReadEntry> & RecordResolver<MessageReadEntry> oneById(string $id)
  * @method static MessageReadEntryResolver<Option<MessageReadEntry>> & OptionResolver<MessageReadEntry> optionalById(string $id)
@@ -42,7 +42,7 @@ use PhpOption\Option;
  * @method static MessageReadEntryResolver<list<string>> messageIdsReadByOthers(MessageParticipant $reader, list<string> $ids)
  * @method static ScopedRecordSelection<MessageReadEntry, MessageReadEntryResolver<MessageReadEntry> & RecordResolver<MessageReadEntry>, MessageReadEntryResolver<Option<MessageReadEntry>> & OptionResolver<MessageReadEntry>, MessageReadEntryResolver<Collection<int, MessageReadEntry>> & CollectionResolver<MessageReadEntry>, MessageReadEntryResolver<LengthAwarePaginator<int, MessageReadEntry>> & PaginatorResolver<MessageReadEntry>> forMessages(list<string> $ids)
  */
-class MessageReadEntryResolver extends ModelResolver implements SubjectResolver
+class MessageReadEntryResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use MessageReadEntryResolverMakers<T>

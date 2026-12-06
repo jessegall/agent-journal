@@ -7,7 +7,7 @@ namespace App\Resolvers\Notifications\Generated;
 use App\Notifications\Models\NotificationChange;
 use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Concerns\ResolvesRecords;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Notifications\NotificationChangeResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CallbackResolver;
@@ -31,7 +31,7 @@ use PhpOption\Option;
  *
  * @template T
  *
- * @phpstan-require-implements SubjectResolver<NotificationChange>
+ * @phpstan-require-implements TargetResolver<NotificationChange>
  *
  * @phpstan-type NotificationChangeRecordResult NotificationChangeResolver<NotificationChange>&RecordResolver<NotificationChange>
  * @phpstan-type NotificationChangeOptionResult NotificationChangeResolver<Option<NotificationChange>>&OptionResolver<NotificationChange>
@@ -145,7 +145,7 @@ trait NotificationChangeResolverMakers
     }
 
     /**
-     * A resolver of NotificationChange records that reads them with the closure, given the subject's query.
+     * A resolver of NotificationChange records that reads them with the closure, given the target's query.
      *
      * @param  Closure(JournalBuilder<NotificationChange>): mixed  $read
      */

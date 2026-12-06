@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Resolvers\Sharing;
 
 use App\Actors\ActorReference;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Exceptions\ShareUnavailable;
 use App\Resolvers\Sharing\Generated\ShareResolverMakers;
 use App\Sharing\Exceptions\ShareProposalUnavailable;
@@ -34,7 +34,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<Share>
+ * @implements TargetResolver<Share>
  *
  * @method static ShareResolver<Share> & RecordResolver<Share> oneById(string $id)
  * @method static ShareResolver<Option<Share>> & OptionResolver<Share> optionalById(string $id)
@@ -57,7 +57,7 @@ use PhpOption\Option;
  * @method static ShareResolver<array<string, int>> liveScopeVersions(list<string> $ids)
  * @method static ShareResolver<list<Share>> openFor(string $configurationId)
  */
-class ShareResolver extends ModelResolver implements SubjectResolver
+class ShareResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ShareResolverMakers<T>

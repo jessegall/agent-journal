@@ -6,7 +6,7 @@ namespace App\Resolvers\Profiles;
 
 use App\Profiles\Models\ProfileDraft;
 use App\Profiles\Models\ProfileDraftEdit;
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Resolvers\Profiles\Generated\ProfileDraftEditResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<ProfileDraftEdit>
+ * @implements TargetResolver<ProfileDraftEdit>
  *
  * @method static ProfileDraftEditResolver<ProfileDraftEdit> & RecordResolver<ProfileDraftEdit> oneById(string $id)
  * @method static ProfileDraftEditResolver<Option<ProfileDraftEdit>> & OptionResolver<ProfileDraftEdit> optionalById(string $id)
@@ -35,7 +35,7 @@ use PhpOption\Option;
  * @method static ProfileDraftEditResolver<LengthAwarePaginator<int, ProfileDraftEdit>> & PaginatorResolver<ProfileDraftEdit> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecordSelection<ProfileDraftEdit, ProfileDraftEditResolver<ProfileDraftEdit> & RecordResolver<ProfileDraftEdit>, ProfileDraftEditResolver<Option<ProfileDraftEdit>> & OptionResolver<ProfileDraftEdit>, ProfileDraftEditResolver<Collection<int, ProfileDraftEdit>> & CollectionResolver<ProfileDraftEdit>, ProfileDraftEditResolver<LengthAwarePaginator<int, ProfileDraftEdit>> & PaginatorResolver<ProfileDraftEdit>> after(ProfileDraft $draft, int $version, int $limit)
  */
-class ProfileDraftEditResolver extends ModelResolver implements SubjectResolver
+class ProfileDraftEditResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use ProfileDraftEditResolverMakers<T>

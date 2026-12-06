@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Sessions\Contracts\SessionProvenance;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -29,7 +29,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<TextUpload>
+ * @implements TargetResolver<TextUpload>
  *
  * @method static TextUploadResolver<TextUpload> & RecordResolver<TextUpload> oneById(string $id)
  * @method static TextUploadResolver<Option<TextUpload>> & OptionResolver<TextUpload> optionalById(string $id)
@@ -40,7 +40,7 @@ use PhpOption\Option;
  * @method static TextUploadResolver<TextUpload> sealedFor(SessionProvenance $sessions, string $sessionId, string $id)
  * @method static TextUploadResolver<int> countActive()
  */
-class TextUploadResolver extends ModelResolver implements SubjectResolver
+class TextUploadResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use TextUploadResolverMakers<T>

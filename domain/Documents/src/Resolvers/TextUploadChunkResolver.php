@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
-use App\Resolvers\Contracts\SubjectResolver;
+use App\Resolvers\Contracts\TargetResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
 use App\Support\Resolver\Contracts\OptionResolver;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  *
  * @extends ModelResolver<T>
  *
- * @implements SubjectResolver<TextUploadChunk>
+ * @implements TargetResolver<TextUploadChunk>
  *
  * @method static TextUploadChunkResolver<TextUploadChunk> & RecordResolver<TextUploadChunk> oneById(string $id)
  * @method static TextUploadChunkResolver<Option<TextUploadChunk>> & OptionResolver<TextUploadChunk> optionalById(string $id)
@@ -36,7 +36,7 @@ use PhpOption\Option;
  * @method static TextUploadChunkResolver<string> bodyFor(TextUpload $upload)
  * @method static TextUploadChunkResolver<Option<string>> storedTextAt(string $uploadId, int $position)
  */
-class TextUploadChunkResolver extends ModelResolver implements SubjectResolver
+class TextUploadChunkResolver extends ModelResolver implements TargetResolver
 {
     /**
      * @use TextUploadChunkResolverMakers<T>

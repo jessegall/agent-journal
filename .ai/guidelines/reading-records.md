@@ -16,7 +16,7 @@ Entity
    └─ CommandTarget extends CommandEntity
 ```
 - Every domain has an abstract base command class in its root, `<Domain>\<Singular>Command`, that every command of the domain extends: `abstract readonly class ProjectCommand extends Command implements CommandEntity, ProjectEntity`, and `RemoveProjectCommand extends ProjectCommand`. Its name is always singular, and `ProjectCommand` is only the Projects domain's base. A domain's event groups extend its entity too: `ProjectFolderEvent extends Event, ProjectEntity`.
-- A target interface sits in its subject's root beside the entity and carries the id of the record a command acts on: `TaskTarget` carries `taskId`, `ProjectTarget` carries `projectId`. Targets are shared, so a command implements the targets of every record it acts on, whatever its subject: `DeleteTaskCommand implements TaskCommand, TaskTarget`, `CreateTaskCommand implements TaskCommand, ProjectTarget`.
+- A target interface sits in its domain's root beside the entity and carries the id of the record a command acts on: `TaskTarget` carries `taskId`, `ProjectTarget` carries `projectId`. Targets are shared, so a command implements the targets of every record it acts on, whatever its domain: `DeleteTaskCommand implements TaskCommand, TaskTarget`, `CreateTaskCommand implements TaskCommand, ProjectTarget`.
 - A target interface extends its domain's entity and `CommandTarget`, names its model in `MODEL`, and comes with a trait that reads the record locked, in a method named `read` and the target's name: `ProjectTarget` with `ReadsProjectTarget`, which gives `readProjectTarget()`. A command that implements a target uses its trait.
 - `$command->targetOf(ProjectTarget::class)` reads one target's record, none when it names none, such as a project target that names Global. Never look a target's record up by hand.
 - The bus authorizes a command on its target whose `MODEL` is the policy's model, read then and only then, and hands that record to the handler; with no such target it authorizes on the model class. A record policy needs a command that implements a target of its model, such as `FinishTaskCommand implements TaskTarget` with `ReadsTaskTarget`.
@@ -39,14 +39,14 @@ Entity
 ## The resolver context
 
 - `ResolverContext` is what the running entry knows: its values by name (`command`, `event`, `route`, `page`, and `authentication` as an `Authentication` holding the signed-in `ActorReference`), the project it works in, and the page of records it asks for. `value(new EntryValue('command.projectId'))` reads a path, and a missing word is refused, never guessed.
-- `AuthenticatedActor`, `AuthenticatedUser` and `AuthenticatedAgent` resolve the signed-in actor from the context with their own return type, so no caller casts. A signed-in agent where a user is needed is refused with `ScopeSubjectRefused`, and an entry signed in as no one with `ActorContextMissing`.
+- `AuthenticatedActor`, `AuthenticatedUser` and `AuthenticatedAgent` resolve the signed-in actor from the context with their own return type, so no caller casts. A signed-in agent where a user is needed is refused with `ScopeTargetRefused`, and an entry signed in as no one with `ActorContextMissing`.
 
-## Subject resolvers and their readers
+## Target resolvers and their readers
 
-- A model's subject resolver, such as `ProjectFolderResolver`, has one constructor, shared by every subject: `new ProjectFolderResolver(scopes: [...])` names the records it is limited to. A bare subject reads nothing: it is a source for a scope, or the start of a reader.
-- A reader is the subject in one result shape: `RecordResolver`, `OptionResolver`, `CollectionResolver` or `PaginatorResolver`. Inside a resolver, a maker builds one with `self::reading(static fn (JournalBuilder $query) => ...)`, never with `new self(...)`.
-- A class asks for a reader by its constructor parameter's type alone, the subject and the shape: `private ProjectFolderResolver & CollectionResolver $folders`. A command handler is built with these readers. A parameter typed as a bare subject resolver is refused with `ResolverInjectionRefused::notSubjectAndShape`, which names the parameter.
-- `php artisan make:resolver <model>` writes the subject and its generated `Generated/<Model>ResolverMakers` trait, and running it again rewrites only the generated parts. Never edit a generated trait by hand: change `stubs/resolver-makers.stub` and run it again.
+- A model's target resolver, such as `ProjectFolderResolver`, has one constructor, shared by every target: `new ProjectFolderResolver(scopes: [...])` names the records it is limited to. A bare target reads nothing: it is a source for a scope, or the start of a reader.
+- A reader is the target in one result shape: `RecordResolver`, `OptionResolver`, `CollectionResolver` or `PaginatorResolver`. Inside a resolver, a maker builds one with `self::reading(static fn (JournalBuilder $query) => ...)`, never with `new self(...)`.
+- A class asks for a reader by its constructor parameter's type alone, the target and the shape: `private ProjectFolderResolver & CollectionResolver $folders`. A command handler is built with these readers. A parameter typed as a bare target resolver is refused with `ResolverInjectionRefused::notTargetAndShape`, which names the parameter.
+- `php artisan make:resolver <model>` writes the target and its generated `Generated/<Model>ResolverMakers` trait, and running it again rewrites only the generated parts. Never edit a generated trait by hand: change `stubs/resolver-makers.stub` and run it again.
 
 ## Locks
 

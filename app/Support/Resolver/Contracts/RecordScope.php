@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Which records of a model a resolver reads, as a class: it filters the model's query with the model's own scopes and
- * order, and says which models it accepts. #[Resolver(scope: ...)] makes it from the container and a subject resolver's
+ * order, and says which models it accepts. #[Resolver(scope: ...)] makes it from the container and a target resolver's
  * withScope() takes it; both refuse it for a model it does not accept.
  *
  * @template M of Model
