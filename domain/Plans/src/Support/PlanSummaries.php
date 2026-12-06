@@ -43,14 +43,16 @@ final readonly class PlanSummaries implements SummaryProvider
 
     public function requireReadable(string $id): RecordSummary
     {
-        $plan = $this->planResolver->ofId($id)->refusing(RecordUnavailable::forModel(Plan::class, $id))->one()->resolve();
+        $unavailable = RecordUnavailable::forModel(Plan::class, $id);
+        $plan = $this->planResolver->ofId($id)->refusing($unavailable)->one()->resolve();
 
         return $this->summaries($plan->newCollection([$plan]))[0];
     }
 
     public function ownerOf(string $id): ProjectOwner
     {
-        $plan = $this->planResolver->ofId($id)->refusing(RecordUnavailable::forModel(Plan::class, $id))->one()->resolve();
+        $unavailable = RecordUnavailable::forModel(Plan::class, $id);
+        $plan = $this->planResolver->ofId($id)->refusing($unavailable)->one()->resolve();
 
         return $plan->projectOwner();
     }
