@@ -35,9 +35,15 @@ final readonly class RemoveScriptEditorChatHandler extends ChatCommandHandler
     {
         $this->profileResolver->byKey($command->profile)->one()->resolve();
         $owner = $command->dispatchedBy();
-        $binding = $this->scriptEditorBindingResolver->currentFor($command->profile, $owner->id)->optional()->resolve()->getOrElse(null);
+        $found = $this->scriptEditorBindingResolver->currentFor($command->profile, $owner->id)->optional()->resolve();
 
-        if ($binding === null || $binding->id !== $command->position) {
+        if ($found->isEmpty()) {
+            throw ProfileDraftRefused::scriptEditorNotBound();
+        }
+
+        $binding = $found->get();
+
+        if ($binding->id !== $command->position) {
             throw ProfileDraftRefused::scriptEditorNotBound();
         }
 

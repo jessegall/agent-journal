@@ -35,9 +35,15 @@ final class ChatMenuSubjectResolver extends AbstractResolver
      */
     protected function resolveValue(): ChatMenuSubject
     {
-        $record = $this->chatMessageResolver->forMessage($this->target->id)->optional()->resolve()->getOrElse(null);
+        $found = $this->chatMessageResolver->forMessage($this->target->id)->optional()->resolve();
 
-        if ($record === null || ! $record->isOrdinaryMessage()) {
+        if ($found->isEmpty()) {
+            throw new NotFoundHttpException();
+        }
+
+        $record = $found->get();
+
+        if (! $record->isOrdinaryMessage()) {
             throw new NotFoundHttpException();
         }
 

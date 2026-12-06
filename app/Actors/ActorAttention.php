@@ -75,9 +75,15 @@ final readonly class ActorAttention implements ActorAttentionContract
             return $this->texts->render($text);
         }
 
-        $binding = ScriptEditorBindingResolver::currentForAgent($session->agent_id)->optional()->resolve()->getOrElse(null);
+        $found = ScriptEditorBindingResolver::currentForAgent($session->agent_id)->optional()->resolve();
 
-        if ($binding === null || ! $binding->belongsToInbox($message->inbox_id)) {
+        if ($found->isEmpty()) {
+            return $this->texts->render('core.messages.attention');
+        }
+
+        $binding = $found->get();
+
+        if (! $binding->belongsToInbox($message->inbox_id)) {
             return $this->texts->render('core.messages.attention');
         }
 

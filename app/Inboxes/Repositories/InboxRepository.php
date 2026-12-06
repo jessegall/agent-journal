@@ -31,9 +31,15 @@ final readonly class InboxRepository implements InboxRepositoryContract
 
     public function addressedTo(InboxMembers $members): Inbox|null
     {
-        $inbox = $this->inboxResolver->addressedTo($members)->optional()->resolve()->getOrElse(null);
+        $found = $this->inboxResolver->addressedTo($members)->optional()->resolve();
 
-        if ($inbox === null || ! $this->inboxMemberResolver->isAttached($inbox->id, $this->actors->actor())->resolve()) {
+        if ($found->isEmpty()) {
+            return null;
+        }
+
+        $inbox = $found->get();
+
+        if (! $this->inboxMemberResolver->isAttached($inbox->id, $this->actors->actor())->resolve()) {
             return null;
         }
 

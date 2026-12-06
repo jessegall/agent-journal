@@ -85,9 +85,15 @@ final readonly class GithubCloneRelay
     private function cloningImport(Request $request, string $importId): GithubImport
     {
         $digest = hash('sha256', (string) $request->bearerToken());
-        $import = $this->githubImportResolver->cloningByDigest($digest)->optional()->resolve()->getOrElse(null);
+        $found = $this->githubImportResolver->cloningByDigest($digest)->optional()->resolve();
 
-        if ($import === null || $import->id !== $importId) {
+        if ($found->isEmpty()) {
+            throw GitRelayRefused::notCloning();
+        }
+
+        $import = $found->get();
+
+        if ($import->id !== $importId) {
             throw GitRelayRefused::notCloning();
         }
 

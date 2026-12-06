@@ -206,9 +206,15 @@ class ScriptEditorBindingResolver extends ModelResolver implements ResolvesRecor
             return false;
         }
 
-        $turn = SessionTurnResolver::liveOf($session->id)->optional()->resolve()->getOrElse(null);
+        $found = SessionTurnResolver::liveOf($session->id)->optional()->resolve();
 
-        if ($turn === null || $turn->prompt_accepted_at === null) {
+        if ($found->isEmpty()) {
+            return false;
+        }
+
+        $turn = $found->get();
+
+        if ($turn->prompt_accepted_at === null) {
             return false;
         }
 

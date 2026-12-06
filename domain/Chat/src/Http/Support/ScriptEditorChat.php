@@ -37,9 +37,15 @@ final readonly class ScriptEditorChat
     public function currentBinding(ProfileKey $profile): ScriptEditorBinding|null
     {
         $owner = $this->actors->actor();
-        $binding = $this->scriptEditorBindingResolver->currentFor($profile, $owner->id)->optional()->resolve()->getOrElse(null);
+        $found = $this->scriptEditorBindingResolver->currentFor($profile, $owner->id)->optional()->resolve();
 
-        if ($binding === null || ! $this->inboxMemberResolver->isAttached($binding->inbox_id, $owner)->resolve()) {
+        if ($found->isEmpty()) {
+            return null;
+        }
+
+        $binding = $found->get();
+
+        if (! $this->inboxMemberResolver->isAttached($binding->inbox_id, $owner)->resolve()) {
             return null;
         }
 

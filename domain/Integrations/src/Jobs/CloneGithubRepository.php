@@ -54,9 +54,15 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
         GithubRepositories $repositories,
         JournalCommands $commands,
     ): void {
-        $import = GithubImportResolver::ofAnyone($this->importId)->optional()->resolve()->getOrElse(null);
+        $found = GithubImportResolver::ofAnyone($this->importId)->optional()->resolve();
 
-        if ($import === null || $import->status !== GithubImportStatus::Waiting) {
+        if ($found->isEmpty()) {
+            return;
+        }
+
+        $import = $found->get();
+
+        if ($import->status !== GithubImportStatus::Waiting) {
             return;
         }
 
