@@ -10,6 +10,7 @@ use App\Http\Contracts\LiveSubject;
 use App\Http\Contracts\ScrollPages;
 use App\Http\Enums\PageData;
 use App\Http\Pages\Attributes\Exceptions\ResolverRefused;
+use App\Http\Pages\Dtos\PageEntry;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Responses\ScrolledList;
 use App\Projects\CurrentProject;
@@ -167,7 +168,8 @@ final class Resolver extends ResolverBase implements InjectsPropertyValue
         $container = Container::getInstance();
         $selection = $container->make(CurrentProject::class)->selection();
         $request = $container->make(Request::class);
-        $context = ResolverContext::forPage($container->make(CurrentActor::class), $selection, RecordPage::fromRequest($request));
+        $entry = new PageEntry($selection, RecordPage::fromRequest($request));
+        $context = ResolverContext::signedIn($container->make(CurrentActor::class), ['page' => $entry]);
 
         return ResolverFactory::build($this->resolver, $context);
     }

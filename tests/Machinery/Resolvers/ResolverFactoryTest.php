@@ -9,7 +9,6 @@ use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Closure;
-use PhpOption\None;
 use Tests\Fixtures\Resolvers\EveryUserReader;
 use Tests\Fixtures\Resolvers\PickedUserReader;
 use Tests\Fixtures\Resolvers\UnshapedUserReader;
@@ -28,7 +27,7 @@ final class ResolverFactoryTest extends TestCase
     {
         $ada = $this->journal->createUser('Ada');
 
-        $names = ResolverFactory::build(EveryUserReader::class, ResolverContext::empty())->names();
+        $names = ResolverFactory::build(EveryUserReader::class, ResolverContext::of([]))->names();
 
         $this->assertContains($ada->name, $names);
     }
@@ -36,7 +35,7 @@ final class ResolverFactoryTest extends TestCase
     public function test_a_subject_resolver_with_no_shape_is_refused_by_its_parameter_name(): void
     {
         $this->assertThrows(
-            fn () => ResolverFactory::build(UnshapedUserReader::class, ResolverContext::empty()),
+            fn () => ResolverFactory::build(UnshapedUserReader::class, ResolverContext::of([])),
             self::refusesUnshaped('users'),
         );
     }
@@ -45,7 +44,7 @@ final class ResolverFactoryTest extends TestCase
     {
         $ada = $this->journal->createUser('Ada');
         $this->journal->createUser('Grace');
-        $entry = new ResolverContext(['pick' => new UserPick(strtoupper($ada->id))], None::create(), None::create());
+        $entry = ResolverContext::of(['pick' => new UserPick(strtoupper($ada->id))]);
 
         $reader = ResolverFactory::build(PickedUserReader::class, $entry);
 
@@ -56,7 +55,7 @@ final class ResolverFactoryTest extends TestCase
     {
         $ada = $this->journal->createUser('Ada');
         $this->journal->createUser('Grace');
-        $entry = new ResolverContext(['pick' => new UserPick($ada->id)], None::create(), None::create());
+        $entry = ResolverContext::of(['pick' => new UserPick($ada->id)]);
         $reader = ResolverFactory::build(PickedUserReader::class, $entry);
 
         $this->assertGreaterThan(1, $reader->everyUserCount());
@@ -66,7 +65,7 @@ final class ResolverFactoryTest extends TestCase
     {
         $this->journal->createUser('Ada');
 
-        $reader = ResolverFactory::build(PickedUserReader::class, ResolverContext::empty());
+        $reader = ResolverFactory::build(PickedUserReader::class, ResolverContext::of([]));
 
         $this->assertThrows(fn () => $reader->pickedIds(), EntryValueRefused::class);
     }

@@ -11,12 +11,15 @@ use App\Support\Resolver\Contracts\ScopeSource;
 use App\Support\Resolver\Contracts\SessionSubject;
 use App\Support\Resolver\Contracts\SourcedScope;
 use App\Support\Resolver\ResolverContext;
+use App\Support\Resolver\Scopes\Concerns\RestrictsBySourceValue;
 
 /**
  * Keeps the records of the agent session its source gives.
  */
 final readonly class SessionScope implements SourcedScope
 {
+    use RestrictsBySourceValue;
+
     public function __construct(public ScopeSource $source) {}
 
     public function subjectContract(): string
@@ -31,11 +34,9 @@ final readonly class SessionScope implements SourcedScope
 
     public function restrict(JournalBuilder $query, string $subject, ResolverContext $context): void
     {
-        $sessionId = SourceValues::recordIdOf($this->source, $context);
-
         /**
          * @var class-string<SessionSubject> $subject the catalogue has checked it implements the contract
          */
-        $subject::restrictToSession($query, $sessionId);
+        $this->restrictBySource($query, $context, 'string', $subject::restrictToSession(...));
     }
 }

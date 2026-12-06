@@ -34,7 +34,7 @@ Entity
 - `ScopeCatalogue::checked($subject, $scopes)` refuses with `ScopeRefused` a scope the subject does not support, a scope given by class name that takes arguments, and a status or type that is not the subject's own.
 - A new scope needs a meaning no catalogue scope can express. Add it to the catalogue, not beside it.
 - A scope with a source (`ActorScope`, `ProjectScope`, `AgentScope`, `SessionScope`, `IdScope`, `VersionScope`, `PageScope`) implements `SourcedScope`, and says with `acceptsSourceOf()` which model a resolver source may read: an actor scope takes a resolver of an actor, such as `new ActorScope(new UserResolver(scopes: [...]))`; an id scope takes only entry values.
-- `ScopeSources::check($scopes, $entries)` checks the sources before anything reads: each entry value path must name public typed properties of the entry's classes (`command.version.revision`), and each resolver source must read a model its scope accepts. It refuses with `EntryValueRefused`, naming the first word that does not fit.
+- `ScopeSourceValidator::validate($scopes, $entries)` checks the sources before anything reads: each entry value path must name public typed properties of the entry's classes (`command.version.revision`), and each resolver source must read a model its scope accepts. It refuses with `EntryValueRefused`, naming the first word that does not fit.
 
 ## The resolver context
 
@@ -62,10 +62,11 @@ Entity
 
 - A class declares the scopes its resolvers read inside with `#[Scoped(Model::class, [scopes])]`, once per model: `#[Scoped(ProjectFolder::class, [ProjectTargetScope::class])]`. Every resolver of that model the class is built with reads only those records, on every query it makes.
 - One resolver parameter that needs other scopes states its full list, which replaces the class's for that parameter: `#[Scoped([AuthenticatedActor::class])]`, or `#[Scoped]` for none.
-- A scope takes its value from the running command when the handler is built (`ResolverContext::forCommand`): the command, who is signed in, and the project it targets. A value the entry does not hold refuses the read with `EntryValueRefused`; a read never falls back to every record.
+- `ResolverContext` holds only the running entry's values by name, given by the entry: `command`, `event`, `page` (a `PageEntry`) and `authentication` when someone is signed in. It knows no type of its own and nothing switches on one.
+- A scope reads its value along a path of public properties and getters, such as `command.owner` or `page.selection.owner`, and takes exactly one type (`ProjectScope` a `ProjectOwner`, `ActorScope` an `ActorReference`, `IdScope` a string). A value is answered by the object that holds it; a source that gives an empty Option keeps no record, and a missing value refuses the read with `EntryValueRefused`.
 - Each catalogue scope applies itself with `restrict()`, through the subject's own predicate (`restrictToProject`, `restrictToActor` and the rest).
 
 ## Pages and states
 
-- A page prop's resolver is built through `ResolverFactory` with the page's context (`ResolverContext::forPage`): who is signed in, the project selected (none for every project or none chosen) and the page of records asked for.
-- A state's event method may take resolvers after its event: `onSessionProjectAdmitted(SessionProjectAdmitted $event, SessionProjectResolver & RecordResolver $admission)`. The engine builds them for that event (`ResolverContext::forEvent`), inside the scopes the state class and the parameter declare.
+- A page prop's resolver is built through `ResolverFactory` with the page's entry, `page.selection` and `page.pagination`, and who is signed in.
+- A state's event method may take resolvers after its event: `onSessionProjectAdmitted(SessionProjectAdmitted $event, SessionProjectResolver & RecordResolver $admission)`. The engine builds them for that event (the `event` entry), inside the scopes the state class and the parameter declare.

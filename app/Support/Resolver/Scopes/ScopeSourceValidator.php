@@ -10,13 +10,14 @@ use App\Support\Resolver\Contracts\Scope;
 use App\Support\Resolver\Contracts\SourcedScope;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\ResolverContext;
 
 /**
  * Checks where scopes take their values from, before anything reads: each entry value path names properties its entry
  * declares, and each resolver source reads a model its scope can take a value from, with its own scopes checked the
  * same way.
  */
-final class ScopeSources
+final class ScopeSourceValidator
 {
     /**
      * @param  list<Scope>  $scopes
@@ -25,7 +26,7 @@ final class ScopeSources
      *
      * @throws EntryValueRefused at the first path word or source that does not fit
      */
-    public static function check(array $scopes, array $entries): array
+    public static function validate(array $scopes, array $entries): array
     {
         $paths = [];
 
@@ -58,7 +59,7 @@ final class ScopeSources
 
         $sourceScopes = ScopeCatalogue::checked($source::class, $source->scopes);
 
-        return self::check($sourceScopes, $entries);
+        return self::validate($sourceScopes, $entries);
     }
 
     /**
@@ -81,20 +82,21 @@ final class ScopeSources
     }
 
     /**
-     * The type name of the public property the word names on the holder, the holder of the next word.
+     * The type name of the public property or getter the word names on the holder, the holder of the next word.
      */
     private static function declaredTypeOf(string $holder, string $word, string $path): string
     {
-        $reflector = Reflector::find($holder);
-        $declares = $reflector->isDefined() && $reflector->get()->hasProperty($word);
+        $reflector = Reflector::find($holder)->getOrThrow(EntryValueRefused::unknownWord($path, $word));
 
-        if (! $declares || ! $reflector->get()->property($word)->isPublic()) {
+        if (ResolverContext::hasGetter($reflector, $word)) {
+            return $reflector->method($word)->returnType()->map(self::nameOf(...))->getOrElse('mixed');
+        }
+
+        if (! $reflector->hasProperty($word) || ! $reflector->property($word)->isPublic()) {
             throw EntryValueRefused::unknownWord($path, $word);
         }
 
-        $type = $reflector->get()->property($word)->type();
-
-        return $type->map(self::nameOf(...))->getOrElse('mixed');
+        return $reflector->property($word)->type()->map(self::nameOf(...))->getOrElse('mixed');
     }
 
     private static function nameOf(DeclaredType $type): string

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\ScopeSources;
+namespace Tests\Fixtures\ScopeSourceValidator;
 
 /**
  * An entry value shaped like a command: the project it moves a folder in and the version it expects.

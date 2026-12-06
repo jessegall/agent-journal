@@ -12,9 +12,8 @@ use App\Support\Resolver\Exceptions\ScopeSubjectRefused;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\Scopes\AuthenticatedUser;
 use App\Support\Resolver\Scopes\EntryValue;
-use PhpOption\None;
-use Tests\Fixtures\ScopeSources\FolderMove;
-use Tests\Fixtures\ScopeSources\FolderVersion;
+use Tests\Fixtures\ScopeSourceValidator\FolderMove;
+use Tests\Fixtures\ScopeSourceValidator\FolderVersion;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -49,6 +48,6 @@ final class ResolverContextTest extends TestCase
      */
     private static function contextOf(array $entries): ResolverContext
     {
-        return new ResolverContext($entries, None::create(), None::create());
+        return ResolverContext::of($entries);
     }
 }

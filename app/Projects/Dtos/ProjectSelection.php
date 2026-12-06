@@ -89,6 +89,16 @@ final class ProjectSelection extends Dto
     }
 
     /**
+     * The one project the selection names; none when it names every project or none.
+     *
+     * @return Option<ProjectOwner>
+     */
+    public function owner(): Option
+    {
+        return $this->project->map(ProjectOwner::ofProject(...));
+    }
+
+    /**
      * The selection as one word that a search handle or a continuation is bound to: the project id, all or none.
      */
     public function key(): string

@@ -12,16 +12,16 @@ use App\Support\Resolver\Scopes\ActorScope;
 use App\Support\Resolver\Scopes\AuthenticatedActor;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\ProjectScope;
-use App\Support\Resolver\Scopes\ScopeSources;
+use App\Support\Resolver\Scopes\ScopeSourceValidator;
 use App\Support\Resolver\Scopes\VersionScope;
 use Closure;
-use Tests\Fixtures\ScopeSources\FolderMove;
+use Tests\Fixtures\ScopeSourceValidator\FolderMove;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 use Throwable;
 
-#[TestsMachinery(ScopeSources::class)]
-final class ScopeSourcesTest extends TestCase
+#[TestsMachinery(ScopeSourceValidator::class)]
+final class ScopeSourceValidatorTest extends TestCase
 {
     private const array COMMAND_ENTRY = ['command' => FolderMove::class, 'authentication' => Authentication::class];
 
@@ -34,7 +34,7 @@ final class ScopeSourcesTest extends TestCase
             new ActorScope(new UserResolver()),
         ];
 
-        $paths = ScopeSources::check($scopes, self::COMMAND_ENTRY);
+        $paths = ScopeSourceValidator::validate($scopes, self::COMMAND_ENTRY);
 
         $this->assertSame(['command.projectId', 'command.version.revision', 'authentication.actor'], $paths);
     }
@@ -44,7 +44,7 @@ final class ScopeSourcesTest extends TestCase
         $scopes = [new VersionScope(new EntryValue('command.version.number'))];
 
         $this->assertThrows(
-            fn () => ScopeSources::check($scopes, self::COMMAND_ENTRY),
+            fn () => ScopeSourceValidator::validate($scopes, self::COMMAND_ENTRY),
             self::refusedAs(EntryValueRefused::unknownWord('command.version.number', 'number')),
         );
     }
@@ -54,7 +54,7 @@ final class ScopeSourcesTest extends TestCase
         $scopes = [new ProjectScope(new EntryValue('command.projectId'))];
 
         $this->assertThrows(
-            fn () => ScopeSources::check($scopes, ['page' => FolderMove::class]),
+            fn () => ScopeSourceValidator::validate($scopes, ['page' => FolderMove::class]),
             self::refusedAs(EntryValueRefused::unknownWord('command.projectId', 'command')),
         );
     }
@@ -64,7 +64,7 @@ final class ScopeSourcesTest extends TestCase
         $scopes = [new ActorScope(new ProjectResolver())];
 
         $this->assertThrows(
-            fn () => ScopeSources::check($scopes, self::COMMAND_ENTRY),
+            fn () => ScopeSourceValidator::validate($scopes, self::COMMAND_ENTRY),
             self::refusedAs(EntryValueRefused::sourceOfOtherSubject(ActorScope::class, ProjectResolver::class)),
         );
     }

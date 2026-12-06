@@ -31,7 +31,7 @@ final readonly class LazyCommandHandler
     {
         $target = $this->container->make(CommandTargets::class)->targetFor($command);
         $signedIn = $this->container->make(CurrentActor::class);
-        $context = ResolverContext::forCommand($command, $signedIn);
+        $context = ResolverContext::signedIn($signedIn, ['command' => $command]);
         $readers = ResolverFactory::readersFor($this->handler, $context);
         $handler = $this->container->makeWith($this->handler, $readers);
 

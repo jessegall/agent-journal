@@ -47,7 +47,7 @@ final readonly class SelectedStateMethod
      */
     public function replyEvent(Event $event): mixed
     {
-        $context = ResolverContext::forEvent($event);
+        $context = ResolverContext::of(['event' => $event]);
         $readers = ResolverFactory::readersAfterFirst($this->receiver::class, $this->method->name, $context);
 
         return $this->receiver->{$this->method->name}($event, ...$readers);

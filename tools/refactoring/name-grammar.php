@@ -288,6 +288,7 @@ function nameFaults(array $names, NameVocabulary $vocabulary, string $forbiddenW
             questionFault($declared, $verbs),
             getterFault($declared),
             bareWordFault($declared),
+            pluralTypeFault($declared),
             shellFunctionFault($declared, $verbs, $nouns),
         ]);
 
@@ -674,6 +675,30 @@ function questionFault(DeclaredName $declared, array $verbs): string|null
     }
 
     return "a yes or no answer reads as a question (is, has, can, or a verb such as allows), and {$first} does not";
+}
+
+/**
+ * A class, interface or enum names one thing, never a group: a thing it holds (ScopeSource) or the role it plays
+ * (ScopeSourceValidator, ResolverRegistry), so its last word is never plural (owner 58490). A test is judged by its
+ * subject, and a trait keeps a verb name.
+ */
+function pluralTypeFault(DeclaredName $declared): string|null
+{
+    $isType = in_array($declared->declarationType, ['class', 'interface', 'enum'], true);
+
+    if (! $isType || str_ends_with($declared->name, 'Test')) {
+        return null;
+    }
+
+    $words = wordsOf($declared->name);
+    $last = strtolower((string) end($words));
+    $endsSingular = preg_match('/(ss|us|is)$/', $last) === 1;
+
+    if (! str_ends_with($last, 's') || $endsSingular) {
+        return null;
+    }
+
+    return "a type names one thing: the thing it holds or the role it plays (a validator, a registry), never a plural ({$last})";
 }
 
 /**

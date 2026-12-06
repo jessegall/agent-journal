@@ -12,12 +12,15 @@ use App\Support\Resolver\Contracts\ActorSubject;
 use App\Support\Resolver\Contracts\ScopeSource;
 use App\Support\Resolver\Contracts\SourcedScope;
 use App\Support\Resolver\ResolverContext;
+use App\Support\Resolver\Scopes\Concerns\RestrictsBySourceValue;
 
 /**
  * Keeps the records of the actor its source gives, through the model's own link: owner, recipient or member.
  */
 readonly class ActorScope implements SourcedScope
 {
+    use RestrictsBySourceValue;
+
     public function __construct(public ScopeSource $source) {}
 
     public function subjectContract(): string
@@ -32,19 +35,9 @@ readonly class ActorScope implements SourcedScope
 
     public function restrict(JournalBuilder $query, string $subject, ResolverContext $context): void
     {
-        $actor = $this->actorIn($context);
-
         /**
          * @var class-string<ActorSubject> $subject the catalogue has checked it implements the contract
          */
-        $subject::restrictToActor($query, $actor);
-    }
-
-    /**
-     * The actor whose records this scope keeps.
-     */
-    protected function actorIn(ResolverContext $context): ActorReference
-    {
-        return SourceValues::actorOf($this->source, $context);
+        $this->restrictBySource($query, $context, ActorReference::class, $subject::restrictToActor(...));
     }
 }
