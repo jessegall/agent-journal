@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\EndAgentSession;
 
-use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
@@ -14,6 +13,7 @@ use App\Sessions\Commands\CloseSessionStack\CloseSessionStackCommand;
 use App\Sessions\Commands\OpenSession\OpenSessionCommand;
 use App\Sessions\Dtos\SessionOptions;
 use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use Carbon\CarbonImmutable;
 use Generator;
@@ -35,7 +35,7 @@ final readonly class EndAgentSessionHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Bind, Lock, Load('agent')]
         private AgentSessionResolver $session,
 
     ) {}
@@ -46,7 +46,6 @@ final readonly class EndAgentSessionHandler implements CommandHandler
     public function handle(EndAgentSessionCommand $command): Generator
     {
         $session = $this->session->resolve();
-        $agent = $session->agent()->firstOrFail();
 
         if (! $session->isDeparting()) {
             return;
@@ -61,8 +60,8 @@ final readonly class EndAgentSessionHandler implements CommandHandler
 
         $session->switch?->delete();
 
-        foreach ($this->successorOptions($session, $agent) as $options) {
-            yield new OpenSessionCommand($agent->id, $options);
+        foreach ($this->successorOptions($session) as $options) {
+            yield new OpenSessionCommand($session->agent_id, $options);
         }
     }
 
@@ -86,9 +85,9 @@ final readonly class EndAgentSessionHandler implements CommandHandler
      *
      * @return Option<SessionOptions>
      */
-    private function successorOptions(AgentSession $session, Agent $agent): Option
+    private function successorOptions(AgentSession $session): Option
     {
-        if ($agent->isRetired()) {
+        if ($session->agent->isRetired()) {
             return None::create();
         }
 
