@@ -10,6 +10,7 @@ use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
 use Closure;
 use Illuminate\Container\Container;
+use PhpOption\Option;
 
 /**
  * Makes every resolver: its private constructor is called by the container, with the inputs its maker gives by
@@ -73,9 +74,9 @@ final class ResolverFactory
         foreach ($constructor->parameters() as $parameter) {
             $factory = self::factoryOf($parameter);
 
-            if ($factory !== null) {
+            if ($factory->isDefined()) {
                 $known = [...$inputs, ...$fromFactories];
-                $fromFactories[$parameter->name()] = self::fromFactory($factory, $known);
+                $fromFactories[$parameter->name()] = self::fromFactory($factory->get(), $known);
             }
         }
 
@@ -160,12 +161,12 @@ final class ResolverFactory
     }
 
     /**
-     * @return Closure | class-string | list<Closure | class-string> | null
+     * @return Option<Closure | class-string | list<Closure | class-string>>
      */
-    private static function factoryOf(ReflectedParameter $parameter): Closure|string|array|null
+    private static function factoryOf(ReflectedParameter $parameter): Option
     {
         $attribute = $parameter->attributes(ResolverAttribute::class)->first();
 
-        return $attribute->map(static fn (ResolverAttribute $marked) => $marked->factory)->getOrElse(null);
+        return $attribute->flatMap(static fn (ResolverAttribute $marked) => Option::fromValue($marked->factory));
     }
 }
