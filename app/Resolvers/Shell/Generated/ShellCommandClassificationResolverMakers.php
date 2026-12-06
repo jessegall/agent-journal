@@ -50,7 +50,9 @@ trait ShellCommandClassificationResolverMakers
      */
     protected static function scopeOneById(string $id): ShellCommandClassificationResolver&RecordResolver
     {
-        return self::makeRecord(self::oneByIdReader($id));
+        $resolver = self::makeRecord(self::oneByIdReader($id));
+
+        return $resolver->selecting(self::idSelection([$id]));
     }
 
     /**
@@ -58,7 +60,9 @@ trait ShellCommandClassificationResolverMakers
      */
     protected static function scopeOptionalById(string $id): ShellCommandClassificationResolver&OptionResolver
     {
-        return self::makeOption(self::optionalByIdReader($id));
+        $resolver = self::makeOption(self::optionalByIdReader($id));
+
+        return $resolver->selecting(self::idSelection([$id]));
     }
 
     /**
@@ -66,7 +70,10 @@ trait ShellCommandClassificationResolverMakers
      */
     protected static function scopeManyById(string ...$ids): ShellCommandClassificationResolver&CollectionResolver
     {
-        return self::makeCollection(self::manyByIdReader(self::keysOf($ids)));
+        $keys = self::keysOf($ids);
+        $resolver = self::makeCollection(self::manyByIdReader($keys));
+
+        return $resolver->selecting(self::idSelection($keys));
     }
 
     /**
@@ -74,7 +81,10 @@ trait ShellCommandClassificationResolverMakers
      */
     protected static function scopePageById(RecordPage $page, string ...$ids): ShellCommandClassificationResolver&PaginatorResolver
     {
-        return self::makePaginator(self::pageByIdReader($page, self::keysOf($ids)));
+        $keys = self::keysOf($ids);
+        $resolver = self::makePaginator(self::pageByIdReader($page, $keys));
+
+        return $resolver->selecting(self::idSelection($keys));
     }
 
     /**
@@ -83,7 +93,9 @@ trait ShellCommandClassificationResolverMakers
      */
     public static function oneInScope(callable|RecordScope $scope): ShellCommandClassificationResolver&RecordResolver
     {
-        return self::makeRecord(self::oneInScopeReader($scope));
+        $resolver = self::makeRecord(self::oneInScopeReader($scope));
+
+        return $resolver->selecting(self::scopeSelection($scope));
     }
 
     /**
@@ -92,7 +104,9 @@ trait ShellCommandClassificationResolverMakers
      */
     public static function optionalInScope(callable|RecordScope $scope): ShellCommandClassificationResolver&OptionResolver
     {
-        return self::makeOption(self::optionalInScopeReader($scope));
+        $resolver = self::makeOption(self::optionalInScopeReader($scope));
+
+        return $resolver->selecting(self::scopeSelection($scope));
     }
 
     /**
@@ -101,7 +115,9 @@ trait ShellCommandClassificationResolverMakers
      */
     public static function manyInScope(callable|RecordScope $scope): ShellCommandClassificationResolver&CollectionResolver
     {
-        return self::makeCollection(self::manyInScopeReader($scope));
+        $resolver = self::makeCollection(self::manyInScopeReader($scope));
+
+        return $resolver->selecting(self::scopeSelection($scope));
     }
 
     /**
@@ -112,7 +128,9 @@ trait ShellCommandClassificationResolverMakers
         RecordPage $page,
         callable|RecordScope $scope,
     ): ShellCommandClassificationResolver&PaginatorResolver {
-        return self::makePaginator(self::pageInScopeReader($page, $scope));
+        $resolver = self::makePaginator(self::pageInScopeReader($page, $scope));
+
+        return $resolver->selecting(self::scopeSelection($scope));
     }
 
     /**

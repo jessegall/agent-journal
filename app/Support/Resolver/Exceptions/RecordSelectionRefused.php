@@ -16,6 +16,11 @@ final class RecordSelectionRefused extends RuntimeException
         return new self(class_basename($subject).' is a subject only: give it a shape, such as a record or a collection, to read.');
     }
 
+    public static function withoutSelection(string $resolver): self
+    {
+        return new self(class_basename($resolver).' reads through a hand-written closure, so whether its records exist cannot be asked without reading them: give its maker a scope.');
+    }
+
     public static function scopeNotAccepted(string $model, string $scope): self
     {
         return new self(class_basename($model).' does not accept the scope '.class_basename($scope).'.');

@@ -22,6 +22,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The base of every subject that resolves a model's records: a subject's methods each give an anonymous subclass that
@@ -48,12 +49,21 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     private Closure $read;
 
     /**
+     * The records a made resolver reads, as a narrowed query with no result taken: known for a reader made from a scope
+     * or from ids, and none for one made from a hand-written read.
+     *
+     * @var Option<Closure>
+     */
+    private Option $selection;
+
+    /**
      * @param  list<Scope | class-string<Scope>>  $scopes  the records this subject is limited to, each scope one predicate
      */
     final public function __construct(public readonly array $scopes = [])
     {
         $this->options = ResolverOptions::unlocked();
         $this->readLock = None::create();
+        $this->selection = None::create();
     }
 
     /**
@@ -114,6 +124,52 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     final protected function withRead(Closure $read): static
     {
         return clone ($this, ['read' => $read]);
+    }
+
+    /**
+     * This resolver, knowing the records it reads as the narrowed query the closure gives, so it can ask whether there
+     * are any without reading them.
+     *
+     * @param  Closure  $select  given the subject's query, narrows it to the records read
+     */
+    final protected function selecting(Closure $select): static
+    {
+        return clone ($this, ['selection' => Some::create($select)]);
+    }
+
+    /**
+     * Whether any of the records this resolver reads is there, asked with one EXISTS query that reads none of them; a
+     * reader made from a hand-written read cannot be asked and is refused.
+     */
+    final public function exists(): bool
+    {
+        $refusal = RecordSelectionRefused::withoutSelection(static::class);
+        $select = $this->selection->getOrThrow($refusal);
+        $query = static::modelClass()::query();
+
+        return $select($query)->exists();
+    }
+
+    /**
+     * The narrowed query of the records a scope picks out, for a reader made from that scope.
+     *
+     * @param  callable | RecordScope<*>  $scope
+     */
+    final protected static function scopeSelection(callable|RecordScope $scope): Closure
+    {
+        return static fn (JournalBuilder $query): JournalBuilder => self::scopedQuery($query, $scope);
+    }
+
+    /**
+     * The narrowed query of the records with these ids, for a reader made from them.
+     *
+     * @param  list<string>  $ids
+     */
+    final protected static function idSelection(array $ids): Closure
+    {
+        $keys = array_map(strtolower(...), $ids);
+
+        return static fn (JournalBuilder $query): JournalBuilder => $query->whereKey($keys);
     }
 
     /**

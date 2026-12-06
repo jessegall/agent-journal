@@ -19,9 +19,9 @@ use Tests\TestCase;
 use Throwable;
 
 /**
- * How a subject resolver reads by id, by page and under a lock, pinned before reads move to declared scopes: each id is
- * read once in key order, the first missing one is refused with its id in lower case, a page of ids counts every id
- * asked for and refuses a missing one off the page, a locked read locks its records, and a bare subject reads nothing.
+ * How a subject resolver reads by id, by page, under a lock and for existence: each id once in key order, a missing id
+ * refused in lower case, a page counting every id, a locked read locking, existence reading no record, a bare subject
+ * reading nothing.
  */
 #[TestsMachinery(ModelResolver::class)]
 final class ModelResolverTest extends TestCase
@@ -86,6 +86,25 @@ final class ModelResolverTest extends TestCase
         $this->assertNotEmpty(array_filter($statements, self::locksRecords(...)));
     }
 
+    public function test_an_existence_check_reads_no_record(): void
+    {
+        [$first] = $this->usersInKeyOrder();
+        $missingId = Str::lower((string) Str::ulid());
+        DB::enableQueryLog();
+
+        $found = UserResolver::optionalById(strtoupper($first->id))->exists();
+        $absent = UserResolver::manyById($missingId)->exists();
+
+        $statements = array_column(DB::getQueryLog(), 'query');
+        $this->assertSame([true, false], [$found, $absent]);
+        $this->assertSame($statements, array_values(array_filter($statements, self::readsExistence(...))));
+    }
+
+    public function test_a_reader_made_from_a_hand_written_read_refuses_to_say_whether_records_exist(): void
+    {
+        $this->assertThrows(fn () => UserResolver::enabledIds(1)->exists(), RecordSelectionRefused::class);
+    }
+
     public function test_a_bare_subject_made_for_its_scopes_reads_nothing_and_is_refused(): void
     {
         $this->assertThrows(fn () => new UserResolver()->resolve(), RecordSelectionRefused::class);
@@ -102,6 +121,11 @@ final class ModelResolverTest extends TestCase
         usort($made, fn (User $left, User $right) => strcmp($left->id, $right->id));
 
         return [$made[0], $made[1]];
+    }
+
+    private static function readsExistence(string $statement): bool
+    {
+        return str_starts_with($statement, 'select exists(');
     }
 
     private static function locksRecords(string $statement): bool
