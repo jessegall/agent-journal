@@ -4,7 +4,8 @@ import ts from 'typescript';
 
 type Finding = { line: number; fault: string };
 
-const paths: string[] = JSON.parse(readFileSync(0, 'utf8'));
+const input = await Array.fromAsync(process.stdin.setEncoding('utf8'));
+const paths: string[] = JSON.parse(input.join(''));
 const findings = Object.fromEntries(paths.map((path) => [path, scanFile(path, readFileSync(path, 'utf8'))]));
 process.stdout.write(JSON.stringify(findings));
 
