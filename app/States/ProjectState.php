@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States;
 
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Agents\Inputs\ContextCompacted;
 use App\Agents\Inputs\PromptSubmitted;
 use App\Agents\Inputs\SessionStarted;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Syntax;
 
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Processes\Exceptions\ShellGrammarStopped;
-use App\Processes\Grammar\Data\SourceRange;
+use App\Processes\Grammar\Dtos\SourceRange;
 use App\Processes\Grammar\Unparsed\GrammarContext;
 use App\Shell\Enums\NodeType;
 use App\Shell\Enums\TokenType;

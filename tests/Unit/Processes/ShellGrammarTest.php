@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Processes;
 
-use App\Access\Data\ShellNode;
-use App\Processes\Data\ShellTree;
+use App\Access\Dtos\ShellNode;
+use App\Processes\Dtos\ShellTree;
 use App\Shell\Enums\AnalysisLimit;
 use App\Shell\Enums\NodeType;
 use App\Shell\Enums\ParseOutcome;

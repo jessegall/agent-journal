@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\WrappedTextKeys;
 
 use App\Actors\Contracts\AgentTextRenderer;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 
 /**
  * A prompt rendered from a wrapped bare key, beside one from the key itself and one from a text with values.

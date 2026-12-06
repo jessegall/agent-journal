@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Dtos;
 
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Shell\Enums\UnresolvedType;
 use Spatie\LaravelData\Dto;
 

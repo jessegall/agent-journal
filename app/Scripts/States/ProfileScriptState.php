@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Scripts\States;
 
 use App\Agents\Contracts\HookInput;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\NativeHookObservation;
 use App\Scripts\Contracts\ScriptedMomentRunner;

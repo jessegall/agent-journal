@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\Assertions;
 
 use App\Actors\Contracts\AgentTextRenderer;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\States\AgentStack;
 use App\States\AgentState;

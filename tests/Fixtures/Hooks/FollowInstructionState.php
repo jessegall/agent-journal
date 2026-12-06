@@ -8,7 +8,7 @@ use App\States\Contracts\Work\InstructingState;
 use App\States\Contracts\Work\WaitingState;
 use App\States\Contracts\Work\FinishingState;
 use App\States\AgentState;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 
 /**
  * A test state that waits on its agent or not, as it was made, and counts how often it was asked for its

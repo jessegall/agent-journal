@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Actors\Contracts;
 
 use App\Actors\ActorReference;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 
 /**
  * Hands an actor guidance it reads at its next hook, and asks it for a turn to read it.

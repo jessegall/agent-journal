@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Grammar\Pipes;
 
 use App\Bus\Contracts\Pipe;
-use App\Processes\Data\ShellTree;
+use App\Processes\Dtos\ShellTree;
 use App\Processes\Grammar\Lines\ReadSource;
 
 /**

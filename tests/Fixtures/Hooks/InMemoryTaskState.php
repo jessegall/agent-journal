@@ -14,7 +14,7 @@ use App\States\References\SubjectReference;
 use App\States\Decisions\StateReplyDecision;
 use App\Agents\Inputs\StopRequested;
 use App\Support\Data\RecordIdentity;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use Tests\Support\TestText;
 
 /**

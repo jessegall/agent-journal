@@ -7,7 +7,7 @@ namespace App\Bus\Pipes;
 use App\Access\Exceptions\StackLockTimedOut;
 use App\Bus\CommandStopClock;
 use App\Bus\Contracts\Pipe;
-use App\Bus\Data\CommandOutcome;
+use App\Bus\Dtos\CommandOutcome;
 use App\Bus\Dtos\CommandTransactionRun;
 use App\Bus\Dtos\TransactionSetup;
 use App\Bus\EventUnitLifecycle;

@@ -6,7 +6,7 @@ namespace App\Bus\CommandMiddleware;
 
 use App\Bus\CommandCall;
 use App\Bus\Contracts\CommandMiddleware;
-use App\Bus\Data\CommandOutcome;
+use App\Bus\Dtos\CommandOutcome;
 use App\Bus\Dtos\CommandTransactionRun;
 use App\Bus\Pipelines\RunCommandTransactionPipeline;
 use App\Bus\Pipelines\Support\PipelineRunner;

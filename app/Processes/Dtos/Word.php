@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace App\Processes\Data;
+namespace App\Processes\Dtos;
 
-use App\Processes\Grammar\Data\SourceRange;
-use App\Processes\Grammar\Data\WordSegment;
+use App\Processes\Grammar\Dtos\SourceRange;
+use App\Processes\Grammar\Dtos\WordSegment;
 use App\Shell\Enums\WordSegmentType;
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Dto;
 
 /**
  * One shell word as its segments in order, so an empty quoted argument or "a"b adjacency is kept.
  */
-final class Word extends Data
+final class Word extends Dto
 {
     /**
      * @param  list<WordSegment>  $segments

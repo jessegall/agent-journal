@@ -97686,10 +97686,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "ce3a04ff66b51b97691a623a077d8c98466977c5",
-        "old_path": "app/Processes/Data/HereDocument.php",
-        "old_class": "App\\Processes\\Data\\HereDocument",
-        "final_path": "app/Processes/Data/HereDocument.php",
-        "final_class": "App\\Processes\\Data\\HereDocument",
+        "old_path": "app/Processes/Dtos/HereDocument.php",
+        "old_class": "App\\Processes\\Dtos\\HereDocument",
+        "final_path": "app/Processes/Dtos/HereDocument.php",
+        "final_class": "App\\Processes\\Dtos\\HereDocument",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -99966,10 +99966,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "1770558124bbdeb1a73e7356af5145e126934424",
-        "old_path": "app/Http/Data/Redirect.php",
-        "old_class": "App\\Http\\Data\\Redirect",
-        "final_path": "app/Http/Data/Redirect.php",
-        "final_class": "App\\Http\\Data\\Redirect",
+        "old_path": "app/Http/Dtos/Redirect.php",
+        "old_class": "App\\Http\\Dtos\\Redirect",
+        "final_path": "app/Http/Dtos/Redirect.php",
+        "final_class": "App\\Http\\Dtos\\Redirect",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -101087,10 +101087,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "e829a48494d4098e3115e1361bffc699915b46b9",
-        "old_path": "app/Access/Data/ShellNode.php",
-        "old_class": "App\\Access\\Data\\ShellNode",
-        "final_path": "app/Access/Data/ShellNode.php",
-        "final_class": "App\\Access\\Data\\ShellNode",
+        "old_path": "app/Access/Dtos/ShellNode.php",
+        "old_class": "App\\Access\\Dtos\\ShellNode",
+        "final_path": "app/Access/Dtos/ShellNode.php",
+        "final_class": "App\\Access\\Dtos\\ShellNode",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -101106,10 +101106,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "21cdd78032642523152b1c24f736577aeefaa11c",
-        "old_path": "app/Processes/Data/ShellTree.php",
-        "old_class": "App\\Processes\\Data\\ShellTree",
-        "final_path": "app/Processes/Data/ShellTree.php",
-        "final_class": "App\\Processes\\Data\\ShellTree",
+        "old_path": "app/Processes/Dtos/ShellTree.php",
+        "old_class": "App\\Processes\\Dtos\\ShellTree",
+        "final_path": "app/Processes/Dtos/ShellTree.php",
+        "final_class": "App\\Processes\\Dtos\\ShellTree",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -101505,10 +101505,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "710e9bf55635da159c4b114176443b09bdcccd44",
-        "old_path": "app/Processes/Grammar/Data/SourceRange.php",
-        "old_class": "App\\Processes\\Grammar\\Data\\SourceRange",
-        "final_path": "app/Processes/Grammar/Data/SourceRange.php",
-        "final_class": "App\\Processes\\Grammar\\Data\\SourceRange",
+        "old_path": "app/Processes/Grammar/Dtos/SourceRange.php",
+        "old_class": "App\\Processes\\Grammar\\Dtos\\SourceRange",
+        "final_path": "app/Processes/Grammar/Dtos/SourceRange.php",
+        "final_class": "App\\Processes\\Grammar\\Dtos\\SourceRange",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -102208,10 +102208,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "530371b7dbc464551a01841c69388ccaa7d4e728",
-        "old_path": "app/Processes/Grammar/Data/TreeDiagnostic.php",
-        "old_class": "App\\Processes\\Grammar\\Data\\TreeDiagnostic",
-        "final_path": "app/Processes/Grammar/Data/TreeDiagnostic.php",
-        "final_class": "App\\Processes\\Grammar\\Data\\TreeDiagnostic",
+        "old_path": "app/Processes/Grammar/Dtos/TreeDiagnostic.php",
+        "old_class": "App\\Processes\\Grammar\\Dtos\\TreeDiagnostic",
+        "final_path": "app/Processes/Grammar/Dtos/TreeDiagnostic.php",
+        "final_class": "App\\Processes\\Grammar\\Dtos\\TreeDiagnostic",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -102436,10 +102436,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "25b17b38447e530768f9995d436da1afbf60c822",
-        "old_path": "app/Processes/Data/Word.php",
-        "old_class": "App\\Processes\\Data\\Word",
-        "final_path": "app/Processes/Data/Word.php",
-        "final_class": "App\\Processes\\Data\\Word",
+        "old_path": "app/Processes/Dtos/Word.php",
+        "old_class": "App\\Processes\\Dtos\\Word",
+        "final_path": "app/Processes/Dtos/Word.php",
+        "final_class": "App\\Processes\\Dtos\\Word",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -102455,10 +102455,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "63f07fed9b14e87d36e8a869e4d07cf7f14c1b4f",
-        "old_path": "app/Processes/Grammar/Data/WordSegment.php",
-        "old_class": "App\\Processes\\Grammar\\Data\\WordSegment",
-        "final_path": "app/Processes/Grammar/Data/WordSegment.php",
-        "final_class": "App\\Processes\\Grammar\\Data\\WordSegment",
+        "old_path": "app/Processes/Grammar/Dtos/WordSegment.php",
+        "old_class": "App\\Processes\\Grammar\\Dtos\\WordSegment",
+        "final_path": "app/Processes/Grammar/Dtos/WordSegment.php",
+        "final_class": "App\\Processes\\Grammar\\Dtos\\WordSegment",
         "status": "stay",
         "kind": "class",
         "generator": {

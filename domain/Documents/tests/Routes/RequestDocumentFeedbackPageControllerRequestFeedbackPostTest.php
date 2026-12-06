@@ -41,9 +41,9 @@ final class RequestDocumentFeedbackPageControllerRequestFeedbackPostTest extends
 
     /**
      * @param  array<string, int>  $lines
-     * @param  string  $part  the part of the document asked about, written before its name
+     * @param  string  $section  the section of the document asked about, written before its name
      */
-    private function requestFeedback(TestJournal $journal, array $lines, string $part): RouteCall
+    private function requestFeedback(TestJournal $journal, array $lines, string $section): RouteCall
     {
         $journal->owner();
 
@@ -59,7 +59,7 @@ final class RequestDocumentFeedbackPageControllerRequestFeedbackPostTest extends
             ->reply(StartChatCommand::class, strtolower((string) Str::ulid()))
             ->expects(StartChatCommand::class, [
                 'title' => null,
-                'firstMessage' => "Please give me feedback on {$part}doc {$document->number}.",
+                'firstMessage' => "Please give me feedback on {$section}doc {$document->number}.",
             ]);
     }
 }

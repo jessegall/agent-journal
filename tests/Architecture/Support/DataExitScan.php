@@ -72,7 +72,7 @@ final readonly class DataExitScan implements FileScan
 
     public function key(): string
     {
-        return 'data-exits-28';
+        return 'data-exits-29';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -464,6 +464,22 @@ final readonly class DataExitScan implements FileScan
         return $isOnRunner && $call->name instanceof Node\Identifier && in_array($call->name->toString(), ['run', 'runSteps'], true);
     }
 
+    /**
+     * A scope's restrictBySource() names the one type its source must give; it builds and keeps nothing.
+     */
+    private static function isScopeRestriction(MethodCall $call): bool
+    {
+        return $call->name instanceof Node\Identifier && $call->name->toString() === 'restrictBySource';
+    }
+
+    /**
+     * Whether the class is a page object by its name, which PageLayoutNamesTest holds: a page, or a layout pages extend.
+     */
+    private static function isPageName(string $class): bool
+    {
+        return str_ends_with($class, 'Page') || str_ends_with($class, 'Layout');
+    }
+
     private static function isPageRender(MethodCall $call): bool
     {
         $isNamed = $call->name instanceof Node\Identifier && $call->name->toString() === self::renderMethodName();
@@ -510,7 +526,8 @@ final readonly class DataExitScan implements FileScan
 
     /**
      * The value classes named with ::class as an argument of the class's own method, such as a receipt class a service
-     * builds and keeps; a page handed to renderPage is sent instead.
+     * builds and keeps. A page handed to renderPage is sent instead, and a page or layout named anywhere else is only
+     * asked about, such as its child pages.
      *
      * @return list<string>
      */
@@ -520,7 +537,7 @@ final readonly class DataExitScan implements FileScan
 
         foreach (new NodeFinder()->findInstanceOf($class->stmts, MethodCall::class) as $call) {
             if (! self::isRootedAtThis($call->var) || $call->isFirstClassCallable() || self::isPageRender($call)
-                || self::isPipelineRun($call)) {
+                || self::isPipelineRun($call) || self::isScopeRestriction($call)) {
                 continue;
             }
 
@@ -528,7 +545,8 @@ final readonly class DataExitScan implements FileScan
                 $value = $argument->value;
 
                 if ($value instanceof ClassConstFetch && $value->class instanceof Name
-                    && $value->name instanceof Node\Identifier && $value->name->toString() === 'class') {
+                    && $value->name instanceof Node\Identifier && $value->name->toString() === 'class'
+                    && ! self::isPageName($value->class->toString())) {
                     $types[] = $value->class->toString();
                 }
             }

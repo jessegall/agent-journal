@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Hooks;
 
 use App\Actors\Contracts\AgentTextRenderer;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Drivers\Exceptions\InvalidObservationReply;
 use App\Drivers\Exceptions\InvalidShellReply;
 use App\Drivers\Exceptions\InvalidStopReply;

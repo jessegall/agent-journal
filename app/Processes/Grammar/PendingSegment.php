@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar;
 
-use App\Processes\Grammar\Data\WordSegment;
+use App\Processes\Grammar\Dtos\WordSegment;
 use App\Processes\Grammar\Unparsed\UnparsedSubstitutionWord;
 
 /**

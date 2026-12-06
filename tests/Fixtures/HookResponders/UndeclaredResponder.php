@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\HookResponders;
 
 use App\States\Decisions\StateReplyDecision;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 
 /**
  * Turns a stop into a refusal without being a HookResponder, which the hook answer test refuses.

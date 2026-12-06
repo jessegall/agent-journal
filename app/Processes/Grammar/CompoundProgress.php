@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar;
 
-use App\Http\Data\Redirect;
-use App\Processes\Grammar\Data\SourceRange;
+use App\Http\Dtos\Redirect;
+use App\Processes\Grammar\Dtos\SourceRange;
 use App\Processes\Grammar\Unparsed\UnparsedCompound;
 use App\Shell\Enums\TokenType;
 

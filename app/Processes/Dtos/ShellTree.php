@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace App\Processes\Data;
+namespace App\Processes\Dtos;
 
-use App\Access\Data\ShellNode;
-use App\Http\Data\Redirect;
+use App\Access\Dtos\ShellNode;
+use App\Http\Dtos\Redirect;
 use App\Processes\Enums\ShellDialect;
 use App\Processes\Exceptions\ShellNodeMissing;
-use App\Processes\Grammar\Data\SourceRange;
-use App\Processes\Grammar\Data\TreeDiagnostic;
+use App\Processes\Grammar\Dtos\SourceRange;
+use App\Processes\Grammar\Dtos\TreeDiagnostic;
 use App\Shell\Enums\ParseOutcome;
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Dto;
 
 /**
  * A shell line read as a tree: the unchanged source, its dialect and outcome, every node by id from the root, and
  * a diagnostic when the line was invalid, unsupported or past a limit.
  */
-final class ShellTree extends Data
+final class ShellTree extends Dto
 {
     /**
      * @param  array<int, ShellNode>  $nodes  by node id

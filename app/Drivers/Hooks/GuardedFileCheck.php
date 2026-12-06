@@ -6,7 +6,7 @@ namespace App\Drivers\Hooks;
 
 use App\Access\Contracts\FileAccessPolicy;
 use App\Actors\Contracts\AgentTextRenderer;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Agents\Dtos\CommandSegment;
 use App\Drivers\Contracts\DriverCall;
 use App\Processes\Dtos\ShellCommand;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Bus\Contracts;
 
-use App\Processes\Data\ShellTree;
 use App\Processes\Dtos\ExecutionContext;
+use App\Processes\Dtos\ShellTree;
 use App\Shell\Data\ShellRule;
 use App\Shell\Dtos\Classification;
 use App\Shell\Exceptions\ShellRuleConflict;

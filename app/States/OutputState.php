@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States;
 
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Processes\Events\OutputReadAcknowledged;
 use App\Processes\Events\RunOutcomeRecorded;
 use App\Processes\Models\ProcessRun;

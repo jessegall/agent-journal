@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Grammar\Syntax\CommandReaders;
 
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Bus\Contracts\CommandReader;
 use App\Bus\Contracts\Pipe;
 use App\Processes\Exceptions\ShellGrammarStopped;

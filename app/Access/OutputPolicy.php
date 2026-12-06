@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Access;
 
-use App\Access\Data\ShellNode;
 use App\Access\Dtos\HiddenOutput;
 use App\Access\Dtos\OutputVerdict;
-use App\Http\Data\Redirect;
-use App\Processes\Data\ShellTree;
+use App\Access\Dtos\ShellNode;
+use App\Http\Dtos\Redirect;
+use App\Processes\Dtos\ShellTree;
 use App\Shell\Dtos\Classification;
 use App\Shell\Dtos\SegmentClassification;
 use App\Shell\Enums\NodeType;

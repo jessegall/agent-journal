@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Actors\ActorReference;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Agents\Inputs\ToolFinished;
 use App\Shell\Events\ShellCommandClassified;
 use App\Shell\Events\ShellCommandReaderWritten;

@@ -8,7 +8,7 @@ use App\Access\Dtos\AccessDecision;
 use App\Access\Dtos\StartProfileAuthority;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Actors\Contracts\CurrentActor;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandAdmission;

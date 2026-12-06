@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Access\Data\ShellNode;
 use App\Access\Dtos\ClassFact;
+use App\Access\Dtos\ShellNode;
 use App\Agents\Dtos\CommandSegment;
 use App\Bus\Contracts\CommandClassifier;
 use App\Processes\Contracts\ShellCommandParser as ShellCommandParserContract;
-use App\Processes\Data\ShellTree;
-use App\Processes\Data\Word;
 use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Dtos\ShellCommand;
+use App\Processes\Dtos\ShellTree;
+use App\Processes\Dtos\Word;
 use App\Processes\Enums\SegmentJoin;
 use App\Processes\Enums\ShellDialect;
 use App\Shell\Dtos\Classification;

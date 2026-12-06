@@ -6,7 +6,7 @@ namespace Tests\Support\Processes;
 
 use App\Bus\Contracts\PipelineRunner as PipelineRunnerContract;
 use App\Bus\Pipelines\Support\PipelineRunner;
-use App\Processes\Data\ShellTree;
+use App\Processes\Dtos\ShellTree;
 use App\Processes\Enums\ShellDialect;
 use App\Support\Reflection\CatalogueReflectorFactory;
 use App\Support\Reflection\Contracts\ReflectorFactory;

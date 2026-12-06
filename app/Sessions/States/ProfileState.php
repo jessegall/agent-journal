@@ -6,7 +6,7 @@ namespace App\Sessions\States;
 
 use App\Access\Dtos\AccessOperationDeclaration;
 use App\Accounts\Events\ProfileRevisionRevoked;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Agents\Enums\StopPreparationStatus;
 use App\Agents\Inputs\FileEditRequested;
 use App\Agents\Inputs\StopRequested;

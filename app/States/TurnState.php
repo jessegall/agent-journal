@@ -13,7 +13,7 @@ use App\Agents\Commands\OpenObservedTurn\OpenObservedTurnCommand;
 use App\Agents\Commands\QueueTurn\QueueTurnCommand;
 use App\Agents\Commands\RecordAgentStopped\RecordAgentStoppedCommand;
 use App\Agents\Commands\ShareClosingWords\ShareClosingWordsCommand;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Agents\Events\AgentRestartApplied;
 use App\Agents\Events\AgentRestartFailed;
 use App\Agents\Events\AgentRestartRequested;

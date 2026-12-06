@@ -9,7 +9,7 @@ use App\States\AgentState;
 use App\States\Decisions\StateReplyDecision;
 use App\Agents\Inputs\SessionStarted;
 use App\Agents\Inputs\StopRequested;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 
 /**
  * A state whose own answer sits among its hooks, with its hooks against the contract's order.

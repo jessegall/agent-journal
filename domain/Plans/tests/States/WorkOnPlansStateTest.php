@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Tests\States;
 
 use App\Actors\ActorReference;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Agents\Models\AgentSession;
 use App\States\AgentState;
 use App\States\Contracts\StateBuilder;

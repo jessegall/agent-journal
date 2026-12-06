@@ -7,7 +7,7 @@ namespace App\Drivers\ScriptTest;
 use App\Access\Data\AccessPolicy;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Contracts\HookInput;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Agents\Inputs\StopRequested;
 use App\Agents\SignedCall;
 use App\Drivers\Contracts\DriverAdapterRegistry;

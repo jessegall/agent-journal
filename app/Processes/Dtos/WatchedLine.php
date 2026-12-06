@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Dtos;
 
-use App\Access\Data\ShellNode;
-use App\Processes\Data\ShellTree;
+use App\Access\Dtos\ShellNode;
 use App\Processes\Exceptions\StartProcessRefused;
 use App\Shell\Enums\NodeType;
 use Spatie\LaravelData\Dto;

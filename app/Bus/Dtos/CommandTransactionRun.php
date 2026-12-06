@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Bus\Dtos;
 
 use App\Bus\CommandCall;
-use App\Bus\Data\CommandOutcome;
 use App\Bus\Enums\TransactionIsolation;
 use Closure;
 use Spatie\LaravelData\Dto;

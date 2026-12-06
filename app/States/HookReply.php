@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Actors\Contracts\AgentTextRenderer;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\ContextBudget;
 use App\Drivers\Hooks\Enums\ReplyType;

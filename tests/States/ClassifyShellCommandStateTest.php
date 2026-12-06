@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\States;
 
 use App\Actors\ActorReference;
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\Processes\Commands\RecordProcessRun\RecordProcessRunCommand;
 use App\Processes\Enums\ShellDialect;

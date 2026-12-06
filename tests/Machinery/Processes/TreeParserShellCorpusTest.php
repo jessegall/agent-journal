@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Processes;
 
-use App\Access\Data\ShellNode;
+use App\Access\Dtos\ShellNode;
 use App\Bus\Contracts\CommandClassifier;
 use App\Processes\Dtos\ExecutionContext;
 use App\Processes\Enums\ShellDialect;

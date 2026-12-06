@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\States;
 
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Agents\Enums\ActivityType;
 use App\Agents\Models\ActivityEntry;
 use App\Drivers\Hooks\DriverCapability;

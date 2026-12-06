@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\States\Behaviors;
 
-use App\Agents\Data\AgentText;
+use App\Agents\Dtos\AgentText;
 use App\Agents\Inputs\FileEditRequested;
 use App\Agents\Inputs\ShellCommandRequested;
 use App\Agents\Inputs\ToolRequested;
