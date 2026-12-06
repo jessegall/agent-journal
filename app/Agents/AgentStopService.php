@@ -8,7 +8,7 @@ use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use App\Drivers\DriverService;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Sessions\Commands\FinishSessionStop\FinishSessionStopCommand;
+use App\Sessions\Commands\EndAgentSession\EndAgentSessionCommand;
 use App\Sessions\Jobs\StopDepartingSession;
 use App\Sessions\SessionDriverLock;
 use App\Support\Resolver\Attributes\Resolver;
@@ -59,8 +59,8 @@ final readonly class AgentStopService
 
         $this->commands->runAsJournal(
             CommandEntry::DriverWorker,
-            'finish session stop',
-            new FinishSessionStopCommand($sessionId),
+            'end agent session',
+            new EndAgentSessionCommand($sessionId),
         );
     }
 }

@@ -10,7 +10,7 @@ use App\Drivers\DriverKey;
 use App\Drivers\Exceptions\TerminalDriverFixed;
 use App\Drivers\Exceptions\TerminalStartRefused;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Sessions\Commands\FinishSessionStop\FinishSessionStopCommand;
+use App\Sessions\Commands\EndAgentSession\EndAgentSessionCommand;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -53,7 +53,7 @@ final class SwitchAgentTest extends TestCase
         $this->assertTrue($session->refresh()->isDeparting());
         $this->assertSame($session->id, AgentSessionResolver::liveFor($session->agent_id)->optional()->resolve()->getOrElse(null)?->id);
 
-        $this->journal->asSystem(new FinishSessionStopCommand($session->id));
+        $this->journal->asSystem(new EndAgentSessionCommand($session->id));
 
         $live = AgentSessionResolver::liveFor($session->agent_id)->optional()->resolve()->getOrElse(null);
         $this->assertNotSame($session->id, $live?->id);
