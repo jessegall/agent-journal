@@ -69,8 +69,7 @@ final class ProcessCard extends JournalModel
         $this->recordPresentation($next, $firstShownAt);
         $origin = $this->originOf($run, $now);
         $shownAt = $firstShownAt->toIso8601ZuluString('microsecond');
-        $projectKey = $run->projectOwner()->key();
-        $this->raise(new RunPresentationChanged($run->id, $this->revision, $next, $shownAt, $origin, $projectKey));
+        $this->raise(new RunPresentationChanged($run->id, $this->revision, $next, $shownAt, $origin));
     }
 
     // ----------[ Predicates ]----------

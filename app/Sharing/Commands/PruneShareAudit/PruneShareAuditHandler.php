@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\PruneShareAudit;
 
 use App\Actors\ActorReference;
-use App\Bus\Attributes\QueriesModelDirectly;
 use App\Resolvers\Sharing\ShareAuditResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\ShareAuditType;
@@ -21,7 +20,6 @@ use Illuminate\Support\Collection;
  * totals with the time of pruning, removes the rows and records one AuditPruned fact for the run. A run with nothing to
  * prune writes nothing.
  */
-#[QueriesModelDirectly]
 final readonly class PruneShareAuditHandler extends SharingCommandHandler
 {
     private const int MOST_PER_RUN = 100;
@@ -50,20 +48,13 @@ final readonly class PruneShareAuditHandler extends SharingCommandHandler
 
         $this->recordPrunedCounts($batch, $now);
 
-        $this->removeAll([...$batch->map(fn (ShareAudit $audit) => $audit->id)]);
+        foreach ($batch as $audit) {
+            $audit->prune();
+        }
+
         ShareAudit::create(null, ShareAuditType::AuditPruned, ActorReference::system(), (string) count($batch));
 
         return new AuditPruning(count($batch), count($due) > self::MOST_PER_RUN);
-    }
-
-    /**
-     * Removes these rows for good.
-     *
-     * @param  list<string>  $ids
-     */
-    private function removeAll(array $ids): void
-    {
-        ShareAudit::query()->whereKey($ids)->delete();
     }
 
     /** @param Collection<int, ShareAudit> $batch */

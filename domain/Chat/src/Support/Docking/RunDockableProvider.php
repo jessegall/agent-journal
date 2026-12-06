@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Support\Docking;
 
 use App\Processes\Models\ProcessRun;
-use App\Projects\Dtos\ProjectOwner;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;
@@ -27,11 +26,6 @@ final readonly class RunDockableProvider implements DockableProvider
         $run = $this->runOf($definition, $id);
 
         return new DockedRun($run);
-    }
-
-    public function ownerOf(DockDefinition $definition, string $id): ProjectOwner
-    {
-        return $this->runOf($definition, $id)->projectOwner();
     }
 
     public function cardsFor(DockDefinition $definition, array $ids, CardContext $context): array

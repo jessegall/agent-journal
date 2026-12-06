@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support\Eloquent;
 
-use App\Bus\Attributes\QueriesModelDirectly;
 use App\Bus\Contracts\CommandHandler;
 use App\Support\Eloquent\Exceptions\HandlerStartedQuery;
-use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -72,10 +70,6 @@ final class HandlerQueryGuard
      */
     private static function refuses(string $caller): bool
     {
-        if (! is_subclass_of($caller, CommandHandler::class)) {
-            return false;
-        }
-
-        return Reflector::of($caller)->attributes(QueriesModelDirectly::class)->first()->isEmpty();
+        return is_subclass_of($caller, CommandHandler::class);
     }
 }

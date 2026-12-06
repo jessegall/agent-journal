@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\DockProjectedSource;
 
-use App\Projects\Dtos\ProjectOwner;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Models\Chat;
@@ -38,8 +37,7 @@ final readonly class DockProjectedSourceHandler extends ChatCommandHandler
             return $docked->get()->id;
         }
 
-        $owner = ProjectOwner::fromKey($command->projectKey);
-        $entry = DockEntry::create($chat, $source, $owner, $command->assignedBy);
+        $entry = DockEntry::create($chat, $source, $command->assignedBy);
 
         return $entry->id;
     }

@@ -20,6 +20,5 @@ final readonly class DockProjectedSourceCommand extends ChatCommand
         public string $inboxId,
         public DockIdentity $source,
         public ActorReference $assignedBy,
-        public string $projectKey,
     ) {}
 }

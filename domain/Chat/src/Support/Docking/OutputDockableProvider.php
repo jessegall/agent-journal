@@ -7,7 +7,6 @@ namespace Domain\Chat\Support\Docking;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
-use App\Projects\Dtos\ProjectOwner;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Contracts\Docking\CardContext;
@@ -46,19 +45,6 @@ final readonly class OutputDockableProvider implements DockableProvider
     public function requireReadable(DockDefinition $definition, string $id): Dockable
     {
         return $this->outputs([$id])[$id] ?? throw DockSourceUnavailable::of($definition->type, $id);
-    }
-
-    /**
-     * The project of the run the output is of.
-     */
-    public function ownerOf(DockDefinition $definition, string $id): ProjectOwner
-    {
-        $runId = self::parsed($id)->getOrThrow(DockSourceUnavailable::of($definition->type, $id))[0];
-
-        $unavailable = DockSourceUnavailable::of($definition->type, $id);
-        $processRun = $this->run->ofId($runId)->refusing($unavailable)->one()->resolve();
-
-        return $processRun->projectOwner();
     }
 
     public function cardsFor(DockDefinition $definition, array $ids, CardContext $context): array

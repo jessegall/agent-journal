@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Fixtures\Docking;
 
-use App\Projects\Dtos\ProjectOwner;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
 use Domain\Chat\Contracts\Docking\DockableProvider;
@@ -19,11 +18,6 @@ final readonly class FixtureDockableProvider implements DockableProvider
     public function requireReadable(DockDefinition $definition, string $id): Dockable
     {
         return new FixtureDockable($id);
-    }
-
-    public function ownerOf(DockDefinition $definition, string $id): ProjectOwner
-    {
-        return ProjectOwner::global();
     }
 
     public function cardsFor(DockDefinition $definition, array $ids, CardContext $context): array
