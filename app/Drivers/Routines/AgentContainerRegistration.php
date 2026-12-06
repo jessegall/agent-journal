@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Routines;
 
 use App\Accounts\Routines\AgentUserProbeRegistration;
+use App\Accounts\Routines\SignInContainerRegistration;
 use App\Bus\Routines\RoutineRegistry;
 use App\Bus\Routines\ScalarType;
 use App\Drivers\Routines\Actions\AdoptAgentContainer;
@@ -83,6 +84,7 @@ final readonly class AgentContainerRegistration
     public function __construct(
         private SessionWorkRegistration $work,
         private AgentUserProbeRegistration $probe,
+        private SignInContainerRegistration $signIn,
     ) {}
 
     public function register(RoutineRegistry $registry): void
@@ -109,5 +111,6 @@ final readonly class AgentContainerRegistration
         );
         $this->work->register($registry);
         $this->probe->register($registry);
+        $this->signIn->register($registry);
     }
 }

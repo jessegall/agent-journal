@@ -58,7 +58,7 @@ final readonly class HandleInspectAgentContainer
             throw RoutineActionFailed::withCode('container_ownership_changed');
         }
 
-        $container = ContainerReference::from(['id' => $found->id, 'start' => $plan->start, 'createdBy' => null]);
+        $container = ContainerReference::adopted($found->id, $plan->start);
 
         return AgentContainerObservation::from(['container' => $container, 'needsStart' => $found->state->isCreatedOnly()]);
     }

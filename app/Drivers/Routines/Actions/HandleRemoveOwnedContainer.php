@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Drivers\Routines\Actions;
 
+use App\Accounts\Routines\Data\SignInInput;
+use App\Accounts\Routines\SignInContainerPreparation;
+use App\Accounts\SignInAttemptLock;
 use App\Bus\Routines\ActionDirection;
 use App\Bus\Routines\ActionIdentity;
 use App\Bus\Routines\ActionResult;
@@ -31,6 +34,8 @@ final readonly class HandleRemoveOwnedContainer
         private TurnContainerPreparation $preparation,
         private WorkContainerPreparation $work,
         private RemoveVerifiedContainer $remover,
+        private SignInAttemptLock $attemptLock,
+        private SignInContainerPreparation $signIn,
     ) {}
 
     public function run(RemoveOwnedContainer $action): ActionResult
@@ -42,14 +47,38 @@ final readonly class HandleRemoveOwnedContainer
 
     private function removeFromScope(ContainerReference $container): void
     {
-        if (! $container->start->isBoundToSession()) {
+        $start = $container->start;
+        $signIn = $start->signIn();
+
+        if ($signIn !== null) {
+            $this->attemptLock->within($signIn->attemptId, fn () => $this->removeUnboundSignIn($container, $signIn));
+
+            return;
+        }
+
+        if (! $start->isBoundToSession()) {
             $this->removeTemporary($container);
 
             return;
         }
 
-        $session = $container->start->session();
+        $session = $start->session();
         $this->locks->within($session->sessionId, fn () => $this->remove($container, $session));
+    }
+
+    private function removeUnboundSignIn(ContainerReference $container, SignInInput $input): void
+    {
+        $attempt = $this->signIn->read($input)->getOrElse(null);
+
+        if ($attempt?->container_id === $container->id) {
+            return;
+        }
+
+        if ($attempt?->isLive()) {
+            $attempt->failContainer();
+        }
+
+        $this->removeTemporary($container);
     }
 
     private function removeTemporary(ContainerReference $container): void

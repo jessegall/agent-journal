@@ -13,18 +13,21 @@ use App\Bus\Routines\RoutineStatus;
 use App\Drivers\Routines\Data\SessionInput;
 use App\Drivers\Routines\SessionWorkContainerRoutine;
 use App\Drivers\Routines\SessionWorkHost;
-use App\Sessions\Commands\FinishSessionStop\FinishSessionStopCommand;
+use App\Sessions\Commands\EndAgentSession\EndAgentSessionCommand;
+use App\Support\Files\Enums\RootFolder;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Docker\AgentContainerRecording;
 use Tests\Support\Docker\ContainerInventoryRecording;
 use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\TestCase;
 
 #[TestsMachinery(SessionWorkContainerRoutine::class)]
 final class SessionWorkContainerRoutineTest extends TestCase
 {
     use CommitsHookRecords;
+    use UsesTemporaryRootFolders;
 
     protected const array TABLES = [
         'workflows',
@@ -33,6 +36,13 @@ final class SessionWorkContainerRoutineTest extends TestCase
         'routine_attempts',
         'routine_command_receipts',
     ];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->useTemporaryFolderFor(RootFolder::Temporary);
+    }
 
     public function test_two_supervisors_replace_one_stopped_host_and_receive_the_same_generation(): void
     {
@@ -91,7 +101,7 @@ final class SessionWorkContainerRoutineTest extends TestCase
             $this->journal->runAsJournal(
                 CommandEntry::DriverWorker,
                 'finish session stop',
-                new FinishSessionStopCommand($session->id),
+                new EndAgentSessionCommand($session->id),
             );
         });
     }

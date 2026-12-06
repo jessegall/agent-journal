@@ -21,18 +21,21 @@ use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\TurnTokenFactory;
+use App\Support\Files\Enums\RootFolder;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Queue;
 use Tests\Fixtures\Bus\Routines\SlotInterrupted;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Docker\AgentContainerRecording;
 use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\TestCase;
 
 #[TestsMachinery(AgentContainerRoutine::class)]
 final class AgentContainerRoutineTest extends TestCase
 {
     use CommitsHookRecords;
+    use UsesTemporaryRootFolders;
 
     protected const array TABLES = [
         'workflows',
@@ -45,6 +48,8 @@ final class AgentContainerRoutineTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->useTemporaryFolderFor(RootFolder::Temporary);
 
         config([
             'routines.enabled' => true,

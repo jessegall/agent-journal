@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Docker;
 
+use App\Docker\Data\ContainerConfig;
 use App\Docker\Dtos\ContainerStart;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -56,15 +57,10 @@ final class AgentContainerRecording
 
     public function existing(ContainerStart $start): void
     {
-        $described = $start->described();
+        $config = ContainerConfig::fromStart($start->described())->toArray();
+        $config['Labels'] = (array) $config['Labels'];
         $this->containerName = $start->name;
-        $this->createRequest = [
-            'Labels' => $described->labels,
-            'Image' => $start->image,
-            'Cmd' => $start->command,
-            'WorkingDir' => $start->workingFolder,
-            'HostConfig' => ['Mounts' => []],
-        ];
+        $this->createRequest = $config;
         $this->state = 'created';
     }
 
@@ -92,6 +88,7 @@ final class AgentContainerRecording
             $path === '/build' => $this->built(),
             $path === '/containers/create' => $this->created($request),
             $path === '/containers/json' => $this->inventory(),
+            is_string($path) && str_ends_with($path, '/logs') => $this->logs(),
             is_string($path) && str_ends_with($path, '/json') => $this->inspection(),
             is_string($path) && str_ends_with($path, '/start') => $this->started(),
             is_string($path) && str_ends_with($path, '/stop') => $this->stopped(),
@@ -241,6 +238,13 @@ final class AgentContainerRecording
         $this->startedAt = null;
 
         return $this->response('remove');
+    }
+
+    private function logs(): mixed
+    {
+        $body = File::get(base_path('tests/Fixtures/Docker/container-logs.bin'));
+
+        return Http::response($body);
     }
 
     private function response(string $name): mixed

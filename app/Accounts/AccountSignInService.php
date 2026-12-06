@@ -11,13 +11,16 @@ use App\Accounts\Jobs\CleanSignIn;
 use App\Accounts\Jobs\WatchSignIn;
 use App\Accounts\Models\Account;
 use App\Accounts\Models\SignInAttempt;
+use App\Accounts\Routines\Actions\CleanSignInAttempt;
+use App\Accounts\Routines\Actions\HandleCleanSignInAttempt;
 use App\Accounts\Routines\AgentUserPreparation;
+use App\Accounts\Routines\SignInContainerPreparation;
+use App\Accounts\Routines\SignInFolderService;
+use App\Accounts\Routines\SignInObservation;
+use App\Accounts\Routines\SignInWorkflow;
 use App\Bus\AdvisoryLock;
 use App\Docker\ContainerStarter;
 use App\Docker\Contracts\DockerApi;
-use App\Docker\Dtos\Container;
-use App\Docker\Dtos\ContainerStart;
-use App\Docker\Dtos\Mount;
 use App\Drivers\AgentImageService;
 use App\Drivers\Contracts\ContainerSignIn;
 use App\Drivers\Contracts\PastedSignIn;
@@ -27,16 +30,12 @@ use App\Resolvers\Accounts\AccountResolver;
 use App\Resolvers\Accounts\SignInAttemptResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Files\Contracts\FileService;
-use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permission;
-use App\Support\Files\Enums\RootFolder;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Closure;
-use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Bus\Dispatcher;
-use Illuminate\Support\Str;
 use PhpOption\Option;
 use SensitiveParameter;
 
@@ -47,13 +46,6 @@ use SensitiveParameter;
  */
 final readonly class AccountSignInService
 {
-    /**
-     * Where a sign-in's own folders live, under the accounts volume.
-     */
-    private const string SIGN_INS = 'sign-ins';
-
-    private const string ATTEMPT_LABEL = 'journal.sign-in-attempt';
-
     public function __construct(
 
         // ----------[ Resolvers ]----------
@@ -77,10 +69,13 @@ final readonly class AccountSignInService
         private FileService $files,
         private AgentUserService $agentUser,
         private AgentUserPreparation $uid,
+        private SignInWorkflow $workflow,
+        private SignInAttemptLock $attemptLock,
+        private SignInFolderService $folders,
+        private SignInContainerPreparation $preparation,
+        private HandleCleanSignInAttempt $cleaner,
         private Dispatcher $jobs,
         private AdvisoryLock $lock,
-        #[Config('journal.accounts.root')]
-        private string $accounts,
 
     ) {}
 
@@ -122,10 +117,22 @@ final readonly class AccountSignInService
 
     private function begin(SignInAttempt $attempt): void
     {
-        if ($attempt->isPreparingSecret()) {
+        if ($this->workflow->isEnabled()) {
             $this->uid->begin($attempt);
-        } elseif (! $attempt->method->isSecret()) {
+            $this->beginContainerRoutine($attempt);
+
+            return;
+        }
+
+        if (! $attempt->method->isSecret()) {
             $this->jobs->dispatch(new WatchSignIn($attempt->id));
+        }
+    }
+
+    private function beginContainerRoutine(SignInAttempt $attempt): void
+    {
+        if (! $attempt->method->isSecret() && $attempt->volume_uid !== null && $attempt->container_run_id === null) {
+            $this->workflow->begin($attempt);
         }
     }
 
@@ -149,19 +156,19 @@ final readonly class AccountSignInService
      */
     public function withinAttempt(string $attemptId, Closure $work): mixed
     {
-        return $this->lock->lock("sign-in-attempt:{$attemptId}", $work);
+        return $this->attemptLock->within($attemptId, $work);
     }
 
     public function prepareContainer(string $attemptId): string|null
     {
         $attempt = $this->attempt->one($attemptId)->resolve();
 
-        if (! $attempt->isLive() || $attempt->container_id !== null || $attempt->hasExpired(CarbonImmutable::now())) {
+        if (! $attempt->isLive() || $attempt->hasExpired(CarbonImmutable::now())) {
             return null;
         }
 
-        if ($attempt->isPreparingSecret()) {
-            $this->uid->poll($attempt);
+        if ($this->workflow->isEnabled()) {
+            $this->poll($attempt);
 
             return null;
         }
@@ -169,15 +176,30 @@ final readonly class AccountSignInService
         return $this->prepareLogin($attempt);
     }
 
+    private function poll(SignInAttempt $attempt): void
+    {
+        if ($attempt->isPreparingVolume()) {
+            $this->uid->poll($attempt);
+
+            return;
+        }
+
+        $this->workflow->poll($attempt);
+    }
+
     private function prepareLogin(SignInAttempt $attempt): string|null
     {
+        if ($attempt->container_id !== null) {
+            return null;
+        }
+
         $protocol = $this->drivers->signInProtocolOf($attempt->driver, $attempt->method);
 
         if (! $protocol instanceof ContainerSignIn) {
             return null;
         }
 
-        return $this->startLogin($attempt, $protocol);
+        return $this->startLogin($attempt);
     }
 
     public function queuePending(): void
@@ -204,9 +226,8 @@ final readonly class AccountSignInService
             return;
         }
 
-        if ($attempt->cleaned_at === null) {
-            $this->clearUp($attempt);
-            $attempt->recordCleanup();
+        if ($attempt->cleaned_at === null && ! $this->finishCleanup($attempt)) {
+            return;
         }
 
         if ($attempt->credentials_pruned_at !== null || $this->holdsCredentials($attempt)) {
@@ -215,6 +236,20 @@ final readonly class AccountSignInService
 
         $this->logins->discardGeneration($attempt->id);
         $attempt->recordCredentialsPruned();
+    }
+
+    private function finishCleanup(SignInAttempt $attempt): bool
+    {
+        if ($this->workflow->deferCleanup($attempt)) {
+            $this->jobs->dispatch(new CleanSignIn($attempt->id)->delay(2));
+
+            return false;
+        }
+
+        $this->clearUp($attempt);
+        $attempt->recordCleanup();
+
+        return true;
     }
 
     private function holdsCredentials(SignInAttempt $attempt): bool
@@ -292,8 +327,11 @@ final readonly class AccountSignInService
      * Looks at a sign-in once: starts its login, shows its challenge, and ends it when its login exited or its time
      * ran out; answers whether it still needs watching.
      */
-    public function watch(SignInAttempt $attempt, string|null $startedContainer): bool
-    {
+    public function watch(
+        SignInAttempt $attempt,
+        string|null $startedContainer,
+        SignInObservation|null $observation,
+    ): bool {
         if (! $attempt->isLive()) {
             return false;
         }
@@ -304,8 +342,8 @@ final readonly class AccountSignInService
             return false;
         }
 
-        if ($attempt->isPreparingSecret()) {
-            return $this->finishPreparation($attempt);
+        if ($this->workflow->isEnabled()) {
+            return $this->watchRoutine($attempt, $startedContainer, $observation);
         }
 
         $protocol = $this->drivers->signInProtocolOf($attempt->driver, $attempt->method);
@@ -327,6 +365,64 @@ final readonly class AccountSignInService
         return $this->watchContainer($attempt, $protocol, $containerId);
     }
 
+    private function watchRoutine(
+        SignInAttempt $attempt,
+        string|null $startedContainer,
+        SignInObservation|null $observation,
+    ): bool {
+        if ($attempt->isPreparingVolume()) {
+            return $this->finishPreparation($attempt);
+        }
+
+        if ($attempt->container_run_id === null) {
+            return false;
+        }
+
+        if ($observation !== null) {
+            return $this->recordObservation($attempt, $observation);
+        }
+
+        if ($this->workflow->hasFailed($attempt)) {
+            $attempt->failContainer();
+            $this->jobs->dispatch(new CleanSignIn($attempt->id));
+
+            return false;
+        }
+
+        if ($startedContainer !== null && $attempt->container_id === null) {
+            $attempt->runIn($startedContainer);
+        }
+
+        return true;
+    }
+
+    private function recordObservation(SignInAttempt $attempt, SignInObservation $observation): bool
+    {
+        if ($attempt->container_id !== $observation->containerId) {
+            return false;
+        }
+
+        $challenge = $observation->challenge;
+
+        if ($attempt->status === SignInStatus::Starting && $challenge !== null) {
+            $attempt->showChallenge($challenge->address, $challenge->code);
+        }
+
+        $attempt->observeContainer($observation->digest);
+
+        if ($observation->exitCode === null) {
+            return true;
+        }
+
+        if ($attempt->status === SignInStatus::Starting) {
+            $attempt->readyToCheck();
+        }
+
+        $this->finish($attempt, $observation->exitCode === 0, 'The provider sign-in did not finish.');
+
+        return false;
+    }
+
     private function finishPreparation(SignInAttempt $attempt): bool
     {
         $pending = $this->uid->finish($attempt);
@@ -335,16 +431,22 @@ final readonly class AccountSignInService
             $this->jobs->dispatch(new CleanSignIn($attempt->id));
         }
 
+        if (! $pending) {
+            $this->beginContainerRoutine($attempt);
+        }
+
         return $pending;
     }
 
-    private function startLogin(SignInAttempt $attempt, ContainerSignIn $protocol): string
+    private function startLogin(SignInAttempt $attempt): string
     {
-        $containerName = $this->containerName($attempt);
+        $containerName = SignInContainerPreparation::nameOf($attempt);
         $existing = $this->docker->findContainer($containerName);
 
         if ($existing !== null) {
-            if (! $existing->hasLabel(self::ATTEMPT_LABEL, $attempt->id) || ! $existing->isAsStarted()) {
+            $isOwned = $existing->hasLabel(SignInContainerPreparation::ATTEMPT_LABEL, $attempt->id);
+
+            if (! $isOwned || ! $existing->isAsStarted()) {
                 throw SignInRefused::containerDoesNotMatch($attempt->id);
             }
 
@@ -356,33 +458,14 @@ final readonly class AccountSignInService
         }
 
         $driver = $this->drivers->containerDriver($attempt->driver);
-        $config = $this->configFolder($attempt);
-        $replies = $this->replyFolder($attempt);
-        // Made exactly so even when an earlier version left it private, as the daemon passes through it to mount.
-        $this->files->makeFolder(FilePath::in(RootFolder::Accounts, self::SIGN_INS), Permission::PassThrough);
-        $this->files->makeFolder($config, Permission::OwnerOnly);
-        $this->files->changeOwner($config, $this->agentUser->onVolume());
-        $this->files->makeFolder($replies, Permission::Shared);
+        $this->folders->prepare($attempt, $this->agentUser->onVolume());
 
-        $imageName = $driver->name();
-
-        if (! $this->docker->hasImage($imageName)) {
+        if (! $this->docker->hasImage($driver->name())) {
             $image = $this->images->prepare($driver);
             $this->docker->buildImage($image);
         }
 
-        return $this->starter->start(new ContainerStart(
-            $imageName,
-            $containerName,
-            $protocol->command(),
-            [],
-            [],
-            [
-                new Mount($this->hostPathOf($config), $protocol->configFolder(), false),
-                new Mount($this->hostPathOf($replies), dirname(ContainerSignIn::REPLY_FILE), true),
-            ],
-            labels: [self::ATTEMPT_LABEL => $attempt->id],
-        ))->id;
+        return $this->starter->start($this->preparation->describe($attempt))->id;
     }
 
     /**
@@ -400,7 +483,13 @@ final readonly class AccountSignInService
             return;
         }
 
-        $this->logins->stage($attempt->id, [$login->name() => $this->files->read($login)]);
+        $files = [$login->name() => $this->files->read($login)];
+
+        if ($attempt->volume_uid === null) {
+            $this->logins->stage($attempt->id, $files);
+        } else {
+            $this->logins->stageForOwner($attempt->id, $files, $attempt->volume_uid);
+        }
         $this->publish($attempt);
     }
 
@@ -437,49 +526,34 @@ final readonly class AccountSignInService
      */
     private function clearUp(SignInAttempt $attempt): void
     {
+        if ($attempt->container_run_id !== null) {
+            $action = CleanSignInAttempt::fromAttempt($attempt);
+            $this->cleaner->cleanTerminal($action);
+
+            return;
+        }
+
         if ($attempt->container_id !== null) {
             $this->docker->removeContainer($attempt->container_id);
         } elseif (! $attempt->method->isSecret()) {
-            $found = $this->docker->findContainer($this->containerName($attempt));
+            $found = $this->docker->findContainer(SignInContainerPreparation::nameOf($attempt));
 
-            if ($found !== null && $found->hasLabel(self::ATTEMPT_LABEL, $attempt->id)) {
+            if ($found !== null && $found->hasLabel(SignInContainerPreparation::ATTEMPT_LABEL, $attempt->id)) {
                 $this->docker->removeContainer($found->id);
             }
         }
 
-        $folder = FilePath::in(RootFolder::Accounts, self::SIGN_INS."/{$attempt->id}");
-        $this->files->deleteFolder($folder, Depth::levels(8));
-    }
-
-    private function containerName(SignInAttempt $attempt): string
-    {
-        return 'journal-sign-in-'.Str::lower($attempt->id);
+        $this->folders->remove($attempt);
     }
 
     private function configFolder(SignInAttempt $attempt): FilePath
     {
-        return FilePath::in(RootFolder::Accounts, self::SIGN_INS."/{$attempt->id}/config");
+        return $this->folders->configuration($attempt);
     }
 
     private function replyFolder(SignInAttempt $attempt): FilePath
     {
-        return FilePath::in(RootFolder::Accounts, self::SIGN_INS."/{$attempt->id}/answer");
-    }
-
-    /**
-     * The folder's path as the agent daemon mounts it: the accounts volume sits at the same path there.
-     */
-    private function hostPathOf(FilePath $folder): string
-    {
-        return "{$this->accounts}/{$folder->relative}";
-    }
-
-    private function lastLineOf(string $output): string
-    {
-        $plain = (string) preg_replace('/\x1b\[[0-9;]*m/', '', $output);
-        $lines = array_filter(array_map('trim', preg_split('/\R/', $plain) ?: []));
-
-        return mb_substr((string) (end($lines) ?: 'The sign-in ended without signing in.'), 0, 500);
+        return $this->folders->replies($attempt);
     }
 
     /** @return list<string> */
@@ -492,6 +566,14 @@ final readonly class AccountSignInService
             ...$ready,
             ...$orphaned,
         ];
+    }
+
+    private function lastLineOf(string $output): string
+    {
+        $plain = (string) preg_replace('/\x1b\[[0-9;]*m/', '', $output);
+        $lines = array_filter(array_map('trim', preg_split('/\R/', $plain) ?: []));
+
+        return mb_substr((string) (end($lines) ?: 'The sign-in ended without signing in.'), 0, 500);
     }
 
     private function watchContainer(SignInAttempt $attempt, ContainerSignIn $protocol, string $containerId): bool

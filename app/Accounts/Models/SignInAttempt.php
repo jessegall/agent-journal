@@ -36,6 +36,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property string|null $container_id
  * @property string|null $uid_probe_run_id
  * @property int|null $volume_uid
+ * @property string|null $container_run_id
+ * @property string|null $observation_digest
  * @property string|null $refusal
  * @property CarbonImmutable $expires_at
  * @property CarbonImmutable|null $cleaned_at
@@ -146,6 +148,12 @@ final class SignInAttempt extends JournalModel implements EventSource
         $this->raise(new SignInAttemptChanged($this->id, $this->driver, $this->status));
     }
 
+    /** Records a permanent failure of the attempt's container. */
+    public function failContainer(): void
+    {
+        $this->end(SignInStatus::Failed, 'The sign-in container could not finish.');
+    }
+
     /**
      * Records that the attempt's container and temporary files are gone.
      */
@@ -180,14 +188,45 @@ final class SignInAttempt extends JournalModel implements EventSource
      */
     public function acceptVolumeOwner(int $ownerId): void
     {
-        if (! $this->isPreparingSecret() || $this->hasExpired(CarbonImmutable::now())) {
+        if ($this->status !== SignInStatus::Starting || $this->hasExpired(CarbonImmutable::now())) {
             return;
         }
 
         $this->volume_uid = $ownerId;
-        $this->status = SignInStatus::Waiting;
+
+        if ($this->method->isSecret()) {
+            $this->status = SignInStatus::Waiting;
+        }
+
         $this->saveAndAssert();
         $this->raise(new SignInAttemptChanged($this->id, $this->driver, $this->status));
+    }
+
+    /**
+     * Records the durable routine that owns this attempt's authentication container.
+     */
+    public function followContainerRoutine(string $runId): void
+    {
+        $this->container_run_id = $runId;
+        $this->saveAndAssert();
+    }
+
+    /**
+     * Remembers the last published observation so the watcher only wakes on changes.
+     */
+    public function observeContainer(string $digest): void
+    {
+        $this->observation_digest = $digest;
+        $this->saveAndAssert();
+    }
+
+    /**
+     * Records that the provider exited before displaying a challenge and its login can be checked.
+     */
+    public function readyToCheck(): void
+    {
+        $this->status = SignInStatus::Checking;
+        $this->saveAndAssert();
     }
 
     // ----------[ Predicates ]----------
@@ -195,6 +234,12 @@ final class SignInAttempt extends JournalModel implements EventSource
     public function isLive(): bool
     {
         return $this->status->isLive();
+    }
+
+    public function isPreparingVolume(): bool
+    {
+        return $this->status === SignInStatus::Starting && $this->uid_probe_run_id !== null
+            && $this->volume_uid === null;
     }
 
     public function isPreparingSecret(): bool

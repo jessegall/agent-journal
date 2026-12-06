@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Drivers\Routines\Actions;
 
+use App\Accounts\Routines\Data\SignInInput;
+use App\Accounts\Routines\SignInContainerPreparation;
+use App\Accounts\SignInAttemptLock;
 use App\Bus\Routines\ActionIdentity;
 use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
@@ -35,6 +38,8 @@ final readonly class HandleCreateContainer
         private TurnContainerCredential $credentials,
         private WorkContainerPreparation $work,
         private AgentContainerService $exports,
+        private SignInAttemptLock $attemptLock,
+        private SignInContainerPreparation $signIn,
     ) {}
 
     public function run(CreateContainer $action, ActionIdentity $identity): ActionResult
@@ -49,6 +54,15 @@ final readonly class HandleCreateContainer
 
     private function createForScope(StoredContainerStart $stored, ActionIdentity $identity): string
     {
+        $signIn = $stored->signIn();
+
+        if ($signIn !== null) {
+            return $this->attemptLock->within(
+                $signIn->attemptId,
+                fn () => $this->createForSignIn($stored, $signIn, $identity),
+            );
+        }
+
         if (! $stored->isBoundToSession()) {
             return $this->create($stored, $identity, $stored->transport(...));
         }
@@ -59,6 +73,21 @@ final readonly class HandleCreateContainer
             $input->sessionId,
             fn () => $this->createWithExports($stored, $input, $identity),
         );
+    }
+
+    private function createForSignIn(
+        StoredContainerStart $stored,
+        SignInInput $input,
+        ActionIdentity $identity,
+    ): string {
+        $attempt = $this->signIn->live($input);
+        $start = $this->signIn->describe($attempt);
+
+        if ($start->digest() !== $stored->digest()) {
+            throw RoutineActionFailed::withCode('sign_in_container_changed');
+        }
+
+        return $this->create($stored, $identity, static fn (): ContainerStart => $start);
     }
 
     private function createWithExports(

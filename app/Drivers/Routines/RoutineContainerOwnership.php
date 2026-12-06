@@ -40,6 +40,18 @@ final readonly class RoutineContainerOwnership
         return self::hasRoutineLabel($operation) && $this->ownership->hasScope($found->config->labels);
     }
 
+    public function ownsRecordedStart(ContainerInspection $found): bool
+    {
+        $hasCreator = $this->recognizes($found) || $this->ownership->hasCreatorOperation($found);
+
+        return $hasCreator && $this->ownership->hasScope($found->config->labels) && $found->isAsStarted();
+    }
+
+    public function isVerified(): bool
+    {
+        return $this->ownership->isVerified();
+    }
+
     public function matches(ContainerInspection $found, ActionIdentity $identity): bool
     {
         $operation = self::PREFIX.$identity->key();

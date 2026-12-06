@@ -123,15 +123,9 @@ final readonly class AgentUserPreparation
             return null;
         }
 
-        $reader = RoutineRecord::readerForId(ReadRoutineRun::class, $runId);
-        $run = $reader->read()->getOrElse(null);
         $type = AgentUserProbeRoutine::type();
 
-        if ($run === null || $run->subject_key !== $attempt->id || $run->routineType()->key() !== $type->key()) {
-            return null;
-        }
-
-        return $run;
+        return ReadRoutineRun::forSubject($runId, $type, $attempt->id);
     }
 
     private function ownerOf(RoutineRun $run): int|null

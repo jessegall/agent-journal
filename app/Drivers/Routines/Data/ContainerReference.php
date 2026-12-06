@@ -15,6 +15,11 @@ final class ContainerReference extends Data implements RoutineData
         public readonly string|null $createdBy,
     ) {}
 
+    public static function adopted(string $id, StoredContainerStart $start): self
+    {
+        return self::from(['id' => $id, 'start' => $start, 'createdBy' => null]);
+    }
+
     public function digest(): string
     {
         return $this->start->digest();

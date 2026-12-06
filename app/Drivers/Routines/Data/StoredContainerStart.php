@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Drivers\Routines\Data;
 
+use App\Accounts\Routines\Data\SignInInput;
+use App\Accounts\Routines\SignInContainerPreparation;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Bus\Routines\RoutineData;
 use App\Data\Attributes\Rules\TextList;
@@ -48,6 +50,17 @@ final class StoredContainerStart extends Data implements RoutineData
             'workingFolder' => $start->workingFolder,
             'credential' => $credential,
         ]);
+    }
+
+    public function signIn(): SignInInput|null
+    {
+        $attemptId = $this->labels[SignInContainerPreparation::ATTEMPT_LABEL] ?? null;
+
+        if ($attemptId === null) {
+            return null;
+        }
+
+        return SignInInput::from(['attemptId' => $attemptId]);
     }
 
     public function isBoundToSession(): bool

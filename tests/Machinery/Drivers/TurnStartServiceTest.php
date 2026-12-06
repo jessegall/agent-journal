@@ -10,9 +10,11 @@ use App\Bus\Enums\EffectOutcome;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
+use App\Support\Files\Enums\RootFolder;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Docker\AgentContainerRecording;
 use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
@@ -20,6 +22,14 @@ use Tests\TestCase;
 final class TurnStartServiceTest extends TestCase
 {
     use RefreshHookDatabase;
+    use UsesTemporaryRootFolders;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->useTemporaryFolderFor(RootFolder::Temporary);
+    }
 
     public function test_a_stopped_container_is_bound_and_claimed_before_one_start(): void
     {
