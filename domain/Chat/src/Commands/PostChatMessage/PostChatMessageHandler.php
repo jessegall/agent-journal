@@ -4,36 +4,43 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\PostChatMessage;
 
-use App\Actors\ActorReference;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Results\AfterCommit;
 use App\Messages\Commands\AttachUploads\AttachUploadsCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Commands\StoreUpload\StoreUploadCommand;
-use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Jobs\StopIdleScriptEditor;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\InboxScope;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Generator;
+use PhpOption\Option;
+
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(ScriptEditorBinding::class, new InboxScope())]
 
 /**
  * Keeps each attached file as the sender's upload, sends the message, and gives it the uploads, in one transaction.
  */
+
 #[Atomic]
 final readonly class PostChatMessageHandler extends ChatCommandHandler
 {
     /**
-     * @param  ScriptEditorBindingResolver<ScriptEditorBinding>  $binding
+     * @param  ScriptEditorBindingResolver<Option<ScriptEditorBinding>>  $binding
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Optional, Lock]
         private ScriptEditorBindingResolver $binding,
 
         // ----------[ Dependencies ]----------
@@ -47,7 +54,11 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
      */
     public function handle(PostChatMessageCommand $command): Generator
     {
-        $binding = $this->editorBindingOf($command);
+        $editor = $this->binding->resolve();
+
+        if ($editor->isDefined()) {
+            $editor->get()->assertBoundTo($command->actor());
+        }
 
         $uploadIds = [];
 
@@ -61,36 +72,32 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
             yield new AttachUploadsCommand($messageId, $uploadIds);
         }
 
-        if ($binding !== null) {
-            $binding->admitMessage($this->clock->now());
+        if ($editor->isDefined()) {
+            $this->admit($editor->get(), $command, $messageId);
 
-            if ($command->editorSaveVersion !== null) {
-                $binding->allowSave($command->editorSaveVersion, $messageId);
-            }
-
-            yield AfterCommit::job(new StopIdleScriptEditor($binding->id, $binding->generation)->delay($binding->due_at));
+            yield AfterCommit::job($this->idleStopOf($editor->get()));
         }
 
         return $messageId;
     }
 
-    private function editorBindingOf(PostChatMessageCommand $command): ScriptEditorBinding|null
+    /**
+     * Counts the message for the script editor it was posted in, and lets it save the version the message names.
+     */
+    private function admit(ScriptEditorBinding $editor, PostChatMessageCommand $command, string $messageId): void
     {
-        $found = $this->binding->forInbox($command->inboxId)->optional()->resolve();
+        $editor->admitMessage($this->clock->now());
 
-        if ($found->isEmpty()) {
-            return null;
+        if ($command->editorSaveVersion !== null) {
+            $editor->allowSave($command->editorSaveVersion, $messageId);
         }
+    }
 
-        $binding = $found->get();
-
-        $actor = $command->actor();
-        $owner = ActorReference::forUser($binding->owner_id);
-
-        if ($binding->removed_at !== null || ! $actor->isSameAs($owner)) {
-            throw ProfileDraftRefused::scriptEditorNotBound();
-        }
-
-        return $binding;
+    /**
+     * The job that stops the editor once it has been idle until its due time.
+     */
+    private function idleStopOf(ScriptEditorBinding $editor): StopIdleScriptEditor
+    {
+        return new StopIdleScriptEditor($editor->id, $editor->generation)->delay($editor->due_at);
     }
 }

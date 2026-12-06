@@ -158,6 +158,18 @@ final class ScriptEditorBinding extends JournalModel
 
     // ----------[ Asserts ]----------
 
+    /**
+     * Refuses an actor who does not own the editor, and an editor that was removed.
+     *
+     * @throws ProfileDraftRefused
+     */
+    public function assertBoundTo(ActorReference $actor): void
+    {
+        if ($this->removed_at !== null || ! $actor->isSameAs(ActorReference::forUser($this->owner_id))) {
+            throw ProfileDraftRefused::scriptEditorNotBound();
+        }
+    }
+
     private function assertSavePermission(int $workingVersion, bool $hasMessageReachedEditor): void
     {
         if ($this->save_message_id === null || $this->save_version !== $workingVersion || ! $hasMessageReachedEditor) {
