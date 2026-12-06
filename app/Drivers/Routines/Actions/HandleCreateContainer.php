@@ -14,10 +14,12 @@ use App\Docker\Dtos\ContainerInspection;
 use App\Docker\Dtos\ContainerStart;
 use App\Drivers\AgentContainerService;
 use App\Drivers\Routines\Data\ContainerReference;
+use App\Drivers\Routines\Data\SessionInput;
 use App\Drivers\Routines\Data\StoredContainerStart;
-use App\Drivers\Routines\Data\TurnInput;
 use App\Drivers\Routines\RoutineContainerOwnership;
 use App\Drivers\Routines\TurnContainerCredential;
+use App\Drivers\Routines\WorkContainerPreparation;
+use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Sessions\SessionDriverLock;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
@@ -30,13 +32,14 @@ final readonly class HandleCreateContainer
         private ContainerOwnership $ownership,
         private RoutineContainerOwnership $routineOwnership,
         private TurnContainerCredential $credentials,
+        private WorkContainerPreparation $work,
         private AgentContainerService $exports,
     ) {}
 
     public function run(CreateContainer $action, ActionIdentity $identity): ActionResult
     {
         $stored = $action->start;
-        $input = $this->credentials->turn($stored);
+        $input = $stored->session();
         $id = $this->locks->within(
             $input->sessionId,
             fn () => $this->createWithExports($stored, $input, $identity),
@@ -47,12 +50,19 @@ final readonly class HandleCreateContainer
         return ActionResult::withUndo($container, $cleanup);
     }
 
-    private function createWithExports(StoredContainerStart $stored, TurnInput $input, ActionIdentity $identity): string
-    {
-        return $this->exports->withExportLock(fn () => $this->create($stored, $input, $identity));
+    private function createWithExports(
+        StoredContainerStart $stored,
+        SessionInput $input,
+        ActionIdentity $identity,
+    ): string {
+        try {
+            return $this->exports->withExportLock(fn () => $this->create($stored, $input, $identity));
+        } catch (ProjectFolderRefused $refusal) {
+            throw RoutineActionFailed::withCode('container_mounts_changed', $refusal);
+        }
     }
 
-    private function create(StoredContainerStart $stored, TurnInput $input, ActionIdentity $identity): string
+    private function create(StoredContainerStart $stored, SessionInput $input, ActionIdentity $identity): string
     {
         $start = $stored->transport();
         $marked = $this->routineOwnership->mark($start, $identity);
@@ -66,7 +76,7 @@ final readonly class HandleCreateContainer
             return $this->recover($found, $marked);
         }
 
-        $transport = $this->credentials->resolve($stored, $input);
+        $transport = $this->authorizedTransport($stored, $input);
         $transport = $transport->withLabels($marked->labels);
         $this->locks->assertHeld($input->sessionId);
 
@@ -81,6 +91,17 @@ final readonly class HandleCreateContainer
 
             return $this->recover($found, $marked);
         }
+    }
+
+    private function authorizedTransport(StoredContainerStart $stored, SessionInput $input): ContainerStart
+    {
+        if ($stored->credential !== null) {
+            $turn = $this->credentials->turn($stored);
+
+            return $this->credentials->resolve($stored, $turn);
+        }
+
+        return $this->work->authorize($stored, $input);
     }
 
     private function recover(ContainerInspection $found, ContainerStart $marked): string

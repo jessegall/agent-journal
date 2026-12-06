@@ -80,6 +80,8 @@ final readonly class AgentContainerRegistration
         ],
     ];
 
+    public function __construct(private SessionWorkRegistration $work) {}
+
     public function register(RoutineRegistry $registry): void
     {
         $version = AgentContainerRoutine::VERSION;
@@ -106,5 +108,6 @@ final readonly class AgentContainerRegistration
             TurnInput::class,
             ContainerReference::class,
         );
+        $this->work->register($registry);
     }
 }

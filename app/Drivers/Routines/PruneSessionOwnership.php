@@ -14,14 +14,13 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\SourcedPredicateScope;
 use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(SessionTurn::class, [
-    new SourcedPredicateScope('boundTo', new EntryValue('command.containerId'), 'string'),
+    new SourcedPredicateScope('boundTo', new Bind('containerId'), 'string'),
 ])]
 
 final readonly class PruneSessionOwnership

@@ -35,6 +35,14 @@ final readonly class RoutineAdmission
         return $run;
     }
 
+    public function find(RoutineType $type, string $subjectKey): RoutineRun|null
+    {
+        $subject = new RoutineSubject($type, $subjectKey);
+        $reader = RoutineRecord::reader(ReadRoutineSubject::class, $subject);
+
+        return $reader->read()->getOrElse(null);
+    }
+
     private function assertCanSubmit(RoutineType $type, Data $input): void
     {
         if (! $this->queue->isEnabled()) {
@@ -57,9 +65,7 @@ final readonly class RoutineAdmission
      */
     private function existing(RoutineType $type, string $subjectKey, array $input): RoutineRun|null
     {
-        $subject = new RoutineSubject($type, $subjectKey);
-        $reader = RoutineRecord::reader(ReadRoutineSubject::class, 'subject', $subject);
-        $run = $reader->read()->getOrElse(null);
+        $run = $this->find($type, $subjectKey);
 
         if ($run !== null && ($run->version !== $type->version || RoutinePayload::canonical($run->input) !== $input)) {
             throw RoutinePayloadInvalid::forType($type->key());

@@ -10,13 +10,12 @@ use App\Resolvers\Bus\Scopes\RoutineReceiptScope;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\EntryValue;
 use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(RoutineCommandReceipt::class, [
-    new RoutineReceiptScope(new EntryValue('identity')),
+    new RoutineReceiptScope('selection'),
 ])]
 
 final readonly class ReadRoutineCommandReceipt

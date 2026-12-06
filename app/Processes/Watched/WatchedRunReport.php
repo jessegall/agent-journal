@@ -15,6 +15,7 @@ use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\RunEventType;
 use App\Processes\Enums\SegmentEndType;
+use App\Processes\Models\ProcessRun;
 use PhpOption\Option;
 
 /**
@@ -120,8 +121,9 @@ final class WatchedRunReport
     /**
      * The run was asked to stop before its command started, so it never starts.
      */
-    public function stoppedBeforeStart(string $reason): void
+    public function stoppedBeforeStart(ProcessRun $run): void
     {
+        $reason = (string) $run->stop_reason;
         $this->send([
             $this->event(RunEventType::SegmentStopped, ['reason' => $reason]),
             $this->runEvent(RunEventType::RunStopped, ['reason' => $reason]),

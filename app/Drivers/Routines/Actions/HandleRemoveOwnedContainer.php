@@ -13,10 +13,11 @@ use App\Docker\Contracts\DockerApi;
 use App\Docker\Dtos\ContainerInspection;
 use App\Docker\Support\ContainerDescriptor;
 use App\Drivers\Routines\Data\ContainerReference;
-use App\Drivers\Routines\Data\TurnInput;
+use App\Drivers\Routines\Data\SessionInput;
 use App\Drivers\Routines\RoutineContainerOwnership;
 use App\Drivers\Routines\TurnContainerCredential;
 use App\Drivers\Routines\TurnContainerPreparation;
+use App\Drivers\Routines\WorkContainerPreparation;
 use App\Sessions\SessionDriverLock;
 
 final readonly class HandleRemoveOwnedContainer
@@ -28,48 +29,45 @@ final readonly class HandleRemoveOwnedContainer
         private SessionDriverLock $locks,
         private TurnContainerCredential $credentials,
         private TurnContainerPreparation $preparation,
+        private WorkContainerPreparation $work,
+        private RemoveVerifiedContainer $remover,
     ) {}
 
     public function run(RemoveOwnedContainer $action): ActionResult
     {
         $container = $action->container;
-        $turn = $this->credentials->turn($container->start);
-        $this->locks->within($turn->sessionId, fn () => $this->remove($container, $turn));
+        $session = $container->start->session();
+        $this->locks->within($session->sessionId, fn () => $this->remove($container, $session));
 
         return ActionResult::returned(null);
     }
 
-    private function remove(ContainerReference $container, TurnInput $input): void
+    private function remove(ContainerReference $container, SessionInput $input): void
     {
-        $records = $this->preparation->read($input);
-        $turn = $records->turn()->getOrElse(null);
-
-        if ($turn !== null && $turn->container_id === $container->id) {
+        if ($this->wasPublished($container, $input)) {
             return;
         }
 
-        $found = $this->inspect($container);
+        $removed = $this->remover->remove($input->sessionId, fn () => $this->inspect($container));
 
-        if ($found === null) {
-            return;
-        }
-
-        if ($found->isRunning()) {
-            $this->docker->stopContainer($container->id);
-        }
-
-        $stopped = $this->inspect($container);
-
-        if ($stopped === null) {
-            return;
-        }
-
-        if ($stopped->isRunning()) {
+        if (! $removed) {
             throw RoutineActionFailed::withCode('container_stop_uncertain');
         }
+    }
 
-        $this->locks->assertHeld($input->sessionId);
-        $this->docker->removeStopped($container->id);
+    private function wasPublished(ContainerReference $container, SessionInput $input): bool
+    {
+        if ($container->start->credential !== null) {
+            $turn = $this->credentials->turn($container->start);
+            $records = $this->preparation->read($turn);
+            $owner = $records->turn()->getOrElse(null);
+
+            return $owner !== null && $owner->container_id === $container->id;
+        }
+
+        $session = $this->work->read($input)->getOrElse(null);
+
+        return $session !== null && $session->work_container_id === $container->id;
     }
 
     private function inspect(ContainerReference $container): ContainerInspection|null

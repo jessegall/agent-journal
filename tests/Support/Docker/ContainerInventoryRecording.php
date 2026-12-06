@@ -24,8 +24,18 @@ final readonly class ContainerInventoryRecording
     {
         $path = (string) parse_url($request->url(), PHP_URL_PATH);
 
-        if ($path === '/info') {
+        if ($path === '/info' || $path === '/build') {
             return $this->containers[0]->replay($request);
+        }
+
+        if ($path === '/containers/create') {
+            $available = array_find($this->containers, fn (AgentContainerRecording $container) => $container->creates === 0);
+
+            if ($available === null) {
+                throw new LogicException($path);
+            }
+
+            return $available->replay($request);
         }
 
         if ($path === '/containers/json') {
@@ -42,6 +52,20 @@ final readonly class ContainerInventoryRecording
             }
         }
 
-        throw new LogicException($path);
+        $inspection = $this->inspectionByName($path);
+
+        return $inspection->replay($request);
+    }
+
+    private function inspectionByName(string $path): AgentContainerRecording
+    {
+        if (! str_starts_with($path, '/containers/') || ! str_ends_with($path, '/json')) {
+            throw new LogicException($path);
+        }
+
+        $name = substr($path, strlen('/containers/'), -strlen('/json'));
+        $named = array_find($this->containers, fn (AgentContainerRecording $container) => $container->hasName($name));
+
+        return $named ?? new AgentContainerRecording();
     }
 }

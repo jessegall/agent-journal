@@ -27,7 +27,7 @@ final readonly class ReadRoutineOwnership
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::OPTIONAL), Bind('id')]
+        #[Resolve(Resolve::OPTIONAL), Bind('selection.id')]
         private RoutineEntryResolver $entry,
 
     ) {}

@@ -51,6 +51,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string|null $skill_generation_id
  * @property list<string> $skill_keys
  * @property string|null $container_id
+ * @property string|null $work_container_id
+ * @property int $work_container_generation
  * @property TurnStatus $turn_status
  * @property SessionStatus $status
  * @property CarbonImmutable|null $ended_at
@@ -86,7 +88,7 @@ final class AgentSession extends JournalModel
      *
      * @var array<string, mixed>
      */
-    protected $attributes = ['skill_keys' => '[]'];
+    protected $attributes = ['skill_keys' => '[]', 'work_container_generation' => 0];
 
     /**
      * @return array<string, string>
@@ -103,6 +105,7 @@ final class AgentSession extends JournalModel
             'profile_key' => StringValueCast::class.':'.ProfileKey::class,
             'driver_key' => StringValueCast::class.':'.DriverKey::class,
             'profile_revision' => 'integer',
+            'work_container_generation' => 'integer',
             'skill_keys' => 'array',
             'turn_status' => TurnStatus::class,
         ];
@@ -188,6 +191,32 @@ final class AgentSession extends JournalModel
     }
 
     // ----------[ Mutations ]----------
+
+    public function publishWorkContainer(string $containerId, int $generation): bool
+    {
+        if (! $this->isTakingTurns()) {
+            return false;
+        }
+
+        if ($this->work_container_id === $containerId) {
+            return in_array($this->work_container_generation, [$generation, $generation + 1], true);
+        }
+
+        if ($this->work_container_generation !== $generation) {
+            return false;
+        }
+
+        $this->recordWorkContainer($containerId);
+
+        return true;
+    }
+
+    private function recordWorkContainer(string $containerId): void
+    {
+        $this->work_container_id = $containerId;
+        $this->work_container_generation++;
+        $this->saveAndAssert();
+    }
 
     /**
      * Records the skills the session was handed at its first run, from the generation they were written from, and

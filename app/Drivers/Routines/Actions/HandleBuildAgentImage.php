@@ -6,9 +6,11 @@ namespace App\Drivers\Routines\Actions;
 
 use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
+use App\Bus\Routines\RoutineRecord;
 use App\Docker\Contracts\DockerApi;
 use App\Docker\Exceptions\ImageBuildFailed;
 use App\Drivers\AgentImageService;
+use App\Drivers\Routines\ReadWorkSession;
 use App\Drivers\Routines\TurnContainerPreparation;
 
 final readonly class HandleBuildAgentImage
@@ -21,8 +23,8 @@ final readonly class HandleBuildAgentImage
 
     public function run(BuildAgentImage $action): ActionResult
     {
-        $owner = $this->preparation->read($action->plan->turn);
-        $session = $owner->session()->getOrThrow(RoutineActionFailed::withCode('session_unavailable'));
+        $owner = RoutineRecord::reader(ReadWorkSession::class, $action);
+        $session = $owner->read()->getOrThrow(RoutineActionFailed::withCode('session_unavailable'));
         $driver = $this->preparation->driver($session);
         $image = $this->images->prepare($driver);
 

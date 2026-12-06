@@ -15,9 +15,9 @@ final readonly class RoutineRecord
      * @param  class-string<T>  $reader
      * @return T
      */
-    public static function reader(string $reader, string $key, object $scope): object
+    public static function reader(string $reader, object $scope): object
     {
-        $context = ResolverContext::of([$key => $scope]);
+        $context = ResolverContext::of(['command' => new RoutineReadInput($scope)]);
 
         return ResolverFactory::build($reader, $context);
     }
@@ -32,6 +32,6 @@ final readonly class RoutineRecord
     {
         $scope = new RoutineRecordId($id);
 
-        return self::reader($reader, 'command', $scope);
+        return self::reader($reader, $scope);
     }
 }

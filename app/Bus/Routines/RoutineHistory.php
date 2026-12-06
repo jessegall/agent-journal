@@ -148,7 +148,7 @@ final readonly class RoutineHistory
         }
 
         $selection = new AttemptSelection($action->input->dependsOn(), 1);
-        $attempt = RoutineRecord::reader(ReadRoutineAttempt::class, 'attempt', $selection)->read()->getOrElse(null);
+        $attempt = RoutineRecord::reader(ReadRoutineAttempt::class, $selection)->read()->getOrElse(null);
 
         return $attempt === null || $attempt->send_state !== SendStatus::Sending;
     }
@@ -188,6 +188,6 @@ final readonly class RoutineHistory
      */
     private function read(HistoryPosition $position): Option
     {
-        return RoutineRecord::reader(ReadRoutineEntry::class, 'position', $position)->read();
+        return RoutineRecord::reader(ReadRoutineEntry::class, $position)->read();
     }
 }

@@ -64,6 +64,6 @@ final readonly class RoutineUndo
      */
     private function select(UndoSelection $filter): Option
     {
-        return RoutineRecord::reader(ReadRoutineInverse::class, 'undo', $filter)->read();
+        return RoutineRecord::reader(ReadRoutineInverse::class, $filter)->read();
     }
 }

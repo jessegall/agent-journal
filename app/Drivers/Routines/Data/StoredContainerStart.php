@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace App\Drivers\Routines\Data;
 
+use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Bus\Routines\RoutineData;
+use App\Data\Attributes\Rules\TextList;
 use App\Docker\Dtos\ContainerStart;
+use App\Drivers\AgentContainerService;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Present;
 use Spatie\LaravelData\Data;
 
 final class StoredContainerStart extends Data implements RoutineData
@@ -20,10 +24,13 @@ final class StoredContainerStart extends Data implements RoutineData
     public function __construct(
         public readonly string $image,
         public readonly string $name,
+        #[Present, TextList]
         public readonly array $command,
+        #[Present]
         public readonly array $hosts,
-        #[DataCollectionOf(StoredMount::class)]
+        #[Present, DataCollectionOf(StoredMount::class)]
         public readonly array $mounts,
+        #[Present]
         public readonly array $labels,
         public readonly string|null $workingFolder,
         public readonly ContainerCredential|null $credential,
@@ -41,6 +48,17 @@ final class StoredContainerStart extends Data implements RoutineData
             'workingFolder' => $start->workingFolder,
             'credential' => $credential,
         ]);
+    }
+
+    public function session(): SessionInput
+    {
+        $id = $this->labels[AgentContainerService::SESSION_LABEL] ?? null;
+
+        if ($id === null) {
+            throw RoutineActionFailed::withCode('session_unavailable');
+        }
+
+        return SessionInput::from(['sessionId' => $id]);
     }
 
     public function digest(): string

@@ -24,7 +24,7 @@ final readonly class TurnContainerPreparation
 
     public function read(TurnInput $input): ReadTurnContainerStart
     {
-        return RoutineRecord::reader(ReadTurnContainerStart::class, 'command', $input);
+        return RoutineRecord::reader(ReadTurnContainerStart::class, $input);
     }
 
     public function driver(AgentSession $session): ContainerDriver

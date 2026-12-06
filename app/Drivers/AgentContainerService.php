@@ -592,7 +592,12 @@ final readonly class AgentContainerService
         return $this->startOf($driver, $run, $turn->id, $turn->container_name, $token, $projects);
     }
 
-    private static function workContainerName(AgentSession $session): string
+    public function routineWorkStart(ContainerDriver $driver, AgentSession $session): ContainerStart
+    {
+        return $this->workStartOf($driver, $session, self::workContainerName($session));
+    }
+
+    public static function workContainerName(AgentSession $session): string
     {
         return "journal-work-{$session->id}";
     }

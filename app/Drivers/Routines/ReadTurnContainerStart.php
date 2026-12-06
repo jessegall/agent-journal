@@ -22,10 +22,10 @@ final readonly class ReadTurnContainerStart
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::OPTIONAL), Bind]
+        #[Resolve(Resolve::OPTIONAL), Bind('selection.turnId')]
         private SessionTurnResolver $turn,
 
-        #[Resolve(Resolve::OPTIONAL), Bind]
+        #[Resolve(Resolve::OPTIONAL), Bind('selection.sessionId')]
         private AgentSessionResolver $session,
 
     ) {}

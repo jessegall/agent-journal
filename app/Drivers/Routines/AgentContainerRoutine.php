@@ -61,7 +61,7 @@ final class AgentContainerRoutine extends Routine
             if ($found->exists()) {
                 $container = yield self::execute(AdoptAgentContainer::from(['plan' => $plan, 'observation' => $found]));
             } else {
-                yield self::execute(BuildAgentImage::from(['plan' => $plan]));
+                yield self::execute(BuildAgentImage::from(['sessionId' => $input->sessionId]));
                 $container = yield self::execute(CreateContainer::from(['start' => $plan->start]));
             }
 

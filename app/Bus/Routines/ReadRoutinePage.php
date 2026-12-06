@@ -9,13 +9,12 @@ use App\Resolvers\Bus\RoutineRunResolver;
 use App\Resolvers\Bus\Scopes\RoutineScanScope;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\EntryValue;
 use Illuminate\Support\Collection;
 
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(RoutineRun::class, [
-    new RoutineScanScope(new EntryValue('page')),
+    new RoutineScanScope('selection'),
 ])]
 
 final readonly class ReadRoutinePage

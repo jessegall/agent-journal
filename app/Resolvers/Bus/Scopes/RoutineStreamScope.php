@@ -9,13 +9,10 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\SourcedScope;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\Scopes\Concerns\RestrictsBySourceValue;
-use App\Support\Resolver\Scopes\EntryValue;
 
 final readonly class RoutineStreamScope implements SourcedScope
 {
     use RestrictsBySourceValue;
-
-    public function __construct(public EntryValue $source) {}
 
     public function predicate(): string
     {

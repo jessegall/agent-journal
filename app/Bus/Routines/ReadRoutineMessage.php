@@ -10,13 +10,12 @@ use App\Resolvers\Bus\Scopes\RoutineUpdateMessageScope;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\EntryValue;
 use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(RoutineUpdate::class, [
-    new RoutineUpdateMessageScope(new EntryValue('message')),
+    new RoutineUpdateMessageScope('selection'),
 ])]
 
 final readonly class ReadRoutineMessage

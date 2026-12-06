@@ -10,13 +10,12 @@ use App\Resolvers\Bus\Scopes\RoutineStreamScope;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\EntryValue;
 use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(RoutineEntry::class, [
-    new RoutineStreamScope(new EntryValue('position')),
+    new RoutineStreamScope('selection'),
 ])]
 
 final readonly class ReadRoutineEntry

@@ -6,17 +6,17 @@ namespace App\Bus\Routines;
 
 use App\Bus\Routines\Models\RoutineAttempt;
 use App\Resolvers\Bus\RoutineAttemptResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\SourcedPredicateScope;
 use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(RoutineAttempt::class, [
-    new SourcedPredicateScope('unresolvedFor', new EntryValue('entry.id'), 'string'),
+    new SourcedPredicateScope('unresolvedFor', new Bind('selection.id'), 'string'),
 ])]
 
 final readonly class ReadUnresolvedRoutineAttempt

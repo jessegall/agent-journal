@@ -10,13 +10,12 @@ use App\Resolvers\Bus\Scopes\RoutineAttemptScope;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\EntryValue;
 use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(RoutineAttempt::class, [
-    new RoutineAttemptScope(new EntryValue('attempt')),
+    new RoutineAttemptScope('selection'),
 ])]
 
 final readonly class ReadRoutineAttempt

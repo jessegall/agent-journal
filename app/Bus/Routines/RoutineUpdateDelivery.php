@@ -49,7 +49,7 @@ final readonly class RoutineUpdateDelivery
     private function acceptedMessage(RoutineUpdate $update): RoutineUpdate
     {
         $message = $update->message();
-        $existing = RoutineRecord::reader(ReadRoutineMessage::class, 'message', $message)->read();
+        $existing = RoutineRecord::reader(ReadRoutineMessage::class, $message)->read();
         $failure = RoutineRegistrationInvalid::missing($message->key);
 
         return $existing->getOrThrow($failure);
@@ -130,6 +130,6 @@ final readonly class RoutineUpdateDelivery
      */
     private function select(UpdateSelection $selection): Option
     {
-        return RoutineRecord::reader(ReadRoutineUpdate::class, 'updates', $selection)->read();
+        return RoutineRecord::reader(ReadRoutineUpdate::class, $selection)->read();
     }
 }

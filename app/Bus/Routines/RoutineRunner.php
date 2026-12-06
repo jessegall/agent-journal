@@ -14,8 +14,6 @@ use App\Bus\Routines\Exceptions\RoutineUpdateCannotWait;
 use App\Bus\Routines\Models\RoutineRun;
 use App\Bus\Routines\Models\RoutineUpdate;
 use App\Support\Reflection\Contracts\ReflectorFactory;
-use App\Support\Resolver\ResolverContext;
-use App\Support\Resolver\ResolverFactory;
 use Closure;
 use Illuminate\Contracts\Container\Container;
 use Spatie\LaravelData\Data;
@@ -50,8 +48,7 @@ final readonly class RoutineRunner
 
     private function resumeLocked(RoutineRecordId $id): void
     {
-        $context = ResolverContext::of(['command' => $id]);
-        $claim = ResolverFactory::build(ClaimRoutineRun::class, $context);
+        $claim = RoutineRecord::reader(ClaimRoutineRun::class, $id);
         $claimed = $this->writer->write($claim->claim(...));
 
         if ($claimed->isEmpty()) {

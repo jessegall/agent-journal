@@ -72,7 +72,7 @@ final readonly class RoutineReceiptStore
      */
     private function find(ReceiptKey $key): Option
     {
-        $reader = RoutineRecord::reader(ReadRoutineCommandReceipt::class, 'identity', $key->identity);
+        $reader = RoutineRecord::reader(ReadRoutineCommandReceipt::class, $key->identity);
 
         return $reader->read();
     }

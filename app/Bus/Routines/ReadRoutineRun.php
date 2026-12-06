@@ -20,7 +20,7 @@ final readonly class ReadRoutineRun
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::OPTIONAL), Bind('id'), Lock]
+        #[Resolve(Resolve::OPTIONAL), Bind('selection.id'), Lock]
         private RoutineRunResolver $run,
 
     ) {}

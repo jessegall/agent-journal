@@ -10,13 +10,12 @@ use App\Resolvers\Bus\Scopes\RoutineUndoScope;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\EntryValue;
 use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(RoutineEntry::class, [
-    new RoutineUndoScope(new EntryValue('undo')),
+    new RoutineUndoScope('selection'),
 ])]
 
 final readonly class ReadRoutineInverse

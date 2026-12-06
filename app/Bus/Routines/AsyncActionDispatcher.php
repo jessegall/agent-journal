@@ -210,6 +210,6 @@ final readonly class AsyncActionDispatcher
      */
     private function read(AttemptSelection $selection): Option
     {
-        return RoutineRecord::reader(ReadRoutineAttempt::class, 'attempt', $selection)->read();
+        return RoutineRecord::reader(ReadRoutineAttempt::class, $selection)->read();
     }
 }

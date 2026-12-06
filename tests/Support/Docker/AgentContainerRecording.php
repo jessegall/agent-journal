@@ -32,6 +32,8 @@ final class AgentContainerRecording
 
     private string $state = 'missing';
 
+    private string|null $containerName = null;
+
     /** @var array<string, mixed> */
     private array $createRequest = [];
 
@@ -51,6 +53,7 @@ final class AgentContainerRecording
     public function existing(ContainerStart $start): void
     {
         $described = $start->described();
+        $this->containerName = $start->name;
         $this->createRequest = [
             'Labels' => $described->labels,
             'Image' => $start->image,
@@ -59,6 +62,16 @@ final class AgentContainerRecording
             'HostConfig' => ['Mounts' => []],
         ];
         $this->state = 'created';
+    }
+
+    public function exit(): void
+    {
+        $this->state = 'exited';
+    }
+
+    public function hasName(string $name): bool
+    {
+        return $this->state !== 'missing' && $this->containerName === $name;
     }
 
     public function replay(Request $request): mixed
@@ -81,6 +94,10 @@ final class AgentContainerRecording
     private function created(Request $request): mixed
     {
         $this->creates++;
+        $query = (string) parse_url($request->url(), PHP_URL_QUERY);
+        parse_str($query, $parameters);
+        $name = $parameters['name'] ?? null;
+        $this->containerName = is_string($name) ? $name : null;
         $this->createRequest = $request->data();
         $this->state = 'created';
 
@@ -88,7 +105,11 @@ final class AgentContainerRecording
             ($this->afterCreate)($request);
         }
 
-        return $this->response('create');
+        $record = self::record('create');
+        $body = json_decode($record['body'], true, flags: JSON_THROW_ON_ERROR);
+        $body['Id'] = $this->containerId;
+
+        return Http::response($body, $record['status']);
     }
 
     private function inspection(): mixed

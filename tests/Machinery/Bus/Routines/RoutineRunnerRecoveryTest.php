@@ -36,7 +36,7 @@ final class RoutineRunnerRecoveryTest extends TestCase
 {
     use CommitsHookRecords;
 
-    private const array TABLES = [
+    protected const array TABLES = [
         'workflows', 'workflow_history', 'routine_updates', 'routine_attempts', 'routine_command_receipts',
     ];
 
@@ -112,7 +112,7 @@ final class RoutineRunnerRecoveryTest extends TestCase
         $runner->resume($run->id);
         $this->assertDatabaseHas('routine_attempts', ['dispatch_state' => 'ready', 'send_state' => 'unsent']);
         $position = new HistoryPosition($run->id, HistoryPosition::MAIN, 0);
-        $reader = RoutineRecord::reader(ReadRoutineEntry::class, 'position', $position);
+        $reader = RoutineRecord::reader(ReadRoutineEntry::class, $position);
         $entry = $reader->read()->get();
 
         $fixture->holdSend(function (ActionIdentity $identity) use ($runner, $run): void {

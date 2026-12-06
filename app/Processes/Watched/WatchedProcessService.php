@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Processes\Watched;
 
 use App\Bus\JournalCommandDispatcher;
+use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Docker\Contracts\DockerApi;
 use App\Docker\Dtos\ExecStart;
 use App\Docker\Dtos\ExecState;
 use App\Docker\Exceptions\ExecStreamFailed;
 use App\Drivers\AgentContainerService;
 use App\Drivers\DriverService;
+use App\Drivers\Routines\Data\SessionInput;
+use App\Drivers\Routines\SessionWorkHost;
 use App\Processes\Data\PlanStep;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
@@ -72,6 +75,7 @@ final readonly class WatchedProcessService
         private ProcessFactory $processes,
         private StackTransaction $transaction,
         private AgentContainerService $containers,
+        private SessionWorkHost $work,
         private DriverService $drivers,
         #[Config('app.key')]
         private string $appKey,
@@ -117,7 +121,7 @@ final readonly class WatchedProcessService
         $report = $this->queueReport($run, $command);
 
         if ($run->refresh()->isStopRequested()) {
-            $report->stoppedBeforeStart((string) $run->stop_reason);
+            $report->stoppedBeforeStart($run);
 
             return;
         }
@@ -129,12 +133,36 @@ final readonly class WatchedProcessService
      * The work container of the session that started the run, started when it has none, so the command outlives the
      * agent's turn.
      */
-    private function workContainerIdOf(ProcessRun $run): string
+    private function workContainerIdOf(ProcessRun $run, WatchedRunReport $report): string|null
     {
-        $session = $this->session->one($run->watchingSessionId())->resolve();
+        $sessionId = $run->watchingSessionId();
+
+        if ($this->work->isEnabled()) {
+            return $this->awaitWorkContainer($run, $report, $sessionId);
+        }
+
+        $session = $this->session->one($sessionId)->resolve();
         $driver = $this->drivers->containerDriver($session->driver_key);
 
         return $this->containers->workContainerOf($driver, $session)->id;
+    }
+
+    private function awaitWorkContainer(ProcessRun $run, WatchedRunReport $report, string $sessionId): string|null
+    {
+        $input = SessionInput::from(['sessionId' => $sessionId]);
+
+        while (! $run->refresh()->isStopRequested()) {
+            $id = $this->work->request($input);
+
+            if ($id !== null) {
+                return $id;
+            }
+
+            $report->heartbeat();
+            sleep(self::HEARTBEAT_SECONDS);
+        }
+
+        return null;
     }
 
     /**
@@ -246,7 +274,20 @@ final readonly class WatchedProcessService
 
     private function watchExec(ProcessRun $run, PlanStep $command, WatchedRunReport $report): void
     {
-        $containerId = $this->workContainerIdOf($run);
+        try {
+            $containerId = $this->workContainerIdOf($run, $report);
+        } catch (RoutineActionFailed $failure) {
+            $report->failedToStart($failure->getMessage());
+
+            return;
+        }
+
+        if ($containerId === null || $run->refresh()->isStopRequested()) {
+            $report->stoppedBeforeStart($run);
+
+            return;
+        }
+
         $execId = $this->docker->createExec($containerId, ExecStart::watched($command->literalArguments()));
         $this->transaction->run(fn () => $run->recordExec($containerId, $execId));
 

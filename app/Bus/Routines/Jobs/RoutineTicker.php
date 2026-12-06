@@ -7,10 +7,9 @@ namespace App\Bus\Routines\Jobs;
 use App\Bus\Dtos\TransactionSetup;
 use App\Bus\Routines\ReadRoutinePage;
 use App\Bus\Routines\RoutineQueue;
+use App\Bus\Routines\RoutineRecord;
 use App\Bus\Routines\RoutineScanPage;
 use App\Bus\Transaction;
-use App\Support\Resolver\ResolverContext;
-use App\Support\Resolver\ResolverFactory;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
@@ -33,8 +32,7 @@ final class RoutineTicker implements ShouldQueue
         $page = new RoutineScanPage(null);
 
         do {
-            $context = ResolverContext::of(['page' => $page]);
-            $reader = ResolverFactory::build(ReadRoutinePage::class, $context);
+            $reader = RoutineRecord::reader(ReadRoutinePage::class, $page);
             $runs = $reader->read();
 
             foreach ($runs as $run) {

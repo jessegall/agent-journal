@@ -108,7 +108,7 @@ final readonly class RoutineContainerOwnership
     private function hasUnresolvedAttempt(RoutineEntry $entry): bool
     {
         $scope = new RoutineRecordId($entry->id);
-        $reader = RoutineRecord::reader(ReadUnresolvedRoutineAttempt::class, 'entry', $scope);
+        $reader = RoutineRecord::reader(ReadUnresolvedRoutineAttempt::class, $scope);
 
         return $reader->exists();
     }

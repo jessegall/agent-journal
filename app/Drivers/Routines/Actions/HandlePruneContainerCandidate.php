@@ -29,6 +29,7 @@ final readonly class HandlePruneContainerCandidate
         private ContainerOwnership $ownership,
         private RoutineContainerOwnership $routineOwnership,
         private HandleVerifyDockerDaemon $verify,
+        private RemoveVerifiedContainer $remover,
     ) {}
 
     public function run(PruneContainerCandidate $request): void
@@ -46,7 +47,7 @@ final readonly class HandlePruneContainerCandidate
             return;
         }
 
-        $this->checkLegacyCandidate($request, $sessionId);
+        $this->checkUnmarkedCandidate($request, $sessionId);
     }
 
     private function checkRoutineCandidate(PruneContainerCandidate $request, string $sessionId): void
@@ -58,7 +59,7 @@ final readonly class HandlePruneContainerCandidate
         }
     }
 
-    private function checkLegacyCandidate(PruneContainerCandidate $request, string $sessionId): void
+    private function checkUnmarkedCandidate(PruneContainerCandidate $request, string $sessionId): void
     {
         $candidate = $request->container;
 
@@ -132,24 +133,15 @@ final readonly class HandlePruneContainerCandidate
      */
     private function remove(ContainerSummary $candidate, string $sessionId, Closure $permitsRemoval): void
     {
-        $found = $this->inspect($candidate);
+        $this->remover->remove($sessionId, function () use ($candidate, $permitsRemoval): ContainerInspection|null {
+            $found = $this->inspect($candidate);
 
-        if ($found === null || ! $permitsRemoval($found)) {
-            return;
-        }
+            if ($found === null || ! $permitsRemoval($found)) {
+                return null;
+            }
 
-        if ($found->isRunning()) {
-            $this->docker->stopContainer($found->id);
-        }
-
-        $final = $this->inspect($candidate);
-
-        if ($final === null || $final->isRunning() || ! $permitsRemoval($final)) {
-            return;
-        }
-
-        $this->locks->assertHeld($sessionId);
-        $this->docker->removeStopped($final->id);
+            return $found;
+        });
     }
 
     private function canRemoveOwned(ContainerInspection $found, string $sessionId, string|null $runId): bool
