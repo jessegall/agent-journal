@@ -100,4 +100,22 @@ class SegmentRunResolver extends ModelResolver implements ResolvesRecordsContrac
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->endedUnassessedOf($run)->limit($limit));
     }
+
+    /**
+     * The canonical operation of the segment.
+     *
+     * @return SegmentRunResolver<string>
+     */
+    public static function operationOf(string $segmentRunId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readOperationOf($query, $segmentRunId));
+    }
+
+    /**
+     * @param  JournalBuilder<SegmentRun>  $query
+     */
+    private static function readOperationOf(JournalBuilder $query, string $segmentRunId): string
+    {
+        return (string) $query->whereKey($segmentRunId)->value('operation');
+    }
 }

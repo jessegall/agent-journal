@@ -36,6 +36,7 @@ use PhpOption\Option;
  * @method static ScopedRecords<ShareGatewayEndpoint, ShareGatewayEndpointResolver<ShareGatewayEndpoint> & RecordResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Option<ShareGatewayEndpoint>> & OptionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Collection<int, ShareGatewayEndpoint>> & CollectionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<LengthAwarePaginator<int, ShareGatewayEndpoint>> & PaginatorResolver<ShareGatewayEndpoint>> runningOfOtherRuns(string $runId)
  * @method static ScopedRecords<ShareGatewayEndpoint, ShareGatewayEndpointResolver<ShareGatewayEndpoint> & RecordResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Option<ShareGatewayEndpoint>> & OptionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Collection<int, ShareGatewayEndpoint>> & CollectionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<LengthAwarePaginator<int, ShareGatewayEndpoint>> & PaginatorResolver<ShareGatewayEndpoint>> openOfRun(string $runId)
  * @method static ScopedRecords<ShareGatewayEndpoint, ShareGatewayEndpointResolver<ShareGatewayEndpoint> & RecordResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Option<ShareGatewayEndpoint>> & OptionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Collection<int, ShareGatewayEndpoint>> & CollectionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<LengthAwarePaginator<int, ShareGatewayEndpoint>> & PaginatorResolver<ShareGatewayEndpoint>> heldBy(string $configurationId, int $version, string $runId)
+ * @method static ScopedRecords<ShareGatewayEndpoint, ShareGatewayEndpointResolver<ShareGatewayEndpoint> & RecordResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Option<ShareGatewayEndpoint>> & OptionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Collection<int, ShareGatewayEndpoint>> & CollectionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<LengthAwarePaginator<int, ShareGatewayEndpoint>> & PaginatorResolver<ShareGatewayEndpoint>> newestRunningOf(string $configurationId)
  */
 class ShareGatewayEndpointResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -133,5 +134,15 @@ class ShareGatewayEndpointResolver extends ModelResolver implements ResolvesReco
     private static function readNextVersionOf(JournalBuilder $query, ShareGatewayConfiguration $configuration): int
     {
         return (int) $query->ofConfiguration($configuration->id)->max('endpoint_version') + 1;
+    }
+
+    /**
+     * The revision's running endpoints, the newest version first.
+     *
+     * @return ScopedRecords<ShareGatewayEndpoint, ShareGatewayEndpointResolver<ShareGatewayEndpoint> & RecordResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Option<ShareGatewayEndpoint>> & OptionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Collection<int, ShareGatewayEndpoint>> & CollectionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<LengthAwarePaginator<int, ShareGatewayEndpoint>> & PaginatorResolver<ShareGatewayEndpoint>>
+     */
+    protected static function scopeNewestRunningOf(string $configurationId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofConfiguration($configurationId)->stillRunning()->newestVersionFirst());
     }
 }

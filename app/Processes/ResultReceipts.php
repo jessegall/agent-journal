@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Processes;
 
 use App\Bus\Contracts\ResultReceipts as ResultReceiptsContract;
+use App\Processes\Dtos\PublishedResult;
 use App\Processes\Models\ResultReceipt;
 use App\Resolvers\Processes\ResultReceiptResolver;
+use App\Resolvers\Processes\SegmentRunResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\Option;
 
@@ -15,19 +17,31 @@ use PhpOption\Option;
  */
 final readonly class ResultReceipts implements ResultReceiptsContract
 {
-    public function __construct(#[Resolver] private ResultReceiptResolver $resultReceiptResolver) {}
+    public function __construct(
+        #[Resolver]
+        private ResultReceiptResolver $resultReceiptResolver,
+        #[Resolver]
+        private SegmentRunResolver $segmentRunResolver,
+    ) {}
 
     public function find(string $receiptId): Option
     {
         $receipt = $this->resultReceiptResolver->current($receiptId)->optional()->resolve();
 
-        return $receipt->map(static fn (ResultReceipt $found) => $found->published());
+        return $receipt->map($this->publishedOf(...));
     }
 
     public function forSegment(string $runId): Option
     {
         $receipt = $this->resultReceiptResolver->currentOfSegment($runId)->optional()->resolve();
 
-        return $receipt->map(static fn (ResultReceipt $found) => $found->published());
+        return $receipt->map($this->publishedOf(...));
+    }
+
+    private function publishedOf(ResultReceipt $receipt): PublishedResult
+    {
+        $operation = $this->segmentRunResolver->operationOf($receipt->segment_run_id)->resolve();
+
+        return $receipt->published($operation);
     }
 }

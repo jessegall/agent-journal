@@ -122,17 +122,6 @@ final class ShareGatewayConfiguration extends JournalModel
     {
         return ShareGatewayConfigurationResource::from($this);
     }
-
-    /**
-     * Whether the newest running endpoint of this revision answers; null while none runs.
-     */
-    public function endpointHealth(): bool|null
-    {
-        $endpoint = ShareGatewayEndpoint::query()->ofConfiguration($this->id)->stillRunning()->newestVersionFirst()->first();
-
-        return $endpoint?->isHealthy();
-    }
-
     // ----------[ Answers ]----------
 
     /**

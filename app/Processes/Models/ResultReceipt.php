@@ -102,23 +102,14 @@ final class ResultReceipt extends JournalModel implements ProjectOwned
     /**
      * This receipt as another domain reads it.
      */
-    public function published(): PublishedResult
+    public function published(string $operation): PublishedResult
     {
         $publishedAt = $this->published_at->toImmutable();
 
-        return new PublishedResult($this->id, $this->process_run_id, $this->operation(), $this->outcome, $publishedAt);
+        return new PublishedResult($this->id, $this->process_run_id, $operation, $this->outcome, $publishedAt);
     }
 
     // ----------[ Answers ]----------
-
-    /**
-     * The canonical operation of the segment this receipt is the result of.
-     */
-    public function operation(): string
-    {
-        return SegmentRun::query()->whereKey($this->segment_run_id)->value('operation');
-    }
-
     // ----------[ Internals ]----------
 
     private function setVerifiedOutput(VerifiedOutput $verified, string $exitPolicyDigest): void

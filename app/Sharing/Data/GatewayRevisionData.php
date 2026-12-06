@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Sharing\Data;
 
+use App\Resolvers\Sharing\ShareGatewayEndpointResolver;
 use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Models\ShareGatewayConfiguration;
+use App\Sharing\Models\ShareGatewayEndpoint;
 use App\Sharing\Support\ShareGatewayRegistry;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -66,8 +68,18 @@ final class GatewayRevisionData extends Data
             'isDefault' => $configurationResource->isDefault,
             'isDisabled' => $configuration->isDisabled(),
             'setupProblems' => $gateways->setupProblemsOf($configuration),
-            'isHealthy' => $configuration->endpointHealth(),
+            'isHealthy' => self::endpointHealthOf($configuration),
             'dependentShares' => ShareResolver::openOf($configuration->id)->resolve(),
         ]);
+    }
+
+    /**
+     * Whether the newest running endpoint of this revision answers; null while none runs.
+     */
+    private static function endpointHealthOf(ShareGatewayConfiguration $configuration): bool|null
+    {
+        $endpoint = ShareGatewayEndpointResolver::newestRunningOf($configuration->id)->optional()->resolve();
+
+        return $endpoint->map(static fn (ShareGatewayEndpoint $running) => $running->isHealthy())->getOrElse(null);
     }
 }
