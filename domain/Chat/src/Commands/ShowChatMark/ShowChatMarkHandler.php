@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Commands\ProjectChatMark;
+namespace Domain\Chat\Commands\ShowChatMark;
 
 use App\Bus\Attributes\Atomic;
 use App\Support\Data\RecordIdentity;
@@ -11,8 +11,8 @@ use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
+use Domain\Chat\Commands\AutoDockSource\AutoDockSourceCommand;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
-use Domain\Chat\Commands\DockProjectedSource\DockProjectedSourceCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Commands\Support\RequiresActiveChat;
 use Domain\Chat\Dtos\MarkChange;
@@ -41,7 +41,7 @@ use PhpOption\Some;
  */
 
 #[Atomic]
-final readonly class ProjectChatMarkHandler extends ChatCommandHandler implements RequiresActiveChat
+final readonly class ShowChatMarkHandler extends ChatCommandHandler implements RequiresActiveChat
 {
     /**
      * @param  ChatResolver<Option<Chat>>  $chat
@@ -60,9 +60,9 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler implement
     ) {}
 
     /**
-     * @return Generator<int, DockProjectedSourceCommand|CreateChatMessageCommand, mixed, Option<RecordIdentity>>
+     * @return Generator<int, AutoDockSourceCommand|CreateChatMessageCommand, mixed, Option<RecordIdentity>>
      */
-    public function handle(ProjectChatMarkCommand $command): Generator
+    public function handle(ShowChatMarkCommand $command): Generator
     {
         $change = $command->change;
         $chat = $this->chat->resolve();
@@ -84,7 +84,7 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler implement
         }
 
         if ($change->docksSource() && ! $this->refreshes($change)) {
-            yield new DockProjectedSourceCommand($change->chatId(), DockIdentity::of($change->source), $change->recipient());
+            yield new AutoDockSourceCommand($change->chatId(), DockIdentity::of($change->source), $change->recipient());
             yield new CreateChatMessageCommand(
                 $change->chatId(),
                 $change->source,
