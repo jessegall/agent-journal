@@ -32,6 +32,7 @@ use PhpOption\Option;
  *
  * @method static ScopedRecords<DockEntry, DockEntryResolver<DockEntry> & RecordResolver<DockEntry>, DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry>, DockEntryResolver<Collection<int, DockEntry>> & CollectionResolver<DockEntry>, DockEntryResolver<LengthAwarePaginator<int, DockEntry>> & PaginatorResolver<DockEntry>> docked(Inbox $inbox, DockIdentity $source)
  * @method static ScopedRecords<DockEntry, DockEntryResolver<DockEntry> & RecordResolver<DockEntry>, DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry>, DockEntryResolver<Collection<int, DockEntry>> & CollectionResolver<DockEntry>, DockEntryResolver<LengthAwarePaginator<int, DockEntry>> & PaginatorResolver<DockEntry>> matching(Inbox $inbox, string $entryId, DockIdentity $source)
+ * @method static ScopedRecords<DockEntry, DockEntryResolver<DockEntry> & RecordResolver<DockEntry>, DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry>, DockEntryResolver<Collection<int, DockEntry>> & CollectionResolver<DockEntry>, DockEntryResolver<LengthAwarePaginator<int, DockEntry>> & PaginatorResolver<DockEntry>> ofSource(DockIdentity $source)
  */
 class DockEntryResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -61,5 +62,54 @@ class DockEntryResolver extends ModelResolver implements ResolvesRecordsContract
             ->inInbox($inbox)
             ->ofSource($source)
             ->whereKey($entryId));
+    }
+
+    /**
+     * Whether any chat docks the source.
+     *
+     * @return DockEntryResolver<bool>
+     */
+    public static function isSourceDocked(DockIdentity $source): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readIsSourceDocked($query, $source));
+    }
+
+    /**
+     * @param  JournalBuilder<DockEntry>  $query
+     */
+    private static function readIsSourceDocked(JournalBuilder $query, DockIdentity $source): bool
+    {
+        return $query->ofSource($source)->exists();
+    }
+
+    /**
+     * The ids of the inboxes that dock the source, at most the limit.
+     *
+     * @return DockEntryResolver<list<string>>
+     */
+    public static function inboxIdsDocking(DockIdentity $source, int $limit): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readInboxIdsDocking($query, $source, $limit));
+    }
+
+    /**
+     * @param  JournalBuilder<DockEntry>  $query
+     * @return list<string>
+     */
+    private static function readInboxIdsDocking(JournalBuilder $query, DockIdentity $source, int $limit): array
+    {
+        $inboxIds = $query->ofSource($source)->limit($limit)->pluck('inbox_id')->all();
+
+        return array_values(array_map(strval(...), $inboxIds));
+    }
+
+    /**
+     * The source's dock entries in every chat.
+     *
+     * @return ScopedRecords<DockEntry, DockEntryResolver<DockEntry> & RecordResolver<DockEntry>, DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry>, DockEntryResolver<Collection<int, DockEntry>> & CollectionResolver<DockEntry>, DockEntryResolver<LengthAwarePaginator<int, DockEntry>> & PaginatorResolver<DockEntry>>
+     */
+    protected static function scopeOfSource(DockIdentity $source): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofSource($source));
     }
 }

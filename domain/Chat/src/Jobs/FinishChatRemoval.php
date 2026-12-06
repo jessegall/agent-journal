@@ -12,6 +12,7 @@ use App\Inboxes\Models\Inbox;
 use App\Messages\Models\Message;
 use App\Messages\Models\Upload;
 use App\Records\LinkRemoval;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
@@ -41,7 +42,7 @@ final class FinishChatRemoval implements ShouldQueueAfterCommit
             fn (Collection $sessions) => $this->finishAll($stops, $sessions),
         );
 
-        if (AgentSession::query()->ofAgents($this->agentIds)->running()->exists()) {
+        if (AgentSessionResolver::isAnyRunningOf($this->agentIds)->resolve()) {
             throw ChatRemovalUnfinished::sessionStillRunning();
         }
 

@@ -39,6 +39,7 @@ use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Enums\DeliveryStatus;
 use Domain\Chat\Http\Resolvers\AgentDriversResolver;
 use Domain\Chat\Models\ChatMessage;
+use Domain\Chat\Resolvers\ChatMessageResolver;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Docking\DockPageReader;
 use Domain\Questions\Contracts\QuestionSummaryReader;
@@ -68,6 +69,8 @@ final readonly class ChatWindowReader
         private MessageResolver $messageResolver,
         #[Resolver]
         private InboxMemberResolver $inboxMemberResolver,
+        #[Resolver]
+        private ChatMessageResolver $chatMessageResolver,
     ) {}
 
     public function pageFor(ChatAgent|null $agent, Inbox $inbox): ConversationData
@@ -126,7 +129,7 @@ final readonly class ChatWindowReader
 
     public function entriesAfter(string $inboxId, string $afterId): ChatItemsPageData
     {
-        $cursor = ChatMessage::query()->ofInbox($inboxId)->findOrFail($afterId);
+        $cursor = $this->chatMessageResolver->inInboxWithId($inboxId, $afterId)->one()->resolve();
 
         $records = ChatMessage::query()->pageAfter($cursor)
             ->withSource()
@@ -142,7 +145,7 @@ final readonly class ChatWindowReader
 
     public function entriesAround(string $inboxId, string $anchorId): ChatItemsPageData
     {
-        $anchor = ChatMessage::query()->ofInbox($inboxId)->withSource()->findOrFail($anchorId);
+        $anchor = $this->chatMessageResolver->inInboxWithSource($inboxId, $anchorId)->one()->resolve();
         $half = intdiv(ChatMessage::PAGE_SIZE, 2);
         $before = ChatMessage::query()->pageBefore($inboxId, $anchor)->withSource()->limit($half + 1)->get();
         $after = ChatMessage::query()->pageAfter($anchor)->withSource()->limit($half + 1)->get();
@@ -430,7 +433,7 @@ final readonly class ChatWindowReader
             return null;
         }
 
-        return ChatMessage::query()->ofInbox($inboxId)->findOrFail($beforeId);
+        return $this->chatMessageResolver->inInboxWithId($inboxId, $beforeId)->one()->resolve();
     }
 
     /**

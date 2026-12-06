@@ -11,6 +11,7 @@ use App\Agents\Models\Agent;
 use App\Bus\Attributes\AtomicChildren;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use App\Inboxes\Models\Inbox;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Support\Lifecycle\AgentLockService;
 use App\Support\Resolver\Attributes\Resolver;
@@ -29,6 +30,8 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
         private Dispatcher $jobs,
         #[Resolver]
         private InboxMemberResolver $inboxMemberResolver,
+        #[Resolver]
+        private AgentResolver $agentResolver,
     ) {}
 
     /**
@@ -72,7 +75,7 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
 
             $locked[$agentId] = $this->locks->lockExclusive($agentId);
 
-            $childIds = Agent::query()->childrenOf([$agentId])->pluck('id')->all();
+            $childIds = $this->agentResolver->childIdsOf($agentId)->resolve();
             array_push($pending, ...$childIds);
         }
 

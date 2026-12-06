@@ -106,7 +106,8 @@ final readonly class ChatAgents
      */
     private function optionsOf(EloquentCollection $agents): array
     {
-        $sessions = AgentSession::query()->ofAgents($agents->modelKeys())->running()->get()->keyBy('agent_id');
+        $agentIds = array_values(array_map(strval(...), $agents->modelKeys()));
+        $sessions = $this->agentSessionResolver->runningOfAgents($agentIds)->many()->resolve()->keyBy('agent_id');
         $nextStarts = $this->nextStartsOf($agents);
         $read = [];
         $options = [];

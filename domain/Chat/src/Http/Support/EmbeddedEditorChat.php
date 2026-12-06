@@ -9,6 +9,8 @@ use App\Http\Accounts\AccountOwnerCheck;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
+use App\Resolvers\Profiles\ProfileResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Data\ScriptEditorChatData;
 
 final readonly class EmbeddedEditorChat
@@ -17,6 +19,8 @@ final readonly class EmbeddedEditorChat
         private CurrentActor $actors,
         private AccountOwnerCheck $access,
         private ScriptEditorChat $editor,
+        #[Resolver]
+        private ProfileResolver $profileResolver,
     ) {}
 
     public function conversation(string $record): ScriptEditorChatData|null
@@ -58,12 +62,8 @@ final readonly class EmbeddedEditorChat
             return null;
         }
 
-        $profile = Profile::query()->whereKey($record)->first();
+        $profile = $this->profileResolver->optionalById($record)->resolve();
 
-        if ($profile === null) {
-            return null;
-        }
-
-        return $profile->key;
+        return $profile->map(static fn (Profile $found) => $found->key)->getOrElse(null);
     }
 }

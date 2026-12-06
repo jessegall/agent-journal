@@ -8,6 +8,7 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRestart;
 use App\Projects\Dtos\ProjectOwner;
 use App\Resolvers\Agents\AgentResolver;
+use App\Resolvers\Agents\AgentRestartResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
@@ -22,7 +23,12 @@ use Domain\Chat\Support\Cards\ComposedCard;
  */
 final readonly class RestartDockableProvider implements DockableProvider
 {
-    public function __construct(#[Resolver] private AgentResolver $agentResolver) {}
+    public function __construct(
+        #[Resolver]
+        private AgentResolver $agentResolver,
+        #[Resolver]
+        private AgentRestartResolver $agentRestartResolver,
+    ) {}
 
     public function requireReadable(DockDefinition $definition, string $id): Dockable
     {
@@ -41,7 +47,7 @@ final readonly class RestartDockableProvider implements DockableProvider
     {
         $cards = [];
 
-        foreach (AgentRestart::query()->whereKey($ids)->get() as $restart) {
+        foreach ($this->agentRestartResolver->manyById(...$ids)->resolve() as $restart) {
             $docked = new DockedRestart($restart);
             $cards[] = new ComposedCard($docked->identifyFor($definition), $docked->composeDockCard($context));
         }
@@ -51,8 +57,8 @@ final readonly class RestartDockableProvider implements DockableProvider
 
     private function restartOf(DockDefinition $definition, string $id): AgentRestart
     {
-        $unavailable = DockSourceUnavailable::throwing()->of($definition->type, $id);
+        $unavailable = DockSourceUnavailable::of($definition->type, $id);
 
-        return AgentRestart::query()->whereKey($id)->firstOr($unavailable);
+        return $this->agentRestartResolver->ofId($id)->refusing($unavailable)->one()->resolve();
     }
 }

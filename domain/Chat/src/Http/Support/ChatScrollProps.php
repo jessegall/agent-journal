@@ -25,7 +25,7 @@ use Domain\Chat\Http\Pages\Chat\Resolvers\ChatHistoryResolver;
 use Domain\Chat\Http\Pages\Chat\Resolvers\DockCardsResolver;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Requests\ChatScrollRequest;
-use Domain\Chat\Models\ChatMessage;
+use Domain\Chat\Resolvers\ChatMessageResolver;
 use Domain\Chat\Support\ChatCatalogue;
 use Domain\Chat\Support\Docking\DockPageReader;
 use Inertia\Inertia;
@@ -49,6 +49,8 @@ final readonly class ChatScrollProps
         private LivePageProps $live,
         #[Resolver]
         private InboxResolver $inboxResolver,
+        #[Resolver]
+        private ChatMessageResolver $chatMessageResolver,
     ) {}
 
     public function scopes(): ChatScrollScopesData
@@ -165,7 +167,7 @@ final readonly class ChatScrollProps
         $boundary = $position->entryId ?? $anchor;
 
         if ($boundary !== null
-            && ! ChatMessage::query()->ofInbox($descriptor->inboxId)->whereKey($boundary)->exists()) {
+            && ! $this->chatMessageResolver->isInInbox($descriptor->inboxId, $boundary)->resolve()) {
             return $this->failure(ScrollReadStatus::Expired);
         }
 

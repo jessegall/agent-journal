@@ -305,4 +305,25 @@ class AgentResolver extends ModelResolver implements ResolvesRecordsContract
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->oldestFirst());
     }
+
+    /**
+     * The ids of the agent's children.
+     *
+     * @return AgentResolver<list<string>>
+     */
+    public static function childIdsOf(string $agentId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readChildIdsOf($query, $agentId));
+    }
+
+    /**
+     * @param  JournalBuilder<Agent>  $query
+     * @return list<string>
+     */
+    private static function readChildIdsOf(JournalBuilder $query, string $agentId): array
+    {
+        $childIds = $query->childrenOf([$agentId])->pluck('id')->all();
+
+        return array_values(array_map(strval(...), $childIds));
+    }
 }

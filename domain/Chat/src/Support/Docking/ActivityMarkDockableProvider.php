@@ -14,6 +14,7 @@ use Domain\Chat\Contracts\Docking\DockableProvider;
 use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Exceptions\DockSourceUnavailable;
 use Domain\Chat\Models\ActivityMark;
+use Domain\Chat\Resolvers\ActivityMarkResolver;
 use Domain\Chat\Support\Cards\ComposedCard;
 use Domain\Chat\Support\Marks\MarkContents;
 
@@ -22,7 +23,13 @@ use Domain\Chat\Support\Marks\MarkContents;
  */
 final readonly class ActivityMarkDockableProvider implements DockableProvider
 {
-    public function __construct(private MarkContents $contents, #[Resolver] private AgentResolver $agentResolver) {}
+    public function __construct(
+        private MarkContents $contents,
+        #[Resolver]
+        private AgentResolver $agentResolver,
+        #[Resolver]
+        private ActivityMarkResolver $activityMarkResolver,
+    ) {}
 
     public function requireReadable(DockDefinition $definition, string $id): Dockable
     {
@@ -42,7 +49,7 @@ final readonly class ActivityMarkDockableProvider implements DockableProvider
     {
         $cards = [];
 
-        foreach (ActivityMark::query()->whereKey($ids)->limit(count($ids))->get() as $mark) {
+        foreach ($this->activityMarkResolver->manyById(...$ids)->resolve() as $mark) {
             $docked = new DockedActivityMark($mark, $this->contents);
             $cards[] = new ComposedCard($docked->identifyFor($definition), $docked->composeDockCard($context));
         }
@@ -52,8 +59,8 @@ final readonly class ActivityMarkDockableProvider implements DockableProvider
 
     private function markOf(DockDefinition $definition, string $id): ActivityMark
     {
-        $unavailable = DockSourceUnavailable::throwing()->of($definition->type, $id);
+        $unavailable = DockSourceUnavailable::of($definition->type, $id);
 
-        return ActivityMark::query()->whereKey($id)->firstOr($unavailable);
+        return $this->activityMarkResolver->ofId($id)->refusing($unavailable)->one()->resolve();
     }
 }

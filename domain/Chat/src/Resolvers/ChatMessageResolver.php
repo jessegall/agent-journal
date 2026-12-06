@@ -38,6 +38,8 @@ use PhpOption\Option;
  * @method static ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>> forQuestion(string $questionId)
  * @method static ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>> forEvent(AuthoredModel $record)
  * @method static ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>> newestInInbox(string $inboxId)
+ * @method static ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>> inInboxWithId(string $inboxId, string $entryId)
+ * @method static ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>> inInboxWithSource(string $inboxId, string $entryId)
  */
 class ChatMessageResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -104,5 +106,43 @@ class ChatMessageResolver extends ModelResolver implements ResolvesRecordsContra
     protected static function scopeNewestInInbox(string $inboxId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->newestInInbox($inboxId));
+    }
+
+    /**
+     * Whether the entry is still in the inbox's chat.
+     *
+     * @return ChatMessageResolver<bool>
+     */
+    public static function isInInbox(string $inboxId, string $entryId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readIsInInbox($query, $inboxId, $entryId));
+    }
+
+    /**
+     * @param  JournalBuilder<ChatMessage>  $query
+     */
+    private static function readIsInInbox(JournalBuilder $query, string $inboxId, string $entryId): bool
+    {
+        return $query->ofInbox($inboxId)->whereKey($entryId)->exists();
+    }
+
+    /**
+     * The inbox's chat entry with this id.
+     *
+     * @return ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>>
+     */
+    protected static function scopeInInboxWithId(string $inboxId, string $entryId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofInbox($inboxId)->whereKey($entryId));
+    }
+
+    /**
+     * The inbox's chat entry with this id, with its source.
+     *
+     * @return ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>>
+     */
+    protected static function scopeInInboxWithSource(string $inboxId, string $entryId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofInbox($inboxId)->withSource()->whereKey($entryId));
     }
 }
