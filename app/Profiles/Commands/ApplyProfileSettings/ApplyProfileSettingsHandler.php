@@ -11,10 +11,9 @@ use App\Profiles\Data\ProfileActivation;
 use App\Profiles\Data\ProfileSettingsData;
 use App\Profiles\Data\ProfileSkillChange;
 use App\Profiles\Dtos\ProfileSettingsAmendment;
-use App\Profiles\Models\ProfileDraft;
+use App\Profiles\ProfileDraftService;
 use App\Profiles\ProfileProposal;
 use App\Profiles\ProfileSettingsService;
-use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\Scopes\ProfileKeyScope;
 use App\Skills\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
@@ -28,8 +27,7 @@ final readonly class ApplyProfileSettingsHandler implements CommandHandler
         private ProfileSettingsService $settings,
         #[Resolver]
         private ProfileResolver $profileResolver,
-        #[Resolver]
-        private ProfileDraftResolver $profileDraftResolver,
+        private ProfileDraftService $profileDrafts,
     ) {}
 
     /**
@@ -37,8 +35,7 @@ final readonly class ApplyProfileSettingsHandler implements CommandHandler
      */
     public function handle(ApplyProfileSettingsCommand $command): Generator
     {
-        ProfileDraft::createForKeys([$command->profile->key]);
-        $draft = $this->profileDraftResolver->lockedFor($command->profile)->resolve();
+        $draft = $this->profileDrafts->lockedDraftOf($command->profile);
         $settings = $draft->settingsAt($command->settingsVersion, $command->activeRevision);
         $profile = $this->profileResolver->withScope(new ProfileKeyScope($command->profile))->locked()->one()->resolve();
         $this->settings->assertCanSave($profile, $command->activeRevision, $settings);

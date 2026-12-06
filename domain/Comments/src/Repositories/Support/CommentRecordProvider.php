@@ -68,16 +68,7 @@ final readonly class CommentRecordProvider implements RecordProvider
         $targets = $this->commentResolver->targetsAmong($requestedIds)->many()->resolve();
 
         $visibleTargets = $this->visibleTargets($targets);
-
-        $shownComments = $targets->filter(
-            fn (Comment $comment) => isset($visibleTargets[$comment->target_type.' '.$comment->target_id]),
-        );
-
-        $shown = array_values($shownComments->map(static fn (Comment $comment) => $comment->id)->all());
-
-        $anchored = $this->commentResolver->anchoredAmong($shown)->many()->resolve();
-        $comments = $anchored->keyBy('id');
-
+        $comments = $this->shownCommentsOf($targets, $visibleTargets);
         $cards = [];
 
         foreach ($records as $record) {
@@ -89,6 +80,25 @@ final readonly class CommentRecordProvider implements RecordProvider
         }
 
         return $cards;
+    }
+
+    /**
+     * The comments on targets the viewer sees, with their anchors, keyed by id.
+     *
+     * @param  Collection<int, Comment>  $targets
+     * @param  array<string, RecordCard>  $visibleTargets
+     * @return Collection<string, Comment>
+     */
+    private function shownCommentsOf(Collection $targets, array $visibleTargets): Collection
+    {
+        $shownComments = $targets->filter(
+            fn (Comment $comment) => isset($visibleTargets[$comment->target_type.' '.$comment->target_id]),
+        );
+
+        $shown = array_values($shownComments->map(static fn (Comment $comment) => $comment->id)->all());
+        $anchored = $this->commentResolver->anchoredAmong($shown)->many()->resolve();
+
+        return $anchored->keyBy('id');
     }
 
     /**

@@ -42,17 +42,29 @@ final readonly class RestartAgentHandler implements CommandHandler
             return null;
         }
 
-        $session = $live->get();
+        $open = $this->agentRestartResolver->openOfAgent($command->agentId)->optional()->resolve();
 
-        $found = $this->agentRestartResolver->openOfAgent($command->agentId)->optional()->resolve();
-
-        if ($found->isDefined()) {
-            $open = $found->get();
-            $open->widen($command->projectChange, ...$command->settings);
-
-            return $open->id;
+        if ($open->isDefined()) {
+            return $this->widened($open->get(), $command);
         }
 
+        return yield from $this->restart($live->get(), $command);
+    }
+
+    private function widened(AgentRestart $open, RestartAgentCommand $command): string
+    {
+        $open->widen($command->projectChange, ...$command->settings);
+
+        return $open->id;
+    }
+
+    /**
+     * A new restart of the session, applied at once when no turn is live, else when the live turn ends.
+     *
+     * @return Generator<int, ApplyAgentRestartCommand, mixed, string>
+     */
+    private function restart(AgentSession $session, RestartAgentCommand $command): Generator
+    {
         $turn = $this->sessionTurnResolver->liveOf($session->id)->optional()->resolve();
         $restart = AgentRestart::create($session, $turn, $command->projectChange, ...$command->settings);
 

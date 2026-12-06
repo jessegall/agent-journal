@@ -47,6 +47,23 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
         $owner = $command->dispatchedBy();
         $this->assertConfigurable($command, $owner);
 
+        $configuration = $this->newConfiguration($command);
+
+        if ($command->makesDefault) {
+            yield new SetDefaultShareGatewayCommand($configuration->id);
+            $configuration->refresh();
+        }
+
+        yield new RecordShareAuditCommand(ShareAuditType::GatewayChanged, 'configured');
+
+        return $configuration->to_configuration;
+    }
+
+    /**
+     * The gateway's next configuration revision, of the installation's sharing.
+     */
+    private function newConfiguration(ConfigureShareGatewayCommand $command): ShareGatewayConfiguration
+    {
         $settings = new GatewaySettings(
             $command->gatewayKey,
             $command->executableVersion,
@@ -58,16 +75,8 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
 
         ShareInstallation::create();
         $version = $this->shareGatewayConfigurationResolver->nextVersionOf($settings->gatewayKey)->resolve();
-        $configuration = ShareGatewayConfiguration::create($settings, $version);
 
-        if ($command->makesDefault) {
-            yield new SetDefaultShareGatewayCommand($configuration->id);
-            $configuration->refresh();
-        }
-
-        yield new RecordShareAuditCommand(ShareAuditType::GatewayChanged, 'configured');
-
-        return $configuration->to_configuration;
+        return ShareGatewayConfiguration::create($settings, $version);
     }
 
     private function assertConfigurable(ConfigureShareGatewayCommand $command, ActorReference $owner): void

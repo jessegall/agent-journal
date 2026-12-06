@@ -55,9 +55,17 @@ final class ResolverClassesTest extends TestCase
         return $faults;
     }
 
+    /**
+     * Whether the name is an interface: a contract resolvers implement, never a resolver of its own.
+     */
+    private static function isContract(string $class): bool
+    {
+        return Reflector::exists($class) && Reflector::of($class)->isInterface();
+    }
+
     private static function resolvesOneValue(string $class): bool
     {
-        if ($class === Resolver::class || $class === ModelResolver::class || Reflector::of($class)->isInterface()) {
+        if ($class === Resolver::class || $class === ModelResolver::class || self::isContract($class)) {
             return true;
         }
 
@@ -70,7 +78,7 @@ final class ResolverClassesTest extends TestCase
         }
 
         $type = Reflector::of($class);
-        $declared = array_filter($type->methods(), fn (ReflectedMethod $method) => self::isOwnAnswer($type, $method));
+        $declared = array_filter($type->methods(), fn (ReflectedMethod $method) => self::isResolvingMethod($type, $method));
         $names = array_values(array_map(fn (ReflectedMethod $method) => $method->name(), $declared));
 
         return $names === ['resolve'] && $type->method('resolve')->parameters() === [];
@@ -82,7 +90,7 @@ final class ResolverClassesTest extends TestCase
      *
      * @param  Reflector<object>  $type
      */
-    private static function isOwnAnswer(Reflector $type, ReflectedMethod $method): bool
+    private static function isResolvingMethod(Reflector $type, ReflectedMethod $method): bool
     {
         if (! $method->isPublic() || $method->isStatic() || in_array($method->name(), ['__construct', '__invoke'], true)) {
             return false;

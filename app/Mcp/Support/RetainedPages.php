@@ -50,11 +50,7 @@ final readonly class RetainedPages
      */
     public function resolve(string $pageId, int $offset, Closure $read): RetainedEntries
     {
-        $now = CarbonImmutable::now();
-        $stale = ContinuationStale::expired();
-        $page = $this->retainedPageResolver->unexpiredWithId($pageId, $now)->refusing($stale)->one()->resolve();
-
-        $references = array_slice($page->references, $offset);
+        $references = array_slice($this->unexpiredPage($pageId)->references, $offset);
         $found = $read($references);
         $visibleRecords = [];
         $offsets = [];
@@ -69,5 +65,16 @@ final readonly class RetainedPages
         }
 
         return new RetainedEntries($visibleRecords, $offsets, count($references) - count($visibleRecords));
+    }
+
+    /**
+     * @throws ContinuationStale when the page expired or was never kept
+     */
+    private function unexpiredPage(string $pageId): RetainedPage
+    {
+        $now = CarbonImmutable::now();
+        $stale = ContinuationStale::expired();
+
+        return $this->retainedPageResolver->unexpiredWithId($pageId, $now)->refusing($stale)->one()->resolve();
     }
 }

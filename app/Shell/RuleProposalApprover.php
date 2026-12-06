@@ -65,14 +65,27 @@ final readonly class RuleProposalApprover
         $classification = $this->classificationFor($proposal, $declaration, $approval);
         $request = $proposal->shellRequest()->locked()->first();
 
-        $number = $this->ruleRevisionResolver->nextRevisionOf($proposal->project, $declaration->payload)->resolve();
-        $approved = RuleRevision::create($declaration, $proposal->project, $approver, $approval->readers, [], $number);
+        $approved = $this->approvedRevision($proposal, $declaration, $approval, $approver);
         $this->activateProposal($proposal, $classification, $approved, $approval);
         $this->approveRequest($request, $declaration->payload);
 
         $this->replies->afterCommit(RuleActivated::forRevision($approved, $approval->reason));
 
         return ApprovalReceipt::of($approved);
+    }
+
+    /**
+     * The rule's next revision in the project, as the owner approved it.
+     */
+    private function approvedRevision(
+        RuleProposal $proposal,
+        RuleProposalRevision $declaration,
+        OwnerApproval $approval,
+        ActorReference $approver,
+    ): RuleRevision {
+        $number = $this->ruleRevisionResolver->nextRevisionOf($proposal->project, $declaration->payload)->resolve();
+
+        return RuleRevision::create($declaration, $proposal->project, $approver, $approval->readers, [], $number);
     }
 
     /**

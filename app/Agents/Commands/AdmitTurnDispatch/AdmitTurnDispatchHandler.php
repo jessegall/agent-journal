@@ -43,8 +43,17 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
             return false;
         }
 
-        $dispatch = $found->get();
+        return yield from $this->admit($found->get());
+    }
 
+    /**
+     * Admits the held dispatch's turn: a turn already reserved stands, a turn already started or a dispatch with no
+     * request finishes it, and otherwise the turn is prepared.
+     *
+     * @return Generator<int, PrepareAgentTurnCommand, TurnAdmission, bool>
+     */
+    private function admit(TurnDispatch $dispatch): Generator
+    {
         $turn = $this->sessionTurnResolver->ofRequest($dispatch->id)->optional()->resolve();
         $reserved = $turn->filter(static fn (SessionTurn $started) => $started->status === SessionTurnStatus::Reserved);
 

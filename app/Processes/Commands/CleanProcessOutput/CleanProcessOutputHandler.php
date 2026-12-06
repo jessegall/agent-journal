@@ -43,10 +43,8 @@ final readonly class CleanProcessOutputHandler implements CommandHandler
 
         $this->assertRunsEnded($runs);
 
-        $runIds = array_values($runs->map(static fn (ProcessRun $run) => $run->id)->all());
-        $segments = $this->segmentRunResolver->ofRunsAtMost($runIds, 5_000)->many()->resolve();
-        $segmentIds = array_values($segments->map(static fn (SegmentRun $segment) => $segment->id)->all());
-        $chunks = $this->outputChunkResolver->ofSegmentRunsAtMost($segmentIds, 100_000)->many()->resolve();
+        $segments = $this->segmentsOf($runs);
+        $chunks = $this->chunksOf($segments);
 
         $preview = $this->preview($runs, $segments, $chunks, ! $command->isPreview);
 
@@ -57,6 +55,28 @@ final readonly class CleanProcessOutputHandler implements CommandHandler
         $this->removeCapture($segments, $chunks);
 
         return $preview;
+    }
+
+    /**
+     * @param  Collection<int, ProcessRun>  $runs
+     * @return Collection<int, SegmentRun>
+     */
+    private function segmentsOf(Collection $runs): Collection
+    {
+        $runIds = array_values($runs->map(static fn (ProcessRun $run) => $run->id)->all());
+
+        return $this->segmentRunResolver->ofRunsAtMost($runIds, 5_000)->many()->resolve();
+    }
+
+    /**
+     * @param  Collection<int, SegmentRun>  $segments
+     * @return Collection<int, OutputChunk>
+     */
+    private function chunksOf(Collection $segments): Collection
+    {
+        $segmentIds = array_values($segments->map(static fn (SegmentRun $segment) => $segment->id)->all());
+
+        return $this->outputChunkResolver->ofSegmentRunsAtMost($segmentIds, 100_000)->many()->resolve();
     }
 
     /** @param Collection<int, ProcessRun> $runs */

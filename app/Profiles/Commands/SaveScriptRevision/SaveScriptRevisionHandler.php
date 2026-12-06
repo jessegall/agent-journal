@@ -7,8 +7,7 @@ namespace App\Profiles\Commands\SaveScriptRevision;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
-use App\Profiles\Models\ProfileDraft;
-use App\Resolvers\Profiles\ProfileDraftResolver;
+use App\Profiles\ProfileDraftService;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
@@ -17,8 +16,7 @@ use Generator;
 final readonly class SaveScriptRevisionHandler implements CommandHandler
 {
     public function __construct(
-        #[Resolver]
-        private ProfileDraftResolver $profileDraftResolver,
+        private ProfileDraftService $profileDrafts,
         #[Resolver]
         private ProfileResolver $profileResolver,
     ) {}
@@ -29,8 +27,7 @@ final readonly class SaveScriptRevisionHandler implements CommandHandler
     public function handle(SaveScriptRevisionCommand $command): Generator
     {
         $this->profileResolver->lockedForScriptWork($command->profile, $command->dispatchedBy())->resolve();
-        ProfileDraft::createForKeys([$command->profile->key]);
-        $draft = $this->profileDraftResolver->lockedFor($command->profile)->resolve();
+        $draft = $this->profileDrafts->lockedDraftOf($command->profile);
         $draft->assertWorkingVersion($command->workingVersion);
 
         return yield new SaveProfileDraftCommand(

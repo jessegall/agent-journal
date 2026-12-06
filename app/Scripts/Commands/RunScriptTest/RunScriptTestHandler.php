@@ -9,7 +9,7 @@ use App\Drivers\ScriptTest\ScriptRecordings;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\ProfileDraft;
-use App\Resolvers\Profiles\ProfileDraftResolver;
+use App\Profiles\ProfileDraftService;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Scripts\Contracts\ScriptChecker;
 use App\Scripts\Data\ScriptSource;
@@ -28,8 +28,7 @@ final readonly class RunScriptTestHandler implements CommandHandler
         private ScriptEventFactory $events,
         private ScriptRecordings $recordings,
         private ScriptExampleLibrary $examples,
-        #[Resolver]
-        private ProfileDraftResolver $profileDraftResolver,
+        private ProfileDraftService $profileDrafts,
         #[Resolver]
         private ProfileResolver $profileResolver,
     ) {}
@@ -37,8 +36,7 @@ final readonly class RunScriptTestHandler implements CommandHandler
     public function handle(RunScriptTestCommand $command): ScriptTestRunReceipt
     {
         $this->profileResolver->lockedForScriptWork($command->profile, $command->dispatchedBy())->resolve();
-        ProfileDraft::createForKeys([$command->profile->key]);
-        $draft = $this->profileDraftResolver->lockedFor($command->profile)->resolve();
+        $draft = $this->profileDrafts->lockedDraftOf($command->profile);
         $draft->assertWorkingVersion($command->workingVersion);
         $snapshot = $this->profiles->snapshotFor($command->profile);
         $source = $this->sourceFor($draft, $command);

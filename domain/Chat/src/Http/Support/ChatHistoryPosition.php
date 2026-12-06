@@ -17,13 +17,13 @@ final readonly class ChatHistoryPosition
     public static function read(string $token): self|null
     {
         if (str_starts_with($token, self::LATER)) {
-            $entryId = substr($token, strlen(self::LATER));
+            $entryId = Str::after($token, self::LATER);
 
             return self::of($entryId, true);
         }
 
         if (str_starts_with($token, self::EARLIER)) {
-            $entryId = substr($token, strlen(self::EARLIER));
+            $entryId = Str::after($token, self::EARLIER);
 
             return self::of($entryId, false);
         }

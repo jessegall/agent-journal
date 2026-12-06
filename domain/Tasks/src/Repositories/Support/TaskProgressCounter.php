@@ -42,7 +42,8 @@ final readonly class TaskProgressCounter implements TaskProgressCounterContract
     public function progressOfPlaced(array $ids): TaskProgress
     {
         $statuses = $this->taskResolver->statusesById($ids)->resolve();
-        $countByState = array_count_values(array_map(fn (TaskStatus $status) => $status->value, $statuses));
+        $states = array_map(fn (TaskStatus $status) => $status->value, $statuses);
+        $countByState = array_count_values($states);
 
         return self::progressOfStates($countByState);
     }

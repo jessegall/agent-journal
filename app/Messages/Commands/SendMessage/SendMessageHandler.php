@@ -58,14 +58,7 @@ final readonly class SendMessageHandler implements CommandHandler
     {
         $sender = $command->dispatchedBy();
         $inbox = $this->inboxFor($command->inboxId, $sender);
-
-        $target = $this->target($command, $inbox);
-
-        $number = $inbox->takeMessageNumber();
-
-        $driverKey = $this->senderDriverKey($sender);
-        $message = Message::create($inbox, $number, $sender, $command->body, $target, $command->purpose, $driverKey);
-        $messageId = $message->getKey();
+        $messageId = $this->newMessage($command, $inbox, $sender)->getKey();
 
         if (! $command->purpose->wakesReaders()) {
             return $messageId;
@@ -74,6 +67,18 @@ final readonly class SendMessageHandler implements CommandHandler
         yield from $this->attentionRequests($inbox, $sender, $messageId);
 
         return $messageId;
+    }
+
+    /**
+     * The message, numbered next in its inbox.
+     */
+    private function newMessage(SendMessageCommand $command, Inbox $inbox, ActorReference $sender): Message
+    {
+        $target = $this->target($command, $inbox);
+        $number = $inbox->takeMessageNumber();
+        $driverKey = $this->senderDriverKey($sender);
+
+        return Message::create($inbox, $number, $sender, $command->body, $target, $command->purpose, $driverKey);
     }
 
     private function inboxFor(string $inboxId, ActorReference $actor): Inbox

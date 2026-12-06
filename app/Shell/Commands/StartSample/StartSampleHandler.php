@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\StartSample;
 
+use App\Shell\Models\EvidencePermit;
+use App\Shell\Models\ShellRequest;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\EvidenceRuns;
 use App\Resolvers\Shell\EvidencePermitResolver;
@@ -48,8 +50,14 @@ final readonly class StartSampleHandler implements CommandHandler
             throw SampleRefused::notReady($request->nextStep->command);
         }
 
-        $permit = $found->get();
+        return $this->startedSample($request, $found->get(), $command);
+    }
 
+    /**
+     * Starts the sample run under the permit and moves the request on; answers the run's id.
+     */
+    private function startedSample(ShellRequest $request, EvidencePermit $permit, StartSampleCommand $command): string
+    {
         $run = $this->evidence->start($permit, $command->dispatchedBy(), $command->requestKey);
         $request->startSample();
 

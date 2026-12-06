@@ -33,29 +33,24 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
 
     public function handle(ClaimTurnStartCommand $command): bool
     {
-        $found = $this->sessionTurnResolver->ofRequest($command->turnId)->optional()->resolve();
+        $turn = $this->sessionTurnResolver->ofRequest($command->turnId)->optional()->resolve();
 
-        if ($found->isEmpty()) {
-            return false;
-        }
+        return $turn->map($this->isClaimedFor(...))->getOrElse(false);
+    }
 
-        $turn = $found->get();
-
+    /**
+     * Claims the turn's start while its reservation stands and its session takes turns; the session is locked first.
+     */
+    private function isClaimedFor(SessionTurn $turn): bool
+    {
         $session = $this->agentSessionResolver->forUpdate($turn->session_id)->one()->resolve();
+        $locked = $this->sessionTurnResolver->reservation($turn->id)->locked()->optional()->resolve();
 
-        $foundLocked = $this->sessionTurnResolver->reservation($turn->id)->locked()->optional()->resolve();
-
-        if ($foundLocked->isEmpty()) {
+        if ($locked->isEmpty() || ! $session->isTakingTurns()) {
             return false;
         }
 
-        $locked = $foundLocked->get();
-
-        if (! $session->isTakingTurns()) {
-            return false;
-        }
-
-        $this->claim($session, $locked);
+        $this->claim($session, $locked->get());
 
         return true;
     }

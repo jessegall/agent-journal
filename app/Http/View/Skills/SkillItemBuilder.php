@@ -40,12 +40,24 @@ final readonly class SkillItemBuilder
     {
         $disabled = $this->disabledSkillResolver->keys()->resolve();
         $refused = $this->profileSkillResolver->noAccessCounts()->resolve();
-        $profiles = count(array_values($this->profileResolver->listed(self::PROFILES)->many()->resolve()->all()));
+        $profiles = $this->profileResolver->listed(self::PROFILES)->many()->resolve()->count();
 
         return array_map(
-            fn (SkillEntry $entry) => $this->itemOf($entry, $disabled, $profiles - (Option::fromArraysValue($refused, $entry->key->key)->getOrElse(0))),
+            fn (SkillEntry $entry) => $this->itemOf($entry, $disabled, $this->profileCountWith($entry, $profiles, $refused)),
             $this->catalogue->all(),
         );
+    }
+
+    /**
+     * How many of the profiles may use the skill: all but those refused it.
+     *
+     * @param  array<string, int>  $refused
+     */
+    private function profileCountWith(SkillEntry $entry, int $profiles, array $refused): int
+    {
+        $refusedCount = Option::fromArraysValue($refused, $entry->key->key)->getOrElse(0);
+
+        return $profiles - $refusedCount;
     }
 
     /**

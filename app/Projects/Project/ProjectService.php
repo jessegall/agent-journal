@@ -123,6 +123,18 @@ final readonly class ProjectService
     }
 
     /**
+     * The session's projects, keyed by project id.
+     *
+     * @return array<string, SessionProject>
+     */
+    private function sessionProjectsByProject(AgentSession $session): array
+    {
+        $records = $this->sessionProjectResolver->ofSession($session->id)->many()->resolve();
+
+        return $records->keyBy('project_id')->all();
+    }
+
+    /**
      * The session follows its agent's projects after they changed: a project it lacks is added, one it keeps takes its
      * new mode, and one the agent left is taken off; a session that already took its projects takes the new ones too.
      *
@@ -131,7 +143,7 @@ final readonly class ProjectService
     public function reconcile(AgentSession $session): void
     {
         $workspaces = $this->agentProjectResolver->desiredWorkspacesOf($session->agent_id)->resolve();
-        $records = array_column(array_values($this->sessionProjectResolver->ofSession($session->id)->many()->resolve()->all()), null, 'project_id');
+        $records = $this->sessionProjectsByProject($session);
         $hasTaken = $this->sessionTurnResolver->hasTurnsOf($session->id)->resolve();
 
         foreach ($workspaces as $index => $workspace) {

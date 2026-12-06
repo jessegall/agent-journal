@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
+use App\Processes\Dtos\ReplayedOutput;
 use App\Bus\Results\ResultFrames;
 use App\Processes\Data\OutputProblem;
 use App\Processes\Data\ReaderCheckpoint;
@@ -76,8 +77,7 @@ final readonly class SegmentAssessments
         $this->rewindReader($segment, $pair, $replayed->consumed);
         $validation = $this->validator->validate($segment, $replayed->result, $replayed->consumed, $pair->contract);
         $run = $this->processRunResolver->forAnyActor($segment->process_run_id)->one()->resolve();
-        $previous = $this->outputAssessmentResolver->latestOf($segment)->optional()->resolve();
-        $result = OutputAssessment::create($run, $segment, $pair->declaration, $pair->reader, $replayed, $validation, $previous);
+        $result = $this->newAssessment($run, $segment, $pair, $replayed, $validation);
         $this->updates->settled($segment);
 
         if (! $validation->isValid()) {
@@ -87,6 +87,21 @@ final readonly class SegmentAssessments
         }
 
         return $this->publisher->publish($this->validator->verify($result))->id;
+    }
+
+    /**
+     * The segment's next assessment, replacing the one it had.
+     */
+    private function newAssessment(
+        ProcessRun $run,
+        SegmentRun $segment,
+        ApprovedPair $pair,
+        ReplayedOutput $replayed,
+        OutputValidation $validation,
+    ): OutputAssessment {
+        $previous = $this->outputAssessmentResolver->latestOf($segment)->optional()->resolve();
+
+        return OutputAssessment::create($run, $segment, $pair->declaration, $pair->reader, $replayed, $validation, $previous);
     }
 
     private function rewindReader(SegmentRun $segment, ApprovedPair $pair, ReaderCheckpoint $checkpoint): void

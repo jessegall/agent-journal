@@ -52,18 +52,27 @@ final readonly class RuleRepository implements RuleResolverContract
         $size = min(max(1, $filters->perPage), NumberedPage::LARGEST_SIZE);
         $lastPage = max(1, (int) ceil($total / $size));
         $page = min(max(1, $filters->page), $lastPage);
-        $listed = $this->ruleResolver->listedPage($filters->search, $statuses, $page, $size);
-        $rules = $listed->many()->resolve();
         $selected = $this->selectedOf($filters);
 
         return RuleList::from([
-            'rules' => array_values($rules->map(self::viewOf(...))->all()),
+            'rules' => $this->viewsOnPage($filters->search, $statuses, $page, $size),
             'page' => $page,
             'lastPage' => $lastPage,
             'total' => $total,
             'selected' => $selected->map(self::viewOf(...))->getOrElse(Optional::create()),
             'isSelectionMissing' => $filters->selectedRuleId !== null && $selected->isEmpty(),
         ]);
+    }
+
+    /**
+     * @param  list<RuleStatus>  $statuses
+     * @return list<RuleView>
+     */
+    private function viewsOnPage(string $search, array $statuses, int $page, int $size): array
+    {
+        $rules = $this->ruleResolver->listedPage($search, $statuses, $page, $size)->many()->resolve();
+
+        return array_values($rules->map(self::viewOf(...))->all());
     }
 
     /**

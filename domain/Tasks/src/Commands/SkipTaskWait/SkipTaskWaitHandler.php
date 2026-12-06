@@ -39,20 +39,27 @@ final readonly class SkipTaskWaitHandler extends TaskCommandHandler
             throw TaskWaitRefused::dependentEnded($dependent->number, $dependent->status->value);
         }
 
-        $found = $this->taskWaitResolver->between($dependent->id, $command->prerequisiteTaskId)->optional()->resolve();
+        $wait = $this->unskippedWait($dependent, $command->prerequisiteTaskId);
+        $actor = $command->dispatchedBy();
+        $wait->skipWait($actor, $command->reason);
+        TaskWaitHistory::create($wait, TaskWaitChange::Skipped, $actor, $command->reason, null);
+    }
+
+    /**
+     * @throws TaskWaitRefused when the task waits on nothing there, or its wait is already skipped
+     */
+    private function unskippedWait(Task $dependent, string $prerequisiteTaskId): TaskWait
+    {
+        $found = $this->taskWaitResolver->between($dependent->id, $prerequisiteTaskId)->optional()->resolve();
         $unskipped = $found->filter(static fn (TaskWait $open) => ! $open->isSkipped());
 
         if ($unskipped->isEmpty()) {
-            $prerequisite = $this->taskResolver->numberOf($command->prerequisiteTaskId)->resolve();
+            $prerequisite = $this->taskResolver->numberOf($prerequisiteTaskId)->resolve();
 
             throw $this->refusal($found, $dependent, $prerequisite);
         }
 
-        $wait = $unskipped->get();
-
-        $actor = $command->dispatchedBy();
-        $wait->skipWait($actor, $command->reason);
-        TaskWaitHistory::create($wait, TaskWaitChange::Skipped, $actor, $command->reason, null);
+        return $unskipped->get();
     }
 
     /**

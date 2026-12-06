@@ -10,6 +10,7 @@ use App\Agents\Models\Agent;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ChildPages\Contracts\PageActionSource;
 use App\Http\Pages\ListPage\Data\PageActionData;
+use App\Inboxes\Models\Inbox;
 use Domain\Chat\Http\Pages\Agents\Sheets\AgentActivitySheetPage;
 use Domain\Chat\Http\Pages\Agents\Sheets\AgentTerminalSheetPage;
 use Domain\Chat\Support\ChatCatalogue;
@@ -35,12 +36,16 @@ final readonly class ChatOfAgent implements PageActionSource
         $agent = ActorReference::ofClass(Agent::class, $targetId);
         $existing = $this->chats->existingOf([$this->actors->actor(), $agent]);
 
-        if ($existing->isEmpty()) {
-            return [];
-        }
+        return $existing->map(fn (Inbox $chat) => $this->actionsOfChat($chat, $targetId))->getOrElse([]);
+    }
 
-        $chat = $existing->get();
-
+    /**
+     * Opening the chat, with the agent's terminal and activity behind its caret.
+     *
+     * @return list<PageActionData>
+     */
+    private function actionsOfChat(Inbox $chat, string $targetId): array
+    {
         $address = route('chat.show', ['chat' => $chat->id], false);
         $terminal = route(AgentTerminalSheetPage::ROUTE, ['agent' => $targetId], false);
         $activity = route(AgentActivitySheetPage::ROUTE, ['agent' => $targetId], false);

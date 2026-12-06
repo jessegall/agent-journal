@@ -75,17 +75,9 @@ final class ChatMessage extends JournalModel
         CarbonImmutable $at,
         Option $latest,
     ): self {
-        $author = $source->author();
-
         $entry = new self();
-        $entry->inbox_id = $inboxId;
-        $entry->source_type = $source->getMorphClass();
-        $entry->source_id = $source->getKey();
-        $entry->type = $type;
-        $entry->group_number = self::groupAfter($latest, $author, $at);
-        $entry->author_type = $author->type;
-        $entry->author_id = $author->id;
-
+        $entry->setSource($inboxId, $source, $type);
+        $entry->setGroup($latest, $source->author(), $at);
         $entry->saveAndAssert();
 
         $entry->raise(new ChatMessageChanged($inboxId, $entry->id));
@@ -152,6 +144,26 @@ final class ChatMessage extends JournalModel
     }
 
     // ----------[ Internals ]----------
+
+    private function setSource(string $inboxId, AuthoredModel $source, ChatMessageType $type): void
+    {
+        $this->inbox_id = $inboxId;
+        $this->source_type = $source->getMorphClass();
+        $this->source_id = $source->getKey();
+        $this->type = $type;
+    }
+
+    /**
+     * Places the entry in its author's open group after the latest entry, or the next group.
+     *
+     * @param  Option<self>  $latest
+     */
+    private function setGroup(Option $latest, ActorReference $author, CarbonImmutable $at): void
+    {
+        $this->group_number = self::groupAfter($latest, $author, $at);
+        $this->author_type = $author->type;
+        $this->author_id = $author->id;
+    }
 
     /**
      * The group of the next entry: the latest group while it is the same author's and within the window, else the next.

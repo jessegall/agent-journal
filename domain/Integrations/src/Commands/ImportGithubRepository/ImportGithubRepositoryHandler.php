@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\ImportGithubRepository;
 
+use App\Actors\ActorReference;
 use App\Bus\Attributes\AtomicChildren;
 use App\Projects\Commands\RequestManagedProjectExport\RequestManagedProjectExportCommand;
 use App\Support\Resolver\Attributes\Resolver;
@@ -35,20 +36,31 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
     {
         $owner = $command->dispatchedBy();
         $this->repositories->connectedAccountOf($owner);
-        $latestForRepository = $this->githubImportResolver->latestForRepository($owner, $command->repositoryId);
-        $previous = $latestForRepository->optional()->resolve();
-        $refused = $previous->filter(static fn (GithubImport $import) => $import->wasRefusedByGithub());
-
-        if ($refused->isDefined()) {
-            $exportId = $refused->get()->export_id;
-        } else {
-            $name = 'clone-'.basename($command->fullName);
-            $exportId = yield new RequestManagedProjectExportCommand($name);
-        }
+        $exportId = yield from $this->exportIdFor($owner, $command);
 
         $import = GithubImport::create($owner, $command->repositoryId, $command->fullName, $exportId);
         $this->jobs->dispatch(new CloneGithubRepository($import->id));
 
         return $import->id;
+    }
+
+    /**
+     * The folder the clone goes to: the one GitHub refused last time for this repository, or a new managed one.
+     *
+     * @return Generator<int, RequestManagedProjectExportCommand, string, string>
+     */
+    private function exportIdFor(ActorReference $owner, ImportGithubRepositoryCommand $command): Generator
+    {
+        $latestForRepository = $this->githubImportResolver->latestForRepository($owner, $command->repositoryId);
+        $previous = $latestForRepository->optional()->resolve();
+        $refused = $previous->filter(static fn (GithubImport $import) => $import->wasRefusedByGithub());
+
+        if ($refused->isDefined()) {
+            return $refused->get()->export_id;
+        }
+
+        $name = 'clone-'.basename($command->fullName);
+
+        return yield new RequestManagedProjectExportCommand($name);
     }
 }

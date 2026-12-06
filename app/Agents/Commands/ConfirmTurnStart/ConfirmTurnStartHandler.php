@@ -8,6 +8,7 @@ use App\Agents\Jobs\WatchTurn;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
+use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Bus\Dispatcher;
 
@@ -23,29 +24,25 @@ final readonly class ConfirmTurnStartHandler implements CommandHandler
 
     public function handle(ConfirmTurnStartCommand $command): void
     {
-        $found = $this->sessionTurnResolver->ofRequest($command->turnId)->optional()->resolve();
+        $reserved = $this->sessionTurnResolver->ofRequest($command->turnId)->optional()->resolve();
+        $reserved->forAll(fn (SessionTurn $turn) => $this->confirm($turn, $command->containerId));
+    }
 
-        if ($found->isEmpty()) {
-            return;
-        }
-
-        $reserved = $found->get();
-
+    /**
+     * Runs the turn in its container while its reservation stands and its session takes turns, and watches it.
+     */
+    private function confirm(SessionTurn $reserved, string $containerId): void
+    {
         $session = $this->agentSessionResolver->forUpdate($reserved->session_id)->one()->resolve();
-        $foundTurn = $this->sessionTurnResolver->reservation($reserved->id)->locked()->optional()->resolve();
+        $locked = $this->sessionTurnResolver->reservation($reserved->id)->locked()->optional()->resolve();
 
-        if ($foundTurn->isEmpty()) {
+        if ($locked->isEmpty() || ! $session->isTakingTurns()) {
             return;
         }
 
-        $turn = $foundTurn->get();
-
-        if (! $session->isTakingTurns()) {
-            return;
-        }
-
-        $turn->run($command->containerId);
-        $session->runIn($command->containerId);
+        $turn = $locked->get();
+        $turn->run($containerId);
+        $session->runIn($containerId);
         $this->jobs->dispatch(new WatchTurn($turn->id));
     }
 }

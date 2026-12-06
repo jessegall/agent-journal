@@ -77,18 +77,25 @@ final readonly class CommentRepository implements CommentResolverContract
         return route('comments.post', absolute: false);
     }
 
+    /**
+     * @throws CommentUnavailable when the record holds no comment of that id
+     */
+    private function commentOn(Model $record, string $commentId): Comment
+    {
+        $type = $record->getMorphClass();
+        $id = (string) $record->getKey();
+        $unavailable = CommentUnavailable::for($commentId);
+
+        return $this->commentResolver->onTargetWithId($type, $id, $commentId)->refusing($unavailable)->one()->resolve();
+    }
+
     public function location(
         RecordIdentity $target,
         string $commentId,
         TextSelection $selection = new TextSelection(),
     ): RecordCommentLocation|TextCommentLocation {
         $record = $this->commentable($target);
-
-        $type = $record->getMorphClass();
-        $id = (string) $record->getKey();
-        $unavailable = CommentUnavailable::for($commentId);
-        $comment = $this->commentResolver->onTargetWithId($type, $id, $commentId)->refusing($unavailable)->one()->resolve();
-
+        $comment = $this->commentOn($record, $commentId);
         $card = $this->records->card($target);
 
         if ($comment->anchor === null) {

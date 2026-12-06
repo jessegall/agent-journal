@@ -36,6 +36,23 @@ final readonly class ApproveRuleBundleHandler implements CommandHandler
      */
     public function handle(ApproveRuleBundleCommand $command): Generator
     {
+        $bundle = $this->installedBundle($command);
+        $project = $this->projects->find();
+        ModuleRuleBundle::create($project, $bundle, $command->dispatchedBy());
+        $approval = $this->moduleRuleBundleResolver->ofBundle($project, $bundle)->one()->resolve();
+
+        yield BundleActivated::forApproval($approval)->afterCommit();
+
+        return $approval->getKey();
+    }
+
+    /**
+     * The installed bundle the owner reviewed: the same module, version and digest.
+     *
+     * @throws ApprovalRefused when the bundle changed since the owner reviewed it
+     */
+    private function installedBundle(ApproveRuleBundleCommand $command): RuleBundle
+    {
         $bundles = array_filter(
             $this->rules->bundles(),
             fn (RuleBundle $bundle) => $bundle->module === $command->module
@@ -49,13 +66,6 @@ final readonly class ApproveRuleBundleHandler implements CommandHandler
             throw ApprovalRefused::bundleChanged($command->module);
         }
 
-        $owner = $command->dispatchedBy();
-        $project = $this->projects->find();
-        ModuleRuleBundle::create($project, $installed[0], $owner);
-        $approval = $this->moduleRuleBundleResolver->ofBundle($project, $installed[0])->one()->resolve();
-
-        yield BundleActivated::forApproval($approval)->afterCommit();
-
-        return $approval->getKey();
+        return $installed[0];
     }
 }

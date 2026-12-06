@@ -9,6 +9,7 @@ use App\Agents\Commands\RetireAgent\RetireAgentCommand;
 use App\Bus\Attributes\AtomicChildren;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Profiles\Models\ScriptEditorBinding;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Support\AssignmentResult;
@@ -35,17 +36,7 @@ final readonly class RemoveScriptEditorChatHandler extends ChatCommandHandler
     {
         $this->profileResolver->byKey($command->profile)->one()->resolve();
         $owner = $command->dispatchedBy();
-        $found = $this->scriptEditorBindingResolver->currentFor($command->profile, $owner->id)->optional()->resolve();
-
-        if ($found->isEmpty()) {
-            throw ProfileDraftRefused::scriptEditorNotBound();
-        }
-
-        $binding = $found->get();
-
-        if ($binding->id !== $command->position) {
-            throw ProfileDraftRefused::scriptEditorNotBound();
-        }
+        $binding = $this->boundEditorAt($command, $owner);
 
         yield new RetireAgentCommand($binding->agent_id);
 
@@ -53,5 +44,18 @@ final readonly class RemoveScriptEditorChatHandler extends ChatCommandHandler
         $binding->remove($this->clock->now());
 
         return null;
+    }
+
+    /**
+     * The owner's current script editor binding of the profile, at the position the owner saw.
+     *
+     * @throws ProfileDraftRefused when the owner binds no editor there
+     */
+    private function boundEditorAt(RemoveScriptEditorChatCommand $command, ActorReference $owner): ScriptEditorBinding
+    {
+        $found = $this->scriptEditorBindingResolver->currentFor($command->profile, $owner->id)->optional()->resolve();
+        $atPosition = $found->filter(fn (ScriptEditorBinding $binding) => $binding->id === $command->position);
+
+        return $atPosition->getOrThrow(ProfileDraftRefused::scriptEditorNotBound());
     }
 }

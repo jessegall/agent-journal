@@ -9,6 +9,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Messages\Commands\FailDeliveries\FailDeliveriesCommand;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
+use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
@@ -33,20 +34,24 @@ final readonly class FailTurnHandler implements CommandHandler
             return;
         }
 
-        $turn = $found->get();
+        yield from $this->fail($found->get());
+    }
 
+    /**
+     * Fails the turn and its deliveries while its reservation stands and its session is not departing.
+     *
+     * @return Generator<int, FailDeliveriesCommand, null, void>
+     */
+    private function fail(SessionTurn $turn): Generator
+    {
         $session = $this->agentSessionResolver->forUpdate($turn->session_id)->one()->resolve();
         $foundLocked = $this->sessionTurnResolver->reservation($turn->id)->locked()->optional()->resolve();
 
-        if ($foundLocked->isEmpty()) {
+        if ($foundLocked->isEmpty() || $session->isDeparting()) {
             return;
         }
 
         $locked = $foundLocked->get();
-
-        if ($session->isDeparting()) {
-            return;
-        }
 
         yield new FailDeliveriesCommand($session->agent_id, $locked->id);
         $locked->fail();
