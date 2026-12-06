@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Sequences\Commands\StartSequence;
 
 use App\Agents\Models\AgentSession;
+use App\Bus\Contracts\Command;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\States\Data\StackTarget;
 use App\States\Exceptions\StackTargetRefused;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\Scoped;
@@ -15,6 +17,8 @@ use App\Support\Resolver\Scopes\IdScope;
 use Domain\Sequences\Commands\Support\SequenceCommandHandler;
 use Domain\Sequences\Events\SequenceWorkAccepted;
 use Domain\Sequences\Resolvers\SequenceRunResolver;
+use Domain\Sequences\Support\SequenceScriptRunner;
+use Generator;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
@@ -28,6 +32,7 @@ final readonly class StartSequenceHandler extends SequenceCommandHandler
      */
     public function __construct(
         private Dispatcher $events,
+        private SequenceScriptRunner $scripts,
         #[Resolver]
         private SequenceRunResolver $sequenceRunResolver,
         #[Scoped([new IdScope(new EntryValue('command.sessionId'))])]
@@ -35,19 +40,30 @@ final readonly class StartSequenceHandler extends SequenceCommandHandler
     ) {}
 
     /**
+     * @return Generator<int, Command<mixed>, mixed, void>
+     *
      * @throws StackTargetRefused
      */
-    public function handle(StartSequenceCommand $command): void
+    public function handle(StartSequenceCommand $command): Generator
+    {
+        $target = $this->target($command);
+        $sequenceRun = $this->sequenceRunResolver->lockedById($command->sequenceRunId)->resolve();
+        $sequenceRun->startFor($target->actorReference(), $target->sessionId);
+
+        yield from $this->scripts->runCurrentStep($sequenceRun);
+
+        if ($sequenceRun->status->needsWork()) {
+            $this->events->dispatch(new SequenceWorkAccepted($target, $sequenceRun->id));
+        }
+    }
+
+    private function target(StartSequenceCommand $command): StackTarget
     {
         $found = $this->agentSession->resolve();
         $active = $found->filter(static fn (AgentSession $session) => $session->isActive());
         $refused = StackTargetRefused::forTarget("session {$command->sessionId}");
         $session = $active->getOrThrow($refused);
 
-        $target = $session->target;
-
-        $sequenceRun = $this->sequenceRunResolver->lockedById($command->sequenceRunId)->resolve();
-        $sequenceRun->startFor($target->actorReference(), $target->sessionId);
-        $this->events->dispatch(new SequenceWorkAccepted($target, $sequenceRun->id));
+        return $session->target;
     }
 }

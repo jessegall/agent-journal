@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
+use App\Docker\Data\MachineCapacity;
 use App\Domains\DomainRegistry;
 use App\Http\Attributes\Resolver;
 use App\Http\Enums\PageData;
@@ -13,6 +14,8 @@ use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\FormData;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
+use App\Http\Pages\Settings\Resolvers\FactoryResetPendingResolver;
+use App\Http\Pages\Settings\Resolvers\MachineCapacityResolver;
 use App\Http\Pages\Settings\Resolvers\OlderRequestsResolver;
 use App\Http\Pages\Settings\Resolvers\OpenedRequestResolver;
 use App\Http\Pages\Settings\Resolvers\RequestLogFiltersResolver;
@@ -36,6 +39,7 @@ use App\Http\Requests\Settings\SettingsRequest;
 use App\Http\View\Settings\ServiceListLabel;
 use App\Http\View\Settings\SettingItemView;
 use App\Http\View\Settings\SettingsGroupView;
+use App\Settings\ResourceLimitCatalogue;
 use App\Settings\Setting\SettingRegistry;
 use Illuminate\Support\Collection;
 use Inertia\LiveProp;
@@ -118,6 +122,11 @@ final class SettingsPage extends ListPageLayout
         get => $this->factoryResetForSection();
     }
 
+    #[Computed]
+    public ClosureLazy|MachineCapacity|null $machineCapacity {
+        get => $this->capacityForSection();
+    }
+
     /**
      * @param  ClosureLazy|list<SettingsGroupView>  $groups
      * @param  ScrollProp<OlderRequestsData|null>|OlderRequestsData|null  $olderRequests
@@ -151,8 +160,12 @@ final class SettingsPage extends ListPageLayout
         public readonly SettingsRequest $request,
         #[Hidden, FromContainer(SettingsGroupsResolver::class)]
         public readonly SettingsGroupsResolver $groupReader,
+        #[Resolver(FactoryResetPendingResolver::class, invalidatedBy: [PageData::InstallationUpdate, PageData::Services])]
+        public readonly LiveProp|bool|null $factoryResetPending,
         #[Hidden, FromContainer(DomainRegistry::class)]
         public readonly DomainRegistry $domains,
+        #[Hidden, FromContainer(MachineCapacityResolver::class)]
+        public readonly MachineCapacityResolver $capacity,
     ) {}
 
     public function title(): string
@@ -163,6 +176,15 @@ final class SettingsPage extends ListPageLayout
     public function component(): string
     {
         return self::COMPONENT;
+    }
+
+    private function capacityForSection(): ClosureLazy|null
+    {
+        if ($this->section !== 'system') {
+            return null;
+        }
+
+        return Lazy::closure($this->capacity->resolve(...));
     }
 
     private function factoryResetForSection(): ClosureLazy|null
@@ -178,6 +200,7 @@ final class SettingsPage extends ListPageLayout
     {
         return FactoryResetText::from([
             'heading' => 'System',
+            'headingDescription' => 'How this journal runs on this computer',
             'group' => 'Danger zone',
             'title' => 'Factory reset',
             'description' => 'Wipes all data and starts the journal fresh',
@@ -215,9 +238,10 @@ final class SettingsPage extends ListPageLayout
         $groups = $this->groupReader->resolve();
         $descriptions = $this->domains->switchDescriptions();
 
+        $listed = array_filter($groups, fn (SettingsGroupView $group) => $group->key !== ResourceLimitCatalogue::GROUP);
         $records = array_map(
             fn (SettingsGroupView $group) => $this->itemOf($group, $descriptions[$group->key] ?? null),
-            $groups,
+            array_values($listed),
         );
 
         if ($groups !== []) {
@@ -229,7 +253,7 @@ final class SettingsPage extends ListPageLayout
             $records[] = $this->item('services', 'Services', $servicesLine, 'Diagnostics', $services);
             $records[] = $this->setupsItem();
             $system = route('settings.system', absolute: false);
-            $records[] = $this->item('system', 'System', 'Factory reset', 'This journal', $system);
+            $records[] = $this->item('system', 'System', 'Resources and factory reset', 'This journal', $system);
         }
 
         return $records;

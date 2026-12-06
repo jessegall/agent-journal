@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Integrations\Support;
+namespace Domain\Integrations\Http\Support;
 
 use Domain\Integrations\Enums\GitRead;
 use Illuminate\Http\Client\Response;

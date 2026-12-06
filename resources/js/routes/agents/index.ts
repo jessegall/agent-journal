@@ -508,6 +508,80 @@ deleteMethodForm.post = (args: { agent: string | number } | [agent: string | num
 deleteMethod.form = deleteMethodForm
 
 /**
+* @see \App\Http\Controllers\Agents\RenameAgentController::__invoke
+* @see app/Http/Controllers/Agents/RenameAgentController.php:17
+* @route '/agents/{agent}/rename'
+*/
+export const rename = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: rename.url(args, options),
+    method: 'post',
+})
+
+rename.definition = {
+    methods: ["post"],
+    url: '/agents/{agent}/rename',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Agents\RenameAgentController::__invoke
+* @see app/Http/Controllers/Agents/RenameAgentController.php:17
+* @route '/agents/{agent}/rename'
+*/
+rename.url = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { agent: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            agent: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        agent: args.agent,
+    }
+
+    return rename.definition.url
+            .replace('{agent}', parsedArgs.agent.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Agents\RenameAgentController::__invoke
+* @see app/Http/Controllers/Agents/RenameAgentController.php:17
+* @route '/agents/{agent}/rename'
+*/
+rename.post = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: rename.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Agents\RenameAgentController::__invoke
+* @see app/Http/Controllers/Agents/RenameAgentController.php:17
+* @route '/agents/{agent}/rename'
+*/
+const renameForm = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: rename.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Agents\RenameAgentController::__invoke
+* @see app/Http/Controllers/Agents/RenameAgentController.php:17
+* @route '/agents/{agent}/rename'
+*/
+renameForm.post = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: rename.url(args, options),
+    method: 'post',
+})
+
+rename.form = renameForm
+
+/**
 * @see \App\Http\Controllers\Agents\StopAgentController::__invoke
 * @see app/Http/Controllers/Agents/StopAgentController.php:19
 * @route '/agents/{agent}/stop'
@@ -1206,6 +1280,7 @@ const agents = {
     sessions: Object.assign(sessions, sessions),
     subagents: Object.assign(subagents, subagents),
     delete: Object.assign(deleteMethod, deleteMethod),
+    rename: Object.assign(rename, rename),
     stop: Object.assign(stop, stop),
     model: Object.assign(model, model),
     effort: Object.assign(effort, effort),

@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Skills\Resources;
 
+use App\Actors\ActorReference;
+use App\Actors\Concerns\IncludesAuthorFields;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -15,6 +18,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class SkillRevisionResource extends Resource
 {
+    use IncludesAuthorFields;
+
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -24,9 +29,8 @@ final class SkillRevisionResource extends Resource
         public readonly string $name,
         public readonly string $description,
         public readonly int $conditionVersion,
-        public readonly string $authorType,
-        #[Ulid]
-        public readonly string $authorId,
+        #[Hidden]
+        public readonly ActorReference $author,
         public readonly string|null $sourceKey,
         public readonly CarbonImmutable $createdAt,
     ) {}

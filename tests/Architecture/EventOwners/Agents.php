@@ -10,6 +10,7 @@ use App\Agents\Events\AgentFocusMoved;
 use App\Agents\Events\AgentProjectKept;
 use App\Agents\Events\AgentProjectLeft;
 use App\Agents\Events\AgentProjectsChanged;
+use App\Agents\Events\AgentRenamed;
 use App\Agents\Events\AgentRestartApplied;
 use App\Agents\Events\AgentRestartFailed;
 use App\Agents\Events\AgentRestartRequested;
@@ -163,6 +164,13 @@ return [
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new AgentStopped('agent', 'parent', 'session', 'stop'),
+    ],
+    AgentRenamed::class => [
+        'role' => EventRole::RecordFact,
+        'owner' => 'Agent::rename',
+        'migrated' => true,
+        'builders' => [],
+        'sample' => fn () => new AgentRenamed('subject'),
     ],
     AgentRetired::class => [
         'role' => EventRole::RecordFact,

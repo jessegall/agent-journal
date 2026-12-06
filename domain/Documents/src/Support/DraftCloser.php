@@ -123,7 +123,7 @@ final readonly class DraftCloser
         string|null $reason,
     ): CloseResult {
         MarkdownCheck::publication($draft->body);
-        $base = $document->currentRevisionOrFail();
+        $base = DocumentRevisionReader::current($document);
 
         if (! $draft->hasChangesFrom($base)) {
             $close = DocumentClose::create($document, $draft, $base->number, $cause, $closer, $reason, false);

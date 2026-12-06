@@ -137,7 +137,7 @@ class User extends Authenticatable implements
         return new Some($owner);
     }
 
-    public static function restoreAfterFactoryReset(
+    public static function createForFactoryReset(
         string $id,
         string $name,
         string $email,

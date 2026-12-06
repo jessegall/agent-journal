@@ -105,9 +105,9 @@ final readonly class ResolverShapeScan implements FileScan
         $facts = [];
         $methodName = $method->name->toString();
 
-        foreach ($method->params as $param) {
-            $place = $param->flags !== 0 ? 'promoted' : 'parameter';
-            $facts[] = self::typed($class, $methodName, self::parameterName($param), $place, $param->type, $param->attrGroups, $param->getStartLine());
+        foreach ($method->params as $parameter) {
+            $declaration = $parameter->flags !== 0 ? 'promoted' : 'parameter';
+            $facts[] = self::typed($class, $methodName, self::parameterName($parameter), $declaration, $parameter->type, $parameter->attrGroups, $parameter->getStartLine());
         }
 
         return $facts;
@@ -154,8 +154,8 @@ final readonly class ResolverShapeScan implements FileScan
     {
         $parameters = [];
 
-        foreach ($method->params as $param) {
-            $parameters[] = ['name' => self::parameterName($param), 'types' => self::typeNames($param->type)];
+        foreach ($method->params as $parameter) {
+            $parameters[] = ['name' => self::parameterName($parameter), 'types' => self::typeNames($parameter->type)];
         }
 
         return ['fact' => 'method', 'class' => $class, 'line' => $method->getStartLine(), 'name' => $method->name->toString(), 'isPublic' => $method->isPublic(), 'isStatic' => $method->isStatic(), 'parameters' => $parameters];
@@ -165,9 +165,9 @@ final readonly class ResolverShapeScan implements FileScan
      * @param  array<Node\AttributeGroup>  $groups
      * @return TypedValue
      */
-    private static function typed(string $class, string $method, string $name, string $place, Node|null $type, array $groups, int $line): array
+    private static function typed(string $class, string $method, string $name, string $declaration, Node|null $type, array $groups, int $line): array
     {
-        return ['fact' => 'typed', 'class' => $class, 'line' => $line, 'method' => $method, 'name' => $name, 'place' => $place, 'types' => self::typeNames($type), 'isIntersection' => $type instanceof IntersectionType, 'attributes' => self::attributeNames($groups)];
+        return ['fact' => 'typed', 'class' => $class, 'line' => $line, 'method' => $method, 'name' => $name, 'place' => $declaration, 'types' => self::typeNames($type), 'isIntersection' => $type instanceof IntersectionType, 'attributes' => self::attributeNames($groups)];
     }
 
     /**
@@ -209,9 +209,9 @@ final readonly class ResolverShapeScan implements FileScan
         return $name->toString();
     }
 
-    private static function parameterName(Param $param): string
+    private static function parameterName(Param $parameter): string
     {
-        return $param->var instanceof Variable && is_string($param->var->name) ? $param->var->name : '';
+        return $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
     }
 
     private static function isNamedCall(Node $node): bool

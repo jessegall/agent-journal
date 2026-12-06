@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resources;
 
+use App\Actors\ActorReference;
+use App\Actors\Concerns\IncludesAuthorFields;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Enums\CloseCause;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
@@ -17,6 +20,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class DocumentCloseResource extends Resource
 {
+    use IncludesAuthorFields;
+
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -24,9 +29,8 @@ final class DocumentCloseResource extends Resource
         public readonly string $documentId,
         public readonly int $baseRevisionNumber,
         public readonly int $resultRevisionNumber,
-        public readonly string $authorType,
-        #[Ulid]
-        public readonly string $authorId,
+        #[Hidden]
+        public readonly ActorReference $author,
         public readonly CloseCause $cause,
         public readonly string|null $closerType,
         #[Ulid]

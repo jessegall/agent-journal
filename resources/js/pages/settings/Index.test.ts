@@ -195,8 +195,8 @@ describe("the Settings page", () => {
 
     it("marks a stopped service and opens only the log the owner chooses", async () => {
         const serviceReports: ServicesPageData[] = [
-            { group: "engine", isAvailable: true, observedAt: "2026-12-03T12:00:00Z", items: [queue] },
-            { group: "agents", isAvailable: true, observedAt: null, items: [] },
+            { group: "engine", isAvailable: true, observedAt: "2026-12-03T12:00:00Z", machine: null, items: [queue] },
+            { group: "agents", isAvailable: true, observedAt: null, machine: null, items: [] },
         ];
         const view = mountSettings({
             props: { section: "services", groups: [general], isSetupRequired: false, serviceReports },

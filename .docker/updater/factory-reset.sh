@@ -18,6 +18,7 @@ main() {
     remove_volumes "$project"
     forget_install
     clear_data
+    clear_resource_limits
     mv "$request" "$account"
 }
 
@@ -44,6 +45,11 @@ forget_install() {
 # The files the journal kept beside its volumes: its outputs, logs and the folders it was asked to bind.
 clear_data() {
     rm -rf storage/app/* storage/logs/* project-exports
+}
+
+clear_resource_limits() {
+    local limits=storage/installation/resources/compose.json
+    forget_compose_file "$limits" && rm -f "$limits"
 }
 
 main "$@"

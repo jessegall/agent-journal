@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Support\Links;
 
+use Domain\Documents\Support\DocumentRevisionReader;
 use App\Actors\Contracts\CurrentActor;
 use App\Records\Concerns\ProvidesModelRecords;
 use App\Records\Contracts\RecordProvider;
@@ -47,7 +48,7 @@ final readonly class DocumentLinkSource implements RecordProvider
 
     protected function cardOf(Model $record): RecordCard
     {
-        $revision = $record->currentRevisionOrFail();
+        $revision = DocumentRevisionReader::current($record);
 
         return $this->numberedCard(
             $record,

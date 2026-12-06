@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Repositories;
 
+use Domain\Documents\Support\DocumentRevisionReader;
 use App\Records\Contracts\RecordRepository;
 use App\Support\Data\TextSelection;
 use App\Support\Resolver\Attributes\Resolver;
@@ -141,7 +142,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
         int|null $expectedRevision = null,
     ): RecordText {
         $document = $this->documentResolver->published($number)->resolve();
-        $current = $document->currentRevisionOrFail()->number;
+        $current = DocumentRevisionReader::current($document)->number;
 
         if ($expectedRevision !== null && $expectedRevision !== $current) {
             throw StaleRead::revision($expectedRevision, $current);

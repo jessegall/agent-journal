@@ -596,6 +596,80 @@ defineSequenceForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'po
 defineSequence.form = defineSequenceForm
 
 /**
+* @see \Domain\Sequences\Http\Controllers\StartSequenceRunController::__invoke
+* @see domain/Sequences/src/Http/Controllers/StartSequenceRunController.php:17
+* @route '/sequences/{sequence}/runs'
+*/
+export const startRun = (args: { sequence: string | number } | [sequence: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: startRun.url(args, options),
+    method: 'post',
+})
+
+startRun.definition = {
+    methods: ["post"],
+    url: '/sequences/{sequence}/runs',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Sequences\Http\Controllers\StartSequenceRunController::__invoke
+* @see domain/Sequences/src/Http/Controllers/StartSequenceRunController.php:17
+* @route '/sequences/{sequence}/runs'
+*/
+startRun.url = (args: { sequence: string | number } | [sequence: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { sequence: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            sequence: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        sequence: args.sequence,
+    }
+
+    return startRun.definition.url
+            .replace('{sequence}', parsedArgs.sequence.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Sequences\Http\Controllers\StartSequenceRunController::__invoke
+* @see domain/Sequences/src/Http/Controllers/StartSequenceRunController.php:17
+* @route '/sequences/{sequence}/runs'
+*/
+startRun.post = (args: { sequence: string | number } | [sequence: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: startRun.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Sequences\Http\Controllers\StartSequenceRunController::__invoke
+* @see domain/Sequences/src/Http/Controllers/StartSequenceRunController.php:17
+* @route '/sequences/{sequence}/runs'
+*/
+const startRunForm = (args: { sequence: string | number } | [sequence: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: startRun.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Sequences\Http\Controllers\StartSequenceRunController::__invoke
+* @see domain/Sequences/src/Http/Controllers/StartSequenceRunController.php:17
+* @route '/sequences/{sequence}/runs'
+*/
+startRunForm.post = (args: { sequence: string | number } | [sequence: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: startRun.url(args, options),
+    method: 'post',
+})
+
+startRun.form = startRunForm
+
+/**
 * @see \Domain\Sequences\Http\Controllers\ChangeSequenceController::__invoke
 * @see domain/Sequences/src/Http/Controllers/ChangeSequenceController.php:18
 * @route '/sequences/{sequence}'
@@ -687,6 +761,7 @@ const sequences = {
     sequence: Object.assign(sequence, sequence),
     run: Object.assign(run, run),
     defineSequence: Object.assign(defineSequence, defineSequence),
+    startRun: Object.assign(startRun, startRun),
     changeSequence: Object.assign(changeSequence, changeSequence),
 }
 

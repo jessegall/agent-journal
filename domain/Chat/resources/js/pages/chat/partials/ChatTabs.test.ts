@@ -22,7 +22,7 @@ vi.mock("@inertiajs/vue3", () => ({
 }));
 
 vi.mock("@shared/loaders", () => ({
-    chatFoldedChats: { key: "chat.folded-chats" },
+    chatFoldedChats: { replyKey: "foldedChats" },
     load: loader.load,
     LoaderCancelled: class extends Error {},
 }));
@@ -193,7 +193,7 @@ describe("ChatTabs", () => {
         await flushPromises();
         await tabs.get('[data-folded-chat="agent-1"]').trigger("click");
 
-        expect(loader.load).toHaveBeenCalledWith({ key: "chat.folded-chats" }, { agentIds: ["agent-1"] });
+        expect(loader.load).toHaveBeenCalledWith({ replyKey: "foldedChats" }, { agentIds: ["agent-1"] });
         expect(visited).toEqual(["inbox-agent-1"]);
     });
 

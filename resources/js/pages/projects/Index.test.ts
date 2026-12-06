@@ -10,7 +10,7 @@ import ProjectReader from "./partials/ProjectReader.vue";
 const pageState = vi.hoisted(() => ({
     props: {
         errors: {} as Record<string, string>,
-        installation: { name: "Journal", version: "6", host: "journal.example.com", isHosted: true, isDevelopment: false, projectConnection },
+        installation: { name: "Journal", version: "6", host: "journal.example.com", isHosted: true, isDevelopment: false, projectConnection: undefined as typeof projectConnection | undefined },
     },
 }));
 const visits = vi.hoisted(() => ({ visit: vi.fn(), post: vi.fn() }));
@@ -137,6 +137,8 @@ function mountProjects({ props: { projects, ...props }, global }: ProjectMount) 
 function mountReader(target: ProjectPageTargetData, exportItems: ProjectExportListItemData[] = []) {
     return mount(ProjectReader, { props: { target, exportItems } });
 }
+
+pageState.props.installation.projectConnection = projectConnection;
 
 describe("the Projects page", () => {
     afterEach(() => {

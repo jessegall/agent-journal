@@ -17,8 +17,10 @@ main() {
     fi
 
     bind_requested_exports
+    use_resource_limits
     write_machine_mark
     write_service_logs
+    write_service_usage
     if is_working_copy; then exit 0; fi
 
     branch=${JOURNAL_BRANCH:?the updater names the branch}
@@ -147,6 +149,8 @@ install() {
         move_sealed_credentials &&
         run_migrations &&
         restore_reset_account &&
+        artisan run installation:write-resource-limits &&
+        use_resource_limits &&
         forget_owner_password &&
         artisan run projects:local-provision &&
         roll_app &&
@@ -159,6 +163,13 @@ install() {
         check_front_door
 }
 
+use_resource_limits() {
+    local limits=storage/installation/resources/compose.json
+    [ -s "$limits" ] || return 0
+    . scripts/lib/settings.sh
+    use_compose_file "$limits"
+}
+
 restore_reset_account() {
     [ ! -f storage/installation/reset/account ] || artisan run installation:restore-reset-account
 }
@@ -166,6 +177,17 @@ restore_reset_account() {
 # The owner's password is made once by the installer and kept only as a hash; an older install kept it in .env.
 forget_owner_password() {
     remove_setting JOURNAL_OWNER_PASSWORD
+}
+
+# The running engine services are on the host daemon, separate from the daemon that runs agents.
+write_service_usage() {
+    local target=storage/installation/service-usage.json project
+    has_journal || return 0
+    [ -f .docker/updater/php/service-usage.php ] || return 0
+    . scripts/lib/settings.sh
+    project=$(read_setting COMPOSE_PROJECT_NAME)
+    [ -n "$project" ] || return 0
+    write_whole "$target" php .docker/updater/php/service-usage.php "$project" "$target" || true
 }
 
 # Writes each service's last thousand log lines for the Services page.

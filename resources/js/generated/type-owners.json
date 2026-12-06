@@ -486,6 +486,18 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Http\\Data\\DeviceLoginCheck",
+        "owner": "core",
+        "symbol": "DeviceLoginCheck",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Http\\Data\\DeviceLoginCode",
+        "owner": "core",
+        "symbol": "DeviceLoginCode",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Http\\Data\\InstallationData",
         "owner": "web",
         "symbol": "InstallationData",
@@ -524,7 +536,7 @@
     {
         "class": "App\\Http\\Data\\ProjectConnectionText",
         "owner": "core",
-        "symbol": "ProjectConnectionLabels",
+        "symbol": "ProjectConnectionText",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -1004,7 +1016,7 @@
     {
         "class": "App\\Http\\Pages\\Settings\\FactoryResetText",
         "owner": "core",
-        "symbol": "FactoryResetLabels",
+        "symbol": "FactoryResetText",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -1210,6 +1222,12 @@
         "owner": "settings",
         "symbol": "RequestLogPageInput",
         "module": "generated/types/settings/index.ts"
+    },
+    {
+        "class": "App\\Http\\Requests\\Services\\Data\\MachineUsage",
+        "owner": "core",
+        "symbol": "MachineUsage",
+        "module": "generated/types/core/index.ts"
     },
     {
         "class": "App\\Http\\Requests\\Services\\Data\\ServiceListItemData",
@@ -3909,6 +3927,12 @@
         "class": "Domain\\Chat\\Enums\\MarkSubjectType",
         "owner": "chat",
         "symbol": "MarkSubjectType",
+        "module": "generated/types/chat/index.ts"
+    },
+    {
+        "class": "Domain\\Chat\\Enums\\NumberedName",
+        "owner": "chat",
+        "symbol": "NumberedName",
         "module": "generated/types/chat/index.ts"
     },
     {

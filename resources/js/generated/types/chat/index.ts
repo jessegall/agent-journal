@@ -1,20 +1,20 @@
 import { AgentToolCallsData, AgentToolCallDetailData } from '../web';
-import { AgentSheetData, AgentRunFactList, AgentPageTargetData, PageComponentData, ListPageLayoutData, ProfileResource, ProjectChoiceData, SessionActivityStatus, DispatchSetting, StatusActionType, AgentPresence, AgentAction, RestartSetting, AgentProjectResource, UploadResource, RunningCommandData } from '../core';
+import { AgentSheetData, AgentRunFactList, AgentPageTargetData, PageComponentData, ListPageLayoutData, ProfileResource, ProjectChoiceData, SessionActivityStatus, DispatchSetting, AgentPresence, RestartSetting, AgentProjectResource, UploadResource, RunningCommandData } from '../core';
 import { AgentRecordListData, AgentItemPageData } from '../agents';
 import { AccountListData, SignInReceiptData } from '../accounts';
 import { OutputStream } from '../processes';
-import { DockCardEnvelope } from '../shared';
 import { RecordMenuTargetData } from '../shell';
 export type ActivityMarkResource = {
 readonly id: string,
-readonly actorType: string,
-readonly actorId: string,
 readonly type: ActivityMarkType | null,
 readonly subject: string | null,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+actorType: string,
+actorId: string,
 };
 export type ActivityMarkType = 'skill_read' | 'memory_saved' | 'memory_revised' | 'memory_weighed';
+export type AgentAction = 'stop';
 export type AgentActivitySheetPage = {
 activity: AgentToolCallsData,
 toolCall?: AgentToolCallDetailData,
@@ -86,6 +86,7 @@ readonly canDispatchNative: boolean,
 readonly canEditDispatch: boolean,
 readonly canEditProjects: boolean,
 readonly pendingRestart: RestartSetting[],
+readonly chatName: string | null,
 };
 export type AgentPageCursorData = {
 readonly afterAgentId: string,
@@ -136,7 +137,9 @@ tabComponent: PageComponentData,
 layout: ListPageLayoutData,
 title?: string | null,
 };
+export type Alignment = 'start' | 'center' | 'end' | 'between';
 export type AuthorType = 'agent' | 'user';
+export type ButtonNode = {type: 'button'; key: string; label: string; emphasis: 'primary' | 'secondary' | 'quiet'; target: DockLink | null};
 export type CardWidth = 'fitted' | 'full';
 export type ChatActivityPage = {
 activity: AgentToolCallsData,
@@ -200,10 +203,10 @@ readonly sourceType: string,
 readonly sourceId: string,
 readonly type: ChatMessageType,
 readonly groupNumber: number,
-readonly authorType: string,
-readonly authorId: string,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+authorType: string,
+authorId: string,
 };
 export type ChatMessageType = 'message' | 'reaction' | 'question' | 'event';
 export type ChatPage = {
@@ -260,6 +263,7 @@ chatTabAgents?: AgentOptionData[],
 chatScrollScopes: ChatScrollScopesData,
 title?: string | null,
 };
+export type ConsoleOutputNode = {type: 'console-output'; key: string; stream: 'stdout' | 'stderr' | 'combined'; selector: {runId: string; piece: number | null; segmentId: string | null; stream: 'stdout' | 'stderr' | 'merged' | null}; open: DockLink | null};
 export type ConsoleStream = 'stdout' | 'stderr' | 'combined';
 export type ConversationData = {
 readonly inboxId: string,
@@ -274,11 +278,15 @@ readonly unreadCount: number,
 readonly runningCommand?: RunningCommandData,
 readonly debugLines: AgentLogLineData[],
 };
+export type CountedProgressNode = {type: 'counted-progress'; key: string; completed: number; total: number};
 export type CreateGroupInput = {
 readonly title: string,
 readonly userIds: string[],
 };
 export type DeliveryStatus = 'sent' | 'arrived' | 'read' | 'failed';
+export type DisclosureNode = {type: 'disclosure'; key: string; title: string; initial: 'open' | 'closed'; children: DockNode[]};
+export type DisclosureStatus = 'open' | 'closed';
+export type DockCardEnvelope = {version: 1; entryId: string; source: {type: string; id: string}; accessibleName: string; header: DockHeader; open: DockLink | null; root: DockNode | null};
 export type DockEntryResource = {
 readonly id: string,
 readonly projectId: string | null,
@@ -292,6 +300,10 @@ readonly assignedAt: string,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
+export type DockHeader = {title: string; value: string; icon: DockIcon; state: StateLabelNode | null; details: DockNode[]; width: CardWidth};
+export type DockIcon = 'home' | 'speech' | 'plan' | 'todos' | 'rules' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'profiles' | 'skill' | 'folder' | 'github' | 'laptop' | 'file' | 'term' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'memory' | 'chip' | 'bolt' | 'minimize' | 'records';
+export type DockLink = {page: string; href: string};
+export type DockNode = StackNode | RowNode | GroupNode | DisclosureNode | SubtitleNode | StateLabelNode | CountedProgressNode | IndeterminateProgressNode | DurationNode | ConsoleOutputNode | MessagesExcerptNode | ButtonNode | RichTextNode;
 export type DockOutcome = 'added' | 'present' | 'removed' | 'unavailable';
 export type DockPageData = {
 readonly cards: (DockCardEnvelope | OversizedDockCardData)[],
@@ -306,10 +318,14 @@ readonly outcome: DockOutcome,
 readonly entryId: string | null,
 };
 export type DockedStatus = 'shown' | 'unavailable';
+export type DurationNode = {type: 'duration'; key: string; startedAt: string; finishedAt: string | null};
 export type ElementType = 'stack' | 'row' | 'group' | 'disclosure' | 'subtitle' | 'state-label' | 'counted-progress' | 'indeterminate-progress' | 'duration' | 'console-output' | 'messages-excerpt' | 'button' | 'rich-text';
+export type Emphasis = 'primary' | 'secondary' | 'quiet';
 export type FoldedChatsInput = {
 readonly agentIds: string[],
 };
+export type GroupNode = {type: 'group'; key: string; label: string; children: DockNode[]};
+export type IndeterminateProgressNode = {type: 'indeterminate-progress'; key: string; label: string};
 export type MarkPosition = 'line' | 'docked';
 export type MarkSubjectType = 'skill';
 export type MessageEntryData = {
@@ -337,21 +353,22 @@ readonly editorSaveVersion: number | null,
 };
 export type MessagePinResource = {
 readonly id: string,
-readonly actorType: string,
-readonly actorId: string,
 readonly inboxId: string,
 readonly messageId: string,
 readonly pinnedAt: string,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+actorType: string,
+actorId: string,
 };
+export type MessagesExcerptNode = {type: 'messages-excerpt'; key: string; messages: {speaker: string; sentAt: string; preview: string}[]; open: DockLink | null};
 export type NewChatPage = {
-suggestedName: string,
 readonly profiles: ProfileResource[],
 readonly defaultProfileKey: string,
 readonly projectChoices: ProjectChoiceData[],
 readonly startProjectId: string | null,
 readonly chat: ChatData,
+readonly suggestedName: string,
 readonly addAccountForm?: AccountListData,
 readonly signInReceipt: SignInReceiptData | null,
 agentChoices?: AgentPageData | ScrollReadFailureData,
@@ -359,6 +376,7 @@ chatTabAgents?: AgentOptionData[],
 chatScrollScopes: ChatScrollScopesData,
 title?: string | null,
 };
+export type NumberedName = 'Agent' | 'Chat';
 export type OversizedDockCardData = {
 readonly entryId: string,
 readonly type: 'oversized',
@@ -391,6 +409,8 @@ readonly inboxId: string,
 readonly messageIds: string[],
 readonly agent: string | null,
 };
+export type RichTextNode = {type: 'rich-text'; key: string; html: string};
+export type RowNode = {type: 'row'; key: string; alignment: 'start' | 'center' | 'end' | 'between'; children: DockNode[]};
 export type RunPresentation = 'starting' | 'running' | 'finished' | 'stopped' | 'failed' | 'lost';
 export type ScriptEditorChatData = {
 readonly startAddress: string,
@@ -405,14 +425,17 @@ readonly status: ScrollReadStatus,
 readonly requestId: number,
 };
 export type ScrollReadStatus = 'ready' | 'expired' | 'refused';
+export type StackNode = {type: 'stack'; key: string; children: DockNode[]};
 export type StartPairInput = {
 readonly agentId: string,
 };
+export type StateLabelNode = {type: 'state-label'; key: string; text: string; tone: 'neutral' | 'good' | 'warn' | 'danger' | 'note' | 'muted'; mark: 'busy' | 'done' | 'failed' | null};
 export type StateMark = 'busy' | 'done' | 'failed';
 export type StatusActionData = {
 readonly type: StatusActionType,
 readonly label: string,
 };
+export type StatusActionType = 'retry' | 'switch' | 'check-status' | 'sign-in' | 'dismiss' | 'cancel-start' | 'recheck-switch' | 'stop' | 'interrupt';
 export type StatusOperationData = {
 readonly id: string,
 readonly type: string,
@@ -433,6 +456,7 @@ readonly childCount: number,
 export type SubagentsData = {
 readonly children: SubagentData[],
 };
+export type SubtitleNode = {type: 'subtitle'; key: string; text: string};
 export type TerminalCommandData = {
 readonly runId: string,
 readonly line: string,

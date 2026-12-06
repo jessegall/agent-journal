@@ -34,6 +34,22 @@ final class ModelQueryBaseline
         /** @var array<string, array<string, int>> $baseline */
         $baseline = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
 
-        return $baseline;
+        $paths = [];
+        foreach ($baseline as $path => $signatures) {
+            $paths[self::projectPath($path)] = $signatures;
+        }
+        ksort($paths);
+
+        return $paths;
+    }
+
+    private static function projectPath(string $path): string
+    {
+        if (str_starts_with($path, 'app/') || str_starts_with($path, 'domain/')
+            || str_starts_with($path, 'tests/') || str_starts_with($path, 'database/')) {
+            return $path;
+        }
+
+        return 'app/'.$path;
     }
 }

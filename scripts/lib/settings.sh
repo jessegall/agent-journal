@@ -48,6 +48,22 @@ use_compose_file() {
     set_setting COMPOSE_FILE "$files:$1"
 }
 
+forget_compose_file() {
+    local files kept entry previous_ifs
+    files=$(read_setting COMPOSE_FILE)
+    [ -n "$files" ] || return 0
+    previous_ifs=$IFS
+    IFS=:
+    kept=
+    for entry in $files; do
+        [ "$entry" = "$1" ] && continue
+        kept=${kept:+$kept:}$entry
+    done
+    IFS=$previous_ifs
+    [ "$kept" != "$files" ] || return 0
+    set_setting COMPOSE_FILE "$kept"
+}
+
 list_default_compose_files() {
     if [ -f compose.override.yaml ]; then echo compose.yaml:compose.override.yaml; else echo compose.yaml; fi
 }

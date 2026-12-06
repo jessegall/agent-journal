@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\CreateDocument;
 
+use Domain\Documents\Support\DocumentRevisionReader;
 use App\Actors\ActorReference;
 use App\Bus\Attributes\AtomicChildren;
 use App\Records\Commands\LinkRecords\LinkRecordsCommand;
@@ -77,7 +78,7 @@ final readonly class CreateDocumentHandler extends DocumentCommandHandler
     private function recordProvenance(Document $document): void
     {
         $this->provenance->record($document);
-        $revision = $document->currentRevisionOrFail();
+        $revision = DocumentRevisionReader::current($document);
         $this->provenance->record($revision);
     }
 }

@@ -92,13 +92,12 @@ final class Skill extends JournalModel implements Numbered
      *
      * @throws SkillOwnerRequired
      */
-    public function retireBy(ActorReference $actor): void
+    public function retireBy(ActorReference $actor, SkillRevision $revision): void
     {
         $this->assertOwnedBy($actor);
 
         $this->retired_at = CarbonImmutable::now();
         $this->saveAndAssert();
-        $revision = $this->currentRevisionOrFail();
         SkillRefreshRequest::createForRetirement($revision);
         $this->raise(new SkillsChanged($this->id, $revision->revision));
     }
@@ -118,14 +117,6 @@ final class Skill extends JournalModel implements Numbered
     public function asResource(): SkillResource
     {
         return SkillResource::from($this);
-    }
-
-    /**
-     * The skill's current revision.
-     */
-    public function currentRevisionOrFail(): SkillRevision
-    {
-        return $this->currentRevision()->firstOrFail();
     }
 
     // ----------[ Accessors ]----------
@@ -156,13 +147,13 @@ final class Skill extends JournalModel implements Numbered
      * @throws SkillRetired
      * @throws SkillRevisionConflict
      */
-    public function assertWritableAt(int $expectedRevision): void
+    public function assertWritableAt(SkillRevision $revision, int $expectedRevision): void
     {
         if ($this->isRetired()) {
             throw SkillRetired::for($this->key);
         }
 
-        $latest = $this->currentRevisionOrFail()->revision;
+        $latest = $revision->revision;
 
         if ($latest !== $expectedRevision) {
             throw SkillRevisionConflict::latest($this->key, $latest);

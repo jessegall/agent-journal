@@ -100,14 +100,4 @@ final class ScopeResolution extends Dto
     {
         return array_map(fn (DeclaredSearchable $source) => $source->qualifiedKey, $this->sources);
     }
-
-    /**
-     * The alternatives as the user reads them, such as Tasks (tasks.task).
-     *
-     * @return list<string>
-     */
-    public function displays(): array
-    {
-        return array_map(fn (DeclaredSearchable $source) => $source->display(), $this->sources);
-    }
 }

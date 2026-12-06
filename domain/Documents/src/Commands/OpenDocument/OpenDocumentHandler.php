@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\OpenDocument;
 
+use Domain\Documents\Support\DocumentRevisionReader;
 use App\Actors\ActorReference;
 use App\Sessions\Contracts\SessionProvenance;
 use App\Support\RecordReference;
@@ -42,7 +43,7 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
             $this->assertDocumentRevision($document, $command->expectedRevision);
         }
 
-        $baseRevision = $document->currentRevisionOrFail();
+        $baseRevision = DocumentRevisionReader::current($document);
 
         $editor = $this->editors->editor();
 

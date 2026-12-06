@@ -1,4 +1,4 @@
-import { ContainerUsage } from '../core';
+import { ContainerUsage, MachineUsage } from '../core';
 export type BooleanValueData = {
 readonly value: boolean,
 readonly type: 'boolean',
@@ -111,6 +111,7 @@ readonly group: ServiceGroup,
 readonly isAvailable: boolean,
 readonly observedAt: string | null,
 readonly items: ServiceListItemData[],
+readonly machine: MachineUsage | null,
 };
 export type SettingAvailability = 'available' | 'group_disabled' | 'group_invalid';
 export type SettingData = {

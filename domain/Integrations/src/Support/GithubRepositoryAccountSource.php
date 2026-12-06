@@ -6,6 +6,7 @@ namespace Domain\Integrations\Support;
 
 use App\Actors\ActorReference;
 use App\Bus\Command;
+use App\Installation\Contracts\AppContext;
 use App\Projects\Contracts\RepositoryAccountSource;
 use App\Projects\Data\CloneProgressData;
 use App\Projects\Data\RepositoryAccountData;
@@ -14,6 +15,8 @@ use App\Projects\Data\RepositoryPageData;
 use App\Projects\Data\RepositoryPageInput;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Integrations\Commands\ImportGithubRepository\ImportGithubRepositoryCommand;
+use Domain\Integrations\Http\Support\GithubDeviceLogin;
+use Domain\Integrations\Http\Support\LocalGithubLogin;
 use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Resolvers\GithubImportResolver;
 use Domain\Integrations\Resolvers\IntegrationAccountResolver;
@@ -27,6 +30,9 @@ final readonly class GithubRepositoryAccountSource implements RepositoryAccountS
 {
     public function __construct(
         private GithubRepositoryReader $repositories,
+        private GithubDeviceLogin $device,
+        private LocalGithubLogin $local,
+        private AppContext $installation,
         #[Resolver]
         private GithubImportResolver $githubImportResolver,
         #[Resolver]
@@ -44,10 +50,7 @@ final readonly class GithubRepositoryAccountSource implements RepositoryAccountS
         $connectHref = route('integrations.list', absolute: false);
 
         if ($found->isEmpty()) {
-            $tokenAddress = route('integrations.github-token', absolute: false);
-            $handoverAddress = route('integrations.github-handovers', absolute: false);
-
-            return RepositoryAccountData::connectable($connectHref, $tokenAddress, $handoverAddress);
+            return $this->connectionChoices($connectHref);
         }
 
         $account = $found->get();
@@ -56,6 +59,37 @@ final readonly class GithubRepositoryAccountSource implements RepositoryAccountS
         $latest = $import->map($this->latestImportView(...))->getOrCall(Optional::create(...));
 
         return RepositoryAccountData::connectedAs($account->login, $connectHref, $importAddress, $latest);
+    }
+
+    private function connectionChoices(string $connectHref): RepositoryAccountData
+    {
+        $tokenAddress = route('integrations.github-token', absolute: false);
+        $handoverAddress = Optional::create();
+        $signInAddress = Optional::create();
+        $checkAddress = Optional::create();
+        $localAddress = Optional::create();
+
+        if ($this->installation->isHosted()) {
+            $handoverAddress = route('integrations.github-handovers', absolute: false);
+        }
+
+        if ($this->device->isAvailable()) {
+            $signInAddress = route('integrations.github-sign-in', absolute: false);
+            $checkAddress = route('integrations.github-sign-in-check', absolute: false);
+        }
+
+        if ($this->local->isAvailable()) {
+            $localAddress = route('integrations.github-local-cli', absolute: false);
+        }
+
+        return RepositoryAccountData::connectable(
+            $connectHref,
+            $tokenAddress,
+            $handoverAddress,
+            $signInAddress,
+            $checkAddress,
+            $localAddress,
+        );
     }
 
     public function githubRepositories(ActorReference $owner, RepositoryPageInput $input): RepositoryPageData

@@ -331,6 +331,16 @@ export type CreationOptionData = {
 readonly value: string,
 readonly label: string,
 };
+export type DeviceLoginCheck = {
+readonly isConnected: boolean,
+readonly waitSeconds: number,
+readonly error: string | null,
+};
+export type DeviceLoginCode = {
+readonly userCode: string,
+readonly verificationAddress: string,
+readonly waitSeconds: number,
+};
 export type DisabledSkillResource = {
 readonly id: string,
 readonly skillKey: string,
@@ -395,7 +405,7 @@ readonly readAt: string,
 };
 export type ExecutionModeType = 'protected_host' | 'required_container';
 export type FactDeliveryStatus = 'pending' | 'claimed' | 'delivered' | 'failed' | 'cancelled';
-export type FactoryResetLabels = {
+export type FactoryResetText = {
 readonly heading: string,
 readonly group: string,
 readonly title: string,
@@ -586,6 +596,13 @@ title?: string | null,
 export type MachineCapacity = {
 readonly cores: number,
 readonly memoryBytes: number,
+};
+export type MachineUsage = {
+readonly cpuPercent: number | null,
+readonly memoryTotal: number,
+readonly memoryUsed: number,
+readonly diskTotal: number,
+readonly diskUsed: number,
 };
 export type MarkTone = 'own' | 'current-color';
 export type MenuConfirmationData = {
@@ -902,9 +919,9 @@ export type ProfileDraftRevisionResource = {
 readonly id: string,
 readonly profileKey: string,
 readonly revision: number,
-readonly authorType: string,
-readonly authorId: string,
 readonly createdAt: string,
+authorType: string,
+authorId: string,
 };
 export type ProfileDriverChoice = {
 readonly key: string,
@@ -948,11 +965,11 @@ readonly revision: number,
 readonly instructions: string | null,
 readonly preferredTier: ModelTier,
 readonly messageWork: ReaderAction | null,
-readonly authorType: string,
-readonly authorId: string,
 readonly createdAt: string,
 readonly label: string | null,
 readonly description: string | null,
+authorType: string,
+authorId: string,
 };
 export type ProfileRevisionRetirementResource = {
 readonly id: string,
@@ -1106,7 +1123,7 @@ readonly description: string,
 readonly icon: Icon,
 readonly heading: string,
 };
-export type ProjectConnectionLabels = {
+export type ProjectConnectionText = {
 readonly heading: string,
 readonly question: string,
 readonly connectingFolder: string,
@@ -1314,6 +1331,9 @@ readonly tokenAddress?: string,
 readonly handoverAddress?: string,
 readonly importAddress?: string,
 readonly latestImport?: RepositoryImportData,
+readonly signInAddress?: string,
+readonly signInCheckAddress?: string,
+readonly localCliAddress?: string,
 };
 export type RequestLogEntryResource = {
 readonly id: string,
@@ -1371,20 +1391,20 @@ readonly shellRequestId: string | null,
 readonly program: string,
 readonly operation: string,
 readonly status: ProposalStatus,
-readonly authorType: string,
-readonly authorId: string,
 readonly currentRevision: number,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+authorType: string,
+authorId: string,
 };
 export type RuleProposalRevisionResource = {
 readonly id: string,
 readonly ruleProposalId: string,
 readonly revision: number,
 readonly evidence: string,
-readonly authorType: string,
-readonly authorId: string,
 readonly createdAt: string,
+authorType: string,
+authorId: string,
 };
 export type RuleRevisionResource = {
 readonly id: string,
@@ -1395,11 +1415,11 @@ readonly scopeVersion: string,
 readonly ruleId: string,
 readonly revision: number,
 readonly ruleProposalRevisionId: string,
-readonly authorType: string,
-readonly authorId: string,
 readonly approverType: string,
 readonly approverId: string,
 readonly approvedAt: string,
+authorType: string,
+authorId: string,
 };
 export type RunListPage = {
 readonly items: RunListItemData[],
@@ -1666,7 +1686,8 @@ saveForm: FormData,
 switchForm: FormData,
 resetForm: FormData,
 serviceLabels: ServiceListLabel,
-factoryReset: FactoryResetLabels | null,
+factoryReset: FactoryResetText | null,
+machineCapacity: MachineCapacity | null,
 readonly section: string,
 readonly serviceGroup: ServiceGroup,
 readonly service: string,
@@ -1678,6 +1699,7 @@ readonly requestLog: RequestLogPageData | null,
 readonly requestLogFilters: RequestLogPageInput | null,
 readonly olderRequests: OlderRequestsData | null,
 readonly openedRequest?: RequestLogEntryData | null,
+readonly factoryResetPending: boolean | null,
 layout: ListPageLayoutData,
 title?: string | null,
 };
@@ -1852,8 +1874,6 @@ actorId: string,
 export type ShellCommandGroup = 'tool' | 'script' | 'test' | 'check' | 'build';
 export type ShellReceiptResource = {
 readonly id: string,
-readonly authorType: string,
-readonly authorId: string,
 readonly contractMajor: number,
 readonly requestKey: string,
 readonly command: string,
@@ -1866,6 +1886,8 @@ readonly refusesUntil: string | null,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 readonly target: string | null,
+authorType: string,
+authorId: string,
 };
 export type ShellRequestPage = {
 readonly requestId: string,
@@ -1974,10 +1996,10 @@ readonly revision: number,
 readonly name: string,
 readonly description: string,
 readonly conditionVersion: number,
-readonly authorType: string,
-readonly authorId: string,
 readonly sourceKey: string | null,
 readonly createdAt: string,
+authorType: string,
+authorId: string,
 };
 export type SkillShowPage = {
 target: SkillPageTargetData,

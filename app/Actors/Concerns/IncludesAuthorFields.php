@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Actors\Concerns;
+
+use App\Actors\ActorReference;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Contracts\BaseData;
+
+/** @phpstan-require-implements BaseData */
+trait IncludesAuthorFields
+{
+    #[Computed]
+    public string $authorType {
+        get => $this->author->type;
+    }
+
+    #[Computed]
+    public string $authorId {
+        get => $this->author->id;
+    }
+
+    /**
+     * @param  array<string, mixed>  $properties
+     * @return array<string, mixed>
+     */
+    public static function prepareForPipeline(array $properties): array
+    {
+        $type = $properties['authorType'] ?? null;
+        $id = $properties['authorId'] ?? null;
+
+        if (is_string($type) && is_string($id)) {
+            $properties['author'] = ActorReference::fromStored($type, $id);
+        }
+
+        unset($properties['authorType'], $properties['authorId']);
+
+        return $properties;
+    }
+}

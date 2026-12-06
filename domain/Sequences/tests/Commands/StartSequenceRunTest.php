@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Sequences\Tests\Commands;
+
+use App\Scripts\Commands\SaveScriptTemplate\SaveScriptTemplateCommand;
+use App\Scripts\Data\ScriptSource;
+use App\States\Contracts\StateBuilder;
+use Domain\Sequences\Commands\DefineSequence\DefineSequenceCommand;
+use Domain\Sequences\Commands\StartSequenceRun\StartSequenceRunCommand;
+use Domain\Sequences\Dtos\SequenceStep;
+use Domain\Sequences\Resolvers\SequenceRunResolver;
+use Domain\Sequences\Support\States\StartPayloads\SequenceRunStart;
+use Domain\Sequences\Tests\TestCase;
+use Tests\Support\Assertions\StateAssert;
+use Tests\Support\CommitsHookRecords;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\Seeding\StateHandle;
+use Tests\Support\TestProjectFactory;
+
+#[TestsCommand(StartSequenceRunCommand::class)]
+final class StartSequenceRunTest extends TestCase
+{
+    use CommitsHookRecords;
+
+    private const array TABLES = ['sequences', 'sequence_runs', 'script_templates', 'agent_stacks', 'shell_receipts'];
+
+    public function test_a_failed_condition_skips_its_step_and_the_next_step_runs_its_action(): void
+    {
+        $this->journal->owner()->agent('Writer');
+        $inbox = $this->journal->inboxCalled('Owner');
+        $condition = $this->journal->run(new SaveScriptTemplateCommand('Skip the first step', '', ScriptSource::from([
+            'text' => "ON EVENT Sequences.Events.SequenceStepReached\nCHECK event.step != 1\nEND",
+        ])))->get();
+        $action = $this->journal->run(new SaveScriptTemplateCommand('Post a message', '', ScriptSource::from([
+            'text' => <<<SCRIPT
+                ON EVENT Sequences.Events.SequenceStepReached
+                    DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: "{$inbox->id}", body: "The scripted step ran.")
+                END
+                SCRIPT,
+        ])))->get();
+        $sequence = $this->journal->run(new DefineSequenceCommand('Release', [
+            new SequenceStep('skip', 'Skip me', 'The check passes', 'Done', conditionScript: $condition->id),
+            new SequenceStep('post', 'Post report', 'Always', 'Report posted', actionScript: $action->id),
+        ], TestProjectFactory::localOwner()->key()))->get();
+
+        $id = $this->journal->asOwner(new StartSequenceRunCommand($sequence, $this->journal->sessionOf('Writer')->id))->get();
+        $run = SequenceRunResolver::oneById($id)->resolve();
+
+        $this->assertSame(2, $run->current_step);
+        $this->journal->stateOn(
+            'Writer',
+            $this->app->make(StateBuilder::class)->make(new SequenceRunStart($run)),
+            fn (StateHandle $following) => $following->steps([], fn (StateAssert $state) => $state->isOnTop()),
+        );
+        $this->journal->assertMessageSent($inbox, 'Owner', 'The scripted step ran.');
+    }
+}

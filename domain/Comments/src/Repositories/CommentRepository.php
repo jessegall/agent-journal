@@ -95,18 +95,16 @@ final readonly class CommentRepository implements CommentResolverContract
         TextSelection $selection = new TextSelection(),
     ): RecordCommentLocation|TextCommentLocation {
         $record = $this->commentable($target);
-        $comment = $this->commentOn($record, $commentId);
+        $anchor = $this->commentOn($record, $commentId)->textAnchor();
         $card = $this->records->card($target);
 
-        if ($comment->anchor === null) {
+        if ($anchor === null) {
             if ($selection->isOutlineOnly()) {
                 return new RecordCommentLocation($card);
             }
 
             throw CommentUnavailable::selectionOnWholeRecord($commentId);
         }
-
-        $anchor = $comment->anchor->text();
 
         $text = $this->text($record, $anchor, $target);
 
@@ -153,11 +151,13 @@ final readonly class CommentRepository implements CommentResolverContract
         $author = $names->nameOf($comment->author) ?? 'Someone who is gone';
         $details = CommentDetailsFactory::details($comment, $author);
 
-        if ($comment->anchor === null) {
+        $anchor = $comment->textAnchor();
+
+        if ($anchor === null) {
             return new RecordCommentView($card, $details);
         }
 
-        return new TextCommentView($card, $details, $comment->anchor->text());
+        return new TextCommentView($card, $details, $anchor);
     }
 
     private function chosen(TextSelection $selection, TextAnchor $anchor): TextSelection

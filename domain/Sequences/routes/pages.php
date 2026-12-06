@@ -7,6 +7,7 @@ use Domain\Sequences\Http\Controllers\ChangeSequenceController;
 use Domain\Sequences\Http\Controllers\DefineSequenceController;
 use Domain\Sequences\Http\Controllers\SequenceRunsController;
 use Domain\Sequences\Http\Controllers\SequencesController;
+use Domain\Sequences\Http\Controllers\StartSequenceRunController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Sequences'])->group(function (): void {
@@ -36,6 +37,10 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Sequences'])->
 
     Route::post('sequences/create', DefineSequenceController::class)
         ->name('sequences.define-sequence');
+
+    Route::post('sequences/{sequence}/runs', StartSequenceRunController::class)
+        ->whereUlid('sequence')
+        ->name('sequences.start-run');
 
     Route::patch('sequences/{sequence}', ChangeSequenceController::class)
         ->name('sequences.change-sequence');

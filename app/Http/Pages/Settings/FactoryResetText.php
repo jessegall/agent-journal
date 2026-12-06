@@ -12,6 +12,7 @@ final class FactoryResetText extends Data
 {
     public function __construct(
         public readonly string $heading,
+        public readonly string $headingDescription,
         public readonly string $group,
         public readonly string $title,
         public readonly string $description,

@@ -55,6 +55,8 @@ readonly id: string,
 readonly title: string,
 readonly runsWhen: string,
 readonly doneWhen: string,
+readonly conditionScript: string | null,
+readonly actionScript: string | null,
 };
 export type SequencesPage = {
 readonly chosen?: SequenceDetail,

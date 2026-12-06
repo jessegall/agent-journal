@@ -31,19 +31,22 @@ final readonly class PublicationChunker
 
         $this->assertRangeAvailable($section, $firstLine, $lastLine, $offset);
 
-        if ($offset !== null) {
-            $lastLine = $firstLine;
-        }
-
-        $firstLine = $arguments->wholeNumberOr('line_start', 1);
-
         if ($section !== null) {
             $selected = $body->sectionBy($section);
-            $firstLine = $selected->firstLine;
-            $lastLine = $selected->lastLine;
+
+            return $position->lines($selected->firstLine, $selected->lastLine, 0);
         }
 
-        return $position->lines($firstLine, $lastLine, $arguments->wholeNumberOr('character_offset', 0));
+        return $this->lineRange($position, $arguments, $offset !== null ? $firstLine : $lastLine);
+    }
+
+    private function lineRange(McpReadContinuation $position, ToolArgumentSet $arguments, int|null $lastLine): McpReadContinuation
+    {
+        return $position->lines(
+            $arguments->wholeNumberOr('line_start', 1),
+            $lastLine,
+            $arguments->wholeNumberOr('character_offset', 0),
+        );
     }
 
     /**

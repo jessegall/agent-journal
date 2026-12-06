@@ -23,12 +23,15 @@ final class CoreSettingCatalogue implements SettingsDefinition
 
     public readonly SettingGroup $general;
 
+    public readonly ResourceLimitCatalogue $resources;
+
     /**
      * @param  list<ToggleGroup>  $domainSwitches  the groups that switch each domain, listed after Core's own
      * @param  string  $journalName  the name the installer chose, shown until the owner saves another
      */
     public function __construct(private readonly array $domainSwitches = [], string $journalName = 'Journal')
     {
+        $this->resources = new ResourceLimitCatalogue();
         $this->displayName = StringSetting::make(
             key: self::DISPLAY_NAME,
             label: 'Journal name',
@@ -50,6 +53,7 @@ final class CoreSettingCatalogue implements SettingsDefinition
     {
         return [
             $this->general,
+            $this->resources->group,
             ...$this->domainSwitches,
         ];
     }

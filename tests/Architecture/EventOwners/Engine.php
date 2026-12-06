@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Agents\Events\AgentStackClosed;
 use App\Agents\Events\AgentStackFramesSaved;
-use App\Agents\Events\AgentStackHeldForInvestigation;
 use App\Agents\Events\AgentStackStarted;
 use App\Records\Events\NumberGroupRetired;
 use App\Records\Events\NumberTaken;
@@ -34,13 +33,6 @@ return [
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new AgentStackStarted('stack'),
-    ],
-    AgentStackHeldForInvestigation::class => [
-        'role' => EventRole::RecordFact,
-        'owner' => 'AgentStackRecord::holdForInvestigation',
-        'migrated' => true,
-        'builders' => [],
-        'sample' => fn () => new AgentStackHeldForInvestigation('stack'),
     ],
     AgentStackFramesSaved::class => [
         'role' => EventRole::RecordFact,

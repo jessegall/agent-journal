@@ -25,6 +25,6 @@ final class ServiceListItemData extends Data
         public readonly string $health,
         public readonly string|null $startedAt,
         public readonly int $restarts,
-        public readonly Optional | ContainerUsage | null $usage,
+        public readonly Optional|ContainerUsage|null $usage,
     ) {}
 }

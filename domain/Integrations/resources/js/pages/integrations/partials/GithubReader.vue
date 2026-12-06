@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Deferred, router, useForm } from "@inertiajs/vue3";
+import { useAppContext } from "@shared/appContext";
 import AccountConnectChoices from "@components/form/AccountConnectChoices.vue";
 import Button from "@components/button/Button.vue";
 import { githubDisconnect, githubHandovers, githubToken } from "@generated/routes/integrations";
@@ -12,6 +13,7 @@ import RepositoryList from "./RepositoryList.vue";
  */
 defineProps<Pick<IntegrationsPage, "github" | "repositories">>();
 
+const { installation } = useAppContext();
 const disconnectForm = useForm({});
 
 /** Starts the repositories over from GitHub's first page, narrowed to the words. */
@@ -55,7 +57,7 @@ function disconnect(): void {
             </p>
             <AccountConnectChoices service="GitHub"
                 token-help-address="https://github.com/settings/personal-access-tokens/new" :token-address="githubToken().url"
-                :handover-address="githubHandovers().url" />
+                :handover-address="installation.isHosted ? githubHandovers().url : undefined" />
         </template>
     </article>
 </template>

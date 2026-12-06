@@ -8,14 +8,18 @@ use App\Docker\Contracts\DockerApi;
 use App\Docker\Data\ContainerUsage;
 use App\Docker\Dtos\ContainerSummary;
 use App\Drivers\AgentContainerService;
+use App\Http\Requests\Services\Data\MachineUsage;
 use App\Http\Requests\Services\Data\ServiceListItemData;
 use App\Http\Requests\Services\Data\ServicesPageData;
+use App\Http\Requests\Services\Dtos\EngineUsageSnapshot;
 use App\Http\Requests\Services\Enums\ServiceGroup;
+use App\Installation\Contracts\AppContext;
 use App\Installation\Dtos\InstallationService;
 use App\Installation\Enums\InstallationServiceType;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
+use Psr\Log\LoggerInterface;
 
 /**
  * A group of the installation's services as the Services page shows it: the engine's services from the updater's last
@@ -25,7 +29,13 @@ final readonly class ServiceReport
 {
     private const string TURN_PURPOSE = 'Agent turn';
 
-    public function __construct(private InstallationFaultReader $faults, private DockerApi $docker) {}
+    public function __construct(
+        private InstallationFaultReader $faults,
+        private DockerApi $docker,
+        private EngineUsageReader $usage,
+        private AppContext $installation,
+        private LoggerInterface $logger,
+    ) {}
 
     public function of(ServiceGroup $group): ServicesPageData
     {
@@ -38,25 +48,30 @@ final readonly class ServiceReport
     private function engine(): ServicesPageData
     {
         $snapshot = $this->faults->read(CarbonImmutable::now());
-        $items = array_map($this->engineItem(...), $snapshot->services());
+        $usage = $this->usage->read();
+        $items = array_map(fn (InstallationService $service) => $this->engineItem($service, $usage), $snapshot->services());
+        $machine = $this->installation->isHosted() ? $usage->machine : null;
 
-        return $this->page(ServiceGroup::Engine, $snapshot->isAvailable, $snapshot->observedAt, $items);
+        return $this->page(ServiceGroup::Engine, $snapshot->isAvailable, $snapshot->observedAt, $items, $machine);
     }
 
-    private function engineItem(InstallationService $service): ServiceListItemData
+    private function engineItem(InstallationService $service, EngineUsageSnapshot $usage): ServiceListItemData
     {
         $isStep = $service->type === InstallationServiceType::Step;
         $state = $service->failure?->code->value ?? ($isStep ? 'done' : 'running');
+        $running = $service->failure === null && ! $isStep;
+        $measurement = $usage->usageOf($service->name);
 
         return ServiceListItemData::from([
             'name' => $service->name,
-            'isRunning' => $service->failure === null && ! $isStep,
+            'isRunning' => $running,
             'state' => $state,
             'detail' => null,
             'role' => $service->role,
             'health' => $service->health,
             'startedAt' => $service->startedAt,
             'restarts' => $service->restarts,
+            'usage' => $running ? $measurement : null,
         ]);
     }
 
@@ -81,12 +96,14 @@ final readonly class ServiceReport
         bool $isAvailable,
         string|null $observedAt,
         array $items,
+        MachineUsage|null $machine = null,
     ): ServicesPageData {
         return ServicesPageData::from([
             'group' => $group,
             'isAvailable' => $isAvailable,
             'observedAt' => $observedAt,
             'items' => $items,
+            'machine' => $machine,
         ]);
     }
 
@@ -105,7 +122,7 @@ final readonly class ServiceReport
         ]);
     }
 
-    private function usageOf(ContainerSummary $container): ContainerUsage | null
+    private function usageOf(ContainerSummary $container): ContainerUsage|null
     {
         if ($container->state !== 'running') {
             return null;
@@ -113,7 +130,9 @@ final readonly class ServiceReport
 
         try {
             return $this->docker->containerUsage($container->id);
-        } catch (ConnectionException | RequestException) {
+        } catch (ConnectionException|RequestException $failure) {
+            $this->logger->notice('Docker did not report the container’s usage.', ['exception' => $failure]);
+
             return null;
         }
     }

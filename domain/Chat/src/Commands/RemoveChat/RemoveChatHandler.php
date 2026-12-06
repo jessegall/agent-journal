@@ -87,7 +87,7 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
 
     private function beginRemoval(string $inboxId): Inbox
     {
-        $inbox = $this->chats->lockForRemoval($inboxId);
+        $inbox = $this->chats->lockForEdit($inboxId);
         $inbox->beginRemoval();
 
         return $inbox;

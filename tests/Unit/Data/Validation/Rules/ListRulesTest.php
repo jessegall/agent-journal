@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Tests\Unit\Data\Validation\Rules;
 
 use App\Data\Validation\Rules\TextListRule;
+use Domain\Chat\ChatDomain;
 use Domain\Chat\Support\Validation\FileListRule;
 use Domain\Chat\Support\Validation\UlidListRule;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Translation\PotentiallyTranslatedString;
+use Tests\Support\DomainBoot;
 use Tests\TestCase;
 
 /**
@@ -17,6 +20,11 @@ use Tests\TestCase;
 final class ListRulesTest extends TestCase
 {
     private const string ULID = '01JD7Q4ZQK0B6V1N4T3W2X8Y9Z';
+
+    protected static function bootedDomains(): array
+    {
+        return DomainBoot::withRequirements(ChatDomain::class);
+    }
 
     public function test_a_text_list_passes_texts_within_the_limit_only(): void
     {
@@ -51,8 +59,10 @@ final class ListRulesTest extends TestCase
     private static function passes(ValidationRule $rule, mixed $value): bool
     {
         $passed = true;
-        $rule->validate('items', $value, function () use (&$passed): void {
+        $rule->validate('items', $value, function (string $message) use (&$passed): PotentiallyTranslatedString {
             $passed = false;
+
+            return new PotentiallyTranslatedString($message, app('translator'));
         });
 
         return $passed;

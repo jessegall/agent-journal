@@ -34,7 +34,7 @@ describe("the Sequences page", () => {
             id: "s1",
             name: "Release",
             summary: "",
-            steps: [{ id: "b", title: "Build", runsWhen: "held", doneWhen: "green" }],
+            steps: [{ id: "b", title: "Build", runsWhen: "held", doneWhen: "green", conditionScript: null, actionScript: null }],
         };
         const view = mount(Index, { props: { ...base, chosen } });
 

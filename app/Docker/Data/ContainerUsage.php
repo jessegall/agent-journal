@@ -12,7 +12,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ContainerUsage extends Data
 {
     public function __construct(
-        public readonly float | null $cpuPercent,
+        public readonly float|null $cpuPercent,
         public readonly int $memoryBytes,
         public readonly int $memoryLimitBytes,
     ) {}
@@ -31,10 +31,11 @@ final class ContainerUsage extends Data
     }
 
     /** @param Fluent<string, mixed> $report */
-    private static function cpuPercentOf(Fluent $report): float | null
+    private static function cpuPercentOf(Fluent $report): float|null
     {
         $total = $report->integer('cpu_stats.system_cpu_usage') - $report->integer('precpu_stats.system_cpu_usage');
         $cores = $report->integer('cpu_stats.online_cpus', count($report->array('cpu_stats.cpu_usage.percpu_usage')));
+
         if ($total <= 0 || $cores <= 0 || $report->integer('precpu_stats.system_cpu_usage') <= 0) {
             return null;
         }

@@ -32,7 +32,7 @@ const chosen = defineModel<RepositoryData | null>({ required: true });
             <RepositoryPicker v-model="chosen" :connect-href="account.connectHref" />
         </Stack>
     </template>
-    <template v-else-if="account.tokenAddress && account.handoverAddress">
+    <template v-else-if="account.tokenAddress">
         <Stack gap="wide" data-github-way>
             <slot name="heading" />
             <template v-if="!$slots.heading">
@@ -43,7 +43,8 @@ const chosen = defineModel<RepositoryData | null>({ required: true });
             </template>
             <AccountConnectChoices service="GitHub"
                 token-help-address="https://github.com/settings/personal-access-tokens/new" :token-address="account.tokenAddress"
-                :handover-address="account.handoverAddress" />
+                :handover-address="account.handoverAddress" :sign-in-address="account.signInAddress"
+                :sign-in-check-address="account.signInCheckAddress" :local-cli-address="account.localCliAddress" />
         </Stack>
     </template>
     <template v-else>

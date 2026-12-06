@@ -14,7 +14,7 @@ export function oppositeOf(direction: Direction): Direction {
 export type FocusAfter = { kind: "step"; id: string } | { kind: "add" };
 
 export function emptyStep(id: string): SequenceStepData {
-    return { id, title: "", runsWhen: "", doneWhen: "" };
+    return { id, title: "", runsWhen: "", doneWhen: "", conditionScript: null, actionScript: null };
 }
 
 export function canMove(steps: SequenceStepData[], id: string, direction: Direction): boolean {

@@ -13,8 +13,11 @@ use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class ReviseSkillHandler implements CommandHandler
 {
-    public function __construct(private StoredSkillWriter $writes, #[Resolver]
-        private SkillResolver $skillResolver) {}
+    public function __construct(
+        private StoredSkillWriter $writes,
+        #[Resolver]
+        private SkillResolver $skillResolver,
+    ) {}
 
     public function handle(ReviseSkillCommand $command): SkillRevisionResult
     {
@@ -28,7 +31,8 @@ final readonly class ReviseSkillHandler implements CommandHandler
     private function reviseOnce(ReviseSkillCommand $command, string $skillId): mixed
     {
         $skill = $this->skillResolver->withScope(new VisibleSkillScope($skillId))->locked()->one()->resolve();
-        $skill->assertWritableAt($command->expectedRevision);
+        $revision = $skill->currentRevision()->firstOrFail();
+        $skill->assertWritableAt($revision, $command->expectedRevision);
         $draft = $command->draft;
 
         $condition = $this->writes->checkedCondition($skill->key, $draft);

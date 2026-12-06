@@ -17,6 +17,7 @@ use App\Docker\Contracts\DockerApi;
 use App\Docker\DockerRequestDeadline;
 use App\Docker\Dtos\Container;
 use App\Docker\Dtos\ContainerInspection;
+use App\Docker\Dtos\ContainerLimit;
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\CreatedContainer;
 use App\Docker\Dtos\Mount;
@@ -35,6 +36,8 @@ use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionDriverLock;
 use App\Sessions\SessionTokenService;
+use App\Settings\Contracts\SettingsRepository;
+use App\Settings\CoreSettingCatalogue;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
@@ -88,6 +91,8 @@ final readonly class AgentContainerService
 
     public function __construct(
         private DockerApi $docker,
+        private SettingsRepository $settings,
+        private CoreSettingCatalogue $declarations,
         private AgentImageService $images,
         private SessionTokenService $tokens,
         private ProjectService $projects,
@@ -337,6 +342,7 @@ final readonly class AgentContainerService
             $mounts,
             $labels,
             $workingFolder,
+            $this->limit(),
         );
     }
 
@@ -587,7 +593,18 @@ final readonly class AgentContainerService
             mounts: $mounts,
             labels: $labels,
             workingFolder: $workingFolder,
+            limit: $this->limit(),
         );
+    }
+
+    private function limit(): ContainerLimit
+    {
+        $resources = $this->declarations->resources;
+
+        $cpu = $this->settings->decimal($resources->agentCpu);
+        $memory = $this->settings->integer($resources->agentMemory);
+
+        return ContainerLimit::of((float) $cpu->text, $memory);
     }
 
     /**

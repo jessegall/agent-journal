@@ -2,7 +2,7 @@ import { RepositoryPageData } from '../connections';
 import { ListPageLayoutData } from '../core';
 export type CredentialServiceOperation = 'seal' | 'erase' | 'repositories' | 'verify-repository' | 'advertisement' | 'upload-pack';
 export type CredentialServiceRefusal = 'token_refused' | 'token_unanswered' | 'unreadable';
-export type CredentialSource = 'pasted-token' | 'cli-handover';
+export type CredentialSource = 'pasted-token' | 'device-login' | 'cli-handover';
 export type GitBodyEncoding = '' | 'gzip';
 export type GitRead = 'info/refs' | 'git-upload-pack';
 export type GithubConnectionData = {

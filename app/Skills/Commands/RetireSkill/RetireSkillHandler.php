@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace App\Skills\Commands\RetireSkill;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Resolvers\Skills\Scopes\CurrentSkillRevisionScope;
 use App\Resolvers\Skills\Scopes\VisibleSkillScope;
 use App\Resolvers\Skills\SkillResolver;
-use App\Resolvers\Skills\SkillRevisionResolver;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\StoredSkillWriter;
 use App\Support\Resolver\Attributes\Resolver;
@@ -19,8 +17,6 @@ final readonly class RetireSkillHandler implements CommandHandler
         private StoredSkillWriter $writes,
         #[Resolver]
         private SkillResolver $skillResolver,
-        #[Resolver]
-        private SkillRevisionResolver $skillRevisionResolver,
     ) {}
 
     public function handle(RetireSkillCommand $command): SkillRevisionResult
@@ -35,10 +31,11 @@ final readonly class RetireSkillHandler implements CommandHandler
     private function retireOnce(RetireSkillCommand $command, string $skillId): mixed
     {
         $skill = $this->skillResolver->withScope(new VisibleSkillScope($skillId))->locked()->one()->resolve();
-        $skill->assertWritableAt($command->expectedRevision);
+        $revision = $skill->currentRevision()->firstOrFail();
+        $skill->assertWritableAt($revision, $command->expectedRevision);
 
-        $skill->retireBy($this->writes->author());
+        $skill->retireBy($this->writes->author(), $revision);
 
-        return $this->skillRevisionResolver->withScope(new CurrentSkillRevisionScope($skill))->one()->resolve();
+        return $revision;
     }
 }

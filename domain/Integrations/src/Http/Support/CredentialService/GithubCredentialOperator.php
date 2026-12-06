@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Integrations\Support\CredentialService;
+namespace Domain\Integrations\Http\Support\CredentialService;
 
 use App\Actors\ActorReference;
 use Domain\Integrations\Data\GithubRepository;
@@ -16,7 +16,7 @@ use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Exceptions\CredentialUnreadable;
 use Domain\Integrations\Exceptions\GithubTokenRefused;
 use Domain\Integrations\Support\GithubApi;
-use Domain\Integrations\Support\GitResponseStream;
+use Domain\Integrations\Http\Support\GitResponseStream;
 use Domain\Integrations\Support\IntegrationCredentialStore;
 use Illuminate\Http\Client\Response;
 use SensitiveParameter;

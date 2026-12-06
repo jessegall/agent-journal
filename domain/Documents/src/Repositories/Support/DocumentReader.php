@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Repositories\Support;
 
+use Domain\Documents\Support\DocumentRevisionReader;
 use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
@@ -43,7 +44,7 @@ final readonly class DocumentReader implements DocumentReaderContract
     public function document(int|string $id, ToolArgumentSet $arguments): ToolResult
     {
         $document = $this->documentResolver->published($id)->resolve();
-        $current = $document->currentRevisionOrFail();
+        $current = DocumentRevisionReader::current($document);
         $cursor = $arguments->continuation();
 
         $position = $this->position($cursor, $id, $current, $arguments);
@@ -128,7 +129,7 @@ final readonly class DocumentReader implements DocumentReaderContract
             return $current;
         }
 
-        return $document->publishedRevision((string) $position->revision);
+        return DocumentRevisionReader::published($document, (string) $position->revision);
     }
 
     private function bodyPosition(

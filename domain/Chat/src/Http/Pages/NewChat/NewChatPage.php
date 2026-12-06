@@ -19,19 +19,17 @@ use App\Projects\Data\ProjectChoiceData;
 use Domain\Chat\Data\ChatData;
 use Domain\Chat\Http\Pages\Chat\HasChatScroll;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ChatWindowResolver;
+use Domain\Chat\Http\Pages\NewChat\Resolvers\NextChatNameResolver;
 use Domain\Chat\Http\Pages\Resolvers\DefaultProfileKeyResolver;
 use Domain\Chat\Http\Pages\Resolvers\ProfilesResolver;
 use Domain\Chat\Http\Projects\ProjectDialogProvider;
-use Domain\Chat\Http\Support\AgentList;
 use Illuminate\Support\Collection;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
-use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
-use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -44,11 +42,6 @@ final class NewChatPage extends PageObject
     use HasChatScroll;
 
     public const string COMPONENT = 'chat/NewChat';
-
-    #[Computed]
-    public ClosureLazy|string $suggestedName {
-        get => Lazy::closure($this->listing->suggestedName(...));
-    }
 
     /**
      * @param  Collection<int, ProfileResource>  $profiles
@@ -65,8 +58,8 @@ final class NewChatPage extends PageObject
         public readonly string|null $startProjectId,
         #[Resolver(ChatWindowResolver::class, invalidatedBy: LiveEventList::AGENT_ACTIVITY)]
         public readonly LiveProp|ChatData $chat,
-        #[Hidden, FromContainer(AgentList::class)]
-        public readonly AgentList $listing,
+        #[Resolver(NextChatNameResolver::class)]
+        public readonly ClosureLazy|string $suggestedName,
         #[Hidden, FromContainer(ProjectDialogProvider::class)]
         public readonly ProjectDialogProvider $dialog,
         #[Resolver(AccountAddFormResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]

@@ -31,6 +31,7 @@ final class ContainerStart extends Dto
         public readonly array $mounts = [],
         public readonly array $labels = [],
         public readonly string|null $workingFolder = null,
+        public readonly ContainerLimit|null $limit = null,
     ) {}
 
     public function digest(): string
@@ -49,16 +50,7 @@ final class ContainerStart extends Dto
             ContainerDescriptor::LABEL => $this->digest(),
         ];
 
-        return new self(
-            $this->image,
-            $this->name,
-            $this->command,
-            $this->environment,
-            $this->hosts,
-            $this->mounts,
-            $labels,
-            $this->workingFolder,
-        );
+        return clone ($this, ['labels' => $labels]);
     }
 
     public function withEnvironmentEntry(string $name, #[\SensitiveParameter] string $value): self

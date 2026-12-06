@@ -13,6 +13,7 @@ use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
+use Domain\Comments\Data\TextAnchor;
 use Domain\Comments\Events\CommentPosted;
 use Domain\Comments\Exceptions\CommentImmutable;
 use Domain\Comments\Resources\CommentResource;
@@ -75,11 +76,16 @@ final class Comment extends JournalModel implements Shareable
     // ----------[ Transformers ]----------
 
     /**
-     * The row as its one Resource, the value it is sent out as.
+     * The comment as it is sent out.
      */
     public function asResource(): CommentResource
     {
         return CommentResource::from($this);
+    }
+
+    public function textAnchor(): TextAnchor|null
+    {
+        return $this->anchor?->text();
     }
 
     public function shareIdentity(): RecordIdentity

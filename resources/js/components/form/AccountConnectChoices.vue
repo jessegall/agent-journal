@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { useHttp } from "@inertiajs/vue3";
+import { router, useForm, useHttp } from "@inertiajs/vue3";
 import { computed, ref } from "vue";
+import DeviceLoginForm from "./DeviceLoginForm.vue";
 import Button from "@components/button/Button.vue";
 import InlineLoading from "@components/feedback/InlineLoading.vue";
 import OneTimeCommand from "@components/display/OneTimeCommand.vue";
@@ -16,11 +17,14 @@ import SwitchCase from "@components/tabs/SwitchCase.vue";
 const props = defineProps<{
     service: string;
     tokenAddress: string;
-    handoverAddress: string;
+    handoverAddress?: string;
+    signInAddress?: string;
+    signInCheckAddress?: string;
+    localCliAddress?: string;
     tokenHelpAddress?: string;
 }>();
 
-type Way = "token" | "cli";
+type Way = "token" | "cli" | "sign-in" | "local-cli";
 type IssuedCommand = { codeLine: string; expiresAt: string };
 
 const way = ref<Way | null>(null);
@@ -28,20 +32,33 @@ const way = ref<Way | null>(null);
 const issued = ref<IssuedCommand | null>(null);
 const notice = ref<string | null>(null);
 const issuing = useHttp({});
+const local = useForm({});
 
 const options = computed(() => [
+    ...(props.localCliAddress ? [{
+        value: "local-cli" as const,
+        title: `Use this machine’s ${props.service} CLI login`,
+        description: "Use the login the journal found on this machine.",
+        icon: "term" as const,
+    }] : []),
+    ...(props.signInAddress && props.signInCheckAddress ? [{
+        value: "sign-in" as const,
+        title: `Sign in with ${props.service}`,
+        description: `Authorize the journal on ${props.service}.`,
+        icon: "github" as const,
+    }] : []),
     {
         value: "token" as const,
         title: "Personal access token",
         description: `Paste a token from ${props.service}.`,
         icon: "lock" as const,
     },
-    {
+    ...(props.handoverAddress ? [{
         value: "cli" as const,
         title: `${props.service} CLI on your machine`,
-        description: "Run one command on your machine.",
+        description: "Connect your own machine’s login to this hosted journal.",
         icon: "term" as const,
-    },
+    }] : []),
 ]);
 
 async function choose(chosen: Way | null): Promise<void> {
@@ -49,10 +66,18 @@ async function choose(chosen: Way | null): Promise<void> {
     notice.value = null;
 
     if (chosen === "cli") await issueLine();
+    if (chosen === "local-cli" && props.localCliAddress) {
+        local.post(props.localCliAddress, { preserveScroll: true, onError: () => {
+            notice.value = "The journal could not connect this machine’s login.";
+            goBack();
+        } });
+    }
 }
 
 /** Asks for the line over its own no-store request, never a page visit. */
 async function issueLine(): Promise<void> {
+    if (!props.handoverAddress) return;
+
     try {
         await issuing.post(props.handoverAddress, { onSuccess: takeLine });
     } catch {
@@ -63,6 +88,10 @@ async function issueLine(): Promise<void> {
 
 function takeLine(line: unknown): void {
     issued.value = line as IssuedCommand;
+}
+
+function connected(): void {
+    router.reload();
 }
 
 function goBack(): void {
@@ -91,6 +120,14 @@ function goBack(): void {
                     </template>
                     <Button size="small" variant="bare" data-account-connect-back @click="goBack">Other ways to connect</Button>
                 </SecretTokenForm>
+            </template>
+            <template #local-cli>
+                <InlineLoading>Connecting this machine’s {{ service }} login…</InlineLoading>
+                <Button size="small" variant="bare" @click="goBack">Other ways to connect</Button>
+            </template>
+            <template #sign-in>
+                <DeviceLoginForm v-if="signInAddress && signInCheckAddress" :service="service"
+                    :address="signInAddress" :check-address="signInCheckAddress" @back="goBack" @connected="connected" />
             </template>
             <template #cli>
                 <template v-if="issued !== null">

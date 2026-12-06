@@ -7,8 +7,15 @@ namespace Domain\Chat\Commands\StartAgentChat;
 use App\Actors\ActorReference;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Bus\Child;
+use App\Records\Models\NumberGroup;
+use App\Resolvers\Records\NumberGroupResolver;
+use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\Scopes\NameScope;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
+use Domain\Chat\Enums\NumberedName;
 use Generator;
 
 /**
@@ -17,17 +24,32 @@ use Generator;
 final readonly class StartAgentChatHandler extends ChatCommandHandler
 {
     /**
+     * @param  NumberGroupResolver<mixed> & RecordResolver<NumberGroup>  $agentNames
+     * @param  NumberGroupResolver<mixed> & RecordResolver<NumberGroup>  $chatNames
+     */
+    public function __construct(
+        #[Locked, Scoped([new NameScope(NumberedName::Agent->value)])]
+        private NumberGroupResolver&RecordResolver $agentNames,
+        #[Locked, Scoped([new NameScope(NumberedName::Chat->value)])]
+        private NumberGroupResolver&RecordResolver $chatNames,
+    ) {}
+
+    /**
      * @return Generator<int, StartAgentCommand|StartChatCommand, string, string>
      */
     public function handle(StartAgentChatCommand $command): Generator
     {
-        $agentId = (yield from Child::run(new StartAgentCommand($command->start)))->get();
+        $agentNumber = $this->agentNames->resolve()->takeNumber();
+        $chatNumber = $this->chatNames->resolve()->takeNumber();
+        $start = $command->start->numberedAgent($agentNumber);
+        $title = $command->start->title ?? NumberedName::Chat->withNumber($chatNumber);
+        $agentId = (yield from Child::run(new StartAgentCommand($start)))->get();
 
         $members = [
             $command->dispatchedBy(),
             ActorReference::forAgent($agentId),
         ];
 
-        return (yield from Child::run(new StartChatCommand($members)))->get();
+        return (yield from Child::run(new StartChatCommand($members, $title)))->get();
     }
 }

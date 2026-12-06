@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** A small static label. Faint swaps the stronger border and text for the hairline and muted text. */
-withDefaults(defineProps<{ variant?: "default" | "faint" | "danger" }>(), {
+withDefaults(defineProps<{ variant?: "default" | "faint" | "danger" | "filled" }>(), {
     variant: "default",
 });
 </script>
@@ -11,6 +11,7 @@ withDefaults(defineProps<{ variant?: "default" | "faint" | "danger" }>(), {
         :class="{
                 faint: 'border-line text-text-3',
                 default: 'border-border-2 text-text-2',
+                filled: 'h-5.5 border-transparent bg-chip px-2 text-text-2',
                 danger: 'border-danger/40 bg-danger/8 text-danger',
             }[variant]"
         ><slot

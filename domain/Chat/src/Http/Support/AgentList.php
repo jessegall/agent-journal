@@ -114,15 +114,6 @@ final readonly class AgentList
         return $this->optionsOf($this->extra($ids, $this->pairChatIds()));
     }
 
-    public function suggestedName(): string
-    {
-        $count = $this->agents->visibleQuery()->notDeleted()
-            ->whereNotIn('agents.id', $this->scriptEditorBindingResolver->agentIds()->resolve())
-            ->count();
-
-        return 'Agent '.($count + 1);
-    }
-
     /**
      * @param  list<string>  $ids
      */
@@ -208,6 +199,7 @@ final readonly class AgentList
                 $unreadCount,
                 $lastActiveAt,
                 $waitsOnYou,
+                $record->chatName,
             );
 
             $settings = $restarts[$agent->agentId]->settings ?? null;
@@ -260,7 +252,8 @@ final readonly class AgentList
             ->whereNotIn('agents.id', $this->scriptEditorBindingResolver->agentIds()->resolve())
             ->leftJoinSub($members, 'members', 'members.actor_id', '=', 'agents.id')
             ->leftJoinSub($activity, 'activity', 'activity.inbox_id', '=', 'members.inbox_id')
-            ->select(['agents.id', 'members.inbox_id', 'activity.last_active_at'])
+            ->leftJoin('inboxes', 'inboxes.id', '=', 'members.inbox_id')
+            ->select(['agents.id', 'members.inbox_id', 'activity.last_active_at', 'inboxes.label as chat_name'])
             ->orderByRaw('activity.last_active_at desc nulls last')
             ->orderByDesc('agents.id');
     }
@@ -273,6 +266,7 @@ final readonly class AgentList
     {
         $rankedAgents = $ranked->get()->map(function (Agent $agent): RankedAgent {
             $inboxId = $agent->getRawOriginal('inbox_id');
+            $name = $agent->getRawOriginal('chat_name');
             $activity = $agent->getRawOriginal('last_active_at');
 
             $knownInboxId = is_string($inboxId) ? $inboxId : null;
@@ -282,6 +276,7 @@ final readonly class AgentList
                 $agent->id,
                 $knownInboxId,
                 $lastActivity,
+                is_string($name) ? $name : null,
             );
         });
 

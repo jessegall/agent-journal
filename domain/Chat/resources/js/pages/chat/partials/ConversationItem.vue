@@ -27,7 +27,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ choose: []; drop: [event: DragEvent] }>();
 
-const name = computed(() => matchPieces(props.agent.name, props.search));
+const name = computed(() => matchPieces(props.agent.chatName ?? props.agent.name, props.search));
 const active = computed(() => matchPieces(props.agent.status.label, props.search));
 </script>
 

@@ -59,6 +59,7 @@ final class AgentOptionData extends Data
         public readonly bool $canEditDispatch,
         public readonly bool $canEditProjects,
         public readonly array $pendingRestart,
+        public readonly string|null $chatName = null,
     ) {}
 
     /**
@@ -87,6 +88,7 @@ final class AgentOptionData extends Data
             'sessionModel' => $agent->sessionModel,
             'sessionEffort' => $agent->sessionEffort,
             'inboxId' => $activity->inboxId,
+            'chatName' => $activity->chatName,
             'unreadCount' => $activity->unreadCount,
             'lastActiveAt' => $activity->lastActiveAt,
             'waitsOnYou' => $activity->waitsOnYou,

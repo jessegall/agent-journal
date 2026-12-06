@@ -52,6 +52,7 @@ final class AgentStart extends Dto
         public readonly array $projects = [],
         #[Ulid, WithCast(LowercaseCast::class), RequiredWith('projects'), ChosenFrom('projects', 'projectId')]
         public readonly string|null $mainProjectId = null,
+        public readonly int|null $number = null,
     ) {}
 
     public function projectSet(): AgentProjectSetData

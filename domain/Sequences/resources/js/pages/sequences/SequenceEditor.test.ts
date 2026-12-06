@@ -15,7 +15,7 @@ vi.mock("@inertiajs/vue3", async (original) => ({
 function definition(overrides: Partial<SequenceEditorSectionData> = {}): SequenceEditorSectionData {
     return {
         name: "Release",
-        steps: ["a", "b", "c"].map((id) => ({ id, title: `Step ${id}`, runsWhen: "now", doneWhen: "later" })),
+        steps: ["a", "b", "c"].map((id) => ({ id, title: `Step ${id}`, runsWhen: "now", doneWhen: "later", conditionScript: null, actionScript: null })),
         saveAddress: "/sequences/1",
         method: "PATCH",
         cancelAddress: "/sequences/1",
@@ -70,7 +70,7 @@ describe("the sequence editor", () => {
     });
 
     it("removes a step and focuses the row now in its place, then Add a step when none is left", async () => {
-        const view = mountEditor(definition({ steps: [{ id: "a", title: "A", runsWhen: "", doneWhen: "" }] }));
+        const view = mountEditor(definition({ steps: [{ id: "a", title: "A", runsWhen: "", doneWhen: "", conditionScript: null, actionScript: null }] }));
 
         await view.get('[aria-label="Remove step 1"]').trigger("click");
         await view.vm.$nextTick();

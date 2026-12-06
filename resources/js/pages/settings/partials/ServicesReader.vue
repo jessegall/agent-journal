@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ServiceGroup, ServiceLogData, ServiceListItemData, ServicesPageData } from "@generated/types/settings";
-import { router, usePoll } from "@inertiajs/vue3";
+import { router } from "@inertiajs/vue3";
 import { computed, onMounted, onScopeDispose, ref, watch } from "vue";
 import { service as serviceRoute, serviceGroup } from "@generated/routes/settings";
 import Button from "@components/button/Button.vue";
@@ -14,6 +14,7 @@ import ServiceLogPanel from "./ServiceLogPanel.vue";
 import ServiceItems from "./ServiceItems.vue";
 import UpdaterSilentNote from "./UpdaterSilentNote.vue";
 import ReaderHeader from "./ReaderHeader.vue";
+import MachineUsageSummary from "./MachineUsageSummary.vue";
 
 const props = defineProps<{
     reports: Partial<Record<ServiceGroup, ServicesPageData>>;
@@ -25,7 +26,6 @@ const props = defineProps<{
     serviceLog?: ServiceLogData | null;
 }>();
 const emit = defineEmits<{ refresh: [] }>();
-usePoll(30_000, { only: ["serviceReports"], preserveErrors: true }, { mode: "rest" });
 const groups = [
     { key: "engine", label: "Engine" },
     { key: "agents", label: "Agent containers" },
@@ -42,6 +42,7 @@ const log = computed(() => {
 });
 
 const report = computed(() => props.reports[selectedGroup.value]);
+const machine = computed(() => props.reports.engine?.machine);
 const items = computed(() => selectedGroup.value === "engine" ? props.engineItems : report.value?.items ?? []);
 const isReported = computed(() => report.value?.isAvailable === true);
 const logItem = computed(() => items.value.find((item) => item.name === opened.value));
@@ -107,6 +108,7 @@ onScopeDispose(() => cancelRead?.());
                 </template>
             </template>
         </ReaderHeader>
+        <MachineUsageSummary v-if="machine" :machine="machine" />
         <Tabs
             :model-value="selectedGroup" label="Services" variant="filters" fill
             @update:model-value="chooseGroup"

@@ -3,7 +3,7 @@ import type { SequenceStepData } from "@generated/types/sequences";
 import { canMove, emptyStep, errorsByStep, moveStep, moveTo, removeStep } from "./sequenceDraft";
 
 function step(id: string): SequenceStepData {
-    return { id, title: `Step ${id}`, runsWhen: "", doneWhen: "" };
+    return { id, title: `Step ${id}`, runsWhen: "", doneWhen: "", conditionScript: null, actionScript: null };
 }
 
 const steps = ["a", "b", "c"].map(step);
@@ -11,7 +11,7 @@ const ids = (list: SequenceStepData[]) => list.map((each) => each.id);
 
 describe("the order of steps while they are edited", () => {
     it("starts a new step empty", () => {
-        expect(emptyStep("x")).toEqual({ id: "x", title: "", runsWhen: "", doneWhen: "" });
+        expect(emptyStep("x")).toEqual({ id: "x", title: "", runsWhen: "", doneWhen: "", conditionScript: null, actionScript: null });
     });
 
     it("moves a step a place and refuses to move one past either end", () => {

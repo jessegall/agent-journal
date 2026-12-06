@@ -10,9 +10,9 @@ use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permission;
 use App\Support\Files\Enums\RootFolder;
-use Illuminate\Auth\AuthManager;
 use Illuminate\Auth\SessionGuard;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Contracts\Auth\Guard;
 use Illuminate\Contracts\Encryption\Encrypter;
 use Illuminate\Contracts\Session\Session;
 use LogicException;
@@ -24,7 +24,7 @@ final readonly class FactoryResetAccountFile
     public function __construct(
         private FileService $files,
         private Encrypter $encryption,
-        private AuthManager $auth,
+        private Guard $auth,
         #[Config('journal.installation.factory_reset')]
         private string $request,
         #[Config('journal.installation.factory_reset_account')]
@@ -33,7 +33,7 @@ final readonly class FactoryResetAccountFile
 
     public function request(User $user, Session $session): void
     {
-        $guard = $this->auth->guard();
+        $guard = $this->auth;
 
         if (! $guard instanceof SessionGuard) {
             throw new LogicException('A factory reset requires a browser session guard.');
@@ -49,11 +49,15 @@ final readonly class FactoryResetAccountFile
             'sessionKey' => $guard->getName(),
             'csrfToken' => $session->token(),
         ]);
-        $this->files->write(
-            FilePath::in(RootFolder::Project, $this->request),
-            $this->encryption->encrypt($account->toArray()),
-            Permission::OwnerOnly,
-        );
+        $path = FilePath::in(RootFolder::Project, $this->request);
+        $sealed = $this->encryption->encrypt($account->toArray());
+        $this->files->write($path, $sealed, Permission::OwnerOnly);
+    }
+
+    public function isPending(): bool
+    {
+        return $this->files->exists(FilePath::in(RootFolder::Project, $this->request))
+            || $this->files->exists(FilePath::in(RootFolder::Project, $this->restoration));
     }
 
     /** @return Option<FactoryResetAccount> */

@@ -36,6 +36,8 @@ const props = defineProps<{
     switchForm: SettingsPage["switchForm"];
     resetForm: SettingsPage["resetForm"];
     factoryReset?: SettingsPage["factoryReset"];
+    machineCapacity?: SettingsPage["machineCapacity"];
+    factoryResetPending?: SettingsPage["factoryResetPending"];
     serviceLabels: SettingsPage["serviceLabels"];
     serviceReports: SettingsPage["serviceReports"];
     requestLog: SettingsPage["requestLog"];
@@ -49,6 +51,7 @@ const props = defineProps<{
 // The request log is no settings group: its section reads the log beside the list.
 const REQUEST_LOG = "request-log";
 const isRequestLog = computed(() => props.section === REQUEST_LOG);
+const resourceLimits = computed(() => props.groups.find((group) => group.key === "resource_allocation"));
 const isSystem = computed(() => props.section === "system");
 const isServices = computed(() => props.section === SERVICES_SECTION);
 /** Each section has its own address, and Setups is a page of its own: a row opens its address. */
@@ -134,7 +137,8 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
                 <ServicesReader :reports="reports" :engine-items="engineItems" :is-updating="isUpdating"
                     :requested-group="serviceGroup" :requested-service="requestedService" :service-log="serviceLog" :last-observed="lastObserved" @refresh="readServices" />
             </template>
-            <template v-else-if="isSystem && factoryReset"><SystemSection :labels="factoryReset" /></template>
+            <template v-else-if="isSystem && factoryReset"><SystemSection :labels="factoryReset" :pending-reset="factoryResetPending === true"
+                :capacity="machineCapacity" :resource-limits="resourceLimits" @save-setting="saveSetting" /></template>
             <template v-else-if="isRequestLog"><RequestLogReader :request-log="requestLog" :older-requests="olderRequests" :opened-request="openedRequest" :opened-request-id="openedRequestId" :filters="requestLogFilters" /></template>
             <template v-else-if="chosen">
                 <section class="space-y-3 p-4" :data-setting-reader="chosen.key">
