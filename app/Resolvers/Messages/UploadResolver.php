@@ -56,6 +56,10 @@ class UploadResolver extends ModelResolver implements ResolvesRecordsContract
      */
     protected static function scopeSent(string $uploadId): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->whereKey($uploadId)->sent()->with('message'));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->acrossActors()
+            ->whereKey($uploadId)
+            ->sent()
+            ->with('message'));
     }
 }

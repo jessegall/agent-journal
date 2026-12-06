@@ -68,7 +68,10 @@ class AgentSessionResolver extends ModelResolver implements ResolvesRecordsContr
      */
     protected static function scopeNewestSessionsOfAgent(string $agentId, int $limit): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofAgents([$agentId])->newestFirst()->limit($limit));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->ofAgents([$agentId])
+            ->newestFirst()
+            ->limit($limit));
     }
 
     /**
@@ -510,7 +513,9 @@ class AgentSessionResolver extends ModelResolver implements ResolvesRecordsContr
      */
     protected static function scopeWithTokenDigest(string $digest): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->withSessionTokenAndAgent()->withSessionTokenDigest($digest));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->withSessionTokenAndAgent()
+            ->withSessionTokenDigest($digest));
     }
 
     /**

@@ -58,6 +58,9 @@ class ShareAuditResolver extends ModelResolver implements ResolvesRecordsContrac
      */
     protected static function scopePastRetention(CarbonImmutable $now, int $most): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->pastRetentionAt($now)->oldestFirst()->limit($most));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->pastRetentionAt($now)
+            ->oldestFirst()
+            ->limit($most));
     }
 }

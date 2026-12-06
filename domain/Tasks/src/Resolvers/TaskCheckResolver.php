@@ -45,7 +45,11 @@ class TaskCheckResolver extends ModelResolver implements ResolvesRecordsContract
      */
     protected static function scopePageOf(string $taskId, string|null $afterId, int $limit): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofTask($taskId)->olderThan($afterId)->newestFirst()->limit($limit));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->ofTask($taskId)
+            ->olderThan($afterId)
+            ->newestFirst()
+            ->limit($limit));
     }
 
     /**

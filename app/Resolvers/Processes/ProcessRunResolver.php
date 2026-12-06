@@ -57,7 +57,10 @@ class ProcessRunResolver extends ModelResolver implements ResolvesRecordsContrac
      */
     protected static function scopeAcrossActors(string $runId): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->acrossProjects()->whereKey($runId));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->acrossActors()
+            ->acrossProjects()
+            ->whereKey($runId));
     }
 
     /**
@@ -67,7 +70,10 @@ class ProcessRunResolver extends ModelResolver implements ResolvesRecordsContrac
      */
     protected static function scopeForAnyActor(string $id): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->acrossProjects()->whereKey($id));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->acrossActors()
+            ->acrossProjects()
+            ->whereKey($id));
     }
 
     /**
@@ -128,7 +134,11 @@ class ProcessRunResolver extends ModelResolver implements ResolvesRecordsContrac
      */
     protected static function scopeUnfinishedInProject(string $projectId, int $limit): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->inProject($projectId)->unfinished()->limit($limit));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->acrossActors()
+            ->inProject($projectId)
+            ->unfinished()
+            ->limit($limit));
     }
 
     /**
@@ -138,7 +148,10 @@ class ProcessRunResolver extends ModelResolver implements ResolvesRecordsContrac
      */
     protected static function scopeSilentSince(CarbonImmutable $moment, int $limit): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->silentSince($moment)->limit($limit));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->acrossActors()
+            ->silentSince($moment)
+            ->limit($limit));
     }
 
     /**
@@ -148,7 +161,10 @@ class ProcessRunResolver extends ModelResolver implements ResolvesRecordsContrac
      */
     protected static function scopeSilentSinceWithId(CarbonImmutable $moment, string $runId): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->silentSince($moment)->whereKey($runId));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->acrossActors()
+            ->silentSince($moment)
+            ->whereKey($runId));
     }
 
     /**
@@ -159,7 +175,10 @@ class ProcessRunResolver extends ModelResolver implements ResolvesRecordsContrac
      */
     protected static function scopeOwnedAmong(ActorReference $actor, array $runIds, int $limit): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($actor)->whereKey($runIds)->limit($limit));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->ownedBy($actor)
+            ->whereKey($runIds)
+            ->limit($limit));
     }
 
     /**
@@ -180,7 +199,11 @@ class ProcessRunResolver extends ModelResolver implements ResolvesRecordsContrac
      */
     protected static function scopeWithAllSegmentsAmong(array $ids): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->withAllSegments()->whereKey($ids)->limit(count($ids)));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->acrossActors()
+            ->withAllSegments()
+            ->whereKey($ids)
+            ->limit(count($ids)));
     }
 
     /**

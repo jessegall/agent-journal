@@ -47,7 +47,10 @@ class TaskWaitResolver extends ModelResolver implements ResolvesRecordsContract
      */
     protected static function scopeWaitsOf(string $dependentId, int $limit): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofDependents([$dependentId])->oldestFirst()->limit($limit));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->ofDependents([$dependentId])
+            ->oldestFirst()
+            ->limit($limit));
     }
 
     /**
@@ -57,7 +60,10 @@ class TaskWaitResolver extends ModelResolver implements ResolvesRecordsContract
      */
     protected static function scopeHoldersOf(string $prerequisiteId, int $limit): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->onPrerequisite($prerequisiteId)->oldestFirst()->limit($limit));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->onPrerequisite($prerequisiteId)
+            ->oldestFirst()
+            ->limit($limit));
     }
 
     /**
@@ -78,7 +84,9 @@ class TaskWaitResolver extends ModelResolver implements ResolvesRecordsContract
      */
     protected static function scopeBetween(string $dependentId, string $prerequisiteId): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofDependents([$dependentId])->onPrerequisite($prerequisiteId));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->ofDependents([$dependentId])
+            ->onPrerequisite($prerequisiteId));
     }
 
     /**

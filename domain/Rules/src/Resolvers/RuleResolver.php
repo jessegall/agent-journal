@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Resolvers;
 
-use Domain\Rules\Enums\RuleStatus;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\CollectionResolver;
@@ -13,6 +12,7 @@ use App\Support\Resolver\OptionResolver;
 use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
+use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Exceptions\RuleMissing;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Resolvers\Generated\RuleResolverMakers;
@@ -120,7 +120,11 @@ class RuleResolver extends ModelResolver implements ResolvesRecordsContract
      */
     protected static function scopeListedPage(string $search, array $statuses, int $page, int $size): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->matching($search)->inStatuses($statuses)->orderByDesc('id')->forPage($page, $size));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->matching($search)
+            ->inStatuses($statuses)
+            ->orderByDesc('id')
+            ->forPage($page, $size));
     }
 
     /**

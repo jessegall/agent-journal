@@ -45,7 +45,11 @@ class RequestLogEntryResolver extends ModelResolver implements ResolvesRecordsCo
      */
     protected static function scopePage(RequestLogFilter $filter, string|null $beforeId, int $limit): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->tap($filter->filter(...))->olderThan($beforeId)->newestFirst()->limit($limit));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->tap($filter->filter(...))
+            ->olderThan($beforeId)
+            ->newestFirst()
+            ->limit($limit));
     }
 
     /**

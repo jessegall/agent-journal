@@ -47,7 +47,12 @@ class TaskLogEntryResolver extends ModelResolver implements ResolvesRecordsContr
      */
     protected static function scopePageAfter(string $taskId, int $sequence, int $limit): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofTask($taskId)->after($sequence)->inSequenceOrder()->oldestFirst()->limit($limit));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->ofTask($taskId)
+            ->after($sequence)
+            ->inSequenceOrder()
+            ->oldestFirst()
+            ->limit($limit));
     }
 
     /**

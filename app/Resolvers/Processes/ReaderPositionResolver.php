@@ -58,7 +58,9 @@ class ReaderPositionResolver extends ModelResolver implements ResolvesRecordsCon
      */
     protected static function scopeNewestOfSegment(string $segmentRunId): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofSegmentRun($segmentRunId)->newestUpdatedFirst());
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->ofSegmentRun($segmentRunId)
+            ->newestUpdatedFirst());
     }
 
     /**
@@ -68,6 +70,8 @@ class ReaderPositionResolver extends ModelResolver implements ResolvesRecordsCon
      */
     protected static function scopeLiveOfSegment(string $segmentRunId): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofSegmentRun($segmentRunId)->withPurpose(PositionPurpose::Live));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->ofSegmentRun($segmentRunId)
+            ->withPurpose(PositionPurpose::Live));
     }
 }

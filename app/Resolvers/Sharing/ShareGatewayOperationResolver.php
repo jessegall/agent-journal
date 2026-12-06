@@ -48,7 +48,10 @@ class ShareGatewayOperationResolver extends ModelResolver implements ResolvesRec
      */
     protected static function scopeUnfinishedOpensOf(string $configurationId): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->unfinished()->ofConfiguration($configurationId)->ofType(GatewayOperationType::Open));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->unfinished()
+            ->ofConfiguration($configurationId)
+            ->ofType(GatewayOperationType::Open));
     }
 
     /**

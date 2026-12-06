@@ -48,7 +48,9 @@ class ClassificationRuleResolver extends ModelResolver implements ResolvesRecord
      */
     protected static function scopeForRule(Project $project, ShellRule $rule): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->inProject($project->id)->ofRule($rule->scope, $rule->id));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->inProject($project->id)
+            ->ofRule($rule->scope, $rule->id));
     }
 
     /**
@@ -68,6 +70,9 @@ class ClassificationRuleResolver extends ModelResolver implements ResolvesRecord
      */
     protected static function scopeActiveWithRevision(int $limit): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->active()->withActiveRevision()->limit($limit));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->active()
+            ->withActiveRevision()
+            ->limit($limit));
     }
 }

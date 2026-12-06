@@ -76,6 +76,9 @@ class RuleRevisionResolver extends ModelResolver implements ResolvesRecordsContr
      */
     protected static function scopeRevisionOfRule(ClassificationRule $rule, int $revision): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->inProject($rule->project_id)->ofRule($rule->scope, $rule->rule_id)->withRevision($revision));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->inProject($rule->project_id)
+            ->ofRule($rule->scope, $rule->rule_id)
+            ->withRevision($revision));
     }
 }

@@ -55,7 +55,10 @@ class ShareResolver extends ModelResolver implements ResolvesRecordsContract
      */
     protected static function scopePastDeadline(int $most): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->pastDeadline()->oldestFirst()->limit($most));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->pastDeadline()
+            ->oldestFirst()
+            ->limit($most));
     }
 
     /**
@@ -88,7 +91,10 @@ class ShareResolver extends ModelResolver implements ResolvesRecordsContract
      */
     protected static function scopeListPage(ShareListFilters $filters, int $records): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->newestFirst()->filteredBy($filters)->limit($records + 1));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->newestFirst()
+            ->filteredBy($filters)
+            ->limit($records + 1));
     }
 
     /**
@@ -108,7 +114,9 @@ class ShareResolver extends ModelResolver implements ResolvesRecordsContract
      */
     protected static function scopeGrantedBy(string $ownerUserId, string $id): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id)->grantedByOwner($ownerUserId));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->whereKey($id)
+            ->grantedByOwner($ownerUserId));
     }
 
     /**

@@ -57,7 +57,10 @@ class MessageResolver extends ModelResolver implements ResolvesRecordsContract
      */
     protected static function scopeSentBetween(CarbonImmutable $from, CarbonImmutable $until, int $limit): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->sentBetween($from, $until)->newestNumberFirst()->limit($limit));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->sentBetween($from, $until)
+            ->newestNumberFirst()
+            ->limit($limit));
     }
 
     /**
@@ -67,7 +70,10 @@ class MessageResolver extends ModelResolver implements ResolvesRecordsContract
      */
     protected static function scopeUnreadIn(string $inboxId, MessageParticipant $reader, int $limit): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->inInbox($inboxId)->unreadBy($reader)->limit($limit));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->inInbox($inboxId)
+            ->unreadBy($reader)
+            ->limit($limit));
     }
 
     /**
@@ -89,7 +95,10 @@ class MessageResolver extends ModelResolver implements ResolvesRecordsContract
      */
     protected static function scopeGrantedReply(MessageParticipant $reader, string $inboxId, string $messageId): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->inInbox($inboxId)->grantedUnansweredBy($reader)->whereKey($messageId));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->inInbox($inboxId)
+            ->grantedUnansweredBy($reader)
+            ->whereKey($messageId));
     }
 
     /**

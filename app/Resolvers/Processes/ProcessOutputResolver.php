@@ -56,7 +56,10 @@ class ProcessOutputResolver extends ModelResolver implements ResolvesRecordsCont
      */
     protected static function scopeNewestOfActor(string $actorId): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->acrossProjects()->ofActor($actorId)->newestNumberFirst());
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->acrossProjects()
+            ->ofActor($actorId)
+            ->newestNumberFirst());
     }
 
     /**

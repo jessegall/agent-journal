@@ -193,6 +193,9 @@ class SegmentRunResolver extends ModelResolver implements ResolvesRecordsContrac
      */
     protected static function scopeOfRunAt(string $runId, int $node, int $attempt): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofProcessRun($runId)->atNode($node)->withAttempt($attempt));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->ofProcessRun($runId)
+            ->atNode($node)
+            ->withAttempt($attempt));
     }
 }

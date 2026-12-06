@@ -74,7 +74,10 @@ class ProjectWorktreeResolver extends ModelResolver implements ResolvesRecordsCo
      */
     protected static function scopeRemoval(string $treeId, string $operationId): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($treeId)->removing()->forOperation($operationId));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->whereKey($treeId)
+            ->removing()
+            ->forOperation($operationId));
     }
 
     /**

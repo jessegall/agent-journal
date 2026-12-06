@@ -67,7 +67,10 @@ class DocumentDraftResolver extends ModelResolver implements ResolvesRecordsCont
      */
     protected static function scopeHeldBy(ActorReference $author): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->withDocument()->withAuthorType($author->type)->ofAuthor($author->id));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->withDocument()
+            ->withAuthorType($author->type)
+            ->ofAuthor($author->id));
     }
 
     /**

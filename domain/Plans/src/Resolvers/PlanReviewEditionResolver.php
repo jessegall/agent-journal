@@ -50,7 +50,10 @@ class PlanReviewEditionResolver extends ModelResolver implements ResolvesRecords
      */
     protected static function scopeRequestedOf(string $planId): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofPlan($planId)->inState(PlanReviewStatus::Requested)->newestNumberFirst());
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->ofPlan($planId)
+            ->inState(PlanReviewStatus::Requested)
+            ->newestNumberFirst());
     }
 
     /**
@@ -80,7 +83,10 @@ class PlanReviewEditionResolver extends ModelResolver implements ResolvesRecords
      */
     protected static function scopeLatestApprovalOf(string $planId): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofPlan($planId)->inState(PlanReviewStatus::Approved)->newestNumberFirst());
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->ofPlan($planId)
+            ->inState(PlanReviewStatus::Approved)
+            ->newestNumberFirst());
     }
 
     /**

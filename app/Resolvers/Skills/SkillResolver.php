@@ -46,7 +46,11 @@ class SkillResolver extends ModelResolver implements ResolvesRecordsContract
      */
     protected static function scopeActiveIn(string $environment, int $limit): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->visibleIn($environment)->unretired()->inKeyOrder()->limit($limit));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->visibleIn($environment)
+            ->unretired()
+            ->inKeyOrder()
+            ->limit($limit));
     }
 
     /**

@@ -72,7 +72,11 @@ class ShareGatewayEndpointResolver extends ModelResolver implements ResolvesReco
      */
     protected static function scopeOpenOfRun(string $runId): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofRun($runId)->open()->oldestFirst()->limit(Share::LIVE_LIMIT));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->ofRun($runId)
+            ->open()
+            ->oldestFirst()
+            ->limit(Share::LIVE_LIMIT));
     }
 
     /**
@@ -132,6 +136,9 @@ class ShareGatewayEndpointResolver extends ModelResolver implements ResolvesReco
      */
     protected static function scopeNewestRunningOf(string $configurationId): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofConfiguration($configurationId)->stillRunning()->newestVersionFirst());
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->ofConfiguration($configurationId)
+            ->stillRunning()
+            ->newestVersionFirst());
     }
 }

@@ -49,7 +49,10 @@ class SignInAttemptResolver extends ModelResolver implements ResolvesRecordsCont
      */
     protected static function scopeShown(): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->shown(CarbonImmutable::now())->newestFirst()->limit(50));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->shown(CarbonImmutable::now())
+            ->newestFirst()
+            ->limit(50));
     }
 
     /**
@@ -59,7 +62,10 @@ class SignInAttemptResolver extends ModelResolver implements ResolvesRecordsCont
      */
     protected static function scopeLiveFor(DriverKey $driver, SignInMethod $method, string|null $accountId): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->live()->ofSignIn($driver, $method, $accountId)->newestFirst());
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->live()
+            ->ofSignIn($driver, $method, $accountId)
+            ->newestFirst());
     }
 
     /**
@@ -69,7 +75,10 @@ class SignInAttemptResolver extends ModelResolver implements ResolvesRecordsCont
      */
     protected static function scopeLiveOfAccount(string $accountId): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->live()->ofAccount($accountId)->newestFirst());
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->live()
+            ->ofAccount($accountId)
+            ->newestFirst());
     }
 
     /**

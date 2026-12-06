@@ -115,7 +115,10 @@ class PlanResolver extends ModelResolver implements ResolvesRecordsContract
      */
     protected static function scopeStartedAmong(array $ids): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->amongIds($ids)->inStates([PlanStatus::Started])->oldestFirst());
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->amongIds($ids)
+            ->inStates([PlanStatus::Started])
+            ->oldestFirst());
     }
 
     /**

@@ -48,7 +48,9 @@ class RuleProposalResolver extends ModelResolver implements ResolvesRecordsContr
      */
     protected static function scopeRequestedBy(Project $project, ActorReference $author, string $requestId): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->inProject($project->id)->requestedBy($author, $requestId));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->inProject($project->id)
+            ->requestedBy($author, $requestId));
     }
 
     /**

@@ -69,7 +69,9 @@ class StopCheckResolver extends ModelResolver implements ResolvesRecordsContract
      */
     protected static function scopeOpenedFor(StopIdentity $stop): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->withoutGlobalScope(AgentSessionScope::class)->ofStop($stop));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->withoutGlobalScope(AgentSessionScope::class)
+            ->ofStop($stop));
     }
 
     /**
@@ -79,7 +81,9 @@ class StopCheckResolver extends ModelResolver implements ResolvesRecordsContract
      */
     protected static function scopeOfStop(StopIdentity $stop): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->withoutGlobalScope(AgentSessionScope::class)->ofStop($stop));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->withoutGlobalScope(AgentSessionScope::class)
+            ->ofStop($stop));
     }
 
     /**

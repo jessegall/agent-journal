@@ -75,7 +75,8 @@ class ChatMessageResolver extends ModelResolver implements ResolvesRecordsContra
      */
     protected static function scopeForMessage(string $messageId): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->forSourceKey(Message::linkType(), $messageId));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->forSourceKey(Message::linkType(), $messageId));
     }
 
     /**
@@ -85,7 +86,8 @@ class ChatMessageResolver extends ModelResolver implements ResolvesRecordsContra
      */
     protected static function scopeForQuestion(string $questionId): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->forSourceKey(QuestionNotificationKeys::target(), $questionId));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->forSourceKey(QuestionNotificationKeys::target(), $questionId));
     }
 
     /**
@@ -95,7 +97,9 @@ class ChatMessageResolver extends ModelResolver implements ResolvesRecordsContra
      */
     protected static function scopeForEvent(AuthoredModel $record): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->forSource($record)->ofType(ChatMessageType::Event));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->forSource($record)
+            ->ofType(ChatMessageType::Event));
     }
 
     /**
@@ -143,6 +147,9 @@ class ChatMessageResolver extends ModelResolver implements ResolvesRecordsContra
      */
     protected static function scopeInInboxWithSource(string $inboxId, string $entryId): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofInbox($inboxId)->withSource()->whereKey($entryId));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->ofInbox($inboxId)
+            ->withSource()
+            ->whereKey($entryId));
     }
 }

@@ -94,7 +94,11 @@ class MemoryResolver extends ModelResolver implements ResolvesRecordsContract
      */
     protected static function scopeOwnedPage(ActorReference $owner, int $page, int $size): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($owner)->orderByDesc('weight')->orderBy('id')->forPage($page, $size));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->ownedBy($owner)
+            ->orderByDesc('weight')
+            ->orderBy('id')
+            ->forPage($page, $size));
     }
 
     /**

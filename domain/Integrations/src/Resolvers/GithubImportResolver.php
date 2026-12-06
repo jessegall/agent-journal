@@ -58,7 +58,11 @@ class GithubImportResolver extends ModelResolver implements ResolvesRecordsContr
      */
     protected static function scopeLatestForRepository(ActorReference $owner, string $repositoryId): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($owner)->ofRepository($repositoryId)->newestFirst()->locked());
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->ownedBy($owner)
+            ->ofRepository($repositoryId)
+            ->newestFirst()
+            ->locked());
     }
 
     /**
@@ -68,7 +72,10 @@ class GithubImportResolver extends ModelResolver implements ResolvesRecordsContr
      */
     protected static function scopeOfAnyone(string $importId): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->whereKey($importId)->locked());
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->acrossActors()
+            ->whereKey($importId)
+            ->locked());
     }
 
     /**
@@ -78,7 +85,9 @@ class GithubImportResolver extends ModelResolver implements ResolvesRecordsContr
      */
     protected static function scopeCloningByDigest(string $credentialDigest): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->cloningWith($credentialDigest));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->acrossActors()
+            ->cloningWith($credentialDigest));
     }
 
     /**

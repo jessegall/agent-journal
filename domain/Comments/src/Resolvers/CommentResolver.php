@@ -63,7 +63,10 @@ class CommentResolver extends ModelResolver implements ResolvesRecordsContract
      */
     protected static function scopeOnTarget(string $type, string $id, int $limit): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->onTarget($type, $id)->withAnchor()->limit($limit));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->onTarget($type, $id)
+            ->withAnchor()
+            ->limit($limit));
     }
 
     /**
@@ -73,7 +76,11 @@ class CommentResolver extends ModelResolver implements ResolvesRecordsContract
      */
     protected static function scopeOnTargetAfter(string $type, string $id, string $afterId, int $limit): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->onTarget($type, $id)->withAnchor()->where('id', '>', $afterId)->limit($limit));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->onTarget($type, $id)
+            ->withAnchor()
+            ->where('id', '>', $afterId)
+            ->limit($limit));
     }
 
     /**
@@ -83,7 +90,10 @@ class CommentResolver extends ModelResolver implements ResolvesRecordsContract
      */
     protected static function scopeOnTargetWithId(string $type, string $id, string $commentId): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->onTarget($type, $id)->withAnchor()->whereKey($commentId));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->onTarget($type, $id)
+            ->withAnchor()
+            ->whereKey($commentId));
     }
 
     /**
@@ -93,7 +103,10 @@ class CommentResolver extends ModelResolver implements ResolvesRecordsContract
      */
     protected static function scopePublicExcerpts(string $type, string $id, int $characters, int $limit): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->publiclyOrderedOn($type, $id)->excerpts($characters)->limit($limit));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->publiclyOrderedOn($type, $id)
+            ->excerpts($characters)
+            ->limit($limit));
     }
 
     /**
@@ -103,7 +116,11 @@ class CommentResolver extends ModelResolver implements ResolvesRecordsContract
      */
     protected static function scopePublicExcerptsAfter(string $type, string $id, CarbonImmutable $writtenAt, string $afterId, int $characters, int $limit): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->publiclyOrderedOn($type, $id)->writtenAfter($writtenAt, $afterId)->excerpts($characters)->limit($limit));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->publiclyOrderedOn($type, $id)
+            ->writtenAfter($writtenAt, $afterId)
+            ->excerpts($characters)
+            ->limit($limit));
     }
 
     /**
@@ -114,7 +131,9 @@ class CommentResolver extends ModelResolver implements ResolvesRecordsContract
      */
     protected static function scopeTargetsAmong(array $ids): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->select(['id', 'target_type', 'target_id']));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->whereKey($ids)
+            ->select(['id', 'target_type', 'target_id']));
     }
 
     /**

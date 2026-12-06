@@ -219,7 +219,10 @@ class TaskResolver extends ModelResolver implements ResolvesRecordsContract
      */
     protected static function scopeListed(string|null $search, array $states): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->matching($search)->inStates($states)->orderBy('id'));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->matching($search)
+            ->inStates($states)
+            ->orderBy('id'));
     }
 
     /**
@@ -230,7 +233,11 @@ class TaskResolver extends ModelResolver implements ResolvesRecordsContract
      */
     protected static function scopeListedAmong(QueryBuilder $ids, string|null $search, array $states): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->amongSelectedIds($ids)->matching($search)->inStates($states)->orderBy('id'));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->amongSelectedIds($ids)
+            ->matching($search)
+            ->inStates($states)
+            ->orderBy('id'));
     }
 
     /**
@@ -241,7 +248,11 @@ class TaskResolver extends ModelResolver implements ResolvesRecordsContract
      */
     protected static function scopeListedOutside(QueryBuilder $ids, string|null $search, array $states): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->outsideSelectedIds($ids)->matching($search)->inStates($states)->orderBy('id'));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->outsideSelectedIds($ids)
+            ->matching($search)
+            ->inStates($states)
+            ->orderBy('id'));
     }
 
     /**
@@ -253,7 +264,11 @@ class TaskResolver extends ModelResolver implements ResolvesRecordsContract
      */
     protected static function scopeListedHeld(array $ids, string|null $search, array $states): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->amongIds($ids)->matching($search)->inStates($states)->orderBy('id'));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->amongIds($ids)
+            ->matching($search)
+            ->inStates($states)
+            ->orderBy('id'));
     }
 
     /**

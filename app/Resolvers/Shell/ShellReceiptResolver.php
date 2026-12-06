@@ -48,7 +48,10 @@ class ShellReceiptResolver extends ModelResolver implements ResolvesRecordsContr
      */
     protected static function scopePastRetention(CarbonImmutable $now, int $batch): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->pastRetention($now)->oldestFirst()->limit($batch));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->pastRetention($now)
+            ->oldestFirst()
+            ->limit($batch));
     }
 
     /**
@@ -158,6 +161,9 @@ class ShellReceiptResolver extends ModelResolver implements ResolvesRecordsContr
      */
     protected static function scopeOperationOf(string $requestKey): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->withContractMajor(ShellReceipt::CONTRACT_MAJOR)->withRequestKey($requestKey)->newestCreatedFirst());
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->withContractMajor(ShellReceipt::CONTRACT_MAJOR)
+            ->withRequestKey($requestKey)
+            ->newestCreatedFirst());
     }
 }

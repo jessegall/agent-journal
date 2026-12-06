@@ -145,7 +145,10 @@ class DocumentResolver extends ModelResolver implements ResolvesRecordsContract
      */
     protected static function scopeSharedWithCurrentRevision(string $id): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->sharedPublished()->withCurrentRevision()->whereKey($id));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->sharedPublished()
+            ->withCurrentRevision()
+            ->whereKey($id));
     }
 
     /**
@@ -156,7 +159,10 @@ class DocumentResolver extends ModelResolver implements ResolvesRecordsContract
      */
     protected static function scopeSharedAmongWithCurrentRevision(array $ids): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->sharedPublished()->withCurrentRevision()->whereKey($ids));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->sharedPublished()
+            ->withCurrentRevision()
+            ->whereKey($ids));
     }
 
     /**
@@ -188,6 +194,9 @@ class DocumentResolver extends ModelResolver implements ResolvesRecordsContract
      */
     protected static function scopePublishedDraft(int $number): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->sharedPublished()->withDraft()->withNumber($number));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->sharedPublished()
+            ->withDraft()
+            ->withNumber($number));
     }
 }
