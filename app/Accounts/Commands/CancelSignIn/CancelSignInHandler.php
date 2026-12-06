@@ -8,7 +8,7 @@ use App\Accounts\AccountSignInService;
 use App\Accounts\Models\SignInAttempt;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Accounts\SignInAttemptResolver;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 
 final readonly class CancelSignInHandler implements CommandHandler
 {
@@ -19,7 +19,7 @@ final readonly class CancelSignInHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private SignInAttemptResolver $attempt,
 
         // ----------[ Dependencies ]----------

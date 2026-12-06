@@ -11,7 +11,7 @@ use App\Sharing\Exceptions\GatewayRunStale;
 use App\Sharing\Models\ShareGatewayEndpoint;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Models\ShareInstallation;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 
 /**
  * The supervisor run that holds the installation's gateways: a run newer than the holder takes them over, after which
@@ -28,10 +28,10 @@ final readonly class GatewayRunHolder
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private ShareGatewayEndpointResolver $endpoint,
 
-        #[Locked]
+        #[Lock]
         private ShareGatewayOperationResolver $operation,
 
     ) {}

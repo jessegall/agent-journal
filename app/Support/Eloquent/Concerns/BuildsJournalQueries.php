@@ -7,6 +7,8 @@ namespace App\Support\Eloquent\Concerns;
 use App\Mcp\Concerns\CountsLoads;
 use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Enums\ReadLock;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 
 /**
@@ -19,6 +21,13 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
 trait BuildsJournalQueries
 {
     use CountsLoads;
+
+    /**
+     * The locks this record was read under: one, or none for a record read without a lock.
+     *
+     * @var list<ReadLock>
+     */
+    private array $readLocks = [];
 
     /**
      * A query whose records are locked until the transaction ends.
@@ -47,6 +56,38 @@ trait BuildsJournalQueries
      */
     public function newEloquentBuilder($query): JournalBuilder
     {
-        return new JournalBuilder($query, $this->lock(...));
+        $builder = new JournalBuilder($query, $this->lock(...));
+
+        foreach ($this->readLocks as $lock) {
+            $builder->locked($lock);
+        }
+
+        return $builder;
+    }
+
+    public function rememberReadLock(ReadLock $lock): void
+    {
+        $this->readLocks = [$lock];
+    }
+
+    /**
+     * The model a relationship reads, reading under the lock this record was read under.
+     *
+     * @template TRelatedModel of Model
+     *
+     * @param  class-string<TRelatedModel>  $class
+     * @return TRelatedModel
+     */
+    protected function newRelatedInstance($class): Model
+    {
+        $related = parent::newRelatedInstance($class);
+
+        foreach ($this->readLocks as $lock) {
+            if ($related instanceof LockingModel) {
+                $related->rememberReadLock($lock->ofRelated());
+            }
+        }
+
+        return $related;
     }
 }

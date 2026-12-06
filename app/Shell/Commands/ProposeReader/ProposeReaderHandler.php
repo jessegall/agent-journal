@@ -15,7 +15,7 @@ use App\Shell\Exceptions\ReaderDefinitionInvalid;
 use App\Shell\Exceptions\ReaderProposalRefused;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 
 /**
@@ -31,7 +31,7 @@ final readonly class ProposeReaderHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private ShellRequestResolver $request,
 
         #[Resolver]

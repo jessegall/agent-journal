@@ -6,6 +6,11 @@ namespace App;
 
 final class Supported
 {
+    public function seededMethod(): int
+    {
+        return 2;
+    }
+
     public function testedMethod(): int
     {
         return 1;

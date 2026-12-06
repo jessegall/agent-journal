@@ -16,7 +16,7 @@ use App\Resolvers\Projects\HostMachineFolderResolver;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
 use App\Resolvers\Projects\Scopes\LinkedKeyDigestScope;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\EntryValue;
@@ -42,7 +42,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Locked]
+        #[Bind, Lock]
         private ProjectExportAttemptResolver $attempt,
 
         #[Resolve(Resolve::OPTIONAL)]

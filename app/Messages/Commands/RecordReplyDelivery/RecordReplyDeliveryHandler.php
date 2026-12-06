@@ -9,7 +9,7 @@ use App\Messages\Message\MessageParticipantSource;
 use App\Messages\Models\MessageHandling;
 use App\Resolvers\Messages\MessageHandlingResolver;
 use App\Resolvers\Messages\MessageResolver;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 
@@ -22,7 +22,7 @@ final readonly class RecordReplyDeliveryHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private MessageHandlingResolver $handling,
 
         #[Resolver]

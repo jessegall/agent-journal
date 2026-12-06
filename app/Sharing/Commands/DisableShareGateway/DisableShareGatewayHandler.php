@@ -22,7 +22,7 @@ use App\Sharing\Models\ShareInstallation;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\ShareEnding;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 
 /**
@@ -41,16 +41,16 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Locked]
+        #[Bind, Lock]
         private ShareGatewayConfigurationResolver $configuration,
 
-        #[Locked]
+        #[Lock]
         private ShareGatewayOperationResolver $operation,
 
         #[Resolver]
         private ShareGatewayEndpointResolver $endpoint,
 
-        #[Locked]
+        #[Lock]
         private ShareResolver $share,
 
         // ----------[ Dependencies ]----------

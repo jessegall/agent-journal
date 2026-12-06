@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Commands\ReconcileProblem;
 
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use Domain\Problems\Commands\Support\ProblemCommandHandler;
 use Domain\Problems\Enums\ProblemCheckType;
 use Domain\Problems\Enums\ProblemStatus;
@@ -26,7 +26,7 @@ final readonly class ReconcileProblemHandler extends ProblemCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private ProblemResolver $problem,
 
         // ----------[ Dependencies ]----------

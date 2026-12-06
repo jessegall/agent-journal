@@ -13,7 +13,7 @@ use App\Drivers\Support\Storage\Data\RecordedStepList;
 use App\Records\Models\Link;
 use App\Resolvers\Agents\PendingAgentMessageResolver;
 use App\States\StateTypeRegistryCache;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Saves the stack as the answer left it, records the call with its reply and steps so a retry gets the same bytes,
@@ -28,7 +28,7 @@ final readonly class SaveCall implements Pipe
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private PendingAgentMessageResolver $message,
 
         // ----------[ Dependencies ]----------

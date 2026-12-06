@@ -9,7 +9,7 @@ use App\Assignments\Contracts\Assignable;
 use App\Assignments\Contracts\AssignableProvider;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Enums\ReadLock;
 use Domain\Plans\Models\Plan;
@@ -33,7 +33,7 @@ final readonly class PlanAssignmentProvider implements AssignableProvider
         #[Resolver]
         private PlanResolver $planResolver,
 
-        #[Locked(ReadLock::KeyShare)]
+        #[Lock(ReadLock::KeyShare)]
         private PlanResolver $assignablePlans,
 
         // ----------[ Dependencies ]----------

@@ -11,7 +11,7 @@ use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareAudit;
 use App\Sharing\Support\AuditPruning;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -31,7 +31,7 @@ final readonly class PruneShareAuditHandler extends SharingCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private ShareAuditResolver $audit,
 
     ) {}

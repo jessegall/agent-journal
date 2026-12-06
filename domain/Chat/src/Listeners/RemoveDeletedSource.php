@@ -6,7 +6,7 @@ namespace Domain\Chat\Listeners;
 
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use Domain\Chat\Contracts\RecordDeleted;
 use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Resolvers\DockEntryResolver;
@@ -25,7 +25,7 @@ final readonly class RemoveDeletedSource implements Listener
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private DockEntryResolver $entry,
 
     ) {}

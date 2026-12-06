@@ -26,7 +26,7 @@ use App\Shell\Models\ClassificationRule;
 use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
@@ -46,10 +46,10 @@ final readonly class ProveReaderHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private ShellRequestResolver $request,
 
-        #[Locked]
+        #[Lock]
         private RuleProposalResolver $proposal,
 
         #[Resolver]

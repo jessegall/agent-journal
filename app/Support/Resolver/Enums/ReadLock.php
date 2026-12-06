@@ -13,4 +13,13 @@ enum ReadLock: string
     case Update = 'for update';
     case KeyShare = 'for key share';
     case SkipLocked = 'for update skip locked';
+
+    /**
+     * The lock a record's relationships are read under when the record itself was read under this one: the same,
+     * except that a record claimed by skipping held ones reads what belongs to it for update, skipping none.
+     */
+    public function ofRelated(): self
+    {
+        return $this === self::SkipLocked ? self::Update : $this;
+    }
 }

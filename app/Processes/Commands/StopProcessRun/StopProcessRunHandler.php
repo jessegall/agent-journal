@@ -12,7 +12,7 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\ProcessAdministration;
 use App\Processes\RunOutcomeRecorder;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Asks a claimed run to stop: it is stale for its supervisor, which starts no further segment, stops its process group
@@ -27,7 +27,7 @@ final readonly class StopProcessRunHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private ProcessRunResolver $run,
 
         // ----------[ Dependencies ]----------

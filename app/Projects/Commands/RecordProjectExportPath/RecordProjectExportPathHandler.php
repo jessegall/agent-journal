@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Projects\Exceptions\FolderReportRefused;
 use App\Projects\Models\ProjectExportAttempt;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 
 final readonly class RecordProjectExportPathHandler implements CommandHandler
 {
@@ -19,7 +19,7 @@ final readonly class RecordProjectExportPathHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private ProjectExportAttemptResolver $attempt,
 
     ) {}

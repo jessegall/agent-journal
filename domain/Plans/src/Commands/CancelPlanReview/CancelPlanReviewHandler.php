@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Commands\CancelPlanReview;
 
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Enums\PlanStatus;
@@ -23,7 +23,7 @@ final readonly class CancelPlanReviewHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Locked]
+        #[Bind, Lock]
         private PlanResolver $plan,
 
         #[Resolver]

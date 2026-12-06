@@ -9,7 +9,7 @@ use App\Processes\Readers\ProfileDraftReader;
 use App\Profiles\Data\ProfileDraftData;
 use App\Profiles\Models\Profile;
 use App\Resolvers\Profiles\ProfileResolver;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 
 final readonly class ReadScriptDraftHandler implements CommandHandler
 {
@@ -20,7 +20,7 @@ final readonly class ReadScriptDraftHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private ProfileResolver $profile,
 
         // ----------[ Dependencies ]----------

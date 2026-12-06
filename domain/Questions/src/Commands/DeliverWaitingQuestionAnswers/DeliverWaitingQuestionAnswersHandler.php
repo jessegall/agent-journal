@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\DeliverWaitingQuestionAnswers;
 
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\EntryValue;
@@ -30,7 +30,7 @@ final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionComman
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::COLLECTION), Locked]
+        #[Resolve(Resolve::COLLECTION), Lock]
         private QuestionAnswerNoticeResolver $answers,
 
         // ----------[ Dependencies ]----------

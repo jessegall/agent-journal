@@ -166,7 +166,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     }
 
     /**
-     * The target as #[Locked] injects it, for code the container does not build, such as a state: its makers read
+     * The target as #[Lock] injects it, for code the container does not build, such as a state: its makers read
      * under a lock.
      */
     public static function locking(): static

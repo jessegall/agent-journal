@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Processes\LiveReader;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\SegmentRunResolver;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use Carbon\CarbonImmutable;
 
 final readonly class CatchUpLiveReadersHandler implements CommandHandler
@@ -30,7 +30,7 @@ final readonly class CatchUpLiveReadersHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private SegmentRunResolver $run,
 
         // ----------[ Dependencies ]----------

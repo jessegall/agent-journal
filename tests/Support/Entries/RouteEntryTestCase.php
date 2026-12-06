@@ -207,11 +207,7 @@ abstract class RouteEntryTestCase extends TestCase
             return;
         }
 
-        $pages = array_values(array_filter(
-            Reflector::of($controller)->constants(),
-            fn (mixed $value, string $name) => is_string($value) && ($name === 'PAGE' || str_ends_with($name, '_PAGE')),
-            ARRAY_FILTER_USE_BOTH,
-        ));
+        $pages = PageConstantScan::pagesOf($controller);
 
         if ($pages === []) {
             return;

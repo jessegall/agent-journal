@@ -9,7 +9,7 @@ use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Fails an open restart and gives the agent back the projects it had; the agent is locked before its restart.
@@ -23,7 +23,7 @@ final readonly class FailAgentRestartHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Locked]
+        #[Bind, Lock]
         private AgentResolver $agent,
 
         // ----------[ Dependencies ]----------
@@ -35,7 +35,7 @@ final readonly class FailAgentRestartHandler implements CommandHandler
     public function handle(FailAgentRestartCommand $command): void
     {
         $agent = $this->agent->resolve();
-        $restart = $agent->restarts()->locked()->findOrFail($command->restartId);
+        $restart = $agent->restarts()->findOrFail($command->restartId);
 
         if ($restart->stage->isOpen()) {
             $change = $restart->project_change;

@@ -11,7 +11,7 @@ use App\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
 use App\Profiles\Models\Profile;
 use App\Profiles\ProfileDraftService;
 use App\Resolvers\Profiles\ProfileResolver;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
 #[AtomicChildren('A numbered revision must match the locked working copy.')]
@@ -24,7 +24,7 @@ final readonly class SaveScriptRevisionHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private ProfileResolver $profile,
 
         // ----------[ Dependencies ]----------

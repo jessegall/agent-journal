@@ -13,7 +13,7 @@ use App\Processes\Events\ProcessRunSpawned;
 use App\Processes\Events\ProcessRunWatched;
 use App\Processes\Events\RunOutcomeRecorded;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Enums\RunPresentation;
 use Domain\Chat\Models\ProcessCard;
@@ -31,7 +31,7 @@ final readonly class PresentProcessCard implements Listener
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private ProcessCardResolver $card,
 
         #[Resolver]

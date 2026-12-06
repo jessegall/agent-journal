@@ -19,7 +19,7 @@ use App\Scripts\Models\ScriptTestRun;
 use App\Scripts\Rehearsal\ScriptEventFactory;
 use App\Scripts\ScriptExampleLibrary;
 use App\Sessions\Contracts\ProfileRepository;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 
 final readonly class RunScriptTestHandler implements CommandHandler
 {
@@ -30,7 +30,7 @@ final readonly class RunScriptTestHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private ProfileResolver $profile,
 
         // ----------[ Dependencies ]----------

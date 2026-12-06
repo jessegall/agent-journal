@@ -14,7 +14,7 @@ use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Jobs\StopIdleScriptEditor;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Generator;
@@ -33,7 +33,7 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private ScriptEditorBindingResolver $binding,
 
         // ----------[ Dependencies ]----------

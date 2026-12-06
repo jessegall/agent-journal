@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\RefreshTaskWait;
 
 use App\Projects\Exceptions\ModelMissing;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Models\TaskStartWait;
 use Domain\Tasks\Resolvers\TaskStartWaitResolver;
@@ -20,7 +20,7 @@ final readonly class RefreshTaskWaitHandler extends TaskCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private TaskStartWaitResolver $wait,
 
         // ----------[ Dependencies ]----------

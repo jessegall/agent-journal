@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Projects\Jobs\PrepareProjectFolder;
 use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Projects\ProjectFolderResolver;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\ProjectTargetScope;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -33,7 +33,7 @@ final readonly class ReattachProjectFolderHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private ProjectFolderResolver $folder,
 
         // ----------[ Dependencies ]----------

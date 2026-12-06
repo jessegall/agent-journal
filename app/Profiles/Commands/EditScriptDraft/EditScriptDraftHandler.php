@@ -12,7 +12,7 @@ use App\Profiles\Models\ProfileDraftEdit;
 use App\Profiles\ProfileDraftService;
 use App\Profiles\Support\DraftHistory;
 use App\Resolvers\Profiles\ProfileResolver;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 
 final readonly class EditScriptDraftHandler implements CommandHandler
 {
@@ -23,7 +23,7 @@ final readonly class EditScriptDraftHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private ProfileResolver $profile,
 
         // ----------[ Dependencies ]----------

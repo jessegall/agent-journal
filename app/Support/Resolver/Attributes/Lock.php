@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  * ends: for update unless the read asks to share keys or to skip what another worker holds.
  */
 #[Attribute(Attribute::TARGET_PARAMETER | Attribute::TARGET_PROPERTY)]
-final readonly class Locked implements ContextualAttribute
+final readonly class Lock implements ContextualAttribute
 {
     public function __construct(public ReadLock $mode = ReadLock::Update) {}
 

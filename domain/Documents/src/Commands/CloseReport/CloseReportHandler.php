@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Commands\CloseReport;
 
 use App\Support\RecordReference;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Resolvers\ReportResolver;
@@ -21,7 +21,7 @@ final readonly class CloseReportHandler extends DocumentCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private ReportResolver $report,
 
         // ----------[ Dependencies ]----------

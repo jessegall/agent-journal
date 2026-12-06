@@ -10,7 +10,7 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\AuthenticatedActor;
 
@@ -20,7 +20,7 @@ use App\Support\Resolver\Scopes\AuthenticatedActor;
 final readonly class BrokenNoteHandler
 {
     public function __construct(
-        #[Locked]
+        #[Lock]
         private NoteRecordResolver $noteResolver,
         #[Resolver]
         #[Scoped([AuthenticatedActor::class])]
@@ -28,7 +28,7 @@ final readonly class BrokenNoteHandler
         private NoteRecordResolver $notes,
         #[Resolve(Resolve::OPTIONAL), Bind]
         private NoteRecordResolver $absentNote,
-        #[Locked]
+        #[Lock]
         private string $title,
     ) {}
 

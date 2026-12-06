@@ -6,7 +6,7 @@ namespace Domain\Integrations\Commands\HandOverGithubLogin;
 
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Child;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use Domain\Integrations\Commands\HoldGithubCredential\HoldGithubCredentialCommand;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Exceptions\GithubHandoverRefused;
@@ -24,7 +24,7 @@ final readonly class HandOverGithubLoginHandler extends IntegrationCommandHandle
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private GithubHandoverResolver $handover,
 
     ) {}

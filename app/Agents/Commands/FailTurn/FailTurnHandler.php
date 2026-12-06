@@ -11,7 +11,7 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
 use Generator;
 use PhpOption\Option;
@@ -30,7 +30,7 @@ final readonly class FailTurnHandler implements CommandHandler
         #[Resolve(Resolve::OPTIONAL), Bind('turnId')]
         private SessionTurnResolver $found,
 
-        #[Resolve(Resolve::OPTIONAL), Bind, Locked]
+        #[Resolve(Resolve::OPTIONAL), Bind, Lock]
         private SessionTurnResolver $turn,
 
     ) {}

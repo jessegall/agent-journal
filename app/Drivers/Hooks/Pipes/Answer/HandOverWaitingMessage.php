@@ -9,7 +9,7 @@ use App\Bus\Contracts\Pipe;
 use App\Drivers\Hooks\CallStages\WalkedCall;
 use App\Resolvers\Agents\PendingAgentMessageResolver;
 use App\States\Dtos\ContextReceipt;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Hands the agent the messages that waited for it, oldest first, before the answer's own reminders, each line with a
@@ -24,7 +24,7 @@ final readonly class HandOverWaitingMessage implements Pipe
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private PendingAgentMessageResolver $message,
 
     ) {}

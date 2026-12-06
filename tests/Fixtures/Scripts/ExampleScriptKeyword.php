@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Scripts;
 
 use App\Shell\Enums\SyntaxForm;
+use App\Profiles\Enums\DiagnosticCode;
 use App\Profiles\Enums\ScriptEffect;
 use App\Scripts\CompileContext;
 use App\Scripts\Contracts\ScriptStatement;
 use App\Scripts\Dtos\FlowShape;
 use App\Scripts\Data\Instruction;
+use App\Scripts\Data\TextOperand;
 use App\Scripts\Dtos\ParsedStatement;
 use App\Scripts\Dtos\RunContext;
 use App\Scripts\Dtos\ScriptKeywordDefinition;
+use App\Scripts\Exceptions\ScriptSyntaxError;
 use App\States\Engine\Dtos\StepOutcome;
 
 final readonly class ExampleScriptKeyword implements ScriptStatement
@@ -30,7 +33,13 @@ final readonly class ExampleScriptKeyword implements ScriptStatement
 
     public function compile(ParsedStatement $statement, CompileContext $context): Instruction
     {
-        return new Instruction($statement->keyword->token, $statement->source, $statement->operand, [
+        $operand = $statement->operand;
+
+        if (! $operand instanceof TextOperand) {
+            throw ScriptSyntaxError::at(DiagnosticCode::InvalidForm, $statement->source, 'Expected text.');
+        }
+
+        return new Instruction($statement->keyword->token, $statement->source, $operand, [
             'passed' => $context->next,
             'failure' => $context->policy->failure,
         ]);

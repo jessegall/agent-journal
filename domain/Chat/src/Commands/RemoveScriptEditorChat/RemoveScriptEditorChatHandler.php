@@ -14,7 +14,7 @@ use App\Profiles\Models\ScriptEditorBinding;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Support\AssignmentResult;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Generator;
@@ -30,10 +30,10 @@ final readonly class RemoveScriptEditorChatHandler extends ChatCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private ProfileResolver $profile,
 
-        #[Locked]
+        #[Lock]
         private ScriptEditorBindingResolver $binding,
 
         // ----------[ Dependencies ]----------

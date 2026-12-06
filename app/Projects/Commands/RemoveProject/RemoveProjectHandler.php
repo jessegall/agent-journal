@@ -15,7 +15,7 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Projects\HostMachineFolderResolver;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Resolvers\Projects\ProjectWorktreeResolver;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class RemoveProjectHandler implements CommandHandler
@@ -28,10 +28,10 @@ final readonly class RemoveProjectHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private ProjectFolderResolver $folder,
 
-        #[Locked]
+        #[Lock]
         private HostMachineFolderResolver $machine,
 
         #[Resolver]

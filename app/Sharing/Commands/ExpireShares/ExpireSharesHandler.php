@@ -9,7 +9,7 @@ use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Models\Share;
 use App\Sharing\Support\ShareEnding;
 use App\Sharing\Support\ShareExpiry;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 
 final readonly class ExpireSharesHandler extends SharingCommandHandler
 {
@@ -22,7 +22,7 @@ final readonly class ExpireSharesHandler extends SharingCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private ShareResolver $share,
 
         // ----------[ Dependencies ]----------

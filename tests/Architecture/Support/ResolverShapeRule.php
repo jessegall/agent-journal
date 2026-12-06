@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Contracts\Resolver;
@@ -142,7 +142,7 @@ final class ResolverShapeRule
         $name = '$'.$fact['name'];
 
         if ($resolver === '') {
-            return in_array(Locked::class, $attributes, true) ? ["rule 5: #[Locked] on {$name}, which is no model resolver"] : [];
+            return in_array(Lock::class, $attributes, true) ? ["rule 5: #[Lock] on {$name}, which is no model resolver"] : [];
         }
 
         $short = class_basename($resolver);

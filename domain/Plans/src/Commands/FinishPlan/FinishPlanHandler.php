@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\FinishPlan;
 
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PlanRevisionChanged;
@@ -26,7 +26,7 @@ final readonly class FinishPlanHandler extends PlanCommandHandler
         #[Resolver]
         private PhaseTaskResolver $task,
 
-        #[Locked]
+        #[Lock]
         private PlanResolver $plan,
 
         // ----------[ Dependencies ]----------

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Commands\RecordBrowserErrors;
 
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use Carbon\CarbonImmutable;
 use Domain\Problems\Commands\Support\ProblemCommandHandler;
 use Domain\Problems\Data\ProblemObservation;
@@ -23,7 +23,7 @@ final readonly class RecordBrowserErrorsHandler extends ProblemCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private ProblemResolver $problem,
 
     ) {}

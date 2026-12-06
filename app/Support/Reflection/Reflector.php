@@ -271,11 +271,6 @@ final class Reflector implements ReflectorContract
         return (int) $this->type->getStartLine();
     }
 
-    public function endLine(): int
-    {
-        return (int) $this->type->getEndLine();
-    }
-
     public function namespaceName(): string
     {
         return $this->type->getNamespaceName();
@@ -663,16 +658,6 @@ final class Reflector implements ReflectorContract
         }
 
         return Some::create($this->type->getConstant($name));
-    }
-
-    /**
-     * The values of the type's own and inherited constants, by name.
-     *
-     * @return array<string, mixed>
-     */
-    public function constants(): array
-    {
-        return $this->type->getConstants();
     }
 
     /**

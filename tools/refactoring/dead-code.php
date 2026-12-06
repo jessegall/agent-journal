@@ -219,9 +219,12 @@ function codeOnlyTestsUse(array $scanned, array $testFiles, array $files, array 
         }
     }
 
+    $entries = array_fill_keys($rootFiles, true);
+
     foreach ([...$files, ...$rootFiles] as $file) {
         foreach ($scanned[$file] as $facts) {
-            if ($facts['types'] === [] || array_any($facts['types'], fn (string $type) => isset($retained[$type]))) {
+            if (isset($entries[$file]) || $facts['types'] === []
+                || array_any($facts['types'], fn (string $type) => isset($retained[$type]))) {
                 $productionMembers += array_fill_keys($facts['members'], true);
 
                 foreach ($facts['names'] as $name) {

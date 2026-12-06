@@ -9,5 +9,6 @@ use function App\testedFunction;
 
 new OnlyTested();
 new Supported()->testedMethod();
+new Supported()->seededMethod();
 testedFunction();
 route('fixture.linked');

@@ -17,7 +17,7 @@ use App\Resolvers\Inboxes\InboxResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
@@ -37,7 +37,7 @@ final readonly class ShareClosingWordsHandler implements CommandHandler
         #[Bind('stack.agentId')]
         private AgentResolver $agent,
 
-        #[Locked]
+        #[Lock]
         private ScriptEditorBindingResolver $binding,
 
         #[Resolver]

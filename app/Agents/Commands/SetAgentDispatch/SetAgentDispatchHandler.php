@@ -12,7 +12,7 @@ use App\Agents\Support\AgentProfileProvider;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 
 final readonly class SetAgentDispatchHandler implements CommandHandler
 {
@@ -23,7 +23,7 @@ final readonly class SetAgentDispatchHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Locked]
+        #[Bind, Lock]
         private AgentResolver $agent,
 
         // ----------[ Dependencies ]----------

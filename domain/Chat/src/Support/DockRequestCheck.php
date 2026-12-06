@@ -8,7 +8,7 @@ use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Projects\Dtos\ProjectOwner;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use Domain\Chat\Contracts\Docking\DockableProvider;
 use Domain\Chat\Contracts\Docking\DockRegistry;
 use Domain\Chat\Dtos\DockDefinition;
@@ -32,7 +32,7 @@ final readonly class DockRequestCheck
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private InboxResolver $inbox,
 
         // ----------[ Dependencies ]----------

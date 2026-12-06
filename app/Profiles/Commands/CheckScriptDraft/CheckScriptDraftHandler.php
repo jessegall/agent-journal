@@ -10,7 +10,7 @@ use App\Profiles\Data\ProfileDraftData;
 use App\Profiles\Models\Profile;
 use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Resolvers\Profiles\ProfileResolver;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class CheckScriptDraftHandler implements CommandHandler
@@ -25,7 +25,7 @@ final readonly class CheckScriptDraftHandler implements CommandHandler
         #[Resolver]
         private ProfileDraftResolver $draft,
 
-        #[Locked]
+        #[Lock]
         private ProfileResolver $profile,
 
         // ----------[ Dependencies ]----------

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Commands\RequestPlanReview;
 
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PlanReviewRefused;
@@ -23,7 +23,7 @@ final readonly class RequestPlanReviewHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Locked]
+        #[Bind, Lock]
         private PlanResolver $plan,
 
         #[Resolver]

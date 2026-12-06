@@ -9,7 +9,7 @@ use App\Assignments\Contracts\Assignable;
 use App\Assignments\Contracts\AssignableProvider;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Enums\ReadLock;
 use Domain\Plans\Models\Phase;
@@ -35,7 +35,7 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
         #[Resolver]
         private PhaseResolver $phaseResolver,
 
-        #[Locked(ReadLock::KeyShare)]
+        #[Lock(ReadLock::KeyShare)]
         private PhaseResolver $assignablePhases,
 
         #[Resolver]

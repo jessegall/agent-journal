@@ -11,7 +11,7 @@ use App\Resolvers\Setups\SetupRunResolver;
 use App\Setups\Models\SetupRun;
 use App\Setups\SetupCatalogue;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use Generator;
 
 #[AtomicChildren('The folder becomes a project in the transaction that moves the run on.')]
@@ -24,7 +24,7 @@ final readonly class ConfirmSetupFolderHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Locked]
+        #[Bind, Lock]
         private SetupRunResolver $run,
 
         // ----------[ Dependencies ]----------

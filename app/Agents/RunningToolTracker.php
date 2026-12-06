@@ -9,7 +9,7 @@ use App\Agents\Dtos\ToolLine;
 use App\Agents\Models\AgentRunningTool;
 use App\Resolvers\Agents\AgentRunningToolResolver;
 use App\States\Data\StackTarget;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 
 /**
  * Keeps each agent's running tool call in its one row, which raises a fact on every write that changes it.
@@ -23,7 +23,7 @@ final readonly class RunningToolTracker implements RunningToolsContract
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private AgentRunningToolResolver $tool,
 
     ) {}

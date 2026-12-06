@@ -17,7 +17,7 @@ use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionTokenService;
 use App\Support\Lifecycle\AgentLockService;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\EntryValue;
@@ -46,10 +46,10 @@ final readonly class FinishSessionStopHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Locked]
+        #[Bind, Lock]
         private AgentSessionResolver $session,
 
-        #[Bind('sessionId'), Locked]
+        #[Bind('sessionId'), Lock]
         private AgentSessionResolver $latestSession,
 
         #[Resolve(Resolve::OPTIONAL)]

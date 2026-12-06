@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Messages\Message\MessageParticipantSource;
 use App\Messages\Models\Message;
 use App\Resolvers\Messages\MessageResolver;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Time\Contracts\ServerClock;
 
 final readonly class RecordInboxDeliveryHandler implements CommandHandler
@@ -20,7 +20,7 @@ final readonly class RecordInboxDeliveryHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Locked]
+        #[Lock]
         private MessageResolver $message,
 
         // ----------[ Dependencies ]----------

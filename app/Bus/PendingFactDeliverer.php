@@ -11,7 +11,7 @@ use App\Bus\Exceptions\FactFieldsMissing;
 use App\Records\Enums\FactDeliveryStatus;
 use App\Records\Models\PendingFactDelivery;
 use App\Resolvers\Records\PendingFactDeliveryResolver;
-use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Enums\ReadLock;
 use Throwable;
 
@@ -34,7 +34,7 @@ final readonly class PendingFactDeliverer
 
         // ----------[ Resolvers ]----------
 
-        #[Locked(ReadLock::SkipLocked)]
+        #[Lock(ReadLock::SkipLocked)]
         private PendingFactDeliveryResolver $delivery,
 
         // ----------[ Dependencies ]----------
