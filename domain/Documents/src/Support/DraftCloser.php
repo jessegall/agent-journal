@@ -18,6 +18,7 @@ use Domain\Documents\Models\DocumentClose;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Models\DocumentRevision;
 use Domain\Documents\Models\RetainedDraft;
+use Domain\Documents\Resolvers\DocumentDraftResolver;
 use Domain\Documents\Resolvers\DocumentResolver;
 
 /**
@@ -34,6 +35,8 @@ final readonly class DraftCloser
         private SessionProvenance $provenance,
         #[Resolver]
         private DocumentResolver $documentResolver,
+        #[Resolver]
+        private DocumentDraftResolver $documentDraftResolver,
     ) {}
 
     /**
@@ -64,11 +67,13 @@ final readonly class DraftCloser
     public function closeEnded(DocumentDraft $draft): void
     {
         $document = $this->documentResolver->lockedForEditing($draft->document->number)->resolve();
-        $held = DocumentDraft::query()->find($draft->id);
+        $stillHeld = $this->documentDraftResolver->optionalById($draft->id)->resolve();
 
-        if ($held === null) {
+        if ($stillHeld->isEmpty()) {
             return;
         }
+
+        $held = $stillHeld->get();
 
         try {
             $this->closeLocked($document, $held, CloseCause::Lifecycle, null, null);
@@ -96,9 +101,8 @@ final readonly class DraftCloser
             return $closed->result;
         }
 
-        $draft = DocumentDraft::query()->ofDocument($document->id)->withToken($target->token)->firstOr(
-            DraftMissing::throwing()->forDocument($document->number),
-        );
+        $missing = DraftMissing::forDocument($document->number);
+        $draft = $this->documentDraftResolver->withToken($document->id, $target->token)->refusing($missing)->one()->resolve();
 
         $requireCloser($draft);
 

@@ -14,6 +14,7 @@ use Domain\Documents\Exceptions\DraftHeld;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Models\DocumentRevision;
+use Domain\Documents\Resolvers\DocumentDraftResolver;
 use Domain\Documents\Resolvers\DocumentResolver;
 use Domain\Documents\Support\RequestEditor;
 
@@ -28,6 +29,8 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
         private SessionProvenance $provenance,
         #[Resolver]
         private DocumentResolver $documentResolver,
+        #[Resolver]
+        private DocumentDraftResolver $documentDraftResolver,
     ) {}
 
     public function handle(OpenDocumentCommand $command): DraftReference
@@ -47,27 +50,33 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
 
     private function openForEditor(Document $document, DocumentRevision $baseRevision, ActorReference $editor): DraftReference
     {
-        $held = DocumentDraft::query()->ofDocument($document->id)->first();
+        $open = $this->documentDraftResolver->ofDocument($document->id)->optional()->resolve();
 
-        if ($held !== null) {
-            if (! $this->editors->isEditing($held)) {
-                throw DraftHeld::byOther($held->holderLabel);
-            }
-
-            return $held->reference($document);
+        if ($open->isDefined()) {
+            return $this->rejoined($open->get(), $document);
         }
 
-        $otherDocumentDraft = DocumentDraft::query()->withDocument()->withAuthorType(
-            $editor->type,
-        )->ofAuthor($editor->id)->first();
+        $heldElsewhere = $this->documentDraftResolver->heldBy($editor)->optional()->resolve();
 
-        if ($otherDocumentDraft !== null) {
-            throw DraftHeld::elsewhere($otherDocumentDraft->document->number);
+        if ($heldElsewhere->isDefined()) {
+            throw DraftHeld::elsewhere($heldElsewhere->get()->document->number);
         }
 
         $draft = DocumentDraft::create($document, $baseRevision, $editor);
         $this->provenance->record($draft);
 
         return $draft->reference($document);
+    }
+
+    /**
+     * The editor's own open draft, taken up again; a draft another editor holds refuses the open.
+     */
+    private function rejoined(DocumentDraft $held, Document $document): DraftReference
+    {
+        if (! $this->editors->isEditing($held)) {
+            throw DraftHeld::byOther($held->holderLabel);
+        }
+
+        return $held->reference($document);
     }
 }

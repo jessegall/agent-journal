@@ -12,8 +12,8 @@ use Domain\Documents\Data\DraftReference;
 use Domain\Documents\Dtos\DraftTarget;
 use Domain\Documents\Exceptions\DraftHeld;
 use Domain\Documents\Models\Document;
-use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Repositories\Support\DraftReader;
+use Domain\Documents\Resolvers\DocumentDraftResolver;
 use Domain\Documents\Resolvers\DocumentResolver;
 use Generator;
 
@@ -22,7 +22,13 @@ use Generator;
  */
 final readonly class RecoverDraftHandler extends DocumentCommandHandler
 {
-    public function __construct(private DraftReader $drafts, #[Resolver] private DocumentResolver $documentResolver) {}
+    public function __construct(
+        private DraftReader $drafts,
+        #[Resolver]
+        private DocumentResolver $documentResolver,
+        #[Resolver]
+        private DocumentDraftResolver $documentDraftResolver,
+    ) {}
 
     /**
      * @return Generator<int, OpenDocumentCommand|WriteDraftTextCommand, mixed, DraftReference>
@@ -31,10 +37,10 @@ final readonly class RecoverDraftHandler extends DocumentCommandHandler
     {
         $draft = $this->drafts->requireReadable($command->draftId);
         $document = $this->documentResolver->lockedForEditing($draft->document_id)->resolve();
-        $open = DocumentDraft::query()->ofDocument($document->id)->first();
+        $open = $this->documentDraftResolver->ofDocument($document->id)->optional()->resolve();
 
-        if ($open !== null) {
-            throw DraftHeld::byOther($open->holderLabel);
+        if ($open->isDefined()) {
+            throw DraftHeld::byOther($open->get()->holderLabel);
         }
 
         $opened = yield new OpenDocumentCommand($document->id, $command->expectedRevision);
