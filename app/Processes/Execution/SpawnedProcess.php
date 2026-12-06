@@ -311,6 +311,10 @@ final class SpawnedProcess
     {
         $last = error_get_last();
 
-        return $last === null ? '' : $last['message'];
+        if ($last === null) {
+            return '';
+        }
+
+        return $last['message'];
     }
 }

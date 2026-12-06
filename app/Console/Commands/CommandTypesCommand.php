@@ -19,7 +19,17 @@ use PhpOption\Option;
  */
 final class CommandTypesCommand extends Command
 {
-    private const array SCALARS = ['string', 'int', 'float', 'bool', 'array', 'null', 'true', 'false', 'mixed'];
+    private const array SCALARS = [
+        'string',
+        'int',
+        'float',
+        'bool',
+        'array',
+        'null',
+        'true',
+        'false',
+        'mixed',
+    ];
 
     protected $signature = 'commands:types {--check : List the commands whose declared result differs, writing nothing}';
 
@@ -43,7 +53,11 @@ final class CommandTypesCommand extends Command
 
         $this->info(count($differing).' command result types differ from their handlers.');
 
-        return $this->option('check') && $differing !== [] ? self::FAILURE : self::SUCCESS;
+        if ($this->option('check') && $differing !== []) {
+            return self::FAILURE;
+        }
+
+        return self::SUCCESS;
     }
 
     /**

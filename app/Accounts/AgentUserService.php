@@ -106,6 +106,7 @@ final readonly class AgentUserService
             ['-r', 'touch("/probe/owner");'],
             mounts: [new Mount($source, '/probe', false)],
         );
+
         $this->containers->runTemporary($start, $this->waitForProbe(...));
 
         $owner = $this->files->stat($folder->child('owner'))->ownerId;

@@ -20,11 +20,10 @@ use App\Bus\Results\AfterCommit;
 use App\Inboxes\Commands\EndActorInboxParticipation\EndActorInboxParticipationCommand;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Sessions\SessionSwitchResolver;
-use App\Sessions\Models\SessionSwitch;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\AssignmentResult;
 use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
@@ -36,14 +35,7 @@ use Illuminate\Support\Collection;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(AgentSession::class, [
-    new AgentScope(),
-    new PredicateScope('withSessionToken'),
-])]
-
-#[Scoped(SessionSwitch::class, [
-    new AgentScope(),
-])]
+#[Scoped(AgentSession::class, [new AgentScope(), new PredicateScope('withSessionToken')])]
 
 // ----------[ Class ]----------
 
@@ -57,18 +49,14 @@ final readonly class RetireAgentHandler implements CommandHandler
 {
     /**
      * @param  AgentSessionResolver<Collection<int, AgentSession>>  $sessions
-     * @param  SessionSwitchResolver<Collection<int, SessionSwitch>>  $switches
      * @param  AgentResolver<Agent>  $agent
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::COLLECTION), Lock]
+        #[Resolve(Resolve::COLLECTION), Lock, Load('switch')]
         private AgentSessionResolver $sessions,
-
-        #[Resolve(Resolve::COLLECTION), Lock]
-        private SessionSwitchResolver $switches,
 
         #[Bind, Lock]
         private AgentResolver $agent,
@@ -123,10 +111,8 @@ final readonly class RetireAgentHandler implements CommandHandler
      */
     private function endSessions(): void
     {
-        $switches = $this->switches->resolve()->keyBy('session_id');
-
         foreach ($this->sessions->resolve()->filter(fn (AgentSession $session) => $session->isActive()) as $session) {
-            $switches->only([$session->id])->each(static fn (SessionSwitch $pending) => $pending->delete());
+            $session->switch?->delete();
             $session->requestDeparture(CarbonImmutable::now());
         }
     }

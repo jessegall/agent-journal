@@ -120,9 +120,11 @@ final class CommandBusServiceProvider extends ServiceProvider
         $connection->beforeExecuting(
             static fn () => Container::getInstance()->make(CurrentEffectStack::class)->assertOutsideSettlement(),
         );
+
         $connection->beforeStartingTransaction(
             static fn () => Container::getInstance()->make(CurrentEffectStack::class)->assertOutsideSettlement(),
         );
+
         $connection->beforeStartingTransaction(
             static fn () => Container::getInstance()->make(CurrentTransaction::class)->assertNoExplicitTransaction(),
         );

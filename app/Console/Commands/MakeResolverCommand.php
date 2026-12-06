@@ -299,7 +299,11 @@ final class MakeResolverCommand extends Command
     {
         $shorter = (string) preg_replace('/<[^<>]*>/', '', $type);
 
-        return $shorter === $type ? $type : self::withoutTypeArguments($shorter);
+        if ($shorter === $type) {
+            return $type;
+        }
+
+        return self::withoutTypeArguments($shorter);
     }
 
     /**

@@ -34,7 +34,10 @@ final class ResolverFactory
     /**
      * The delegates that read one record, which an id scope gives the id itself.
      */
-    private const array DELEGATES_BY_ID = [OneResolver::class, OptionResolver::class];
+    private const array DELEGATES_BY_ID = [
+        OneResolver::class,
+        OptionResolver::class,
+    ];
 
     /**
      * Builds a class, giving each model resolver parameter, such as a ProjectFolderResolver that
@@ -254,7 +257,11 @@ final class ResolverFactory
 
         $id = $options->selectedId();
 
-        return $id->isDefined() ? $delegate::byId($id->get()) : $delegate::inScope(self::everyRecord(...));
+        if ($id->isDefined()) {
+            return $delegate::byId($id->get());
+        }
+
+        return $delegate::inScope(self::everyRecord(...));
     }
 
     /**

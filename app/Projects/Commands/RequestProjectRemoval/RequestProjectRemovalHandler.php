@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Projects\Commands\AskProjectHolders;
+namespace App\Projects\Commands\RequestProjectRemoval;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Events\ProjectRemovalRequested;
@@ -17,7 +17,7 @@ use Illuminate\Contracts\Events\Dispatcher;
 /**
  * Asks every session that holds the project and refuses when one works in it or did not answer.
  */
-final readonly class AskProjectHoldersHandler implements CommandHandler
+final readonly class RequestProjectRemovalHandler implements CommandHandler
 {
     public function __construct(
 
@@ -45,7 +45,7 @@ final readonly class AskProjectHoldersHandler implements CommandHandler
      * @throws ProjectOccupancyUncertain when a holding session did not answer
      * @throws ProjectInUse when an agent still works in the project
      */
-    public function handle(AskProjectHoldersCommand $command): void
+    public function handle(RequestProjectRemovalCommand $command): void
     {
         $request = new ProjectRemovalRequested($command->projectId);
         $expected = $this->holderSessionIds($command->projectId);

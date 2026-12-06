@@ -27,7 +27,6 @@ use PhpOption\Option;
  * @method ProfileDraftResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forProfile(ProfileKey $profile)
  * @method ProfileDraftResolver forProfileOrNew(ProfileKey $profile)
- * @method ProfileDraftResolver lockedFor(ProfileKey $profile)
  * @method ProfileDraftResolver lockedForProfiles(list $profiles)
  */
 class ProfileDraftResolver extends ModelResolver
@@ -58,18 +57,6 @@ class ProfileDraftResolver extends ModelResolver
     protected static function scopeForProfileOrNew(ProfileKey $profile): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readForProfileOrNew($query, $profile));
-    }
-
-    /**
-     * The profile's draft with its current revision, locked, for an edit; the caller has made sure it exists.
-     *
-     * @return ProfileDraftResolver<ProfileDraft>
-     */
-    protected static function scopeLockedFor(ProfileKey $profile): self
-    {
-        return self::reading(
-            static fn (JournalBuilder $query) => self::readLockedForProfiles($query, [$profile->key])[$profile->key],
-        );
     }
 
     /**

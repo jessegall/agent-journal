@@ -75,7 +75,10 @@ function findings(string $root): array
     $scan = new ResolverShapeScan();
     $found = [];
 
-    foreach ([...phpFiles($root.'app'), ...domainSources($root)] as $file) {
+    foreach ([
+        ...phpFiles($root.'app'),
+        ...domainSources($root),
+    ] as $file) {
         $relative = substr($file, strlen($root));
 
         foreach (ResolverShapeRule::faultsOf($scan->resultsIn(ParsedFile::fromPath($file))) as $fault) {
@@ -130,7 +133,10 @@ function writeDocumentedTypes(string $root): int
     $scan = new ResolverShapeScan();
     $written = 0;
 
-    foreach ([...phpFiles($root.'app'), ...domainSources($root)] as $file) {
+    foreach ([
+        ...phpFiles($root.'app'),
+        ...domainSources($root),
+    ] as $file) {
         $parsed = ParsedFile::fromPath($file);
         $code = $parsed->code;
 

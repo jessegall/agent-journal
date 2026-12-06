@@ -22,7 +22,9 @@ use App\Sessions\Events\SessionSettingsChanged;
 use App\Sessions\Events\SessionSkillsHanded;
 use App\Sessions\Events\SessionTurnChanged;
 use App\Sessions\Events\TerminalSessionRegistered;
+use App\Sessions\Models\SessionSwitch;
 use App\Sessions\Models\SessionToken;
+use App\Sessions\Models\SessionTurn;
 use App\Skills\Data\StartProfile;
 use App\Skills\Models\SkillGeneration;
 use App\States\Data\StackTarget;
@@ -63,8 +65,10 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property CarbonImmutable|null $updated_at
  * @property string|null $host_machine_folder_id
  * @property string|null $terminal_name
- * @property-read Agent|null $agent
+ * @property-read Agent $agent
  * @property-read SessionToken|null $sessionToken
+ * @property-read SessionSwitch|null $switch
+ * @property-read SessionTurn|null $liveTurn
  * @property-read mixed $target
  *
  * @mixin \Eloquent
@@ -387,6 +391,26 @@ final class AgentSession extends JournalModel
     public function sessionToken(): HasOne
     {
         return $this->hasOne(SessionToken::class, 'agent_session_id');
+    }
+
+    /**
+     * What the session's successor runs on, while a switch waits for the session to stop.
+     *
+     * @return HasOne<SessionSwitch, $this>
+     */
+    public function switch(): HasOne
+    {
+        return $this->hasOne(SessionSwitch::class, 'session_id');
+    }
+
+    /**
+     * The session's turn that is reserved or running.
+     *
+     * @return HasOne<SessionTurn, $this>
+     */
+    public function liveTurn(): HasOne
+    {
+        return $this->hasOne(SessionTurn::class, 'session_id')->whereNotNull('live_session_claim');
     }
 
     /**

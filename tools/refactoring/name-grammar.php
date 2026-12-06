@@ -679,8 +679,8 @@ function questionFault(DeclaredName $declared, array $verbs): string|null
 
 /**
  * A class, interface or enum names one item, never a group: the value it holds (ScopeSource) or the role it plays
- * (ScopeSourceValidator, ResolverRegistry), so its last word is never plural. A test is judged by its
- * subject, and a trait or an attribute keeps a verb name.
+ * (ScopeSourceValidator, ResolverRegistry), so its last word is never plural; options and settings name one set of
+ * choices and are kept. A test is judged by its subject, and a trait or an attribute keeps a verb name.
  */
 function pluralTypeFault(DeclaredName $declared): string|null
 {
@@ -695,8 +695,9 @@ function pluralTypeFault(DeclaredName $declared): string|null
     $words = wordsOf($declared->name);
     $last = strtolower((string) end($words));
     $endsSingular = preg_match('/(ss|us|is)$/', $last) === 1;
+    $namesChoices = in_array($last, ['options', 'settings'], true);
 
-    if (! str_ends_with($last, 's') || $endsSingular) {
+    if (! str_ends_with($last, 's') || $endsSingular || $namesChoices) {
         return null;
     }
 

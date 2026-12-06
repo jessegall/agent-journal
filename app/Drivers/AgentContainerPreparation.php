@@ -51,6 +51,7 @@ final readonly class AgentContainerPreparation
                 fn () => $this->assertAvailable($sessionId),
                 $prepare,
             );
+
             $stack->assertHealthy();
             $stack->seal();
         } catch (Throwable $failure) {

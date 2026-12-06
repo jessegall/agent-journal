@@ -16,9 +16,7 @@ use Illuminate\Support\Collection;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(Account::class, [
-    new AccountDriverScope('accountId'),
-])]
+#[Scoped(Account::class, [new AccountDriverScope('accountId')])]
 
 final readonly class SetStartDefaultsHandler implements CommandHandler
 {

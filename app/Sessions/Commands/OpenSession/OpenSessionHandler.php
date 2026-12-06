@@ -7,9 +7,8 @@ namespace App\Sessions\Commands\OpenSession;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
-use App\Resolvers\Agents\AgentSessionResolver;
+use App\Sessions\Commands\OpenSessionStack\OpenSessionStackCommand;
 use App\Sessions\Commands\ReserveSession\ReserveSessionCommand;
-use App\Sessions\States\Support\SessionStateLifecycle;
 use Generator;
 
 /**
@@ -18,16 +17,13 @@ use Generator;
 #[AtomicChildren('A session opens only together with the making of it.')]
 final readonly class OpenSessionHandler implements CommandHandler
 {
-    public function __construct(private SessionStateLifecycle $states) {}
-
     /**
-     * @return Generator<int, ReserveSessionCommand, mixed, string>
+     * @return Generator<int, ReserveSessionCommand|OpenSessionStackCommand, mixed, string>
      */
     public function handle(OpenSessionCommand $command): Generator
     {
         $sessionId = yield from Child::result(new ReserveSessionCommand($command->agentId, $command->options));
-
-        $this->states->open(AgentSessionResolver::one($sessionId)->resolve()->target);
+        yield new OpenSessionStackCommand($sessionId);
 
         return $sessionId;
     }

@@ -16,6 +16,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use LogicException;
 use PhpOption\Option;
+use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\Variable;
@@ -213,7 +214,7 @@ final class ResolverConstructorFormat
     }
 
     /**
-     * A #[Scoped] of a model with each scope of its list on a line of its own.
+     * A #[Scoped] of a model on one line when its list fits the width, else with each scope on a line of its own.
      *
      * @return list<string>
      */
@@ -226,13 +227,16 @@ final class ResolverConstructorFormat
         }
 
         $model = self::textOf($code, $attribute->args[0]->getStartFilePos(), $attribute->args[0]->getEndFilePos());
-        $lines = ["#[Scoped({$model}, ["];
+        $scopes = array_map(fn (ArrayItem $item) => self::textOf($code, $item->getStartFilePos(), $item->getEndFilePos()), $list->items);
+        $joined = "#[Scoped({$model}, [".implode(', ', $scopes).'])]';
 
-        foreach ($list->items as $item) {
-            $lines[] = '    '.self::textOf($code, $item->getStartFilePos(), $item->getEndFilePos()).',';
+        if (strlen($joined) <= self::WIDTH && ! str_contains($joined, "\n")) {
+            return [$joined];
         }
 
-        return [...$lines, '])]'];
+        $lines = array_map(static fn (string $scope) => '    '.$scope.',', $scopes);
+
+        return ["#[Scoped({$model}, [", ...$lines, '])]'];
     }
 
     /**

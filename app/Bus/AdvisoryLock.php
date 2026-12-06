@@ -54,7 +54,12 @@ final readonly class AdvisoryLock
     public function runIfFree(string $name, Closure $work): void
     {
         $connection = $this->databases->connection();
-        $bindings = [self::SPACE, $name];
+
+        $bindings = [
+            self::SPACE,
+            $name,
+        ];
+
         $held = $connection->scalar('SELECT pg_try_advisory_lock(?, hashtext(?))', $bindings, false);
 
         if ($held !== true) {

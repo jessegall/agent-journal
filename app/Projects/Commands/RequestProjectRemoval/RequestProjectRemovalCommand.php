@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Projects\Commands\AskProjectHolders;
+namespace App\Projects\Commands\RequestProjectRemoval;
 
 use App\Projects\ProjectCommand;
 
@@ -11,7 +11,7 @@ use App\Projects\ProjectCommand;
  *
  * @extends ProjectCommand<null>
  */
-final readonly class AskProjectHoldersCommand extends ProjectCommand
+final readonly class RequestProjectRemovalCommand extends ProjectCommand
 {
     public function __construct(
         public string $projectId,

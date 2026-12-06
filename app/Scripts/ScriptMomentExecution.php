@@ -94,6 +94,7 @@ final readonly class ScriptMomentExecution
         $input = $this->hookInput($script, $input, $observation);
 
         $trigger = substr($input->methodName(), 2);
+
         return yield from $this->admittedDispatches($script, $trigger, $input);
     }
 

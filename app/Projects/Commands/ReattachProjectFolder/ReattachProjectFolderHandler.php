@@ -15,9 +15,7 @@ use Illuminate\Contracts\Bus\Dispatcher;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(ProjectFolder::class, [
-    ProjectTargetScope::class,
-])]
+#[Scoped(ProjectFolder::class, [ProjectTargetScope::class])]
 
 // ----------[ Class ]----------
 

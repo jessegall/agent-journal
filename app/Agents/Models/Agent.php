@@ -255,20 +255,6 @@ final class Agent extends JournalModel implements
         return $this->current_session_id === $session->id;
     }
 
-    /**
-     * This agent, refused when it is retired.
-     *
-     * @throws AgentNotAvailable
-     */
-    public function refuseRetired(): static
-    {
-        if ($this->isRetired()) {
-            throw AgentNotAvailable::forAgent($this->id);
-        }
-
-        return $this;
-    }
-
     public function isRetired(): bool
     {
         return $this->retired_at !== null;
@@ -290,6 +276,20 @@ final class Agent extends JournalModel implements
     }
 
     // ----------[ Transformers ]----------
+
+    /**
+     * This agent, refused when it is retired.
+     *
+     * @throws AgentNotAvailable
+     */
+    public function refuseRetired(): static
+    {
+        if ($this->isRetired()) {
+            throw AgentNotAvailable::forAgent($this->id);
+        }
+
+        return $this;
+    }
 
     /**
      * The row as its one Resource, the value it is sent out as.

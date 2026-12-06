@@ -15,7 +15,8 @@ use SplFileInfo;
 /**
  * A statement of several lines stands apart by a blank line above and below, unless it is the first or last of its
  * block, while one-line statements in a row stay together. Only expression statements count, as
- * a control structure already gets its blank line from blank_line_before_statement.
+ * a control structure already gets its blank line from blank_line_before_statement; a statement that yields is
+ * spaced by the handler formatter, which keeps neighbouring yields together.
  */
 final class BlankLineAroundMultilineStatementFixer implements FixerInterface
 {
@@ -108,6 +109,13 @@ final class BlankLineAroundMultilineStatementFixer implements FixerInterface
             $start = $this->statementStart($tokens, $end);
 
             if ($start === null || ! $this->isMultilineExpression($tokens, $start, $end)) {
+                continue;
+            }
+
+            if ($tokens->findGivenKind([T_YIELD, T_YIELD_FROM], $start, $end) !== [
+                T_YIELD => [],
+                T_YIELD_FROM => [],
+            ]) {
                 continue;
             }
 

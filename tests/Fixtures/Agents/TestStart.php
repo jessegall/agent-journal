@@ -10,7 +10,8 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Profiles\StartProfilePin;
 use App\States\StackTransaction;
-use App\Sessions\States\Support\SessionStateLifecycle;
+use App\Sessions\Commands\OpenSessionStack\OpenSessionStackCommand;
+use App\Sessions\Commands\OpenSessionStack\OpenSessionStackHandler;
 use App\Actors\ActorReference;
 use App\Agents\AgentContext;
 use App\States\Data\StackTarget;
@@ -51,8 +52,9 @@ final readonly class TestStart
     public function openStack(Application $app): void
     {
         $target = new StackTarget($this->agent->id, $this->session->id);
-        $stacks = $app->make(SessionStateLifecycle::class);
-        $app->make(StackTransaction::class)->runForSession($target->sessionId, fn () => $stacks->open($target));
+        $handler = $app->make(OpenSessionStackHandler::class);
+        $open = new OpenSessionStackCommand($target->sessionId);
+        $app->make(StackTransaction::class)->runForSession($target->sessionId, fn () => $handler->handle($open));
     }
 
     /**

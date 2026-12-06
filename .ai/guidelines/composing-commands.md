@@ -1,10 +1,96 @@
 # One action, one command that reads as the whole story
 
-- What a user or an agent does is one command. Its handler yields the small commands that each do one thing, in order, in one transaction, so the whole action reads top to bottom in one file and rolls back as a whole. `DispatchSubagentHandler` is the model: it yields `StartAgentCommand`, `OpenInboxCommand` and `SendMessageCommand`, and that is all a dispatch is.
+- What a user or an agent does is one command. Its handler yields the small commands that each do one thing, in order, in one transaction, so the whole action reads top to bottom in one file and rolls back as a whole. `DispatchSubagentHandler` yields `StartAgentCommand`, `OpenInboxCommand` and `SendMessageCommand`, and that is all a dispatch is; `EndAgentSessionHandler` is the model for how a handler is written.
 - Reuse what exists. A step that an existing command already does is that command, yielded; a new small command is written only for a step nothing does yet, and it stays small enough to be reused.
 - Never scatter one action over listeners, jobs, services and states that a reader has to hunt down. A listener or a state is for something that reacts to a fact later, not for the next step of the same action.
 - Build the bare bones first. Leave out permissions, grants, limits, reservations, reuse switches and other policy until they are asked for: each can be added later as one more yielded command or one more check, and building them in up front makes the design messy before it works. Giving an agent a project is mounting a folder into its container; anything more waits until it is needed.
 - When a simpler composing command replaces a scattered path, the scattered path is removed in the same change, with everything that only existed to serve it.
+
+## The model handler
+
+`App\Sessions\Commands\EndAgentSession\EndAgentSessionHandler` is the handler to write like. Read it before you write or change one.
+
+- It injects one thing: the record its command names, `#[Bind, Lock, Load('agent')] private AgentSessionResolver $session`. No service, no repository, no second resolver for what belongs to that record.
+- `handle` reads top to bottom as the whole action, in at most eight statements: read the record, leave early when there is nothing to do, read what is needed later before it is changed, tell the record's own rows what happens (`$session->switch?->delete()`, `$session->liveTurn?->exit()`), then yield the steps other commands own.
+- What belongs to the record is reached through it: a loaded relationship (`$session->agent`), a named relationship for one row under a condition (`$session->liveTurn`, `$session->switch`). The handler passes the record around, never a related record beside it.
+- A row that may be missing and needs one call takes `?->`; a value that may be missing and is handed on is `Option::fromValue(...)`. An option holds one value or none, so it is asked `isDefined()` and read with `get()`; never loop over one, which reads like a list.
+- A private method does one small piece of work of the handler and is named for it (`end`, `successorOptions`); one that reads never also changes. It never yields.
+- Values that travel together are one value (`SessionOptions`), made by the record that holds them (`$switch->options()`), so no call lists them one by one.
+- One action is one command. A step that only one action runs, and that reads as part of it, stays in that action's handler; it becomes a child command when a second action needs it or it stands for a subject of another part of the code (`ReleaseSessionProjectsCommand`, `CloseSessionStackCommand`).
+
+The whole class, without its imports:
+
+```php
+/**
+ * Ends a session whose driver has stopped: its live turn exits, its projects are released, its states close and its
+ * token is revoked; the session a switch waited for then opens.
+ */
+
+#[AtomicChildren('Releasing the projects and opening the next session belong to the ending.')]
+final readonly class EndAgentSessionHandler implements CommandHandler
+{
+    /**
+     * @param  AgentSessionResolver<AgentSession>  $session
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Bind, Lock, Load('agent')]
+        private AgentSessionResolver $session,
+
+    ) {}
+
+    /**
+     * @return Generator<int, ReleaseSessionProjectsCommand|CloseSessionStackCommand|OpenSessionCommand, mixed, void>
+     */
+    public function handle(EndAgentSessionCommand $command): Generator
+    {
+        $session = $this->session->resolve();
+
+        if (! $session->isDeparting()) {
+            return;
+        }
+
+        $successor = $this->successorOptions($session);
+        $session->switch?->delete();
+        $session->liveTurn?->exit();
+
+        yield new ReleaseSessionProjectsCommand($session->id);
+        yield new CloseSessionStackCommand($session->id);
+
+        $this->end($session);
+
+        if ($successor->isDefined()) {
+            yield new OpenSessionCommand($session->agent_id, $successor->get());
+        }
+    }
+
+    /**
+     * Marks the session ended now and revokes its token.
+     */
+    private function end(AgentSession $session): void
+    {
+        $session->endAt(CarbonImmutable::now());
+        $session->sessionToken?->revokeAt(CarbonImmutable::now());
+    }
+
+    /**
+     * What the session that follows runs on: what the waiting switch asked for, none when no switch waited or the
+     * agent is retired.
+     *
+     * @return Option<SessionOptions>
+     */
+    private function successorOptions(AgentSession $session): Option
+    {
+        if ($session->agent->isRetired()) {
+            return None::create();
+        }
+
+        return Option::fromValue($session->switch?->options());
+    }
+}
+```
 
 ## How a composing handler is written
 
