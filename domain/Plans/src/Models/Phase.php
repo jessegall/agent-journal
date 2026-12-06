@@ -66,6 +66,7 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
      * @var array<string, mixed>
      */
     protected $attributes = [
+        'revision' => 1,
         'total_tasks' => 0,
         'finished_tasks' => 0,
         'cancelled_tasks' => 0,
