@@ -19,17 +19,7 @@ final class CommandAuthorizationInvalid extends LogicException
 
     public static function recordPolicyWithoutRecord(string $command, string $policy): self
     {
-        return new self("{$command} declares the record policy {$policy}, so it must be a RecordCommand.");
-    }
-
-    public static function recordWithoutRecordPolicy(string $command, string $policy): self
-    {
-        return new self("{$command} is a RecordCommand, so its policy {$policy} must be a RecordPolicy.");
-    }
-
-    public static function targetMismatched(string $command, string $subject, string $model): self
-    {
-        return new self("{$command}'s subject() returns {$subject}, but its policy guards {$model}.");
+        return new self("{$command} declares the record policy {$policy}, so it must implement a target of its model.");
     }
 
     public static function permitsMissing(string $command, string $policy, string $model): self

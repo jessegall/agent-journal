@@ -9,7 +9,6 @@ use App\Access\Exceptions\ActorNotAllowed;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Command as BaseCommand;
 use App\Bus\Contracts\Command;
-use App\Bus\Contracts\RecordCommand;
 use App\Support\CommandRegistry;
 use App\Support\Reflection\Reflector;
 use Closure;
@@ -124,10 +123,6 @@ final class CommandTargets
      */
     private function authorizationTarget(Command $command, Authorize $authorize): object|string
     {
-        if ($command instanceof RecordCommand) {
-            return $command->target();
-        }
-
         $model = $authorize->policy::model();
         $target = self::targetOfModel($command, $model);
 

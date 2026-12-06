@@ -6,11 +6,11 @@ namespace Domain\Tasks\Commands\CancelTask;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Contracts\RecordCommand;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Policies\TaskPolicy;
-use Domain\Tasks\Resolvers\TaskResolver;
+use Domain\Tasks\ReadsTaskTarget;
 use Domain\Tasks\TaskCommand;
+use Domain\Tasks\TaskTarget;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Regex;
 use Spatie\LaravelData\Attributes\Validation\Required;
@@ -23,8 +23,10 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  * @extends TaskCommand<null>
  */
 #[Authorize(TaskPolicy::class, AccessType::ChangeTaskRun)]
-final readonly class CancelTaskCommand extends TaskCommand implements RecordCommand
+final readonly class CancelTaskCommand extends TaskCommand implements TaskTarget
 {
+    use ReadsTaskTarget;
+
     public function __construct(
         public string $taskId,
         #[Required, Max(Task::NOTE_CHARACTER_LIMIT), Regex('/\S/')]
@@ -33,8 +35,4 @@ final readonly class CancelTaskCommand extends TaskCommand implements RecordComm
         public int|null $expectedRunNumber = null,
     ) {}
 
-    public function target(): Task
-    {
-        return TaskResolver::locking()->oneById($this->taskId)->resolve();
-    }
 }

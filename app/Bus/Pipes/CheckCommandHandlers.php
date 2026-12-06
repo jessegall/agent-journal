@@ -11,8 +11,8 @@ use App\Actors\Contracts\Actor;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\CommandDeclarations;
+use App\Bus\CommandTarget;
 use App\Bus\Contracts\Pipe;
-use App\Bus\Contracts\RecordCommand;
 use App\Bus\DeclaredCommand;
 use App\Bus\Exceptions\CommandDeclarationInvalid;
 use App\Bus\Support\Bootstrap\SharedBindingCheck;
@@ -87,8 +87,8 @@ final readonly class CheckCommandHandlers implements Pipe
 
     /**
      * The command, its policy and its handler must fit together: the pair is registered, a record policy goes with a
-     * RecordCommand whose target is the policy's model, and the handler takes the command, with the record too for
-     * record work.
+     * command that implements a target of the policy's model, and the handler takes the command, with the record too
+     * for record work.
      *
      * @param  class-string  $command
      * @param  class-string  $handler
@@ -114,29 +114,19 @@ final readonly class CheckCommandHandlers implements Pipe
         $isRecordPolicy = $declaredPolicy->implements(RecordPolicy::class)
             && $declaredPolicy->name()::requiresRecord($authorize->access);
 
-        $isRecordCommand = $this->reflectors->make($command)->isSubclassOf(RecordCommand::class);
+        $model = $policy::model();
+        $isTargeted = $this->targetsModel($command, $model);
 
-        if ($isRecordPolicy && ! $isRecordCommand) {
+        if ($isRecordPolicy && ! $isTargeted) {
             throw CommandAuthorizationInvalid::recordPolicyWithoutRecord($command, $policy);
         }
 
-        if ($isRecordCommand && ! $isRecordPolicy) {
-            throw CommandAuthorizationInvalid::recordWithoutRecordPolicy($command, $policy);
-        }
-
-        if (! $isRecordCommand) {
+        if (! $isRecordPolicy) {
             if (! self::takesOnly($handle, $command)) {
                 throw CommandAuthorizationInvalid::handlerShape($command, $handler, 'the command alone');
             }
 
             return;
-        }
-
-        $model = $policy::model();
-        $target = self::textOf($this->reflectors->make($command)->method('target')->returnType());
-
-        if ($target !== $model) {
-            throw CommandAuthorizationInvalid::targetMismatched($command, $target, $model);
         }
 
         self::assertPermits($command, $policy, $model);
@@ -148,6 +138,25 @@ final readonly class CheckCommandHandlers implements Pipe
         if (! $takesBoth) {
             throw CommandAuthorizationInvalid::handlerShape($command, $handler, "the command and {$model}");
         }
+    }
+
+    /**
+     * Whether the command implements a target whose model is the one the policy guards.
+     *
+     * @param  class-string  $command
+     * @param  class-string  $model
+     */
+    private function targetsModel(string $command, string $model): bool
+    {
+        foreach ($this->reflectors->make($command)->interfaces() as $interface) {
+            $isTarget = Reflector::extendsType($interface->name(), CommandTarget::class);
+
+            if ($isTarget && $interface->constantValue('MODEL')->getOrElse('') === $model) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

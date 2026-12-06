@@ -6,11 +6,11 @@ namespace Domain\Tasks\Commands\FinishTask;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Contracts\RecordCommand;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Policies\TaskPolicy;
-use Domain\Tasks\Resolvers\TaskResolver;
+use Domain\Tasks\ReadsTaskTarget;
 use Domain\Tasks\TaskCommand;
+use Domain\Tasks\TaskTarget;
 use Spatie\LaravelData\Attributes\Validation\Max;
 
 /**
@@ -19,8 +19,10 @@ use Spatie\LaravelData\Attributes\Validation\Max;
  * @extends TaskCommand<null>
  */
 #[Authorize(TaskPolicy::class, AccessType::ChangeTaskRun)]
-final readonly class FinishTaskCommand extends TaskCommand implements RecordCommand
+final readonly class FinishTaskCommand extends TaskCommand implements TaskTarget
 {
+    use ReadsTaskTarget;
+
     public function __construct(
         public string $taskId,
         public int $runNumber,
@@ -29,8 +31,4 @@ final readonly class FinishTaskCommand extends TaskCommand implements RecordComm
         public int|null $expectedRevision = null,
     ) {}
 
-    public function target(): Task
-    {
-        return TaskResolver::locking()->oneById($this->taskId)->resolve();
-    }
 }

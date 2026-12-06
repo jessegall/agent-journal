@@ -14,6 +14,8 @@ use App\Projects\Models\Project;
  */
 interface ProjectTarget extends CommandTarget, ProjectEntity
 {
+    public const string MODEL = Project::class;
+
     /**
      * The project, or Global, the written record will belong to.
      */

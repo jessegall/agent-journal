@@ -6,11 +6,11 @@ namespace Domain\Tasks\Commands\BlockTask;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Bus\Contracts\RecordCommand;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Policies\TaskPolicy;
-use Domain\Tasks\Resolvers\TaskResolver;
+use Domain\Tasks\ReadsTaskTarget;
 use Domain\Tasks\TaskCommand;
+use Domain\Tasks\TaskTarget;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Regex;
 use Spatie\LaravelData\Attributes\Validation\Required;
@@ -22,8 +22,10 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  * @extends TaskCommand<null>
  */
 #[Authorize(TaskPolicy::class, AccessType::ChangeTaskRun)]
-final readonly class BlockTaskCommand extends TaskCommand implements RecordCommand
+final readonly class BlockTaskCommand extends TaskCommand implements TaskTarget
 {
+    use ReadsTaskTarget;
+
     public function __construct(
         public string $taskId,
         public int $runNumber,
@@ -31,8 +33,4 @@ final readonly class BlockTaskCommand extends TaskCommand implements RecordComma
         public string $reason,
     ) {}
 
-    public function target(): Task
-    {
-        return TaskResolver::locking()->oneById($this->taskId)->resolve();
-    }
 }
