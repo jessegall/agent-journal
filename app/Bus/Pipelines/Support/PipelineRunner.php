@@ -8,6 +8,7 @@ use App\Bus\Contracts\Pipable;
 use App\Bus\Contracts\Pipe;
 use App\Bus\Contracts\PipelineDefinition;
 use App\Bus\Contracts\PipelineRunner as PipelineRunnerContract;
+use App\Bus\Effects\CurrentEffectStack;
 use App\Bus\Pipelines\Exceptions\StepOutOfOrder;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use Closure;
@@ -15,6 +16,7 @@ use Illuminate\Container\Attributes\Config;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Container\Container;
 use PhpOption\Option;
+use Throwable;
 
 /**
  * Runs a pipeline: each step is handed the carried value and the rest, configured middleware first.
@@ -43,6 +45,18 @@ final class PipelineRunner implements PipelineRunnerContract
      */
     public function run(string $definition, object $input, string $output): object
     {
+        return $this->runForEffectOwner(fn () => $this->runDefinition($definition, $input, $output));
+    }
+
+    /**
+     * @template TOutput of object
+     *
+     * @param  class-string<PipelineDefinition<object, object>>  $definition
+     * @param  class-string<TOutput>  $output
+     * @return TOutput
+     */
+    private function runDefinition(string $definition, object $input, string $output): object
+    {
         $pipelineOutput = $this->step($definition)($input, self::end(...));
 
         if (! $this->reflectors->make($output)->isInstance($pipelineOutput)) {
@@ -63,6 +77,18 @@ final class PipelineRunner implements PipelineRunnerContract
      */
     public function runSteps(array $steps, object $input, string $output): object
     {
+        return $this->runForEffectOwner(fn () => $this->runSequence($steps, $input, $output));
+    }
+
+    /**
+     * @template TOutput of object
+     *
+     * @param  list<class-string<Pipable>|Step>  $steps
+     * @param  class-string<TOutput>  $output
+     * @return TOutput
+     */
+    private function runSequence(array $steps, object $input, string $output): object
+    {
         $pipelineOutput = $this->sequence($steps)($input, self::end(...));
 
         if (! $this->reflectors->make($output)->isInstance($pipelineOutput)) {
@@ -70,6 +96,30 @@ final class PipelineRunner implements PipelineRunnerContract
         }
 
         return $pipelineOutput;
+    }
+
+    /**
+     * @template TOutput of object
+     *
+     * @param  Closure(): TOutput  $run
+     * @return TOutput
+     */
+    private function runForEffectOwner(Closure $run): object
+    {
+        $container = Container::getInstance();
+        $owner = $container->make(CurrentEffectStack::class)->owner();
+
+        try {
+            $owner?->assertHealthy();
+            $result = $run();
+            $owner?->assertHealthy();
+
+            return $result;
+        } catch (Throwable $failure) {
+            $owner?->poison($failure);
+
+            throw $failure;
+        }
     }
 
     /**

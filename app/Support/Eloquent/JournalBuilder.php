@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Eloquent;
 
 use App\Support\IdListPage;
-use App\Support\Resolver\ReadLock;
+use App\Support\Resolver\Enums\ReadLock;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;

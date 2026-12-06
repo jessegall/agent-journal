@@ -13,7 +13,7 @@ use App\Mcp\Support\Text\TextPreview;
 use App\Mcp\Support\ToolArgumentSet;
 use Domain\Documents\Contracts\Documents\DocumentRepository;
 use Domain\Documents\Contracts\Reports\ReportRepository;
-use Domain\Documents\Data\DocumentFilter;
+use Domain\Documents\Data\DocumentListSelection;
 use Domain\Documents\Data\PublicationCard;
 use Domain\Documents\Enums\AttentionFilter;
 
@@ -47,9 +47,9 @@ final readonly class PublicationListReader
         return $this->page($page->records, $page->hasNextPage, $position);
     }
 
-    private function filters(McpReadContinuation $position, AttentionFilter $attention): DocumentFilter
+    private function filters(McpReadContinuation $position, AttentionFilter $attention): DocumentListSelection
     {
-        return DocumentFilter::from([
+        return DocumentListSelection::from([
             'attention' => $attention,
             'query' => $position->filters['search'],
             'page' => $position->offset,

@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
+use App\Agents\Commands\BindAgentContainer\BindAgentContainerCommand;
 use App\Agents\Commands\ConfirmTurnStart\ConfirmTurnStartCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\Jobs\WatchTurn;
+use App\Bus\Enums\CommandEntry;
+use App\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
@@ -27,8 +30,18 @@ final class ConfirmTurnStartTest extends TestCase
         $request = TurnRequest::forSession($session, 'Go on.', []);
         $this->journal->asSystem(new StartTurnCommand($request));
 
-        $this->journal->asSystem(new ConfirmTurnStartCommand($request->id, 'verified-container'));
-        $this->journal->asSystem(new ConfirmTurnStartCommand($request->id, 'late-container'));
+        $this->journal->withSessionDriverLock($session, function () use ($request): void {
+            $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new ReserveContainerStartCommand($request->id, hash('sha256', 'descriptor')));
+            $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new BindAgentContainerCommand($request->id, 'verified-container'));
+
+            $wrong = $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new ConfirmTurnStartCommand($request->id, 'late-container'));
+            $first = $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new ConfirmTurnStartCommand($request->id, 'verified-container'));
+            $same = $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new ConfirmTurnStartCommand($request->id, 'verified-container'));
+
+            $this->assertFalse($wrong->get());
+            $this->assertTrue($first->get());
+            $this->assertTrue($same->get());
+        });
 
         $turn = SessionTurnResolver::oneById($request->id)->resolve();
         $this->assertSame(SessionTurnStatus::Running, $turn->status);

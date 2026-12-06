@@ -100,7 +100,7 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
 export type AgentGeneralPage = {
-facts: AgentRunFacts,
+facts: AgentRunFactList,
 target: AgentPageTargetData,
 tab: string,
 tabComponent: PageComponentData,
@@ -151,7 +151,7 @@ readonly appliedAt: string | null,
 readonly settledAt: string | null,
 readonly failure: string | null,
 };
-export type AgentRunFacts = {
+export type AgentRunFactList = {
 readonly id: string,
 readonly name: string,
 readonly sessionId: string | null,
@@ -800,6 +800,7 @@ readonly requestsAttention: boolean,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
+export type Permission = 'shared' | 'owner-only' | 'open' | 'pass-through';
 export type PermissionRevocationResource = {
 readonly id: string,
 readonly permissionSource: string,
@@ -809,7 +810,6 @@ readonly revokedAt: string,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
-export type Permissions = 'shared' | 'owner-only' | 'open' | 'pass-through';
 export type PolicyGrant = {
 readonly policy: string,
 readonly access: AccessType,
@@ -899,7 +899,7 @@ readonly driver: string,
 readonly model: string | null,
 readonly effort: string | null,
 };
-export type ProfileDriverDefaults = {
+export type ProfileDriverDefaultSet = {
 readonly drivers: ProfileDriverDefault[],
 };
 export type ProfileDriverPreference = {
@@ -914,14 +914,14 @@ readonly type: string | null,
 readonly tier: string | null,
 readonly tierDescription: string | null,
 readonly preferredDriver: string | null,
-readonly rules?: ProfileRuleGroups,
+readonly rules?: ProfileRuleGroupResult,
 readonly script: string | null,
 };
 export type ProfileResource = {
 readonly key: string,
 readonly label: string,
 readonly description: string,
-readonly driverDefaults?: ProfileDriverDefaults,
+readonly driverDefaults?: ProfileDriverDefaultSet,
 };
 export type ProfileRevisionResource = {
 readonly id: string,
@@ -952,7 +952,7 @@ export type ProfileRuleGroup = {
 readonly label: string,
 readonly rules: ProfileRule[],
 };
-export type ProfileRuleGroups = {
+export type ProfileRuleGroupResult = {
 readonly groups: ProfileRuleGroup[],
 readonly isRead: boolean,
 };
@@ -985,14 +985,14 @@ editorPanels: PagePanelData[],
 readonly profile: string,
 readonly script?: ProfileScriptData,
 readonly examples?: import("@generated/types/core").ScriptExample[],
-readonly templates?: ScriptTemplateChoices,
+readonly templates?: ScriptTemplateChoiceList,
 readonly tests: ScriptTestPanelData,
 title?: string | null,
 };
 export type ProfileSettingsData = {
 readonly label: string,
 readonly description: string,
-readonly defaults: ProfileDriverDefaults,
+readonly defaults: ProfileDriverDefaultSet,
 readonly grants: PolicyGrant[],
 readonly skills: ProfileSkillChange[],
 readonly preferredTier: ModelTier | null,
@@ -1015,7 +1015,7 @@ readonly tiers: Record<string, string>,
 export type ProfileShowPage = {
 texts: Record<string, string>,
 target: ProfilePageTargetData,
-skills?: ProfileSkills,
+skills?: ProfileSkillList,
 editor?: ProfileSettingsEditorData,
 layout: ListPageLayoutData,
 title?: string | null,
@@ -1024,6 +1024,10 @@ export type ProfileSkillChange = {
 readonly skill: string,
 readonly expected: SkillAccess,
 readonly access: SkillAccess,
+};
+export type ProfileSkillList = {
+readonly given: GivenSkill[],
+readonly addable: SkillItem[],
 };
 export type ProfileSkillResource = {
 readonly id: string,
@@ -1034,10 +1038,6 @@ readonly actorType: string,
 readonly actorId: string,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
-};
-export type ProfileSkills = {
-readonly given: GivenSkill[],
-readonly addable: SkillItem[],
 };
 export type ProfileStepData = {
 readonly step: string,
@@ -1215,6 +1215,7 @@ title?: string | null,
 };
 export type ReadEntitlementType = 'grant' | 'named' | 'resolver';
 export type ReadEvidence = 'claude-skill-tool' | 'full-file-read';
+export type ReadLock = 'for update' | 'for key share' | 'for update skip locked';
 export type ReadView = 'summary' | 'context';
 export type ReaderAction = 'observe' | 'participate';
 export type ReaderPage = {
@@ -1448,7 +1449,7 @@ readonly key: string,
 readonly name: string,
 readonly description: string,
 };
-export type ScriptTemplateChoices = {
+export type ScriptTemplateChoiceList = {
 readonly saved: { data: ScriptTemplateChoice[]; meta: { prev_page_url: string | null; next_page_url: string | null }; links: unknown[] },
 readonly examples: ScriptTemplateChoice[],
 };
@@ -1551,7 +1552,7 @@ readonly captureState: CaptureStatus,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
-export type ServiceListLabels = {
+export type ServiceListLabel = {
 readonly engine: string,
 readonly agents: string,
 readonly updating: string,
@@ -1631,7 +1632,7 @@ unavailableLabel: string,
 saveForm: FormData,
 switchForm: FormData,
 resetForm: FormData,
-serviceLabels: ServiceListLabels,
+serviceLabels: ServiceListLabel,
 readonly section: string,
 readonly serviceGroup: ServiceGroup,
 readonly service: string,
@@ -2012,7 +2013,7 @@ readonly firstLine: number,
 readonly lastLine: number,
 readonly nextLine: number | null,
 };
-export type TextSections = {
+export type TextSectionPage = {
 readonly items: Section[],
 readonly nextAfterSection: number | null,
 };

@@ -7,12 +7,11 @@ namespace App\Support\Resolver\Scopes;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\ScopeSource;
 use App\Support\Resolver\Contracts\SourcedScope;
-use App\Support\Resolver\Contracts\VersionedSubject;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\Scopes\Concerns\RestrictsBySourceValue;
 
 /**
- * Keeps the records of the version its source gives, such as the version an event carries.
+ * Keeps the records at the version its source gives, through the model's atVersion predicate.
  */
 final readonly class VersionScope implements SourcedScope
 {
@@ -20,9 +19,9 @@ final readonly class VersionScope implements SourcedScope
 
     public function __construct(public ScopeSource $source) {}
 
-    public function subjectContract(): string
+    public function predicate(): string
     {
-        return VersionedSubject::class;
+        return 'atVersion';
     }
 
     public function acceptsSourceOf(string $model): bool
@@ -30,11 +29,8 @@ final readonly class VersionScope implements SourcedScope
         return false;
     }
 
-    public function restrict(JournalBuilder $query, string $subject, ResolverContext $context): void
+    public function restrict(JournalBuilder $query, ResolverContext $context): void
     {
-        /**
-         * @var class-string<VersionedSubject> $subject the catalogue has checked it implements the contract
-         */
-        $this->restrictBySource($query, $context, 'int', $subject::restrictToVersion(...));
+        $this->restrictBySource($query, $context, 'int');
     }
 }

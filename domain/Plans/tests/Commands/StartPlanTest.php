@@ -9,7 +9,7 @@ use App\Actors\Exceptions\ActorContextMissing;
 use App\States\Contracts\StateBuilder;
 use App\States\StackTransaction;
 use Domain\Plans\Commands\StartPlan\StartPlanCommand;
-use Domain\Plans\Dtos\PlanFilter;
+use Domain\Plans\Dtos\PlanListSelection;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Events\PlanStarted;
 use Domain\Plans\Exceptions\StartRefused;
@@ -130,7 +130,7 @@ final class StartPlanTest extends TestCase
         $this->plans->pausedPlan('Later');
         $canStart = [];
 
-        foreach ($this->app->make(PlanRepository::class)->list(new PlanFilter())->cards as $card) {
+        foreach ($this->app->make(PlanRepository::class)->list(new PlanListSelection())->cards as $card) {
             $canStart[$card->id] = $card->canStart;
         }
 

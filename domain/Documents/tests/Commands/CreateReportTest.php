@@ -12,7 +12,7 @@ use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\CreateReport\CreateReportCommand;
 use Domain\Documents\Contracts\Documents\DocumentRepository;
 use Domain\Documents\Contracts\Reports\ReportRepository;
-use Domain\Documents\Data\DocumentFilter;
+use Domain\Documents\Data\DocumentListSelection;
 use Domain\Documents\Exceptions\DraftMarkdownInvalid;
 use Domain\Documents\Exceptions\ReportMissing;
 use Domain\Documents\Models\Document;
@@ -67,7 +67,7 @@ final class CreateReportTest extends TestCase
 
         $this->assertSame(self::FIRST_REPORT, $report->label());
         $this->assertSame(self::GOOD_REPORT, $this->app->make(ReportRepository::class)->show(1)->body);
-        $this->assertCount(1, $this->app->make(DocumentRepository::class)->list(new DocumentFilter())->records);
+        $this->assertCount(1, $this->app->make(DocumentRepository::class)->list(new DocumentListSelection())->records);
         $this->expectException(ReportMissing::class);
         $this->app->make(ReportRepository::class)->show(2);
     }

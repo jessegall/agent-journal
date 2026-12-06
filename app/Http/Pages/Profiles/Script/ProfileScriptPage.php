@@ -6,7 +6,7 @@ namespace App\Http\Pages\Profiles\Script;
 
 use App\Http\Attributes\Resolver;
 use App\Http\ChildPages\ChildPageRegistry;
-use App\Http\Contracts\LivePagePropMarker;
+use App\Http\Contracts\LiveValueMarker;
 use App\Http\Enums\PageData;
 use App\Http\LiveEventList;
 use App\Http\Pages\ChildPages\Data\PagePanelData;
@@ -106,8 +106,8 @@ final class ProfileScriptPage extends PageObject
         public readonly ClosureLazy|ScriptTestPanelData $tests,
         #[Hidden, FromContainer(ChildPageRegistry::class)]
         public readonly ChildPageRegistry $children,
-        #[Hidden, FromContainer(LivePagePropMarker::class)]
-        public readonly LivePagePropMarker $live,
+        #[Hidden, FromContainer(LiveValueMarker::class)]
+        public readonly LiveValueMarker $live,
     ) {}
 
     public function title(): string

@@ -9,7 +9,7 @@ use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ListedPage;
 use App\Mcp\Support\ToolArgumentSet;
 use Domain\Rules\Contracts\RuleRepository;
-use Domain\Rules\Dtos\RuleFilter;
+use Domain\Rules\Dtos\RuleListSelection;
 use Domain\Rules\Enums\RuleStatus;
 
 final readonly class RulesListResult
@@ -31,15 +31,15 @@ final readonly class RulesListResult
         );
     }
 
-    private static function filtersOf(ToolArgumentSet $filters): RuleFilter
+    private static function filtersOf(ToolArgumentSet $filters): RuleListSelection
     {
         $page = $filters->positiveInteger('page');
         $status = $filters->enum('state', RuleStatus::class);
 
-        return new RuleFilter(page: $page, status: $status);
+        return new RuleListSelection(page: $page, status: $status);
     }
 
-    private function page(RuleFilter $filters): ListedPage
+    private function page(RuleListSelection $filters): ListedPage
     {
         $page = $this->rules->list($filters);
         $cards = [];
@@ -53,6 +53,6 @@ final readonly class RulesListResult
             ];
         }
 
-        return new ListedPage($cards, $page->page, RuleFilter::PAGE_SIZE, $page->total);
+        return new ListedPage($cards, $page->page, RuleListSelection::PAGE_SIZE, $page->total);
     }
 }

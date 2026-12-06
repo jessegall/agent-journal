@@ -72,7 +72,7 @@ final readonly class DataExitScan implements FileScan
 
     public function key(): string
     {
-        return 'data-exits-27';
+        return 'data-exits-28';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -212,9 +212,8 @@ final readonly class DataExitScan implements FileScan
         $namespace = $class->namespacedName === null ? '' : substr($class->namespacedName->toString(), 0, (int) strrpos($class->namespacedName->toString(), '\\'));
         $imports = self::importsAbove($class);
         preg_match_all('/[A-Z][A-Za-z0-9_]*/', $receipt[1], $found);
-        $names = array_map(fn (string $short) => $imports[$short] ?? "{$namespace}\\{$short}", $found[0]);
 
-        return array_values($names);
+        return array_map(fn (string $short) => $imports[$short] ?? "{$namespace}\\{$short}", $found[0]);
     }
 
     /**
@@ -278,7 +277,7 @@ final readonly class DataExitScan implements FileScan
         }
 
         // A command names its receipt in @extends Command<Receipt>, so a receipt built in a private method counts too.
-        if ($class instanceof Class_ && str_ends_with($path, 'Command.php')) {
+        if (str_ends_with($path, 'Command.php')) {
             array_push($types, ...self::receiptTypesOf($class));
         }
 
@@ -453,6 +452,18 @@ final readonly class DataExitScan implements FileScan
         return array_values(array_filter($pages));
     }
 
+    /**
+     * A pipeline run names the type its pipeline gives back, which the caller only uses and never keeps.
+     */
+    private static function isPipelineRun(MethodCall $call): bool
+    {
+        $runner = $call->var;
+        $isOnRunner = $runner instanceof Node\Expr\PropertyFetch && $runner->name instanceof Node\Identifier
+            && $runner->name->toString() === 'pipelines';
+
+        return $isOnRunner && $call->name instanceof Node\Identifier && in_array($call->name->toString(), ['run', 'runSteps'], true);
+    }
+
     private static function isPageRender(MethodCall $call): bool
     {
         $isNamed = $call->name instanceof Node\Identifier && $call->name->toString() === self::renderMethodName();
@@ -508,7 +519,8 @@ final readonly class DataExitScan implements FileScan
         $types = [];
 
         foreach (new NodeFinder()->findInstanceOf($class->stmts, MethodCall::class) as $call) {
-            if (! self::isRootedAtThis($call->var) || $call->isFirstClassCallable() || self::isPageRender($call)) {
+            if (! self::isRootedAtThis($call->var) || $call->isFirstClassCallable() || self::isPageRender($call)
+                || self::isPipelineRun($call)) {
                 continue;
             }
 

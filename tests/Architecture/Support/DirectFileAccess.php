@@ -153,7 +153,7 @@ final readonly class DirectFileAccess
         # The direct file access sites outside the Files area: {$waiting} still waiting to move to App\\Support\\Files\\Contracts\\FileService,
         # and {$exempt} exempt. One line per file and form, without line numbers. A task that moves a site removes its own
         # lines here, in the same task; the waiting part only shrinks. An 'exempt' line names a method marked
-        # #[OutsideTheRootFolders(RootFolderExemption::...)], for a reason the user settled.
+        # #[OutsideTheRootFolder(RootFolderExemption::...)], for a reason the user settled.
         # tests/Architecture/DirectFileAccessTest.php fails on a site that is not listed and on a listed site the code no
         # longer has. Regenerate with: php tools/refactoring/direct-file-sites.php --write
         # The exemptions:

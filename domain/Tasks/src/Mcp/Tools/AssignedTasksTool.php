@@ -6,8 +6,8 @@ namespace Domain\Tasks\Mcp\Tools;
 
 use App\Mcp\Contracts\NumberedPageReader as NumberedPageReaderContract;
 use Domain\Tasks\Contracts\TaskRepository;
-use Domain\Tasks\Dtos\TaskFilter;
 use Domain\Tasks\Dtos\TaskList;
+use Domain\Tasks\Dtos\TaskListSelection;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
@@ -22,7 +22,7 @@ final class AssignedTasksTool extends TaskListTool
         parent::__construct($pages);
     }
 
-    protected function tasks(TaskFilter $filters): TaskList
+    protected function tasks(TaskListSelection $filters): TaskList
     {
         return $this->reader->assignedToCaller($filters);
     }

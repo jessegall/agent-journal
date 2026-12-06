@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Bus\Pipelines;
 
 use App\Bus\Contracts\PipelineDefinition;
-use App\Bus\Contracts\RetriedConflict;
 use App\Bus\Data\CommandOutcome;
 use App\Bus\Dtos\CommandTransactionRun;
+use App\Bus\Effects\RolledBackConflict;
 use App\Bus\Exceptions\CommandRetryExhausted;
 use App\Bus\Pipelines\Support\Step;
 use App\Bus\Pipes\EnterTransaction;
@@ -15,7 +15,6 @@ use App\Bus\Pipes\JoinOpenTransaction;
 use App\Bus\Pipes\RunCommand;
 use App\Bus\Pipes\StartTransaction;
 use App\Support\StackOperationDeadline;
-use Illuminate\Database\QueryException;
 use Throwable;
 
 /**
@@ -28,11 +27,6 @@ use Throwable;
 final readonly class RunCommandTransactionPipeline implements PipelineDefinition
 {
     private const int ATTEMPTS = 3;
-
-    private const array RETRIED_CODES = [
-        '40001',
-        '40P01',
-    ];
 
     public string $input = CommandTransactionRun::class;
 
@@ -66,15 +60,12 @@ final readonly class RunCommandTransactionPipeline implements PipelineDefinition
      */
     private function shouldRetry(Throwable $failure, CommandTransactionRun $run): bool
     {
-        $isConflict = $failure instanceof RetriedConflict
-            || ($failure instanceof QueryException && in_array($failure->getCode(), self::RETRIED_CODES, true));
-
-        if (! $isConflict) {
+        if (! $failure instanceof RolledBackConflict) {
             return false;
         }
 
         if ($run->attempt === self::ATTEMPTS || $this->deadline->hasRunOut()) {
-            throw CommandRetryExhausted::for($run->name(), $run->attempt, previous: $failure);
+            throw CommandRetryExhausted::for($run->name(), $run->attempt, previous: $failure->failure);
         }
 
         return true;

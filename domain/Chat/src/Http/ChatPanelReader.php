@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Http;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Http\Pages\AppContext\Contracts\ShellPropProvider;
-use App\Http\Sharing\PanelReadPropProvider;
+use App\Http\Pages\AppContext\Contracts\SharedPageDataProvider;
+use App\Http\Sharing\PanelReadProvider;
 use App\Projects\ConnectionsOwnerCheck;
 use Domain\Chat\Data\AgentInput;
 use Domain\Chat\Data\FoldedChatsInput;
@@ -18,11 +18,11 @@ use Domain\Chat\Http\Loaders\SubagentsLoader;
 /**
  * Optional reads for Chat's panels.
  */
-final readonly class ChatPanelReader implements ShellPropProvider
+final readonly class ChatPanelReader implements SharedPageDataProvider
 {
     public function __construct(
         private CurrentActor $actors,
-        private PanelReadPropProvider $reads,
+        private PanelReadProvider $reads,
         private ConnectionsOwnerCheck $owner,
         private FoldedChatsLoader $foldedChats,
         private SubagentsLoader $agentBranches,

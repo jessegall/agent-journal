@@ -1,0 +1,16 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Agents\Commands\BindAgentContainer;
+
+use App\Agents\AgentCommand;
+use App\Bus\Attributes\CommandEntryAttribute;
+use App\Bus\Enums\CommandEntry;
+
+/** @extends AgentCommand<bool> */
+#[CommandEntryAttribute(CommandEntry::DriverWorker)]
+final readonly class BindAgentContainerCommand extends AgentCommand
+{
+    public function __construct(public string $turnId, public string $containerId) {}
+}

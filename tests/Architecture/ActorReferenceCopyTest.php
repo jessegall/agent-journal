@@ -20,7 +20,7 @@ final class ActorReferenceCopyTest extends TestCase
     {
         $found = ScanCache::findings(
             new ActorReferenceCopyScan(),
-            [dirname(__DIR__).'/Fixtures/ActorReferenceCopies/ActorReferenceCopies.php'],
+            [dirname(__DIR__).'/Fixtures/ActorReferenceCopies/ActorReferenceCopy.php'],
         );
 
         $this->assertSame([18, 26], array_column($found, 'line'));

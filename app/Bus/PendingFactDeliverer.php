@@ -12,7 +12,7 @@ use App\Records\Enums\FactDeliveryStatus;
 use App\Records\Models\PendingFactDelivery;
 use App\Resolvers\Records\PendingFactDeliveryResolver;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\ReadLock;
+use App\Support\Resolver\Enums\ReadLock;
 use Throwable;
 
 /**

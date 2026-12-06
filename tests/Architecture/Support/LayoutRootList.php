@@ -12,9 +12,9 @@ final readonly class LayoutRootList
 {
     private const array CORE_ROOT_FILES = [
         'Entity.php',
-        'CoreCommands.php',
-        'CorePages.php',
-        'CoreMcpTools.php',
+        'CoreCommandCatalogue.php',
+        'CorePageCatalogue.php',
+        'CoreMcpToolCatalogue.php',
     ];
 
     /**

@@ -13,12 +13,12 @@ use App\Console\Commands\GenerateClientManifest;
 use App\CorePageCatalogue;
 use App\Domains\DomainRegistry;
 use App\Http\Contracts\InstalledVersion as InstalledVersionContract;
-use App\Http\Contracts\LivePagePropMarker as LivePagePropsContract;
+use App\Http\Contracts\LiveValueMarker as LivePagePropsContract;
 use App\Http\Contracts\ProtectedViewInvalidator as ProtectedViewsContract;
 use App\Http\InstallationChangePublisher;
 use App\Http\InstallationFaultReader;
 use App\Http\InstalledVersion;
-use App\Http\LivePagePropMarker;
+use App\Http\LiveValueMarker;
 use App\Http\Navigation\AddressRouteMatcher;
 use App\Http\Navigation\Contracts\AddressRouteMatcher as AddressRoutesContract;
 use App\Http\Navigation\Contracts\ClientOwnerAvailability as ClientOwnerAvailabilityContract;
@@ -292,7 +292,7 @@ final class WebServiceProvider extends ServiceProvider
         $this->app->alias(DraftBuilderRegistry::class, DraftProducersContract::class);
         $this->app->bind(InstalledVersionContract::class, InstalledVersion::class);
         $this->app->bind(ProtectedViewsContract::class, ProtectedViewInvalidator::class);
-        $this->app->bind(LivePagePropsContract::class, LivePagePropMarker::class);
+        $this->app->bind(LivePagePropsContract::class, LiveValueMarker::class);
     }
 
     private function bindPageAccess(): void

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Docker\Dtos;
 
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Dto;
 
@@ -19,6 +22,8 @@ final class ContainerState extends Dto
         public readonly int $exitCode,
         #[MapInputName('Status')]
         public readonly string $status,
+        #[MapInputName('StartedAt')]
+        public readonly string $startedAt = '',
     ) {}
 
     /**
@@ -27,5 +32,25 @@ final class ContainerState extends Dto
     public function isCreatedOnly(): bool
     {
         return $this->status === 'created';
+    }
+
+    public function hasExited(): bool
+    {
+        return $this->status === 'exited' && $this->startedAt !== ''
+            && ! str_starts_with($this->startedAt, '0001-01-01');
+    }
+
+    /**
+     * The exit code of a container whose command ended; none while it runs.
+     *
+     * @return Option<int>
+     */
+    public function endedExitCode(): Option
+    {
+        if ($this->isRunning) {
+            return None::create();
+        }
+
+        return Some::create($this->exitCode);
     }
 }

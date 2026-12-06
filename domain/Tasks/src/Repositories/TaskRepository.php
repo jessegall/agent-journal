@@ -22,8 +22,8 @@ use Domain\Tasks\Contracts\TaskRepository as TaskResolverContract;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Data\TaskDetail;
 use Domain\Tasks\Dtos\TaskCard;
-use Domain\Tasks\Dtos\TaskFilter;
 use Domain\Tasks\Dtos\TaskList;
+use Domain\Tasks\Dtos\TaskListSelection;
 use Domain\Tasks\Enums\TaskHolderChoice;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
@@ -57,7 +57,7 @@ final readonly class TaskRepository implements TaskResolverContract
         private TaskRunResolver $taskRunResolver,
     ) {}
 
-    public function list(TaskFilter $filters): TaskList
+    public function list(TaskListSelection $filters): TaskList
     {
         $listed = $this->listed($filters);
         $page = new RecordPage($filters->page->number, $filters->page->size);
@@ -85,14 +85,14 @@ final readonly class TaskRepository implements TaskResolverContract
         return $task->details($holder, $execution);
     }
 
-    public function assignedToCaller(TaskFilter $filters): TaskList
+    public function assignedToCaller(TaskListSelection $filters): TaskList
     {
         $holder = AssigneeIdentity::of($this->actors->actor());
 
         return $this->assignedTo($holder, $filters);
     }
 
-    public function assignedTo(AssigneeIdentity $holder, TaskFilter $filters): TaskList
+    public function assignedTo(AssigneeIdentity $holder, TaskListSelection $filters): TaskList
     {
         return $this->transaction->run(fn (): TaskList => $this->heldTasks($filters, $holder));
     }
@@ -100,7 +100,7 @@ final readonly class TaskRepository implements TaskResolverContract
     /**
      * @param  Collection<int, Task>  $tasks
      */
-    private function listOf(Collection $tasks, TaskFilter $filters, int $total): TaskList
+    private function listOf(Collection $tasks, TaskListSelection $filters, int $total): TaskList
     {
         $cards = $this->cardsOfTasks($tasks);
 
@@ -139,7 +139,7 @@ final readonly class TaskRepository implements TaskResolverContract
      *
      * @return ScopedRecordSelection<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
      */
-    private function listed(TaskFilter $filters): ScopedRecordSelection
+    private function listed(TaskListSelection $filters): ScopedRecordSelection
     {
         $caller = AssigneeIdentity::of($this->actors->actor());
         $search = $filters->search;
@@ -204,7 +204,7 @@ final readonly class TaskRepository implements TaskResolverContract
         ];
     }
 
-    private function heldTasks(TaskFilter $filters, AssigneeIdentity $holder): TaskList
+    private function heldTasks(TaskListSelection $filters, AssigneeIdentity $holder): TaskList
     {
         $heldIds = $this->heldAssignments->allRecordIdsFor(Task::linkType(), $holder);
 

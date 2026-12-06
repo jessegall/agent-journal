@@ -8,14 +8,14 @@ use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Models\Project;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\Contracts\ProjectSubject;
 use App\Support\Resolver\Contracts\ScopeSource;
 use App\Support\Resolver\Contracts\SourcedScope;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\Scopes\Concerns\RestrictsBySourceValue;
 
 /**
- * Keeps the records of the project its source gives, or of Global when it gives Global.
+ * Keeps the records of the project its source gives, through the model's inProject predicate, which reads Global as
+ * Global and never as every project.
  */
 readonly class ProjectScope implements SourcedScope
 {
@@ -23,9 +23,9 @@ readonly class ProjectScope implements SourcedScope
 
     public function __construct(public ScopeSource $source) {}
 
-    public function subjectContract(): string
+    public function predicate(): string
     {
-        return ProjectSubject::class;
+        return 'inProject';
     }
 
     public function acceptsSourceOf(string $model): bool
@@ -33,11 +33,8 @@ readonly class ProjectScope implements SourcedScope
         return Reflector::matchesType($model, Project::class);
     }
 
-    public function restrict(JournalBuilder $query, string $subject, ResolverContext $context): void
+    public function restrict(JournalBuilder $query, ResolverContext $context): void
     {
-        /**
-         * @var class-string<ProjectSubject> $subject the catalogue has checked it implements the contract
-         */
-        $this->restrictBySource($query, $context, ProjectOwner::class, $subject::restrictToProject(...));
+        $this->restrictBySource($query, $context, ProjectOwner::class);
     }
 }

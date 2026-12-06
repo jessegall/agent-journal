@@ -33,7 +33,7 @@ final class SupportCodeTest extends TestCase
             self::FIXTURE_NAMESPACE.'\\Support\\Concerns\\FormatsInvoices',
             self::FIXTURE_NAMESPACE.'\\Support\\Contracts\\Billing',
             self::FIXTURE_NAMESPACE.'\\Support\\InvoiceListener',
-            self::FIXTURE_NAMESPACE.'\\Support\\InvoiceTotals',
+            self::FIXTURE_NAMESPACE.'\\Support\\InvoiceTotal',
         ], $named);
     }
 

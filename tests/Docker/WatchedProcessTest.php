@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Docker;
 
 use App\Agents\Commands\StopAgent\StopAgentCommand;
-use App\Docker\Contracts\DockerService as Docker;
+use App\Docker\Contracts\DockerApi;
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\Mount;
 use App\Drivers\AgentContainerService;
@@ -57,7 +57,7 @@ final class WatchedProcessTest extends TestCase
     protected function tearDown(): void
     {
         if ($this->containerId !== null) {
-            $this->app->make(Docker::class)->removeContainer($this->containerId);
+            $this->app->make(DockerApi::class)->removeContainer($this->containerId);
         }
 
         $this->app->make(AgentContainerService::class)->endWork($this->journal->sessionOf('Builder'));
@@ -109,12 +109,12 @@ final class WatchedProcessTest extends TestCase
         $turnContainer = $this->startedContainer();
         $this->journal->sessionOf('Builder')->runIn($turnContainer);
         $number = $this->journal->runAs('Builder', new StartProcessCommand('sleep 3', 'wait three seconds', ShellCommandGroup::Tool))->get()->output;
-        $this->app->make(Docker::class)->removeContainer($turnContainer);
+        $this->app->make(DockerApi::class)->removeContainer($turnContainer);
         $this->containerId = null;
 
         $run = $this->journal->superviseOutput($number)->runOfOutput($number);
         $piece = $run->segments()->sole();
-        $work = $this->app->make(Docker::class)->inspectNamed("journal-work-{$run->initiating_session_id}");
+        $work = $this->app->make(DockerApi::class)->findContainer("journal-work-{$run->initiating_session_id}");
 
         $this->assertSame([LifecycleStatus::Ended, 0], [$run->lifecycle, $piece->end_code]);
         $this->assertSame($work?->id, $run->container_id);
@@ -126,19 +126,17 @@ final class WatchedProcessTest extends TestCase
         $this->journal->asOwner(new StopAgentCommand($this->journal->sessionOf('Builder')->agent_id));
         $this->journal->asSystem(new FinishSessionStopCommand($run->watchingSessionId()));
 
-        $this->assertNull($this->app->make(Docker::class)->inspectNamed("journal-work-{$run->initiating_session_id}"));
+        $this->assertNull($this->app->make(DockerApi::class)->findContainer("journal-work-{$run->initiating_session_id}"));
     }
 
     private function startedContainer(): string
     {
-        $docker = $this->app->make(Docker::class);
+        $docker = $this->app->make(DockerApi::class);
         $image = $this->app->make(AgentImageService::class)->prepare($this->app->make(TestDriver::class));
         $docker->buildImage($image);
-        $this->containerId = $docker->startContainer(new ContainerStart(
-            $image->name(),
-            'journal-watched-test-'.Str::lower(Str::random(8)),
-            ['/usr/bin/sleep', '300'],
-        ))->id;
+        $start = new ContainerStart($image->name(), 'journal-watched-test-'.Str::lower(Str::random(8)), ['/usr/bin/sleep', '300']);
+        $this->containerId = $docker->createContainer($start);
+        $docker->startContainer($this->containerId);
 
         return $this->containerId;
     }

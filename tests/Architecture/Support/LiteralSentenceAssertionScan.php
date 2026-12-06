@@ -71,7 +71,7 @@ final readonly class LiteralSentenceAssertionScan implements FileScan
 
         $files = [
             ...(glob(base_path('tests/Support/Seeding/*.php')) ?: []),
-            ...(glob(base_path('domain/*/tests/Fixtures/*Fixtures.php')) ?: []),
+            ...(glob(base_path('domain/*/tests/Fixtures/*FixtureCatalogue.php')) ?: []),
         ];
         $declared = [];
 

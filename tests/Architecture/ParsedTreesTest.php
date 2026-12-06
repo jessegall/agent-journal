@@ -40,7 +40,7 @@ final class ParsedTreesTest extends TestCase
         $makings = array_merge([], ...array_values($byFile));
         $outside = array_values(array_filter(
             $makings,
-            fn (string $making) => ! str_contains($making, 'ScanCache/ParsedTrees.php')
+            fn (string $making) => ! str_contains($making, 'ScanCache/ParsedTreeCache.php')
                 && ! str_contains($making, self::PARSER_FIXTURE),
         ));
 

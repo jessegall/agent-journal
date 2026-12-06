@@ -42,7 +42,7 @@ final class DeclaredPagesTest extends TestCase
 
         sort($found);
 
-        $this->assertSame([['FoundPages.php:16', 'render']], $found);
+        $this->assertSame([['FoundPage.php:16', 'render']], $found);
     }
 
     public function test_every_render_is_a_page_routes_controller(): void

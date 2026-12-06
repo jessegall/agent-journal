@@ -31,7 +31,7 @@ final class ExecLifecycleTest extends DockerTestCase
     {
         $image = $this->app->make(AgentImageService::class)->prepare($this->app->make(TestDriver::class));
         $this->docker()->buildImage($image);
-        $container = $this->docker()->startContainer(new ContainerStart(
+        $container = $this->startContainer(new ContainerStart(
             $image->name(),
             'journal-exec-test-'.Str::lower(Str::random(8)),
             ['/usr/bin/sleep', '300'],
@@ -47,13 +47,13 @@ final class ExecLifecycleTest extends DockerTestCase
             $container->id,
             ExecStart::signalGroup((int) $stoppedGroup, GroupSignal::Terminate),
         );
-        $this->docker()->runDetachedExec($signal);
+        $this->docker()->startDetachedExec($signal);
         $this->waitUntilEnded($stoppedRun);
 
         $this->assertMatchesRegularExpression('/^\d+$/', $stoppedGroup);
         $this->assertNotSame($stoppedGroup, $siblingGroup);
-        $this->assertFalse($this->docker()->execState($stoppedRun)->isRunning);
-        $this->assertTrue($this->docker()->execState($siblingRun)->isRunning);
+        $this->assertFalse($this->docker()->inspectExec($stoppedRun)->isRunning);
+        $this->assertTrue($this->docker()->inspectExec($siblingRun)->isRunning);
         $this->assertStringContainsString('b', $this->nextTextOf($siblingOutput, $siblingFrames));
     }
 
@@ -67,7 +67,7 @@ final class ExecLifecycleTest extends DockerTestCase
             ExecStart::watched(['sh', '-c', "while true; do echo {$word}; sleep 0.2; done"]),
         );
 
-        return [$run, $this->docker()->streamExec($run)];
+        return [$run, $this->docker()->attachExec($run)];
     }
 
     private function firstLineOf(ExecOutput $output, ExecFrameCollector $frames): string
@@ -101,7 +101,7 @@ final class ExecLifecycleTest extends DockerTestCase
     {
         $deadline = microtime(true) + 5;
 
-        while ($this->docker()->execState($run)->isRunning && microtime(true) < $deadline) {
+        while ($this->docker()->inspectExec($run)->isRunning && microtime(true) < $deadline) {
             usleep(100_000);
         }
     }

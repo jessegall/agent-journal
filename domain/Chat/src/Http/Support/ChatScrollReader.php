@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Http\Contracts\LivePagePropMarker;
+use App\Http\Contracts\LiveValueMarker;
 use App\Http\LiveEventList;
 use App\Http\Requests\Scripts\ProfileScriptRequest;
 use App\Http\Responses\ScrolledList;
@@ -46,7 +46,7 @@ final readonly class ChatScrollReader
         private ChatWindowReader $reader,
         private DockPageReader $dock,
         private TerminalScrollReader $terminals,
-        private LivePagePropMarker $live,
+        private LiveValueMarker $live,
         #[Resolver]
         private InboxResolver $inboxResolver,
         #[Resolver]

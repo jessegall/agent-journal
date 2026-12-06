@@ -39,7 +39,7 @@ final class LiteralSentenceAssertionTest extends TestCase
 
     public function test_a_sentence_is_found_alone_and_inside_nested_lists_but_single_words_pass(): void
     {
-        $file = base_path(self::FIXTURE.'/SentenceAssertions.php');
+        $file = base_path(self::FIXTURE.'/SentenceAssertion.php');
         $found = array_column(ScanCache::findings(new LiteralSentenceAssertionScan(), [$file]), 'line');
 
         $this->assertSame([17, 25, 25], $found);

@@ -33,6 +33,8 @@ final class RawTransactionTest extends TestCase
      */
     private const array ALLOWED = [
         'app/States/Engine/Engine/AdvisoryEngineLock.php' => 'the engine\'s lock on its own connection, held for its whole life and checked for loss',
+        'app/Sessions/SessionDriverLock.php' => 'the session driver lock on its own connection, held around a turn start and checked for loss',
+        'app/Bus/TransactionObserver.php' => 'it wraps Laravel\'s transaction manager and hands each commit on to it, noting the physical commit on the way',
     ];
 
     public function test_no_code_outside_the_owners_touches_a_transaction_or_its_sql(): void

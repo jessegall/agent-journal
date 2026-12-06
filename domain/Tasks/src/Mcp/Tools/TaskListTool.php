@@ -13,8 +13,8 @@ use App\Support\Assign\AssignmentHolder;
 use App\Support\Assign\Data\AssignmentData;
 use App\Support\NumberedPage;
 use Domain\Tasks\Data\TaskExecutionData;
-use Domain\Tasks\Dtos\TaskFilter;
 use Domain\Tasks\Dtos\TaskList;
+use Domain\Tasks\Dtos\TaskListSelection;
 use Domain\Tasks\Enums\TaskStatus;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 
@@ -54,21 +54,21 @@ abstract class TaskListTool extends JournalReadTool
         );
     }
 
-    private static function filtersOf(ToolArgumentSet $filters): TaskFilter
+    private static function filtersOf(ToolArgumentSet $filters): TaskListSelection
     {
         $search = $filters->optionalString('search');
         $states = array_map(TaskStatus::from(...), $filters->list('states'));
         $page = new NumberedPage($filters->positiveInteger('page'), $filters->positiveInteger('per_page'));
 
-        return new TaskFilter(search: $search, states: $states, page: $page);
+        return new TaskListSelection(search: $search, states: $states, page: $page);
     }
 
     /**
      * The tasks the tool lists for the filters.
      */
-    abstract protected function tasks(TaskFilter $filters): TaskList;
+    abstract protected function tasks(TaskListSelection $filters): TaskList;
 
-    private function page(TaskFilter $filters): ListedPage
+    private function page(TaskListSelection $filters): ListedPage
     {
         $taskPage = $this->tasks($filters);
         $cards = [];

@@ -18,7 +18,7 @@ final class ReflectorTypesTest extends TypeInferenceTestCase
      */
     public static function inferredTypes(): iterable
     {
-        yield from self::gatherAssertTypes(dirname(__DIR__, 2).'/Fixtures/PhpStan/ReflectorTypes.php');
+        yield from self::gatherAssertTypes(dirname(__DIR__, 2).'/Fixtures/PhpStan/ReflectorTypeAssertion.php');
     }
 
     #[DataProvider('inferredTypes')]

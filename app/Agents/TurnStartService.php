@@ -17,6 +17,7 @@ use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use App\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
 use App\Drivers\DriverService;
+use App\Drivers\Enums\AgentContainerAccess;
 use App\Drivers\Exceptions\TerminalStartRefused;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Resolvers\Agents\AgentSessionResolver;
@@ -102,25 +103,38 @@ final readonly class TurnStartService
                 return;
             }
 
-            $this->commands->runAsJournal(
-                CommandEntry::DriverWorker,
-                'container start reservation',
-                new ReserveContainerStartCommand($turnId),
-            );
-
             $turn = $this->sessionTurnResolver->oneById($turnId)->resolve();
             $session = $this->agentSessionResolver->oneById($turn->session_id)->resolve();
-            $containerId = $this->drivers->get($session->driver_key)->start($session, $turn);
-        } catch (ProfileRefused|ProjectFolderRefused|StartRefused|TerminalStartRefused $refusal) {
-            $this->commands->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($turnId));
+            $driver = $this->drivers->get($session->driver_key);
+            $reserved = $turn;
+            $access = AgentContainerAccess::Observe;
+
+            if ($turn->container_start_digest === null) {
+                $digest = $driver->startDigest($session, $turn);
+                $reserve = new ReserveContainerStartCommand($turnId, $digest);
+                $result = $this->commands->runAsJournal(CommandEntry::DriverWorker, 'container start reservation', $reserve);
+                $access = $result->get() ? AgentContainerAccess::Create : AgentContainerAccess::Observe;
+                $reserved = $this->sessionTurnResolver->oneById($turnId)->resolve();
+            }
+
+            $containerId = $driver->start($session, $reserved, $access);
+            $confirm = new ConfirmTurnStartCommand($turnId, $containerId);
+            $confirmed = $this->commands->runAsJournal(CommandEntry::DriverWorker, 'confirm reserved turn', $confirm);
+
+            if ($confirmed->get()) {
+                return;
+            }
+        } catch (ProfileRefused|ProjectFolderRefused|StartRefused|TerminalStartRefused) {
+            $this->fail($turnId);
 
             return;
         }
 
-        $this->commands->runAsJournal(
-            CommandEntry::DriverWorker,
-            'confirm reserved turn',
-            new ConfirmTurnStartCommand($turnId, $containerId),
-        );
+        $this->fail($turnId);
+    }
+
+    private function fail(string $turnId): void
+    {
+        $this->commands->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($turnId));
     }
 }

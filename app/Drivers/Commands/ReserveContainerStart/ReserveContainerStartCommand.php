@@ -9,10 +9,10 @@ use App\Bus\Enums\CommandEntry;
 use App\Drivers\DriverCommand;
 
 /**
- * @extends DriverCommand<null>
+ * @extends DriverCommand<bool>
  */
 #[CommandEntryAttribute(CommandEntry::DriverWorker)]
 final readonly class ReserveContainerStartCommand extends DriverCommand
 {
-    public function __construct(public string $turnId) {}
+    public function __construct(public string $turnId, public string $digest) {}
 }

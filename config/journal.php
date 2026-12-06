@@ -335,6 +335,8 @@ return [
     ],
 
     'docker' => [
+        'installation_id' => env('JOURNAL_INSTALLATION_ID', ''),
+        'daemon_id' => env('JOURNAL_DOCKER_DAEMON_ID', ''),
         /*
         |--------------------------------------------------------------------------
         | Docker

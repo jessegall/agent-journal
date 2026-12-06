@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http;
 
-use App\Docker\Contracts\DockerService;
+use App\Docker\Contracts\DockerApi;
 use App\Docker\Dtos\ContainerSummary;
 use App\Drivers\AgentContainerService;
 use App\Http\Requests\Services\Data\ServiceListItemData;
@@ -24,7 +24,7 @@ final readonly class ServiceReport
 {
     private const string TURN_PURPOSE = 'Agent turn';
 
-    public function __construct(private InstallationFaultReader $faults, private DockerService $docker) {}
+    public function __construct(private InstallationFaultReader $faults, private DockerApi $docker) {}
 
     public function of(ServiceGroup $group): ServicesPageData
     {
@@ -62,7 +62,7 @@ final readonly class ServiceReport
     private function agents(): ServicesPageData
     {
         try {
-            $containers = $this->docker->containers();
+            $containers = $this->docker->listContainers();
         } catch (ConnectionException|RequestException) {
             return $this->page(ServiceGroup::Agents, false, null, []);
         }

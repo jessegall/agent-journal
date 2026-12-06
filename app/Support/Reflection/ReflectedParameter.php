@@ -32,6 +32,22 @@ final class ReflectedParameter
         $this->declaredAttributes = new DeclarationAttributeList(fn () => $parameter->getAttributes(), $label);
     }
 
+    /**
+     * The class whose method declares the parameter; none for a parameter of a function or a closure.
+     *
+     * @return Option<class-string>
+     */
+    public function declaringClassName(): Option
+    {
+        $class = $this->parameter->getDeclaringClass();
+
+        if ($class === null) {
+            return None::create();
+        }
+
+        return Some::create($class->getName());
+    }
+
     public function name(): string
     {
         return $this->parameter->getName();

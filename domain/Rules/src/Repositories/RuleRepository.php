@@ -11,7 +11,7 @@ use Domain\Rules\Contracts\RuleRepository as RuleResolverContract;
 use Domain\Rules\Data\RuleList;
 use Domain\Rules\Data\RuleView;
 use Domain\Rules\Dtos\RuleDetail;
-use Domain\Rules\Dtos\RuleFilter;
+use Domain\Rules\Dtos\RuleListSelection;
 use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Resolvers\RuleResolver;
@@ -44,7 +44,7 @@ final readonly class RuleRepository implements RuleResolverContract
         return array_values($rules->all());
     }
 
-    public function list(RuleFilter $filters): RuleList
+    public function list(RuleListSelection $filters): RuleList
     {
         $this->actors->actor();
         $statuses = self::statusesOf($filters);
@@ -125,7 +125,7 @@ final readonly class RuleRepository implements RuleResolverContract
      *
      * @return list<RuleStatus>
      */
-    private static function statusesOf(RuleFilter $filters): array
+    private static function statusesOf(RuleListSelection $filters): array
     {
         if ($filters->status === null) {
             return [];
@@ -139,7 +139,7 @@ final readonly class RuleRepository implements RuleResolverContract
      *
      * @return Option<Rule>
      */
-    private function selectedOf(RuleFilter $filters): Option
+    private function selectedOf(RuleListSelection $filters): Option
     {
         if ($filters->selectedRuleId === null) {
             return None::create();

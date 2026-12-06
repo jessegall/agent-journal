@@ -149,7 +149,7 @@ final readonly class CheckCommandHandler implements Pipe
     private function targetsModel(string $command, string $model): bool
     {
         foreach ($this->reflectors->make($command)->interfaces() as $interface) {
-            $isTarget = Reflector::extendsType($interface->name(), CommandTarget::class);
+            $isTarget = $this->reflectors->is($interface->name(), CommandTarget::class);
 
             if ($isTarget && $interface->constantValue('MODEL')->getOrElse('') === $model) {
                 return true;

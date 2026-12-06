@@ -4,46 +4,47 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\ConfirmTurnStart;
 
+use App\Agents\AgentContainerHandoff;
 use App\Agents\Jobs\WatchTurn;
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
-use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Sessions\SessionTurnResolver;
+use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
-use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 final readonly class ConfirmTurnStartHandler implements CommandHandler
 {
     public function __construct(
         private Dispatcher $jobs,
-        #[Resolver]
-        private SessionTurnResolver $sessionTurnResolver,
-        #[Locked]
-        private AgentSessionResolver $agentSessionResolver,
+        private AgentContainerHandoff $handoff,
     ) {}
 
-    public function handle(ConfirmTurnStartCommand $command): void
+    public function handle(ConfirmTurnStartCommand $command): bool
     {
-        $reserved = $this->sessionTurnResolver->optionalById($command->turnId)->resolve();
-        $reserved->forAll(fn (SessionTurn $turn) => $this->confirm($turn, $command->containerId));
+        return $this->handoff->run(
+            $command->turnId,
+            fn (SessionTurn $turn, AgentSession $session) => $this->confirm($turn, $session, $command->containerId),
+        );
     }
 
-    /**
-     * Runs the turn in its container while its reservation stands and its session takes turns, and watches it.
-     */
-    private function confirm(SessionTurn $reserved, string $containerId): void
+    private function confirm(SessionTurn $turn, AgentSession $session, string $containerId): bool
     {
-        $session = $this->agentSessionResolver->oneById($reserved->session_id)->resolve();
-        $locked = $this->sessionTurnResolver->reservedWithId($reserved->id)->locked()->optional()->resolve();
-
-        if ($locked->isEmpty() || ! $session->isTakingTurns()) {
-            return;
+        if ($turn->container_id !== $containerId) {
+            return false;
         }
 
-        $turn = $locked->get();
+        if ($turn->status === SessionTurnStatus::Running) {
+            return true;
+        }
+
+        if ($turn->status !== SessionTurnStatus::Reserved) {
+            return false;
+        }
+
         $turn->run($containerId);
         $session->runIn($containerId);
         $this->jobs->dispatch(new WatchTurn($turn->id));
+
+        return true;
     }
 }

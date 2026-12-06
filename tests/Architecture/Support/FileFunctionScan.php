@@ -149,7 +149,7 @@ final readonly class FileFunctionScan implements FileScan
     }
 
     /**
-     * The RootFolderExemption case the method around the node names with #[OutsideTheRootFolders], such as
+     * The RootFolderExemption case the method around the node names with #[OutsideTheRootFolder], such as
      * CommandFileSystem; none when the method has no such mark.
      */
     private static function exemptionOf(Node $node): string|null

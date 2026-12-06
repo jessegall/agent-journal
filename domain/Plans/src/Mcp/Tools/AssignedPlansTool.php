@@ -12,7 +12,7 @@ use App\Mcp\Tools\JournalReadTool;
 use App\Support\NumberedPage;
 use Domain\Plans\Contracts\PlanRepository;
 use Domain\Plans\Data\PlanCardData;
-use Domain\Plans\Dtos\AssignedPlanFilter;
+use Domain\Plans\Dtos\AssignedPlanSelection;
 use Domain\Plans\Enums\PlanStatus;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -58,16 +58,16 @@ final class AssignedPlansTool extends JournalReadTool
         );
     }
 
-    private static function filtersOf(ToolArgumentSet $filters): AssignedPlanFilter
+    private static function filtersOf(ToolArgumentSet $filters): AssignedPlanSelection
     {
         $search = $filters->optionalString('search');
         $states = array_map(PlanStatus::from(...), $filters->list('states'));
         $page = new NumberedPage($filters->positiveInteger('page'), $filters->positiveInteger('per_page'));
 
-        return new AssignedPlanFilter(search: $search, states: $states, page: $page);
+        return new AssignedPlanSelection(search: $search, states: $states, page: $page);
     }
 
-    private function page(AssignedPlanFilter $filters): ListedPage
+    private function page(AssignedPlanSelection $filters): ListedPage
     {
         $assignedPlanPage = $this->plans->assignedToCaller($filters);
         $cards = [];

@@ -34,7 +34,7 @@ final readonly class ChildPageVisit
      */
     public function restrictTo(Request $request, string $route): void
     {
-        $requested = RequestedPropHeader::of($request);
+        $requested = PartialReloadHeader::of($request);
 
         if (! $requested->holdsPlaceholder()) {
             return;

@@ -38,7 +38,7 @@ final class DomainEventCallTest extends TestCase
         $byHand = ViolationType::ListenerRegisteredByHand;
         $byString = ViolationType::StringEventName;
 
-        yield 'string names where only an event can stand' => ['Plans/Actions/StringEvents.php', [
+        yield 'string names where only an event can stand' => ['Plans/Actions/StringEvent.php', [
             [16, $byString, $closed],
             [17, $byString, $closed],
             [18, $byString, "['{$closed}']"],
@@ -46,7 +46,7 @@ final class DomainEventCallTest extends TestCase
             [20, $byString, $closed],
         ]];
 
-        yield 'an action raising its own events by class' => ['Plans/Actions/ClassEvents.php', [
+        yield 'an action raising its own events by class' => ['Plans/Actions/ClassEvent.php', [
             [16, $byHand, PlanStarted::class],
         ]];
 

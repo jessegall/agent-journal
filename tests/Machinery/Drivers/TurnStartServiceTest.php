@@ -1,0 +1,80 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Machinery\Drivers;
+
+use App\Agents\Commands\StartTurn\StartTurnCommand;
+use App\Agents\TurnStartService;
+use App\Bus\Enums\EffectOutcome;
+use App\Resolvers\Sessions\SessionTurnResolver;
+use App\Sessions\Data\TurnRequest;
+use App\Sessions\Enums\SessionTurnStatus;
+use Illuminate\Support\Facades\Queue;
+use Tests\Support\Docker\AgentContainerRecording;
+use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Support\RefreshHookDatabase;
+use Tests\TestCase;
+
+#[TestsMachinery(TurnStartService::class)]
+final class TurnStartServiceTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    public function test_a_stopped_container_is_bound_and_claimed_before_one_start(): void
+    {
+        Queue::fake();
+        $request = $this->reserve();
+        $recording = new AgentContainerRecording(beforeStart: fn () => $this->assertClaimed($request));
+        $recording->install();
+
+        $this->start($request);
+        $this->start($request);
+
+        $turn = SessionTurnResolver::oneById($request->id)->resolve();
+        $this->assertSame(SessionTurnStatus::Running, $turn->status);
+        $this->assertSame(AgentContainerRecording::CONTAINER, $turn->container_id);
+        $this->assertSame(1, $recording->creates);
+        $this->assertSame(1, $recording->starts);
+        $this->assertSame(0, $recording->removals);
+    }
+
+    public function test_a_mount_refusal_releases_only_the_created_container(): void
+    {
+        Queue::fake();
+        $request = $this->reserve();
+        $recording = new AgentContainerRecording(hasMountReport: false);
+        $recording->install();
+
+        $this->start($request);
+
+        $turn = SessionTurnResolver::oneById($request->id)->resolve();
+        $this->assertSame(SessionTurnStatus::Failed, $turn->status);
+        $this->assertSame(1, $recording->creates);
+        $this->assertSame(0, $recording->starts);
+        $this->assertSame(1, $recording->removals);
+    }
+
+    private function reserve(): TurnRequest
+    {
+        $session = $this->journal->owner()->agent('Writer')->sessionOf('Writer');
+        $request = TurnRequest::forSession($session, 'Continue.', []);
+        $this->journal->asSystem(new StartTurnCommand($request));
+
+        return $request;
+    }
+
+    private function start(TurnRequest $request): void
+    {
+        $service = $this->app->make(TurnStartService::class);
+        $this->journal->withEffectOutcome(EffectOutcome::Committed, fn () => $service->startReserved($request->id));
+    }
+
+    private function assertClaimed(TurnRequest $request): void
+    {
+        $turn = SessionTurnResolver::oneById($request->id)->resolve();
+        $this->assertSame(SessionTurnStatus::Reserved, $turn->status);
+        $this->assertSame(AgentContainerRecording::CONTAINER, $turn->container_id);
+        $this->assertNotNull($turn->start_claimed_at);
+    }
+}

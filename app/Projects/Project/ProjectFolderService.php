@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Projects\Project;
 
-use App\Docker\Contracts\DockerService;
+use App\Docker\ContainerStarter;
+use App\Docker\Contracts\DockerApi;
 use App\Docker\Dtos\Container;
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\DockerfileImage;
@@ -47,7 +48,8 @@ final readonly class ProjectFolderService
     public function __construct(
         private ProjectExportCatalogue $exports,
         private Dispatcher $jobs,
-        private DockerService $docker,
+        private DockerApi $docker,
+        private ContainerStarter $containers,
         #[Config('project-exports.manager_dockerfile')]
         private string $dockerfile,
         #[Config('project-exports.manager_seconds')]
@@ -207,7 +209,7 @@ final readonly class ProjectFolderService
             mounts: [new Mount($source, $target, false)],
         );
 
-        $output = $this->docker->withTemporaryContainer($start, fn (Container $container): string => $this->waitForClone($observe, $container));
+        $output = $this->containers->runTemporary($start, fn (Container $container): string => $this->waitForClone($observe, $container));
 
         if (preg_match('/RECEIPT (\{.*\})/', $output, $line) !== 1) {
             throw ProjectFolderReceiptMissing::forOperation($operationId);
@@ -223,8 +225,8 @@ final readonly class ProjectFolderService
     {
         $deadline = time() + $this->seconds;
 
-        while ($this->docker->isRunning($containerId) && time() < $deadline) {
-            if (! $observe($this->docker->recentLogsOf($containerId, 5))) {
+        while ($this->docker->inspectContainer($containerId)->isRunning() && time() < $deadline) {
+            if (! $observe($this->docker->recentLogs($containerId, 5))) {
                 return;
             }
 
@@ -245,11 +247,11 @@ final readonly class ProjectFolderService
     private function waitForClone(Closure|null $observe, Container $container): string
     {
         if ($observe === null) {
-            $this->docker->waitForExit($container->id, $this->seconds);
+            $this->docker->waitForContainer($container->id, $this->seconds);
         } else {
             $this->observeClone($container->id, $observe);
         }
 
-        return $this->docker->outputOf($container->id);
+        return $this->docker->containerLogs($container->id);
     }
 }

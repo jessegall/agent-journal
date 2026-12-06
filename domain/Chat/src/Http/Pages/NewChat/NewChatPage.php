@@ -15,7 +15,7 @@ use App\Http\Pages\PageObject;
 use App\Http\Pages\Projects\Resolvers\ProjectChoicesResolver;
 use App\Http\Pages\Resolvers\DefaultProfileKeyResolver;
 use App\Http\Pages\Resolvers\ProfilesResolver;
-use App\Http\Projects\ProjectDialogPropProvider;
+use App\Http\Projects\ProjectDialogProvider;
 use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ProfileResource;
 use App\Projects\Data\ProjectChoiceData;
@@ -67,8 +67,8 @@ final class NewChatPage extends PageObject
         public readonly LiveProp|ChatData $chat,
         #[Hidden, FromContainer(AgentList::class)]
         public readonly AgentList $listing,
-        #[Hidden, FromContainer(ProjectDialogPropProvider::class)]
-        public readonly ProjectDialogPropProvider $dialog,
+        #[Hidden, FromContainer(ProjectDialogProvider::class)]
+        public readonly ProjectDialogProvider $dialog,
         #[Resolver(AccountAddFormResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
         public readonly OptionalProp|AccountListData $addAccountForm,
         #[Resolver(SignInReceiptResolver::class, invalidatedBy: [PageData::SignInReceipts])]

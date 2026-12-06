@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Support\Resolver\Attributes;
 
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ReadLock;
 use App\Support\Resolver\ReadRestriction;
 use App\Support\Resolver\ResolverFactory;
 use Attribute;

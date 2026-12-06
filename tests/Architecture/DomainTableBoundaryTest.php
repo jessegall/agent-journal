@@ -56,7 +56,7 @@ final class DomainTableBoundaryTest extends TestCase
     {
         $violations = ScanCache::findings(
             new RawRecordAccess(),
-            [base_path(self::RAW_FIXTURES.'/PlantedQueries.php')],
+            [base_path(self::RAW_FIXTURES.'/PlantedQuery.php')],
         );
 
         $this->assertSame(

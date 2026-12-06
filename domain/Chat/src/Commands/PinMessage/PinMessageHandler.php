@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\PinMessage;
 
 use App\Support\Exceptions\MessageMissing;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Scopes\AuthenticatedActor;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\MessageScope;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Models\MessagePin;
 use Domain\Chat\Repositories\Support\MessagePinReader;
@@ -13,10 +17,13 @@ use Domain\Chat\Resolvers\MessagePinResolver;
 
 final readonly class PinMessageHandler extends ChatCommandHandler
 {
+    /**
+     * @param  MessagePinResolver<mixed> & OptionResolver<MessagePin>  $pin
+     */
     public function __construct(
         private MessagePinReader $pinnable,
-        #[Resolver]
-        private MessagePinResolver $messagePinResolver,
+        #[Scoped([AuthenticatedActor::class, new MessageScope(new EntryValue('command.messageId'))])]
+        private MessagePinResolver&OptionResolver $pin,
     ) {}
 
     /**
@@ -27,7 +34,7 @@ final readonly class PinMessageHandler extends ChatCommandHandler
         $this->pinnable->requireIn($command->inboxId, $command->messageId);
 
         $owner = $command->dispatchedBy();
-        $pinned = $this->messagePinResolver->ownedForMessage($owner, $command->inboxId, $command->messageId)->optional()->resolve();
+        $pinned = $this->pin->resolve();
 
         if ($pinned->isEmpty()) {
             MessagePin::create($owner, $command->inboxId, $command->messageId);

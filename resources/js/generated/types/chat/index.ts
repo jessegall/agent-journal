@@ -1,5 +1,5 @@
 import { AgentToolCallsData, AgentToolCallDetailData } from '../web';
-import { AgentSheetData, AgentRunFacts, AgentPageTargetData, PageComponentData, ListPageLayoutData, ProfileResource, ProjectChoiceData, SessionActivityStatus, DispatchSetting, StatusActionType, AgentPresence, AgentAction, RestartSetting, AgentProjectResource, UploadResource, RunningCommandData } from '../core';
+import { AgentSheetData, AgentRunFactList, AgentPageTargetData, PageComponentData, ListPageLayoutData, ProfileResource, ProjectChoiceData, SessionActivityStatus, DispatchSetting, StatusActionType, AgentPresence, AgentAction, RestartSetting, AgentProjectResource, UploadResource, RunningCommandData } from '../core';
 import { AgentRecordListData, AgentItemPageData } from '../agents';
 import { AccountListData, SignInReceiptData } from '../accounts';
 import { OutputStream } from '../processes';
@@ -20,7 +20,7 @@ activity: AgentToolCallsData,
 toolCall?: AgentToolCallDetailData,
 tab: string,
 sheet: AgentSheetData | null,
-facts: AgentRunFacts,
+facts: AgentRunFactList,
 target: AgentPageTargetData,
 tabComponent: PageComponentData,
 layout: ListPageLayoutData,
@@ -130,7 +130,7 @@ chatTabAgents?: AgentOptionData[],
 chatScrollScopes: ChatScrollScopesData,
 tab: string,
 sheet: AgentSheetData | null,
-facts: AgentRunFacts,
+facts: AgentRunFactList,
 target: AgentPageTargetData,
 tabComponent: PageComponentData,
 layout: ListPageLayoutData,

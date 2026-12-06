@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Docker;
 
+use App\Docker\Contracts\DockerApi;
 use App\Docker\Contracts\DockerImage;
 use App\Docker\Data\ContainerConfig;
 use App\Docker\Data\ExecConfig;
@@ -14,6 +15,7 @@ use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\ContainerSummary;
 use App\Docker\Dtos\ExecStart;
 use App\Docker\Dtos\ExecState;
+use App\Docker\Exceptions\ContainerIdMissing;
 use App\Docker\Support\DockerLogText;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
@@ -29,7 +31,7 @@ use PharData;
  * The Docker Engine API on the socket of the agent daemon: one method for each endpoint the journal calls, which builds
  * the request, sends it and returns what Docker responded.
  */
-final readonly class DockerClient
+final readonly class DockerClient implements DockerApi
 {
     /**
      * The longest a build may take: a first build downloads its base image and packages.
@@ -46,14 +48,13 @@ final readonly class DockerClient
         private FileService $files,
         #[Config('journal.docker.socket')]
         private string $socket,
+        private DockerRequestDeadline $deadline,
     ) {}
 
     /**
-     * Builds the image from its Dockerfile with the Dockerfile's folder as the context, and returns each step of it.
-     *
-     * @return array<int, BuildStep>
+     * Builds the image from its Dockerfile with the Dockerfile's folder as the context.
      */
-    public function buildImage(DockerImage $image): array
+    public function buildImage(DockerImage $image): void
     {
         $query = [
             't' => $image->name(),
@@ -63,13 +64,15 @@ final readonly class DockerClient
         $context = $this->contextOf($image->contextFolder());
 
         $response = $this->endpoint()
-            ->timeout(self::BUILD_SECONDS_LIMIT)
+            ->timeout($this->deadline->limit(self::BUILD_SECONDS_LIMIT))
             ->withQueryParameters($query)
             ->withBody($context, 'application/x-tar')
             ->post('build')
             ->throw();
 
-        return self::stepsOf($response);
+        foreach (self::stepsOf($response) as $step) {
+            $step->assertSucceeded($image);
+        }
     }
 
     public function hasImage(string $name): bool
@@ -103,18 +106,25 @@ final readonly class DockerClient
     }
 
     /**
-     * Creates the container under its name without starting it, and returns the id Docker gave it.
+     * Creates the container under its name without starting it, labelled with the digest of its start, and returns the
+     * id Docker gave it.
      */
     public function createContainer(ContainerStart $start): string
     {
-        $config = ContainerConfig::fromStart($start);
+        $config = ContainerConfig::fromStart($start->described());
 
         $response = $this->containers()
             ->withQueryParameters(['name' => $start->name])
             ->post('create', $config)
             ->throw();
 
-        return (string) $response->json('Id');
+        $id = $response->json('Id');
+
+        if (! is_string($id) || trim($id) === '') {
+            throw ContainerIdMissing::forContainer($start->name);
+        }
+
+        return $id;
     }
 
     public function startContainer(string $containerId): void
@@ -238,6 +248,23 @@ final readonly class DockerClient
         $response->throw();
     }
 
+    public function removeStopped(string $containerId): void
+    {
+        $response = $this->containers()->delete($containerId);
+
+        if (! $response->notFound()) {
+            $response->throw();
+        }
+    }
+
+    public function daemonId(): string
+    {
+        $response = $this->endpoint()->get('info')->throw();
+        $id = $response->json('ID');
+
+        return is_string($id) ? $id : '';
+    }
+
     /**
      * Prepares a command to run inside the running container, and returns the run's id.
      */
@@ -318,6 +345,7 @@ final readonly class DockerClient
     {
         return $this->http
             ->baseUrl("http://docker/{$path}")
+            ->timeout($this->deadline->limit(30))
             ->withOptions(['curl' => [CURLOPT_UNIX_SOCKET_PATH => $this->socket]]);
     }
 }

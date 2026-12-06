@@ -26,6 +26,7 @@ use App\Sessions\Data\SessionProjectVersion;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Enums\TurnStatus;
+use App\Sessions\Events\AgentContainerReserved;
 use App\Sessions\Events\AgentSessionEnded;
 use App\Sessions\Events\AgentSessionHeartbeatRecorded;
 use App\Sessions\Events\SessionClosed;
@@ -41,7 +42,6 @@ use App\Sessions\Events\SessionTokenIssued;
 use App\Sessions\Events\SessionTokenRevoked;
 use App\Sessions\Events\SessionTokenRotated;
 use App\Sessions\Events\SessionTurnChanged;
-use App\Sessions\Events\SessionTurnContainerReserved;
 use App\Sessions\Events\SessionTurnPromptAccepted;
 use App\Sessions\Events\SessionTurnRecorded;
 use App\Sessions\Events\SessionTurnStartClaimed;
@@ -374,12 +374,12 @@ return [
         'builders' => [],
         'sample' => fn () => new AgentDispatchChanged('agent'),
     ],
-    SessionTurnContainerReserved::class => [
+    AgentContainerReserved::class => [
         'role' => EventRole::RecordFact,
         'owner' => 'SessionTurn::reserveContainerStart',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new SessionTurnContainerReserved('turn', 'session'),
+        'sample' => fn () => new AgentContainerReserved('turn', 'session'),
     ],
     TurnDispatchClaimed::class => [
         'role' => EventRole::RecordFact,

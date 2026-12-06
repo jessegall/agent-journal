@@ -34,7 +34,7 @@ return [
         'role' => EventRole::Request,
         'migrated' => false,
         'builders' => [
-            'app/States/StateTypeRegistry.php',
+            'app/States/StateTypeRegistryCache.php',
         ],
     ],
     ToolCallFinished::class => [

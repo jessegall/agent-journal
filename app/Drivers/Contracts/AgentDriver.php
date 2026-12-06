@@ -9,6 +9,7 @@ use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\DriverKey;
 use App\Drivers\Dtos\RunExit;
+use App\Drivers\Enums\AgentContainerAccess;
 use App\Drivers\Enums\MarkTone;
 use App\Drivers\Enums\SignInCodeDirection;
 use App\Drivers\Enums\WorkAdmission;
@@ -103,7 +104,9 @@ interface AgentDriver
      *
      * @throws StartRefused when what holds the turn's place belongs to something else
      */
-    public function start(AgentSession $session, SessionTurn $turn): string;
+    public function start(AgentSession $session, SessionTurn $turn, AgentContainerAccess $access): string;
+
+    public function startDigest(AgentSession $session, SessionTurn $turn): string;
 
     /**
      * How the turn's run ended; none while it still runs.

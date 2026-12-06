@@ -7,6 +7,7 @@ namespace App\Bus\Pipelines\Support;
 use App\Bus\Contracts\Pipable;
 use App\Bus\Contracts\Pipe;
 use App\Bus\Contracts\PipelineDefinition;
+use App\Bus\Effects\EffectRefused;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\Reflector;
@@ -81,10 +82,20 @@ final class PipelineChain
             return [$inner->output];
         }
 
-        $signature = PipeSignature::of($step);
+        try {
+            $signature = PipeSignature::of($step);
+        } catch (EffectRefused $failure) {
+            $this->faults[] = $failure->getMessage();
+
+            return $carried;
+        }
 
         if (! $signature->takesContext) {
             $this->checkTaken($step, self::typeNames($signature->takes), $carried);
+        }
+
+        if ($signature->yields !== null) {
+            return [$signature->yields];
         }
 
         if (! $signature->takesNext) {

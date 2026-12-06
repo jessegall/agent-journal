@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Attributes;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Http\Contracts\LivePagePropMarker;
 use App\Http\Contracts\LiveSubject;
+use App\Http\Contracts\LiveValueMarker;
 use App\Http\Contracts\ScrollPageResolver;
 use App\Http\Enums\PageData;
 use App\Http\Pages\Attributes\Exceptions\ResolverRefused;
@@ -19,6 +19,7 @@ use App\Support\Resolver\Attributes\Resolver as ResolverBase;
 use App\Support\Resolver\Contracts\Resolver as ResolverContract;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ResolverContext;
+use App\Support\Resolver\ResolverContextStack;
 use App\Support\Resolver\ResolverFactory;
 use Attribute;
 use Illuminate\Container\Container;
@@ -154,7 +155,10 @@ final class Resolver extends ResolverBase implements InjectsPropertyValue
 
     private function read(): mixed
     {
-        return $this->builtResolver()->resolve();
+        $context = $this->pageContext();
+        $contexts = Container::getInstance()->make(ResolverContextStack::class);
+
+        return $contexts->within($context, fn (): mixed => ResolverFactory::build($this->resolver, $context)->resolve());
     }
 
     /**
@@ -165,13 +169,21 @@ final class Resolver extends ResolverBase implements InjectsPropertyValue
      */
     private function builtResolver(): ResolverContract
     {
+        return ResolverFactory::build($this->resolver, $this->pageContext());
+    }
+
+    /**
+     * The page request as the prop's resolvers read it: the project selected, the page of records asked for, and who
+     * is signed in.
+     */
+    private function pageContext(): ResolverContext
+    {
         $container = Container::getInstance();
         $selection = $container->make(CurrentProject::class)->selection();
         $request = $container->make(Request::class);
         $entry = new PageEntry($selection, RecordPage::fromRequest($request));
-        $context = ResolverContext::signedIn($container->make(CurrentActor::class), ['page' => $entry]);
 
-        return ResolverFactory::build($this->resolver, $context);
+        return ResolverContext::signedIn($container->make(CurrentActor::class), ['page' => $entry]);
     }
 
     /**
@@ -196,7 +208,7 @@ final class Resolver extends ResolverBase implements InjectsPropertyValue
 
     private function inertiaValueOf(string $valueType): mixed
     {
-        $live = Container::getInstance()->make(LivePagePropMarker::class);
+        $live = Container::getInstance()->make(LiveValueMarker::class);
 
         $events = $this->liveEvents();
 

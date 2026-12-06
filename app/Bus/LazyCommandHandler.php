@@ -9,6 +9,7 @@ use App\Bus\Contracts\Command;
 use App\Bus\Results\HandlerResult;
 use App\Bus\Results\ResultFrameFactory;
 use App\Support\Resolver\ResolverContext;
+use App\Support\Resolver\ResolverContextStack;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Contracts\Container\Container;
 
@@ -32,6 +33,19 @@ final readonly class LazyCommandHandler
         $target = $this->container->make(CommandTargetAuthorizer::class)->targetFor($command);
         $signedIn = $this->container->make(CurrentActor::class);
         $context = ResolverContext::signedIn($signedIn, ['command' => $command]);
+        $contexts = $this->container->make(ResolverContextStack::class);
+
+        return $contexts->within($context, fn (): mixed => $this->run($command, $context, $target));
+    }
+
+    /**
+     * Builds the handler with its readers in the command's context and drives what it answers.
+     *
+     * @param  Command<mixed>  $command
+     * @param  list<object|string>  $target
+     */
+    private function run(Command $command, ResolverContext $context, array $target): mixed
+    {
         $readers = ResolverFactory::readersFor($this->handler, $context);
         $handler = $this->container->makeWith($this->handler, $readers);
 

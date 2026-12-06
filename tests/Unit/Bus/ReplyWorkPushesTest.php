@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Bus;
 
+use App\Bus\Effects\EffectStack;
 use App\Bus\Enums\ResultSlot;
 use App\Bus\EventUnit;
 use App\Bus\Results\ResultFrame;
@@ -21,7 +22,7 @@ final class ReplyWorkPushesTest extends TestCase
 {
     public function test_pushes_are_prepared_in_their_order_and_then_saved(): void
     {
-        $work = ResultWork::of(new EventUnit());
+        $work = ResultWork::of(new EventUnit(), new EffectStack());
         $frame = new ResultFrame(new MockOrigin(false, fn () => null), $work);
         $first = $this->createStub(AgentState::class);
         $second = $this->createStub(AgentState::class);

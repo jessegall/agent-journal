@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver\Scopes;
 
-use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\ScopeSource;
 use App\Support\Resolver\Contracts\SourcedScope;
@@ -12,7 +11,7 @@ use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\Scopes\Concerns\RestrictsBySourceValue;
 
 /**
- * Keeps the records with the id, or the ids, its source gives.
+ * Keeps the record with the id its source gives, by the model's own key, so it fits every model.
  */
 final readonly class IdScope implements SourcedScope
 {
@@ -20,9 +19,9 @@ final readonly class IdScope implements SourcedScope
 
     public function __construct(public ScopeSource $source) {}
 
-    public function subjectContract(): string
+    public function predicate(): string
     {
-        return SubjectResolver::class;
+        return '';
     }
 
     public function acceptsSourceOf(string $model): bool
@@ -30,16 +29,11 @@ final readonly class IdScope implements SourcedScope
         return false;
     }
 
-    public function restrict(JournalBuilder $query, string $subject, ResolverContext $context): void
+    public function restrict(JournalBuilder $query, ResolverContext $context): void
     {
-        $this->restrictBySource($query, $context, 'string', self::restrictToId(...));
-    }
+        $id = $this->sourceValue($context, 'string');
+        $keys = $id->map(strtolower(...))->getOrElse([]);
 
-    /**
-     * @param  JournalBuilder<*>  $query
-     */
-    private static function restrictToId(JournalBuilder $query, string $id): void
-    {
-        $query->whereKey(strtolower($id));
+        $query->whereKey($keys);
     }
 }

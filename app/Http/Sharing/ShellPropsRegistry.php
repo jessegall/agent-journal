@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Sharing;
 
-use App\Http\Pages\AppContext\Contracts\ShellPropProvider;
+use App\Http\Pages\AppContext\Contracts\SharedPageDataProvider;
 
 /**
  * The shell props each booted domain adds to every page, by class.
@@ -12,12 +12,12 @@ use App\Http\Pages\AppContext\Contracts\ShellPropProvider;
 final class ShellPropsRegistry
 {
     /**
-     * @var list<class-string<ShellPropProvider>>
+     * @var list<class-string<SharedPageDataProvider>>
      */
     private array $sources = [];
 
     /**
-     * @param  class-string<ShellPropProvider>  $source
+     * @param  class-string<SharedPageDataProvider>  $source
      */
     public function add(string $source): void
     {
@@ -25,7 +25,7 @@ final class ShellPropsRegistry
     }
 
     /**
-     * @return list<class-string<ShellPropProvider>>
+     * @return list<class-string<SharedPageDataProvider>>
      */
     public function sources(): array
     {

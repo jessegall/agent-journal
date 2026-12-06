@@ -47,6 +47,28 @@ final readonly class AdvisoryLock
     }
 
     /**
+     * Runs the work under the lock of the name when no one holds it, and skips it when someone does.
+     *
+     * @param  Closure(): void  $work
+     */
+    public function runIfFree(string $name, Closure $work): void
+    {
+        $connection = $this->databases->connection();
+        $bindings = [self::SPACE, $name];
+        $held = $connection->scalar('SELECT pg_try_advisory_lock(?, hashtext(?))', $bindings, false);
+
+        if ($held !== true) {
+            return;
+        }
+
+        try {
+            $work();
+        } finally {
+            $this->releaseSessionLock($connection, $name);
+        }
+    }
+
+    /**
      * Runs the work under the lock of every name, taken in sorted order so two holders of the same names never wait on
      * each other.
      *
@@ -127,6 +149,7 @@ final readonly class AdvisoryLock
         $released = $connection->selectOne(
             'SELECT pg_advisory_unlock(?, hashtext(?)) AS released',
             [self::SPACE, $name],
+            false,
         );
 
         if ($released?->released !== true) {

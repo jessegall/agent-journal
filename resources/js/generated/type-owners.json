@@ -758,7 +758,7 @@
     {
         "class": "App\\Http\\Pages\\Agents\\Data\\AgentRunFactList",
         "owner": "core",
-        "symbol": "AgentRunFacts",
+        "symbol": "AgentRunFactList",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -1274,7 +1274,7 @@
     {
         "class": "App\\Http\\View\\Profiles\\ProfileSkillList",
         "owner": "core",
-        "symbol": "ProfileSkills",
+        "symbol": "ProfileSkillList",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -1316,7 +1316,7 @@
     {
         "class": "App\\Http\\View\\Settings\\ServiceListLabel",
         "owner": "core",
-        "symbol": "ServiceListLabels",
+        "symbol": "ServiceListLabel",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -1904,7 +1904,7 @@
     {
         "class": "App\\Profiles\\Data\\ProfileDriverDefaultSet",
         "owner": "core",
-        "symbol": "ProfileDriverDefaults",
+        "symbol": "ProfileDriverDefaultSet",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -2270,7 +2270,7 @@
     {
         "class": "App\\Records\\Data\\TextSectionPage",
         "owner": "core",
-        "symbol": "TextSections",
+        "symbol": "TextSectionPage",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -2378,7 +2378,7 @@
     {
         "class": "App\\Scripts\\Data\\ScriptTemplateChoiceList",
         "owner": "core",
-        "symbol": "ScriptTemplateChoices",
+        "symbol": "ScriptTemplateChoiceList",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -2498,7 +2498,7 @@
     {
         "class": "App\\Sessions\\Data\\ProfileRuleGroupResult",
         "owner": "core",
-        "symbol": "ProfileRuleGroups",
+        "symbol": "ProfileRuleGroupResult",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -3500,7 +3500,7 @@
     {
         "class": "App\\Support\\Files\\Enums\\Permission",
         "owner": "core",
-        "symbol": "Permissions",
+        "symbol": "Permission",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -3513,6 +3513,12 @@
         "class": "App\\Support\\Files\\Enums\\RootFolderExemption",
         "owner": "core",
         "symbol": "RootFolderExemption",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Support\\Resolver\\Enums\\ReadLock",
+        "owner": "core",
+        "symbol": "ReadLock",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -3986,7 +3992,7 @@
     {
         "class": "Domain\\Comments\\Data\\CommentDetail",
         "owner": "comments",
-        "symbol": "CommentDetails",
+        "symbol": "CommentDetail",
         "module": "generated/types/comments/index.ts"
     },
     {
@@ -4080,9 +4086,9 @@
         "module": "generated/types/documents/index.ts"
     },
     {
-        "class": "Domain\\Documents\\Data\\DocumentFilter",
+        "class": "Domain\\Documents\\Data\\DocumentListSelection",
         "owner": "documents",
-        "symbol": "DocumentFilters",
+        "symbol": "DocumentFilter",
         "module": "generated/types/documents/index.ts"
     },
     {
@@ -4988,7 +4994,7 @@
     {
         "class": "Domain\\Tasks\\Data\\TaskGraphDestination",
         "owner": "tasks",
-        "symbol": "TaskGraphDestinations",
+        "symbol": "TaskGraphDestination",
         "module": "generated/types/tasks/index.ts"
     },
     {

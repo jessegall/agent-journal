@@ -13,7 +13,7 @@ use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\NumberedPage;
 use Domain\Tasks\Dtos\TaskCard;
-use Domain\Tasks\Dtos\TaskFilter;
+use Domain\Tasks\Dtos\TaskListSelection;
 use Domain\Tasks\Repositories\TaskRepository;
 
 /**
@@ -45,14 +45,14 @@ final readonly class AgentTasksList implements AgentRecordList
     public function countOf(string $agentId): int
     {
         $firstOne = new NumberedPage(1, 1);
-        $filters = new TaskFilter(page: $firstOne);
+        $filters = new TaskListSelection(page: $firstOne);
 
         return $this->tasks->assignedTo($this->holderOf($agentId), $filters)->total;
     }
 
     public function pageOf(string $agentId, string $search, NumberedPage $page): AgentItemPageData
     {
-        $filters = new TaskFilter(search: $search, page: $page);
+        $filters = new TaskListSelection(search: $search, page: $page);
         $held = $this->tasks->assignedTo($this->holderOf($agentId), $filters);
         $items = array_map($this->itemOf(...), $held->cards);
 

@@ -191,7 +191,7 @@ services:
         environment: *worker-environment
         image: ${COMPOSE_PROJECT_NAME}-app
         pull_policy: never
-        command: ["php", "artisan", "schedule:work"]
+        command: ["sh", ".docker/app/schedule.sh"]
         volumes:
             - ./storage/installation:/app/storage/installation:ro
             # The folders of the machine the owner asked for and those the updater bound (config/project-exports.php).

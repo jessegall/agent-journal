@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Docker;
 
-use App\Docker\Contracts\DockerService as Docker;
+use App\Docker\Contracts\DockerApi;
 use App\Docker\Dtos\ContainerStart;
 use App\Drivers\AgentContainerService;
+use App\Drivers\Enums\PruneTrigger;
+use App\Drivers\OrphanedContainerPruner;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -42,10 +44,10 @@ final class LeftBehindContainersTest extends TestCase
     protected function tearDown(): void
     {
         foreach ($this->names as $name) {
-            $found = $this->app->make(Docker::class)->inspectNamed($name);
+            $found = $this->app->make(DockerApi::class)->findContainer($name);
 
             if ($found !== null) {
-                $this->app->make(Docker::class)->removeContainer($found->id);
+                $this->app->make(DockerApi::class)->removeContainer($found->id);
             }
         }
 
@@ -58,11 +60,11 @@ final class LeftBehindContainersTest extends TestCase
         $this->journal->owner()->idleAgent('Builder')->startSession('Builder', 'Builder', TestDriver::KEY);
         $running = $this->containerOfSession($this->journal->sessionOf('Builder')->id);
         $leftBehind = $this->containerOfSession((string) Str::ulid());
-        $containers = $this->app->make(AgentContainerService::class);
+        $containers = $this->app->make(OrphanedContainerPruner::class);
 
-        $containers->removeLeftBehind(CarbonImmutable::now());
+        $containers->scan(PruneTrigger::Periodic, CarbonImmutable::now());
         $isYoungKept = $this->exists($leftBehind);
-        $containers->removeLeftBehind(CarbonImmutable::now()->addHours(2));
+        $containers->scan(PruneTrigger::Periodic, CarbonImmutable::now()->addHours(2));
 
         $this->assertTrue($isYoungKept);
         $this->assertFalse($this->exists($leftBehind));
@@ -73,7 +75,9 @@ final class LeftBehindContainersTest extends TestCase
     {
         $name = 'journal-docker-test-'.Str::lower(Str::random(8));
         $labels = [AgentContainerService::SESSION_LABEL => $sessionId];
-        $this->app->make(Docker::class)->startContainer(new ContainerStart(self::IMAGE, $name, ['sleep', '300'], labels: $labels));
+        $docker = $this->app->make(DockerApi::class);
+        $start = new ContainerStart(self::IMAGE, $name, ['sleep', '300'], labels: $labels);
+        $docker->startContainer($docker->createContainer($start));
         $this->names[] = $name;
 
         return $name;
@@ -81,6 +85,6 @@ final class LeftBehindContainersTest extends TestCase
 
     private function exists(string $name): bool
     {
-        return $this->app->make(Docker::class)->inspectNamed($name) !== null;
+        return $this->app->make(DockerApi::class)->findContainer($name) !== null;
     }
 }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Docker\Dtos;
 
+use App\Docker\Contracts\DockerImage;
+use App\Docker\Exceptions\ImageBuildFailed;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -14,4 +16,14 @@ use Spatie\LaravelData\Dto;
 final class BuildStep extends Dto
 {
     public function __construct(public readonly string|null $error = null) {}
+
+    /**
+     * @throws ImageBuildFailed when Docker reported this step's error
+     */
+    public function assertSucceeded(DockerImage $image): void
+    {
+        if ($this->error !== null) {
+            throw ImageBuildFailed::of($image->name(), $this->error);
+        }
+    }
 }

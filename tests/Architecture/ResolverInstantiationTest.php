@@ -26,7 +26,7 @@ final class ResolverInstantiationTest extends TestCase
     {
         $found = self::resolversMadeWithNewIn([base_path(self::FIXTURES)]);
 
-        $this->assertSame(['NoteCounts.php:18' => NoteCountResolver::class], $found);
+        $this->assertSame(['NoteCount.php:18' => NoteCountResolver::class], $found);
     }
 
     public function test_no_code_makes_a_resolver_with_new(): void

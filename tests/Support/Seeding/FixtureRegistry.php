@@ -14,11 +14,11 @@ use Tests\Support\Seeding\Exceptions\FixtureRefused;
 
 /**
  * The fixture builders of the domains this application booted, each made once on first use: a domain registers its
- * own through its Tests\Fixtures\Fixtures class, and a builder of a domain not booted is refused by name.
+ * own through its Tests\Fixtures\FixtureCatalogue class, and a builder of a domain not booted is refused by name.
  */
 final class FixtureRegistry
 {
-    private const string REGISTRAR = 'Tests\\Fixtures\\Fixtures';
+    private const string REGISTRAR = 'Tests\\Fixtures\\FixtureCatalogue';
 
     /**
      * @var array<class-string, Closure(TestJournal): object>

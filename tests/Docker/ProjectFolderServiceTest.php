@@ -47,12 +47,12 @@ final class ProjectFolderServiceTest extends DockerTestCase
             ProjectFolderOperationType::Prepare,
             $this->volume,
             new FolderOperation('folder-1', 'operation-1', 1),
-        )->get();
+        );
         $readBack = $folderService->run(
             ProjectFolderOperationType::Inspect,
             $this->volume,
             new FolderOperation('folder-1', 'operation-1', 1),
-        )->get();
+        );
 
         $this->assertTrue($prepared->replies('folder-1', 'operation-1', 1));
         $this->assertNull($prepared->diagnostic);
@@ -78,7 +78,7 @@ final class ProjectFolderServiceTest extends DockerTestCase
                 ProjectFolderOperationType::Prepare,
                 $this->volume,
                 new FolderOperation('folder-1', 'operation-1', 1),
-            )->get();
+            );
 
         $this->assertSame([true, null], [$prepared->capabilities->allowsLinkedRead, $prepared->worktreeDiagnostic]);
     }
@@ -94,7 +94,7 @@ final class ProjectFolderServiceTest extends DockerTestCase
                 $this->volume,
                 new FolderOperation('folder-0', 'operation-0', 1),
             );
-        $container = $this->docker()->startContainer(new ContainerStart(
+        $container = $this->startContainer(new ContainerStart(
             ProjectFolderService::PROJECT_IMAGE,
             'journal-docker-test-'.Str::lower(Str::random(8)),
             ['-r', 'passthru('.var_export("HOME=/tmp {$line} 2>&1", true).');'],
@@ -119,7 +119,7 @@ final class ProjectFolderServiceTest extends DockerTestCase
             ProjectFolderOperationType::Inspect,
             $this->volume,
             new FolderOperation('folder-1', 'operation-1', 1),
-        )->get();
+        );
 
         $this->assertSame([true, null], [$again->capabilities->allowsDirectWrite, $again->writeDiagnostic]);
     }
@@ -138,7 +138,7 @@ final class ProjectFolderServiceTest extends DockerTestCase
             ProjectFolderOperationType::Prepare,
             $this->volume,
             new FolderOperation('folder-2', 'operation-2', 1),
-        )->get();
+        );
 
         $this->assertSame('marker_of_another_folder', $other->diagnostic);
     }
@@ -151,7 +151,7 @@ final class ProjectFolderServiceTest extends DockerTestCase
                 ProjectFolderOperationType::Inspect,
                 $this->volume,
                 new FolderOperation('folder-1', 'operation-1', 1),
-            )->get();
+            );
 
         $this->assertSame('marker_missing', $readBack->diagnostic);
     }

@@ -31,7 +31,7 @@ final class FixtureVerbsProvenTest extends TestCase
 {
     private const string HOW_TO_FIX = 'Prove each verb by a test of the fixture itself:';
 
-    private const string REGISTRAR = 'Fixtures.php';
+    private const string REGISTRAR = 'FixtureCatalogue.php';
 
     /**
      * The subjects the test journal opens a scope on, each verb of which a test must use.
@@ -54,7 +54,7 @@ final class FixtureVerbsProvenTest extends TestCase
         $journalCalls = self::journalCallsIn($journalTests);
         $unproven = $this->unprovenOf(Reflector::of(TestJournal::class), $journalCalls);
 
-        foreach (glob(base_path('domain/*/tests/Fixtures/*Fixtures.php')) ?: [] as $file) {
+        foreach (glob(base_path('domain/*/tests/Fixtures/*FixtureCatalogue.php')) ?: [] as $file) {
             if (basename($file) === self::REGISTRAR) {
                 continue;
             }

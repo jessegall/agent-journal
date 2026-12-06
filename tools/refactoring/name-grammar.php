@@ -679,14 +679,16 @@ function questionFault(DeclaredName $declared, array $verbs): string|null
 
 /**
  * A class, interface or enum names one item, never a group: the value it holds (ScopeSource) or the role it plays
- * (ScopeSourceValidator, ResolverRegistry), so its last word is never plural (owner 58490). A test is judged by its
- * subject, and a trait keeps a verb name.
+ * (ScopeSourceValidator, ResolverRegistry), so its last word is never plural. A test is judged by its
+ * subject, and a trait or an attribute keeps a verb name.
  */
 function pluralTypeFault(DeclaredName $declared): string|null
 {
     $isType = in_array($declared->declarationType, ['class', 'interface', 'enum'], true);
 
-    if (! $isType || str_ends_with($declared->name, 'Test')) {
+    $isAttribute = str_contains($declared->location, '/Attributes/');
+
+    if (! $isType || $isAttribute || str_ends_with($declared->name, 'Test')) {
         return null;
     }
 

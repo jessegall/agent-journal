@@ -18,7 +18,7 @@ final class StaticFactoryScanTest extends TestCase
     public function test_each_planted_shape_is_found_and_each_look_alike_left_alone(): void
     {
         $results = new StaticFactoryScan()->resultsIn(
-            ParsedFile::fromPath(dirname(__DIR__).'/Fixtures/StaticFactories/StaticFactoryUses.php'),
+            ParsedFile::fromPath(dirname(__DIR__).'/Fixtures/StaticFactories/StaticFactoryUse.php'),
         );
 
         $this->assertSame(

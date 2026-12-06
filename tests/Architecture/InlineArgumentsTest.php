@@ -34,9 +34,9 @@ final class InlineArgumentsTest extends TestCase
                 'CopyService:35',
                 'CopyService:69',
                 'CopyService:77',
-                'StartedStates:33',
-                'StartedStates:38',
-                'StartedStates:48',
+                'StartedState:33',
+                'StartedState:38',
+                'StartedState:48',
             ],
             array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found),
         );

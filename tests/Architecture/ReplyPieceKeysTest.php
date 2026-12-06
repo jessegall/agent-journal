@@ -28,7 +28,7 @@ final class ReplyPieceKeysTest extends TestCase
 
     public function test_an_unknown_key_and_words_put_together_are_found(): void
     {
-        $fixture = self::FIXTURES.'/StrayLines.php';
+        $fixture = self::FIXTURES.'/StrayLine.php';
 
         $this->assertSame(["{$fixture}:26", "{$fixture}:27"], $this->strayIn([base_path(self::FIXTURES)]));
     }

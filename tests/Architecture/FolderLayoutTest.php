@@ -48,7 +48,7 @@ final class FolderLayoutTest extends TestCase
 
         $this->assertSame(['Gardening'], $roots->misplaced(['Models', 'Gardening'], [], []));
         $this->assertNoResults($roots->misplaced(['Models'], [], []));
-        $this->assertSame(['Loose.php'], $roots->misplaced([], ['CoreCommands.php', 'Loose.php'], LayoutRootList::coreRootFiles()));
+        $this->assertSame(['Loose.php'], $roots->misplaced([], ['CoreCommandCatalogue.php', 'Loose.php'], LayoutRootList::coreRootFiles()));
     }
 
     /**

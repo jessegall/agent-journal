@@ -29,20 +29,21 @@ final class RequestDocumentFeedbackPageControllerRequestFeedbackPostTest extends
 
     protected function arrange(TestJournal $journal): RouteCall
     {
-        return $this->requestFeedback($journal, [], 'doc 1');
+        return $this->requestFeedback($journal, [], '');
     }
 
     public function test_feedback_on_lines_names_the_lines_in_the_message(): void
     {
         $this->assertReachedAndDispatchesItsCommands(
-            $this->requestFeedback($this->journal, ['first_line' => 2, 'last_line' => 3], 'lines 2-3 of doc 1'),
+            $this->requestFeedback($this->journal, ['first_line' => 2, 'last_line' => 3], 'lines 2-3 of '),
         );
     }
 
     /**
      * @param  array<string, int>  $lines
+     * @param  string  $part  the part of the document asked about, written before its name
      */
-    private function requestFeedback(TestJournal $journal, array $lines, string $subject): RouteCall
+    private function requestFeedback(TestJournal $journal, array $lines, string $part): RouteCall
     {
         $journal->owner();
 
@@ -58,7 +59,7 @@ final class RequestDocumentFeedbackPageControllerRequestFeedbackPostTest extends
             ->reply(StartChatCommand::class, strtolower((string) Str::ulid()))
             ->expects(StartChatCommand::class, [
                 'title' => null,
-                'firstMessage' => "Please give me feedback on {$subject}.",
+                'firstMessage' => "Please give me feedback on {$part}doc {$document->number}.",
             ]);
     }
 }

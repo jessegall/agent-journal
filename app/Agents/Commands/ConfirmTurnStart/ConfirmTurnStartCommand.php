@@ -9,7 +9,7 @@ use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Enums\CommandEntry;
 
 /**
- * @extends AgentCommand<null>
+ * @extends AgentCommand<bool>
  */
 #[CommandEntryAttribute(CommandEntry::DriverWorker)]
 final readonly class ConfirmTurnStartCommand extends AgentCommand
