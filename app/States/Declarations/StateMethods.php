@@ -21,6 +21,7 @@ use App\States\StateParticipant;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\ResolverFactory;
 use Generator;
 use PhpOption\None;
 use PhpOption\Option;
@@ -274,15 +275,24 @@ final class StateMethods
         return str_starts_with($name, 'on') && ctype_upper(substr($name, 2, 1));
     }
 
+    /**
+     * Whether the method takes its event first and, after it, only resolvers the engine builds for the event.
+     */
     private function hasRequiredArgument(ReflectedMethod $method): bool
     {
         $parameters = $method->parameters();
 
-        if (count($parameters) !== 1) {
+        if ($parameters === []) {
             return false;
         }
 
-        $parameter = $parameters[0];
+        $parameter = array_shift($parameters);
+
+        foreach ($parameters as $trailing) {
+            if (! ResolverFactory::isReaderParameter($trailing)) {
+                return false;
+            }
+        }
 
         return ! $parameter->allowsNull()
             && ! $parameter->isOptional()

@@ -66,6 +66,14 @@ final readonly class ResolverContext
     }
 
     /**
+     * What a state's event method knows when the resolvers it takes after its event read: the event itself.
+     */
+    public static function forEvent(object $event): self
+    {
+        return new self(['event' => $event], None::create(), None::create());
+    }
+
+    /**
      * What a page knows when its props read: who is signed in, the project selected, none for every project or none
      * chosen, and the page of records the request asks for.
      */

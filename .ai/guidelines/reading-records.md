@@ -64,3 +64,8 @@ Entity
 - One resolver parameter that needs other scopes states its full list, which replaces the class's for that parameter: `#[Scoped([AuthenticatedActor::class])]`, or `#[Scoped]` for none.
 - A scope takes its value from the running command when the handler is built (`ResolverContext::forCommand`): the command, who is signed in, and the project it targets. A value the entry does not hold refuses the read with `EntryValueRefused`; a read never falls back to every record.
 - Each catalogue scope applies itself with `restrict()`, through the subject's own predicate (`restrictToProject`, `restrictToActor` and the rest).
+
+## Pages and states
+
+- A page prop's resolver is built through `ResolverFactory` with the page's context (`ResolverContext::forPage`): who is signed in, the project selected (none for every project or none chosen) and the page of records asked for.
+- A state's event method may take resolvers after its event: `onSessionProjectAdmitted(SessionProjectAdmitted $event, SessionProjectResolver & RecordResolver $admission)`. The engine builds them for that event (`ResolverContext::forEvent`), inside the scopes the state class and the parameter declare.

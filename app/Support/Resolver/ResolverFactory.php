@@ -237,6 +237,41 @@ final class ResolverFactory
     }
 
     /**
+     * Whether the parameter is one the factory gives a reader: a subject in a shape, or a bare subject marked #[Locked].
+     */
+    public static function isReaderParameter(ReflectedParameter $parameter): bool
+    {
+        return self::readerSubjectOf($parameter)->isDefined();
+    }
+
+    /**
+     * The readers of a method's parameters after its first, by parameter name, inside the scopes its class declares and
+     * those parameters declare, with the values of the running entry: what a state's event method takes after its event.
+     *
+     * @param  class-string  $class
+     * @return array<string, Resolver<mixed>>
+     */
+    public static function readersAfterFirst(string $class, string $method, ResolverContext $context): array
+    {
+        $declaration = Reflector::of($class);
+        $declared = iterator_to_array($declaration->attributes(Scoped::class), false);
+        $scopes = new ClassScopes($declared);
+        $parameters = $declaration->method($method)->parameters();
+        array_shift($parameters);
+        $readers = [];
+
+        foreach ($parameters as $parameter) {
+            $reader = self::readerOf($parameter, $scopes, $context);
+
+            if ($reader->isDefined()) {
+                $readers[$parameter->name()] = $reader->get();
+            }
+        }
+
+        return $readers;
+    }
+
+    /**
      * The subject a parameter reads, when the class is built with a reader for it: a subject in a shape, or a bare
      * subject; none for a parameter marked #[Resolver] or of any other type.
      *

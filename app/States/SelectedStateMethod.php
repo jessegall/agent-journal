@@ -15,6 +15,8 @@ use App\States\Decisions\StateReplyDecision;
 use App\States\Declarations\StateMethod;
 use App\States\Exceptions\StateReplyRefused;
 use App\States\Frames\Frame;
+use App\Support\Resolver\ResolverContext;
+use App\Support\Resolver\ResolverFactory;
 use App\Support\Storage\Data\WalkStep;
 
 /**
@@ -40,9 +42,15 @@ final readonly class SelectedStateMethod
         return $input->replyBy($state);
     }
 
+    /**
+     * The method's reply to the event, given after it the resolvers it takes, built for this event.
+     */
     public function replyEvent(Event $event): mixed
     {
-        return $this->receiver->{$this->method->name}($event);
+        $context = ResolverContext::forEvent($event);
+        $readers = ResolverFactory::readersAfterFirst($this->receiver::class, $this->method->name, $context);
+
+        return $this->receiver->{$this->method->name}($event, ...$readers);
     }
 
     public function replyMoment(): mixed
