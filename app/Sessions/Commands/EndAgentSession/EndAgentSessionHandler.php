@@ -12,11 +12,12 @@ use App\Projects\Commands\ReleaseSessionProjects\ReleaseSessionProjectsCommand;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\CloseSessionStack\CloseSessionStackCommand;
 use App\Sessions\Commands\OpenSession\OpenSessionCommand;
-use App\Sessions\Models\SessionSwitch;
+use App\Sessions\Dtos\SessionOptions;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Carbon\CarbonImmutable;
 use Generator;
+use PhpOption\None;
 use PhpOption\Option;
 
 /**
@@ -58,8 +59,10 @@ final readonly class EndAgentSessionHandler implements CommandHandler
 
         $this->end($session);
 
-        foreach ($this->takenSwitchOf($session, $agent) as $switch) {
-            yield new OpenSessionCommand($agent->id, $switch->options());
+        $session->switch?->delete();
+
+        foreach ($this->successorOptions($session, $agent) as $options) {
+            yield new OpenSessionCommand($agent->id, $options);
         }
     }
 
@@ -78,14 +81,17 @@ final readonly class EndAgentSessionHandler implements CommandHandler
     }
 
     /**
-     * The switch that waited on the session, taken away; none when none waited or the agent is retired.
+     * What the session that follows runs on: what the waiting switch asked for, none when no switch waited or the
+     * agent is retired.
      *
-     * @return Option<SessionSwitch>
+     * @return Option<SessionOptions>
      */
-    private function takenSwitchOf(AgentSession $session, Agent $agent): Option
+    private function successorOptions(AgentSession $session, Agent $agent): Option
     {
-        $session->switch?->delete();
+        if ($agent->isRetired()) {
+            return None::create();
+        }
 
-        return Option::fromValue($session->switch)->filterNot($agent->isRetired(...));
+        return Option::fromValue($session->switch?->options());
     }
 }

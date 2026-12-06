@@ -7,9 +7,13 @@ namespace Domain\Tasks\Commands\RefreshTaskWait;
 use App\Projects\Exceptions\ModelMissing;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
+use Domain\Tasks\Contracts\TaskWaitRepository;
+use Domain\Tasks\Enums\TaskStartWaitEnd;
+use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\TaskStartWait;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Resolvers\TaskStartWaitResolver;
-use Domain\Tasks\Support\TaskStartWaitService;
+use Domain\Tasks\Support\TaskGraphLock;
 
 final readonly class RefreshTaskWaitHandler extends TaskCommandHandler
 {
@@ -25,7 +29,8 @@ final readonly class RefreshTaskWaitHandler extends TaskCommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private TaskStartWaitService $waits,
+        private TaskGraphLock $lock,
+        private TaskWaitRepository $waits,
 
     ) {}
 
@@ -37,6 +42,13 @@ final readonly class RefreshTaskWaitHandler extends TaskCommandHandler
      */
     public function handle(RefreshTaskWaitCommand $command): void
     {
-        $this->waits->review($this->wait->forAnyoneWithId($command->waitId)->resolve());
+        $wait = $this->wait->forAnyoneWithId($command->waitId)->resolve();
+        $task = $this->lock->lockForStart(TaskResolver::one($wait->task_id)->resolve());
+
+        match (true) {
+            $task->status === TaskStatus::Started => $wait->endWith(TaskStartWaitEnd::Started),
+            $task->status->hasEnded() => $wait->endWith(TaskStartWaitEnd::TaskEnded),
+            default => $wait->review($this->waits->waitsOf($task->id)->unmetTaskIds()),
+        };
     }
 }

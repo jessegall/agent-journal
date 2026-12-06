@@ -34,4 +34,17 @@ final class TaskWaitRelationship extends Dto
 
         return array_values($actors);
     }
+
+    /**
+     * The tasks it still waits for.
+     *
+     * @return list<string>
+     */
+    public function unmetTaskIds(): array
+    {
+        $unmet = array_filter($this->waitsFor, static fn (TaskWaitLink $link) => ! $link->isSatisfied);
+        $taskIds = array_map(static fn (TaskWaitLink $link) => $link->taskId, $unmet);
+
+        return array_values($taskIds);
+    }
 }
