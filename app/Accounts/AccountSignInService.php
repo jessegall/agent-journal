@@ -12,7 +12,9 @@ use App\Accounts\Jobs\WatchSignIn;
 use App\Accounts\Models\Account;
 use App\Accounts\Models\SignInAttempt;
 use App\Bus\AdvisoryLock;
-use App\Docker\Contracts\DockerService as Docker;
+use App\Docker\ContainerStarter;
+use App\Docker\Contracts\DockerApi;
+use App\Docker\Dtos\Container;
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\Mount;
 use App\Drivers\AgentImageService;
@@ -55,7 +57,8 @@ final readonly class AccountSignInService
         private DriverService $drivers,
         private AccountLoginService $logins,
         private AgentImageService $images,
-        private Docker $docker,
+        private DockerApi $docker,
+        private ContainerStarter $starter,
         private FileService $files,
         private AgentUserService $agentUser,
         private Dispatcher $jobs,
@@ -265,7 +268,7 @@ final readonly class AccountSignInService
     private function startLogin(SignInAttempt $attempt, ContainerSignIn $protocol): string
     {
         $containerName = $this->containerName($attempt);
-        $existing = $this->docker->inspectNamed($containerName);
+        $existing = $this->docker->findContainer($containerName);
 
         if ($existing !== null) {
             if (! $existing->hasLabel(self::ATTEMPT_LABEL, $attempt->id) || ! $existing->isAsStarted()) {
@@ -273,7 +276,7 @@ final readonly class AccountSignInService
             }
 
             if ($existing->state->isCreatedOnly()) {
-                $this->docker->startCreated($existing->id);
+                $this->docker->startContainer($existing->id);
             }
 
             return $existing->id;
@@ -295,7 +298,7 @@ final readonly class AccountSignInService
             $this->docker->buildImage($image);
         }
 
-        return $this->docker->startContainer(new ContainerStart(
+        return $this->starter->start(new ContainerStart(
             $imageName,
             $containerName,
             $protocol->command(),
@@ -364,7 +367,7 @@ final readonly class AccountSignInService
         if ($attempt->container_id !== null) {
             $this->docker->removeContainer($attempt->container_id);
         } elseif (! $attempt->method->isSecret()) {
-            $found = $this->docker->inspectNamed($this->containerName($attempt));
+            $found = $this->docker->findContainer($this->containerName($attempt));
 
             if ($found !== null && $found->hasLabel(self::ATTEMPT_LABEL, $attempt->id)) {
                 $this->docker->removeContainer($found->id);
@@ -420,22 +423,22 @@ final readonly class AccountSignInService
 
     private function watchContainer(SignInAttempt $attempt, ContainerSignIn $protocol, string $containerId): bool
     {
-        $output = $this->docker->outputOf($containerId);
+        $output = $this->docker->containerLogs($containerId);
         $challenge = $protocol->challengeFrom($output);
 
         if ($attempt->status === SignInStatus::Starting && $challenge !== null) {
             $attempt->showChallenge($challenge->address, $challenge->code);
         }
 
-        $exitCode = $this->docker->exitCodeOf($containerId);
+        $exitCode = $this->docker->inspectContainer($containerId)->state->endedExitCode();
 
-        if ($exitCode === null) {
+        if ($exitCode->isEmpty()) {
             $attempt->touch();
 
             return true;
         }
 
-        $this->finish($attempt, $exitCode === 0, $output);
+        $this->finish($attempt, $exitCode->get() === 0, $output);
 
         return false;
     }

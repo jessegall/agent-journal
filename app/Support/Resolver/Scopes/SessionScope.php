@@ -8,13 +8,12 @@ use App\Agents\Models\AgentSession;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Contracts\ScopeSource;
-use App\Support\Resolver\Contracts\SessionSubject;
 use App\Support\Resolver\Contracts\SourcedScope;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\Scopes\Concerns\RestrictsBySourceValue;
 
 /**
- * Keeps the records of the agent session its source gives.
+ * Keeps the records of the session its source gives, through the model's ofSession predicate.
  */
 final readonly class SessionScope implements SourcedScope
 {
@@ -22,9 +21,9 @@ final readonly class SessionScope implements SourcedScope
 
     public function __construct(public ScopeSource $source) {}
 
-    public function subjectContract(): string
+    public function predicate(): string
     {
-        return SessionSubject::class;
+        return 'ofSession';
     }
 
     public function acceptsSourceOf(string $model): bool
@@ -32,11 +31,8 @@ final readonly class SessionScope implements SourcedScope
         return Reflector::matchesType($model, AgentSession::class);
     }
 
-    public function restrict(JournalBuilder $query, string $subject, ResolverContext $context): void
+    public function restrict(JournalBuilder $query, ResolverContext $context): void
     {
-        /**
-         * @var class-string<SessionSubject> $subject the catalogue has checked it implements the contract
-         */
-        $this->restrictBySource($query, $context, 'string', $subject::restrictToSession(...));
+        $this->restrictBySource($query, $context, 'string');
     }
 }

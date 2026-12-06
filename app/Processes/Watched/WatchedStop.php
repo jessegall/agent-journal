@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Watched;
 
-use App\Docker\Contracts\DockerService as Docker;
+use App\Docker\Contracts\DockerApi;
 use App\Docker\Dtos\ExecStart;
 use App\Docker\Enums\GroupSignal;
 use App\Processes\Models\ProcessRun;
@@ -23,7 +23,7 @@ final class WatchedStop
     private bool $isKilled = false;
 
     public function __construct(
-        private readonly Docker $docker,
+        private readonly DockerApi $docker,
         private readonly ProcessRun $run,
         private readonly string $containerId,
         private readonly string $execId,
@@ -37,7 +37,7 @@ final class WatchedStop
         $group = $this->run->refresh()->process_group_id;
         $isWanted = $group !== null && $this->run->isStopRequested() && ! $this->isKilled;
 
-        if (! $isWanted || ! $this->docker->execState($this->execId)->isRunning) {
+        if (! $isWanted || ! $this->docker->inspectExec($this->execId)->isRunning) {
             return;
         }
 
@@ -57,6 +57,6 @@ final class WatchedStop
     private function signal(int $group, GroupSignal $signal): void
     {
         $signalExec = $this->docker->createExec($this->containerId, ExecStart::signalGroup($group, $signal));
-        $this->docker->runDetachedExec($signalExec);
+        $this->docker->startDetachedExec($signalExec);
     }
 }

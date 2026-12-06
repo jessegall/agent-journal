@@ -4,32 +4,41 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Agents\Commands\BindAgentContainer\BindAgentContainerCommand;
+use App\Agents\Commands\ClaimContainerStart\ClaimContainerStartCommand;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
-use App\Docker\Contracts\DockerService as Docker;
+use App\Bus\Contracts\JournalCommandDispatcher;
+use App\Bus\Contracts\PipelineRunner;
+use App\Bus\Enums\CommandEntry;
+use App\Docker\ContainerOwnership;
+use App\Docker\ContainerStarter;
+use App\Docker\Contracts\DockerApi;
+use App\Docker\DockerRequestDeadline;
 use App\Docker\Dtos\Container;
 use App\Docker\Dtos\ContainerInspection;
 use App\Docker\Dtos\ContainerStart;
-use App\Docker\Dtos\ContainerSummary;
+use App\Docker\Dtos\CreatedContainer;
 use App\Docker\Dtos\Mount;
 use App\Docker\Exceptions\ImageBuildFailed;
 use App\Docker\Exceptions\MountsRefused;
 use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Dtos\RunExit;
+use App\Drivers\Enums\AgentContainerAccess;
+use App\Drivers\Pipelines\PrepareAgentContainerPipeline;
 use App\Projects\Dtos\ProjectMountConfiguration;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Project\ProjectService;
-use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Models\SessionTurn;
+use App\Sessions\SessionDriverLock;
 use App\Sessions\SessionTokenService;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Resolver\Attributes\Resolver;
-use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use PhpOption\None;
 use PhpOption\Option;
@@ -78,11 +87,18 @@ final readonly class AgentContainerService
     ];
 
     public function __construct(
-        private Docker $docker,
+        private DockerApi $docker,
         private AgentImageService $images,
         private SessionTokenService $tokens,
         private ProjectService $projects,
         private FileService $files,
+        private PipelineRunner $pipelines,
+        private ContainerStarter $starter,
+        private AgentContainerPreparation $preparation,
+        private DockerRequestDeadline $deadline,
+        private SessionDriverLock $locks,
+        private JournalCommandDispatcher $commands,
+        private ContainerOwnership $ownership,
         #[Config('journal.docker.journal_address')]
         private string $journalAddress,
         #[Config('journal.accounts.root')]
@@ -91,8 +107,6 @@ final readonly class AgentContainerService
         private string $sessionSkills,
         #[Resolver]
         private SessionTurnResolver $sessionTurnResolver,
-        #[Resolver]
-        private AgentSessionResolver $agentSessionResolver,
     ) {}
 
     /**
@@ -103,10 +117,31 @@ final readonly class AgentContainerService
      * @throws ImageBuildFailed when the driver's image cannot be built
      * @throws MountsRefused when Docker refuses the container's mounts
      */
-    public function run(ContainerDriver $driver, AgentSession $session, SessionTurn $turn): string
-    {
-        $exportLock = FilePath::in(RootFolder::Project, 'project-exports/start.lock');
-        $container = $this->files->sharedLocked($exportLock, fn () => $this->containerOf($driver, $session, $turn));
+    public function run(
+        ContainerDriver $driver,
+        AgentSession $session,
+        SessionTurn $turn,
+        AgentContainerAccess $access,
+    ): string {
+        $this->preparation->assertAvailable($session->id);
+
+        return $this->deadline->duringDispatch(fn () => $this->startTurn($driver, $session, $turn, $access));
+    }
+
+    private function startTurn(
+        ContainerDriver $driver,
+        AgentSession $session,
+        SessionTurn $turn,
+        AgentContainerAccess $access,
+    ): string {
+        $plan = $this->withExportLock(fn () => $this->plan($driver, $session, $turn, $access));
+        $container = $this->preparation->untilBound(
+            $session->id,
+            fn () => $this->prepareLocked($plan),
+            fn (Container $made) => $this->bind($turn, $made),
+        );
+
+        $this->startOrObserve($plan, $container);
 
         return $container->id;
     }
@@ -123,17 +158,18 @@ final readonly class AgentContainerService
             return None::create();
         }
 
-        $exitCode = $this->docker->exitCodeOf($turn->container_id);
+        $state = $this->docker->inspectContainer($turn->container_id)->state;
+        $exitCode = $state->endedExitCode();
 
-        if ($exitCode === null) {
+        if ($exitCode->isEmpty()) {
             return None::create();
         }
 
-        if ($exitCode === 0) {
+        if ($exitCode->get() === 0) {
             return Some::create(RunExit::clean());
         }
 
-        $output = $this->docker->outputOf($turn->container_id);
+        $output = $this->docker->containerLogs($turn->container_id);
 
         $failure = self::lastLineOf($output);
 
@@ -150,9 +186,9 @@ final readonly class AgentContainerService
 
         if ($starting->isDefined()) {
             $turn = $starting->get();
-            $found = $this->docker->inspectNamed($turn->container_name);
+            $found = $this->docker->findContainer($turn->container_name);
 
-            if ($found !== null && $found->hasLabel(self::TURN_LABEL, $turn->id)) {
+            if ($found !== null && $found->isRunning() && $this->belongsToTurn($found, $turn)) {
                 $this->docker->stopContainer($found->id);
             }
         }
@@ -169,10 +205,15 @@ final readonly class AgentContainerService
      */
     public function workContainerOf(ContainerDriver $driver, AgentSession $session): Container
     {
-        $name = self::workContainerName($session);
-        $found = $this->docker->inspectNamed($name);
+        return $this->locks->within($session->id, fn () => $this->prepareWork($driver, $session));
+    }
 
-        if ($found !== null && $this->docker->isRunning($found->id)) {
+    private function prepareWork(ContainerDriver $driver, AgentSession $session): Container
+    {
+        $name = self::workContainerName($session);
+        $found = $this->docker->findContainer($name);
+
+        if ($found !== null && $this->docker->inspectContainer($found->id)->isRunning()) {
             return new Container($found->id, $name);
         }
 
@@ -183,7 +224,9 @@ final readonly class AgentContainerService
         $image = $this->images->prepare($driver);
         $this->docker->buildImage($image);
 
-        return $this->docker->startContainer($this->workStartOf($driver, $session, $name));
+        $start = $this->workStartOf($driver, $session, $name);
+
+        return $this->startContainer($this->ownership->mark($start));
     }
 
     /**
@@ -195,7 +238,13 @@ final readonly class AgentContainerService
             return;
         }
 
-        $found = $this->docker->inspectNamed(self::workContainerName($session));
+        $this->locks->within($session->id, fn () => $this->removeWork($session));
+    }
+
+    private function removeWork(AgentSession $session): void
+    {
+        $name = self::workContainerName($session);
+        $found = $this->docker->findContainer($name);
 
         if ($found === null || ! $found->hasLabel(self::WORK_LABEL, $session->id)) {
             return;
@@ -205,27 +254,13 @@ final readonly class AgentContainerService
     }
 
     /**
-     * Removes every agent container an hour old whose session does not run here, such as one a session of another
-     * journal on the same engine left behind; a younger one may belong to a session still starting.
-     */
-    public function removeLeftBehind(CarbonImmutable $now): void
-    {
-        $madeBefore = $now->subHour()->getTimestamp();
-
-        foreach ($this->docker->containers() as $container) {
-            if ($this->isLeftBehind($container, $madeBefore)) {
-                $this->docker->removeContainer($container->id);
-            }
-        }
-    }
-
-    /**
      * Kills the turn's container at once; a turn that started none has no run to end.
      */
     public function endRun(SessionTurn $turn): void
     {
         if ($turn->container_id !== null) {
-            $this->docker->killContainer($turn->container_id);
+            $containerId = $turn->container_id;
+            $this->locks->within($turn->session_id, fn () => $this->docker->killContainer($containerId));
         }
     }
 
@@ -250,14 +285,12 @@ final readonly class AgentContainerService
 
         $start = $this->startOf($driver, $run, $turnId, $name, $journalToken, $projects);
 
-        return $this->docker->startContainer($start);
+        return $this->startContainer($start);
     }
 
     public function startDigest(ContainerDriver $driver, AgentSession $session, SessionTurn $turn): string
     {
-        $exportLock = FilePath::in(RootFolder::Project, 'project-exports/start.lock');
-
-        return $this->files->sharedLocked($exportLock, fn () => $this->plannedStart($driver, $session, $turn, '')->digest());
+        return $this->withExportLock(fn () => $this->plannedStart($driver, $session, $turn, '')->digest());
     }
 
     /**
@@ -374,90 +407,129 @@ final readonly class AgentContainerService
         return new Mount("{$this->sessionSkills}/{$run->session}", $driver->skillsFolder(), true);
     }
 
-    /**
-     * The turn's container: the one an earlier try left under its name, else a new one.
-     *
-     * @throws StartRefused when the container under the turn's name belongs to something else
-     */
-    private function containerOf(ContainerDriver $driver, AgentSession $session, SessionTurn $turn): Container
-    {
-        $found = $this->docker->inspectNamed($turn->container_name);
-
-        if ($found === null) {
-            return $this->newRun($driver, $session, $turn);
-        }
-
-        return $this->adopted($found, $driver, $session, $turn);
-    }
-
-    /**
-     * @throws StartRefused when the container under the turn's name belongs to something else
-     */
-    private function adopted(
-        ContainerInspection $found,
+    private function plan(
         ContainerDriver $driver,
         AgentSession $session,
         SessionTurn $turn,
-    ): Container {
-        if (! $found->hasLabel(self::TURN_LABEL, $turn->id)
-            || ! $found->hasLabel(self::SESSION_LABEL, $session->id)) {
-            throw StartRefused::foreignContainer($turn->container_name);
+        AgentContainerAccess $access,
+    ): AgentContainerPlan {
+        try {
+            $token = $this->tokens->tokenForTurn($turn);
+            $start = $this->plannedStart($driver, $session, $turn, $token);
+        } catch (ProjectFolderRefused $refusal) {
+            $this->stopChangedTurn($turn);
+
+            throw $refusal;
         }
 
-        $digest = $turn->container_start_digest;
-
-        if ($digest === null || ! $found->matchesStart($digest)) {
-            $this->refuseChanged($found, $turn);
-        }
-
-        if ($found->state->isCreatedOnly()) {
-            try {
-                $current = $this->plannedStart($driver, $session, $turn, '')->digest();
-            } catch (ProjectFolderRefused $refusal) {
-                $this->docker->removeContainer($found->id);
-
-                throw $refusal;
-            }
-
-            if ($current !== $digest) {
-                $this->refuseChanged($found, $turn);
-            }
-
-            $this->docker->startCreated($found->id);
-        }
-
-        $containerName = $turn->asResource()->containerName;
-
-        return new Container($found->id, $containerName);
+        return new AgentContainerPlan($driver, $session, $turn, $start, $access);
     }
 
-    private function refuseChanged(ContainerInspection $found, SessionTurn $turn): never
+    private function stopChangedTurn(SessionTurn $turn): void
     {
-        if ($found->state->isCreatedOnly()) {
-            $this->docker->removeContainer($found->id);
-        } else {
+        $found = $this->docker->findContainer($turn->container_id ?? $turn->container_name);
+
+        if ($found !== null && $found->isRunning() && $this->belongsToTurn($found, $turn)) {
             $this->docker->stopContainer($found->id);
         }
+    }
 
-        throw StartRefused::changedContainer($turn->container_name);
+    private function prepareLocked(AgentContainerPlan $plan): Container
+    {
+        return $this->withExportLock(fn () => $this->prepare($plan));
+    }
+
+    private function prepare(AgentContainerPlan $plan): Container
+    {
+        $prepared = $this->pipelines->run(PrepareAgentContainerPipeline::class, $plan, CreatedContainer::class);
+
+        return $prepared->container;
+    }
+
+    private function startContainer(ContainerStart $start): Container
+    {
+        return $this->starter->start($start);
+    }
+
+    private function bind(SessionTurn $turn, Container $made): bool
+    {
+        $command = new BindAgentContainerCommand($turn->id, $made->id);
+
+        return $this->commands->runAsJournal(CommandEntry::DriverWorker, 'turn preparation', $command)->get();
+    }
+
+    private function startOrObserve(AgentContainerPlan $plan, Container $container): void
+    {
+        $turn = $plan->turn;
+        $found = $plan->inspection();
+
+        if ($found !== null && ($found->isRunning() || $found->state->hasExited())) {
+            return;
+        }
+
+        if ($found !== null && ! $this->canStartBorrowed($found, $turn)) {
+            throw TurnStartUncertain::forTurn($turn->id, 'its prior container start could not be established');
+        }
+
+        $claim = new ClaimContainerStartCommand($turn->id, $container->id);
+        $claimed = $this->commands->runAsJournal(CommandEntry::DriverWorker, 'turn preparation', $claim)->get();
+
+        if (! $claimed) {
+            throw TurnStartUncertain::forTurn($turn->id, 'no first container start claim was committed');
+        }
+
+        $this->withExportLock(fn () => $this->expose($plan, $container));
+    }
+
+    private function canStartBorrowed(ContainerInspection $found, SessionTurn $turn): bool
+    {
+        $labels = $found->config->labels;
+
+        if (! $found->state->isCreatedOnly() || ! $this->ownership->hasCreatorOperation($found)) {
+            return false;
+        }
+
+        if (isset($labels[ContainerOwnership::INSTALLATION])) {
+            return $this->ownership->hasScope($labels) && $this->ownership->isVerified();
+        }
+
+        return $turn->container_id === $found->id;
+    }
+
+    private function expose(AgentContainerPlan $plan, Container $container): void
+    {
+        $turn = $plan->turn;
+        $current = $this->plannedStart($plan->driver, $plan->session, $turn, '');
+        $turn->assertContainerStart($current->digest());
+        $found = $this->docker->findContainer($container->id);
+
+        if ($found === null || $found->id !== $container->id || ! $this->belongsToTurn($found, $turn)
+            || ! $found->state->isCreatedOnly() || ! $found->matchesStart($current->digest())) {
+            throw TurnStartUncertain::forTurn($turn->id, 'the bound container changed before starting');
+        }
+
+        $this->locks->assertHeld($turn->session_id);
+
+        $this->docker->startContainer($container->id);
+    }
+
+    private function belongsToTurn(ContainerInspection $found, SessionTurn $turn): bool
+    {
+        return $found->hasLabel(self::TURN_LABEL, $turn->id)
+            && $found->hasLabel(self::SESSION_LABEL, $turn->session_id);
     }
 
     /**
-     * A new container for the turn: the first run of a session starts its native session; every later run continues it
-     * with a fresh token, so only the current run's hooks reach the journal.
+     * @template TResult
+     *
+     * @param  \Closure(): TResult  $work
+     * @return TResult
      */
-    private function newRun(ContainerDriver $driver, AgentSession $session, SessionTurn $turn): Container
+    private function withExportLock(\Closure $work): mixed
     {
-        $plan = $this->plannedStart($driver, $session, $turn, '');
-        $turn->assertContainerStart($plan->digest());
+        $lock = FilePath::in(RootFolder::Project, 'project-exports/start.lock');
 
-        $image = $this->images->prepare($driver);
-        $this->docker->buildImage($image);
-
-        $token = $this->tokens->tokenForTurn($turn);
-        $start = $plan->withEnvironmentEntry('JOURNAL_TOKEN', $token);
-
-        return $this->docker->startContainer($start);
+        return $this->files->sharedLocked($lock, $work);
     }
 
     private function plannedStart(
@@ -540,17 +612,6 @@ final readonly class AgentContainerService
         }
 
         return $lines[count($lines) - 1];
-    }
-
-    private function isLeftBehind(ContainerSummary $container, int $madeBefore): bool
-    {
-        $isAgentContainer = array_key_exists(self::SESSION_LABEL, $container->labels);
-
-        if (! $isAgentContainer || $container->created > $madeBefore) {
-            return false;
-        }
-
-        return ! $this->agentSessionResolver->isRunningWithId($container->labels[self::SESSION_LABEL])->resolve();
     }
 
     private static function mountDigestOf(ProjectMountConfiguration $project): string

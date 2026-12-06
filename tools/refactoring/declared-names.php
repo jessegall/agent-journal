@@ -34,8 +34,7 @@ require_once __DIR__.'/name-grammar.php';
  */
 final readonly class DeclaredName
 {
-    /** @var list<string> */
-    public array $words;
+    private string $wordList;
 
     public function __construct(
         public string $declarationType,
@@ -45,12 +44,18 @@ final readonly class DeclaredName
         // The full name of the type a type or member name belongs to, which the renamers take; none for a local name.
         public string $owner = '',
     ) {
-        $this->words = wordsOf($name);
+        $this->wordList = implode(' ', wordsOf($name));
+    }
+
+    /** @return list<string> */
+    public function words(): array
+    {
+        return $this->wordList === '' ? [] : explode(' ', $this->wordList);
     }
 
     public function firstWord(): string
     {
-        return $this->words[0] ?? '';
+        return substr($this->wordList, 0, strcspn($this->wordList, ' '));
     }
 }
 

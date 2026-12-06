@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts\ListPage;
 
-use App\Http\Contracts\LivePageValueMarker;
+use App\Http\Contracts\LiveValueMarker;
 use App\Http\ListPage\ItemQuery;
 use App\Http\LiveEventList;
 use App\Http\Pages\ChildPages\Contracts\ChildPageProvider;
@@ -54,8 +54,8 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
     #[Hidden, FromContainer(Request::class)]
     public Request $layoutRequest;
 
-    #[Hidden, FromContainer(LivePageValueMarker::class)]
-    public LivePageValueMarker $layoutLive;
+    #[Hidden, FromContainer(LiveValueMarker::class)]
+    public LiveValueMarker $layoutLive;
 
     #[Computed]
     public LiveProp|ListPageLayoutData $layout {

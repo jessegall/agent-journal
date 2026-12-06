@@ -83,9 +83,9 @@ final class EventOwnerTest extends TestCase
             self::FIXTURES.'/Handlers/FinishFixtureHandler.php:21',
             self::FIXTURES.'/Handlers/ReplyFixtureHandler.php:21',
             self::FIXTURES.'/Models/FixtureTask.php:43',
-            self::FIXTURES.'/Senders/OtherSenders.php:20',
-            self::FIXTURES.'/Senders/OtherSenders.php:26',
-            self::FIXTURES.'/Senders/OtherSenders.php:31',
+            self::FIXTURES.'/Senders/OtherSender.php:20',
+            self::FIXTURES.'/Senders/OtherSender.php:26',
+            self::FIXTURES.'/Senders/OtherSender.php:31',
             'FixtureHeld:',
         ], $locations);
     }

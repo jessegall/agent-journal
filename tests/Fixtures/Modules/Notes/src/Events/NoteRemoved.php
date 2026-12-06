@@ -6,13 +6,13 @@ namespace Tests\Fixtures\Modules\Notes\Events;
 
 use App\Bus\Results\DefersUntilCommit;
 use App\States\Contracts\Events\Event;
-use Domain\Chat\Contracts\RecordDeleted;
+use App\Records\Contracts\RecordFact;
 use Tests\Fixtures\Modules\Notes\Models\Note;
 
 /**
  * A note was deleted for good, after the deletion committed.
  */
-final readonly class NoteRemoved implements Event, RecordDeleted
+final readonly class NoteRemoved implements Event, RecordFact
 {
     use DefersUntilCommit;
 

@@ -1,3 +1,4 @@
+import { projectConnection } from "@components/projects/projectConnection.fixture";
 import { describe, expect, it, vi } from "vitest";
 import { reactive } from "vue";
 import type { AppContextData, DriverLookData, InstallationData, ViewerData } from "@/generated/types/all";
@@ -16,7 +17,7 @@ const page = reactive<{
 }>({
     flash: {},
     props: {
-        installation: { name: "Journal", version: "012345678", host: "journal.example.com", isHosted: true, isDevelopment: false },
+        installation: { name: "Journal", version: "012345678", host: "journal.example.com", isHosted: true, isDevelopment: false, projectConnection },
         viewer: { type: "guest", canShare: false },
         drivers: [],
         projects: [],
@@ -50,7 +51,7 @@ describe("the app context", () => {
         const context = useAppContext();
 
         page.props.viewer = { type: "owner", id: "user-1", name: "Owner", canShare: true };
-        page.props.installation = { name: "Renamed journal", version: "012345678", host: "journal.example.com", isHosted: true, isDevelopment: false };
+        page.props.installation = { name: "Renamed journal", version: "012345678", host: "journal.example.com", isHosted: true, isDevelopment: false, projectConnection };
         page.props.navigation = { items: [], groups: [], current: [] };
 
         expect(context.viewer.value.id).toBe("user-1");

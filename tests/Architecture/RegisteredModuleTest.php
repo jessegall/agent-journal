@@ -69,7 +69,7 @@ final class RegisteredModuleTest extends TestCase
 
     public function test_the_module_and_the_domains_are_judged_in_both_directions(): void
     {
-        $plansFile = base_path('domain/Plans/src/UsesNotes.php');
+        $plansFile = base_path('domain/Plans/src/UsesNoteList.php');
         $notesFile = $this->registry()->get('Notes')->folder.'/UsesTasks.php';
 
         $names = $this->boundaryChecker()->violations([

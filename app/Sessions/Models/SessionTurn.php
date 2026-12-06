@@ -9,7 +9,7 @@ use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\Linkable;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
-use App\Sessions\Events\SessionTurnContainerReserved;
+use App\Sessions\Events\AgentContainerReserved;
 use App\Sessions\Events\SessionTurnPromptAccepted;
 use App\Sessions\Events\SessionTurnRecorded;
 use App\Sessions\Events\SessionTurnStartClaimed;
@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\Builder;
  * claim, so a repeated or racing reservation leaves exactly one durable winner, and the attempt's container is named
  * by the request for every try.
  *
+ * @property CarbonImmutable|null $start_claimed_at
  * @property CarbonImmutable|null $launch_claimed_at
  * @property string|null $credential_folder
  * @property CarbonImmutable|null $last_watched_at
@@ -64,6 +65,7 @@ final class SessionTurn extends JournalModel
             'status' => SessionTurnStatus::class,
             'prompt_accepted_at' => 'immutable_datetime',
             'launch_claimed_at' => 'immutable_datetime',
+            'start_claimed_at' => 'immutable_datetime',
             'last_watched_at' => 'immutable_datetime',
         ];
     }
@@ -97,7 +99,42 @@ final class SessionTurn extends JournalModel
     {
         $this->container_start_digest = $digest;
         $this->saveAndAssert();
-        $this->raise(new SessionTurnContainerReserved($this->id, $this->session_id));
+        $this->raise(new AgentContainerReserved($this->id, $this->session_id));
+    }
+
+    /**
+     * Binds the reserved turn to the container made for it, once; binding the same container again answers yes.
+     */
+    public function bindContainer(string $containerId): bool
+    {
+        if ($this->status !== SessionTurnStatus::Reserved || $this->container_start_digest === null) {
+            return false;
+        }
+
+        if ($this->container_id !== null) {
+            return $this->container_id === $containerId;
+        }
+
+        $this->container_id = $containerId;
+        $this->saveAndAssert();
+
+        return true;
+    }
+
+    /**
+     * Claims the one start of the bound container, so only the first claim for it starts the container.
+     */
+    public function claimContainerStart(string $containerId): bool
+    {
+        if ($this->status !== SessionTurnStatus::Reserved || $this->container_id !== $containerId
+            || $this->start_claimed_at !== null || $this->prompt_accepted_at !== null) {
+            return false;
+        }
+
+        $this->start_claimed_at = CarbonImmutable::now();
+        $this->saveAndAssert();
+
+        return true;
     }
 
     /**

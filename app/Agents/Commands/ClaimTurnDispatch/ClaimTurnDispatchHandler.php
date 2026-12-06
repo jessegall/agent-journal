@@ -9,7 +9,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Sessions\Models\TurnDispatch;
 use App\Support\Resolver\Attributes\Locked;
-use App\Support\Resolver\ReadLock;
+use App\Support\Resolver\Enums\ReadLock;
 use PhpOption\Option;
 
 final readonly class ClaimTurnDispatchHandler implements CommandHandler

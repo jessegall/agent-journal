@@ -6,6 +6,7 @@ namespace App\Support\Resolver;
 
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\Scope;
+use App\Support\Resolver\Enums\ReadLock;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -59,7 +60,7 @@ final readonly class ReadRestriction
     public function restrict(JournalBuilder $query, string $subject): JournalBuilder
     {
         foreach ($this->scopes as $scope) {
-            $scope->restrict($query, $subject, $this->context->get());
+            $scope->restrict($query, $this->context->get());
         }
 
         return $query;

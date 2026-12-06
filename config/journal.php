@@ -330,11 +330,14 @@ return [
         'faults' => 'storage/installation/faults.json',
         'update' => 'storage/installation/update.json',
         // The request the updater reads to reset the installation as new; nothing else writes this file.
-        'factory_reset' => 'storage/installation/factory-reset-requested',
+        'factory_reset' => 'storage/installation/reset/requested',
+        'factory_reset_account' => 'storage/installation/reset/account',
         'service_logs' => 'storage/installation/service-logs',
     ],
 
     'docker' => [
+        'installation_id' => env('JOURNAL_INSTALLATION_ID', ''),
+        'daemon_id' => env('JOURNAL_DOCKER_DAEMON_ID', ''),
         /*
         |--------------------------------------------------------------------------
         | Docker

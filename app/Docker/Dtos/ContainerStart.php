@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Docker\Dtos;
 
+use App\Docker\Exceptions\MountsRefused;
 use App\Docker\Support\ContainerDescriptor;
 use Spatie\LaravelData\Dto;
 
@@ -68,6 +69,22 @@ final class ContainerStart extends Dto
         ];
 
         return clone ($this, ['environment' => $environment]);
+    }
+
+    /** @param array<string, string> $labels */
+    public function withLabels(array $labels): self
+    {
+        return clone ($this, ['labels' => [...$this->labels, ...$labels]]);
+    }
+
+    public function assertMounts(Container $container, ContainerInspection $inspection): void
+    {
+        $reported = $inspection->mounts;
+        $matches = array_all($this->mounts, fn (Mount $mount) => array_any($reported, $mount->isReportedAs(...)));
+
+        if (count($reported) !== count($this->mounts) || ! $matches) {
+            throw MountsRefused::forContainer($container->name);
+        }
     }
 
     /**

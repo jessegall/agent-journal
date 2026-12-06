@@ -35,13 +35,15 @@ final readonly class PublicationChunker
             $lastLine = $firstLine;
         }
 
+        $firstLine = $arguments->wholeNumberOr('line_start', 1);
+
         if ($section !== null) {
             $selected = $body->sectionBy($section);
             $firstLine = $selected->firstLine;
             $lastLine = $selected->lastLine;
         }
 
-        return $position->lines($firstLine, $lastLine, $offset);
+        return $position->lines($firstLine, $lastLine, $arguments->wholeNumberOr('character_offset', 0));
     }
 
     /**

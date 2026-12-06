@@ -50,7 +50,7 @@ final class ActorCategoryRuleTest extends TestCase
 
     public function test_the_scan_finds_predicates_that_choose_behaviour_and_leaves_identity_matching(): void
     {
-        $fixture = dirname(__DIR__).'/Fixtures/Architecture/ActorCategory/ActorChoices.php';
+        $fixture = dirname(__DIR__).'/Fixtures/Architecture/ActorCategory/ActorChoice.php';
         $results = ScanCache::findings(new ActorCategoryScan(), [$fixture]);
 
         $this->assertSame(["{$fixture}:13", "{$fixture}:17", "{$fixture}:21", "{$fixture}:26"], self::locationsOf($results));

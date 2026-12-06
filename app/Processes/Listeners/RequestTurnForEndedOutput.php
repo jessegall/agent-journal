@@ -6,6 +6,7 @@ namespace App\Processes\Listeners;
 
 use App\Actors\AttentionOrigin;
 use App\Actors\Contracts\ActorAttention;
+use App\Actors\Enums\ActorAbility;
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
 use App\Processes\Events\RunOutcomeRecorded;
@@ -33,7 +34,7 @@ final readonly class RequestTurnForEndedOutput implements Listener
         $run = $this->processRunResolver->forAnyoneWithId($event->runId)->one()->resolve();
         $actor = $run->owningActor();
 
-        if ($actor->isAgent() && $this->processOutputResolver->hasMovedOnFor($run->id)->resolve()) {
+        if (ActorAbility::WorksInSessions->isHeldBy($actor) && $this->processOutputResolver->hasMovedOnFor($run->id)->resolve()) {
             $this->attention->request($actor, AttentionOrigin::output($event->runId, $event->attemptId));
         }
     }

@@ -13,6 +13,7 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Profiles\ProfileRevisionRetirementResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\SessionTurn;
+use App\Sessions\SessionDriverLock;
 use App\Skills\SessionSkillService;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver;
@@ -21,6 +22,7 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
 {
     public function __construct(
         private SessionSkillService $skills,
+        private SessionDriverLock $locks,
         private DriverService $drivers,
         #[Resolver]
         private SessionTurnResolver $sessionTurnResolver,
@@ -44,6 +46,7 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
      */
     private function isClaimedFor(SessionTurn $turn): bool
     {
+        $this->locks->assertHeld($turn->session_id);
         $session = $this->agentSessionResolver->oneById($turn->session_id)->resolve();
         $locked = $this->sessionTurnResolver->reservedWithId($turn->id)->locked()->optional()->resolve();
 

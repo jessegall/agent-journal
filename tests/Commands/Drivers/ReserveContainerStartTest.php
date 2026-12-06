@@ -27,15 +27,20 @@ final class ReserveContainerStartTest extends TestCase
         $request = TurnRequest::forSession($session, 'Review the draft.', []);
 
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
-        $command = new ReserveContainerStartCommand($request->id);
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'container start reservation', $command);
+        $command = new ReserveContainerStartCommand($request->id, hash('sha256', 'descriptor'));
+        $this->journal->withSessionDriverLock($session, function () use ($command): void {
+            $this->journal->runAsJournal(CommandEntry::DriverWorker, 'container start reservation', $command);
+        });
 
         $turn = SessionTurnResolver::optionalById($request->id)->resolve()->getOrElse(null) ?? $this->fail('No turn was reserved.');
         $digest = $turn->container_start_digest;
         $this->assertIsString($digest);
         $this->assertSame(64, strlen($digest));
 
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'container start reservation', $command);
+        $changed = new ReserveContainerStartCommand($request->id, hash('sha256', 'changed'));
+        $this->journal->withSessionDriverLock($session, function () use ($changed): void {
+            $this->journal->runAsJournal(CommandEntry::DriverWorker, 'container start reservation', $changed);
+        });
 
         $this->assertSame($digest, $turn->refresh()->container_start_digest);
         $this->assertThrows(

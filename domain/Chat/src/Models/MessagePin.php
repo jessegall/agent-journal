@@ -93,6 +93,17 @@ final class MessagePin extends JournalModel
         $query->where('inbox_id', $inboxId)->where('message_id', $messageId);
     }
 
+    /**
+     * The pins of the message, in whichever inbox it is.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofMessageId(Builder $query, string $messageId): void
+    {
+        $query->where('message_id', $messageId);
+    }
+
     // ----------[ Scopes ]----------
 
     /**

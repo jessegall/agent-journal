@@ -6,7 +6,7 @@ namespace Domain\Tasks\Http;
 
 use App\Access\Dtos\InboxMemberAuthority;
 use App\Actors\Contracts\CurrentActor;
-use App\Http\Pages\AppContext\Contracts\ShellDataProvider;
+use App\Http\Pages\AppContext\Contracts\SharedPageDataProvider;
 use App\Http\Sharing\PanelReadProvider;
 use Domain\Tasks\Data\AgentTasksInput;
 use Domain\Tasks\Http\Loaders\AgentTasksLoader;
@@ -14,7 +14,7 @@ use Domain\Tasks\Http\Loaders\AgentTasksLoader;
 /**
  * Optional reads for Tasks's panels.
  */
-final readonly class TaskPanelReader implements ShellDataProvider
+final readonly class TaskPanelReader implements SharedPageDataProvider
 {
     public function __construct(
         private CurrentActor $actors,

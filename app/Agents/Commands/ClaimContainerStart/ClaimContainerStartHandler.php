@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Agents\Commands\ClaimContainerStart;
+
+use App\Agents\AgentContainerHandoff;
+use App\Bus\Contracts\CommandHandler;
+use App\Sessions\Models\SessionTurn;
+
+final readonly class ClaimContainerStartHandler implements CommandHandler
+{
+    public function __construct(private AgentContainerHandoff $handoff) {}
+
+    public function handle(ClaimContainerStartCommand $command): bool
+    {
+        return $this->handoff->run(
+            $command->turnId,
+            fn (SessionTurn $turn): bool => $turn->claimContainerStart($command->containerId),
+        );
+    }
+}

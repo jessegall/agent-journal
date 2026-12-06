@@ -5,12 +5,14 @@ import type { InjectionKey } from "vue";
 
 type ChatRead = Pick<
     ReloadOptions,
-    "only" | "reset" | "data" | "onStart" | "onCancelToken" | "onSuccess" | "onHttpException" | "onNetworkError"
-> & { onFinish?: () => void };
+    "only" | "reset" | "onStart" | "onCancelToken" | "onSuccess" | "onHttpException" | "onNetworkError"
+> & { data?: Exclude<RequestPayload, FormData>; onFinish?: () => void };
 
-const chatReload: InjectionKey<(read: ChatRead) => void> = Symbol("chat reload");
+export type ChatReload = (read: ChatRead) => void;
 
-export function provideChatReload(): void {
+const chatReload: InjectionKey<ChatReload> = Symbol("chat reload");
+
+export function provideChatReload(): ChatReload {
     const queued: ChatRead[] = [];
     let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -19,8 +21,7 @@ export function provideChatReload(): void {
         const byOccurrence = new Map<string | undefined, ChatRead[]>();
 
         for (const read of queued.splice(0)) {
-            const data = read.data;
-            const value = data instanceof FormData ? undefined : data?.occurrence;
+            const value = read.data?.occurrence;
             const occurrence = typeof value === "string" ? value : undefined;
             const group = byOccurrence.get(occurrence) ?? [];
             group.push(read);
@@ -32,20 +33,23 @@ export function provideChatReload(): void {
         }
     }
 
-    provide(chatReload, (read) => {
+    const reload: ChatReload = (read) => {
         queued.push(read);
 
         // Mounted slots and the tab watch both settle before the page asks for its props.
         timer ??= setTimeout(flush, 0);
-    });
+    };
+    provide(chatReload, reload);
 
     onScopeDispose(() => {
         clearTimeout(timer);
         queued.length = 0;
     });
+
+    return reload;
 }
 
-export function useChatReload(): (read: ChatRead) => void {
+export function useChatReload(): ChatReload {
     return inject(chatReload, (read) => router.reload({ ...read, preserveUrl: true, preserveErrors: true }));
 }
 

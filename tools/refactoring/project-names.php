@@ -72,12 +72,21 @@ function projectNames(array $paths, array $frontendRoots = []): array
         fn (string $path) => isFrontendNameSource(projectPath($path, $root), $roots),
     );
 
-    return [
-        ...namesWithTraitOverrides(ScanCache::findings($phpScan, $php)),
-        ...ScanCache::findings($frontendScan, array_values($frontendFiles)),
-        ...ScanCache::findings($shellScan, $shell),
-        ...fileNames($files),
-    ];
+    $phpNames = [];
+
+    foreach (array_chunk($php, 256) as $batch) {
+        array_push($phpNames, ...ScanCache::findings($phpScan, $batch));
+        ScanCache::forget();
+    }
+    $names = namesWithTraitOverrides($phpNames);
+    unset($phpNames);
+
+    array_push($names, ...ScanCache::findings($frontendScan, array_values($frontendFiles)));
+    ScanCache::forget();
+    array_push($names, ...ScanCache::findings($shellScan, $shell), ...fileNames($files));
+    ScanCache::forget();
+
+    return $names;
 }
 
 /**
@@ -141,13 +150,13 @@ function projectGit(): array
         return ['git'];
     }
 
-    $gitDir = dirname($root, 4).'/.git/worktrees/'.basename($metadata);
+    $gitFolder = dirname($root, 4).'/.git/worktrees/'.basename($metadata);
 
-    if (! is_dir($gitDir)) {
+    if (! is_dir($gitFolder)) {
         return ['git'];
     }
 
-    return ['git', '--git-dir='.$gitDir, '--work-tree='.$root];
+    return ['git', '--git-dir='.$gitFolder, '--work-tree='.$root];
 }
 
 /**

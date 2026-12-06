@@ -146,6 +146,7 @@ install() {
         keep_credentials_key &&
         move_sealed_credentials &&
         run_migrations &&
+        restore_reset_account &&
         forget_owner_password &&
         artisan run projects:local-provision &&
         roll_app &&
@@ -156,6 +157,10 @@ install() {
         build_agent_images &&
         artisan exec cache:forget installed-version &&
         check_front_door
+}
+
+restore_reset_account() {
+    [ ! -f storage/installation/reset/account ] || artisan run installation:restore-reset-account
 }
 
 # The owner's password is made once by the installer and kept only as a hash; an older install kept it in .env.

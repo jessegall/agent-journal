@@ -8,6 +8,7 @@ use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\GuardedCommandBus;
 use App\Bus\Dtos\GuardedReply;
+use App\Bus\Effects\CurrentEffectStack;
 use App\Bus\Exceptions\CommandNotRegistered;
 use App\States\Engine\Enums\CommandOriginStatus;
 use App\Support\CommandRegistry;
@@ -48,6 +49,8 @@ final readonly class LaravelCommandBus implements CommandBus, GuardedCommandBus
 
     public function run(Command $command): Option
     {
+        $this->container->make(CurrentEffectStack::class)->assertOutsideSettlement();
+
         if (! $this->registry->has($command::class)) {
             throw CommandNotRegistered::for($command::class);
         }

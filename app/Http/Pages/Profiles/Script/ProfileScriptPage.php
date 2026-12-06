@@ -6,7 +6,7 @@ namespace App\Http\Pages\Profiles\Script;
 
 use App\Http\Attributes\Resolver;
 use App\Http\ChildPages\ChildPageRegistry;
-use App\Http\Contracts\LivePageValueMarker;
+use App\Http\Contracts\LiveValueMarker;
 use App\Http\Enums\PageData;
 use App\Http\LiveEventList;
 use App\Http\Pages\ChildPages\Data\PagePanelData;
@@ -15,7 +15,7 @@ use App\Http\Pages\PageObject;
 use App\Http\Pages\Profiles\Script\Resolvers\ProfileScriptResolver;
 use App\Http\Pages\Profiles\Script\Resolvers\ScriptExamplesResolver;
 use App\Http\Pages\Profiles\Script\Resolvers\ScriptProfileResolver;
-use App\Http\Pages\Profiles\Script\Resolvers\ScriptTemplateChoicesResolver;
+use App\Http\Pages\Profiles\Script\Resolvers\ScriptTemplateChoiceListResolver;
 use App\Http\Pages\Profiles\Script\Resolvers\ScriptTestPanelResolver;
 use App\Profiles\Data\ProfileScriptData;
 use App\Scripts\Data\ScriptExample;
@@ -100,14 +100,14 @@ final class ProfileScriptPage extends PageObject
         #[Resolver(ScriptExamplesResolver::class)]
         #[LiteralTypeScriptType('import("@generated/types/core").ScriptExample[]')]
         public readonly InertiaDeferred|array $examples,
-        #[Resolver(ScriptTemplateChoicesResolver::class)]
+        #[Resolver(ScriptTemplateChoiceListResolver::class)]
         public readonly InertiaLazy|ScriptTemplateChoiceList $templates,
         #[Resolver(ScriptTestPanelResolver::class)]
         public readonly ClosureLazy|ScriptTestPanelData $tests,
         #[Hidden, FromContainer(ChildPageRegistry::class)]
         public readonly ChildPageRegistry $children,
-        #[Hidden, FromContainer(LivePageValueMarker::class)]
-        public readonly LivePageValueMarker $live,
+        #[Hidden, FromContainer(LiveValueMarker::class)]
+        public readonly LiveValueMarker $live,
     ) {}
 
     public function title(): string

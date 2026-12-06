@@ -42,8 +42,11 @@ foreach ($arguments as $argument) {
 }
 
 if ($files === []) {
-    $git = static function (string $command) use ($root): array {
-        exec('git -C '.escapeshellarg($root).' '.$command.' 2>/dev/null', $lines, $status);
+    require_once $root.'/tools/refactoring/project-names.php';
+
+    $gitCommand = implode(' ', array_map(escapeshellarg(...), projectGit()));
+    $git = static function (string $command) use ($root, $gitCommand): array {
+        exec($gitCommand.' -C '.escapeshellarg($root).' '.$command.' 2>/dev/null', $lines, $status);
 
         if ($status !== 0) {
             fwrite(

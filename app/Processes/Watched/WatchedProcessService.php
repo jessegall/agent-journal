@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Watched;
 
 use App\Bus\JournalCommandDispatcher;
-use App\Docker\Contracts\DockerService as Docker;
+use App\Docker\Contracts\DockerApi;
 use App\Docker\Dtos\ExecStart;
 use App\Docker\Dtos\ExecState;
 use App\Docker\Exceptions\ExecStreamFailed;
@@ -56,7 +56,7 @@ final readonly class WatchedProcessService
     private const int EXIT_LOOK_MILLISECONDS = 250;
 
     public function __construct(
-        private Docker $docker,
+        private DockerApi $docker,
         private JournalCommandDispatcher $commands,
         private ProcessFactory $processes,
         private StackTransaction $transaction,
@@ -158,7 +158,7 @@ final readonly class WatchedProcessService
         WatchedRunReport $report,
         WatchedStop $stop,
     ): bool {
-        $output = $this->docker->streamExec($execId);
+        $output = $this->docker->attachExec($execId);
         $frames = new ExecFrameCollector();
         $handshake = new WatchedHandshake();
         $lastHeartbeat = hrtime(true);
@@ -208,11 +208,11 @@ final readonly class WatchedProcessService
      */
     private function endOf(string $execId): ExecState
     {
-        $state = $this->docker->execState($execId);
+        $state = $this->docker->inspectExec($execId);
 
         for ($look = 1; $look < self::EXIT_LOOK_LIMIT && $state->isRunning; $look++) {
             Sleep::for(self::EXIT_LOOK_MILLISECONDS)->milliseconds();
-            $state = $this->docker->execState($execId);
+            $state = $this->docker->inspectExec($execId);
         }
 
         return $state;

@@ -64,7 +64,7 @@ final class DirectFileAccess
         ];
     }
 
-    #[OutsideTheRootFolders(RootFolderExemption::UserNamedFile)]
+    #[OutsideTheRootFolder(RootFolderExemption::UserNamedFile)]
     public function exempt(string $path): string|false
     {
         return file_get_contents($path);

@@ -32,7 +32,7 @@ final class PolicyAccessTest extends TestCase
     {
         $checks = $this->accessChecks([base_path(self::FIXTURES)]);
 
-        $this->assertSame([self::FIXTURES.'/AccessQuestions.php:15', self::FIXTURES.'/AccessQuestions.php:21'], $checks);
+        $this->assertSame([self::FIXTURES.'/AccessQuestion.php:15', self::FIXTURES.'/AccessQuestion.php:21'], $checks);
     }
 
     public function test_the_scan_finds_two_policies_for_one_model(): void

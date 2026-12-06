@@ -36,7 +36,7 @@ final class RecordNamesTest extends TestCase
         ToolFileScan::load('project-names.php');
         $names = array_filter(
             projectNames($folders),
-            fn (DeclaredName $name) => array_intersect($name->words, self::FORBIDDEN) !== [],
+            fn (DeclaredName $name) => array_intersect($name->words(), self::FORBIDDEN) !== [],
         );
 
         return array_values(array_unique(array_map(fn (DeclaredName $name) => $name->name, $names)));

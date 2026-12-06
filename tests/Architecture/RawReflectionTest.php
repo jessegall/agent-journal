@@ -21,7 +21,7 @@ final class RawReflectionTest extends TestCase
     {
         $this->assertSame(
             [18, 23, 28, 33, 34, 38, 40, 45, 52, 57, 65, 70, 71, 72, 73],
-            $this->findings(new RawReflectionScan(), 'RawReflectionUses.php'),
+            $this->findings(new RawReflectionScan(), 'RawReflectionUse.php'),
         );
     }
 
@@ -30,7 +30,7 @@ final class RawReflectionTest extends TestCase
         $scan = new RawReflectionScan();
 
         $this->assertSame([], [
-            ...$this->findings($scan, 'RawReflectionControls.php'),
+            ...$this->findings($scan, 'RawReflectionControl.php'),
             ...$this->findings($scan, 'RawReflectionFactory.php'),
         ]);
     }

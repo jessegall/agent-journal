@@ -6,10 +6,9 @@ namespace App\Support\Resolver\Scopes;
 
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Contracts\Scope;
-use App\Support\Resolver\Contracts\StatusSubject;
-use App\Support\Resolver\Contracts\TypedSubject;
 use App\Support\Resolver\Exceptions\ScopeRefused;
-use BackedEnum;
+use Illuminate\Database\Eloquent\Attributes\Scope as ScopeAttribute;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * The scopes a read may declare, checked against the subject resolver that reads: a scope given by its class name is
@@ -19,9 +18,9 @@ use BackedEnum;
 final class ScopeCatalogue
 {
     /**
-     * The scopes as objects, each checked against the subject.
+     * The scopes as objects, each checked against the resolver's model.
      *
-     * @param  class-string  $subject
+     * @param  class-string  $subject  the resolver that reads with the scopes
      * @param  list<Scope | class-string<Scope>>  $scopes
      * @return list<Scope>
      *
@@ -67,37 +66,45 @@ final class ScopeCatalogue
     }
 
     /**
-     * @param  class-string  $subject
+     * The scope fits the resolver when the resolver's model declares the scope's predicate as an Eloquent scope.
+     *
+     * @param  class-string  $resolver
      *
      * @throws ScopeRefused
      */
-    private static function assertSupports(string $subject, Scope $scope): void
+    private static function assertSupports(string $resolver, Scope $scope): void
     {
-        $contract = $scope->subjectContract();
+        $predicate = $scope->predicate();
 
-        if (! Reflector::matchesType($subject, $contract)) {
-            throw ScopeRefused::unsupported($subject, $scope::class, $contract);
+        if ($predicate === '') {
+            return;
         }
 
-        if ($scope instanceof StatusScope && Reflector::extendsType($subject, StatusSubject::class)) {
-            self::assertSubjectValue($subject, $scope->status, $subject::statusType());
-        }
+        /**
+         * @var class-string<Model> $model a resolver of the catalogue reads one model
+         */
+        $model = $resolver::modelClass();
 
-        if ($scope instanceof TypeScope && Reflector::extendsType($subject, TypedSubject::class)) {
-            self::assertSubjectValue($subject, $scope->type, $subject::recordType());
+        if (! self::declaresScope($model, $predicate)) {
+            throw ScopeRefused::unsupported($model, $scope::class, $predicate);
         }
     }
 
     /**
-     * @param  class-string  $subject
-     * @param  class-string<BackedEnum>  $expected
+     * Whether the model declares the predicate as an Eloquent scope: a method marked #[Scope], or one named scope<Name>.
      *
-     * @throws ScopeRefused
+     * @param  class-string<Model>  $model
      */
-    private static function assertSubjectValue(string $subject, BackedEnum $value, string $expected): void
+    private static function declaresScope(string $model, string $predicate): bool
     {
-        if (! Reflector::matchesType($value::class, $expected)) {
-            throw ScopeRefused::foreignValue($subject, $value::class, $expected);
+        $declaration = Reflector::of($model);
+        $prefixedName = 'scope'.ucfirst($predicate);
+
+        if ($declaration->hasMethod($prefixedName)) {
+            return true;
         }
+
+        return $declaration->hasMethod($predicate)
+            && $declaration->method($predicate)->attributes(ScopeAttribute::class)->first()->isDefined();
     }
 }

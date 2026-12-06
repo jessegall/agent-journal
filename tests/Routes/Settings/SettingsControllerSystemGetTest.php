@@ -25,6 +25,7 @@ final class SettingsControllerSystemGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($journal->ownerUser())->get(route('settings.system'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(SettingsPage::COMPONENT)
                 ->where('section', 'system')
+                ->has('factoryReset', fn (AssertableInertia $labels) => $labels->hasAll(['question', 'warning', 'confirm', 'cancel'])->etc())
                 ->where('layout.selectedKey', 'system')
                 ->etc(),
         );

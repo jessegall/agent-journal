@@ -9,7 +9,7 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Contracts\TaskRepository;
 use Domain\Tasks\Data\AgentTasksInput;
-use Domain\Tasks\Dtos\TaskFilter;
+use Domain\Tasks\Dtos\TaskListSelection;
 use Domain\Tasks\Http\Support\TaskListPage;
 use Domain\Tasks\Http\View\TaskListView;
 
@@ -29,7 +29,7 @@ final readonly class AgentTasksLoader
     public function __invoke(AgentTasksInput $input): TaskListView
     {
         $agent = $this->agentResolver->oneById($input->agentId)->resolve();
-        $held = $this->tasks->assignedTo($agent->assigneeIdentity(), new TaskFilter());
+        $held = $this->tasks->assignedTo($agent->assigneeIdentity(), new TaskListSelection());
 
         return $this->views->of($held);
     }

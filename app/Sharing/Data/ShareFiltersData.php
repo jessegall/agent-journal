@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Sharing\Data;
 
 use App\Sharing\Enums\ShareStatus;
-use App\Sharing\Support\ShareListFilter;
+use App\Sharing\Support\ShareListSelection;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Date;
@@ -36,12 +36,12 @@ final class ShareFiltersData extends Data
         public readonly ShareStatus|Optional $status = new Optional(),
     ) {}
 
-    public function toFilters(): ShareListFilter
+    public function toFilters(): ShareListSelection
     {
         $status = $this->status instanceof ShareStatus ? $this->status : null;
         $expiresBefore = $this->expiresBefore();
 
-        return new ShareListFilter(
+        return new ShareListSelection(
             $status,
             $this->rootType,
             $this->gateway,

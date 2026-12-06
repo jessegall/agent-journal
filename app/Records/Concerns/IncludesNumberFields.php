@@ -6,7 +6,9 @@ namespace App\Records\Concerns;
 
 use App\Records\RecordNumber;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Contracts\BaseData;
 
+/** @phpstan-require-implements BaseData */
 trait IncludesNumberFields
 {
     #[Computed]

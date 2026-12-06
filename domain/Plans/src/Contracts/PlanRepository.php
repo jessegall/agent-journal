@@ -6,12 +6,12 @@ namespace Domain\Plans\Contracts;
 
 use App\Shell\Enums\ReadView;
 use App\Support\Exceptions\AgentActorRequired;
-use Domain\Plans\Dtos\AssignedPlanFilter;
 use Domain\Plans\Dtos\AssignedPlanList;
+use Domain\Plans\Dtos\AssignedPlanSelection;
 use Domain\Plans\Dtos\PhaseDetail;
 use Domain\Plans\Dtos\PlanDetail;
-use Domain\Plans\Dtos\PlanFilter;
 use Domain\Plans\Dtos\PlanList;
+use Domain\Plans\Dtos\PlanListSelection;
 use Domain\Plans\Exceptions\PhaseMissing;
 use Domain\Plans\Exceptions\PlanMissing;
 
@@ -26,7 +26,7 @@ interface PlanRepository
     /**
      * The plans that match the filters.
      */
-    public function list(PlanFilter $filters): PlanList;
+    public function list(PlanListSelection $filters): PlanList;
 
     /**
      * The plans the calling agent holds directly, read in one snapshot; holding a phase or a task of a plan does not
@@ -34,7 +34,7 @@ interface PlanRepository
      *
      * @throws AgentActorRequired
      */
-    public function assignedToCaller(AssignedPlanFilter $filters): AssignedPlanList;
+    public function assignedToCaller(AssignedPlanSelection $filters): AssignedPlanList;
 
     /**
      * The plan with the task references of its phases from the offset, at most 50.

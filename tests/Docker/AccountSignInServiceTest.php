@@ -13,7 +13,7 @@ use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Enums\SignInStatus;
 use App\Accounts\Models\Account;
 use App\Accounts\Models\SignInAttempt;
-use App\Docker\Contracts\DockerService;
+use App\Docker\Contracts\DockerApi;
 use App\Drivers\AgentImageService;
 use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
@@ -82,7 +82,7 @@ final class AccountSignInServiceTest extends TestCase
 
         $driver = $this->app->make(TestDriver::class);
         $image = $this->app->make(AgentImageService::class)->prepare($driver);
-        $this->app->make(DockerService::class)->buildImage($image);
+        $this->app->make(DockerApi::class)->buildImage($image);
         Http::globalRequestMiddleware($this->rememberDockerPath(...));
 
         $signIns = $this->app->make(AccountSignInService::class);

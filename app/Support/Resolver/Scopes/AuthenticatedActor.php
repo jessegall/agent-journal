@@ -7,7 +7,6 @@ namespace App\Support\Resolver\Scopes;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\ActorSubject;
 use App\Support\Resolver\ResolverContext;
 
 /**
@@ -25,13 +24,10 @@ readonly class AuthenticatedActor extends ActorScope
         return $context->authenticatedActor();
     }
 
-    public function restrict(JournalBuilder $query, string $subject, ResolverContext $context): void
+    public function restrict(JournalBuilder $query, ResolverContext $context): void
     {
         $actor = ActorReference::of($this->resolve($context));
 
-        /**
-         * @var class-string<ActorSubject> $subject the catalogue has checked it implements the contract
-         */
-        $subject::restrictToActor($query, $actor);
+        $query->{$this->predicate()}($actor);
     }
 }

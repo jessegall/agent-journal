@@ -8,6 +8,7 @@ use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\RecordScope;
 use App\Support\Resolver\Contracts\RefusingScope;
+use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\Exceptions\RecordSelectionRefused;
 use Closure;
 use Exception;

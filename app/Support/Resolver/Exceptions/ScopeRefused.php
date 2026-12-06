@@ -7,23 +7,18 @@ namespace App\Support\Resolver\Exceptions;
 use LogicException;
 
 /**
- * A scope cannot restrict a subject's read: the subject does not implement the scope's contract, the scope needs
- * arguments it was not given by its class name, or a status or type is not the subject's own.
+ * A scope cannot restrict a read: the model declares no predicate of the scope's name, or the scope needs arguments it
+ * was not given by its class name.
  */
 final class ScopeRefused extends LogicException
 {
-    public static function unsupported(string $subject, string $scope, string $contract): self
+    public static function unsupported(string $model, string $scope, string $predicate): self
     {
-        return new self(class_basename($subject).' cannot be read under '.class_basename($scope).': it does not implement '.class_basename($contract).'.');
+        return new self(class_basename($model).' cannot be read under '.class_basename($scope).": it declares no {$predicate} scope.");
     }
 
     public static function needsArguments(string $scope): self
     {
         return new self(class_basename($scope).' takes arguments, so it is given as an object, never by its class name.');
-    }
-
-    public static function foreignValue(string $subject, string $value, string $expected): self
-    {
-        return new self(class_basename($subject).' reads '.class_basename($expected).', not '.class_basename($value).'.');
     }
 }

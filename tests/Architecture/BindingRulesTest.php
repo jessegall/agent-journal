@@ -97,7 +97,7 @@ final class BindingRulesTest extends TestCase
             ['PlansServiceProvider.php', 18, 'Tests\\Fixtures\\Bindings\\Plans\\Contracts\\PlanResolver'],
             ['PlansServiceProvider.php', 19, 'Tests\\Fixtures\\Bindings\\Tasks\\Contracts\\TaskResolver'],
             ['PlansServiceProvider.php', 20, 'Tests\\Fixtures\\Bindings\\Plans\\Contracts\\PlanCounter'],
-            ['PlanCounts.php', 11, 'Tests\\Fixtures\\Bindings\\Plans\\PlanCount'],
+            ['PlanCount.php', 11, 'Tests\\Fixtures\\Bindings\\Plans\\PlanCount'],
         ], array_map(
             fn (Violation $violation) => [basename($violation->file), $violation->line, $violation->subject],
             $violations,

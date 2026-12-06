@@ -39,7 +39,8 @@ use App\Agents\RunningToolTracker;
 use App\Agents\TurnStartService;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignmentRegistration;
-use App\Drivers\AgentContainerService;
+use App\Drivers\Enums\PruneTrigger;
+use App\Drivers\Jobs\RunOrphanedContainerPruner;
 use App\Inboxes\Contracts\DepartingInboxSource;
 use App\Inboxes\KeptInboxParticipation;
 use App\Providers\Concerns\LoadsCoreRoutes;
@@ -56,7 +57,6 @@ use App\Sessions\SessionPolicyReader;
 use App\Sessions\SessionProvenance;
 use App\Sessions\SessionTokenSource;
 use App\Sessions\StartEnvironment;
-use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -156,8 +156,7 @@ final class AgentsServiceProvider extends ServiceProvider
         $schedule->call(fn (AgentStopService $stops) => $stops->queueDeparting())->everyMinute();
         $schedule->call(fn (ActivityRetention $pruning) => $pruning->prune())->hourly();
 
-        $schedule->call(fn (AgentContainerService $containers) => $containers->removeLeftBehind(CarbonImmutable::now()))
-            ->everyTenMinutes();
+        $schedule->job(new RunOrphanedContainerPruner(PruneTrigger::Periodic))->everyTenMinutes();
     }
 
     private function bindAgentReads(): void

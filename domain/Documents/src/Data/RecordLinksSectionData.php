@@ -36,7 +36,7 @@ final class RecordLinksSectionData extends Data
         public readonly string $source,
         #[DataCollectionOf(RecordCard::class)]
         public readonly array $links,
-        #[Hidden, FromContainer]
+        #[Hidden, FromContainer(UrlGenerator::class)]
         public readonly UrlGenerator $urls,
     ) {}
 }

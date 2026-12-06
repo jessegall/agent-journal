@@ -22,7 +22,7 @@ final class StringValueWrapTest extends TestCase
 
     public function test_a_property_wrapped_in_its_string_value_is_found_and_plain_text_is_not(): void
     {
-        $this->assertSame([self::FIXTURES.'/NoteKeys.php:16'], self::wrapsIn([base_path(self::FIXTURES)]));
+        $this->assertSame([self::FIXTURES.'/NoteKeyWrap.php:16'], self::wrapsIn([base_path(self::FIXTURES)]));
     }
 
     public function test_no_caller_wraps_a_property_in_its_string_value(): void

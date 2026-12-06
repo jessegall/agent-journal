@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Docker\Contracts\DockerService;
+use App\Docker\Contracts\DockerApi;
 use App\Docker\Exceptions\ImageBuildFailed;
 use App\Drivers\AgentImageService;
 use App\Drivers\DriverService;
@@ -27,7 +27,7 @@ final class BuildAgentImagesCommand extends Command
     public function handle(
         DriverService $drivers,
         AgentImageService $images,
-        DockerService $docker,
+        DockerApi $docker,
         ProjectFolderService $folders,
     ): int {
         foreach ($drivers->containerDrivers() as $driver) {

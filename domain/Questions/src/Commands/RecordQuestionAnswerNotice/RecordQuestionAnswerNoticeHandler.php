@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\RecordQuestionAnswerNotice;
 
+use App\Actors\Enums\ActorAbility;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Models\Question;
@@ -31,7 +32,7 @@ final readonly class RecordQuestionAnswerNoticeHandler extends QuestionCommandHa
 
         $written = $this->questionAnswerNoticeResolver->forQuestion($question)->optional()->resolve();
 
-        if ($sender->isAgent() && $written->isEmpty()) {
+        if (ActorAbility::WorksInSessions->isHeldBy($sender) && $written->isEmpty()) {
             QuestionAnswerNotice::create($question, $sender);
         }
     }

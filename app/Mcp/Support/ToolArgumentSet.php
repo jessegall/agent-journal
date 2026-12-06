@@ -324,6 +324,15 @@ final readonly class ToolArgumentSet implements Arrayable
         return null;
     }
 
+    public function wholeNumberOr(string $name, int $default): int
+    {
+        if (array_key_exists($name, $this->arguments)) {
+            return $this->wholeNumber($name);
+        }
+
+        return $default;
+    }
+
     /**
      * The whole number the caller sent, or the tool's default when it sent none.
      *

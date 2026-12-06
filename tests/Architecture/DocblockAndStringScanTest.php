@@ -49,7 +49,7 @@ final class DocblockAndStringScanTest extends TestCase
     #[DataProvider('docblockTypes')]
     public function test_it_finds_each_docblock_type(string $chatName, int $line): void
     {
-        $file = $this->fixture('DocblockTypes');
+        $file = $this->fixture('DocblockType');
 
         $this->assertContainsEquals(
             new NameUse($file->path, $line, self::CHAT.'\\'.$chatName, NameType::Type),
@@ -59,7 +59,7 @@ final class DocblockAndStringScanTest extends TestCase
 
     public function test_built_in_docblock_types_are_no_names(): void
     {
-        $names = array_map(fn (NameUse $use) => $use->name, DocblockScan::of($this->fixture('DocblockTypes')));
+        $names = array_map(fn (NameUse $use) => $use->name, DocblockScan::of($this->fixture('DocblockType')));
 
         $this->assertNotContains('Tests\Fixtures\Names\Plans\int', $names);
         $this->assertNotContains('Tests\Fixtures\Names\Plans\list', $names);
@@ -114,7 +114,7 @@ final class DocblockAndStringScanTest extends TestCase
     #[DataProvider('stringNames')]
     public function test_it_finds_each_string_that_names_project_code(string $name, int $line): void
     {
-        $file = $this->fixture('StringNames');
+        $file = $this->fixture('StringName');
 
         $this->assertContainsEquals(
             new NameUse($file->path, $line, $name, NameType::String),
@@ -126,7 +126,7 @@ final class DocblockAndStringScanTest extends TestCase
     {
         $names = array_map(
             fn (NameUse $use) => $use->name,
-            StringScan::of($this->fixture('StringNames'), $this->roots()),
+            StringScan::of($this->fixture('StringName'), $this->roots()),
         );
 
         $this->assertNotContains(self::STRING_ONLY_SENTENCE, $names);

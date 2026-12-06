@@ -6,6 +6,7 @@ namespace App\Projects\Models;
 
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Dtos\FolderOperation;
+use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Enums\ProjectFolderStatus;
 use App\Projects\Enums\WorkspaceMode;
@@ -317,6 +318,23 @@ final class ProjectFolder extends JournalModel
     protected function ready(Builder $query): void
     {
         $query->where('status', ProjectFolderStatus::Ready);
+    }
+
+    /**
+     * The folders of the owner's project; a folder always belongs to one project, so Global keeps none.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inProject(Builder $query, ProjectOwner $owner): void
+    {
+        if ($owner->isGlobal()) {
+            $query->whereKey([]);
+
+            return;
+        }
+
+        $query->where('project_id', $owner->projectId());
     }
 
     /**

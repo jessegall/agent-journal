@@ -7,7 +7,7 @@ namespace Domain\Documents\Contracts\Documents;
 use App\Records\Pages\Data\RecordCard;
 use App\Support\Data\TextSelection;
 use App\Support\Text\Exceptions\SectionMissing;
-use Domain\Documents\Data\DocumentFilter;
+use Domain\Documents\Data\DocumentListSelection;
 use Domain\Documents\Data\DocumentView;
 use Domain\Documents\Data\PublicationCard;
 use Domain\Documents\Data\PublicationList;
@@ -26,7 +26,7 @@ interface DocumentRepository
     /**
      * The documents that match the filters.
      */
-    public function list(DocumentFilter $filters): PublicationList;
+    public function list(DocumentListSelection $filters): PublicationList;
 
     /**
      * The cards of these published documents by id, or with words given each as a search result that shows where they

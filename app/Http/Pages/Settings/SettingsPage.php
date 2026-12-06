@@ -114,8 +114,8 @@ final class SettingsPage extends ListPageLayout
     }
 
     #[Computed]
-    public ClosureLazy | FactoryResetLabels | null $factoryReset {
-        get => $this->section === 'system' ? Lazy::closure($this->factoryResetLabels(...)) : null;
+    public ClosureLazy|FactoryResetLabels|null $factoryReset {
+        get => $this->factoryResetForSection();
     }
 
     /**
@@ -163,6 +163,15 @@ final class SettingsPage extends ListPageLayout
     public function component(): string
     {
         return self::COMPONENT;
+    }
+
+    private function factoryResetForSection(): ClosureLazy|null
+    {
+        if ($this->section !== 'system') {
+            return null;
+        }
+
+        return Lazy::closure($this->factoryResetLabels(...));
     }
 
     private function factoryResetLabels(): FactoryResetLabels

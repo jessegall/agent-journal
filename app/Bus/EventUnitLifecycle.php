@@ -8,6 +8,13 @@ use App\Bus\Contracts\CommandFactCollector;
 use App\Bus\Contracts\StatePushOwner;
 use App\Bus\Contracts\Work\UnitOfWork;
 use App\Bus\Dtos\TransactionSetup;
+use App\Bus\Effects\CurrentEffectStack;
+use App\Bus\Effects\EffectRefused;
+use App\Bus\Effects\EffectStack;
+use App\Bus\Effects\RolledBackConflict;
+use App\Bus\Effects\SettleEffect;
+use App\Bus\Effects\TransactionOutcomeFailed;
+use App\Bus\Enums\EffectOutcome;
 use App\Bus\Exceptions\EventUnitRefused;
 use App\Bus\Results\ResultFrameFactory;
 use App\Bus\Results\ResultWork;
@@ -32,6 +39,10 @@ final readonly class EventUnitLifecycle implements CommandFactCollector, UnitOfW
         private CurrentTransaction $currentTransaction,
         private Container $container,
         private Transaction $transaction,
+        private CurrentPhysicalAttempt $physical,
+        private CurrentEffectStack $effects,
+        private SettleEffect $settlement,
+        private OuterTransactionOwner $outerOwner,
     ) {}
 
     /**
@@ -49,12 +60,9 @@ final readonly class EventUnitLifecycle implements CommandFactCollector, UnitOfW
         Closure $work,
         TransactionSetup $options,
     ): mixed {
-        return $this->runUnit(
-            $connection,
-            $owner,
-            $work,
-            fn (Closure $unitWork) => $this->transaction->run($unitWork, $options),
-        );
+        $attempt = new PhysicalAttempt($connection, $this->transaction);
+
+        return $this->physical->within($attempt, fn () => $this->runUnit($connection, $owner, $work, $attempt, $options));
     }
 
     /**
@@ -67,7 +75,7 @@ final readonly class EventUnitLifecycle implements CommandFactCollector, UnitOfW
      */
     public function runInOpen(ConnectionInterface $connection, string $owner, Closure $work): mixed
     {
-        return $this->runUnit($connection, $owner, $work, fn (Closure $unitWork) => $unitWork());
+        return $this->runUnit($connection, $owner, $work, null, null);
     }
 
     /**
@@ -171,28 +179,80 @@ final readonly class EventUnitLifecycle implements CommandFactCollector, UnitOfW
      * @template TResult
      *
      * @param  Closure(): TResult  $work
-     * @param  Closure(Closure(): TResult): TResult  $commit  runs the work and commits it
      * @return TResult
      */
-    private function runUnit(ConnectionInterface $connection, string $owner, Closure $work, Closure $commit): mixed
-    {
-        [$result, $unit] = $this->units->within(
-            $connection,
-            fn (EventUnit $unit, ResultWork $done) => $this->runInTransaction($unit, $done, $work, $owner, $commit),
-        );
+    private function runUnit(
+        ConnectionInterface $connection,
+        string $owner,
+        Closure $work,
+        PhysicalAttempt|null $attempt,
+        TransactionSetup|null $options,
+    ): mixed {
+        $stack = new EffectStack();
+        $logical = $attempt === null ? $this->outerOwner->effectOutcome() : null;
+
+        try {
+            [$result, $unit] = $this->units->within(
+                $connection,
+                fn (EventUnit $unit, ResultWork $results) => $this->runInTransaction(
+                    $unit,
+                    $results,
+                    $work,
+                    $owner,
+                    $attempt,
+                    $options,
+                    $logical,
+                ),
+                $stack,
+            );
+        } catch (Throwable $failure) {
+            $this->settleFailure($stack, $attempt, $logical, $failure);
+        }
+
+        $outcome = $logical ?? EffectOutcome::Committed;
+        $this->settlement->run($stack, $outcome);
+
+        if ($outcome !== EffectOutcome::Committed) {
+            $unit->erase();
+            $failure = EffectRefused::for($owner, 'the logical handoff did not commit');
+
+            throw new TransactionOutcomeFailed($outcome, $failure);
+        }
 
         $this->publication->takeCommitted($unit);
 
         return $result;
     }
 
+    private function settleFailure(
+        EffectStack $stack,
+        PhysicalAttempt|null $attempt,
+        EffectOutcome|null $logical,
+        Throwable $failure,
+    ): never {
+        $outcome = $attempt?->outcomeAfterFailure($failure) ?? $logical ?? EffectOutcome::Unknown;
+        $root = $attempt?->rootFailure($failure) ?? $failure;
+        $safe = $this->settlement->run($stack, $outcome);
+
+        if ($root !== $failure) {
+            $this->settlement->notify($failure);
+        }
+
+        if ($safe && $outcome === EffectOutcome::RolledBack && PhysicalAttempt::isConflict($root)) {
+            throw new RolledBackConflict($root);
+        }
+
+        if ($attempt !== null && $attempt->isOuter && $outcome !== EffectOutcome::RolledBack) {
+            throw new TransactionOutcomeFailed($outcome, $root);
+        }
+
+        throw $root;
+    }
+
     /**
-     * Runs the unit's work in the transaction, finishing the unit before it commits and erasing it when it fails.
-     *
      * @template TResult
      *
      * @param  Closure(): TResult  $work
-     * @param  Closure(Closure(): TResult): TResult  $transaction
      * @return array{TResult, EventUnit}
      */
     private function runInTransaction(
@@ -200,21 +260,21 @@ final readonly class EventUnitLifecycle implements CommandFactCollector, UnitOfW
         ResultWork $results,
         Closure $work,
         string $owner,
-        Closure $transaction,
+        PhysicalAttempt|null $attempt,
+        TransactionSetup|null $options,
+        EffectOutcome|null $logical,
     ): array {
         try {
-            $result = $transaction(function () use ($work, $unit, $results, $owner): mixed {
-                $result = $work();
-                $this->finish($unit, $results);
-
-                if ($unit->hasFailed()) {
-                    throw EventUnitRefused::failedBeforeCommit($owner);
-                }
-
-                $unit->closeSlot();
-
-                return $result;
-            });
+            if ($options === null || $attempt === null) {
+                $result = $this->runWork($unit, $results, $work, $owner, null, $logical);
+            } else {
+                $connection = $attempt->connection;
+                $result = $this->transaction->runOn(
+                    $connection,
+                    fn () => $this->runWork($unit, $results, $work, $owner, $attempt, null),
+                    $options,
+                );
+            }
         } catch (Throwable $failure) {
             $unit->erase();
 
@@ -223,10 +283,74 @@ final readonly class EventUnitLifecycle implements CommandFactCollector, UnitOfW
 
         $unit->markReady();
 
-        return [
-            $result,
-            $unit,
-        ];
+        return [$result, $unit];
+    }
+
+    /**
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     */
+    private function runWork(
+        EventUnit $unit,
+        ResultWork $results,
+        Closure $work,
+        string $owner,
+        PhysicalAttempt|null $attempt,
+        EffectOutcome|null $logical,
+    ): mixed {
+        try {
+            $attempt?->open();
+            $result = $this->effects->within(
+                $results->effects,
+                fn (string $step) => $this->admitEffect($step, $results, $attempt, $logical),
+                fn () => $this->finishWork($unit, $results, $work, $owner),
+            );
+            $results->effects->seal();
+            $attempt?->markCommitting();
+
+            return $result;
+        } catch (Throwable $failure) {
+            $attempt?->recordWorkFailure($failure);
+
+            throw $failure;
+        }
+    }
+
+    /**
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     */
+    private function finishWork(EventUnit $unit, ResultWork $results, Closure $work, string $owner): mixed
+    {
+        $result = $work();
+        $this->finish($unit, $results);
+
+        if ($unit->hasFailed()) {
+            throw EventUnitRefused::failedBeforeCommit($owner);
+        }
+
+        $unit->closeSlot();
+        $results->effects->assertHealthy();
+
+        return $result;
+    }
+
+    private function admitEffect(
+        string $step,
+        ResultWork $results,
+        PhysicalAttempt|null $attempt,
+        EffectOutcome|null $logical,
+    ): void {
+        if ($attempt === null && $logical === null) {
+            throw EffectRefused::for($step, 'the open transaction has no effect owner');
+        }
+
+        $attempt?->assertWritable($step);
+        $results->chargeTurn($step, $results->effects);
     }
 
     /**

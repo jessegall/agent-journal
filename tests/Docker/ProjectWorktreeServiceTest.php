@@ -222,7 +222,7 @@ final class ProjectWorktreeServiceTest extends DockerTestCase
      */
     private function inExport(string $line): string
     {
-        $container = $this->docker()->startContainer(new ContainerStart(
+        $container = $this->startContainer(new ContainerStart(
             ProjectFolderService::PROJECT_IMAGE,
             'journal-docker-test-'.Str::lower(Str::random(8)),
             ['-r', 'passthru('.var_export("HOME=/tmp {$line} 2>&1", true).');'],

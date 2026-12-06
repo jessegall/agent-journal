@@ -178,7 +178,7 @@ function inflectedVerbsOf(array $names): array
     $verbs = [];
 
     foreach ($names as $declared) {
-        foreach ($declared->words as $word) {
+        foreach ($declared->words() as $word) {
             if (preg_match('/^(\w{2,}?)(e?d|ing)$/', $word, $match) === 1) {
                 $verbs[$match[1]] = true;
                 $verbs[$match[1].'e'] = true;
@@ -300,7 +300,7 @@ function forbiddenWordFault(DeclaredName $declared, array $forbidden, array $all
         return null;
     }
 
-    $nameWords = $declared->words;
+    $nameWords = $declared->words();
 
     if (! array_any($nameWords, fn (string $word) => isset($forbidden[$word]))) {
         return null;
@@ -359,7 +359,7 @@ function betterVerbFault(DeclaredName $declared, array $betterVerbs): string|nul
  */
 function purposeFault(DeclaredName $declared, array $verbs, array $nouns): string|null
 {
-    $words = $declared->words;
+    $words = $declared->words();
     $first = $words[0] ?? '';
     $isFunction = in_array($declared->declarationType, ['method', 'function'], true);
 
@@ -449,7 +449,7 @@ function nounsOf(array $names): array
 
     foreach ($names as $declared) {
         if (in_array($declared->declarationType, ['class', 'interface', 'enum', 'trait', 'type', 'component'], true)) {
-            $words = $declared->words;
+            $words = $declared->words();
             $nouns[(string) end($words)] = true;
         }
     }
@@ -464,7 +464,7 @@ function nounsOf(array $names): array
 function eventFault(DeclaredName $declared): string|null
 {
     $isEvent = $declared->role === 'event';
-    $saysWhatHappened = array_any(array_slice($declared->words, 1), fn (string $word) => preg_match(PAST_FORM, $word) === 1);
+    $saysWhatHappened = array_any(array_slice($declared->words(), 1), fn (string $word) => preg_match(PAST_FORM, $word) === 1);
 
     if ($isEvent && ! $saysWhatHappened) {
         return 'an event says what happened, and no word of it is a past form';
@@ -482,7 +482,7 @@ function eventFault(DeclaredName $declared): string|null
 function stateFault(DeclaredName $declared, array $happenings): string|null
 {
     $first = $declared->firstWord();
-    $subject = implode(' ', array_slice($declared->words, 0, -1));
+    $subject = implode(' ', array_slice($declared->words(), 0, -1));
     $namesEventSubject = array_any(array_keys($happenings), fn (string $event) => str_starts_with($event, "{$subject} "));
 
     if ($declared->role === 'state' && str_ends_with($first, 'ing') && ! $namesEventSubject) {
@@ -538,7 +538,7 @@ function participleOrderFault(DeclaredName $declared, array $verbs, array $nouns
         return null;
     }
 
-    $words = $declared->words;
+    $words = $declared->words();
     [$verb, $participle] = [
         $words[0] ?? '',
         $words[1] ?? '',
@@ -596,7 +596,7 @@ function happeningsOf(array $names): array
 {
     $events = array_filter($names, fn (DeclaredName $declared) => $declared->role === 'event');
 
-    return array_fill_keys(array_map(fn (DeclaredName $declared) => implode(' ', $declared->words), $events), true);
+    return array_fill_keys(array_map(fn (DeclaredName $declared) => implode(' ', $declared->words()), $events), true);
 }
 
 /**
@@ -658,7 +658,7 @@ function questionFault(DeclaredName $declared, array $verbs): string|null
     // A method that starts with a verb acts and answers whether it did (claim, insertIfMissing): a command, not a question.
     $isCommand = in_array($declared->declarationType, ['method', 'function'], true) && isset($verbs[$first]);
     // boolean() reads a value as a boolean, as string() and integer() read their own types: a typed accessor.
-    $isTypedAccessor = $declared->declarationType === 'method' && $declared->words === ['boolean'];
+    $isTypedAccessor = $declared->declarationType === 'method' && $declared->words() === ['boolean'];
 
     if (in_array($first, QUESTION_WORDS, true) || $isThirdPerson || $isCommand || $isTypedAccessor) {
         return null;
@@ -669,18 +669,20 @@ function questionFault(DeclaredName $declared, array $verbs): string|null
 
 /**
  * A class, interface or enum names one item, never a group: the value it holds (ScopeSource) or the role it plays
- * (ScopeSourceValidator, ResolverRegistry), so its last word is never plural (owner 58490). A test is judged by its
- * subject, and a trait keeps a verb name.
+ * (ScopeSourceValidator, ResolverRegistry), so its last word is never plural. A test is judged by its
+ * subject, and a trait or an attribute keeps a verb name.
  */
 function pluralTypeFault(DeclaredName $declared): string|null
 {
     $isType = in_array($declared->declarationType, ['class', 'interface', 'enum'], true);
 
-    if (! $isType || str_ends_with($declared->name, 'Test')) {
+    $isAttribute = str_contains($declared->location, '/Attributes/');
+
+    if (! $isType || $isAttribute || str_ends_with($declared->name, 'Test')) {
         return null;
     }
 
-    $words = $declared->words;
+    $words = $declared->words();
     $last = strtolower((string) end($words));
     $endsSingular = preg_match('/(ss|us|is)$/', $last) === 1;
 
@@ -723,7 +725,7 @@ function getterFault(DeclaredName $declared): string|null
         return null;
     }
 
-    $words = $declared->words;
+    $words = $declared->words();
 
     if (count($words) > 1 && $words[0] === 'get') {
         return 'named for its answer, never get first';

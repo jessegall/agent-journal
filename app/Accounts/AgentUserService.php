@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Accounts;
 
-use App\Docker\Contracts\DockerService as Docker;
+use App\Docker\ContainerStarter;
+use App\Docker\Contracts\DockerApi;
+use App\Docker\Dtos\Container;
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\Mount;
 use App\Projects\Project\ProjectFolderService;
@@ -36,7 +38,8 @@ final readonly class AgentUserService
     private const int PROBE_SECOND_LIMIT = 60;
 
     public function __construct(
-        private Docker $docker,
+        private DockerApi $docker,
+        private ContainerStarter $containers,
         private FileService $files,
         private ProjectFolderService $folders,
         #[Config('journal.accounts.root')]
@@ -81,19 +84,22 @@ final readonly class AgentUserService
 
         $source = "{$this->accounts}/{$folder->relative}";
 
-        $container = $this->docker->startContainer(new ContainerStart(
+        $start = new ContainerStart(
             ProjectFolderService::PROJECT_IMAGE,
             "journal-agent-user-{$name}",
             ['-r', 'touch("/probe/owner");'],
             mounts: [new Mount($source, '/probe', false)],
-        ));
-
-        $this->docker->waitForExit($container->id, self::PROBE_SECOND_LIMIT);
-        $this->docker->removeContainer($container->id);
+        );
+        $this->containers->runTemporary($start, $this->waitForProbe(...));
 
         $owner = $this->files->stat($folder->child('owner'))->ownerId;
         $this->files->deleteFolder($folder, Depth::levels(1));
 
         return $owner;
+    }
+
+    private function waitForProbe(Container $container): int
+    {
+        return $this->docker->waitForContainer($container->id, self::PROBE_SECOND_LIMIT);
     }
 }

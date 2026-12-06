@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support;
 
 use App\Actors\ActorReference;
+use App\Actors\Enums\ActorAbility;
 use App\Assignments\Contracts\AssignmentStorage;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Inboxes\InboxMemberResolver;
@@ -122,7 +123,7 @@ final readonly class TaskHolderService
 
     private function assertAgentCanJoin(ActorReference $actor, RecordIdentity $record): void
     {
-        if (! $actor->isAgent()) {
+        if (! ActorAbility::WorksInSessions->isHeldBy($actor)) {
             return;
         }
 

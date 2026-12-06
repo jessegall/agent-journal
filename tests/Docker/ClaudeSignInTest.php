@@ -60,7 +60,7 @@ final class ClaudeSignInTest extends DockerTestCase
         );
         $image = $this->app->make(AgentImageService::class)->prepare($this->app->make(ClaudeDriver::class));
         $this->docker()->buildImage($image);
-        $container = $this->docker()->startContainer(new ContainerStart(
+        $container = $this->startContainer(new ContainerStart(
             $image->name(),
             'journal-docker-test-'.Str::lower(Str::random(8)),
             new ClaudeSignIn()->command(),

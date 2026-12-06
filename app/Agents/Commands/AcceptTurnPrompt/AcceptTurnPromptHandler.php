@@ -6,6 +6,7 @@ namespace App\Agents\Commands\AcceptTurnPrompt;
 
 use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
+use App\Actors\Enums\ActorAbility;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
@@ -58,7 +59,7 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
         $turn->acceptPrompt($command->prompt);
         $actor = $command->dispatchedBy();
 
-        if ($turn->prompt_accepted_at !== null && $actor->isAgent()) {
+        if ($turn->prompt_accepted_at !== null && ActorAbility::WorksInSessions->isHeldBy($actor)) {
             yield from $this->acknowledgeEditorMessages($turn, $actor);
         }
 

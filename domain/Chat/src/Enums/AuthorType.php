@@ -16,10 +16,6 @@ enum AuthorType: string
 
     public static function of(ActorReference $author): self
     {
-        if ($author->isAgent()) {
-            return self::Agent;
-        }
-
-        return self::User;
+        return self::tryFrom($author->actorType()) ?? self::User;
     }
 }

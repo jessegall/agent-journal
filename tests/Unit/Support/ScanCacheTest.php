@@ -75,7 +75,7 @@ final class ScanCacheTest extends TestCase
         $before = 'firstName';
         $after = 'otherName';
         $names = fn () => array_map(
-            fn (DeclaredName $name) => [$name->name, $name->words],
+            fn (DeclaredName $name) => [$name->name, $name->words()],
             ScanCache::findings($scan, [$path]),
         );
 
@@ -86,7 +86,7 @@ final class ScanCacheTest extends TestCase
 
         ScanCache::forget();
         $this->assertSame($firstNames, array_map(
-            fn (DeclaredName $name) => [$name->name, $name->words],
+            fn (DeclaredName $name) => [$name->name, $name->words()],
             ScanCache::findings(FrontendNameScan::forRoot(base_path()), [$path]),
         ));
         $this->assertSame($parsed, ScanCache::parsedFiles());

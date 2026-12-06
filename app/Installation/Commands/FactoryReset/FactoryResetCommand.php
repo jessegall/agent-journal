@@ -10,18 +10,9 @@ use App\Installation\InstallationCommand;
 use App\Settings\Policies\SettingPolicy;
 
 /**
- * Asks the updater to reset the installation as new: every service, volume and record goes, and the newest commit is
- * installed again. The owner confirms it by typing the confirmation sentence.
+ * Requests a factory reset that keeps the signed-in account.
  *
  * @extends InstallationCommand<null>
  */
 #[Authorize(SettingPolicy::class, AccessType::Edit)]
-final readonly class FactoryResetCommand extends InstallationCommand
-{
-    /**
-     * The sentence the owner types to confirm the reset.
-     */
-    public const string CONFIRMATION = 'factory reset the journal';
-
-    public function __construct(public string $typedConfirmation) {}
-}
+final readonly class FactoryResetCommand extends InstallationCommand {}

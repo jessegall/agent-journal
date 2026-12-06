@@ -22,6 +22,7 @@ require_once __DIR__.'/name-renames.php';
 
 $root = dirname(__DIR__, 2);
 chdir($root);
+ini_set('memory_limit', '512M');
 
 if (! isset($argv)) {
     exit(2);

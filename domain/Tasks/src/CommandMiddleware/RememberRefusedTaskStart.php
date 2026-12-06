@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\CommandMiddleware;
 
+use App\Actors\Enums\ActorAbility;
 use App\Bus\CommandCall;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommandMiddleware;
@@ -28,7 +29,7 @@ final readonly class RememberRefusedTaskStart implements CommandMiddleware
         } catch (TaskWaitsUnmet $refused) {
             $command = $call->command();
 
-            if ($command instanceof StartTaskCommand && $call->actor()->isAgent()) {
+            if ($command instanceof StartTaskCommand && ActorAbility::WorksInSessions->isHeldBy($call->actor())) {
                 $this->commands->run(new RecordTaskStartWaitCommand($command->taskId));
             }
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Projects;
 
-use App\Http\LivePageValueMarker;
+use App\Http\LiveValueMarker;
 use App\Http\Pages\Projects\Resolvers\GithubAccountResolver;
 use App\Http\Pages\Projects\Resolvers\ProjectExportAttemptResolver;
 use App\Http\Pages\Projects\Resolvers\ProjectExportItemsResolver;
@@ -18,7 +18,7 @@ final readonly class ProjectDialogProvider
 {
     public function __construct(
         private ResponseFactory $inertia,
-        private LivePageValueMarker $live,
+        private LiveValueMarker $live,
         private ConnectionsOwnerAccess $access,
         private ProjectExportItemsResolver $exports,
         private ProjectExportAttemptResolver $attempt,

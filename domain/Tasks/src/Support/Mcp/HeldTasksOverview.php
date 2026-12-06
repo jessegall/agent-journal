@@ -8,7 +8,7 @@ use App\Mcp\Contracts\OverviewContribution;
 use App\Mcp\Data\OverviewSection;
 use App\Support\NumberedPage;
 use Domain\Tasks\Contracts\TaskRepository;
-use Domain\Tasks\Dtos\TaskFilter;
+use Domain\Tasks\Dtos\TaskListSelection;
 use Domain\Tasks\Enums\TaskStatus;
 
 /**
@@ -27,7 +27,7 @@ final readonly class HeldTasksOverview implements OverviewContribution
     {
         $states = TaskStatus::unfinished();
 
-        $held = $this->tasks->assignedToCaller(new TaskFilter(states: $states, page: new NumberedPage(1, 1)))->total;
+        $held = $this->tasks->assignedToCaller(new TaskListSelection(states: $states, page: new NumberedPage(1, 1)))->total;
         $stateNames = array_map(fn (TaskStatus $status) => $status->value, $states);
 
         return OverviewSection::held('Tasks you hold', $held, 'tasks_assigned', $stateNames);

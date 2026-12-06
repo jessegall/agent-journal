@@ -9,7 +9,7 @@ use App\Console\Concerns\ReadsOptionalOption;
 use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Models\Share;
-use App\Sharing\Support\ShareListFilter;
+use App\Sharing\Support\ShareListSelection;
 use Illuminate\Console\Command;
 
 /**
@@ -44,7 +44,8 @@ final class ShareListCommand extends Command
     {
         $state = $this->state();
         $after = $this->optionalOption('after');
-        $found = ShareResolver::filteredNewestFirst(new ShareListFilter($state, null, null, null, $after), self::RECORDS)->many()->resolve()->values();
+        $selection = new ShareListSelection($state, null, null, null, $after);
+        $found = ShareResolver::filteredNewestFirst($selection, self::RECORDS)->many()->resolve()->values();
         $records = $found->take(self::RECORDS);
 
         $tableRecords = $records->map(

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Listeners;
 
+use App\Actors\Enums\ActorAbility;
 use App\Bus\Contracts\Events\Listener;
 use App\Http\Events\InboxAccessEnded;
 use App\Inboxes\Events\InboxLeft;
@@ -18,7 +19,7 @@ final readonly class NotifyInboxAccessEnded implements Listener
 
     public function handle(InboxLeft $event): void
     {
-        if ($event->actor->isUser()) {
+        if (ActorAbility::UsesInboxInBrowser->isHeldBy($event->actor)) {
             $this->events->dispatch(new InboxAccessEnded($event->actor->id, $event->inboxId));
         }
     }

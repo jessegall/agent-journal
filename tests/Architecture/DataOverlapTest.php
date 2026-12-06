@@ -51,7 +51,7 @@ final class DataOverlapTest extends TestCase
         $resources = [];
 
         foreach ($classes as $class) {
-            if (! is_a($class, BaseData::class, true)) {
+            if (! Reflector::matchesType($class, BaseData::class)) {
                 continue;
             }
 

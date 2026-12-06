@@ -26,14 +26,14 @@ final readonly class McpReadContinuation
         public string|null $retainedPageId = null,
     ) {}
 
-    public function lines(int|null $first, int|null $last, int|null $characterOffset): self
+    public function lines(int $first, int|null $last, int $characterOffset): self
     {
         return new self(
             $this->tool,
             $this->selector,
             [...$this->filters, 'line_end' => $last],
-            $first ?? 1,
-            $characterOffset ?? 0,
+            $first,
+            $characterOffset,
             $this->revision,
             $this->retainedPageId,
         );

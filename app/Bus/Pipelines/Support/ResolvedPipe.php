@@ -5,12 +5,17 @@ declare(strict_types=1);
 namespace App\Bus\Pipelines\Support;
 
 use App\Bus\Contracts\Pipe;
+use App\Bus\Effects\CurrentEffectStack;
+use App\Bus\Effects\EffectRefused;
 use App\Bus\Pipelines\Exceptions\NotAPipelineStep;
 use App\Bus\Pipelines\Exceptions\StepOutOfOrder;
+use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\Exceptions\ClassMissing;
 use App\Support\Reflection\Reflector;
 use Closure;
+use Generator;
+use Illuminate\Container\Container;
 
 /**
  * A pipe of a resolved pipeline, with how its handle method is called, read once by reflection: with the carried
@@ -65,11 +70,44 @@ final readonly class ResolvedPipe
 
         $argument = $this->argument($carried);
 
+        if ($this->signature->yields !== null) {
+            return $next($this->acquire($argument, $this->signature->yields));
+        }
+
         if ($this->signature->takesNext) {
-            return $this->pipe->handle($argument, $next);
+            $continuation = new EffectContinuation($next);
+
+            return $this->pipe->handle($argument, $continuation->run(...));
         }
 
         return $next($this->pipe->handle($argument));
+    }
+
+    /** @param class-string $type */
+    private function acquire(object $argument, string $type): object
+    {
+        $container = Container::getInstance();
+        $effects = $container->make(CurrentEffectStack::class);
+        $step = $this->pipe::class;
+        $value = $effects->acquire($step, fn () => $this->generator($argument));
+
+        if (! $container->make(ReflectorFactory::class)->make($type)->isInstance($value)) {
+            $failure = EffectRefused::for($step, 'the yielded value does not match the declared type');
+            self::poisonOwner($effects, $failure);
+
+            throw $failure;
+        }
+
+        return $value;
+    }
+
+    /** @return Generator<mixed, mixed, mixed, mixed> */
+    private function generator(object $argument): Generator
+    {
+        $generator = $this->pipe->handle($argument);
+        assert($generator instanceof Generator);
+
+        return $generator;
     }
 
     private function argument(object $carried): object
@@ -79,5 +117,14 @@ final readonly class ResolvedPipe
         }
 
         return new PipelineContext($carried);
+    }
+
+    private static function poisonOwner(CurrentEffectStack $effects, EffectRefused $failure): void
+    {
+        $owner = $effects->owner();
+
+        if ($owner !== null) {
+            $owner->poison($failure);
+        }
     }
 }

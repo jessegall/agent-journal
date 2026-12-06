@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Services;
 
-use App\Docker\Contracts\DockerService;
+use App\Docker\Contracts\DockerApi;
 use App\Docker\Dtos\ContainerSummary;
 use App\Http\InstallationFaultReader;
 use App\Http\Requests\Services\Data\ServiceLogData;
@@ -33,7 +33,7 @@ final readonly class ServiceLogReader
 
     public function __construct(
         private InstallationFaultReader $faults,
-        private DockerService $docker,
+        private DockerApi $docker,
         private FileService $files,
         #[Config('journal.installation.service_logs')]
         private string $serviceLogs,
@@ -73,7 +73,7 @@ final readonly class ServiceLogReader
             return $this->noLog();
         }
 
-        $text = $this->docker->recentLogsOf($container->id, self::LINE_LIMIT);
+        $text = $this->docker->recentLogs($container->id, self::LINE_LIMIT);
 
         return ServiceLogData::from(['text' => $text, 'lineLimit' => self::LINE_LIMIT]);
     }
@@ -85,7 +85,7 @@ final readonly class ServiceLogReader
 
     private function containerNamed(string $name): ContainerSummary|null
     {
-        foreach ($this->docker->containers() as $container) {
+        foreach ($this->docker->listContainers() as $container) {
             if ($container->name() === $name) {
                 return $container;
             }

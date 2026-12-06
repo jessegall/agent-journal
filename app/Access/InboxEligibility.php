@@ -6,6 +6,7 @@ namespace App\Access;
 
 use App\Access\Models\User;
 use App\Actors\ActorReference;
+use App\Actors\Enums\ActorAbility;
 use App\Inboxes\Contracts\InboxEligibility as InboxEligibilityContract;
 use App\Messages\Enums\InboxPermission;
 use App\Resolvers\Access\UserResolver;
@@ -22,7 +23,7 @@ final readonly class InboxEligibility implements InboxEligibilityContract
 
     public function isAdmitted(ActorReference $user): bool
     {
-        return $user->isUser() && $this->userResolver->isEnabledUser($user->id)->resolve();
+        return ActorAbility::UsesInboxInBrowser->isHeldBy($user) && $this->userResolver->isEnabledUser($user->id)->resolve();
     }
 
     public function holds(ActorReference $user, InboxPermission $permission): bool

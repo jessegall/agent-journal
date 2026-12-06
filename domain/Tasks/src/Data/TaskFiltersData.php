@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Data;
 
 use App\Support\NumberedPage;
-use Domain\Tasks\Dtos\TaskFilter;
+use Domain\Tasks\Dtos\TaskListSelection;
 use Domain\Tasks\Enums\TaskHolderChoice;
 use Domain\Tasks\Enums\TaskStateGroup;
 use Spatie\LaravelData\Attributes\MapName;
@@ -39,9 +39,9 @@ final class TaskFiltersData extends Data
         return self::from([...$this->toArray(), 'page' => $page]);
     }
 
-    public function toDomain(): TaskFilter
+    public function toDomain(): TaskListSelection
     {
-        return new TaskFilter(
+        return new TaskListSelection(
             search: $this->search,
             states: $this->state instanceof Optional ? [] : $this->state->states(),
             page: new NumberedPage($this->page),

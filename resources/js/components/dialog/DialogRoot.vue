@@ -115,7 +115,7 @@ onBeforeUnmount(() => {
                     {
                         'top-64': 'fixed z-(--z-dialog) items-start pt-16',
                         'top-72': 'fixed z-(--z-dialog) items-start pt-18',
-                        'top-180': 'fixed z-(--z-dialog) items-start pt-[min(180px,20vh)]',
+                        'top-180': 'fixed z-(--z-dialog) items-start pt-[min(180px,30vh)]',
                         pane: 'absolute z-5 items-center',
                     }[position],
                     { 'max-[759px]:items-end max-[759px]:pt-0': mobileSheet },

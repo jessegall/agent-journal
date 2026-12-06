@@ -20,7 +20,7 @@ final class SwallowedFailuresTest extends TestCase
 
     public function test_empty_catches_skips_and_defaults_are_distinct_from_invalid_input(): void
     {
-        $fixture = dirname(__DIR__).'/Fixtures/Architecture/SwallowedFailures/ReadRecords.php';
+        $fixture = dirname(__DIR__).'/Fixtures/Architecture/SwallowedFailures/ReadRecord.php';
         $findings = ScanCache::findings(new SwallowedFailureScan(), [$fixture]);
 
         $this->assertSame(["{$fixture}:16", "{$fixture}:24", "{$fixture}:34"], self::locationsOf($findings));

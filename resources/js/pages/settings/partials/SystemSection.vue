@@ -1,22 +1,19 @@
 <script setup lang="ts">
 import { useForm } from "@inertiajs/vue3";
-import { ref, useId } from "vue";
+import { ref } from "vue";
 import Button from "@components/button/Button.vue";
-import DialogRoot from "@components/dialog/DialogRoot.vue";
-import Scrim from "@components/dialog/Scrim.vue";
+import AlertDialog from "@components/dialog/AlertDialog.vue";
 import Spinner from "@components/feedback/Spinner.vue";
 import Icon from "@components/icon/Icon.vue";
 import ListItemIcon from "@components/list/ListItemIcon.vue";
 import { factoryReset } from "@/routes/settings";
-import type { FactoryResetLabels } from "@generated/types/core";
+import type { SettingsPage } from "@shared/CoreTypes";
 import ReaderHeader from "./ReaderHeader.vue";
 
-const { labels } = defineProps<{ labels: FactoryResetLabels }>();
+const { labels } = defineProps<{ labels: NonNullable<SettingsPage["factoryReset"]> }>();
 const asking = ref(false);
 const requested = ref(false);
 const form = useForm({});
-const titleId = useId();
-const descriptionId = useId();
 
 function close(): void {
     if (!form.processing) asking.value = false;
@@ -25,6 +22,7 @@ function close(): void {
 function reset(): void {
     form.post(factoryReset().url, {
         preserveScroll: true,
+        only: ["factoryReset"],
         onSuccess: () => {
             requested.value = true;
             asking.value = false;
@@ -43,7 +41,7 @@ function reset(): void {
                     <Spinner />
                 </span>
                 <ListItemIcon v-else name="refresh" tone="danger" />
-                <div class="min-w-0 flex-1" role="status">
+                <div class="min-w-0 grow" role="status">
                     <h4 class="text-card font-semibold">{{ requested ? labels.requestedTitle : labels.title }}</h4>
                     <p class="text-small text-text-2">{{ requested ? labels.requestedDescription : labels.description }}</p>
                 </div>
@@ -53,33 +51,16 @@ function reset(): void {
                 </Button>
             </div>
         </div>
-        <DialogRoot :open="asking" position="top-180" initial-focus="[data-factory-reset-cancel]" @close="close">
-            <Scrim @close="close" />
-            <div
-                role="alertdialog"
-                aria-modal="true"
-                :aria-labelledby="titleId"
-                :aria-describedby="descriptionId"
-                tabindex="-1"
-                class="relative z-(--z-dialog) mx-4 w-full max-w-[400px] overflow-hidden rounded-card border border-border-2 bg-raised shadow-(--shadow-window) outline-none"
-            >
-                <div class="flex items-start gap-3.5 p-5">
-                    <span class="grid size-9 shrink-0 place-items-center rounded-full border border-danger-line bg-danger-soft text-danger">
-                        <Icon name="warning" :size="16" />
-                    </span>
-                    <div class="flex flex-col gap-1">
-                        <h2 :id="titleId" class="text-base font-semibold">{{ labels.question }}</h2>
-                        <p :id="descriptionId" class="text-field text-text-2">{{ labels.warning }}</p>
-                    </div>
-                </div>
-                <div class="flex justify-end gap-2 border-t border-line bg-bg-2 px-5 py-3">
-                    <Button variant="bordered" :disabled="form.processing" data-factory-reset-cancel @click="close">{{ labels.cancel }}</Button>
-                    <Button variant="danger-solid" :disabled="form.processing" :aria-busy="form.processing" data-factory-reset-confirm @click="reset">
-                        <template v-if="form.processing" #icon><Spinner class="size-3" /></template>
-                        {{ labels.confirm }}
-                    </Button>
-                </div>
-            </div>
-        </DialogRoot>
+        <AlertDialog :open="asking" :title="labels.question" :description="labels.warning"
+            initial-focus="[data-factory-reset-cancel]" @close="close">
+            <template #mark><Icon name="warning" :size="16" /></template>
+            <template #footer>
+                <Button variant="bordered" :disabled="form.processing" data-factory-reset-cancel @click="close">{{ labels.cancel }}</Button>
+                <Button variant="danger-solid" :disabled="form.processing" :aria-busy="form.processing" data-factory-reset-confirm @click="reset">
+                    <template v-if="form.processing" #icon><Spinner class="size-3" /></template>
+                    {{ labels.confirm }}
+                </Button>
+            </template>
+        </AlertDialog>
     </section>
 </template>

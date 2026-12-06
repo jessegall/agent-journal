@@ -12,14 +12,14 @@ use App\Http\Loaders\Agents\AgentToolCallLoader;
 use App\Http\Loaders\Agents\AgentToolCallsLoader;
 use App\Http\Loaders\Shell\NotificationChangesLoader;
 use App\Http\Loaders\Shell\NotificationsLoader;
-use App\Http\Pages\AppContext\Contracts\ShellDataProvider;
+use App\Http\Pages\AppContext\Contracts\SharedPageDataProvider;
 use App\Notifications\Data\NotificationChangesInput;
 use App\Notifications\Data\NotificationPageInput;
 
 /**
  * Optional reads for Web's panels.
  */
-final readonly class WebPanelReader implements ShellDataProvider
+final readonly class WebPanelReader implements SharedPageDataProvider
 {
     public function __construct(
         private CurrentActor $actors,

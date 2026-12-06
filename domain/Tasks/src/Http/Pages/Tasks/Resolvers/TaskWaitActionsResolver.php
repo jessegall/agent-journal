@@ -12,7 +12,7 @@ use Domain\Tasks\Contracts\TaskRepository;
 use Domain\Tasks\Data\TaskWaitActionsData;
 use Domain\Tasks\Data\TaskWaitChoiceData;
 use Domain\Tasks\Dtos\TaskCard;
-use Domain\Tasks\Dtos\TaskFilter;
+use Domain\Tasks\Dtos\TaskListSelection;
 use Domain\Tasks\Http\Requests\TaskRequest;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
@@ -80,7 +80,7 @@ final class TaskWaitActionsResolver extends PageDataResolver
         }
 
         return $this->tasks->list(
-            new TaskFilter(search: $search, page: new NumberedPage(1, self::CHOICES)),
+            new TaskListSelection(search: $search, page: new NumberedPage(1, self::CHOICES)),
         )->cards;
     }
 }

@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { projectConnection } from "@components/projects/projectConnection.fixture";
 import type { ListPageItemData } from "@shared/CoreTypes";
 import Select from "@components/form/Select.vue";
 import AddProjectDialog from "@components/projects/AddProjectDialog.vue";
@@ -74,7 +75,7 @@ vi.mock("@inertiajs/vue3", () => ({
         get props() {
             return {
                 viewer: { type: "owner", id: "user-dialog" },
-                installation: { name: "Journal", version: "6", host: "journal.example.com", isHosted: true, isDevelopment: false },
+                installation: { name: "Journal", version: "6", host: "journal.example.com", isHosted: true, isDevelopment: false, projectConnection },
                 drivers: [
                     {
                         family: "claude-code",

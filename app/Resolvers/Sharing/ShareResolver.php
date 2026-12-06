@@ -10,7 +10,7 @@ use App\Resolvers\Exceptions\ShareUnavailable;
 use App\Resolvers\Sharing\Generated\ShareResolverMakers;
 use App\Sharing\Exceptions\ShareProposalUnavailable;
 use App\Sharing\Models\Share;
-use App\Sharing\Support\ShareListFilter;
+use App\Sharing\Support\ShareListSelection;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\CollectionResolver;
@@ -43,7 +43,7 @@ use PhpOption\Option;
  * @method static ScopedRecordSelection<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>> pastDeadline(int $most)
  * @method static ScopedRecordSelection<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>> proposedWithId(string $id)
  * @method static ScopedRecordSelection<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>> liveFor(RecordIdentity $root)
- * @method static ScopedRecordSelection<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>> filteredNewestFirst(ShareListFilter $filters, int $records)
+ * @method static ScopedRecordSelection<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>> filteredNewestFirst(ShareListSelection $filters, int $records)
  * @method static ScopedRecordSelection<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>> grantedBy(string $ownerUserId, string $id)
  * @method static ShareResolver<list<string>> reopenableConfigurations()
  * @method static ShareResolver<bool> hasAnyLiveOn(string $configurationId)
@@ -105,7 +105,7 @@ class ShareResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecordSelection<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>>
      */
-    protected static function scopeFilteredNewestFirst(ShareListFilter $filters, int $records): ScopedRecordSelection
+    protected static function scopeFilteredNewestFirst(ShareListSelection $filters, int $records): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->newestFirst()

@@ -1,0 +1,4 @@
+{
+  "status": 200,
+  "body": "{\"stream\":\"Step 1/2 : FROM scratch\"}\r\n{\"stream\":\"\\n\"}\r\n{\"stream\":\" ---\\u003e \\n\"}\r\n{\"stream\":\"Step 2/2 : LABEL journal.recording=turn-container\"}\r\n{\"stream\":\"\\n\"}\r\n{\"stream\":\" ---\\u003e Running in 7ea9bb40ef9b\\n\"}\r\n{\"stream\":\" ---\\u003e Removed intermediate container 7ea9bb40ef9b\\n\"}\r\n{\"stream\":\" ---\\u003e 2ec78f017be8\\n\"}\r\n{\"aux\":{\"ID\":\"sha256:2ec78f017be8b05241fd255977ac6f516e51993b8b7e8f4c4d8b51d151694530\"}}\r\n{\"stream\":\"Successfully built 2ec78f017be8\\n\"}\r\n{\"stream\":\"Successfully tagged journal-record-turn:local\\n\"}\r\n"
+}

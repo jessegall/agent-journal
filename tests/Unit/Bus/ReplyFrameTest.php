@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Bus;
 
+use App\Bus\Effects\EffectStack;
 use App\Bus\Enums\ResultSlot;
 use App\Bus\EventUnit;
 use App\Bus\Exceptions\HandlerResultRefused;
@@ -41,7 +42,7 @@ final class ReplyFrameTest extends TestCase
         parent::setUp();
 
         $this->unit = new EventUnit();
-        $this->work = ResultWork::of($this->unit);
+        $this->work = ResultWork::of($this->unit, new EffectStack());
         $this->origin = new MockOrigin(true, fn () => self::REPLY);
     }
 

@@ -12,6 +12,7 @@ use App\Drivers\AgentContainerService;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\Dtos\RunExit;
+use App\Drivers\Enums\AgentContainerAccess;
 use App\Drivers\Enums\WorkAdmission;
 use App\Sessions\Models\SessionTurn;
 use PhpOption\Option;
@@ -35,13 +36,18 @@ trait RunsInContainers
         return WorkAdmission::RunByJournal;
     }
 
-    public function start(AgentSession $session, SessionTurn $turn): string
+    public function start(AgentSession $session, SessionTurn $turn, AgentContainerAccess $access): string
     {
         try {
-            return $this->containers->run($this, $session, $turn);
+            return $this->containers->run($this, $session, $turn, $access);
         } catch (ImageBuildFailed|MountsRefused $refusal) {
             throw StartRefused::containerUnavailable($refusal);
         }
+    }
+
+    public function startDigest(AgentSession $session, SessionTurn $turn): string
+    {
+        return $this->containers->startDigest($this, $session, $turn);
     }
 
     /**

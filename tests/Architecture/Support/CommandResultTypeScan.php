@@ -12,10 +12,9 @@ use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * The result type faults of a file's commands and handlers: a command that declares no result type in its
- *
- * @extends <Base>Command<TResult> tag, a declared result that holds null beside a value, and a handler whose
- * handle() may return null instead of an Option.
+ * The result type faults of a file's commands and handlers: a command that declares no result type in its extends
+ * tag, a declared result that holds null beside a value, and a handler whose handle() may return null instead of an
+ * Option.
  *
  * @implements FileScan<array{line: int, fault: string}>
  */

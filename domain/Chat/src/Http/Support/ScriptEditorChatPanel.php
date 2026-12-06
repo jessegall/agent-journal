@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Support;
 
-use App\Http\Contracts\LivePageValueMarker;
+use App\Http\Contracts\LiveValueMarker;
 use App\Http\LiveEventList;
 use App\Http\Pages\ChildPages\Contracts\PagePanel;
 use App\Http\Pages\ChildPages\Data\PagePanelData;
@@ -15,7 +15,7 @@ final readonly class ScriptEditorChatPanel implements PagePanel
 {
     public function __construct(
         private ScriptEditorChatResolver $editor,
-        private LivePageValueMarker $live,
+        private LiveValueMarker $live,
         private ChatScrollReader $scroll,
         private AgentChoiceReader $choices,
     ) {}

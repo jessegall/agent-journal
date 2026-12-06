@@ -29,8 +29,7 @@ const isSplit = computed(() => panelView.value !== null || split.shown.value !==
 
 // The chat reads and reloads its own prop of this page, and shows once that prop was read for the viewer.
 provideHostKey("chat");
-provideChatReload();
-provideChatScrollScopes();
+provideChatScrollScopes(provideChatReload());
 
 const split = useChatSplit();
 const shownSplit = split.shown;

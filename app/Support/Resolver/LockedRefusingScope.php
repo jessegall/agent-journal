@@ -6,6 +6,7 @@ namespace App\Support\Resolver;
 
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\RefusingScope;
+use App\Support\Resolver\Enums\ReadLock;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
+use App\Actors\Enums\ActorAbility;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\Events\Listener;
 use Domain\Chat\Commands\RecordActivityMark\RecordActivityMarkCommand;
@@ -19,7 +20,7 @@ final readonly class MarkMemoryRevised implements Listener
 
     public function handle(MemoryRevised $event): void
     {
-        if (! $event->owner->isAgent()) {
+        if (! ActorAbility::WorksInSessions->isHeldBy($event->owner)) {
             return;
         }
 

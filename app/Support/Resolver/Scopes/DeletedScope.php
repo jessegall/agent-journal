@@ -5,27 +5,23 @@ declare(strict_types=1);
 namespace App\Support\Resolver\Scopes;
 
 use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\DeletableSubject;
 use App\Support\Resolver\Contracts\Scope;
 use App\Support\Resolver\ResolverContext;
 
 /**
- * Keeps the deleted records, or the records not deleted.
+ * Keeps the deleted records, or those not deleted, through the model's deleted predicate.
  */
 final readonly class DeletedScope implements Scope
 {
     public function __construct(public bool $isDeleted) {}
 
-    public function subjectContract(): string
+    public function predicate(): string
     {
-        return DeletableSubject::class;
+        return 'deleted';
     }
 
-    public function restrict(JournalBuilder $query, string $subject, ResolverContext $context): void
+    public function restrict(JournalBuilder $query, ResolverContext $context): void
     {
-        /**
-         * @var class-string<DeletableSubject> $subject the catalogue has checked it implements the contract
-         */
-        $subject::restrictToDeletion($query, $this->isDeleted);
+        $query->{$this->predicate()}($this->isDeleted);
     }
 }

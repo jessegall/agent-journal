@@ -11,7 +11,7 @@ use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalReadTool;
 use Domain\Plans\Contracts\PlanRepository;
 use Domain\Plans\Data\PlanCardData;
-use Domain\Plans\Dtos\PlanFilter;
+use Domain\Plans\Dtos\PlanListSelection;
 use Domain\Plans\Enums\PlanStatus;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -55,16 +55,16 @@ final class PlansListTool extends JournalReadTool
         );
     }
 
-    private static function filtersOf(ToolArgumentSet $filters): PlanFilter
+    private static function filtersOf(ToolArgumentSet $filters): PlanListSelection
     {
         $search = $filters->optionalString('search');
         $page = $filters->positiveInteger('page');
         $states = array_map(PlanStatus::from(...), $filters->list('states'));
 
-        return new PlanFilter(search: $search, page: $page, states: $states);
+        return new PlanListSelection(search: $search, page: $page, states: $states);
     }
 
-    private function page(PlanFilter $filters): ListedPage
+    private function page(PlanListSelection $filters): ListedPage
     {
         $planPage = $this->plans->list($filters);
         $cards = [];

@@ -6,6 +6,7 @@ namespace App\Inboxes;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorRepository;
+use App\Actors\Enums\ActorAbility;
 use App\Actors\Exceptions\ActorUnavailable;
 use App\Inboxes\Contracts\InboxEligibility;
 use App\Inboxes\Dtos\InboxMemberGroup;
@@ -64,7 +65,7 @@ final readonly class InboxAccess
      */
     private function assertAdmitted(ActorReference $member): void
     {
-        if ($member->isUser() && ! $this->eligibility->isAdmitted($member)) {
+        if (ActorAbility::UsesInboxInBrowser->isHeldBy($member) && ! $this->eligibility->isAdmitted($member)) {
             throw InvalidInboxMemberGroup::unknownMember($member->text());
         }
     }

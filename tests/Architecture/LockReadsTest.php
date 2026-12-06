@@ -26,7 +26,7 @@ final class LockReadsTest extends TestCase
 
     public function test_a_lock_past_the_builder_is_found(): void
     {
-        $fixture = dirname(__DIR__).'/Fixtures/Architecture/LockReads/LockingReads.php';
+        $fixture = dirname(__DIR__).'/Fixtures/Architecture/LockReads/LockingRead.php';
         $findings = ScanCache::findings(new LockReadScan(), [$fixture]);
 
         $this->assertSame(["{$fixture}:18"], self::locationsOf($findings));

@@ -16,6 +16,8 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
+use App\Bus\Enums\EffectOutcome;
+use App\Bus\OuterTransactionOwner;
 use App\Domains\DomainRegistry;
 use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
@@ -42,6 +44,7 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Sessions\AgentSessionService;
+use App\Sessions\SessionDriverLock;
 use App\Sessions\SessionTokenService;
 use App\Setups\Commands\ChooseSetupAction\ChooseSetupActionCommand;
 use App\Setups\Commands\ConfirmSetupFolder\ConfirmSetupFolderCommand;
@@ -197,6 +200,22 @@ final class TestJournal
         $this->app->make('config')->set('journal.access.owner_email', $this->owner->email);
 
         return $this->actAs($this->owner->name);
+    }
+
+    /** @param Closure(): void $work */
+    public function withSessionDriverLock(AgentSession $session, Closure $work): self
+    {
+        $this->app->make(SessionDriverLock::class)->within($session->id, $work);
+
+        return $this;
+    }
+
+    /** @param Closure(): void $work */
+    public function withEffectOutcome(EffectOutcome $outcome, Closure $work): self
+    {
+        $this->app->make(OuterTransactionOwner::class)->withEffectOutcome($outcome, $work);
+
+        return $this;
     }
 
     /**

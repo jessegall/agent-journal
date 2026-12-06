@@ -23,6 +23,7 @@ use App\Records\MorphAliasMap;
 use App\Setups\SetupProviderRegistry;
 use App\Support\Resolver\Attributes\Locked;
 use App\Support\Resolver\Attributes\Resolver as ResolverBase;
+use App\Support\Resolver\ResolverContextStack;
 use App\Support\WorkerHeartbeat;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
@@ -49,8 +50,7 @@ class AppServiceProvider extends ServiceProvider
         $this->bindPageRegistries();
         $this->app->bind(DataValidationRulesResolver::class, BuiltValueRuleResolver::class);
         $this->app->scoped(AppContextContract::class, AppContext::class);
-        $this->app->whenHasAttribute(ResolverBase::class, ResolverBase::forParameter(...));
-        $this->app->whenHasAttribute(Locked::class, Locked::forParameter(...));
+        $this->bindResolvers();
 
         // A row a model could not find answers as an unavailable record outside a command too.
         $this->app->afterResolving(Handler::class, function (Handler $handler): void {
@@ -62,6 +62,16 @@ class AppServiceProvider extends ServiceProvider
                 $this->app->make(TraitRequirementCheck::class)->assertMetBy($resolved::class);
             }
         });
+    }
+
+    /**
+     * The running entry's resolver context, and the resolvers a parameter's attribute asks for.
+     */
+    private function bindResolvers(): void
+    {
+        $this->app->scoped(ResolverContextStack::class);
+        $this->app->whenHasAttribute(ResolverBase::class, ResolverBase::forParameter(...));
+        $this->app->whenHasAttribute(Locked::class, Locked::forParameter(...));
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Bus;
 
+use App\Bus\Effects\EffectStack;
 use App\Support\ActiveEventUnitRegistry;
 use App\Support\Exceptions\OverlappingTransactionOwner;
 use Illuminate\Database\DatabaseManager;
@@ -23,7 +24,8 @@ final class OverlappingOwnersTest extends TestCase
         $this->expectExceptionObject(OverlappingTransactionOwner::on('second', $database->getDefaultConnection()));
 
         try {
-            $units->within($database->connection(), fn () => $units->within($database->connection('second'), fn () => null));
+            $second = $database->connection('second');
+            $units->within($database->connection(), fn () => $units->within($second, fn () => null, new EffectStack()), new EffectStack());
         } finally {
             $database->purge('second');
         }
@@ -38,7 +40,7 @@ final class OverlappingOwnersTest extends TestCase
             $next = $this->app->make(ActiveEventUnitRegistry::class);
 
             $this->assertTrue($next->activeFor($database->connection())->isEmpty());
-        });
+        }, new EffectStack());
 
         $this->assertTrue($units->activeFor($database->connection())->isEmpty());
     }

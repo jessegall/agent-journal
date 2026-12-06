@@ -6,6 +6,7 @@ namespace App\Support;
 
 use App\Bus\Contracts\Events\FactStaging;
 use App\Bus\DurableSubscriberRegistry;
+use App\Bus\Effects\EffectStack;
 use App\Bus\EventUnit;
 use App\Bus\FactCodecRegistry;
 use App\Bus\PendingFactWriter;
@@ -28,6 +29,9 @@ final class ActiveEventUnitRegistry
      */
     private array $units = [];
 
+    /** @var array<string, ConnectionInterface> */
+    private array $connections = [];
+
     /**
      * The work each open unit's attempt still owes its producers, opened and closed with the unit.
      *
@@ -48,7 +52,9 @@ final class ActiveEventUnitRegistry
      */
     public function activeFor(ConnectionInterface $connection): Option
     {
-        return Option::fromValue($this->units[self::nameOf($connection)] ?? null);
+        $name = self::nameOf($connection);
+
+        return Option::fromValue(($this->connections[$name] ?? null) === $connection ? $this->units[$name] : null);
     }
 
     /**
@@ -62,22 +68,33 @@ final class ActiveEventUnitRegistry
      *
      * @throws OverlappingTransactionOwner when another connection's owner holds a unit open
      */
-    public function within(ConnectionInterface $connection, Closure $work): mixed
+    public function within(ConnectionInterface $connection, Closure $work, EffectStack $effects): mixed
     {
         $name = self::nameOf($connection);
         $this->assertNoOverlappingOwner($name);
-
-        $writer = new PendingFactWriter($this->subscribers, $this->codecs);
-        $unit = new EventUnit($this->staging, $writer);
-        $replies = ResultWork::of($unit);
-        $this->units[$name] = $unit;
-        $this->works[$name] = $replies;
+        $unit = $this->newUnit();
+        $replies = ResultWork::of($unit, $effects);
+        $this->open($name, $connection, $unit, $replies);
 
         try {
             return $work($unit, $replies);
         } finally {
-            unset($this->units[$name], $this->works[$name]);
+            unset($this->units[$name], $this->works[$name], $this->connections[$name]);
         }
+    }
+
+    private function newUnit(): EventUnit
+    {
+        $writer = new PendingFactWriter($this->subscribers, $this->codecs);
+
+        return new EventUnit($this->staging, $writer);
+    }
+
+    private function open(string $name, ConnectionInterface $connection, EventUnit $unit, ResultWork $replies): void
+    {
+        $this->connections[$name] = $connection;
+        $this->units[$name] = $unit;
+        $this->works[$name] = $replies;
     }
 
     /**
@@ -87,7 +104,9 @@ final class ActiveEventUnitRegistry
      */
     public function workFor(ConnectionInterface $connection): Option
     {
-        return Option::fromValue($this->works[self::nameOf($connection)] ?? null);
+        $name = self::nameOf($connection);
+
+        return Option::fromValue(($this->connections[$name] ?? null) === $connection ? $this->works[$name] : null);
     }
 
     /**
@@ -115,7 +134,7 @@ final class ActiveEventUnitRegistry
     {
         $open = array_keys($this->units);
 
-        if ($open !== [] && $open !== [$name]) {
+        if ($open !== []) {
             throw OverlappingTransactionOwner::on($name, $open[0]);
         }
     }

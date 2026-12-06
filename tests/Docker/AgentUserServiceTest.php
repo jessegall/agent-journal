@@ -40,7 +40,7 @@ final class AgentUserServiceTest extends DockerTestCase
         $files->changeOwner($folder, $user);
 
         $source = (string) config('journal.accounts.root')."/{$folder->relative}";
-        $container = $this->docker()->startContainer(new ContainerStart(
+        $container = $this->startContainer(new ContainerStart(
             ProjectFolderService::PROJECT_IMAGE,
             'journal-docker-test-'.Str::lower(Str::random(8)),
             ['-r', 'file_put_contents("/login/token", "secret");'],

@@ -4,30 +4,26 @@ declare(strict_types=1);
 
 namespace App\Installation\Commands\FactoryReset;
 
+use App\Actors\Contracts\CurrentActor;
 use App\Bus\Contracts\CommandHandler;
-use App\Installation\Exceptions\FactoryResetRefused;
-use App\Support\Files\Contracts\FileService;
-use App\Support\Files\Dtos\FilePath;
-use App\Support\Files\Enums\RootFolder;
-use Illuminate\Container\Attributes\Config;
+use App\Installation\FactoryResetAccountFile;
+use App\Resolvers\Access\UserResolver;
+use App\Support\Resolver\Attributes\Resolver;
+use Illuminate\Contracts\Session\Session;
 
-/**
- * Leaves the request the updater carries out on its next round, once the owner typed the confirmation sentence.
- */
 final readonly class FactoryResetHandler implements CommandHandler
 {
     public function __construct(
-        private FileService $files,
-        #[Config('journal.installation.factory_reset')]
-        private string $request,
+        private FactoryResetAccountFile $account,
+        private CurrentActor $actors,
+        private Session $session,
+        #[Resolver]
+        private UserResolver $users,
     ) {}
 
     public function handle(FactoryResetCommand $command): void
     {
-        if ($command->typedConfirmation !== FactoryResetCommand::CONFIRMATION) {
-            throw FactoryResetRefused::notConfirmed();
-        }
-
-        $this->files->write(FilePath::in(RootFolder::Project, $this->request), FactoryResetCommand::CONFIRMATION);
+        $user = $this->users->oneById($this->actors->actor()->id)->resolve();
+        $this->account->request($user, $this->session);
     }
 }
