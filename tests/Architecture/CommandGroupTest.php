@@ -10,6 +10,9 @@ use Illuminate\Support\Str;
 use Symfony\Component\Process\Process;
 use Tests\Architecture\Support\CommandDeclarationScan;
 use Tests\Architecture\Support\CommandGroupBaseline;
+use Tests\Fixtures\CommandGroups\Notes\Commands\DropNote\DropNoteCommand;
+use Tests\Fixtures\CommandGroups\Notes\Commands\MoveNote\MoveNoteCommand;
+use Tests\Fixtures\CommandGroups\Notes\Contracts\NoteCommand;
 use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -29,8 +32,8 @@ final class CommandGroupTest extends TestCase
         $faults = self::faultsIn([base_path(self::FIXTURES)]);
 
         $this->assertSame([
-            'Tests\\Fixtures\\CommandGroups\\Notes\\Commands\\DropNote\\DropNoteCommand implements no Tests\\Fixtures\\CommandGroups\\Notes\\Contracts\\NoteCommand',
-            'Tests\\Fixtures\\CommandGroups\\Notes\\Commands\\MoveNote\\MoveNoteCommand carries a projectId and implements no '.ProjectCommand::class,
+            self::groupFault(DropNoteCommand::class, NoteCommand::class),
+            self::projectFault(MoveNoteCommand::class),
         ], $faults);
     }
 
@@ -87,20 +90,30 @@ final class CommandGroupTest extends TestCase
         $group = self::groupOf($command);
 
         if (! self::implements($command, $group)) {
-            $faults[] = "{$command} implements no {$group}";
+            $faults[] = self::groupFault($command, $group);
         }
 
         if ($hasProjectId && ! self::implements($command, ProjectCommand::class)) {
-            $faults[] = "{$command} carries a projectId and implements no ".ProjectCommand::class;
+            $faults[] = self::projectFault($command);
         }
 
         return $faults;
     }
 
+    private static function groupFault(string $command, string $group): string
+    {
+        return "{$command} implements no {$group}";
+    }
+
+    private static function projectFault(string $command): string
+    {
+        return "{$command} carries a projectId and implements no ".ProjectCommand::class;
+    }
+
     /**
      * The command group of the command's subject: the part of its name before \Commands\, then Contracts and the
      * subject's last word in the singular, such as Domain\Tasks\Contracts\TaskCommand. The Projects subject's group is
-     * ProjectsCommand, as ProjectCommand means a command inside one project (owner, question 129).
+     * ProjectsCommand, as ProjectCommand means a command inside one project.
      */
     private static function groupOf(string $command): string
     {
