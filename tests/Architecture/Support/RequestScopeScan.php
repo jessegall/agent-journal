@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Http\Pages\Resolver;
+use App\Support\Reflection\Reflector;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use PhpParser\Node\Attribute;
@@ -35,7 +36,7 @@ final class RequestScopeScan implements FileScan
 
             $name = $class->namespacedName->toString();
 
-            if (! is_subclass_of($name, FormRequest::class) && ! is_subclass_of($name, Resolver::class)) {
+            if (! Reflector::extendsType($name, FormRequest::class) && ! Reflector::extendsType($name, Resolver::class)) {
                 continue;
             }
 

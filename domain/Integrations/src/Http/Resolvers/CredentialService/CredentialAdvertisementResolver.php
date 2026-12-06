@@ -17,12 +17,13 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 final class CredentialAdvertisementResolver extends Resolver
 {
     public function __construct(
+        private readonly HeldCredentialResolver $held,
         private readonly CredentialServiceRequest $request,
         private readonly GithubCredentialOperations $operations,
     ) {}
 
     protected function resolveValue(): StreamedResponse
     {
-        return $this->operations->advertisement($this->request->heldCredential(), $this->request->fullName());
+        return $this->operations->advertisement($this->held->resolve(), $this->request->fullName());
     }
 }

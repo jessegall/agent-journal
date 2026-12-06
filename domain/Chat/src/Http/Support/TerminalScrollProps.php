@@ -37,35 +37,53 @@ final readonly class TerminalScrollProps
     public function scopes(ChatScrollSubject|null $subject): array
     {
         $slots = array_filter($this->request->slots(), fn (array $slot) => isset($slot['runId']));
+        $visible = $this->visibleRunIdsOf($slots);
+        $scopes = [];
 
+        foreach ($slots as $slot) {
+            if (in_array($slot['runId'], $visible, true)) {
+                $scopes[] = $this->scopeOf($slot, $subject);
+            }
+        }
+
+        return $scopes;
+    }
+
+    /**
+     * The runs of the slots the reader may see; none read when no slot names a run.
+     *
+     * @param  array<array<string, mixed>>  $slots
+     * @return list<string>
+     */
+    private function visibleRunIdsOf(array $slots): array
+    {
         if ($slots === []) {
             return [];
         }
 
         $runIds = array_column($slots, 'runId');
-        $ids = array_values(array_unique($runIds));
-        $visible = array_map(fn (ProcessRun $run) => $run->id, $this->runs->among($ids));
-        $scopes = [];
+        $uniqueRunIds = array_unique($runIds);
+        $ids = array_values($uniqueRunIds);
 
-        foreach ($slots as $slot) {
-            if (! in_array($slot['runId'], $visible, true)) {
-                continue;
-            }
+        return array_map(fn (ProcessRun $run) => $run->id, $this->runs->among($ids));
+    }
 
-            $current = $this->occurrenceOf($slot, $subject);
-            $token = $slot['token'] ?? null;
-            $previous = $this->previousOccurrence($token);
+    /**
+     * The slot's scope: the one its token already holds while it still matches, else a newly sealed one.
+     *
+     * @param  array<string, mixed>  $slot
+     */
+    private function scopeOf(array $slot, ChatScrollSubject|null $subject): TerminalScrollScopeData
+    {
+        $current = $this->occurrenceOf($slot, $subject);
+        $token = $slot['token'] ?? null;
+        $previous = $this->previousOccurrence($token);
 
-            if ($token !== null && $previous !== null && $previous->matches($current)) {
-                $scopes[] = $previous->descriptor($token);
-
-                continue;
-            }
-
-            $scopes[] = $current->descriptor($this->encryption->encrypt($current));
+        if ($token !== null && $previous !== null && $previous->matches($current)) {
+            return $previous->descriptor($token);
         }
 
-        return $scopes;
+        return $current->descriptor($this->encryption->encrypt($current));
     }
 
     /** @return ScrollProp<TerminalLinesPageData>|TerminalStatusData|ScrollReadFailureData */

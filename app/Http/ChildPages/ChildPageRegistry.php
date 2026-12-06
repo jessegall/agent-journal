@@ -16,6 +16,7 @@ use App\Http\Pages\ChildPages\Exceptions\ChildPageRefused;
 use App\Http\Pages\ListPage\Data\PageActionData;
 use App\Http\Pages\ListPage\Data\PageActionSetData;
 use App\Http\Pages\PageObject;
+use App\Support\Reflection\Reflector;
 use Closure;
 use PhpOption\Option;
 use Spatie\LaravelData\Optional;
@@ -118,7 +119,7 @@ final class ChildPageRegistry
      */
     public function add(string $parent, string $child): void
     {
-        if (! is_subclass_of($child, $parent)) {
+        if (! Reflector::extendsType($child, $parent)) {
             throw ChildPageRefused::notExtending($child, $parent);
         }
 
@@ -190,6 +191,8 @@ final class ChildPageRegistry
      */
     public function tabsOf(string $parent, array $routeValues, string $targetId): array
     {
+        $children = $this->childrenOf($parent);
+
         return array_map(
             fn (string $page) => ChildPageTabData::from([
                 'key' => $page::key(),
@@ -197,14 +200,14 @@ final class ChildPageRegistry
                 'count' => $this->countFor($page, $targetId),
                 'href' => route($page::route(), $routeValues, false),
             ]),
-            $this->childrenOf($parent),
+            $children,
         );
     }
 
     /** @param class-string<ChildPage> $page */
     private function countFor(string $page, string $targetId): int|Optional
     {
-        if (is_subclass_of($page, AgentRecordsPageLayout::class)) {
+        if (Reflector::extendsType($page, AgentRecordsPageLayout::class)) {
             return $this->recordListOf($page)->countOf($targetId);
         }
 

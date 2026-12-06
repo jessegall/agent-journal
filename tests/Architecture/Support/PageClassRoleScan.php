@@ -6,6 +6,7 @@ namespace Tests\Architecture\Support;
 
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Resolver;
+use App\Support\Reflection\Reflector;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\NodeFinder;
 use Spatie\LaravelData\Data;
@@ -34,7 +35,7 @@ final class PageClassRoleScan implements FileScan
         foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
             $name = $class->namespacedName?->toString();
 
-            if ($name !== null && ! array_any(self::PAGE_CLASSES, fn (string $base) => is_a($name, $base, true))) {
+            if ($name !== null && ! array_any(self::PAGE_CLASSES, fn (string $base) => Reflector::matchesType($name, $base))) {
                 $findings[] = $class->getStartLine()."\tMove {$name} beside the code it supports.";
             }
         }

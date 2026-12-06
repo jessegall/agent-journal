@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Requests;
 
 use App\Actors\ActorReference;
-use Domain\Integrations\Data\HeldCredentialData;
 use Domain\Integrations\Enums\CredentialServiceOperation;
 use Domain\Integrations\Enums\GitBodyEncoding;
 use Illuminate\Container\Attributes\Scoped;
@@ -67,12 +66,9 @@ final class CredentialServiceRequest extends FormRequest
         return CredentialServiceOperation::from((string) $this->route('operation'));
     }
 
-    public function heldCredential(): HeldCredentialData
+    public function reference(): string
     {
-        return HeldCredentialData::from([
-            'reference' => $this->string('reference')->toString(),
-            'owner' => $this->string('owner')->toString(),
-        ]);
+        return $this->string('reference')->toString();
     }
 
     public function token(): string

@@ -68,7 +68,8 @@ final class RouteParametersTest extends TestCase
                 $faults[] = str_replace(base_path().'/', '', $location)." builds {$name} without ".implode(', ', $missing);
             }
 
-            $chosenViews = array_intersect(explode(',', $keys), self::CHOSEN_VIEW_KEYS);
+            $queryKeys = array_diff(explode(',', $keys), $route->parameterNames());
+            $chosenViews = array_intersect($queryKeys, self::CHOSEN_VIEW_KEYS);
 
             if ($chosenViews !== []) {
                 $faults[] = str_replace(base_path().'/', '', $location)." passes {$name} the chosen ".implode(', ', $chosenViews).' as a query value (rule 157)';

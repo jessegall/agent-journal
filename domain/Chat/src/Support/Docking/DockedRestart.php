@@ -89,10 +89,12 @@ final readonly class DockedRestart implements Dockable
         $projects = AgentProject::findOfAgent($this->restart->agent_id);
         $labels = Project::resolveLabelsOf(array_map(fn (AgentProject $project) => $project->project_id, $projects));
 
-        return implode(', ', array_map(
+        $projectLines = array_map(
             fn (AgentProject $project) => "{$labels[$project->project_id]} {$project->mode->value}",
             $projects,
-        ));
+        );
+
+        return implode(', ', $projectLines);
     }
 
     /**

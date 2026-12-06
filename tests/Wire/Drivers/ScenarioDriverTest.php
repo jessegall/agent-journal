@@ -35,6 +35,8 @@ final class ScenarioDriverTest extends TestCase
 
     private const string OUTPUT = 'journal-scenario-output';
 
+    private const string ECHO_COMMAND = '/bin/echo '.self::OUTPUT;
+
     private const string SKILL = 'journal';
 
     private const string WORK_CONTAINER = 'recorded-work-container';
@@ -137,7 +139,7 @@ final class ScenarioDriverTest extends TestCase
             }
 
             if ($url === "http://docker/containers/{$container}/exec") {
-                self::assertSame(['-c', '/bin/echo '.self::OUTPUT], array_slice($request['Cmd'], -2));
+                self::assertSame(['-c', self::ECHO_COMMAND], array_slice($request['Cmd'], -2));
 
                 return Http::response(['Id' => 'recorded-exec'], 201);
             }

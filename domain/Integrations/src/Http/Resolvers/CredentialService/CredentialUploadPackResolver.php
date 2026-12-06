@@ -17,6 +17,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 final class CredentialUploadPackResolver extends Resolver
 {
     public function __construct(
+        private readonly HeldCredentialResolver $held,
         private readonly CredentialServiceRequest $request,
         private readonly GithubCredentialOperations $operations,
     ) {}
@@ -24,7 +25,7 @@ final class CredentialUploadPackResolver extends Resolver
     protected function resolveValue(): StreamedResponse
     {
         return $this->operations->uploadPack(
-            $this->request->heldCredential(),
+            $this->held->resolve(),
             $this->request->fullName(),
             $this->request->body(),
             $this->request->encoding(),

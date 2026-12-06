@@ -17,6 +17,7 @@ use Illuminate\Http\JsonResponse;
 final class CredentialRepositoriesResolver extends Resolver
 {
     public function __construct(
+        private readonly HeldCredentialResolver $held,
         private readonly CredentialServiceRequest $request,
         private readonly GithubCredentialOperations $operations,
     ) {}
@@ -24,7 +25,7 @@ final class CredentialRepositoriesResolver extends Resolver
     protected function resolveValue(): JsonResponse
     {
         $repositories = $this->operations->repositories(
-            $this->request->heldCredential(),
+            $this->held->resolve(),
             $this->request->page(),
             $this->request->perPage(),
         );

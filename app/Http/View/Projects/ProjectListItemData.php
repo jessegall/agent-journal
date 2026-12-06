@@ -17,13 +17,13 @@ final class ProjectListItemData extends ListPageItemData
     public static function fromFolder(
         string $id,
         string $label,
-        string|null $folderPath,
+        string|null $path,
         string|null $href = null,
     ): self {
-        if ($folderPath === null) {
+        if ($path === null) {
             return new self($id, $label, self::NO_FOLDER, $href, Icon::Project);
         }
 
-        return new self($id, $label, $folderPath, $href, Icon::Connections);
+        return new self($id, $label, $path, $href, Icon::Connections);
     }
 }

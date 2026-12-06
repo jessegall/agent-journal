@@ -80,6 +80,10 @@ final class AgentChoicesResolver extends Resolver implements ScrollPages
 
     private function tokenFor(AgentPageCursorData $next): string
     {
-        return $this->encryption->encrypt(new AgentChoiceCursor($this->scope, $this->requestId, $next));
+        return $this->encryption->encrypt(new AgentChoiceCursor(
+            $this->scope,
+            $this->requestId,
+            $next,
+        ));
     }
 }

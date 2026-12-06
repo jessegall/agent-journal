@@ -48,10 +48,10 @@ final class ChatWindowResolver extends Resolver
         foreach ($this->request->chosenInbox() as $inboxId) {
             $inbox = $this->chats->attached($inboxId);
             $members = InboxMember::resolveAttachedTo([$inbox->id], Agent::class);
-            $agent = count($members) === 1 ? $this->visibleOrPrivate($members[0]->id) : null;
+            $agent = $this->soleAgentOf($members);
             $selectedAgents = $this->listing->selected(array_map(fn (ActorReference $member) => $member->id, $members));
             $selectedInboxId = $inbox->id;
-            $selectedAgentId = $agent->agentId ?? Optional::create();
+            $selectedAgentId = $this->agentIdOf($agent);
             $conversation = $this->pages->pageFor($agent, $inbox);
         }
 
@@ -76,6 +76,27 @@ final class ChatWindowResolver extends Resolver
         }
 
         return route('accounts.new', [], false);
+    }
+
+    /**
+     * @param  list<ActorReference>  $members
+     */
+    private function soleAgentOf(array $members): ChatAgent|null
+    {
+        if (count($members) !== 1) {
+            return null;
+        }
+
+        return $this->visibleOrPrivate($members[0]->id);
+    }
+
+    private function agentIdOf(ChatAgent|null $agent): string|Optional
+    {
+        if ($agent === null) {
+            return Optional::create();
+        }
+
+        return $agent->agentId;
     }
 
     /**

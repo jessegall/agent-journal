@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Http\Resolvers\CredentialService;
+
+use App\Http\Pages\Resolver;
+use Domain\Integrations\Data\HeldCredentialData;
+use Domain\Integrations\Http\Requests\CredentialServiceRequest;
+use Illuminate\Container\Attributes\Scoped;
+
+/**
+ * The held credential a credential service operation reads: its sealed reference and its owner, from the request.
+ *
+ * @extends Resolver<HeldCredentialData>
+ */
+#[Scoped]
+final class HeldCredentialResolver extends Resolver
+{
+    public function __construct(private readonly CredentialServiceRequest $request) {}
+
+    protected function resolveValue(): HeldCredentialData
+    {
+        return new HeldCredentialData($this->request->reference(), $this->request->owner()->text());
+    }
+}

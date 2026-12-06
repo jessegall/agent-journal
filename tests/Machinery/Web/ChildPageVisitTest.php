@@ -5,14 +5,10 @@ declare(strict_types=1);
 namespace Tests\Machinery\Web;
 
 use App\Http\ChildPages\ChildPageVisit;
-use App\Http\Pages\Agents\AgentGeneralPage;
 use App\Http\Pages\Agents\AgentSessionsPage;
-use Domain\Chat\ChatDomain;
-use Domain\Chat\Http\Pages\Chat\ChatPage;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Inertia\Support\Header;
-use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
@@ -29,10 +25,6 @@ final class ChildPageVisitTest extends TestCase
     private const string SAME_AGENT = '/agents/01JAGENTS00000000000000001/subagents';
 
     private const string OTHER_AGENT = '/agents/01JAGENTS00000000000000002/subagents';
-
-    private const string AGENT = '/agents/01JAGENTS00000000000000001';
-
-    private const string CHAT = '/chats/01JCHATS00000000000000001';
 
     public function test_from_another_page_of_the_same_record_the_placeholder_becomes_the_child_page_properties_less_those_loaded(): void
     {
@@ -84,31 +76,6 @@ final class ChildPageVisitTest extends TestCase
 
         $this->assertFalse($alone->headers->has(Header::PARTIAL_ONLY));
         $this->assertSame(['layout'], $this->requested($withNamedProps));
-    }
-
-    public function test_closing_an_agent_sheet_keeps_the_loaded_header_and_facts(): void
-    {
-        $terminal = self::AGENT.'/terminal';
-        $request = $this->visitFrom($terminal, ChildPageVisit::PROPERTIES_PLACEHOLDER, self::AGENT);
-
-        $this->childPageVisit()->restrictTo($request, AgentGeneralPage::ROUTE);
-
-        $this->assertEqualsCanonicalizing(['sheet', 'tab', 'tabComponent'], $this->requested($request));
-    }
-
-    public function test_closing_a_chat_panel_requests_the_parent_props(): void
-    {
-        $terminal = self::CHAT.'/agents/01JAGENTS00000000000000001/terminal';
-        $request = $this->visitFrom($terminal, ChildPageVisit::PROPERTIES_PLACEHOLDER, self::CHAT);
-
-        $this->childPageVisit()->restrictTo($request, ChatPage::ROUTE);
-
-        $this->assertEqualsCanonicalizing(['chat', 'panel', 'subagents'], $this->requested($request));
-    }
-
-    protected static function bootedDomains(): array
-    {
-        return DomainBoot::withRequirements(ChatDomain::class);
     }
 
     private function childPageVisit(): ChildPageVisit

@@ -93,11 +93,13 @@ final readonly class PlanSummaries implements SummaryProvider
             ? 'All phases complete'
             : $currentPhaseTitle ?? "Phase {$plan->currentPhase}";
 
+        $progress = SummaryProgress::forCounts($plan->progress->finished, $plan->progress->total);
+
         return new RecordSummary(
             $plan->id,
             $plan->title,
             lines: [new SummaryLine('phase', $phase)],
-            progress: SummaryProgress::forCounts($plan->progress->finished, $plan->progress->total),
+            progress: $progress,
             page: $page,
         );
     }

@@ -178,7 +178,7 @@ final class AgentRestart extends JournalModel implements AuthoredModel, Readable
         return self::query()->lockForUpdate()->findOrFail($id);
     }
 
-    public static function lockForSettlement(string $id): self
+    public static function findLockedForSettlement(string $id): self
     {
         $restart = self::query()->findOrFail($id);
         Agent::findLockedForFolderChange($restart->agent_id);
