@@ -18,7 +18,8 @@ use Domain\Chat\Resolvers\ChatMessageResolver;
  */
 final readonly class ChatEntries
 {
-    public function __construct(#[Resolver] private ChatMessageResolver $chatMessageResolver) {}
+    public function __construct(#[Resolver]
+private ChatMessageResolver $chatMessageResolver) {}
 
     /**
      * The source's entry in the inbox's chat: the one recorded before, or a new one after the inbox's latest entry.

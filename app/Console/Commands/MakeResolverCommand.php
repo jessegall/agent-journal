@@ -203,7 +203,12 @@ final class MakeResolverCommand extends Command
         $docStart = (int) strrpos(Str::before($resolver, "class {$class} "), '/**');
         $docEnd = (int) strpos($resolver, " */\n", $docStart);
         $kept = (string) preg_replace('/^ \* @method static [^\n]*\n/m', '', substr($resolver, 0, $docEnd));
-        $makers = [...self::idMakersOf($model), ...$this->scopeMakersIn($resolver)];
+
+        $makers = [
+            ...self::idMakersOf($model),
+            ...$this->scopeMakersIn($resolver),
+        ];
+
         $lines = array_map(fn (array $maker) => self::makerDocOf($model, $maker), $makers);
         $documented = $kept.implode('', $lines).substr($resolver, $docEnd);
 
@@ -254,10 +259,26 @@ final class MakeResolverCommand extends Command
         $resolver = $subject.'Resolver';
 
         return [
-            ['name' => 'oneById', 'parameters' => 'string $id', 'answers' => "{$resolver}<{$subject}> & RecordResolver<{$subject}>"],
-            ['name' => 'optionalById', 'parameters' => 'string $id', 'answers' => "{$resolver}<Option<{$subject}>> & OptionResolver<{$subject}>"],
-            ['name' => 'manyById', 'parameters' => 'string ...$ids', 'answers' => "{$resolver}<Collection<int, {$subject}>> & CollectionResolver<{$subject}>"],
-            ['name' => 'pageById', 'parameters' => 'RecordPage $page, string ...$ids', 'answers' => "{$resolver}<LengthAwarePaginator<int, {$subject}>> & PaginatorResolver<{$subject}>"],
+            [
+                'name' => 'oneById',
+                'parameters' => 'string $id',
+                'answers' => "{$resolver}<{$subject}> & RecordResolver<{$subject}>",
+            ],
+            [
+                'name' => 'optionalById',
+                'parameters' => 'string $id',
+                'answers' => "{$resolver}<Option<{$subject}>> & OptionResolver<{$subject}>",
+            ],
+            [
+                'name' => 'manyById',
+                'parameters' => 'string ...$ids',
+                'answers' => "{$resolver}<Collection<int, {$subject}>> & CollectionResolver<{$subject}>",
+            ],
+            [
+                'name' => 'pageById',
+                'parameters' => 'RecordPage $page, string ...$ids',
+                'answers' => "{$resolver}<LengthAwarePaginator<int, {$subject}>> & PaginatorResolver<{$subject}>",
+            ],
         ];
     }
 
@@ -276,7 +297,11 @@ final class MakeResolverCommand extends Command
         $answers = preg_match('/@return\s+(.+?)\s*$/m', $comment, $found) === 1 ? $found[1] : '';
         $scoped = str_starts_with($answers, 'ScopedRecords<') ? '' : $answers;
 
-        return ['name' => $name, 'parameters' => implode(', ', $parameters), 'answers' => $scoped];
+        return [
+            'name' => $name,
+            'parameters' => implode(', ', $parameters),
+            'answers' => $scoped,
+        ];
     }
 
     /**
@@ -323,6 +348,7 @@ final class MakeResolverCommand extends Command
 
         $subject = class_basename($model);
         $resolver = $subject.'Resolver';
+
         $answers = implode(', ', [
             "{$resolver}<{$subject}> & RecordResolver<{$subject}>",
             "{$resolver}<Option<{$subject}>> & OptionResolver<{$subject}>",

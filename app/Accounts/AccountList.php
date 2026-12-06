@@ -83,6 +83,7 @@ final readonly class AccountList
     {
         $accounts = $this->accountResolver->listed()->many()->resolve();
         $listed = array_values($accounts->all());
+
         $signedIn = array_filter(
             $listed,
             fn (Account $account) => $account->driver->equals($driver) && $this->hasLogin($account),

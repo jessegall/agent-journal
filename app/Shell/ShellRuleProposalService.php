@@ -19,7 +19,8 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class ShellRuleProposalService
 {
-    public function __construct(#[Resolver] private RuleProposalResolver $ruleProposalResolver) {}
+    public function __construct(#[Resolver]
+private RuleProposalResolver $ruleProposalResolver) {}
 
     /**
      * The proposal of the author's request id: the one it opened before when it proposed the same payload, otherwise

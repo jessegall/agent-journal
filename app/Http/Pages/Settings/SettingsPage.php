@@ -82,8 +82,8 @@ final class SettingsPage extends ListPageLayout
 
     private const string DOMAIN_SWITCH = 'domain_';
 
-    #[Computed]
     #[Ulid]
+    #[Computed]
     public string|null $openedRequestId {
         get => $this->request->openedRequestId();
     }

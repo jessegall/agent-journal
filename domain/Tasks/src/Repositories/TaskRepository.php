@@ -206,6 +206,9 @@ final readonly class TaskRepository implements TaskResolverContract
      */
     private static function currentRunPairOf(Task $task): array
     {
-        return [$task->id, $task->run_number];
+        return [
+            $task->id,
+            $task->run_number,
+        ];
     }
 }

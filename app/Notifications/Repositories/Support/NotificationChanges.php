@@ -149,6 +149,7 @@ final readonly class NotificationChanges
             $upper,
             NotificationChangePage::SIZE,
         );
+
         $examined = array_values($changes->many()->resolve()->all());
 
         $last = $this->last($examined, $upper);

@@ -108,6 +108,7 @@ final readonly class NotificationReceiptService
             $through,
             self::MARK_ALL_BATCH,
         );
+
         $batch = array_values($unread->many()->resolve()->all());
 
         foreach ($batch as $receipt) {

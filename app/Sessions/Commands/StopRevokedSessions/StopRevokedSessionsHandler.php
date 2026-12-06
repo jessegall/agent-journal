@@ -36,6 +36,7 @@ final readonly class StopRevokedSessionsHandler implements CommandHandler
             $command->revision,
             self::SESSION_LIMIT,
         );
+
         $sessions = array_values($running->many()->resolve()->all());
 
         foreach ($sessions as $session) {
