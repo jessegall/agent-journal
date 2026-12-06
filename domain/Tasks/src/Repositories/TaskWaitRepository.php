@@ -46,12 +46,11 @@ final readonly class TaskWaitRepository implements TaskWaitResolverContract
     public function waitsOf(string $taskId): TaskWaitRelationship
     {
         $this->visibility->requireVisible($taskId);
-        $waits = $this->wait->forDependent($taskId, self::MOST_WAITS_SHOWN)->many()->resolve();
-        $holds = $this->wait->onPrerequisite($taskId, self::MOST_WAITS_SHOWN)->many()->resolve();
+        $self = TaskResolver::one($taskId)->resolve();
+        $waits = $self->waits()->oldestFirst()->limit(self::MOST_WAITS_SHOWN)->get();
+        $holds = $self->waitsOnThisTask()->oldestFirst()->limit(self::MOST_WAITS_SHOWN)->get();
 
         $others = $this->relatedTasks($waits, $holds);
-
-        $self = $this->task->forId($taskId)->one()->resolve();
 
         $waitsFor = self::prerequisiteLinks($waits, $others);
         $holdsUp = self::dependentLinks($holds, $others, $self);

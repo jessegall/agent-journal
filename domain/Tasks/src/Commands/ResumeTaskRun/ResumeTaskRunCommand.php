@@ -8,14 +8,13 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
+use App\Support\Resolver\ResolverContext;
+use App\Support\Resolver\ResolverFactory;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Policies\TaskPolicy;
-use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\TaskCommand;
 use Domain\Tasks\TaskTarget;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Takes up an unfinished run whose task the actor no longer held, such as after a seat change, keeping its number and
@@ -37,6 +36,8 @@ final readonly class ResumeTaskRunCommand extends TaskCommand implements TaskTar
      */
     public function readTaskTarget(): Option
     {
-        return Some::create(TaskResolver::locking()->one(TaskRun::ownedForUpdate($this->runId)->task_id)->resolve());
+        $context = ResolverContext::of(['command' => $this]);
+
+        return ResolverFactory::build(TaskForRun::class, $context)->resolve($this);
     }
 }

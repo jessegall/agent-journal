@@ -7,7 +7,6 @@ namespace Domain\Tasks\Models;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\BelongsToOneActor;
-use App\Support\Eloquent\Concerns\FindsForUpdate;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Enums\TaskStartWaitEnd;
@@ -30,7 +29,6 @@ use Illuminate\Database\Eloquent\Builder;
 final class TaskStartWait extends JournalModel
 {
     use BelongsToOneActor;
-    use FindsForUpdate;
     use Linkable;
 
     /**

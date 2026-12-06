@@ -78,6 +78,7 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property string $project_id
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, TaskRun> $runs
  * @property-read mixed $state_text
  * @property-read mixed $summary
  *
@@ -369,6 +370,14 @@ final class Task extends JournalModel implements
         return Option::fromValue($this->startWaitsForReview()->find($waitId));
     }
 
+    /**
+     * @return Option<TaskStartWait>
+     */
+    public function startWaitOwnedBy(string $waitId, ActorReference $actor): Option
+    {
+        return Option::fromValue($this->startWaits()->ownedBy($actor)->find($waitId));
+    }
+
     public function nextLogSequence(): int
     {
         return (int) $this->logEntries()->max('sequence') + 1;
@@ -454,11 +463,27 @@ final class Task extends JournalModel implements
     }
 
     /**
+     * @return HasMany<TaskWait, $this>
+     */
+    public function waitsOnThisTask(): HasMany
+    {
+        return $this->hasMany(TaskWait::class, 'prerequisite_task_id');
+    }
+
+    /**
+     * @return HasMany<TaskStartWait, $this>
+     */
+    public function startWaits(): HasMany
+    {
+        return $this->hasMany(TaskStartWait::class);
+    }
+
+    /**
      * @return HasMany<TaskStartWait, $this>
      */
     public function openStartWaits(): HasMany
     {
-        $waits = $this->hasMany(TaskStartWait::class);
+        $waits = $this->startWaits();
         $waits->open();
 
         return $waits;
@@ -469,7 +494,7 @@ final class Task extends JournalModel implements
      */
     public function startWaitsForReview(): HasMany
     {
-        $waits = $this->hasMany(TaskStartWait::class);
+        $waits = $this->startWaits();
         $waits->acrossActors();
 
         return $waits;
@@ -524,6 +549,24 @@ final class Task extends JournalModel implements
     protected function checkedByReceipt(Builder $query, string $receiptId): void
     {
         $query->whereHas('checks.resultReceipts', static fn (Builder $receipts) => $receipts->whereKey($receiptId));
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function hasRun(Builder $query, string $runId): void
+    {
+        $query->whereHas('runs', static fn (Builder $runs) => $runs->whereKey($runId));
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function hasStartWait(Builder $query, string $waitId, ActorReference $actor): void
+    {
+        $query->whereHas('startWaits', static fn (Builder $waits) => $waits->ownedBy($actor)->whereKey($waitId));
     }
 
     /**

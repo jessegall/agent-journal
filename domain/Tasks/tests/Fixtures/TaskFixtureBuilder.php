@@ -17,7 +17,6 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLogEntry;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Models\TaskStartWait;
-use Domain\Tasks\Resolvers\TaskRunResolver;
 use Domain\Tasks\Support\TaskHolderService;
 use PhpOption\Option;
 use PHPUnit\Framework\Assert;
@@ -153,12 +152,12 @@ final class TaskFixtureBuilder
 
     public function runOf(string $task, int $number): TaskRun
     {
-        return TaskRunResolver::numberedFor($this->taskCalled($task), $number)->optional()->resolve()->getOrElse(null) ?? Assert::fail("{$task} has no run {$number}.");
+        return $this->taskCalled($task)->runNumbered($number)->getOrElse(null) ?? Assert::fail("{$task} has no run {$number}.");
     }
 
     public function currentRunOf(string $task): TaskRun
     {
-        $run = TaskRunResolver::currentFor($this->taskCalled($task))->resolve();
+        $run = $this->taskCalled($task)->currentRun();
 
         return $run->getOrCall(static fn () => Assert::fail("{$task} was never started."));
     }

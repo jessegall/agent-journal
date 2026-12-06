@@ -7,18 +7,34 @@ namespace Domain\Tasks\Commands\BindTaskCheck;
 use App\Bus\Contracts\ResultReceiptGate;
 use App\Processes\Dtos\PublishedResult;
 use App\Processes\Enums\ResultOutcome;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
-use Domain\Tasks\Resolvers\TaskCheckResolver;
+use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resolvers\TaskResolver;
+use PhpOption\Option;
+
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(Task::class, [
+    new PredicateScope('acrossProjects'),
+    new PredicateScope('checkedByReceipt', new Bind('receiptId')),
+])]
 
 final readonly class BindTaskCheckHandler extends TaskCommandHandler
 {
+    /**
+     * @param  TaskResolver<Option<Task>>  $task
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private TaskCheckResolver $check,
+        #[Optional, Lock]
+        private TaskResolver $task,
 
         // ----------[ Dependencies ]----------
 
@@ -37,7 +53,8 @@ final readonly class BindTaskCheckHandler extends TaskCommandHandler
 
         $result = $available->get();
 
-        $found = $this->check->forProcessRun($result->runId)->optional()->resolve();
+        $task = $this->task->resolve();
+        $found = $task->flatMap(static fn (Task $task) => $task->checkOfProcessRun($result->runId));
 
         if ($found->isEmpty()) {
             return;

@@ -9,7 +9,9 @@ use Domain\Tasks\Data\SelectedTaskLogData;
 use Domain\Tasks\Data\TaskStreamEntryData;
 use Domain\Tasks\Http\Requests\TaskRequest;
 use Domain\Tasks\Models\TaskLogEntry;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Container\Attributes\Scoped;
+use PhpOption\Option;
 
 /**
  * @extends PageDataResolver<SelectedTaskLogData|null>
@@ -27,7 +29,8 @@ final class FoundLogResolver extends PageDataResolver
 
         $taskId = $this->request->targetId();
         $entryId = $this->request->entryId();
-        $entry = TaskLogEntry::query()->ofTask($taskId)->whereKey($entryId)->option();
+        $task = TaskResolver::one($taskId)->resolve();
+        $entry = Option::fromValue($task->logEntries()->find($entryId));
         $line = $entry->map(self::streamEntryOf(...))->getOrElse(null);
 
         return SelectedTaskLogData::from(['entry' => $line]);
