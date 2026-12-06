@@ -6,6 +6,8 @@ namespace App\Processes;
 
 use App\Processes\Data\SegmentProjection;
 use App\Processes\Events\RunChanged;
+use App\Processes\Models\OutputAssessment;
+use App\Processes\Models\ReaderPosition;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\OutputAssessmentResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
@@ -54,15 +56,14 @@ final readonly class RunUpdates
     private function send(SegmentRun $segment): void
     {
         $run = $this->processRunResolver->forAnyActor($segment->process_run_id)->one()->resolve();
-        $position = $this->readerPositionResolver->newestOfSegment($segment->id)->optional()->resolve()->getOrElse(null);
-        $result = $this->outputAssessmentResolver->latestOf($segment)->optional()->resolve()->getOrElse(null);
+        $position = $this->readerPositionResolver->newestOfSegment($segment->id)->optional()->resolve();
+        $result = $this->outputAssessmentResolver->latestOf($segment)->optional()->resolve();
+        $revisionId = $position->map(static fn (ReaderPosition $read) => $read->reader_revision_id);
+        $readerRevisionId = $revisionId->getOrElse('');
+        $resultId = $result->map(static fn (OutputAssessment $latest) => $latest->id)->getOrElse('');
+        $offsets = $position->map(static fn (ReaderPosition $newest) => $newest->checkpoint->offsets)->getOrElse([]);
 
-        $projection = new SegmentProjection(
-            $segment->id,
-            $position === null ? '' : $position->reader_revision_id,
-            $result === null ? '' : $result->id,
-            $position === null ? [] : $position->checkpoint->offsets,
-        );
+        $projection = new SegmentProjection($segment->id, $readerRevisionId, $resultId, $offsets);
 
         $this->events->dispatch(new RunChanged($run->id, $run->nextUpdate(), [$projection]));
     }

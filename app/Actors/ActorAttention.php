@@ -19,6 +19,8 @@ use App\Sessions\Data\TurnRequest;
 use App\Sessions\Events\TurnWorkArrived;
 use App\Sessions\Models\TurnDispatch;
 use Illuminate\Contracts\Events\Dispatcher as Events;
+use PhpOption\None;
+use PhpOption\Option;
 
 /**
  * Asks an agent to look at what is new for it: an agent whose session is idle gets a queued run whose prompt is to
@@ -35,11 +37,13 @@ final readonly class ActorAttention implements ActorAttentionContract
             return AttentionOutcome::noRuntime();
         }
 
-        $session = self::resumableSession($actor->id);
+        $resumable = self::resumableSession($actor->id);
 
-        if ($session === null) {
+        if ($resumable->isEmpty()) {
             return AttentionOutcome::noRuntime();
         }
+
+        $session = $resumable->get();
 
         $prompt = $this->promptFor($session, $origin);
         $key = $origin->keyFor($actor);
@@ -101,16 +105,23 @@ final readonly class ActorAttention implements ActorAttentionContract
      * The agent's running session, or its last one when it is not retired, so a new one can start like it; an agent
      * that never ran has none.
      */
-    private static function resumableSession(string $agentId): AgentSession|null
+    /**
+     * @return Option<AgentSession>
+     */
+    private static function resumableSession(string $agentId): Option
     {
-        $session = AgentSessionResolver::liveOf($agentId)->optional()->resolve()->getOrElse(null) ?? AgentSessionResolver::latestOf($agentId)->optional()->resolve()->getOrElse(null);
-
         $isAwake = AgentResolver::optionalById($agentId)->resolve()->map(fn (Agent $agent) => ! $agent->isRetired())->getOrElse(false);
 
-        if ($session === null || ! $isAwake) {
-            return null;
+        if (! $isAwake) {
+            return None::create();
         }
 
-        return $session;
+        $live = AgentSessionResolver::liveOf($agentId)->optional()->resolve();
+
+        if ($live->isDefined()) {
+            return $live;
+        }
+
+        return AgentSessionResolver::latestOf($agentId)->optional()->resolve();
     }
 }

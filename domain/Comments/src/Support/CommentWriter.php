@@ -45,9 +45,10 @@ final readonly class CommentWriter
         $body = MarkdownText::comment($text);
         $digest = self::digestOf($targetIdentity, $subject, $body);
         $found = $this->commentResolver->submittedAs($actor, $submissionKey)->optional()->resolve();
-        $earlier = $found->getOrElse(null);
 
-        if ($earlier !== null) {
+        if ($found->isDefined()) {
+            $earlier = $found->get();
+
             if ($earlier->submission_hash === $digest) {
                 return $earlier->id;
             }
