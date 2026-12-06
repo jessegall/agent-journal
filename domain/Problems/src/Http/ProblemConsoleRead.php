@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\Inboxes\Contracts\ProblemHandoff;
 use App\Messages\Models\MessageReadEntry;
+use App\Resolvers\Messages\MessageReadEntryResolver;
 use App\Support\ActorNameRegistry;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Attributes\Resolver;
@@ -46,6 +47,8 @@ final readonly class ProblemConsoleRead
         private ProblemChangeResolver $problemChangeResolver,
         #[Resolver]
         private ProblemResolver $problemResolver,
+        #[Resolver]
+        private MessageReadEntryResolver $messageReadEntryResolver,
     ) {}
 
     /**
@@ -213,9 +216,10 @@ final readonly class ProblemConsoleRead
             return [];
         }
 
-        return MessageReadEntry::query()
-            ->ofMessages($messages)
-            ->get(['message_id', 'reader_type', 'reader_id'])
+        $messageIds = array_values(array_map(strval(...), $messages));
+        $entries = $this->messageReadEntryResolver->readersOfMessages($messageIds)->many()->resolve();
+
+        return $entries
             ->map(fn (MessageReadEntry $entry) => "{$entry->message_id}|{$entry->reader_type}|{$entry->reader_id}")
             ->all();
     }

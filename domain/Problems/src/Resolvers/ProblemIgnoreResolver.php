@@ -48,4 +48,22 @@ class ProblemIgnoreResolver extends ModelResolver implements ResolvesRecordsCont
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->byActor($owner)->forProblem($problem));
     }
+
+    /**
+     * Whether the owner hid the problem as it is now; a changed fingerprint shows it again.
+     *
+     * @return ProblemIgnoreResolver<bool>
+     */
+    public static function isIgnoredBy(Problem $problem, ActorReference $owner): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readIsIgnoredBy($query, $problem, $owner));
+    }
+
+    /**
+     * @param  JournalBuilder<ProblemIgnore>  $query
+     */
+    private static function readIsIgnoredBy(JournalBuilder $query, Problem $problem, ActorReference $owner): bool
+    {
+        return $query->byActor($owner)->forProblem($problem)->forDigest($problem->fingerprint)->exists();
+    }
 }

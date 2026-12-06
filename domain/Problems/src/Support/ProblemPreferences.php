@@ -77,11 +77,7 @@ final readonly class ProblemPreferences
      */
     public function isIgnored(Problem $problem, ActorReference $owner): bool
     {
-        return ProblemIgnore::query()
-            ->byActor($owner)
-            ->forProblem($problem)
-            ->forDigest($problem->fingerprint)
-            ->exists();
+        return $this->problemIgnoreResolver->isIgnoredBy($problem, $owner)->resolve();
     }
 
     /**

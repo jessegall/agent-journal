@@ -33,6 +33,7 @@ use PhpOption\Option;
  * @implements ResolvesRecordsContract<MessageReadEntry>
  *
  * @method static ScopedRecords<MessageReadEntry, MessageReadEntryResolver<MessageReadEntry> & RecordResolver<MessageReadEntry>, MessageReadEntryResolver<Option<MessageReadEntry>> & OptionResolver<MessageReadEntry>, MessageReadEntryResolver<Collection<int, MessageReadEntry>> & CollectionResolver<MessageReadEntry>, MessageReadEntryResolver<LengthAwarePaginator<int, MessageReadEntry>> & PaginatorResolver<MessageReadEntry>> ofReader(Message $message, MessageSender&MessageReceiver $reader)
+ * @method static ScopedRecords<MessageReadEntry, MessageReadEntryResolver<MessageReadEntry> & RecordResolver<MessageReadEntry>, MessageReadEntryResolver<Option<MessageReadEntry>> & OptionResolver<MessageReadEntry>, MessageReadEntryResolver<Collection<int, MessageReadEntry>> & CollectionResolver<MessageReadEntry>, MessageReadEntryResolver<LengthAwarePaginator<int, MessageReadEntry>> & PaginatorResolver<MessageReadEntry>> readersOfMessages(list<string> $messageIds)
  */
 class MessageReadEntryResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -48,7 +49,9 @@ class MessageReadEntryResolver extends ModelResolver implements ResolvesRecordsC
      */
     protected static function scopeOfReader(Message $message, MessageSender&MessageReceiver $reader): ScopedRecords
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofMessages([$message->id])->ofReader($reader));
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->ofMessages([$message->id])
+            ->ofReader($reader));
     }
 
     /**
@@ -103,5 +106,18 @@ class MessageReadEntryResolver extends ModelResolver implements ResolvesRecordsC
         $ids = $query->ofMessages($messageIds)->notOfReader($reader)->pluck('message_id')->all();
 
         return self::idsOf($ids);
+    }
+
+    /**
+     * Who read these messages, with only the message and the reader.
+     *
+     * @param  list<string>  $messageIds
+     * @return ScopedRecords<MessageReadEntry, MessageReadEntryResolver<MessageReadEntry> & RecordResolver<MessageReadEntry>, MessageReadEntryResolver<Option<MessageReadEntry>> & OptionResolver<MessageReadEntry>, MessageReadEntryResolver<Collection<int, MessageReadEntry>> & CollectionResolver<MessageReadEntry>, MessageReadEntryResolver<LengthAwarePaginator<int, MessageReadEntry>> & PaginatorResolver<MessageReadEntry>>
+     */
+    protected static function scopeReadersOfMessages(array $messageIds): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->ofMessages($messageIds)
+            ->select(['message_id', 'reader_type', 'reader_id']));
     }
 }
