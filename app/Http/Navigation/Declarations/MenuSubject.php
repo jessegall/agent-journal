@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Navigation\Declarations;
 
 use App\Http\Navigation\Contracts\MenuRecord;
-use App\Http\Pages\Resolver;
+use App\Support\Resolver\Resolver;
 
 /**
  * What a record menu opens on: the record type its target names, the exported subject value its owner hands to every

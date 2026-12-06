@@ -5,18 +5,18 @@ declare(strict_types=1);
 namespace App\Http\Resolvers\Connections;
 
 use App\Http\Handover\OneTimeCode;
-use App\Http\Pages\Resolver;
 use App\Http\Requests\Connections\RecordProjectExportPathRequest;
 use App\Projects\Commands\RecordProjectExportPath\RecordProjectExportPathCommand;
+use App\Support\Resolver\AbstractResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The folder a link command on a machine reports, its code and folder key kept only as their keyed digests.
  *
- * @extends Resolver<RecordProjectExportPathCommand>
+ * @extends AbstractResolver<RecordProjectExportPathCommand>
  */
 #[Scoped]
-final class FolderReportResolver extends Resolver
+final class FolderReportResolver extends AbstractResolver
 {
     public function __construct(
         private readonly RecordProjectExportPathRequest $request,

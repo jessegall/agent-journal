@@ -22,7 +22,7 @@ final class RequestScopeTest extends TestCase
     {
         $fixture = 'tests/Fixtures/RequestScope';
         $this->assertSame(
-            ["{$fixture}/UnscopedRequest.php:9", "{$fixture}/UnscopedResolver.php:12"],
+            ["{$fixture}/UnscopedRequest.php:9", "{$fixture}/UnscopedResolver.php:13"],
             self::locationsOf(self::findingsIn([base_path($fixture)])),
         );
     }

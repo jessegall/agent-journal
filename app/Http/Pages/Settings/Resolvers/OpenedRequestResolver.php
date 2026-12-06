@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Settings\Resolvers;
 
 use App\Http\Models\RequestLogEntry;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Log\Data\RequestLogEntryData;
 use App\Http\Requests\Log\RequestLogReading;
 use App\Http\Requests\Log\RequestMask;
@@ -15,10 +15,10 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * The request of the log the address opens beside the list, whole, with the mark its masked values carry.
  *
- * @extends Resolver<RequestLogEntryData|null>
+ * @extends PageDataResolver<RequestLogEntryData|null>
  */
 #[Scoped]
-final class OpenedRequestResolver extends Resolver
+final class OpenedRequestResolver extends PageDataResolver
 {
     public function __construct(
         private readonly SettingsRequest $request,

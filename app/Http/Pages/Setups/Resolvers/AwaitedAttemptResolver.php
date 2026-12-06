@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Setups\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Setups\SetupRequest;
 use App\Projects\Data\ProjectExportAttemptData;
 use App\Projects\Models\ProjectExportAttempt;
@@ -14,10 +14,10 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * The folder request the viewer's run waits on, as the page follows it; none before its command is shown.
  *
- * @extends Resolver<ProjectExportAttemptData|null>
+ * @extends PageDataResolver<ProjectExportAttemptData|null>
  */
 #[Scoped]
-final class AwaitedAttemptResolver extends Resolver
+final class AwaitedAttemptResolver extends PageDataResolver
 {
     public function __construct(private readonly SetupRequest $request) {}
 

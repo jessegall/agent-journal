@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Pages\Tasks\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use Domain\Tasks\Contracts\TaskActivityRepository;
 use Domain\Tasks\Data\TaskLogsData;
 use Domain\Tasks\Data\TaskStreamEntryData;
@@ -20,10 +20,10 @@ use Spatie\LaravelData\Optional;
 /**
  * The logs on a task's Logs tab: the newest page, an older one asked for, and the line a search opened it at.
  *
- * @extends Resolver<TaskLogsData>
+ * @extends PageDataResolver<TaskLogsData>
  */
 #[Scoped]
-final class TaskLogsResolver extends Resolver
+final class TaskLogsResolver extends PageDataResolver
 {
     private const int PAGE = 30;
 

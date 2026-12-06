@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\LazyPageObjects;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
+
 
 /**
- * @extends Resolver<NoteData>
+ * @extends PageDataResolver<NoteData>
  */
-final class NoteResolver extends Resolver
+final class NoteResolver extends PageDataResolver
 {
     protected function resolveValue(): NoteData
     {

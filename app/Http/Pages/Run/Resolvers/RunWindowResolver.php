@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Run\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Processes\RunSnapshotReader;
 use App\Http\Requests\Processes\RunPageRequest;
 use App\Processes\Data\ProblemData;
@@ -22,10 +22,10 @@ use Spatie\LaravelData\Optional;
  * The run the run page names: its live snapshot, the tail of every stream of every segment and the problems of each
  * segment's latest assessment; none when the viewer cannot see the run.
  *
- * @extends Resolver<RunWindowData|Optional>
+ * @extends PageDataResolver<RunWindowData|Optional>
  */
 #[Scoped]
-final class RunWindowResolver extends Resolver
+final class RunWindowResolver extends PageDataResolver
 {
     private const int TAIL_LINES = 200;
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Profiles\Data\ProfileKey;
 use App\Profiles\Models\Profile;
 use App\Profiles\Resources\ProfileResource;
@@ -16,10 +16,10 @@ use Illuminate\Support\Collection;
  * The current profiles the owner can start an agent on, by key: those whose base runs attached to its terminal, as
  * the main agent does; a subagent's runs without one.
  *
- * @extends Resolver<Collection<int, ProfileResource>>
+ * @extends PageDataResolver<Collection<int, ProfileResource>>
  */
 #[Scoped]
-final class ProfilesResolver extends Resolver
+final class ProfilesResolver extends PageDataResolver
 {
     public function __construct(private readonly ProfileRepository $profiles) {}
 

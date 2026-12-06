@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Gateways\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Sharing\Data\GatewayRevisionData;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Support\ShareGatewayRegistry;
@@ -13,10 +13,10 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * Every share gateway revision with its readiness, endpoint and the shares disabling it would revoke.
  *
- * @extends Resolver<list<GatewayRevisionData>>
+ * @extends PageDataResolver<list<GatewayRevisionData>>
  */
 #[Scoped]
-final class GatewayRevisionsResolver extends Resolver
+final class GatewayRevisionsResolver extends PageDataResolver
 {
     public function __construct(private readonly ShareGatewayRegistry $gateways) {}
 

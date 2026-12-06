@@ -9,7 +9,7 @@ use App\Http\Contracts\LiveSubject;
 use App\Http\Contracts\ScrollPages;
 use App\Http\Enums\PageData;
 use App\Http\Pages\Attributes\Exceptions\ResolverRefused;
-use App\Http\Pages\Resolver as PropertyResolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Responses\DeepMergeValue;
 use App\Http\Responses\ScrolledList;
 use App\Support\Reflection\Reflector;
@@ -56,7 +56,7 @@ final readonly class Resolver implements InjectsPropertyValue
     ];
 
     /**
-     * @param  class-string<PropertyResolver<mixed>>  $resolver
+     * @param  class-string<PageDataResolver<mixed>>  $resolver
      * @param  list<class-string|PageData>  $live  the events, or the page data, a live property is read again on
      */
     public function __construct(

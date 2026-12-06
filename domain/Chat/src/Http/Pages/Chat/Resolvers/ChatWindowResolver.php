@@ -7,7 +7,7 @@ namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 use App\Accounts\Models\Account;
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Inboxes\Models\InboxMember;
 use App\States\Exceptions\StackTargetRefused;
 use App\Support\Exceptions\PrivateRecordMissing;
@@ -24,10 +24,10 @@ use Spatie\LaravelData\Optional;
 /**
  * Reads the chat controls and the single conversation selected by this visit.
  *
- * @extends Resolver<ChatData>
+ * @extends PageDataResolver<ChatData>
  */
 #[Scoped]
-final class ChatWindowResolver extends Resolver
+final class ChatWindowResolver extends PageDataResolver
 {
     public function __construct(
         private readonly ChatRequest $request,

@@ -6,9 +6,9 @@ namespace Tests\Architecture\Support;
 
 use App\Bus\Command;
 use App\Bus\Contracts\CommandMiddleware as CommandMiddlewareContract;
-use App\Http\Pages\Resolver;
 use App\States\AgentState;
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\Resolver;
 use Illuminate\Console\Command as ArtisanCommand;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
@@ -129,7 +129,7 @@ enum FolderType: string
     {
         return match ($this) {
             self::States => 'a state (it extends AgentState)',
-            self::Resolvers => 'a resolver (it extends App\\Http\\Pages\\Resolver)',
+            self::Resolvers => 'a resolver (it implements App\\Support\\Resolver\\Resolver)',
             self::Repositories => 'a repository',
             self::Queries => 'a query',
             self::Actions => 'an action (a final class that is no enum, exception or model)',

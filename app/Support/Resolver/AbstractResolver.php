@@ -2,25 +2,28 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Pages;
+namespace App\Support\Resolver;
 
 /**
- * A class that resolves exactly one value: resolve() takes no arguments and gets all it needs through the constructor,
- * so it can be injected anywhere, or named on a page object's property with the Resolver attribute.
+ * The base every resolver extends: it works its value out once, on the first call, and answers that value after.
  *
  * @template-covariant T
+ *
+ * @implements Resolver<T>
  */
-abstract class Resolver
+abstract class AbstractResolver implements Resolver
 {
     private bool $hasValue = false;
 
-    /** @var T */
+    /**
+     * @var T
+     */
     private mixed $value;
 
     /**
      * @return T
      */
-    final public function resolve(): mixed
+    public function resolve(): mixed
     {
         if (! $this->hasValue) {
             $this->value = $this->resolveValue();
@@ -33,7 +36,7 @@ abstract class Resolver
     /**
      * @return T
      */
-    public function __invoke(): mixed
+    final public function __invoke(): mixed
     {
         return $this->resolve();
     }

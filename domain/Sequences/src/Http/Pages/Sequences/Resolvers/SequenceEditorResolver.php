@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Http\Pages\Sequences\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use Domain\Sequences\Data\SequenceEditorSectionData;
 use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\Http\Requests\NewSequenceRequest;
@@ -16,10 +16,10 @@ use Spatie\LaravelData\Optional;
 /**
  * The editor the Sequences page opens: of a new sequence, from what the request asks it to hold, or of the named one's steps; none while no editor is open.
  *
- * @extends Resolver<SequenceEditorSectionData|Optional>
+ * @extends PageDataResolver<SequenceEditorSectionData|Optional>
  */
 #[Scoped]
-final class SequenceEditorResolver extends Resolver
+final class SequenceEditorResolver extends PageDataResolver
 {
     public function __construct(private readonly NamedSequenceResolver $named, private readonly NewSequenceRequest $request) {}
 

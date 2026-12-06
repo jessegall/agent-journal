@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Http\Pages\Tasks\Resolvers;
 
 use App\Http\Contracts\ScrollPages;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Support\Data\RecordIdentity;
 use App\Support\IdListPage;
 use Domain\Comments\Contracts\CommentRepository;
@@ -18,12 +18,12 @@ use Inertia\ScrollMetadata;
 /**
  * A page of the comments on a task's Comments tab, the first with the tab and each later one added below it.
  *
- * @extends Resolver<CommentList>
+ * @extends PageDataResolver<CommentList>
  *
  * @implements ScrollPages<CommentList>
  */
 #[Scoped]
-final class TaskCommentsResolver extends Resolver implements ScrollPages
+final class TaskCommentsResolver extends PageDataResolver implements ScrollPages
 {
     public function __construct(
         private readonly TaskRequest $request,

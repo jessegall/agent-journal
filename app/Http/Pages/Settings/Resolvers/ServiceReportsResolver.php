@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Services\Data\ServicesPageData;
 use App\Http\Requests\Services\Enums\ServiceGroup;
 use App\Http\Requests\Settings\SettingsRequest;
@@ -14,10 +14,10 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * Every group of the installation's services, as the Services section shows them, while that section is open.
  *
- * @extends Resolver<list<ServicesPageData>|null>
+ * @extends PageDataResolver<list<ServicesPageData>|null>
  */
 #[Scoped]
-final class ServiceReportsResolver extends Resolver
+final class ServiceReportsResolver extends PageDataResolver
 {
     public const string SECTION = 'services';
 

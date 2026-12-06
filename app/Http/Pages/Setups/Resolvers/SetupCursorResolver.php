@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Setups\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Pages\Setups\Data\SetupCursorData;
 use App\Http\Requests\Setups\SetupRequest;
 use App\Setups\Models\SetupRun;
@@ -14,10 +14,10 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * Where the owner stands in the setup run the address names.
  *
- * @extends Resolver<SetupCursorData>
+ * @extends PageDataResolver<SetupCursorData>
  */
 #[Scoped]
-final class SetupCursorResolver extends Resolver
+final class SetupCursorResolver extends PageDataResolver
 {
     public function __construct(
         private readonly SetupRequest $request,

@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace Domain\Sequences\Http\Pages\Sequences\Resolvers;
 
 use App\Actors\Contracts\ActorVisibility;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Whether the caller may read every owner's runs, so the Runs view is offered.
  *
- * @extends Resolver<bool>
+ * @extends PageDataResolver<bool>
  */
 #[Scoped]
-final class SequenceCanReadRunsResolver extends Resolver
+final class SequenceCanReadRunsResolver extends PageDataResolver
 {
     public function __construct(private readonly ActorVisibility $visibility) {}
 

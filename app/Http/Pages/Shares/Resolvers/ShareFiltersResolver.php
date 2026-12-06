@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Shares\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Sharing\ShareListRequest;
 use App\Sharing\Data\ShareFiltersData;
 use Illuminate\Container\Attributes\Scoped;
@@ -12,10 +12,10 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * The filters the Shares page was asked with.
  *
- * @extends Resolver<ShareFiltersData>
+ * @extends PageDataResolver<ShareFiltersData>
  */
 #[Scoped]
-final class ShareFiltersResolver extends Resolver
+final class ShareFiltersResolver extends PageDataResolver
 {
     public function __construct(private readonly ShareListRequest $request) {}
 

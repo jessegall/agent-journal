@@ -6,7 +6,7 @@ namespace Domain\Tasks\Http\Pages\Tasks\Resolvers;
 
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\Enums\AccessType;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Support\NumberedPage;
 use Domain\Tasks\Contracts\TaskRepository;
 use Domain\Tasks\Data\TaskWaitActionsData;
@@ -22,10 +22,10 @@ use Spatie\LaravelData\Optional;
  * What the caller may do with the waits of the task on its Waits tab: the task's own policy decides Edit (add,
  * remove) and Admin (skip); an ended task offers none, with the reason; a search lists at most ten other tasks.
  *
- * @extends Resolver<TaskWaitActionsData>
+ * @extends PageDataResolver<TaskWaitActionsData>
  */
 #[Scoped]
-final class TaskWaitActionsResolver extends Resolver
+final class TaskWaitActionsResolver extends PageDataResolver
 {
     private const int CHOICES = 10;
 

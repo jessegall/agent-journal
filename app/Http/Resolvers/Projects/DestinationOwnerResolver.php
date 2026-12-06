@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\Resolvers\Projects;
 
-use App\Http\Pages\Resolver;
 use App\Projects\Contracts\ProjectDestination;
 use App\Projects\Dtos\ProjectOwner;
+use App\Support\Resolver\AbstractResolver;
 use PhpOption\Option;
 
 /**
  * The owner of a create that may be global: the project or Global its dialog chose, or the one selected. Each create
  * names the request its dialog sends.
  *
- * @extends Resolver<ProjectOwner>
+ * @extends AbstractResolver<ProjectOwner>
  */
-abstract class DestinationOwnerResolver extends Resolver
+abstract class DestinationOwnerResolver extends AbstractResolver
 {
     /**
      * Reads the owner from the project the subclass names.

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\RunOutcome\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Processes\RunPageRequest;
 use App\Processes\Data\RunOutcomeSummaryData;
 use App\Processes\Repositories\Support\RunOutcomeSummaries;
@@ -14,10 +14,10 @@ use Spatie\LaravelData\Optional;
 /**
  * The safe summary of the run the outcome page names; none once the reader may no longer hear of it.
  *
- * @extends Resolver<RunOutcomeSummaryData|Optional>
+ * @extends PageDataResolver<RunOutcomeSummaryData|Optional>
  */
 #[Scoped]
-final class RunOutcomeSummaryResolver extends Resolver
+final class RunOutcomeSummaryResolver extends PageDataResolver
 {
     public function __construct(
         private readonly RunOutcomeSummaries $summaries,

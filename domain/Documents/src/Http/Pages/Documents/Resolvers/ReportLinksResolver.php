@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http\Pages\Documents\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use Domain\Documents\Contracts\Reports\ReportRepository;
 use Domain\Documents\Data\RecordLinksSectionData;
 use Domain\Documents\Http\Requests\ReportPageRequest;
@@ -13,10 +13,10 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * A report's Links tab: the records it links to, and the form that adds one.
  *
- * @extends Resolver<RecordLinksSectionData>
+ * @extends PageDataResolver<RecordLinksSectionData>
  */
 #[Scoped]
-final class ReportLinksResolver extends Resolver
+final class ReportLinksResolver extends PageDataResolver
 {
     public function __construct(
         private readonly ReportPageRequest $request,

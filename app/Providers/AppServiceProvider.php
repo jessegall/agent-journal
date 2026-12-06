@@ -24,6 +24,7 @@ use App\Setups\SetupProviderRegistry;
 use App\Support\WorkerHeartbeat;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Exceptions\Handler;
@@ -149,10 +150,21 @@ class AppServiceProvider extends ServiceProvider
 
     private function bindPageRegistries(): void
     {
-        $this->app->singleton(ChildPageRegistry::class, fn () => new ChildPageRegistry($this->app->make(...)));
+        $this->app->singleton(
+            ChildPageRegistry::class,
+            fn () => new ChildPageRegistry(self::madeByCurrentContainer(...)),
+        );
         $this->app->singleton(HomeSourceRegistry::class);
         $this->app->singleton(ShellPropsRegistry::class);
         $this->app->singleton(SetupProviderRegistry::class);
         $this->app->scoped(HomeSources::class);
+    }
+
+    /**
+     * A class made by the container of the request in hand, which an Octane worker swaps for every request.
+     */
+    private static function madeByCurrentContainer(string $class): object
+    {
+        return Container::getInstance()->make($class);
     }
 }

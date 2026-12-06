@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\ScriptTemplates;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Scripts\ScriptExamplePageRequest;
 use App\Scripts\ScriptExampleLibrary;
 use Illuminate\Container\Attributes\Scoped;
@@ -13,10 +13,10 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * The built-in example an example's page is about, read as a template; a key no example has is not found.
  *
- * @extends Resolver<ScriptTemplatePageTargetData>
+ * @extends PageDataResolver<ScriptTemplatePageTargetData>
  */
 #[Scoped]
-final class ScriptExamplePageTargetResolver extends Resolver
+final class ScriptExamplePageTargetResolver extends PageDataResolver
 {
     public function __construct(
         private readonly ScriptExamplePageRequest $request,

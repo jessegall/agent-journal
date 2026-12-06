@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Reporting\Http\Pages\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Settings\Contracts\EnabledSettingsGroup;
 use App\Settings\Contracts\SettingsRepository;
 use App\Settings\DisabledSettingsGroup;
@@ -14,10 +14,10 @@ use Illuminate\Container\Attributes\Scoped;
 use Spatie\LaravelData\Optional;
 
 /**
- * @extends Resolver<ReporterSwitchData>
+ * @extends PageDataResolver<ReporterSwitchData>
  */
 #[Scoped]
-final class ReporterSwitchResolver extends Resolver
+final class ReporterSwitchResolver extends PageDataResolver
 {
     public function __construct(
         private readonly SettingsRepository $values,

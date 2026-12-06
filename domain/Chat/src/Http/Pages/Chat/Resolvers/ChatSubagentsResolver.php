@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 
 use App\Agents\Models\Agent;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Inboxes\Models\InboxMember;
 use Domain\Chat\Data\SubagentsData;
 use Domain\Chat\Http\Requests\ChatRequest;
@@ -17,10 +17,10 @@ use Illuminate\Container\Attributes\Scoped;
  * The subagents of the one agent the open chat is with, for the chat bar's Subagents button; none for a chat of several
  * agents or of none.
  *
- * @extends Resolver<SubagentsData>
+ * @extends PageDataResolver<SubagentsData>
  */
 #[Scoped]
-final class ChatSubagentsResolver extends Resolver
+final class ChatSubagentsResolver extends PageDataResolver
 {
     public function __construct(
         private readonly ChatRequest $request,

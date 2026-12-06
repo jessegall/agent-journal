@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Http\Pages\Resolver;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\Resolver;
 use Tests\Architecture\Support\ResolverClassScan;
 use Tests\Support\ScanCache\DomainFiles;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * A resolver resolves exactly one value: every class named Resolver extends App\Http\Pages\Resolver, and
+ * A resolver resolves exactly one value: every class named Resolver implements App\Support\Resolver\Resolver, and
  * its only public methods are resolve(), which takes no arguments, and the constructor that injects what it needs.
  */
 #[TimeLimit(seconds: 20, reason: 'It parses every PHP file of the app and the domains.')]

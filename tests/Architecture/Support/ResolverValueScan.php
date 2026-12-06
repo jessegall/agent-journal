@@ -49,7 +49,7 @@ final readonly class ResolverValueScan implements FileScan
         $results = [];
 
         foreach ($finder->findInstanceOf($file->statements, Class_::class) as $class) {
-            if ($class->extends?->getLast() === 'Resolver') {
+            if (str_ends_with((string) $class->extends?->getLast(), 'Resolver')) {
                 $results = [...$results, ...self::wrapsIn($class)];
             }
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Pages\Plans\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Shell\Enums\ReadView;
 use Domain\Plans\Http\Pages\Plans\Data\PlanTaskPageTargetData;
 use Domain\Plans\Http\Requests\PlanTaskRequest;
@@ -19,10 +19,10 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * The plan's task a plan task page is about, as the plan shows it, with the ways back to the plan and on to the task.
  *
- * @extends Resolver<PlanTaskPageTargetData>
+ * @extends PageDataResolver<PlanTaskPageTargetData>
  */
 #[Scoped]
-final class PlanTaskPageTargetResolver extends Resolver
+final class PlanTaskPageTargetResolver extends PageDataResolver
 {
     public function __construct(
         private readonly PlanTaskRequest $request,

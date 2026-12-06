@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Profiles\Script\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Scripts\ProfileScriptRequest;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The key of the profile the script page names.
  *
- * @extends Resolver<string>
+ * @extends PageDataResolver<string>
  */
 #[Scoped]
-final class ScriptProfileResolver extends Resolver
+final class ScriptProfileResolver extends PageDataResolver
 {
     public function __construct(private readonly ProfileScriptRequest $request) {}
 

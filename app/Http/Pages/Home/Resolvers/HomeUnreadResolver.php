@@ -7,17 +7,17 @@ namespace App\Http\Pages\Home\Resolvers;
 use App\Http\Home\HomeSources;
 use App\Http\Pages\Home\Contracts\HomeUnreadSource;
 use App\Http\Pages\Home\Data\HomeUnreadData;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Spatie\LaravelData\Optional;
 
 /**
  * The unread messages of the first source that holds messages, for the pill at Home's top right; none while nothing waits unread.
  *
- * @extends Resolver<HomeUnreadData|Optional>
+ * @extends PageDataResolver<HomeUnreadData|Optional>
  */
 #[Scoped]
-final class HomeUnreadResolver extends Resolver
+final class HomeUnreadResolver extends PageDataResolver
 {
     public function __construct(private readonly HomeSources $sources) {}
 

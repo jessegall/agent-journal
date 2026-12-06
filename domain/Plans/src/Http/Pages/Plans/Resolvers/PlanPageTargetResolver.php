@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Http\Pages\Plans\Resolvers;
 
 use App\Http\ChildPages\ChildPageRegistry;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use Domain\Plans\Data\PlanCardData;
 use Domain\Plans\Http\Layouts\Plans\PlanShowPageLayout;
 use Domain\Plans\Http\Pages\Plans\Data\PlanPageTargetData;
@@ -18,10 +18,10 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * The plan the page's address names, with its tabs; a plan that is gone is not found.
  *
- * @extends Resolver<PlanPageTargetData>
+ * @extends PageDataResolver<PlanPageTargetData>
  */
 #[Scoped]
-final class PlanPageTargetResolver extends Resolver
+final class PlanPageTargetResolver extends PageDataResolver
 {
     public function __construct(
         private readonly ChildPageRegistry $children,

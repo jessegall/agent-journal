@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Log\Data\RequestLogPageData;
 use App\Http\Requests\Log\RequestLogPages;
 use App\Http\Requests\Log\RequestLogReading;
@@ -15,10 +15,10 @@ use Illuminate\Container\Attributes\Scoped;
  * The page of the request log before the request the reload names, under the same filters, read only when the log
  * asks for older requests.
  *
- * @extends Resolver<RequestLogPageData|null>
+ * @extends PageDataResolver<RequestLogPageData|null>
  */
 #[Scoped]
-final class OlderRequestsResolver extends Resolver
+final class OlderRequestsResolver extends PageDataResolver
 {
     public function __construct(
         private readonly RequestLogRequest $filters,

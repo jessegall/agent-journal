@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Share\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Pages\Resolvers\ShareResolver;
 use App\Http\Requests\Sharing\ShareRequest;
 use App\Http\Sharing\ShareAuditPage;
@@ -16,10 +16,10 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * A page of the share's audit while the page is at its audit tab; none at another tab.
  *
- * @extends Resolver<ShareAuditData>
+ * @extends PageDataResolver<ShareAuditData>
  */
 #[Scoped]
-final class ShareAuditResolver extends Resolver
+final class ShareAuditResolver extends PageDataResolver
 {
     private const int ITEMS = 50;
 

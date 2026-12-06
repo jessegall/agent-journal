@@ -6,7 +6,7 @@ namespace App\Http\Navigation\Declarations;
 
 use App\Access\Contracts\VisibilityCheck;
 use App\Http\Navigation\Enums\Icon;
-use App\Http\Pages\Resolver;
+use App\Support\Resolver\Resolver;
 use Spatie\LaravelData\Optional;
 
 /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Profiles\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Profiles\ProfilesRequest;
 use App\Http\View\Profiles\GivenSkill;
 use App\Http\View\Profiles\ProfileSkills;
@@ -17,10 +17,10 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * The skills the shown profile's agents get, Access unless set otherwise, and those set to No access, which Add a skill offers.
  *
- * @extends Resolver<ProfileSkills>
+ * @extends PageDataResolver<ProfileSkills>
  */
 #[Scoped]
-final class ProfileSkillsResolver extends Resolver
+final class ProfileSkillsResolver extends PageDataResolver
 {
     public function __construct(private readonly ProfilesRequest $request, private readonly SkillItems $skillItems) {}
 

@@ -6,7 +6,7 @@ namespace App\Http\Pages\Accounts\Resolvers;
 
 use App\Accounts\AccountList;
 use App\Accounts\Models\Account;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Profiles\AccountPageRequest;
 use App\Http\View\Accounts\AccountPageTargetData;
 use Illuminate\Container\Attributes\Scoped;
@@ -17,10 +17,10 @@ use Illuminate\Routing\Redirector;
  * The account an account's page is about, with the account new starts of its driver run on; an account that is
  * gone sends the browser back to the list.
  *
- * @extends Resolver<AccountPageTargetData>
+ * @extends PageDataResolver<AccountPageTargetData>
  */
 #[Scoped]
-final class AccountPageTargetResolver extends Resolver
+final class AccountPageTargetResolver extends PageDataResolver
 {
     public function __construct(
         private readonly AccountList $list,

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Log\Data\RequestLogPageInput;
 use App\Http\Requests\Log\RequestLogRequest;
 use App\Http\Requests\Settings\SettingsRequest;
@@ -13,10 +13,10 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * The filters the request log's address carries, so the log opens, reloads and goes Back under the same filters.
  *
- * @extends Resolver<RequestLogPageInput|null>
+ * @extends PageDataResolver<RequestLogPageInput|null>
  */
 #[Scoped]
-final class RequestLogFiltersResolver extends Resolver
+final class RequestLogFiltersResolver extends PageDataResolver
 {
     public function __construct(
         private readonly SettingsRequest $settings,

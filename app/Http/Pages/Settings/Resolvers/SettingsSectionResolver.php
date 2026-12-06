@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Settings\SettingsRequest;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
- * @extends Resolver<string>
+ * @extends PageDataResolver<string>
  */
 #[Scoped]
-final class SettingsSectionResolver extends Resolver
+final class SettingsSectionResolver extends PageDataResolver
 {
     public function __construct(private readonly SettingsRequest $request) {}
 

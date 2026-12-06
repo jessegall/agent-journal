@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Projects\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Projects\Data\ProjectChoiceData;
 use App\Projects\Data\ProjectData;
 use App\Projects\Models\HostMachineFolder;
@@ -13,10 +13,10 @@ use App\Projects\Project\ProjectExportCatalogue;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
- * @extends Resolver<list<ProjectChoiceData>>
+ * @extends PageDataResolver<list<ProjectChoiceData>>
  */
 #[Scoped]
-final class ProjectChoicesResolver extends Resolver
+final class ProjectChoicesResolver extends PageDataResolver
 {
     public function __construct(
         private readonly ProjectsResolver $projects,

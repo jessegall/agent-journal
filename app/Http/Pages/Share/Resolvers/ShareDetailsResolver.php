@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Share\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Pages\Resolvers\ShareResolver;
 use App\Http\View\Sharing\ShareDetailsView;
 use App\Sharing\Models\ShareMember;
@@ -13,10 +13,10 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * The share's details while the page is at its share tab; none at another tab.
  *
- * @extends Resolver<ShareDetailsView>
+ * @extends PageDataResolver<ShareDetailsView>
  */
 #[Scoped]
-final class ShareDetailsResolver extends Resolver
+final class ShareDetailsResolver extends PageDataResolver
 {
     public function __construct(private readonly ShareResolver $share) {}
 

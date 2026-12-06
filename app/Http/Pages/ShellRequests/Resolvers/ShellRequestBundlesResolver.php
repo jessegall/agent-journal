@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\ShellRequests\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Processes\Data\BundleListSectionData;
 use App\Shell\Dtos\RuleBundle;
 use App\Shell\Models\ModuleRuleBundle;
@@ -13,10 +13,10 @@ use App\Shell\ShellRuleRegistry;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
- * @extends Resolver<BundleListSectionData>
+ * @extends PageDataResolver<BundleListSectionData>
  */
 #[Scoped]
-final class ShellRequestBundlesResolver extends Resolver
+final class ShellRequestBundlesResolver extends PageDataResolver
 {
     public function __construct(
         private readonly ShellRuleRegistry $registry,

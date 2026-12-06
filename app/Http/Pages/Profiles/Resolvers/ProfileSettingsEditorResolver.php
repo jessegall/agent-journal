@@ -6,7 +6,7 @@ namespace App\Http\Pages\Profiles\Resolvers;
 
 use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\Enums\AccessType;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Profiles\ProfilesRequest;
 use App\Profiles\Data\ProfileSettingsEditorData;
 use App\Profiles\Models\Profile;
@@ -15,10 +15,10 @@ use Illuminate\Container\Attributes\Scoped;
 use Spatie\LaravelData\Optional;
 
 /**
- * @extends Resolver<ProfileSettingsEditorData|Optional>
+ * @extends PageDataResolver<ProfileSettingsEditorData|Optional>
  */
 #[Scoped]
-final class ProfileSettingsEditorResolver extends Resolver
+final class ProfileSettingsEditorResolver extends PageDataResolver
 {
     public function __construct(
         private readonly ProfilesRequest $request,

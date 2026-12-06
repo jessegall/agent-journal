@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\NewChat;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Enums\ProjectSelectionType;
 use App\Projects\Models\ProjectFolder;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
- * @extends Resolver<string|null>
+ * @extends PageDataResolver<string|null>
  */
 #[Scoped]
-final class StartProjectIdResolver extends Resolver
+final class StartProjectIdResolver extends PageDataResolver
 {
     public function __construct(private readonly CurrentProject $project) {}
 

@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Accounts\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Profiles\AccountsRequest;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Where the Accounts page sends the owner back to once an account is added, or nowhere.
  *
- * @extends Resolver<string|null>
+ * @extends PageDataResolver<string|null>
  */
 #[Scoped]
-final class AccountsBackResolver extends Resolver
+final class AccountsBackResolver extends PageDataResolver
 {
     public function __construct(private readonly AccountsRequest $request) {}
 

@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Settings\SettingsRequest;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The service whose log the address opens in the services section, or '' for none.
  *
- * @extends Resolver<string>
+ * @extends PageDataResolver<string>
  */
 #[Scoped]
-final class SettingsServiceResolver extends Resolver
+final class SettingsServiceResolver extends PageDataResolver
 {
     public function __construct(private readonly SettingsRequest $request) {}
 

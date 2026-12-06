@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Http\Pages\Tasks\Resolvers;
 
 use App\Http\Contracts\ScrollPages;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use Domain\Tasks\Contracts\TaskActivityRepository;
 use Domain\Tasks\Data\TaskProofsData;
 use Domain\Tasks\Http\Requests\TaskRequest;
@@ -16,12 +16,12 @@ use Spatie\LaravelData\Optional;
 /**
  * A page of the proofs on a task's Proofs tab, the first with the tab and each older one added below it.
  *
- * @extends Resolver<TaskProofsData>
+ * @extends PageDataResolver<TaskProofsData>
  *
  * @implements ScrollPages<TaskProofsData>
  */
 #[Scoped]
-final class TaskProofsResolver extends Resolver implements ScrollPages
+final class TaskProofsResolver extends PageDataResolver implements ScrollPages
 {
     private const int PROOFS_PER_PAGE = 30;
 

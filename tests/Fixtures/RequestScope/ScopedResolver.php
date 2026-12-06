@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\RequestScope;
 
-use App\Http\Pages\Resolver;
+use App\Support\Resolver\AbstractResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
- * @extends Resolver<string|null>
+ * @extends AbstractResolver<string|null>
  */
 #[Scoped]
-final class ScopedResolver extends Resolver
+final class ScopedResolver extends AbstractResolver
 {
     public int $calls = 0;
 

@@ -10,17 +10,17 @@ use App\Accounts\Enums\AccountStatus;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Enums\ItemMark;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The accounts the add-account wizard shows, as plain list items, for the setup's account step, which links to none
  * of them.
  *
- * @extends Resolver<list<ListPageItemData>>
+ * @extends PageDataResolver<list<ListPageItemData>>
  */
 #[Scoped]
-final class AccountItemsResolver extends Resolver
+final class AccountItemsResolver extends PageDataResolver
 {
     public function __construct(private readonly AccountList $accounts) {}
 

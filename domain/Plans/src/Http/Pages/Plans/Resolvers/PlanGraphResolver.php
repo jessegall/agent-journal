@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Pages\Plans\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use Domain\Plans\Http\Pages\Plans\PlanGraphPage;
 use Domain\Plans\Http\Requests\PlanRequest;
 use Domain\Plans\Models\Plan;
@@ -16,10 +16,10 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * The plan's Graph tab: its tasks as a graph, with the node the address chooses and what may be changed in it.
  *
- * @extends Resolver<TaskGraph>
+ * @extends PageDataResolver<TaskGraph>
  */
 #[Scoped]
-final class PlanGraphResolver extends Resolver
+final class PlanGraphResolver extends PageDataResolver
 {
     public function __construct(
         private readonly PlanRequest $request,

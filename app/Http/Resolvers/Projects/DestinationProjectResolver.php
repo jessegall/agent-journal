@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Resolvers\Projects;
 
-use App\Http\Pages\Resolver;
 use App\Projects\Contracts\ProjectDestination;
+use App\Support\Resolver\AbstractResolver;
 use PhpOption\Option;
 
 /**
  * The id of the project a create goes to: the one its dialog chose, or the one selected. Each create names the request
  * its dialog sends.
  *
- * @extends Resolver<string>
+ * @extends AbstractResolver<string>
  */
-abstract class DestinationProjectResolver extends Resolver
+abstract class DestinationProjectResolver extends AbstractResolver
 {
     /**
      * Reads the destination project the subclass names.

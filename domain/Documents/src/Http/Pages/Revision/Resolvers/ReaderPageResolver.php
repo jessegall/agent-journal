@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Pages\Revision\Resolvers;
 
 use App\Http\Pages\ListPage\Data\PageActionData;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Pages\ReaderPage\ReaderPage;
-use App\Http\Pages\Resolver;
 use Domain\Documents\Data\RevisionView;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -14,10 +14,10 @@ use Illuminate\Container\Attributes\Scoped;
  * The reader header of a saved revision: its title and abstract, and a way to the current text when the revision is
  * historical.
  *
- * @extends Resolver<ReaderPage>
+ * @extends PageDataResolver<ReaderPage>
  */
 #[Scoped]
-final class ReaderPageResolver extends Resolver
+final class ReaderPageResolver extends PageDataResolver
 {
     public function __construct(private readonly RevisionResolver $revision) {}
 

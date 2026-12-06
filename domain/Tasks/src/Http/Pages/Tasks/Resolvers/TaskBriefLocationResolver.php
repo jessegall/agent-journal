@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Pages\Tasks\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use Domain\Tasks\Dtos\TaskBriefLocation;
 use Domain\Tasks\Exceptions\TaskLocationUnavailable;
 use Domain\Tasks\Http\Requests\TaskRequest;
@@ -14,10 +14,10 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * The place in a task's brief the page's address names; one that names no place is not found.
  *
- * @extends Resolver<TaskBriefLocation>
+ * @extends PageDataResolver<TaskBriefLocation>
  */
 #[Scoped]
-final class TaskBriefLocationResolver extends Resolver
+final class TaskBriefLocationResolver extends PageDataResolver
 {
     public function __construct(private readonly TaskRequest $request) {}
 

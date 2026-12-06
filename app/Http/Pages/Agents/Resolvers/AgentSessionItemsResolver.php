@@ -7,17 +7,17 @@ namespace App\Http\Pages\Agents\Resolvers;
 use App\Agents\Data\AgentSessionListItemData;
 use App\Agents\Models\AgentSession;
 use App\Drivers\DriverService;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Agents\AgentsRequest;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Every session the agent the address names ran under, newest first.
  *
- * @extends Resolver<list<AgentSessionListItemData>>
+ * @extends PageDataResolver<list<AgentSessionListItemData>>
  */
 #[Scoped]
-final class AgentSessionItemsResolver extends Resolver
+final class AgentSessionItemsResolver extends PageDataResolver
 {
     public function __construct(
         private readonly AgentsRequest $request,

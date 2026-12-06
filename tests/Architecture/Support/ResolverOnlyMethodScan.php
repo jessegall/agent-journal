@@ -192,7 +192,7 @@ final readonly class ResolverOnlyMethodScan implements FileScan
     {
         $finder = new NodeFinder();
         $types = self::dependencyTypesOf($class, $owner);
-        $isResolver = $class instanceof Class_ && $class->extends?->getLast() === 'Resolver';
+        $isResolver = $class instanceof Class_ && str_ends_with((string) $class->extends?->getLast(), 'Resolver');
         $calls = [];
 
         foreach ($finder->findInstanceOf($class->stmts, MethodCall::class) as $call) {

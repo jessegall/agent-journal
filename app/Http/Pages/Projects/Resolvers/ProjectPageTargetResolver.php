@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Projects\Resolvers;
 
 use App\Agents\Models\Agent;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Connections\ProjectsRequest;
 use App\Http\View\Projects\LinkedFolderSection;
 use App\Http\View\Projects\ProjectAgentList;
@@ -24,10 +24,10 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * The project a project's page is about, with the agents that work in it, the agents that may be given it and its
  * worktrees; a project the owner does not have is not found.
  *
- * @extends Resolver<ProjectPageTargetData>
+ * @extends PageDataResolver<ProjectPageTargetData>
  */
 #[Scoped]
-final class ProjectPageTargetResolver extends Resolver
+final class ProjectPageTargetResolver extends PageDataResolver
 {
     public function __construct(
         private readonly ProjectsResolver $projects,

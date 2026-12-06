@@ -7,16 +7,16 @@ namespace App\Http\Pages\Home\Resolvers;
 use App\Http\Home\HomeSources;
 use App\Http\Pages\Home\Contracts\HomeSource;
 use App\Http\Pages\Home\Data\HomeFigureData;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
  * This week's numbers across the journal, at most four, in the order the sources give them.
  *
- * @extends Resolver<list<HomeFigureData>>
+ * @extends PageDataResolver<list<HomeFigureData>>
  */
 #[Scoped]
-final class HomeFiguresResolver extends Resolver
+final class HomeFiguresResolver extends PageDataResolver
 {
     public const int FIGURES_SHOWN_LIMIT = 4;
 

@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Accounts\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Profiles\AccountPageRequest;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The account the address signs in again, which the add-account sign-in opens on.
  *
- * @extends Resolver<string>
+ * @extends PageDataResolver<string>
  */
 #[Scoped]
-final class AccountRenewedResolver extends Resolver
+final class AccountRenewedResolver extends PageDataResolver
 {
     public function __construct(private readonly AccountPageRequest $request) {}
 

@@ -7,8 +7,8 @@ namespace App\Support\Declarations;
 use App\Access\Contracts\VisibilityCheck;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\MenuItem;
-use App\Http\Pages\Resolver;
 use App\Support\Declarations\Exceptions\InvalidMenuDeclaration;
+use App\Support\Resolver\Resolver;
 
 /**
  * A checked menu item of an installed domain: its full key, the menu it joins, and the route it opens or sends.

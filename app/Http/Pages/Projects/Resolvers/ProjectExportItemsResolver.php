@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Projects\Resolvers;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Projects\Contracts\RepositoryAccounts;
 use App\Projects\Data\ProjectExportListItemData;
 use App\Projects\Dtos\ProjectExport;
@@ -17,10 +17,10 @@ use Illuminate\Container\Attributes\Scoped;
  * Every folder the agent daemon holds, with the project each belongs to once connected, then those the owner asked for
  * that wait for the updater; the page is the owner's alone, so its machine paths reach no one else.
  *
- * @extends Resolver<list<ProjectExportListItemData>>
+ * @extends PageDataResolver<list<ProjectExportListItemData>>
  */
 #[Scoped]
-final class ProjectExportItemsResolver extends Resolver
+final class ProjectExportItemsResolver extends PageDataResolver
 {
     public function __construct(
         private readonly ProjectExportCatalogue $catalogue,

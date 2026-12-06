@@ -6,7 +6,7 @@ namespace Domain\Integrations\Http\Pages\Integrations\Resolvers;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Contracts\ScrollPages;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use App\Projects\Data\RepositoryPageData;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Http\Requests\IntegrationsRequest;
@@ -18,12 +18,12 @@ use Inertia\ScrollMetadata;
  * One page of the repositories the connected GitHub account reads, narrowed to the words searched for; each further
  * page is the next one GitHub gives. With no connected GitHub the list is empty.
  *
- * @extends Resolver<RepositoryPageData>
+ * @extends PageDataResolver<RepositoryPageData>
  *
  * @implements ScrollPages<RepositoryPageData>
  */
 #[Scoped]
-final class RepositoriesResolver extends Resolver implements ScrollPages
+final class RepositoriesResolver extends PageDataResolver implements ScrollPages
 {
     public function __construct(
         private readonly IntegrationsRequest $request,

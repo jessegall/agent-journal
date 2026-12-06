@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Navigation\Declarations;
 
 use App\Http\Navigation\Contracts\MenuRecord;
-use App\Http\Pages\Resolver;
+use App\Support\Resolver\Resolver;
 
 /**
  * A menu a domain owns and exports, keyed within that domain, which items of any domain may join by its full key: a

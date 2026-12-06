@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Resolvers;
 
-use App\Http\Pages\Resolver;
+use App\Support\Resolver\AbstractResolver;
 use Domain\Integrations\Exceptions\GithubHandoverRefused;
 use Domain\Integrations\Models\GithubHandover;
 use Illuminate\Container\Attributes\Scoped;
@@ -12,10 +12,10 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * The live handover the request's one-time code names.
  *
- * @extends Resolver<GithubHandover>
+ * @extends AbstractResolver<GithubHandover>
  */
 #[Scoped]
-final class WaitingGithubHandoverResolver extends Resolver
+final class WaitingGithubHandoverResolver extends AbstractResolver
 {
     public function __construct(private readonly HandoverCodeDigestResolver $codeDigest) {}
 

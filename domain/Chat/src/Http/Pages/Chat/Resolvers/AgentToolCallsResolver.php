@@ -7,17 +7,17 @@ namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 use App\Agents\Data\AgentToolCallsData;
 use App\Agents\Models\Agent;
 use App\Http\Contracts\LiveSubject;
-use App\Http\Pages\Resolver;
+use App\Http\Pages\PageDataResolver;
 use Domain\Chat\Http\Requests\ChatAgentPageRequest;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The newest tool calls of the agent the activity page is about, read again when that agent records a call.
  *
- * @extends Resolver<AgentToolCallsData>
+ * @extends PageDataResolver<AgentToolCallsData>
  */
 #[Scoped]
-final class AgentToolCallsResolver extends Resolver implements LiveSubject
+final class AgentToolCallsResolver extends PageDataResolver implements LiveSubject
 {
     public function __construct(private readonly ChatAgentPageRequest $request) {}
 
