@@ -82,4 +82,15 @@ final class SessionSwitch extends JournalModel
     {
         $query->where('session_id', $sessionId);
     }
+
+    /**
+     * The switches waiting on any session of the agent.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofAgent(Builder $query, string $agentId): void
+    {
+        $query->whereIn('session_id', AgentSession::query()->ofAgent($agentId)->select('id'));
+    }
 }
