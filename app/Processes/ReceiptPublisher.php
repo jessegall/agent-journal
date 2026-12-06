@@ -7,6 +7,8 @@ namespace App\Processes;
 use App\Processes\Dtos\VerifiedOutput;
 use App\Processes\Models\ResultReceipt;
 use App\Resolvers\Processes\OutputAssessmentResolver;
+use App\Resolvers\Processes\ResultReceiptResolver;
+use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Writes a result receipt only after reading the stored assessment and its run again through the validator, and
@@ -14,20 +16,22 @@ use App\Resolvers\Processes\OutputAssessmentResolver;
  */
 final readonly class ReceiptPublisher
 {
-    public function __construct(private EvidenceValidator $validator) {}
+    public function __construct(
+        private EvidenceValidator $validator,
+        #[Resolver]
+        private OutputAssessmentResolver $outputAssessmentResolver,
+        #[Resolver(lock: true)]
+        private ResultReceiptResolver $resultReceiptResolver,
+    ) {}
 
     public function publish(VerifiedOutput $verified): ResultReceipt
     {
-        $stored = OutputAssessmentResolver::oneById($verified->result->id)->resolve();
+        $stored = $this->outputAssessmentResolver->oneById($verified->result->id)->resolve();
         $checked = $this->validator->verify($stored);
 
-        $earlier = ResultReceipt::locked()
-            ->current()
-            ->ofSegmentRun($checked->segment->id)
-            ->first();
-
+        $earlier = $this->resultReceiptResolver->currentOfSegment($checked->segment->id)->optional()->resolve();
         $receipt = ResultReceipt::create($checked, $this->exitPolicyDigest($checked));
-        $earlier?->supersedeBy($receipt);
+        $earlier->forAll(static fn (ResultReceipt $superseded) => $superseded->supersedeBy($receipt));
 
         return $receipt;
     }

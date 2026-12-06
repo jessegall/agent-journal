@@ -6,10 +6,10 @@ namespace App\Processes;
 
 use App\Processes\Data\SegmentProjection;
 use App\Processes\Events\RunChanged;
-use App\Processes\Models\ReaderPosition;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\OutputAssessmentResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
+use App\Resolvers\Processes\ReaderPositionResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -29,6 +29,8 @@ final readonly class RunUpdates
         private ProcessRunResolver $processRunResolver,
         #[Resolver]
         private OutputAssessmentResolver $outputAssessmentResolver,
+        #[Resolver]
+        private ReaderPositionResolver $readerPositionResolver,
     ) {}
 
     /**
@@ -52,7 +54,7 @@ final readonly class RunUpdates
     private function send(SegmentRun $segment): void
     {
         $run = $this->processRunResolver->forAnyActor($segment->process_run_id)->one()->resolve();
-        $position = ReaderPosition::query()->ofSegmentRun($segment->id)->newestUpdatedFirst()->first();
+        $position = $this->readerPositionResolver->newestOfSegment($segment->id)->optional()->resolve()->getOrElse(null);
         $result = $this->outputAssessmentResolver->latestOf($segment)->optional()->resolve()->getOrElse(null);
 
         $projection = new SegmentProjection(

@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Processes\Generated;
+
+use App\Processes\Models\ResultReceipt;
+use App\Projects\Exceptions\ModelMissing;
+use App\Resolvers\Concerns\ResolvesRecords;
+use App\Resolvers\Processes\ResultReceiptResolver;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CallbackResolver;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\RecordScope;
+use App\Support\Resolver\Resolver;
+use Closure;
+use Exception;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The standard makers of ResultReceiptResolver, written by make:resolver: regenerating replaces this file and never the
+ * resolver itself.
+ *
+ * @template T
+ *
+ * @phpstan-type ResultReceiptRecordResult ResultReceiptResolver<ResultReceipt>&RecordResolver<ResultReceipt>
+ * @phpstan-type ResultReceiptOptionResult ResultReceiptResolver<Option<ResultReceipt>>&OptionResolver<ResultReceipt>
+ * @phpstan-type ResultReceiptCollectionResult ResultReceiptResolver<Collection<int, ResultReceipt>>&CollectionResolver<ResultReceipt>
+ * @phpstan-type ResultReceiptPaginatorResult ResultReceiptResolver<LengthAwarePaginator<int, ResultReceipt>>&PaginatorResolver<ResultReceipt>
+ */
+trait ResultReceiptResolverMakers
+{
+    /**
+     * @use ResolvesRecords<ResultReceipt, ResultReceiptRecordResult, ResultReceiptOptionResult, ResultReceiptCollectionResult, ResultReceiptPaginatorResult>
+     */
+    use ResolvesRecords;
+
+    /**
+     * @return ResultReceiptResolver<ResultReceipt> & RecordResolver<ResultReceipt>
+     */
+    public static function oneById(string $id): ResultReceiptResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneByIdReader($id));
+    }
+
+    /**
+     * @return ResultReceiptResolver<Option<ResultReceipt>> & OptionResolver<ResultReceipt>
+     */
+    public static function optionalById(string $id): ResultReceiptResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalByIdReader($id));
+    }
+
+    /**
+     * @return ResultReceiptResolver<Collection<int, ResultReceipt>> & CollectionResolver<ResultReceipt>
+     */
+    public static function manyById(string ...$ids): ResultReceiptResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyByIdReader(array_values($ids)));
+    }
+
+    /**
+     * @return ResultReceiptResolver<LengthAwarePaginator<int, ResultReceipt>> & PaginatorResolver<ResultReceipt>
+     */
+    public static function pageById(RecordPage $page, string ...$ids): ResultReceiptResolver&PaginatorResolver
+    {
+        return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ResultReceipt>): mixed) | RecordScope<ResultReceipt>  $scope
+     * @return ResultReceiptResolver<ResultReceipt> & RecordResolver<ResultReceipt>
+     */
+    public static function oneInScope(callable|RecordScope $scope): ResultReceiptResolver&RecordResolver
+    {
+        return self::makeRecord(self::oneInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ResultReceipt>): mixed) | RecordScope<ResultReceipt>  $scope
+     * @return ResultReceiptResolver<Option<ResultReceipt>> & OptionResolver<ResultReceipt>
+     */
+    public static function optionalInScope(callable|RecordScope $scope): ResultReceiptResolver&OptionResolver
+    {
+        return self::makeOption(self::optionalInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ResultReceipt>): mixed) | RecordScope<ResultReceipt>  $scope
+     * @return ResultReceiptResolver<Collection<int, ResultReceipt>> & CollectionResolver<ResultReceipt>
+     */
+    public static function manyInScope(callable|RecordScope $scope): ResultReceiptResolver&CollectionResolver
+    {
+        return self::makeCollection(self::manyInScopeReader($scope));
+    }
+
+    /**
+     * @param  (callable(JournalBuilder<ResultReceipt>): mixed) | RecordScope<ResultReceipt>  $scope
+     * @return ResultReceiptResolver<LengthAwarePaginator<int, ResultReceipt>> & PaginatorResolver<ResultReceipt>
+     */
+    public static function pageInScope(
+        RecordPage $page,
+        callable|RecordScope $scope,
+    ): ResultReceiptResolver&PaginatorResolver {
+        return self::makePaginator(self::pageInScopeReader($page, $scope));
+    }
+
+    /**
+     * The read is given the ResultReceipt records the caller may read.
+     *
+     * @param  Closure(JournalBuilder<ResultReceipt>): T  $read
+     */
+    private function __construct(private readonly Closure $read) {}
+
+    /**
+     * @return class-string<ResultReceipt>
+     */
+    public static function modelClass(): string
+    {
+        return ResultReceipt::class;
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return ModelMissing::for(ResultReceipt::class, $id);
+    }
+
+    protected static function missingInScope(): Exception
+    {
+        return ScopedModelMissing::for(ResultReceipt::class);
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ResultReceipt>): ResultReceipt  $read
+     * @return ResultReceiptResolver<ResultReceipt>&RecordResolver<ResultReceipt>
+     */
+    protected static function makeRecord(Closure $read): ResultReceiptResolver&RecordResolver
+    {
+        return new
+            /**
+             * @extends ResultReceiptResolver<ResultReceipt>
+             *
+             * @implements RecordResolver<ResultReceipt>
+             */
+            class($read) extends ResultReceiptResolver implements RecordResolver
+            {
+                final public function resolve(): ResultReceipt
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ResultReceipt>): Option<ResultReceipt>  $read
+     * @return ResultReceiptResolver<Option<ResultReceipt>>&OptionResolver<ResultReceipt>
+     */
+    protected static function makeOption(Closure $read): ResultReceiptResolver&OptionResolver
+    {
+        return new
+            /**
+             * @extends ResultReceiptResolver<Option<ResultReceipt>>
+             *
+             * @implements OptionResolver<ResultReceipt>
+             */
+            class($read) extends ResultReceiptResolver implements OptionResolver
+            {
+                final public function resolve(): Option
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ResultReceipt>): Collection<int, ResultReceipt>  $read
+     * @return ResultReceiptResolver<Collection<int, ResultReceipt>>&CollectionResolver<ResultReceipt>
+     */
+    protected static function makeCollection(Closure $read): ResultReceiptResolver&CollectionResolver
+    {
+        return new
+            /**
+             * @extends ResultReceiptResolver<Collection<int, ResultReceipt>>
+             *
+             * @implements CollectionResolver<ResultReceipt>
+             */
+            class($read) extends ResultReceiptResolver implements CollectionResolver
+            {
+                final public function resolve(): Collection
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @param  Closure(JournalBuilder<ResultReceipt>): LengthAwarePaginator<int, ResultReceipt>  $read
+     * @return ResultReceiptResolver<LengthAwarePaginator<int, ResultReceipt>>&PaginatorResolver<ResultReceipt>
+     */
+    protected static function makePaginator(Closure $read): ResultReceiptResolver&PaginatorResolver
+    {
+        return new
+            /**
+             * @extends ResultReceiptResolver<LengthAwarePaginator<int, ResultReceipt>>
+             *
+             * @implements PaginatorResolver<ResultReceipt>
+             */
+            class($read) extends ResultReceiptResolver implements PaginatorResolver
+            {
+                final public function resolve(): LengthAwarePaginator
+                {
+                    return parent::resolve();
+                }
+            };
+    }
+
+    /**
+     * @return Resolver<T>
+     */
+    protected function delegate(): Resolver
+    {
+        return new CallbackResolver($this->readVisible(...));
+    }
+
+    /**
+     * @return T
+     */
+    private function readVisible(): mixed
+    {
+        return ($this->read)(ResultReceipt::query());
+    }
+}
