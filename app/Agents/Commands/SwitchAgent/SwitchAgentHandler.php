@@ -73,8 +73,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
     public function handle(SwitchAgentCommand $command): Generator
     {
         $agent = $this->agent->resolve()->refuseRetired();
-        $driver = $this->startableDriver($command);
-        $account = $this->accountFor($command, $driver);
+        [$driver, $account] = $this->startableRuntime($command);
 
         $session = $this->changeableSession($agent);
 
@@ -101,14 +100,18 @@ final readonly class SwitchAgentHandler implements CommandHandler
     }
 
     /**
+     * The driver the journal may start a session on and the account of that driver the agent switches to.
+     *
+     * @return array{AgentDriver, Account}
+     *
      * @throws CommandRefusal when the driver runs its sessions in their own terminal
      */
-    private function startableDriver(SwitchAgentCommand $command): AgentDriver
+    private function startableRuntime(SwitchAgentCommand $command): array
     {
         $driver = $this->drivers->get($command->driver);
         $driver->assertStartableByJournal();
 
-        return $driver;
+        return [$driver, $this->accountFor($command, $driver)];
     }
 
     /**
