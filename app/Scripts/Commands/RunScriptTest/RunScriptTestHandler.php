@@ -10,8 +10,9 @@ use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileDraft;
-use App\Profiles\ProfileDraftService;
+use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Resolvers\Profiles\ProfileResolver;
+use App\Resolvers\Profiles\Scopes\ProfileDraftScope;
 use App\Scripts\Contracts\ScriptChecker;
 use App\Scripts\Data\ScriptSource;
 use App\Scripts\Data\ScriptTestRunReceipt;
@@ -19,12 +20,19 @@ use App\Scripts\Models\ScriptTestRun;
 use App\Scripts\Rehearsal\ScriptEventFactory;
 use App\Scripts\ScriptExampleLibrary;
 use App\Sessions\Contracts\ProfileRepository;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
+
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(ProfileDraft::class, new ProfileDraftScope())]
 
 final readonly class RunScriptTestHandler implements CommandHandler
 {
     /**
      * @param  ProfileResolver<Profile>  $profile
+     * @param  ProfileDraftResolver<ProfileDraft>  $draft
      */
     public function __construct(
 
@@ -33,6 +41,9 @@ final readonly class RunScriptTestHandler implements CommandHandler
         #[Lock]
         private ProfileResolver $profile,
 
+        #[Lock, Load('currentRevision')]
+        private ProfileDraftResolver $draft,
+
         // ----------[ Dependencies ]----------
 
         private ProfileRepository $profiles,
@@ -40,14 +51,14 @@ final readonly class RunScriptTestHandler implements CommandHandler
         private ScriptEventFactory $events,
         private ScriptRecordingStore $recordings,
         private ScriptExampleLibrary $examples,
-        private ProfileDraftService $profileDrafts,
 
     ) {}
 
     public function handle(RunScriptTestCommand $command): ScriptTestRunReceipt
     {
         $this->profile->scriptsEditableBy($command->profile, $command->dispatchedBy())->resolve();
-        $draft = $this->profileDrafts->lockedDraftOf($command->profile);
+        ProfileDraft::createForKeys([$command->profile->key]);
+        $draft = $this->draft->resolve();
         $draft->assertWorkingVersion($command->workingVersion);
         $snapshot = $this->profiles->snapshotFor($command->profile);
         $source = $this->sourceFor($draft, $command);

@@ -9,16 +9,27 @@ use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
 use App\Profiles\Models\Profile;
-use App\Profiles\ProfileDraftService;
+use App\Profiles\Models\ProfileDraft;
+use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Resolvers\Profiles\ProfileResolver;
+use App\Resolvers\Profiles\Scopes\ProfileDraftScope;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
 use Generator;
+
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(ProfileDraft::class, new ProfileDraftScope())]
+
+// ----------[ Class ]----------
 
 #[AtomicChildren('A numbered revision must match the locked working copy.')]
 final readonly class SaveScriptRevisionHandler implements CommandHandler
 {
     /**
      * @param  ProfileResolver<Profile>  $profile
+     * @param  ProfileDraftResolver<ProfileDraft>  $draft
      */
     public function __construct(
 
@@ -27,9 +38,8 @@ final readonly class SaveScriptRevisionHandler implements CommandHandler
         #[Lock]
         private ProfileResolver $profile,
 
-        // ----------[ Dependencies ]----------
-
-        private ProfileDraftService $profileDrafts,
+        #[Lock, Load('currentRevision')]
+        private ProfileDraftResolver $draft,
 
     ) {}
 
@@ -39,7 +49,8 @@ final readonly class SaveScriptRevisionHandler implements CommandHandler
     public function handle(SaveScriptRevisionCommand $command): Generator
     {
         $this->profile->scriptsEditableBy($command->profile, $command->dispatchedBy())->resolve();
-        $draft = $this->profileDrafts->lockedDraftOf($command->profile);
+        ProfileDraft::createForKeys([$command->profile->key]);
+        $draft = $this->draft->resolve();
         $draft->assertWorkingVersion($command->workingVersion);
 
         return yield from Child::result(new SaveProfileDraftCommand(
