@@ -48,6 +48,7 @@ final class AgentContainerRecording
         private readonly Closure|null $beforeInspection = null,
         private readonly Closure|null $afterCreate = null,
         private readonly Closure|null $beforeBuild = null,
+        private readonly Closure|null $logRecording = null,
     ) {}
 
     public function install(): void
@@ -242,6 +243,10 @@ final class AgentContainerRecording
 
     private function logs(): mixed
     {
+        if ($this->logRecording !== null) {
+            return Http::response(($this->logRecording)());
+        }
+
         $body = File::get(base_path('tests/Fixtures/Docker/container-logs.bin'));
 
         return Http::response($body);

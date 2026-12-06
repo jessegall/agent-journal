@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Bus\Routines;
 
 use App\Bus\Routines\Exceptions\RoutinePayloadInvalid;
+use App\Bus\Routines\Models\RoutineRun;
 use Illuminate\Contracts\Container\Container;
 use Spatie\LaravelData\Data;
 
@@ -26,6 +27,34 @@ final readonly class RoutinePayload
         }
 
         return $input;
+    }
+
+    /**
+     * @param  list<string>  $output
+     */
+    public function completed(RoutineRun $run, array $output): mixed
+    {
+        if ($run->status !== RoutineStatus::Completed || $run->result === null) {
+            return null;
+        }
+
+        return $this->replay($output, $run->version, $run->result);
+    }
+
+    /**
+     * @param  list<string>  $output
+     */
+    public function recordedAt(RoutineRun $run, int $index, array $output): mixed
+    {
+        $position = new HistoryPosition($run->id, HistoryPosition::MAIN, $index);
+        $reader = RoutineRecord::reader(ReadRoutineEntry::class, $position);
+        $entry = $reader->read()->getOrElse(null);
+
+        if ($entry === null || $entry->outcome_tag !== OutcomeTag::Returned || $entry->result === null) {
+            return null;
+        }
+
+        return $this->replay($output, $run->version, $entry->result);
     }
 
     public function storedAction(ActionDefinition $definition, RequestDescription $request): Action

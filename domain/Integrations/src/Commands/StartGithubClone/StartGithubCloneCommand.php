@@ -16,5 +16,9 @@ use Domain\Integrations\IntegrationCommand;
 #[CommandEntryAttribute(CommandEntry::DriverWorker)]
 final readonly class StartGithubCloneCommand extends IntegrationCommand
 {
-    public function __construct(public string $importId, public string $credentialDigest) {}
+    public function __construct(
+        public string $importId,
+        public string $credentialDigest,
+        public string|null $generation = null,
+    ) {}
 }

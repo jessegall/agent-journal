@@ -148,7 +148,9 @@ final class SignInAttempt extends JournalModel implements EventSource
         $this->raise(new SignInAttemptChanged($this->id, $this->driver, $this->status));
     }
 
-    /** Records a permanent failure of the attempt's container. */
+    /**
+     * Records a permanent failure of the attempt's container.
+     */
     public function failContainer(): void
     {
         $this->end(SignInStatus::Failed, 'The sign-in container could not finish.');

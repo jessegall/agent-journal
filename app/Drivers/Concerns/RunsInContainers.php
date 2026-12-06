@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Drivers\Concerns;
 
-use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
-use App\Docker\Exceptions\ImageBuildFailed;
-use App\Docker\Exceptions\MountsRefused;
+use App\Bus\Routines\Exceptions\RoutineActionWaiting;
 use App\Drivers\AgentContainerService;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\Contracts\RoutineContainerDriver;
@@ -47,16 +45,16 @@ trait RunsInContainers
 
     public function start(AgentSession $session, SessionTurn $turn, AgentContainerAccess $access): string
     {
-        try {
-            return $this->containers->run($this, $session, $turn, $access);
-        } catch (ImageBuildFailed|MountsRefused $refusal) {
-            throw StartRefused::containerUnavailable($refusal);
-        }
+        $this->queueTurn($session, $turn);
+
+        return $turn->container_id ?? throw RoutineActionWaiting::forRun($turn->id);
     }
 
     public function startDigest(AgentSession $session, SessionTurn $turn): string
     {
-        return $this->containers->startDigest($this, $session, $turn);
+        $start = $this->containers->routineStart($this, $session, $turn);
+
+        return $start->digest();
     }
 
     /**

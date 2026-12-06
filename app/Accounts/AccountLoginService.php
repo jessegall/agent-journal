@@ -21,7 +21,7 @@ final readonly class AccountLoginService
 {
     private const string GENERATIONS = 'credential-generations';
 
-    public function __construct(private FileService $files, private AgentUserService $agentUser) {}
+    public function __construct(private FileService $files) {}
 
     public static function generationFolder(string $attemptId): string
     {
@@ -32,10 +32,14 @@ final readonly class AccountLoginService
      * Writes the files the pasted secret signs the account in with into its folder, owned by the agents' user and
      * readable by it alone.
      */
-    public function write(string $accountId, PastedSignIn $signIn, #[SensitiveParameter] string $secret): void
-    {
+    public function write(
+        string $accountId,
+        PastedSignIn $signIn,
+        #[SensitiveParameter] string $secret,
+        int $owner,
+    ): void {
         $folder = FilePath::in(RootFolder::Accounts, $accountId);
-        $this->writeFiles($folder, $signIn->loginFilesOf($secret), $this->agentUser->onVolume());
+        $this->writeFiles($folder, $signIn->loginFilesOf($secret), $owner);
     }
 
     /**
@@ -51,14 +55,6 @@ final readonly class AccountLoginService
             $this->files->write($file, $bytes, Permission::OwnerOnly);
             $this->files->changeOwner($file, $owner);
         }
-    }
-
-    /**
-     * @param  array<string, string>  $files
-     */
-    public function stage(string $attemptId, #[SensitiveParameter] array $files): void
-    {
-        $this->stageForOwner($attemptId, $files, $this->agentUser->onVolume());
     }
 
     /**

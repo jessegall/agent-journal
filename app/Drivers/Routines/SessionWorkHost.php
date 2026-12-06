@@ -35,6 +35,10 @@ final readonly class SessionWorkHost
 
     public function request(SessionInput $input): string|null
     {
+        if (! $this->isEnabled()) {
+            return null;
+        }
+
         return $this->locks->whenAvailable($input->sessionId, fn () => $this->resolve($input))->getOrElse(null);
     }
 

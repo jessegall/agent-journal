@@ -51,7 +51,13 @@ final readonly class ProjectCloneRegistration
         $registry->dataActions($type->version, self::ACTIONS);
         $this->registerPipes($registry);
 
-        $registry->routine($type->name, $type->version, ProjectCloneRoutine::class, ProjectCommandInput::class, self::RECEIPTS);
+        $registry->routine(
+            $type->name,
+            $type->version,
+            ProjectCloneRoutine::class,
+            ProjectCommandInput::class,
+            self::RECEIPTS,
+        );
         $registry->update($type, ProjectCloneRoutine::noticeType(), ProjectProgress::class, ScalarType::Void->value);
     }
 

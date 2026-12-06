@@ -8,22 +8,17 @@ use App\Accounts\AgentUserService;
 use App\Accounts\Enums\SignInStatus;
 use App\Accounts\Jobs\WatchSignIn;
 use App\Accounts\Models\SignInAttempt;
-use App\Drivers\Routines\Actions\InspectTemporaryContainer;
 use App\Accounts\Routines\Data\ProbeInput;
 use App\Accounts\Routines\Data\ProbeNotice;
 use App\Accounts\Routines\Data\RunningProbe;
-use App\Bus\Routines\HistoryPosition;
 use App\Bus\Routines\Models\RoutineRun;
-use App\Bus\Routines\OutcomeTag;
-use App\Bus\Routines\ReadRoutineEntry;
 use App\Bus\Routines\ReadRoutineRun;
 use App\Bus\Routines\RoutineAdmission;
 use App\Bus\Routines\RoutinePayload;
 use App\Bus\Routines\RoutineQueue;
-use App\Bus\Routines\RoutineRecord;
-use App\Bus\Routines\RoutineStatus;
 use App\Bus\Routines\RoutineUpdateDelivery;
 use App\Bus\Routines\RoutineWriter;
+use App\Drivers\Routines\Actions\InspectTemporaryContainer;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Bus\Dispatcher;
 
@@ -117,24 +112,18 @@ final readonly class AgentUserPreparation
 
     private function runOf(SignInAttempt $attempt): RoutineRun|null
     {
-        $runId = $attempt->uid_probe_run_id;
-
-        if ($runId === null) {
-            return null;
-        }
-
         $type = AgentUserProbeRoutine::type();
 
-        return ReadRoutineRun::forSubject($runId, $type, $attempt->id);
+        return ReadRoutineRun::forSubject($attempt->uid_probe_run_id, $type, $attempt->id);
     }
 
     private function ownerOf(RoutineRun $run): int|null
     {
-        if ($run->status !== RoutineStatus::Completed || $run->result === null) {
+        if (! $run->hasResult()) {
             return null;
         }
 
-        $owner = $this->payload->replay(['int'], AgentUserProbeRoutine::VERSION, $run->result);
+        $owner = $this->payload->completed($run, ['int']);
 
         return is_int($owner) ? $owner : null;
     }
@@ -145,21 +134,7 @@ final readonly class AgentUserPreparation
             return null;
         }
 
-        $position = new HistoryPosition($run->id, HistoryPosition::MAIN, self::START_POSITION);
-        $reader = RoutineRecord::reader(ReadRoutineEntry::class, $position);
-        $entry = $reader->read()->getOrElse(null);
-
-        if ($entry === null || $entry->result === null) {
-            return null;
-        }
-
-        $isStart = $entry->position === $position->position && $entry->outcome_tag === OutcomeTag::Returned;
-
-        if (! $isStart) {
-            return null;
-        }
-
-        $started = $this->payload->replay([RunningProbe::class], AgentUserProbeRoutine::VERSION, $entry->result);
+        $started = $this->payload->recordedAt($run, self::START_POSITION, [RunningProbe::class]);
 
         return $started instanceof RunningProbe ? $started : null;
     }

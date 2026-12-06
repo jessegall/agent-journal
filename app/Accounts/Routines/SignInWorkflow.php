@@ -92,14 +92,8 @@ final readonly class SignInWorkflow
 
     private function runOf(SignInAttempt $attempt): RoutineRun|null
     {
-        $runId = $attempt->container_run_id;
-
-        if ($runId === null) {
-            return null;
-        }
-
         $type = SignInContainerRoutine::type();
 
-        return ReadRoutineRun::forSubject($runId, $type, $attempt->id);
+        return ReadRoutineRun::forSubject($attempt->container_run_id, $type, $attempt->id);
     }
 }

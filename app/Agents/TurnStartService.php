@@ -106,7 +106,9 @@ final readonly class TurnStartService
         $session = $this->session->one($requested->session_id)->resolve();
         $driver = $this->drivers->get($session->driver_key);
 
-        if ($driver instanceof RoutineContainerDriver && $driver->queueTurn($session, $requested)) {
+        if ($driver instanceof RoutineContainerDriver) {
+            $driver->queueTurn($session, $requested);
+
             return;
         }
 

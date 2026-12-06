@@ -7,10 +7,10 @@ namespace App\Accounts\Routines\Actions;
 use App\Accounts\Routines\Data\ProbeStart;
 use App\Accounts\Routines\Data\RunningProbe;
 use App\Bus\Routines\ActionResult;
-use App\Drivers\Routines\Actions\InspectTemporaryContainer;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Docker\Contracts\DockerApi;
-use Carbon\CarbonImmutable;
+use App\Docker\Dtos\ContainerState;
+use App\Drivers\Routines\Actions\InspectTemporaryContainer;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Throwable;
@@ -29,7 +29,7 @@ final readonly class HandleStartProbeContainer
         if ($found->state->isCreatedOnly()) {
             $deadline = $this->start($request);
         } else {
-            $deadline = $this->deadline($found->state->startedAt);
+            $deadline = $this->deadline($found->state);
         }
 
         $running = RunningProbe::from([
@@ -61,15 +61,13 @@ final readonly class HandleStartProbeContainer
             throw RoutineActionFailed::withCode('probe_start_unavailable', $failure);
         }
 
-        return $this->deadline($found->state->startedAt);
+        return $this->deadline($found->state);
     }
 
-    private function deadline(string $startedAt): string
+    private function deadline(ContainerState $state): string
     {
-        if ($startedAt === '' || str_starts_with($startedAt, '0001-01-01')) {
-            throw RoutineActionFailed::withCode('probe_start_unavailable');
-        }
+        $startedAt = $state->startTime() ?? throw RoutineActionFailed::withCode('probe_start_unavailable');
 
-        return CarbonImmutable::parse($startedAt)->utc()->addSeconds(self::PROBE_SECOND_LIMIT)->toISOString();
+        return $startedAt->addSeconds(self::PROBE_SECOND_LIMIT)->toISOString();
     }
 }

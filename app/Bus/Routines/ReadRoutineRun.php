@@ -25,8 +25,12 @@ final readonly class ReadRoutineRun
 
     ) {}
 
-    public static function forSubject(string $runId, RoutineType $type, string $subjectKey): RoutineRun|null
+    public static function forSubject(string|null $runId, RoutineType $type, string $subjectKey): RoutineRun|null
     {
+        if ($runId === null) {
+            return null;
+        }
+
         $reader = RoutineRecord::readerForId(self::class, $runId);
         $run = $reader->read()->getOrElse(null);
 

@@ -14,7 +14,9 @@ use Generator;
 
 final readonly class FinishProject
 {
-    /** @return Generator<int, mixed, mixed, GitObservationReceiptData|ProjectCloneReceiptData> */
+    /**
+     * @return Generator<int, mixed, mixed, GitObservationReceiptData|ProjectCloneReceiptData>
+     */
     public function handle(RunningProjectCommand $running): Generator
     {
         $receipt = yield Routine::execute(ReadProjectReceipt::from(['running' => $running]));

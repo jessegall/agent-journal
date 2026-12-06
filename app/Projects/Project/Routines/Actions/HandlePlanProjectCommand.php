@@ -43,6 +43,7 @@ final readonly class HandlePlanProjectCommand
         $target = $isClone ? self::CLONE_MOUNT : $export->hostPath;
         $hosts = $isClone ? $this->address->hosts() : [];
         $mount = new Mount($export->daemonPath, $target, false);
+        $arguments = $this->arguments($command);
         $labels = [
             ProjectContainerEnvironment::ROOT => $target,
             ProjectContainerEnvironment::OPERATION => $operation,
@@ -55,14 +56,16 @@ final readonly class HandlePlanProjectCommand
         return new ContainerStart(
             image: ProjectFolderService::PROJECT_IMAGE,
             name: $name,
-            command: $this->arguments($command),
+            command: $arguments,
             hosts: $hosts,
             mounts: [$mount],
             labels: $labels,
         );
     }
 
-    /** @return list<string> */
+    /**
+     * @return list<string>
+     */
     private function arguments(ProjectCommandInput $command): array
     {
         $folder = ProjectFolderService::PROJECT_SCRIPT_FOLDER;

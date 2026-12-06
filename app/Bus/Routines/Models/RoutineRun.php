@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Bus\Routines\Models;
 
+use App\Bus\Routines\RoutineData;
+use App\Bus\Routines\RoutinePayload;
 use App\Bus\Routines\RoutineScanPage;
 use App\Bus\Routines\RoutineStatus;
 use App\Bus\Routines\RoutineSubject;
@@ -16,6 +18,7 @@ use App\Support\Eloquent\HasUlidKey;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\LaravelData\Data;
 
 /**
  * @property string $id
@@ -27,6 +30,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property array<string, mixed>|null $result
  * @property array<string, mixed>|null $failure
  * @property int $next_sequence
+ * @property array<string, mixed>|null $last_observation
  */
 final class RoutineRun extends Model implements Identifiable, LockingModel
 {
@@ -90,6 +94,29 @@ final class RoutineRun extends Model implements Identifiable, LockingModel
     public function routineType(): RoutineType
     {
         return new RoutineType($this->type, $this->version);
+    }
+
+    /**
+     * Records the new observation once and reports whether it changed.
+     */
+    public function recordChangedObservation(Data&RoutineData $observed): bool
+    {
+        $canonical = RoutinePayload::canonical($observed->toArray());
+        $observation = ['digest' => hash('sha256', serialize($canonical))];
+
+        if ($this->last_observation === $observation) {
+            return false;
+        }
+
+        $this->last_observation = $observation;
+        $this->save();
+
+        return true;
+    }
+
+    public function hasResult(): bool
+    {
+        return $this->status === RoutineStatus::Completed && $this->result !== null;
     }
 
     public function claim(): void

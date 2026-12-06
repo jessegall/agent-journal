@@ -15,7 +15,9 @@ use Generator;
 
 final readonly class StartProject
 {
-    /** @return Generator<int, mixed, mixed, RunningProjectCommand> */
+    /**
+     * @return Generator<int, mixed, mixed, RunningProjectCommand>
+     */
     public function handle(ProjectCommandPlan $plan): Generator
     {
         yield Routine::execute(BuildProjectImage::from(['image' => $plan->start->image]));

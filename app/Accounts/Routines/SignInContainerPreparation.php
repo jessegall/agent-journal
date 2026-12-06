@@ -62,19 +62,30 @@ final readonly class SignInContainerPreparation
     {
         $protocol = $this->protocol($attempt);
         $driver = $this->drivers->containerDriver($attempt->driver);
+        $mounts = $this->mountsFor($attempt, $protocol);
+        $name = self::nameOf($attempt);
+
+        return new ContainerStart(
+            image: $driver->name(),
+            name: $name,
+            command: $protocol->command(),
+            mounts: $mounts,
+            labels: [self::ATTEMPT_LABEL => $attempt->id],
+        );
+    }
+
+    /**
+     * @return list<Mount>
+     */
+    private function mountsFor(SignInAttempt $attempt, ContainerSignIn $protocol): array
+    {
         $config = $this->folders->configuration($attempt);
         $reply = $this->folders->replies($attempt);
         $replyTarget = dirname(ContainerSignIn::REPLY_FILE);
         $configMount = new Mount($this->folders->hostPath($config), $protocol->configFolder(), false);
         $replyMount = new Mount($this->folders->hostPath($reply), $replyTarget, true);
 
-        return new ContainerStart(
-            image: $driver->name(),
-            name: self::nameOf($attempt),
-            command: $protocol->command(),
-            mounts: [$configMount, $replyMount],
-            labels: [self::ATTEMPT_LABEL => $attempt->id],
-        );
+        return [$configMount, $replyMount];
     }
 
     public static function nameOf(SignInAttempt $attempt): string

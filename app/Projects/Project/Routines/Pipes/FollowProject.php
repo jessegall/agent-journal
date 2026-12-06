@@ -16,7 +16,9 @@ final readonly class FollowProject
 {
     public function __construct(private ProjectCloneRoutine $routine) {}
 
-    /** @return Generator<int, mixed, mixed, RunningProjectCommand> */
+    /**
+     * @return Generator<int, mixed, mixed, RunningProjectCommand>
+     */
     public function handle(RunningProjectCommand $running): Generator
     {
         $progress = yield from $this->awaitProjectProgress($running);
@@ -25,7 +27,9 @@ final readonly class FollowProject
         return yield Routine::execute($record);
     }
 
-    /** @return Generator<int, mixed, mixed, ProjectProgress> */
+    /**
+     * @return Generator<int, mixed, mixed, ProjectProgress>
+     */
     private function awaitProjectProgress(RunningProjectCommand $running): Generator
     {
         $wait = Routine::await(fn () => $this->routine->hasChanged($running), 'project-progress', $running);
@@ -35,7 +39,7 @@ final readonly class FollowProject
         } catch (RoutineTimedOut) {
             return ProjectProgress::from([
                 'containerId' => $running->container->id,
-                'following' => false,
+                'isFollowing' => false,
                 'progress' => null,
             ]);
         }

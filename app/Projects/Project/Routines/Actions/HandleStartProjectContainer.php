@@ -6,10 +6,10 @@ namespace App\Projects\Project\Routines\Actions;
 
 use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
-use App\Projects\Project\Routines\Data\RunningProjectCommand;
-use App\Drivers\Routines\Actions\InspectTemporaryContainer;
 use App\Docker\Contracts\DockerApi;
+use App\Drivers\Routines\Actions\InspectTemporaryContainer;
 use App\Drivers\Routines\Data\ContainerReference;
+use App\Projects\Project\Routines\Data\RunningProjectCommand;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Http\Client\ConnectionException;
@@ -32,7 +32,7 @@ final readonly class HandleStartProjectContainer
             'command' => $action->command,
             'container' => $container,
             'deadlineAt' => $deadline,
-            'progress' => ['containerId' => $container->id, 'following' => true, 'progress' => null],
+            'progress' => ['containerId' => $container->id, 'isFollowing' => true, 'progress' => null],
         ]);
 
         return ActionResult::returned($running);
@@ -47,11 +47,7 @@ final readonly class HandleStartProjectContainer
             $found = $this->inspection->inspect($container);
         }
 
-        if ($found->state->isCreatedOnly()) {
-            throw RoutineActionFailed::withCode('project_container_start_unavailable');
-        }
-
-        return CarbonImmutable::parse($found->state->startedAt)->utc();
+        return $found->state->startTime() ?? throw RoutineActionFailed::withCode('project_container_start_unavailable');
     }
 
     private function start(ContainerReference $container): void

@@ -26,13 +26,18 @@ final readonly class ProjectContainerEnvironment
             return $start;
         }
 
-        $start = $start->withEnvironmentEntry('EXPORT_ROOT', $root);
+        $configured = $start->withEnvironmentEntry('EXPORT_ROOT', $root);
         $generation = $start->labels[self::GENERATION] ?? null;
 
         if ($generation === null) {
-            return $start;
+            return $configured;
         }
 
+        return $this->withCloneAccess($configured, $generation);
+    }
+
+    private function withCloneAccess(ContainerStart $start, string $generation): ContainerStart
+    {
         $access = $this->clones->authorization($start->labels[self::OPERATION], $generation);
 
         return $start

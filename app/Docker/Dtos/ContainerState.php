@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Docker\Dtos;
 
+use Carbon\CarbonImmutable;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -36,8 +37,21 @@ final class ContainerState extends Dto
 
     public function hasExited(): bool
     {
-        return $this->status === 'exited' && $this->startedAt !== ''
-            && ! str_starts_with($this->startedAt, '0001-01-01');
+        return $this->status === 'exited' && $this->hasStartTime();
+    }
+
+    public function startTime(): CarbonImmutable|null
+    {
+        if (! $this->hasStartTime()) {
+            return null;
+        }
+
+        return CarbonImmutable::parse($this->startedAt)->utc();
+    }
+
+    private function hasStartTime(): bool
+    {
+        return $this->startedAt !== '' && ! str_starts_with($this->startedAt, '0001-01-01');
     }
 
     /**

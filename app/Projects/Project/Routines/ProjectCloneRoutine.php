@@ -45,13 +45,17 @@ final class ProjectCloneRoutine extends Routine implements PipelineRoutine
         return [PlanProject::class, StartProject::class, $observe, FinishProject::class];
     }
 
-    /** @return Generator<int, mixed, mixed, GitObservationReceiptData|ProjectCloneReceiptData> */
+    /**
+     * @return Generator<int, mixed, mixed, GitObservationReceiptData|ProjectCloneReceiptData>
+     */
     public function run(ProjectCommandInput $command): Generator
     {
         return yield from PipeSequence::for($this)->run($command);
     }
 
-    /** @return Generator<int, mixed, mixed, void> */
+    /**
+     * @return Generator<int, mixed, mixed, void>
+     */
     #[Update]
     public function projectProgress(ProjectProgress $progress): Generator
     {
@@ -79,6 +83,6 @@ final class ProjectCloneRoutine extends Routine implements PipelineRoutine
 
     public static function isFollowing(RunningProjectCommand $running): bool
     {
-        return $running->progress->following;
+        return $running->progress->isFollowing;
     }
 }

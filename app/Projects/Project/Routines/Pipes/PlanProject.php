@@ -12,7 +12,9 @@ use Generator;
 
 final readonly class PlanProject
 {
-    /** @return Generator<int, mixed, mixed, ProjectCommandPlan> */
+    /**
+     * @return Generator<int, mixed, mixed, ProjectCommandPlan>
+     */
     public function handle(ProjectCommandInput $command): Generator
     {
         return yield Routine::execute(PlanProjectCommand::from(['command' => $command]));

@@ -14,7 +14,9 @@ final readonly class AgentContainerAddress
 
     public function __construct(#[Config('journal.docker.journal_address')] private string $address) {}
 
-    /** @return array<string, string> */
+    /**
+     * @return array<string, string>
+     */
     public function hosts(): array
     {
         return [self::JOURNAL_HOST => $this->address];

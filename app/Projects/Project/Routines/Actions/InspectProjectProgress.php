@@ -23,18 +23,22 @@ final readonly class InspectProjectProgress
     {
         $container = $running->container;
         $found = $this->inspection->findOwned($container);
-        $isRunning = $found !== null && $found->isRunning();
-        $following = $isRunning && $this->mayContinue($running);
-        $progress = $this->progress($running);
+        $canObserve = $found !== null && $this->shouldObserve($running);
+        $isFollowing = $canObserve && $found->isRunning();
+        $progress = null;
+
+        if ($canObserve) {
+            $progress = $this->progress($running);
+        }
 
         return ProjectProgress::from([
             'containerId' => $container->id,
-            'following' => $following,
+            'isFollowing' => $isFollowing,
             'progress' => $progress,
         ]);
     }
 
-    private function mayContinue(RunningProjectCommand $running): bool
+    private function shouldObserve(RunningProjectCommand $running): bool
     {
         $command = $running->command;
         $generation = $command->credentialGeneration;
@@ -44,7 +48,7 @@ final readonly class InspectProjectProgress
 
     private function progress(RunningProjectCommand $running): CloneProgressData|null
     {
-        if (! $running->command->isClone() || ! $this->mayContinue($running)) {
+        if (! $running->command->isClone()) {
             return null;
         }
 

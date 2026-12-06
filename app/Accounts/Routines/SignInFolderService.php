@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Accounts\Routines;
 
 use App\Accounts\Models\SignInAttempt;
+use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\Depth;
 use App\Support\Files\Dtos\FilePath;
@@ -22,14 +23,25 @@ final readonly class SignInFolderService
         private string $accounts,
     ) {}
 
-    public function prepare(SignInAttempt $attempt, int $ownerId): void
+    public function prepare(SignInAttempt $attempt): void
     {
         $root = FilePath::in(RootFolder::Accounts, self::ROOT);
-        $config = $this->configuration($attempt);
         $this->files->makeFolder($root, Permission::PassThrough);
+        $this->prepareConfiguration($attempt);
+        $this->files->makeFolder($this->replies($attempt), Permission::Shared);
+    }
+
+    private function prepareConfiguration(SignInAttempt $attempt): void
+    {
+        $ownerId = $attempt->volume_uid;
+
+        if ($ownerId === null) {
+            throw RoutineActionFailed::withCode('sign_in_uid_unavailable');
+        }
+
+        $config = $this->configuration($attempt);
         $this->files->makeFolder($config, Permission::OwnerOnly);
         $this->files->changeOwner($config, $ownerId);
-        $this->files->makeFolder($this->replies($attempt), Permission::Shared);
     }
 
     public function configuration(SignInAttempt $attempt): FilePath

@@ -74,7 +74,8 @@ final readonly class HandleCleanSignInAttempt
 
     private function inspect(SignInAttempt $attempt, CleanSignInAttempt $action): ContainerInspection|null
     {
-        $id = $action->container->id ?? $attempt->container_id;
+        $container = $action->container;
+        $id = $container === null ? $attempt->container_id : $container->id;
         $input = $action->attempt;
 
         if ($id !== null) {

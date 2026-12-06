@@ -11,7 +11,6 @@ use App\Accounts\Routines\SignInFolderService;
 use App\Accounts\SignInAttemptLock;
 use App\Bus\Routines\ActionIdentity;
 use App\Bus\Routines\ActionResult;
-use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Drivers\Routines\Data\StoredContainerStart;
 
 final readonly class HandlePrepareSignInAttempt
@@ -35,11 +34,7 @@ final readonly class HandlePrepareSignInAttempt
     {
         $attempt = $this->preparation->live($input);
 
-        if ($attempt->volume_uid === null) {
-            throw RoutineActionFailed::withCode('sign_in_uid_unavailable');
-        }
-
-        $this->folders->prepare($attempt, $attempt->volume_uid);
+        $this->folders->prepare($attempt);
         $transport = $this->preparation->describe($attempt);
         $start = StoredContainerStart::fromTransport($transport, null);
 

@@ -7,7 +7,6 @@ namespace App\Drivers\Routines;
 use App\Accounts\Routines\AgentUserProbeRegistration;
 use App\Accounts\Routines\SignInContainerRegistration;
 use App\Bus\Routines\RoutineRegistry;
-use App\Projects\Project\Routines\ProjectCloneRegistration;
 use App\Bus\Routines\ScalarType;
 use App\Drivers\Routines\Actions\AdoptAgentContainer;
 use App\Drivers\Routines\Actions\BindAgentContainer;
@@ -35,6 +34,7 @@ use App\Drivers\Routines\Data\AgentContainerObservation;
 use App\Drivers\Routines\Data\AgentStartPlan;
 use App\Drivers\Routines\Data\ContainerReference;
 use App\Drivers\Routines\Data\TurnInput;
+use App\Projects\Project\Routines\ProjectCloneRegistration;
 
 final readonly class AgentContainerRegistration
 {
@@ -111,6 +111,11 @@ final readonly class AgentContainerRegistration
             TurnInput::class,
             ContainerReference::class,
         );
+        $this->registerConsumers($registry);
+    }
+
+    private function registerConsumers(RoutineRegistry $registry): void
+    {
         $this->work->register($registry);
         $this->probe->register($registry);
         $this->signIn->register($registry);
