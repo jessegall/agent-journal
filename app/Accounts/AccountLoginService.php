@@ -35,15 +35,14 @@ final readonly class AccountLoginService
     public function write(string $accountId, PastedSignIn $signIn, #[SensitiveParameter] string $secret): void
     {
         $folder = FilePath::in(RootFolder::Accounts, $accountId);
-        $this->writeFiles($folder, $signIn->loginFilesOf($secret));
+        $this->writeFiles($folder, $signIn->loginFilesOf($secret), $this->agentUser->onVolume());
     }
 
     /**
      * @param  array<string, string>  $files
      */
-    private function writeFiles(FilePath $folder, #[SensitiveParameter] array $files): void
+    private function writeFiles(FilePath $folder, #[SensitiveParameter] array $files, int $owner): void
     {
-        $owner = $this->agentUser->onVolume();
         $this->files->makeFolder($folder, Permission::OwnerOnly);
         $this->files->changeOwner($folder, $owner);
 
@@ -59,6 +58,14 @@ final readonly class AccountLoginService
      */
     public function stage(string $attemptId, #[SensitiveParameter] array $files): void
     {
+        $this->stageForOwner($attemptId, $files, $this->agentUser->onVolume());
+    }
+
+    /**
+     * @param  array<string, string>  $files
+     */
+    public function stageForOwner(string $attemptId, #[SensitiveParameter] array $files, int $owner): void
+    {
         $root = FilePath::in(RootFolder::Accounts, self::GENERATIONS);
         $this->files->makeFolder($root, Permission::PassThrough);
 
@@ -66,7 +73,7 @@ final readonly class AccountLoginService
 
         $this->files->locked(
             $lock,
-            fn () => $this->writeGeneration($root, $attemptId, $files),
+            fn () => $this->writeGeneration($root, $attemptId, $files, $owner),
         );
     }
 
@@ -95,6 +102,7 @@ final readonly class AccountLoginService
         string $attemptId,
         #[SensitiveParameter]
         array $files,
+        int $owner,
     ): void {
         $ready = $root->child($attemptId);
 
@@ -106,7 +114,7 @@ final readonly class AccountLoginService
 
         $draft = $root->child($attemptId.'.writing');
         $this->files->deleteFolder($draft, Depth::levels(Depth::LEVEL_LIMIT));
-        $this->writeFiles($draft, $files);
+        $this->writeFiles($draft, $files, $owner);
         $this->files->move($draft, $ready);
     }
 

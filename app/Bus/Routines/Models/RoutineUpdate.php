@@ -126,6 +126,10 @@ final class RoutineUpdate extends Model implements Identifiable, LockingModel
     {
         $query->where('run_id', $selection->runId);
 
+        if ($selection->deadlineAt !== null) {
+            $query->where('accepted_at', '<', $selection->deadlineAt);
+        }
+
         if ($selection->suspensionId === null) {
             $query->whereNull('suspended_entry_id')->orderBy('accepted_at')->orderBy('id');
 

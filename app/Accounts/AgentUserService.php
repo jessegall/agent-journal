@@ -17,6 +17,8 @@ use App\Support\Files\Enums\Permission;
 use App\Support\Files\Enums\RootFolder;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Support\Str;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The user the agents' drivers are on the accounts volume. Inside their containers they run as 10001, but a rootless
@@ -54,19 +56,33 @@ final readonly class AgentUserService
      */
     public function onVolume(): int
     {
+        return $this->cachedOwner()->getOrCall($this->probeAndRemember(...));
+    }
+
+    /**
+     * @return Option<int>
+     */
+    public function cachedOwner(): Option
+    {
         if (is_numeric($this->configured)) {
-            return (int) $this->configured;
+            return Some::create((int) $this->configured);
         }
 
         $record = FilePath::in(RootFolder::Accounts, self::RECORD);
-        $kept = $this->files->readWhenPresent($record)->filter(ctype_digit(...));
 
-        if ($kept->isDefined()) {
-            return (int) $kept->get();
-        }
+        return $this->files->readWhenPresent($record)->filter(ctype_digit(...))->map(intval(...));
+    }
 
+    public function remember(int $ownerId): void
+    {
+        $record = FilePath::in(RootFolder::Accounts, self::RECORD);
+        $this->files->write($record, (string) $ownerId, Permission::Shared);
+    }
+
+    private function probeAndRemember(): int
+    {
         $found = $this->probe();
-        $this->files->write($record, (string) $found, Permission::Shared);
+        $this->remember($found);
 
         return $found;
     }

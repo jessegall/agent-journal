@@ -175,7 +175,12 @@ final readonly class ProjectFolderService
      */
     public function buildProjectImage(): void
     {
-        $this->docker->buildImage(new DockerfileImage(self::PROJECT_IMAGE, $this->dockerfile));
+        $this->docker->buildImage($this->managerImage());
+    }
+
+    public function managerImage(): DockerfileImage
+    {
+        return new DockerfileImage(self::PROJECT_IMAGE, $this->dockerfile);
     }
 
     /**

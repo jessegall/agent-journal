@@ -16,7 +16,24 @@ final readonly class RemoveVerifiedContainer
     /**
      * @param  Closure(): (ContainerInspection|null)  $inspect
      */
+    public function removeTemporary(Closure $inspect): bool
+    {
+        return $this->removeWithLockCheck($inspect, static function (): void {});
+    }
+
+    /**
+     * @param  Closure(): (ContainerInspection|null)  $inspect
+     */
     public function remove(string $sessionId, Closure $inspect): bool
+    {
+        return $this->removeWithLockCheck($inspect, fn () => $this->locks->assertHeld($sessionId));
+    }
+
+    /**
+     * @param  Closure(): (ContainerInspection|null)  $inspect
+     * @param  Closure(): void  $assertLock
+     */
+    private function removeWithLockCheck(Closure $inspect, Closure $assertLock): bool
     {
         $found = $inspect();
 
@@ -28,13 +45,14 @@ final readonly class RemoveVerifiedContainer
             $this->docker->stopContainer($found->id);
         }
 
-        return $this->removeAfterStop($found, $sessionId, $inspect);
+        return $this->removeAfterStop($found, $inspect, $assertLock);
     }
 
     /**
      * @param  Closure(): (ContainerInspection|null)  $inspect
+     * @param  Closure(): void  $assertLock
      */
-    private function removeAfterStop(ContainerInspection $found, string $sessionId, Closure $inspect): bool
+    private function removeAfterStop(ContainerInspection $found, Closure $inspect, Closure $assertLock): bool
     {
         $after = $inspect();
 
@@ -46,7 +64,7 @@ final readonly class RemoveVerifiedContainer
             return false;
         }
 
-        $this->locks->assertHeld($sessionId);
+        $assertLock();
         $this->docker->removeStopped($after->id);
 
         return true;

@@ -36,10 +36,24 @@ final readonly class HandleRemoveOwnedContainer
     public function run(RemoveOwnedContainer $action): ActionResult
     {
         $container = $action->container;
+
+        if (! $container->start->isBoundToSession()) {
+            $this->removeTemporary($container);
+
+            return ActionResult::returned(null);
+        }
+
         $session = $container->start->session();
         $this->locks->within($session->sessionId, fn () => $this->remove($container, $session));
 
         return ActionResult::returned(null);
+    }
+
+    private function removeTemporary(ContainerReference $container): void
+    {
+        if (! $this->remover->removeTemporary(fn () => $this->inspect($container))) {
+            throw RoutineActionFailed::withCode('container_stop_uncertain');
+        }
     }
 
     private function remove(ContainerReference $container, SessionInput $input): void

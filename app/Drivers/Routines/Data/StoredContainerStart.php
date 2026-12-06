@@ -50,6 +50,11 @@ final class StoredContainerStart extends Data implements RoutineData
         ]);
     }
 
+    public function isBoundToSession(): bool
+    {
+        return isset($this->labels[AgentContainerService::SESSION_LABEL]);
+    }
+
     public function session(): SessionInput
     {
         $id = $this->labels[AgentContainerService::SESSION_LABEL] ?? null;

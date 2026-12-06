@@ -11,6 +11,7 @@ use App\Accounts\Jobs\CleanSignIn;
 use App\Accounts\Jobs\WatchSignIn;
 use App\Accounts\Models\Account;
 use App\Accounts\Models\SignInAttempt;
+use App\Accounts\Routines\AgentUserPreparation;
 use App\Bus\AdvisoryLock;
 use App\Docker\ContainerStarter;
 use App\Docker\Contracts\DockerApi;
@@ -75,6 +76,7 @@ final readonly class AccountSignInService
         private ContainerStarter $starter,
         private FileService $files,
         private AgentUserService $agentUser,
+        private AgentUserPreparation $uid,
         private Dispatcher $jobs,
         private AdvisoryLock $lock,
         #[Config('journal.accounts.root')]
@@ -111,13 +113,20 @@ final readonly class AccountSignInService
             return $running;
         }
 
-        $attempt = SignInAttempt::create($driver, $method, $accountId);
-
-        if (! $method->isSecret()) {
-            $this->jobs->dispatch(new WatchSignIn($attempt->id));
-        }
+        $initial = $method->isSecret() && ! $this->uid->isEnabled() ? SignInStatus::Waiting : SignInStatus::Starting;
+        $attempt = SignInAttempt::create($driver, $method, $accountId, $initial);
+        $this->begin($attempt);
 
         return $attempt;
+    }
+
+    private function begin(SignInAttempt $attempt): void
+    {
+        if ($attempt->isPreparingSecret()) {
+            $this->uid->begin($attempt);
+        } elseif (! $attempt->method->isSecret()) {
+            $this->jobs->dispatch(new WatchSignIn($attempt->id));
+        }
     }
 
     /**
@@ -148,6 +157,12 @@ final readonly class AccountSignInService
         $attempt = $this->attempt->one($attemptId)->resolve();
 
         if (! $attempt->isLive() || $attempt->container_id !== null || $attempt->hasExpired(CarbonImmutable::now())) {
+            return null;
+        }
+
+        if ($attempt->isPreparingSecret()) {
+            $this->uid->poll($attempt);
+
             return null;
         }
 
@@ -215,20 +230,44 @@ final readonly class AccountSignInService
     {
         $protocol = $this->drivers->signInProtocolOf($attempt->driver, $attempt->method);
 
-        if ($attempt->hasExpired(CarbonImmutable::now())) {
+        if (! $attempt->isLive() || $attempt->hasExpired(CarbonImmutable::now())) {
             throw SignInRefused::notWaiting($attempt->id);
         }
 
-        $attempt->takeReply();
+        if ($attempt->isPreparingSecret()) {
+            throw SignInRefused::preparing($attempt->id);
+        }
 
         if ($protocol instanceof PastedSignIn) {
-            $this->logins->stage($attempt->id, $protocol->loginFilesOf($reply));
+            $this->stageSecret($attempt, $protocol, $reply);
             $this->publish($attempt);
 
             return;
         }
 
+        $attempt->takeReply();
         $this->files->write($this->replyFolder($attempt)->child('code'), $reply, Permission::Shared);
+    }
+
+    private function stageSecret(
+        SignInAttempt $attempt,
+        PastedSignIn $protocol,
+        #[SensitiveParameter] string $reply,
+    ): void {
+        if ($this->uid->isEnabled() && $attempt->volume_uid === null) {
+            throw SignInRefused::preparing($attempt->id);
+        }
+
+        $attempt->takeReply();
+        $files = $protocol->loginFilesOf($reply);
+
+        if ($attempt->volume_uid === null) {
+            $this->logins->stage($attempt->id, $files);
+
+            return;
+        }
+
+        $this->logins->stageForOwner($attempt->id, $files, $attempt->volume_uid);
     }
 
     /**
@@ -255,6 +294,10 @@ final readonly class AccountSignInService
             return false;
         }
 
+        if ($attempt->isPreparingSecret()) {
+            return $this->finishPreparation($attempt);
+        }
+
         $protocol = $this->drivers->signInProtocolOf($attempt->driver, $attempt->method);
 
         if (! $protocol instanceof ContainerSignIn) {
@@ -272,6 +315,17 @@ final readonly class AccountSignInService
         }
 
         return $this->watchContainer($attempt, $protocol, $containerId);
+    }
+
+    private function finishPreparation(SignInAttempt $attempt): bool
+    {
+        $pending = $this->uid->finish($attempt);
+
+        if ($attempt->status === SignInStatus::Failed) {
+            $this->jobs->dispatch(new CleanSignIn($attempt->id));
+        }
+
+        return $pending;
     }
 
     private function startLogin(SignInAttempt $attempt, ContainerSignIn $protocol): string

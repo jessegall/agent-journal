@@ -12,27 +12,38 @@ final readonly class WaitDispatcher
 {
     public function __construct(private RoutinePayload $payload, private RoutineHistory $history) {}
 
-    public function advance(RoutineRun $run, RoutineEntry $entry, WaitDefinition $wait): RoutineOutcome
-    {
+    public function advance(
+        RoutineRun $run,
+        RoutineEntry $entry,
+        WaitDefinition $wait,
+        bool $hasEvidence,
+    ): RoutineOutcome {
         return match ($entry->outcome_tag) {
             OutcomeTag::Returned => RoutineOutcome::returned(true),
             OutcomeTag::Thrown => RoutineOutcome::failed('timeout'),
-            null => $this->advancePending($run, $entry, $wait),
+            null => $this->advancePending($run, $entry, $wait, $hasEvidence),
         };
     }
 
-    private function advancePending(RoutineRun $run, RoutineEntry $entry, WaitDefinition $wait): RoutineOutcome
-    {
+    private function advancePending(
+        RoutineRun $run,
+        RoutineEntry $entry,
+        WaitDefinition $wait,
+        bool $hasEvidence,
+    ): RoutineOutcome {
         $due = $entry->deadline_at;
         $expired = $due !== null && $due->lessThanOrEqualTo(CarbonImmutable::now());
 
-        if ($expired && $wait->await !== null) {
+        $ready = $this->isReady($wait, $expired);
+        $provedInTime = $hasEvidence && $ready;
+
+        if ($expired && $wait->await !== null && ! $provedInTime) {
             $this->history->expire($run, $entry);
 
             return RoutineOutcome::failed('timeout');
         }
 
-        if ($entry->wasRecentlyCreated || ! $this->isReady($wait, $expired)) {
+        if (! $ready || ($entry->wasRecentlyCreated && ! $provedInTime)) {
             return RoutineOutcome::pending();
         }
 

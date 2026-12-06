@@ -58,26 +58,27 @@ final readonly class RoutineUpdateDelivery
     /**
      * @param  Closure(RoutineUpdate): void  $drive
      */
-    public function deliverAt(RoutineRun $run, RoutineEntry $entry, Closure $drive): void
+    public function deliverAt(RoutineRun $run, RoutineEntry $entry, Closure $drive): bool
     {
-        $this->replayDelivered($run, $entry, $drive);
+        $hasReplayed = $this->replayDelivered($run, $entry, $drive);
+        $isNewUntimedWait = $entry->wasRecentlyCreated && $entry->deadline_at === null;
 
-        if ($entry->status !== EntryStatus::Pending || $entry->wasRecentlyCreated) {
-            return;
+        if ($entry->status !== EntryStatus::Pending || $isNewUntimedWait) {
+            return $hasReplayed;
         }
 
-        $this->deliverAccepted($run, $entry, $drive);
+        return $this->deliverAccepted($run, $entry, $drive) || $hasReplayed;
     }
 
     /**
      * @param  Closure(RoutineUpdate): void  $drive
      */
-    private function replayDelivered(RoutineRun $run, RoutineEntry $entry, Closure $drive): void
+    private function replayDelivered(RoutineRun $run, RoutineEntry $entry, Closure $drive): bool
     {
         $sequence = 0;
 
         do {
-            $selection = new UpdateSelection($run->id, $entry->id, $sequence);
+            $selection = new UpdateSelection($run->id, $entry->id, $sequence, $entry->deadline_at);
             $found = $this->select($selection);
 
             if ($found->isEmpty()) {
@@ -88,14 +89,17 @@ final readonly class RoutineUpdateDelivery
             $drive($update);
             $sequence = $update->delivery_sequence ?? $sequence;
         } while (true);
+
+        return $sequence > 0;
     }
 
     /**
      * @param  Closure(RoutineUpdate): void  $drive
      */
-    private function deliverAccepted(RoutineRun $run, RoutineEntry $entry, Closure $drive): void
+    private function deliverAccepted(RoutineRun $run, RoutineEntry $entry, Closure $drive): bool
     {
-        $selection = new UpdateSelection($run->id, null, 0);
+        $selection = new UpdateSelection($run->id, null, 0, $entry->deadline_at);
+        $hasDelivered = false;
 
         do {
             $update = $this->writer->write(
@@ -103,10 +107,11 @@ final readonly class RoutineUpdateDelivery
             );
 
             if ($update->isEmpty()) {
-                return;
+                return $hasDelivered;
             }
 
             $drive($update->get());
+            $hasDelivered = true;
         } while (true);
     }
 

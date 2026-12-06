@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\Docker;
 
 use App\Docker\Dtos\ContainerStart;
+use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\File;
@@ -34,6 +35,8 @@ final class AgentContainerRecording
 
     private string|null $containerName = null;
 
+    private string|null $startedAt = null;
+
     /** @var array<string, mixed> */
     private array $createRequest = [];
 
@@ -43,6 +46,7 @@ final class AgentContainerRecording
         public readonly string $containerId = self::CONTAINER,
         private readonly Closure|null $beforeInspection = null,
         private readonly Closure|null $afterCreate = null,
+        private readonly Closure|null $beforeBuild = null,
     ) {}
 
     public function install(): void
@@ -69,6 +73,11 @@ final class AgentContainerRecording
         $this->state = 'exited';
     }
 
+    public function exitCleanly(): void
+    {
+        $this->state = 'clean-exit';
+    }
+
     public function hasName(string $name): bool
     {
         return $this->state !== 'missing' && $this->containerName === $name;
@@ -80,7 +89,7 @@ final class AgentContainerRecording
 
         return match (true) {
             $path === '/info' => $this->response('daemon'),
-            $path === '/build' => $this->response('build'),
+            $path === '/build' => $this->built(),
             $path === '/containers/create' => $this->created($request),
             $path === '/containers/json' => $this->inventory(),
             is_string($path) && str_ends_with($path, '/json') => $this->inspection(),
@@ -125,6 +134,11 @@ final class AgentContainerRecording
         $record = self::record($this->state);
         $body = json_decode($record['body'], true, flags: JSON_THROW_ON_ERROR);
         $body['Id'] = $this->containerId;
+
+        if ($this->startedAt !== null) {
+            $body['State']['StartedAt'] = $this->startedAt;
+        }
+
         $body['Config']['Labels'] = $this->createRequest['Labels'];
         $body['Config']['Image'] = $this->createRequest['Image'];
         $body['Config']['Cmd'] = $this->createRequest['Cmd'];
@@ -190,10 +204,20 @@ final class AgentContainerRecording
         return $summary;
     }
 
+    private function built(): mixed
+    {
+        if ($this->beforeBuild !== null) {
+            ($this->beforeBuild)();
+        }
+
+        return $this->response('build');
+    }
+
     private function started(): mixed
     {
         $this->starts++;
         $this->state = 'running';
+        $this->startedAt = CarbonImmutable::now()->utc()->toISOString();
 
         if ($this->beforeStart !== null) {
             ($this->beforeStart)();
@@ -214,6 +238,7 @@ final class AgentContainerRecording
     {
         $this->removals++;
         $this->state = 'missing';
+        $this->startedAt = null;
 
         return $this->response('remove');
     }
