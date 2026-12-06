@@ -12,7 +12,8 @@ use Domain\Rules\Resolvers\RuleResolver;
 
 final readonly class ProposeRuleHandler extends RuleCommandHandler
 {
-    public function __construct(#[Resolver] private RuleResolver $ruleResolver) {}
+    public function __construct(#[Resolver]
+        private RuleResolver $ruleResolver) {}
 
     /**
      * @throws RuleMissing when the rule it would replace does not exist

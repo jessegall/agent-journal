@@ -115,8 +115,6 @@ final class ShareInstallation extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -125,6 +123,8 @@ final class ShareInstallation extends JournalModel
     {
         $query->where('name', $name);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The installation while a run holds an unexpired lease on it.

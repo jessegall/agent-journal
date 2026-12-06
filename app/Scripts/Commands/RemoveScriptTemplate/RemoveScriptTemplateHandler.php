@@ -10,7 +10,8 @@ use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class RemoveScriptTemplateHandler implements CommandHandler
 {
-    public function __construct(#[Resolver] private ScriptTemplateResolver $scriptTemplateResolver) {}
+    public function __construct(#[Resolver]
+        private ScriptTemplateResolver $scriptTemplateResolver) {}
 
     public function handle(RemoveScriptTemplateCommand $command): void
     {

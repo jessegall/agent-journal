@@ -117,8 +117,6 @@ final class TurnDispatch extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -127,6 +125,8 @@ final class TurnDispatch extends JournalModel
     {
         $query->where('due_at', '<=', CarbonImmutable::now());
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

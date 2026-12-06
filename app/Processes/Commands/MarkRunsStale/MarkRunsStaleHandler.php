@@ -10,7 +10,8 @@ use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class MarkRunsStaleHandler implements CommandHandler
 {
-    public function __construct(#[Resolver] private ProcessRunResolver $processRunResolver) {}
+    public function __construct(#[Resolver]
+        private ProcessRunResolver $processRunResolver) {}
 
     public function handle(MarkRunsStaleCommand $command): int
     {

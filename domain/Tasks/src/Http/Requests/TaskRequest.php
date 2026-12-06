@@ -37,7 +37,8 @@ final class TaskRequest extends TargetFormRequest
     use ReadsRouteValue;
     use ReadsTaskFilters;
 
-    public function __construct(#[Resolver] private readonly TaskResolver $taskResolver) {}
+    public function __construct(#[Resolver]
+        private readonly TaskResolver $taskResolver) {}
 
     protected function targetParameter(): string
     {

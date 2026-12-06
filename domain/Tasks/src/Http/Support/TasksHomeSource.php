@@ -20,7 +20,8 @@ final readonly class TasksHomeSource implements HomeSource
 {
     private const int BLOCKED_SHOWN_LIMIT = 3;
 
-    public function __construct(#[Resolver] private TaskResolver $taskResolver) {}
+    public function __construct(#[Resolver]
+        private TaskResolver $taskResolver) {}
 
     public function needs(): array
     {

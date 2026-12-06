@@ -81,8 +81,6 @@ final class SettingsRecord extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -91,6 +89,8 @@ final class SettingsRecord extends JournalModel
     {
         $query->where('owner', $owner);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The records of the owners.

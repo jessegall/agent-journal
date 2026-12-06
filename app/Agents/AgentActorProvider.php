@@ -17,7 +17,8 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class AgentActorProvider implements ActorProvider
 {
-    public function __construct(#[Resolver] private AgentResolver $agentResolver) {}
+    public function __construct(#[Resolver]
+        private AgentResolver $agentResolver) {}
 
     public function actor(ActorReference $identity): Actor
     {

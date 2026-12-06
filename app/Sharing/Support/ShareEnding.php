@@ -22,7 +22,8 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class ShareEnding
 {
-    public function __construct(#[Resolver] private ShareResolver $shareResolver) {}
+    public function __construct(#[Resolver]
+        private ShareResolver $shareResolver) {}
 
     /**
      * Revokes a live share or dismisses a proposal; returns whether anything changed.

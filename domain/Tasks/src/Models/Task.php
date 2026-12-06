@@ -389,8 +389,6 @@ final class Task extends JournalModel implements
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * Tasks whose brief matches the LIKE pattern without regard to case, served by the brief trigram index.
      *
@@ -401,6 +399,8 @@ final class Task extends JournalModel implements
     {
         $query->whereLike('brief', $pattern, caseSensitive: false);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * Tasks whose ids the subquery selects, such as the ids an actor holds.

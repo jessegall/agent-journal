@@ -235,6 +235,7 @@ final readonly class ChatWindowReader
         $questions = $this->questionsAmong($records);
 
         $models = new ModelCollection($records->all());
+
         $models->load([
             'source' => fn (MorphTo $source) => $source->morphWith([Message::class => ['target', 'uploads']]),
         ]);

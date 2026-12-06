@@ -110,8 +110,6 @@ final class Profile extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The current revision of each profile named by its key, with the key beside it.
      *
@@ -123,6 +121,8 @@ final class Profile extends JournalModel
     {
         $query->whereIn('key', $keys)->select(['key', 'current_revision_id']);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

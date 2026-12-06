@@ -376,8 +376,6 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
         );
     }
 
-    // ----------[ Accessors ]----------
-
     /**
      * The plan's phase with this number.
      *
@@ -387,6 +385,8 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
     {
         return $this->phases()->numbered($number)->firstOr(PhaseMissing::throwing()->numbered($this->number, $number));
     }
+
+    // ----------[ Accessors ]----------
 
     /**
      * The plan's safe card for a share: its title. A plan keeps no revisions, so its published version is always 1.

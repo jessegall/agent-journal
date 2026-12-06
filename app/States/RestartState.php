@@ -44,8 +44,8 @@ use Generator;
  * run and refuses the rest, ends the turn's run once thirty seconds passed, and asks the restart to be applied as soon
  * as the turn ended. It finishes once the restart is applied or failed.
  */
-#[StateTickGuard(WorkOccurrenceGuard::class)]
 #[StateType(self::TYPE, schemaVersion: 1)]
+#[StateTickGuard(WorkOccurrenceGuard::class)]
 final class RestartState extends AgentState implements AcknowledgesContextLines, FinishingState, SubjectState, TickableState, UniqueState
 {
     public const string TYPE = 'core.agents.restart';

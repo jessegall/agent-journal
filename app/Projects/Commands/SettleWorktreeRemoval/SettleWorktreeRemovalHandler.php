@@ -10,7 +10,8 @@ use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class SettleWorktreeRemovalHandler implements CommandHandler
 {
-    public function __construct(#[Resolver(lock: true)] private ProjectWorktreeResolver $projectWorktreeResolver) {}
+    public function __construct(#[Resolver(lock: true)]
+        private ProjectWorktreeResolver $projectWorktreeResolver) {}
 
     public function handle(SettleWorktreeRemovalCommand $command): void
     {

@@ -77,8 +77,6 @@ final class UserPresence extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The rows whose heartbeat still counts at the observation time: the heartbeat plus the window is strictly later.
      *
@@ -89,6 +87,8 @@ final class UserPresence extends JournalModel
     {
         $query->where('last_heartbeat_at', '>', $observedAt->subSeconds($window->presenceSeconds));
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The user's presence.

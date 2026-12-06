@@ -14,7 +14,8 @@ use Domain\Questions\Resolvers\QuestionResolver;
  */
 final readonly class QuestionSummaryReader implements QuestionSummaryReaderContract
 {
-    public function __construct(#[Resolver] private QuestionResolver $questionResolver) {}
+    public function __construct(#[Resolver]
+        private QuestionResolver $questionResolver) {}
 
     public function byIds(array $ids): array
     {

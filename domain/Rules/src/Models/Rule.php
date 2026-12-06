@@ -251,8 +251,6 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -261,6 +259,8 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned
     {
         TextSearch::filter($query, 'text', $search);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The rules in one of these statuses; every rule when none is named.

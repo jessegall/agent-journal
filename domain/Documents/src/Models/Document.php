@@ -203,8 +203,6 @@ final class Document extends JournalModel implements
         return new ShareRecordCard($this->shareIdentity(), $revision->title, (string) $revision->number);
     }
 
-    // ----------[ Accessors ]----------
-
     /**
      * The document's current revision; every published document has one from the moment it is created.
      *
@@ -240,6 +238,8 @@ final class Document extends JournalModel implements
             ->closed()
             ->firstOr(TextVersionUnavailable::throwing()->named($version));
     }
+
+    // ----------[ Accessors ]----------
 
     /**
      * @return Attribute<PublicationCard, never>
@@ -336,8 +336,6 @@ final class Document extends JournalModel implements
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The published documents and reports as library entries, one list read from both tables.
      *
@@ -348,6 +346,8 @@ final class Document extends JournalModel implements
     {
         $query->asLibraryEntries()->unionAll(Report::query()->asLibraryEntries());
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The published documents as library entries: their type, id, the revision they show, attention and creation.

@@ -17,7 +17,8 @@ use Domain\Chat\Support\ChatAgents;
  */
 final readonly class AgentSubagents
 {
-    public function __construct(private ChatAgents $agents, #[Resolver] private AgentResolver $agentResolver) {}
+    public function __construct(private ChatAgents $agents, #[Resolver]
+        private AgentResolver $agentResolver) {}
 
     public function of(string $agentId): SubagentsData
     {

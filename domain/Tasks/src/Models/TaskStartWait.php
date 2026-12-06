@@ -117,8 +117,6 @@ final class TaskStartWait extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The caller's open waits to start one task.
      *

@@ -90,8 +90,6 @@ final class SkillRequest extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The request made under that request id.
      *

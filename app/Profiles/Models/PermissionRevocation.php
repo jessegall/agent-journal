@@ -106,8 +106,6 @@ final class PermissionRevocation extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The revocations of the permission source.
      *
@@ -118,6 +116,8 @@ final class PermissionRevocation extends JournalModel
     {
         $query->where('permission_source', $source);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The permissions with this revocation's classes and patterns taken away.

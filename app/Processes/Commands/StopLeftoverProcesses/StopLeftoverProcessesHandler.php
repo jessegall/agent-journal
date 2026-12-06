@@ -11,7 +11,8 @@ use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class StopLeftoverProcessesHandler implements CommandHandler
 {
-    public function __construct(#[Resolver(lock: true)] private ProcessRunResolver $processRunResolver) {}
+    public function __construct(#[Resolver(lock: true)]
+        private ProcessRunResolver $processRunResolver) {}
 
     /**
      * @throws RetryRefused

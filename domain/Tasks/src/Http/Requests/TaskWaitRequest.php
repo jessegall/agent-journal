@@ -23,7 +23,8 @@ final class TaskWaitRequest extends FormRequest
     use ReadsIdempotencyKey;
     use ReadsRouteNumber;
 
-    public function __construct(#[Resolver] private readonly TaskResolver $taskResolver) {}
+    public function __construct(#[Resolver]
+        private readonly TaskResolver $taskResolver) {}
 
     /**
      * @return array<string, list<string>>

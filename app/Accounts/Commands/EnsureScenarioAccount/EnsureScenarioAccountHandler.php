@@ -23,7 +23,8 @@ final readonly class EnsureScenarioAccountHandler implements CommandHandler
      */
     private const string PASTED_WORD = 'scenario';
 
-    public function __construct(#[Resolver] private AccountResolver $accountResolver) {}
+    public function __construct(#[Resolver]
+        private AccountResolver $accountResolver) {}
 
     /**
      * @return Generator<int, StartSignInCommand|SubmitSignInCodeCommand, mixed, void>

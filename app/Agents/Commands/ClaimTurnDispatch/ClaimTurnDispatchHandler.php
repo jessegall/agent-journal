@@ -11,7 +11,8 @@ use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class ClaimTurnDispatchHandler implements CommandHandler
 {
-    public function __construct(#[Resolver] private TurnDispatchResolver $turnDispatchResolver) {}
+    public function __construct(#[Resolver]
+        private TurnDispatchResolver $turnDispatchResolver) {}
 
     public function handle(ClaimTurnDispatchCommand $command): TurnDispatchClaim|null
     {

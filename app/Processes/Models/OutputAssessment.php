@@ -160,8 +160,6 @@ final class OutputAssessment extends JournalModel implements ProjectOwned
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The segment's assessments.
      *

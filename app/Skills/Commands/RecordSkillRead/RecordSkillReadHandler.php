@@ -11,7 +11,8 @@ use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class RecordSkillReadHandler implements CommandHandler
 {
-    public function __construct(#[Resolver] private AgentSessionResolver $agentSessionResolver) {}
+    public function __construct(#[Resolver]
+        private AgentSessionResolver $agentSessionResolver) {}
 
     public function handle(RecordSkillReadCommand $command): bool
     {

@@ -18,7 +18,8 @@ use PhpOption\Option;
  */
 final readonly class AgentFocusStore implements AgentFocusStoreContract
 {
-    public function __construct(#[Resolver] private AgentFocusResolver $agentFocusResolver) {}
+    public function __construct(#[Resolver]
+        private AgentFocusResolver $agentFocusResolver) {}
 
     public function focus(ActorReference $agent, Focusable $focusable): void
     {

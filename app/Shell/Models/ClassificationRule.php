@@ -223,8 +223,6 @@ final class ClassificationRule extends JournalModel implements ProjectOwned
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -233,6 +231,8 @@ final class ClassificationRule extends JournalModel implements ProjectOwned
     {
         $query->where('status', ClassificationStatus::Active->value);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The rows with their activeRevision loaded.

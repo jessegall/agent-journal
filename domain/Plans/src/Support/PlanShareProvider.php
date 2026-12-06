@@ -32,7 +32,8 @@ final readonly class PlanShareProvider implements ShareRecordProvider
         'state',
     ];
 
-    public function __construct(#[Resolver] private PlanResolver $planResolver) {}
+    public function __construct(#[Resolver]
+        private PlanResolver $planResolver) {}
 
     public function canDisclose(RecordIdentity $record): bool
     {

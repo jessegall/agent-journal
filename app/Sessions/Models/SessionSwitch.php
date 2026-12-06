@@ -36,19 +36,6 @@ final class SessionSwitch extends JournalModel
         ];
     }
 
-    // ----------[ Constructors ]----------
-
-    /**
-     * The session's switch, not saved yet: it is saved once a successor is remembered.
-     */
-    public static function forSession(AgentSession $session): self
-    {
-        $switch = new self();
-        $switch->session_id = $session->id;
-
-        return $switch;
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -72,7 +59,16 @@ final class SessionSwitch extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
+    /**
+     * The session's switch, not saved yet: it is saved once a successor is remembered.
+     */
+    public static function forSession(AgentSession $session): self
+    {
+        $switch = new self();
+        $switch->session_id = $session->id;
+
+        return $switch;
+    }
 
     /**
      * @param  Builder<self>  $query

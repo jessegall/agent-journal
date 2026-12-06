@@ -16,8 +16,8 @@ use App\States\Engine\Enums\CommandEffectType;
  *
  * @extends Command<null>
  */
-#[CommandEffectAttribute(CommandEffectType::Recovery)]
 #[Authorize(AgentPolicy::class, AccessType::Edit)]
+#[CommandEffectAttribute(CommandEffectType::Recovery)]
 final readonly class RecordHeartbeatCommand extends Command
 {
     public function __construct(public string $sessionId) {}

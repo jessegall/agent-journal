@@ -18,7 +18,8 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class ActorInboxQuery implements ActorInboxResolverContract
 {
-    public function __construct(#[Resolver] private InboxResolver $inboxResolver) {}
+    public function __construct(#[Resolver]
+        private InboxResolver $inboxResolver) {}
 
     public function preferredFor(Actor $actor): LabelledInbox
     {

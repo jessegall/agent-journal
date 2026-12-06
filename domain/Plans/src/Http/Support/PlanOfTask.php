@@ -15,7 +15,8 @@ use Domain\Plans\Resolvers\PhaseResolver;
  */
 final readonly class PlanOfTask implements RecordHolderLabel
 {
-    public function __construct(#[Resolver] private PhaseResolver $phaseResolver) {}
+    public function __construct(#[Resolver]
+        private PhaseResolver $phaseResolver) {}
 
     public function labelOf(RecordIdentity $record): string|null
     {

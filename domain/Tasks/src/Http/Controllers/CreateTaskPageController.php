@@ -20,7 +20,8 @@ use Illuminate\Routing\Redirector;
  */
 final readonly class CreateTaskPageController
 {
-    public function __construct(#[Resolver] private TaskResolver $taskResolver) {}
+    public function __construct(#[Resolver]
+        private TaskResolver $taskResolver) {}
 
     #[DispatchesCommand(CreateTaskCommand::class)]
     public function __invoke(

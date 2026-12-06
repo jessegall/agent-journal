@@ -34,7 +34,8 @@ final class PlanTaskRequest extends TargetFormRequest
         'state',
     ];
 
-    public function __construct(#[Resolver] private readonly PlanResolver $planResolver) {}
+    public function __construct(#[Resolver]
+        private readonly PlanResolver $planResolver) {}
 
     /**
      * @return array<string, list<string>>

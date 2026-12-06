@@ -172,8 +172,6 @@ final class SkillRevision extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -182,6 +180,8 @@ final class SkillRevision extends JournalModel
     {
         $query->where('skill_id', $skill->id);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The revision of that number.

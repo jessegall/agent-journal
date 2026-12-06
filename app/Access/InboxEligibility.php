@@ -17,7 +17,8 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class InboxEligibility implements InboxEligibilityContract
 {
-    public function __construct(private AccessSettings $settings, #[Resolver] private UserResolver $userResolver) {}
+    public function __construct(private AccessSettings $settings, #[Resolver]
+        private UserResolver $userResolver) {}
 
     public function isAdmitted(ActorReference $user): bool
     {

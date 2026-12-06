@@ -15,7 +15,8 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class AgentProjectService implements AgentProjectServiceContract
 {
-    public function __construct(#[Resolver] private AgentResolver $agentResolver) {}
+    public function __construct(#[Resolver]
+        private AgentResolver $agentResolver) {}
 
     public function projectOf(string $agentId): ProjectOwner
     {

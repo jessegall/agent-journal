@@ -10,7 +10,8 @@ use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class SettleProjectFolderHandler implements CommandHandler
 {
-    public function __construct(#[Resolver(lock: true)] private ProjectFolderResolver $projectFolderResolver) {}
+    public function __construct(#[Resolver(lock: true)]
+        private ProjectFolderResolver $projectFolderResolver) {}
 
     public function handle(SettleProjectFolderCommand $command): void
     {

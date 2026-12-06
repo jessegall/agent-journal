@@ -276,8 +276,6 @@ final class Message extends JournalModel implements AuthoredModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -290,6 +288,8 @@ final class Message extends JournalModel implements AuthoredModel
         $receipts = TurnOriginReceipt::query()->originOfOuterMessage($turnId, $prefix, $suffix);
         $query->whereExists($receipts);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * Messages neither delivered to their agent nor given up on yet.

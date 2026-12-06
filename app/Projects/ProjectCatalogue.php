@@ -17,7 +17,8 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class ProjectCatalogue
 {
-    public function __construct(#[Resolver] private ProjectResolver $projectResolver) {}
+    public function __construct(#[Resolver]
+        private ProjectResolver $projectResolver) {}
 
     public function pageFor(string $agentId, string|null $afterId, int $limit): CataloguePage
     {

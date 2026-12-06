@@ -23,7 +23,8 @@ final class ReviewRuleRequest extends FormRequest
     use ReadsChosenProject;
     use ReadsRouteNumber;
 
-    public function __construct(#[Resolver] private readonly RuleResolver $ruleResolver) {}
+    public function __construct(#[Resolver]
+        private readonly RuleResolver $ruleResolver) {}
 
     /**
      * @return array<string, list<string>>

@@ -244,8 +244,6 @@ final class SessionTurn extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -254,6 +252,8 @@ final class SessionTurn extends JournalModel
     {
         $query->where('status', SessionTurnStatus::Reserved);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

@@ -86,8 +86,6 @@ final class NotificationChange extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The scope's changes.
      *
@@ -98,6 +96,8 @@ final class NotificationChange extends JournalModel
     {
         $query->where('scope_id', $scopeId);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The changes after the one version, through the other.

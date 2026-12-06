@@ -15,7 +15,8 @@ use Domain\Tasks\Resolvers\TaskRunResolver;
 
 final readonly class FinishTaskHandler extends TaskCommandHandler
 {
-    public function __construct(private CommandFacts $facts, #[Resolver] private TaskRunResolver $taskRunResolver) {}
+    public function __construct(private CommandFacts $facts, #[Resolver]
+        private TaskRunResolver $taskRunResolver) {}
 
     /**
      * Finishes the task, then its run.

@@ -11,7 +11,8 @@ use Domain\Sequences\Resolvers\SequenceResolver;
 
 final readonly class ChangeSequenceHandler extends SequenceCommandHandler
 {
-    public function __construct(#[Resolver(lock: true)] private SequenceResolver $sequenceResolver) {}
+    public function __construct(#[Resolver(lock: true)]
+        private SequenceResolver $sequenceResolver) {}
 
     public function handle(ChangeSequenceCommand $command): void
     {

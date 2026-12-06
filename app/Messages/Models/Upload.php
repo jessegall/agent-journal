@@ -110,8 +110,6 @@ final class Upload extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The uploads attached to messages selected by this query.
      *
@@ -123,6 +121,8 @@ final class Upload extends JournalModel
     {
         $query->whereIn('message_id', (clone $messages)->select('id'));
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The uploads no message carries yet.

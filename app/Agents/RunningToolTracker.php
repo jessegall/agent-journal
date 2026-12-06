@@ -16,7 +16,8 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class RunningToolTracker implements RunningToolsContract
 {
-    public function __construct(#[Resolver(lock: true)] private AgentRunningToolResolver $agentRunningToolResolver) {}
+    public function __construct(#[Resolver(lock: true)]
+        private AgentRunningToolResolver $agentRunningToolResolver) {}
 
     public function started(StackTarget $target, ToolLine $line): void
     {

@@ -16,7 +16,8 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class HandOverWaitingMessages implements Pipe
 {
-    public function __construct(#[Resolver] private PendingAgentMessageResolver $pendingAgentMessageResolver) {}
+    public function __construct(#[Resolver]
+        private PendingAgentMessageResolver $pendingAgentMessageResolver) {}
 
     public function handle(WalkedCall $walked): WalkedCall
     {

@@ -92,8 +92,6 @@ final class InboxMember extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The inboxes with this many active members, as a subquery of their ids.
      *
@@ -104,6 +102,8 @@ final class InboxMember extends JournalModel
     {
         $query->active()->select('inbox_id')->groupBy('inbox_id')->havingRaw('count(*) = ?', [$count]);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The inboxes whose active members are exactly these, as a subquery of their ids.

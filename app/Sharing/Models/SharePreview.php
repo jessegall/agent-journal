@@ -220,8 +220,6 @@ final class SharePreview extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -230,6 +228,8 @@ final class SharePreview extends JournalModel
     {
         $query->where('owner_user_id', $ownerUserId);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

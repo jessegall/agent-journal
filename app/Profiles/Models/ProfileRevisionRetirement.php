@@ -76,8 +76,6 @@ final class ProfileRevisionRetirement extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The retirement of the profile's revision.
      *

@@ -16,7 +16,8 @@ use Domain\Tasks\Data\TaskGraphSuggestion;
  */
 final readonly class PlanWaitSuggester
 {
-    public function __construct(#[Resolver] private PhaseTaskResolver $phaseTaskResolver) {}
+    public function __construct(#[Resolver]
+        private PhaseTaskResolver $phaseTaskResolver) {}
 
     public function suggestionFor(TaskGraph $graph): TaskGraphSuggestion
     {

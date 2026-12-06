@@ -530,8 +530,6 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
         return array_merge([], ...$segments->map(fn (SegmentRun $segment) => $segment->shownRanges())->all());
     }
 
-    // ----------[ Accessors ]----------
-
     /**
      * The newest attempt of the run's segment at this node.
      */
@@ -539,6 +537,8 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     {
         return $this->segments()->atNode($node)->newestAttemptFirst()->firstOrFail();
     }
+
+    // ----------[ Accessors ]----------
 
     /**
      * The seconds the run's readers still have to give their results after it ended; none before its end or once the

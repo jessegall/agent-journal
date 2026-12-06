@@ -11,7 +11,8 @@ use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class CancelScriptTestHandler implements CommandHandler
 {
-    public function __construct(#[Resolver] private ScriptTestRunResolver $scriptTestRunResolver) {}
+    public function __construct(#[Resolver]
+        private ScriptTestRunResolver $scriptTestRunResolver) {}
 
     public function handle(CancelScriptTestCommand $command): void
     {

@@ -120,8 +120,6 @@ final class TaskLogEntry extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * Lines of the tasks the subquery selects, such as the tasks a reader may search.
      *
@@ -133,6 +131,8 @@ final class TaskLogEntry extends JournalModel
     {
         $query->whereIn('task_id', $tasks->select('id'));
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * Lines after one line in the order search walks them: by parent task, then by line id.

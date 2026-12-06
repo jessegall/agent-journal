@@ -24,7 +24,8 @@ final class ShareRequest extends FormRequest
     use ReadsOptionalInput;
     use ReadsShareId;
 
-    public function __construct(#[Resolver] private readonly ShareResolver $shareResolver) {}
+    public function __construct(#[Resolver]
+        private readonly ShareResolver $shareResolver) {}
 
     /**
      * @return array<string, list<string>>

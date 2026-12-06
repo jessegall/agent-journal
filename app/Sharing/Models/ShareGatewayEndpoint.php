@@ -121,8 +121,6 @@ final class ShareGatewayEndpoint extends JournalModel
         return ShareGatewayEndpointResource::from($this);
     }
 
-    // ----------[ Answers ]----------
-
     // ----------[ Accessors ]----------
 
     /**
@@ -146,8 +144,6 @@ final class ShareGatewayEndpoint extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -156,6 +152,8 @@ final class ShareGatewayEndpoint extends JournalModel
     {
         $query->where('share_gateway_configuration_id', $configurationId);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

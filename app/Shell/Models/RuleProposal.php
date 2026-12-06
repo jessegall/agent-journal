@@ -295,8 +295,6 @@ final class RuleProposal extends JournalModel implements ProjectOwned
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -307,6 +305,8 @@ final class RuleProposal extends JournalModel implements ProjectOwned
             ->where('author_id', $author->id)
             ->where('request_id', $requestId);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The rows of the given command request.

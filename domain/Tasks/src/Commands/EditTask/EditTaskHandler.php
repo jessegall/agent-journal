@@ -12,7 +12,8 @@ use Domain\Tasks\Resolvers\TaskResolver;
 
 final readonly class EditTaskHandler extends TaskCommandHandler
 {
-    public function __construct(#[Resolver(lock: true)] private TaskResolver $taskResolver) {}
+    public function __construct(#[Resolver(lock: true)]
+        private TaskResolver $taskResolver) {}
 
     /**
      * @throws TaskMissing

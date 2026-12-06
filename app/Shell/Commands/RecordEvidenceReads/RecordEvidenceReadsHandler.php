@@ -11,7 +11,8 @@ use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class RecordEvidenceReadsHandler implements CommandHandler
 {
-    public function __construct(#[Resolver] private ProcessRunResolver $processRunResolver) {}
+    public function __construct(#[Resolver]
+        private ProcessRunResolver $processRunResolver) {}
 
     public function handle(RecordEvidenceReadsCommand $command): int
     {

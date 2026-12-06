@@ -18,7 +18,8 @@ final readonly class CredentialRepository
 {
     use RefusesUnusableSessions;
 
-    public function __construct(#[Resolver] private AgentSessionResolver $agentSessionResolver) {}
+    public function __construct(#[Resolver]
+        private AgentSessionResolver $agentSessionResolver) {}
 
     public function sessionFor(string $token): AgentSession
     {

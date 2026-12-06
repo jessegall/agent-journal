@@ -15,7 +15,8 @@ use Generator;
 #[AtomicChildren('The setups are offered in the transaction that reads which of them are open.')]
 final readonly class EnterSetupsHandler implements CommandHandler
 {
-    public function __construct(#[Resolver] private SetupRunResolver $setupRunResolver) {}
+    public function __construct(#[Resolver]
+        private SetupRunResolver $setupRunResolver) {}
 
     /**
      * @return Generator<int, OfferSetupsCommand, null, SetupEntryData>

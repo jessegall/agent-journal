@@ -145,8 +145,6 @@ final class TaskRun extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The task's run of that number.
      *
@@ -157,6 +155,8 @@ final class TaskRun extends JournalModel
     {
         $query->where('task_id', $taskId)->where('run_number', $number);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The runs of any of the task and run number pairs.

@@ -130,8 +130,6 @@ final class ShellCommandClassification extends JournalModel implements EventSour
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -140,6 +138,8 @@ final class ShellCommandClassification extends JournalModel implements EventSour
     {
         $query->where('program', $program);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

@@ -189,8 +189,6 @@ final class StopCheck extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The attempt of the stop hook.
      *
@@ -201,6 +199,8 @@ final class StopCheck extends JournalModel
     {
         $query->where('session_id', $stop->sessionId)->where('stop_id', $stop->stopId);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The attempts of the sessions.

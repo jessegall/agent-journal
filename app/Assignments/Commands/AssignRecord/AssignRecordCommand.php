@@ -24,8 +24,8 @@ use App\Support\Data\RecordIdentity;
  */
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
-#[CommandEffectAttribute(CommandEffectType::AssignmentChange)]
 #[Authorize(AssignmentPolicy::class, AccessType::Create)]
+#[CommandEffectAttribute(CommandEffectType::AssignmentChange)]
 final readonly class AssignRecordCommand extends Command
 {
     public function __construct(

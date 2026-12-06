@@ -460,8 +460,6 @@ final class Share extends JournalModel implements Numbered, ProjectOwned
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -470,6 +468,8 @@ final class Share extends JournalModel implements Numbered, ProjectOwned
     {
         $query->whereIn('status', array_map(fn (ShareStatus $status) => $status->value, ShareStatus::liveStates()));
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

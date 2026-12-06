@@ -272,8 +272,6 @@ final class SetupRun extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * Runs in the order the Setups list shows them: by their setup's key.
      *
@@ -284,6 +282,8 @@ final class SetupRun extends JournalModel
     {
         $query->orderBy('setup_key');
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * Runs neither set aside nor finished.

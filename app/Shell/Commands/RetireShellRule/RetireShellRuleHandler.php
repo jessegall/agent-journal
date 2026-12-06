@@ -14,7 +14,8 @@ use Generator;
 
 final readonly class RetireShellRuleHandler implements CommandHandler
 {
-    public function __construct(#[Resolver] private ClassificationRuleResolver $classificationRuleResolver) {}
+    public function __construct(#[Resolver]
+        private ClassificationRuleResolver $classificationRuleResolver) {}
 
     /**
      * @return Generator<int, AfterCommit, null, string>

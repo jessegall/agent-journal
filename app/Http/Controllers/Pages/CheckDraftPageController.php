@@ -22,7 +22,8 @@ final readonly class CheckDraftPageController
      */
     public const string CHECKED_DRAFT = 'checkedDraft';
 
-    public function __construct(#[Resolver] private ProfileDraftResolver $profileDraftResolver) {}
+    public function __construct(#[Resolver]
+        private ProfileDraftResolver $profileDraftResolver) {}
 
     public function __invoke(
         CheckProfileScriptPayload $call,

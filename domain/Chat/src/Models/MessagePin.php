@@ -88,8 +88,6 @@ final class MessagePin extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The pins of the inbox's message.
      *
@@ -100,6 +98,8 @@ final class MessagePin extends JournalModel
     {
         $query->where('inbox_id', $inboxId)->where('message_id', $messageId);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The rows by pinned at descending, then id descending.

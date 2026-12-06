@@ -11,7 +11,8 @@ use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class RecordAgentStoppedHandler implements CommandHandler
 {
-    public function __construct(#[Resolver] private AgentResolver $agentResolver) {}
+    public function __construct(#[Resolver]
+        private AgentResolver $agentResolver) {}
 
     public function handle(RecordAgentStoppedCommand $command): void
     {

@@ -15,7 +15,8 @@ use Illuminate\Http\JsonResponse;
  */
 final readonly class SignInChallengeController
 {
-    public function __construct(#[Resolver] private SignInAttemptResolver $signInAttemptResolver) {}
+    public function __construct(#[Resolver]
+        private SignInAttemptResolver $signInAttemptResolver) {}
 
     public function __invoke(string $attempt): JsonResponse
     {

@@ -18,7 +18,8 @@ use Closure;
  */
 final readonly class FindReplay implements Pipe
 {
-    public function __construct(#[Resolver] private HookCallResolver $hookCallResolver) {}
+    public function __construct(#[Resolver]
+        private HookCallResolver $hookCallResolver) {}
 
     /**
      * @param  Closure(LockedCall): DriverReply  $next

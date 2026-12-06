@@ -148,7 +148,7 @@ final class GithubImport extends JournalModel
         return true;
     }
 
-    // ----------[ Transformers ]----------
+    // ----------[ Predicates ]----------
 
     /**
      * Whether this import failed because GitHub refused it.
@@ -157,6 +157,8 @@ final class GithubImport extends JournalModel
     {
         return $this->status === GithubImportStatus::Failed && $this->failure === self::GITHUB_REFUSED;
     }
+
+    // ----------[ Transformers ]----------
 
     public function asResource(): GithubImportResource
     {
@@ -202,8 +204,6 @@ final class GithubImport extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -212,6 +212,8 @@ final class GithubImport extends JournalModel
     {
         $query->latest('id');
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

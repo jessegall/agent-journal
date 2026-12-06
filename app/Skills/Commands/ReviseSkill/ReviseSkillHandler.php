@@ -13,7 +13,8 @@ use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class ReviseSkillHandler implements CommandHandler
 {
-    public function __construct(private StoredSkillWrites $writes, #[Resolver] private SkillResolver $skillResolver) {}
+    public function __construct(private StoredSkillWrites $writes, #[Resolver]
+        private SkillResolver $skillResolver) {}
 
     public function handle(ReviseSkillCommand $command): SkillRevisionResult
     {

@@ -140,8 +140,6 @@ final class DockEntry extends JournalModel implements ProjectOwned
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -150,6 +148,8 @@ final class DockEntry extends JournalModel implements ProjectOwned
     {
         $query->where('inbox_id', $inbox->id);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * Entries after the given one in newest-first order; all of them when none is given.

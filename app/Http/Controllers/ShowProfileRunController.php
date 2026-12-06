@@ -14,7 +14,8 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class ShowProfileRunController
 {
-    public function __construct(#[Resolver] private ProfileRunResolver $profileRunResolver) {}
+    public function __construct(#[Resolver]
+        private ProfileRunResolver $profileRunResolver) {}
 
     public function __invoke(ShowProfileRunPayload $call): ProfileRunData
     {

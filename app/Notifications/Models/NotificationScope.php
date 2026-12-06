@@ -179,8 +179,6 @@ final class NotificationScope extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -189,6 +187,8 @@ final class NotificationScope extends JournalModel
     {
         $query->whereNotNull('mark_all_through')->orderBy('updated_at')->orderBy('id');
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

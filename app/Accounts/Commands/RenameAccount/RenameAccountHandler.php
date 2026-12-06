@@ -10,7 +10,8 @@ use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class RenameAccountHandler implements CommandHandler
 {
-    public function __construct(#[Resolver] private AccountResolver $accountResolver) {}
+    public function __construct(#[Resolver]
+        private AccountResolver $accountResolver) {}
 
     public function handle(RenameAccountCommand $command): void
     {

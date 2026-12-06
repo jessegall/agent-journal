@@ -119,8 +119,6 @@ final class ReaderPosition extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The reader revision's position on the segment for that purpose.
      *
@@ -137,6 +135,8 @@ final class ReaderPosition extends JournalModel
             ->where('reader_revision_id', $revision->id)
             ->where('purpose', $purpose);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The rows of the given purpose.

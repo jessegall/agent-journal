@@ -58,17 +58,6 @@ final class ProfileDraft extends JournalModel
     // ----------[ Constructors ]----------
 
     /**
-     * An empty draft of the profile at revision 0, unsaved, for a profile nobody saved a draft of yet.
-     */
-    public static function emptyFor(ProfileKey $profile): self
-    {
-        $draft = new self();
-        $draft->setEmptyDraft($profile);
-
-        return $draft;
-    }
-
-    /**
      * Gives each of these profiles a draft, keeping the drafts they already have; profiles in key order, so two
      * callers lock them in the same order.
      *
@@ -273,7 +262,16 @@ final class ProfileDraft extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
+    /**
+     * An empty draft of the profile at revision 0, unsaved, for a profile nobody saved a draft of yet.
+     */
+    public static function emptyFor(ProfileKey $profile): self
+    {
+        $draft = new self();
+        $draft->setEmptyDraft($profile);
+
+        return $draft;
+    }
 
     /**
      * The profile's draft.
@@ -285,6 +283,8 @@ final class ProfileDraft extends JournalModel
     {
         $query->where('profile_key', $profile->key);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The drafts of the profiles.

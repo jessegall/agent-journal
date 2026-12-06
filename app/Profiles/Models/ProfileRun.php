@@ -243,8 +243,6 @@ final class ProfileRun extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The runs about the work.
      *
@@ -255,6 +253,8 @@ final class ProfileRun extends JournalModel
     {
         $query->where('work', $work);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The run its trigger started under that reference.

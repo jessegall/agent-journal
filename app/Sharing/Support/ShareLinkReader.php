@@ -19,7 +19,8 @@ use PhpOption\Option;
  */
 final readonly class ShareLinkReader
 {
-    public function __construct(private SharePolicy $policy, #[Resolver] private ShareResolver $shareResolver) {}
+    public function __construct(private SharePolicy $policy, #[Resolver]
+        private ShareResolver $shareResolver) {}
 
     /**
      * @return Option<string>

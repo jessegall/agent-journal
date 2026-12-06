@@ -25,7 +25,8 @@ use Domain\Sequences\Resolvers\SequenceRunResolver;
  */
 final readonly class SequenceRunSummaryProvider implements SummaryProvider
 {
-    public function __construct(#[Resolver] private SequenceRunResolver $sequenceRunResolver) {}
+    public function __construct(#[Resolver]
+        private SequenceRunResolver $sequenceRunResolver) {}
 
     public function icon(): Icon
     {

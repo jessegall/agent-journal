@@ -21,7 +21,8 @@ use Domain\Documents\Resolvers\DocumentResolver;
  */
 final readonly class DocumentSummaries implements SummaryProvider
 {
-    public function __construct(#[Resolver] private DocumentResolver $documentResolver) {}
+    public function __construct(#[Resolver]
+        private DocumentResolver $documentResolver) {}
 
     public function icon(): Icon
     {

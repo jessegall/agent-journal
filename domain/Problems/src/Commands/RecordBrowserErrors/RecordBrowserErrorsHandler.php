@@ -16,7 +16,8 @@ use Domain\Problems\Resolvers\ProblemResolver;
  */
 final readonly class RecordBrowserErrorsHandler extends ProblemCommandHandler
 {
-    public function __construct(#[Resolver(lock: true)] private ProblemResolver $problemResolver) {}
+    public function __construct(#[Resolver(lock: true)]
+        private ProblemResolver $problemResolver) {}
 
     public function handle(RecordBrowserErrorsCommand $command): void
     {

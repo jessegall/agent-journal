@@ -17,7 +17,8 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class InboxDestinationProvider implements DestinationProvider
 {
-    public function __construct(#[Resolver(lock: true)] private InboxResolver $inboxResolver) {}
+    public function __construct(#[Resolver(lock: true)]
+        private InboxResolver $inboxResolver) {}
 
     public function destinationsFor(AssigneeIdentity $requested): AssignmentDestinationContract
     {

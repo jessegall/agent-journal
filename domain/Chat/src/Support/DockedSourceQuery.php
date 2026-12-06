@@ -16,7 +16,8 @@ final readonly class DockedSourceQuery implements DockedSourceQueryContract
 {
     private const int INBOX_LIMIT = 100;
 
-    public function __construct(#[Resolver] private DockEntryResolver $dockEntryResolver) {}
+    public function __construct(#[Resolver]
+        private DockEntryResolver $dockEntryResolver) {}
 
     public function isDocked(DockIdentity $source): bool
     {

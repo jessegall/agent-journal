@@ -20,7 +20,8 @@ final readonly class ProjectChoices
      */
     private const string SCRATCH_FOLDER = 'An empty folder of its own, in its container.';
 
-    public function __construct(#[Resolver] private ProjectResolver $projectResolver) {}
+    public function __construct(#[Resolver]
+        private ProjectResolver $projectResolver) {}
 
     public function isListed(string $id): bool
     {

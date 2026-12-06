@@ -131,8 +131,6 @@ final class SessionPolicy extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The rows of the given session.
      *

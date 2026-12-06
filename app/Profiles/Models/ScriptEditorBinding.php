@@ -167,8 +167,6 @@ final class ScriptEditorBinding extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -177,6 +175,8 @@ final class ScriptEditorBinding extends JournalModel
     {
         $query->oldest('due_at');
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

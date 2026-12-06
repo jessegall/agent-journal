@@ -11,7 +11,8 @@ use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class OfferTurnWorkHandler implements CommandHandler
 {
-    public function __construct(#[Resolver] private SessionTurnResolver $sessionTurnResolver) {}
+    public function __construct(#[Resolver]
+        private SessionTurnResolver $sessionTurnResolver) {}
 
     /**
      * The running turn takes the offered work's origins, so the same work is offered once.

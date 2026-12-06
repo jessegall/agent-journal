@@ -14,7 +14,8 @@ use Generator;
 #[AtomicChildren('The run waits on the folder request in the transaction that makes it.')]
 final readonly class IssueSetupCommandLineHandler implements CommandHandler
 {
-    public function __construct(#[Resolver] private SetupRunResolver $setupRunResolver) {}
+    public function __construct(#[Resolver]
+        private SetupRunResolver $setupRunResolver) {}
 
     /**
      * @return Generator<int, IssueProjectExportAttemptCommand, string, string>

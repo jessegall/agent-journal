@@ -87,8 +87,6 @@ final class HookCall extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -97,6 +95,8 @@ final class HookCall extends JournalModel
     {
         $query->where('event_id', $hookId);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The administrator's read across every agent and session, which lifts the current-agent limit.

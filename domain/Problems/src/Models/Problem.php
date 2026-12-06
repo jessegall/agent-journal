@@ -228,8 +228,6 @@ final class Problem extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The occurrences of these subjects' active keys.
      *
@@ -241,6 +239,8 @@ final class Problem extends JournalModel
     {
         $query->whereIn('active_key', $keys);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The occurrences oldest first, by when each began.

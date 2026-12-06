@@ -117,8 +117,6 @@ final class MessageReadEntry extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The reader's most recent read, the message it read last.
      *
@@ -129,6 +127,8 @@ final class MessageReadEntry extends JournalModel
     {
         $query->ofReader($reader)->orderByDesc('last_read_at')->orderByDesc('id');
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

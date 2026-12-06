@@ -115,8 +115,6 @@ final class AgentToolCall extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * Calls in the order they were made, the newest first.
      *
@@ -127,6 +125,8 @@ final class AgentToolCall extends JournalModel
     {
         $query->whereBetween('created_at', [$from, $until]);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

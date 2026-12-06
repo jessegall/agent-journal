@@ -16,7 +16,8 @@ use Domain\Questions\Resolvers\QuestionResolver;
  */
 final readonly class RecordQuestionAnswerNoticeHandler extends QuestionCommandHandler
 {
-    public function __construct(#[Resolver] private QuestionResolver $questionResolver) {}
+    public function __construct(#[Resolver]
+        private QuestionResolver $questionResolver) {}
 
     public function handle(RecordQuestionAnswerNoticeCommand $command): void
     {

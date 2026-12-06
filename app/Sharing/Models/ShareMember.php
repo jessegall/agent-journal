@@ -100,8 +100,6 @@ final class ShareMember extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      * @param  list<string>  $ids
@@ -111,6 +109,8 @@ final class ShareMember extends JournalModel
     {
         $query->whereIn('link_id', $ids);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

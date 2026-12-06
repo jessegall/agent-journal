@@ -23,7 +23,8 @@ final class PlanReviewRequest extends FormRequest
     use ReadsIdempotencyKey;
     use ReadsRouteNumber;
 
-    public function __construct(#[Resolver] private readonly PlanResolver $planResolver) {}
+    public function __construct(#[Resolver]
+        private readonly PlanResolver $planResolver) {}
 
     /**
      * @return array<string, list<string>>

@@ -223,8 +223,6 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The phases of a plan with their numbers, for ordering what they hold.
      *
@@ -235,6 +233,8 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
     {
         $query->ofPlan($planId)->select(['id', 'number']);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The phase that holds the task, if any.

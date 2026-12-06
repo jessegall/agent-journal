@@ -20,7 +20,8 @@ final class PlanGraphRequest extends FormRequest
 {
     use ReadsRouteNumber;
 
-    public function __construct(#[Resolver] private readonly PlanResolver $planResolver) {}
+    public function __construct(#[Resolver]
+        private readonly PlanResolver $planResolver) {}
 
     /**
      * @return array<string, list<string>>

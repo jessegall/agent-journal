@@ -167,8 +167,6 @@ final class ProfileRevision extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -177,6 +175,8 @@ final class ProfileRevision extends JournalModel
     {
         $query->where('profile_id', $profile->id);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The revision of that number.

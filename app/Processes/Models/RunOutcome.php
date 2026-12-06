@@ -120,8 +120,6 @@ final class RunOutcome extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The outcomes of the actor's runs that took an output number.
      *
@@ -134,6 +132,8 @@ final class RunOutcome extends JournalModel
         $actorRunIds = ProcessRun::query()->acrossActors()->ofActorId($actorId)->select('id');
         $query->whereIn('run_id', $numberedRunIds)->whereIn('run_id', $actorRunIds);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The attempt's outcome.

@@ -208,8 +208,6 @@ final class ShareGatewayOperation extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -224,6 +222,8 @@ final class ShareGatewayOperation extends JournalModel
             ),
         );
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

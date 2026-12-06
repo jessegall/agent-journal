@@ -100,8 +100,6 @@ final class ScriptTemplate extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -110,6 +108,8 @@ final class ScriptTemplate extends JournalModel
     {
         $query->orderBy('name')->orderBy('id');
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

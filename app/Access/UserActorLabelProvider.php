@@ -15,7 +15,8 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class UserActorLabelProvider implements ActorLabelProvider
 {
-    public function __construct(private CurrentActor $actors, #[Resolver] private UserResolver $userResolver) {}
+    public function __construct(private CurrentActor $actors, #[Resolver]
+        private UserResolver $userResolver) {}
 
     /**
      * @param  list<string>  $actorIds

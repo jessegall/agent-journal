@@ -69,8 +69,6 @@ final class ProcessEvent extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -79,6 +77,8 @@ final class ProcessEvent extends JournalModel
     {
         $query->where('process_run_id', $run->id);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The event at that place in its run.

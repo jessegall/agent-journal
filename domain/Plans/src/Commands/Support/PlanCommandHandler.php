@@ -16,7 +16,8 @@ use Domain\Plans\Resolvers\PlanResolver;
  */
 abstract readonly class PlanCommandHandler implements CommandHandler
 {
-    public function __construct(#[Resolver] private PlanResolver $planResolver) {}
+    public function __construct(#[Resolver]
+        private PlanResolver $planResolver) {}
 
     /**
      * The plan locked for a structural change, refused when it is no longer at the revision the caller read.

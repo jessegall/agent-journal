@@ -68,8 +68,6 @@ final class PhaseTask extends Pivot implements Identifiable, LockingModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The places of one plan's tasks, phase by phase and in each phase's order, the place's id last.
      *
@@ -85,6 +83,8 @@ final class PhaseTask extends Pivot implements Identifiable, LockingModel
             ->orderBy('phase_tasks.position')
             ->orderBy('phase_tasks.id');
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The phase's tasks.

@@ -14,7 +14,8 @@ use Generator;
 #[AtomicChildren('The run takes its report and its agent stops together.')]
 final readonly class FinishUpdateReportHandler extends ReportingCommandHandler
 {
-    public function __construct(#[Resolver(lock: true)] private ReporterRunResolver $reporterRunResolver) {}
+    public function __construct(#[Resolver(lock: true)]
+        private ReporterRunResolver $reporterRunResolver) {}
 
     /**
      * @return Generator<int, StopAgentCommand, mixed, null>

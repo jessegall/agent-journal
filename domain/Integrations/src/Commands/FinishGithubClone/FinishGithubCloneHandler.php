@@ -15,7 +15,8 @@ use Generator;
 #[AtomicChildren('the clone ends only with its folder connected as a project')]
 final readonly class FinishGithubCloneHandler extends IntegrationCommandHandler
 {
-    public function __construct(#[Resolver] private GithubImportResolver $githubImportResolver) {}
+    public function __construct(#[Resolver]
+        private GithubImportResolver $githubImportResolver) {}
 
     /**
      * @return Generator<int, ConnectProjectFolderCommand, null, void>

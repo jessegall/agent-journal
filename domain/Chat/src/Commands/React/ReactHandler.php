@@ -15,7 +15,8 @@ use Generator;
 
 final readonly class ReactHandler extends ChatCommandHandler
 {
-    public function __construct(#[Resolver] private MessageResolver $messageResolver) {}
+    public function __construct(#[Resolver]
+        private MessageResolver $messageResolver) {}
 
     /**
      * @return Generator<int, SendMessageCommand, string, string>

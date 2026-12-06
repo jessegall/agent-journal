@@ -190,8 +190,6 @@ final class RuleRevision extends JournalModel implements ProjectOwned
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The rows of the given revision.
      *
@@ -202,6 +200,8 @@ final class RuleRevision extends JournalModel implements ProjectOwned
     {
         $query->where('revision', $revision);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The rows of the given rule proposal revision.

@@ -217,8 +217,6 @@ final class SignInAttempt extends JournalModel implements EventSource
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -227,6 +225,8 @@ final class SignInAttempt extends JournalModel implements EventSource
     {
         $query->where('account_id', $accountId);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

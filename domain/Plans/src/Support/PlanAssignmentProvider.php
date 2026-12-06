@@ -21,7 +21,8 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final readonly class PlanAssignmentProvider implements AssignableProvider
 {
-    public function __construct(private CurrentActor $actors, #[Resolver] private PlanResolver $planResolver) {}
+    public function __construct(private CurrentActor $actors, #[Resolver]
+        private PlanResolver $planResolver) {}
 
     public function requireAssignable(RecordIdentity $record): Assignable
     {

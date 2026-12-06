@@ -19,7 +19,8 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class AgentRepository implements ActorLabelProvider, AgentRepositoryContract
 {
-    public function __construct(#[Resolver] private AgentResolver $agentResolver) {}
+    public function __construct(#[Resolver]
+        private AgentResolver $agentResolver) {}
 
     /**
      * @param  array<int, string>  $ids

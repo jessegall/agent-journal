@@ -56,8 +56,6 @@ final class TurnOriginReceipt extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      * @param  list<string>  $keys
@@ -67,6 +65,8 @@ final class TurnOriginReceipt extends JournalModel
     {
         $query->where('turn_id', $turn->id)->whereIn('origin_key', $keys);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The receipts of a turn whose origin is the message of the outer query: its key is the hash of the prefix, the

@@ -75,7 +75,11 @@ final class ResolverFactory
             $factory = self::factoryOf($parameter);
 
             if ($factory->isDefined()) {
-                $known = [...$inputs, ...$fromFactories];
+                $known = [
+                    ...$inputs,
+                    ...$fromFactories,
+                ];
+
                 $fromFactories[$parameter->name()] = self::fromFactory($factory->get(), $known);
             }
         }

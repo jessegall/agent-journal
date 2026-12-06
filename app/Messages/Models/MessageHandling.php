@@ -92,8 +92,6 @@ final class MessageHandling extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -102,6 +100,8 @@ final class MessageHandling extends JournalModel
     {
         $query->where('message_id', $messageId);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

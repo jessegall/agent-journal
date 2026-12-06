@@ -15,7 +15,8 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class AttachUploadsHandler implements CommandHandler
 {
-    public function __construct(#[Resolver(lock: true)] private UploadResolver $uploadResolver) {}
+    public function __construct(#[Resolver(lock: true)]
+        private UploadResolver $uploadResolver) {}
 
     /**
      * @throws UploadUnavailable

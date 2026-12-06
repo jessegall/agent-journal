@@ -15,7 +15,8 @@ use Generator;
 #[AtomicChildren('the handover is spent only with the account holding its credential')]
 final readonly class HandOverGithubLoginHandler extends IntegrationCommandHandler
 {
-    public function __construct(#[Resolver(lock: true)] private GithubHandoverResolver $githubHandoverResolver) {}
+    public function __construct(#[Resolver(lock: true)]
+        private GithubHandoverResolver $githubHandoverResolver) {}
 
     /**
      * @return Generator<int, HoldGithubCredentialCommand, string, string>

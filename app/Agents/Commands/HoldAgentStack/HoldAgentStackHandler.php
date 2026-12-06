@@ -12,7 +12,8 @@ use Carbon\CarbonImmutable;
 
 final readonly class HoldAgentStackHandler implements CommandHandler
 {
-    public function __construct(#[Resolver] private AgentStackRecordResolver $agentStackRecordResolver) {}
+    public function __construct(#[Resolver]
+        private AgentStackRecordResolver $agentStackRecordResolver) {}
 
     /**
      * @throws StackMissing

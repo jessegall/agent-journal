@@ -14,7 +14,8 @@ use Domain\Rules\Resolvers\RuleResolver;
  */
 final readonly class DenyRuleHandler extends RuleCommandHandler
 {
-    public function __construct(#[Resolver(lock: true)] private RuleResolver $ruleResolver) {}
+    public function __construct(#[Resolver(lock: true)]
+        private RuleResolver $ruleResolver) {}
 
     public function handle(DenyRuleCommand $command): void
     {

@@ -18,7 +18,8 @@ final readonly class ReceiptExpiry
      */
     private const int BATCH_LIMIT = 200;
 
-    public function __construct(#[Resolver(lock: true)] private ShellReceiptResolver $shellReceiptResolver) {}
+    public function __construct(#[Resolver(lock: true)]
+        private ShellReceiptResolver $shellReceiptResolver) {}
 
     public function expirePastRetention(CarbonImmutable $now): int
     {

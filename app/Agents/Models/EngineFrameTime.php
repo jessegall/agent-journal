@@ -47,8 +47,6 @@ final class EngineFrameTime extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The times of the frames.
      *

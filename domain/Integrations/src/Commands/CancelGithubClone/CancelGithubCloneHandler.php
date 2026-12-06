@@ -10,7 +10,8 @@ use Domain\Integrations\Resolvers\GithubImportResolver;
 
 final readonly class CancelGithubCloneHandler extends IntegrationCommandHandler
 {
-    public function __construct(#[Resolver] private GithubImportResolver $githubImportResolver) {}
+    public function __construct(#[Resolver]
+        private GithubImportResolver $githubImportResolver) {}
 
     public function handle(CancelGithubCloneCommand $command): void
     {

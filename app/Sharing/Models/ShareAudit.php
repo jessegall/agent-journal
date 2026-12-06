@@ -123,8 +123,6 @@ final class ShareAudit extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -133,6 +131,8 @@ final class ShareAudit extends JournalModel
     {
         $query->where('share_id', $share->id);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

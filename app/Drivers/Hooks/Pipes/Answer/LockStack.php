@@ -15,7 +15,8 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class LockStack implements Pipe
 {
-    public function __construct(#[Resolver] private AgentStackRecordResolver $agentStackRecordResolver) {}
+    public function __construct(#[Resolver]
+        private AgentStackRecordResolver $agentStackRecordResolver) {}
 
     public function handle(HookCallStage $call): LockedCall
     {

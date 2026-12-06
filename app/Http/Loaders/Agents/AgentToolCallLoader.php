@@ -14,7 +14,8 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class AgentToolCallLoader
 {
-    public function __construct(#[Resolver] private AgentToolCallResolver $agentToolCallResolver) {}
+    public function __construct(#[Resolver]
+        private AgentToolCallResolver $agentToolCallResolver) {}
 
     public function __invoke(AgentToolCallInput $input): AgentToolCallDetailData
     {

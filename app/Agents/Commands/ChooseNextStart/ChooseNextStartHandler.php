@@ -14,7 +14,8 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class ChooseNextStartHandler implements CommandHandler
 {
-    public function __construct(#[Resolver] private AgentStartChoiceResolver $agentStartChoiceResolver) {}
+    public function __construct(#[Resolver]
+        private AgentStartChoiceResolver $agentStartChoiceResolver) {}
 
     public function handle(ChooseNextStartCommand $command): void
     {

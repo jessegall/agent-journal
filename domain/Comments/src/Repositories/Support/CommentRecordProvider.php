@@ -72,6 +72,7 @@ final readonly class CommentRecordProvider implements RecordProvider
         $shownComments = $targets->filter(
             fn (Comment $comment) => isset($visibleTargets[$comment->target_type.' '.$comment->target_id]),
         );
+
         $shown = array_values($shownComments->map(static fn (Comment $comment) => $comment->id)->all());
 
         $anchored = $this->commentResolver->anchoredAmong($shown)->many()->resolve();

@@ -135,8 +135,6 @@ final class QuestionAnswerNotice extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -145,6 +143,8 @@ final class QuestionAnswerNotice extends JournalModel
     {
         $query->where('question_id', $questionId);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

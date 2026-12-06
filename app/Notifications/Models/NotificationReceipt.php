@@ -158,8 +158,6 @@ final class NotificationReceipt extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The scope's receipts.
      *
@@ -170,6 +168,8 @@ final class NotificationReceipt extends JournalModel
     {
         $query->where('scope_id', $scopeId);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The receipts not hidden.

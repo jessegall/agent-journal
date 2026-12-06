@@ -109,8 +109,6 @@ final class RequestLogEntry extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The requests the filter keeps.
      *
@@ -129,6 +127,8 @@ final class RequestLogEntry extends JournalModel
             ->when($filter->actorType !== null, fn (Builder $q) => $q->where('actor_type', $filter->actorType))
             ->when($filter->isSlowOnly, fn (Builder $q) => $q->where('duration_ms', '>', RequestLogFilter::SLOW_MS));
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The requests older than the request of this id; every request when none is given.

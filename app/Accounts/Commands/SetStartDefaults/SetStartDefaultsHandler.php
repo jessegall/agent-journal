@@ -11,7 +11,8 @@ use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class SetStartDefaultsHandler implements CommandHandler
 {
-    public function __construct(#[Resolver] private AccountResolver $accountResolver) {}
+    public function __construct(#[Resolver]
+        private AccountResolver $accountResolver) {}
 
     /**
      * A new default account of a driver takes the place of the one before it.

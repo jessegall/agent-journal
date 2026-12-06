@@ -276,8 +276,6 @@ final class ShellReceipt extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The receipts in the order they were made, oldest first.
      *
@@ -288,6 +286,8 @@ final class ShellReceipt extends JournalModel
     {
         $query->orderBy('id');
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * Receipts of every caller whose answer is kept no longer and that are not yet expired, for the prune.

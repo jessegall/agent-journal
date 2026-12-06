@@ -163,8 +163,6 @@ final class Account extends JournalModel implements EventSource
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The accounts in the order of their labels.
      *
@@ -175,6 +173,8 @@ final class Account extends JournalModel implements EventSource
     {
         $query->orderBy('label');
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

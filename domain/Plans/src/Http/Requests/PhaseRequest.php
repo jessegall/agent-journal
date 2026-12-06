@@ -28,7 +28,8 @@ final class PhaseRequest extends TargetFormRequest
     use ReadsPlanFilters;
     use ReadsRouteNumber;
 
-    public function __construct(#[Resolver] private readonly PlanResolver $planResolver) {}
+    public function __construct(#[Resolver]
+        private readonly PlanResolver $planResolver) {}
 
     /**
      * @return array<string, list<string>>

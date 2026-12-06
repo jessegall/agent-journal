@@ -10,7 +10,8 @@ use Domain\Memory\Resolvers\MemoryResolver;
 
 final readonly class FadeMemoriesHandler extends MemoryCommandHandler
 {
-    public function __construct(#[Resolver(lock: true)] private MemoryResolver $memoryResolver) {}
+    public function __construct(#[Resolver(lock: true)]
+        private MemoryResolver $memoryResolver) {}
 
     public function handle(FadeMemoriesCommand $command): void
     {

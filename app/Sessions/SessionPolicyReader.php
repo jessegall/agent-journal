@@ -14,7 +14,8 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class SessionPolicyReader implements SessionPolicyReaderContract
 {
-    public function __construct(#[Resolver] private SessionPolicyResolver $sessionPolicyResolver) {}
+    public function __construct(#[Resolver]
+        private SessionPolicyResolver $sessionPolicyResolver) {}
 
     public function policyFor(string $sessionId): StartPolicy
     {

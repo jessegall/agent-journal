@@ -10,7 +10,8 @@ use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class RenameScriptTemplateHandler implements CommandHandler
 {
-    public function __construct(#[Resolver] private ScriptTemplateResolver $scriptTemplateResolver) {}
+    public function __construct(#[Resolver]
+        private ScriptTemplateResolver $scriptTemplateResolver) {}
 
     public function handle(RenameScriptTemplateCommand $command): void
     {

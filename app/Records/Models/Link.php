@@ -239,8 +239,6 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * Every link with this record on either side.
      *
@@ -251,6 +249,8 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
     {
         $query->touchingKey($record->getMorphClass(), (string) $record->getKey());
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * Every link with the record of this link alias and id on either side.

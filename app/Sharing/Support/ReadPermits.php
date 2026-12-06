@@ -27,7 +27,8 @@ final class ReadPermits
      */
     private readonly Registry $permits;
 
-    public function __construct(#[Resolver] private readonly ShareResolver $shareResolver)
+    public function __construct(#[Resolver]
+        private readonly ShareResolver $shareResolver)
     {
         $this->permits = Registry::replacing(ReadPermitMissing::forReference(...));
     }

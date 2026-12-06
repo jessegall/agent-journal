@@ -20,7 +20,8 @@ final readonly class ClearAgentSkillReads implements Listener
 {
     private const int MOST_READS_AT_ONCE = 100;
 
-    public function __construct(#[Resolver] private SkillReadEntryResolver $skillReadEntryResolver) {}
+    public function __construct(#[Resolver]
+        private SkillReadEntryResolver $skillReadEntryResolver) {}
 
     public function handle(ContextStarted $event): void
     {

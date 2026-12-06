@@ -379,6 +379,7 @@ final class Agent extends JournalModel implements
     {
         return 'agent';
     }
+
     // ----------[ Scopes ]----------
 
     /**

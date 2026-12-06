@@ -13,7 +13,8 @@ use Domain\Sequences\Resolvers\SequenceRunResolver;
  */
 final readonly class CancelSequenceHandler extends SequenceCommandHandler
 {
-    public function __construct(#[Resolver] private SequenceRunResolver $sequenceRunResolver) {}
+    public function __construct(#[Resolver]
+        private SequenceRunResolver $sequenceRunResolver) {}
 
     public function handle(CancelSequenceCommand $command): void
     {

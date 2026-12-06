@@ -16,7 +16,8 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class ShareProposalReader
 {
-    public function __construct(private CurrentActor $actors, #[Resolver] private ShareResolver $shareResolver) {}
+    public function __construct(private CurrentActor $actors, #[Resolver]
+        private ShareResolver $shareResolver) {}
 
     /**
      * @return list<ShareProposalStatus>

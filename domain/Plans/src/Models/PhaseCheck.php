@@ -82,8 +82,6 @@ final class PhaseCheck extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -92,6 +90,8 @@ final class PhaseCheck extends JournalModel
     {
         $query->where('phase_id', $phase->id);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The check recorded from the receipt.

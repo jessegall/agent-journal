@@ -11,7 +11,8 @@ use Domain\Integrations\Resolvers\GithubImportResolver;
 
 final readonly class FailGithubCloneHandler extends IntegrationCommandHandler
 {
-    public function __construct(#[Resolver] private GithubImportResolver $githubImportResolver) {}
+    public function __construct(#[Resolver]
+        private GithubImportResolver $githubImportResolver) {}
 
     /**
      * @throws GithubImportRefused when the clone has ended

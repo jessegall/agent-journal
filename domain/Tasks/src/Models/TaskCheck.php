@@ -153,8 +153,6 @@ final class TaskCheck extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The run's check.
      *
@@ -165,6 +163,8 @@ final class TaskCheck extends JournalModel
     {
         $query->where('process_run_id', $runId);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The task's checks.

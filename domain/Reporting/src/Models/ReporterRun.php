@@ -89,8 +89,6 @@ final class ReporterRun extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -99,6 +97,8 @@ final class ReporterRun extends JournalModel
     {
         $query->where('actor_type', $reporter->actorType())->where('actor_id', $reporter->actorId());
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

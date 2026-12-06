@@ -14,7 +14,8 @@ use Domain\Rules\Resolvers\RuleResolver;
  */
 final readonly class ActiveRuleReader
 {
-    public function __construct(#[Resolver] private RuleResolver $ruleResolver) {}
+    public function __construct(#[Resolver]
+        private RuleResolver $ruleResolver) {}
 
     /**
      * @return list<AgentText>

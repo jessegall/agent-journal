@@ -135,8 +135,6 @@ final class TaskWait extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The waits of the waiting tasks.
      *
@@ -148,6 +146,8 @@ final class TaskWait extends JournalModel
     {
         $query->whereIn('dependent_task_id', $ids);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The waits on the task.

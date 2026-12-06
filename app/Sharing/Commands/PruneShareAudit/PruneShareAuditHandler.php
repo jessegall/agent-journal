@@ -23,7 +23,8 @@ final readonly class PruneShareAuditHandler extends SharingCommandHandler
 {
     private const int MOST_PER_RUN = 100;
 
-    public function __construct(#[Resolver(lock: true)] private ShareAuditResolver $shareAuditResolver) {}
+    public function __construct(#[Resolver(lock: true)]
+        private ShareAuditResolver $shareAuditResolver) {}
 
     public function handle(PruneShareAuditCommand $command): AuditPruning
     {

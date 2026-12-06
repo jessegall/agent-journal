@@ -14,7 +14,8 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class ProvisionLocalProjectHandler implements CommandHandler
 {
-    public function __construct(#[Resolver] private ProjectResolver $projectResolver) {}
+    public function __construct(#[Resolver]
+        private ProjectResolver $projectResolver) {}
 
     public function handle(ProvisionLocalProjectCommand $command): void
     {

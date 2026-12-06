@@ -259,8 +259,6 @@ final class TextUpload extends JournalModel implements ProjectOwned
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -269,6 +267,8 @@ final class TextUpload extends JournalModel implements ProjectOwned
     {
         $query->where('expires_at', '>', CarbonImmutable::now());
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The uploads already sealed.

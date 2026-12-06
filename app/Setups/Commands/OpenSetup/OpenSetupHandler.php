@@ -10,7 +10,8 @@ use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class OpenSetupHandler implements CommandHandler
 {
-    public function __construct(#[Resolver] private SetupRunResolver $setupRunResolver) {}
+    public function __construct(#[Resolver]
+        private SetupRunResolver $setupRunResolver) {}
 
     public function handle(OpenSetupCommand $command): void
     {

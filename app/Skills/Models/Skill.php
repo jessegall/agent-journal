@@ -120,8 +120,6 @@ final class Skill extends JournalModel implements Numbered
         return SkillResource::from($this);
     }
 
-    // ----------[ Accessors ]----------
-
     /**
      * The skill's current revision.
      */
@@ -129,6 +127,8 @@ final class Skill extends JournalModel implements Numbered
     {
         return $this->currentRevision()->firstOrFail();
     }
+
+    // ----------[ Accessors ]----------
 
     /**
      * @return Attribute<SkillKey, never>
@@ -183,8 +183,6 @@ final class Skill extends JournalModel implements Numbered
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * Skills visible in this environment: those of the whole installation and those of the environment itself.
      *
@@ -197,6 +195,8 @@ final class Skill extends JournalModel implements Numbered
             fn (Builder $visible) => $visible->whereNull('environment')->orWhere('environment', $environment),
         );
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The skill of that key.

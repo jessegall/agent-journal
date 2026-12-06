@@ -113,6 +113,7 @@ final readonly class RuleProposalApprover
         $found = $this->readerProofResolver->ofReaderRevisionWithId($readers[0]->readerRevisionId, $readers[0]->proofId)
             ->optional()
             ->resolve();
+
         $matching = $found->filter(fn (ReaderProof $candidate) => $this->provesSameDeclaration($candidate, $declaration));
         $mismatch = ApprovalRefused::proofMismatch($readers[0]->proofId);
         $proof = $matching->getOrThrow($mismatch);

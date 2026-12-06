@@ -34,7 +34,8 @@ final readonly class OutputDockableProvider implements DockableProvider
      */
     public const string DOCK_TYPE = 'process.output';
 
-    public function __construct(#[Resolver] private ProcessRunResolver $processRunResolver) {}
+    public function __construct(#[Resolver]
+        private ProcessRunResolver $processRunResolver) {}
 
     public function requireReadable(DockDefinition $definition, string $id): Dockable
     {

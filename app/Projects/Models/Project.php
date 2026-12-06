@@ -130,8 +130,6 @@ final class Project extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -141,6 +139,8 @@ final class Project extends JournalModel
         $query->whereNotIn('id', ProjectFolder::query()->removedProjectIds())
             ->whereNotIn('id', HostMachineFolder::query()->acrossActors()->removedProjectIds());
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The projects in the order of their label.

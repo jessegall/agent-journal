@@ -21,7 +21,8 @@ use Domain\Documents\Resolvers\ReportResolver;
  */
 final readonly class ReportSummaries implements SummaryProvider
 {
-    public function __construct(#[Resolver] private ReportResolver $reportResolver) {}
+    public function __construct(#[Resolver]
+        private ReportResolver $reportResolver) {}
 
     public function icon(): Icon
     {

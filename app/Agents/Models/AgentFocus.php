@@ -123,8 +123,6 @@ final class AgentFocus extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The focuses on any of the records.
      *
@@ -136,6 +134,8 @@ final class AgentFocus extends JournalModel
     {
         $query->where(fn (Builder $any) => $any->focusedOnAnyOf($records));
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The agent's focus.

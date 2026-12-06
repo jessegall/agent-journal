@@ -122,6 +122,7 @@ final class ShareGatewayConfiguration extends JournalModel
     {
         return ShareGatewayConfigurationResource::from($this);
     }
+
     // ----------[ Answers ]----------
 
     /**
@@ -157,8 +158,6 @@ final class ShareGatewayConfiguration extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -167,6 +166,8 @@ final class ShareGatewayConfiguration extends JournalModel
     {
         $query->whereNull('disabled_at');
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

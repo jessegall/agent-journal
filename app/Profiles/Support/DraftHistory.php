@@ -16,7 +16,8 @@ final readonly class DraftHistory
 {
     private const int EDIT_LIMIT = 25;
 
-    public function __construct(#[Resolver] private ProfileDraftEditResolver $profileDraftEditResolver) {}
+    public function __construct(#[Resolver]
+        private ProfileDraftEditResolver $profileDraftEditResolver) {}
 
     public function translate(ProfileDraft $draft, DraftReplacement $change): DraftReplacement
     {

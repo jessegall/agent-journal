@@ -25,7 +25,8 @@ final class PlanWorkRequest extends DataFormRequest
 {
     use ReadsRouteNumber;
 
-    public function __construct(#[Resolver] private readonly PlanResolver $planResolver) {}
+    public function __construct(#[Resolver]
+        private readonly PlanResolver $planResolver) {}
 
     public function workRoot(): RecordIdentity
     {

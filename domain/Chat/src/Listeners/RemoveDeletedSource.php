@@ -17,7 +17,8 @@ use Domain\Chat\Support\Cards\DockIdentity;
 #[InCommandTransaction]
 final readonly class RemoveDeletedSource implements Listener
 {
-    public function __construct(#[Resolver(lock: true)] private DockEntryResolver $dockEntryResolver) {}
+    public function __construct(#[Resolver(lock: true)]
+        private DockEntryResolver $dockEntryResolver) {}
 
     public function handle(RecordDeleted $fact): void
     {

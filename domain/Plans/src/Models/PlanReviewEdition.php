@@ -150,8 +150,6 @@ final class PlanReviewEdition extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The plan's editions.
      *
@@ -162,6 +160,8 @@ final class PlanReviewEdition extends JournalModel
     {
         $query->where('plan_id', $planId);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The editions in that state.

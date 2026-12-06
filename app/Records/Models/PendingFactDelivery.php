@@ -177,8 +177,6 @@ final class PendingFactDelivery extends Model implements Identifiable, LockingMo
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * Deliveries waiting or held past their claim, due by the moment.
      *
@@ -194,6 +192,8 @@ final class PendingFactDelivery extends Model implements Identifiable, LockingMo
 
         $query->whereIn('status', $waiting)->where('due_at', '<=', $moment);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

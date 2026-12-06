@@ -91,8 +91,6 @@ final class ModuleRuleBundle extends JournalModel implements ProjectOwned
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The approval of exactly this bundle: its module, version and digest.
      *

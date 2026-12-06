@@ -106,8 +106,6 @@ final class ProfileSkill extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The rows that refuse a profile its skill.
      *
@@ -118,6 +116,8 @@ final class ProfileSkill extends JournalModel
     {
         $query->where('access', SkillAccess::None);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

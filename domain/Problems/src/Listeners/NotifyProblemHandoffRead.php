@@ -18,7 +18,8 @@ use Illuminate\Contracts\Events\Dispatcher;
  */
 final readonly class NotifyProblemHandoffRead implements Listener
 {
-    public function __construct(private Dispatcher $events, #[Resolver] private ProblemResolver $problemResolver) {}
+    public function __construct(private Dispatcher $events, #[Resolver]
+        private ProblemResolver $problemResolver) {}
 
     public function handle(MessageRead $event): void
     {

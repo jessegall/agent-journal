@@ -119,8 +119,6 @@ final class SkillReadEntry extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -129,6 +127,8 @@ final class SkillReadEntry extends JournalModel
     {
         $query->where('agent_id', $agentId);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

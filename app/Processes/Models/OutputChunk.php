@@ -85,8 +85,6 @@ final class OutputChunk extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The chunks after the id, in the order of their ids.
      *
@@ -97,6 +95,8 @@ final class OutputChunk extends JournalModel
     {
         $query->where('id', '>', $id)->orderBy('id');
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The chunks stream by stream, each in the order of its offset.

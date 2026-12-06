@@ -109,7 +109,6 @@ final class ResultReceipt extends JournalModel implements ProjectOwned
         return new PublishedResult($this->id, $this->process_run_id, $operation, $this->outcome, $publishedAt);
     }
 
-    // ----------[ Answers ]----------
     // ----------[ Internals ]----------
 
     private function setVerifiedOutput(VerifiedOutput $verified, string $exitPolicyDigest): void

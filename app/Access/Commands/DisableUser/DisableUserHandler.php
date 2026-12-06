@@ -20,7 +20,8 @@ use Generator;
 #[AtomicChildren('Disabling the account includes leaving its inboxes.')]
 final readonly class DisableUserHandler extends AccessCommandHandler
 {
-    public function __construct(#[Resolver] private UserResolver $userResolver) {}
+    public function __construct(#[Resolver]
+        private UserResolver $userResolver) {}
 
     /**
      * @return Generator<int, EndActorInboxParticipationCommand, null, null>

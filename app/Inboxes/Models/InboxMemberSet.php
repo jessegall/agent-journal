@@ -81,8 +81,6 @@ final class InboxMemberSet extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The address the inbox holds.
      *
@@ -93,6 +91,8 @@ final class InboxMemberSet extends JournalModel
     {
         $query->where('inbox_id', $inboxId);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * Only the inbox of the address with this key, as a subquery.

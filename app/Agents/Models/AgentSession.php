@@ -385,8 +385,6 @@ final class AgentSession extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * One row for each agent.
      *
@@ -397,6 +395,8 @@ final class AgentSession extends JournalModel
     {
         $query->groupBy('agent_id');
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

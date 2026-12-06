@@ -233,8 +233,6 @@ final class ProjectWorktree extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * @param  Builder<self>  $query
      */
@@ -243,6 +241,8 @@ final class ProjectWorktree extends JournalModel
     {
         $query->where('project_id', $projectId);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * @param  Builder<self>  $query

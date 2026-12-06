@@ -400,8 +400,6 @@ final class SegmentRun extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The ended segments of a run that no reader assessed yet.
      *
@@ -414,6 +412,8 @@ final class SegmentRun extends JournalModel
             ->where('lifecycle', LifecycleStatus::Ended->value)
             ->whereDoesntHave('assessments');
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The segments of the runs.

@@ -72,8 +72,6 @@ final class ProblemChange extends JournalModel
 
     // ----------[ Queries ]----------
 
-    // ----------[ Scopes ]----------
-
     /**
      * The changes after the cursor, oldest first.
      *
@@ -84,6 +82,8 @@ final class ProblemChange extends JournalModel
     {
         $query->where('sequence', '>', $sequence)->orderBy('sequence');
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * The changes made before the time, which pruning removes.

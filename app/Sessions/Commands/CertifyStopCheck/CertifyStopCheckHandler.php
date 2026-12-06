@@ -10,7 +10,8 @@ use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class CertifyStopCheckHandler implements CommandHandler
 {
-    public function __construct(#[Resolver] private StopCheckResolver $stopCheckResolver) {}
+    public function __construct(#[Resolver]
+        private StopCheckResolver $stopCheckResolver) {}
 
     public function handle(CertifyStopCheckCommand $command): void
     {

@@ -17,7 +17,8 @@ use Domain\Questions\Events\QuestionAnswered;
 #[InCommandTransaction]
 final readonly class ReloadQuestionCard implements Listener
 {
-    public function __construct(#[Resolver] private ChatMessageResolver $chatMessageResolver) {}
+    public function __construct(#[Resolver]
+        private ChatMessageResolver $chatMessageResolver) {}
 
     public function handle(QuestionAnswered $event): void
     {

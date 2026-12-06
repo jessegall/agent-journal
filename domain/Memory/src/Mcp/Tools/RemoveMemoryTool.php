@@ -16,8 +16,8 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive]
 #[Name('memories_remove')]
-#[DispatchesCommand(RemoveMemoryCommand::class)]
 #[Description('Remove one of your memories.')]
+#[DispatchesCommand(RemoveMemoryCommand::class)]
 final class RemoveMemoryTool extends MemoryWriteTool
 {
     protected function writeSchema(JsonSchema $schema): array
