@@ -9,7 +9,10 @@ use Illuminate\Support\Str;
 
 return new class extends Migration
 {
-    private const array SERIES = ['Agent', 'Chat'];
+    private const array SERIES = [
+        'Agent',
+        'Chat',
+    ];
 
     public function up(): void
     {
@@ -33,6 +36,7 @@ return new class extends Migration
                    from agents where name ~ '^Agent [1-9][0-9]{0,13}$')
             ) where record_type = 'Agent'
             SQL);
+
         DB::statement(<<<'SQL'
             update number_groups
             set last_number = greatest(

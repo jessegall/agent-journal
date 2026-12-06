@@ -20,9 +20,7 @@ use Illuminate\Support\Collection;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(ScriptTemplate::class, [
-    AuthenticatedActor::class,
-])]
+#[Scoped(ScriptTemplate::class, [AuthenticatedActor::class])]
 
 final readonly class ChangeSequenceHandler extends SequenceCommandHandler
 {

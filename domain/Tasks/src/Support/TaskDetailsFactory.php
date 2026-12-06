@@ -25,10 +25,7 @@ final readonly class TaskDetailsFactory
     {
         $taskResource = $task->asResource();
 
-        return TaskDetail::from([
-            'revision' => $taskResource->revision,
-            'card' => $task->card($holder, $execution),
-        ]);
+        return TaskDetail::from(['revision' => $taskResource->revision, 'card' => $task->card($holder, $execution)]);
     }
 
     /**

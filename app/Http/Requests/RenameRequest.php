@@ -11,7 +11,11 @@ abstract class RenameRequest extends FormRequest
     /** @return array<string, list<string>> */
     public function rules(): array
     {
-        return ['name' => ['required', 'string', 'max:'.$this->characterLimit()]];
+        return ['name' => [
+            'required',
+            'string',
+            'max:'.$this->characterLimit(),
+        ]];
     }
 
     final public function name(): string

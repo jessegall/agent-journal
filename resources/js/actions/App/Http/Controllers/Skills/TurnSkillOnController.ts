@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Skills\TurnSkillOnController::__invoke
-* @see app/Http/Controllers/Skills/TurnSkillOnController.php:19
+* @see Http/Controllers/Skills/TurnSkillOnController.php:19
 * @route '/skills/{skill}/on'
 */
 const TurnSkillOnController = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ TurnSkillOnController.definition = {
 
 /**
 * @see \App\Http\Controllers\Skills\TurnSkillOnController::__invoke
-* @see app/Http/Controllers/Skills/TurnSkillOnController.php:19
+* @see Http/Controllers/Skills/TurnSkillOnController.php:19
 * @route '/skills/{skill}/on'
 */
 TurnSkillOnController.url = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ TurnSkillOnController.url = (args: { skill: string | number } | [skill: string |
 
 /**
 * @see \App\Http\Controllers\Skills\TurnSkillOnController::__invoke
-* @see app/Http/Controllers/Skills/TurnSkillOnController.php:19
+* @see Http/Controllers/Skills/TurnSkillOnController.php:19
 * @route '/skills/{skill}/on'
 */
 TurnSkillOnController.post = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ TurnSkillOnController.post = (args: { skill: string | number } | [skill: string 
 
 /**
 * @see \App\Http\Controllers\Skills\TurnSkillOnController::__invoke
-* @see app/Http/Controllers/Skills/TurnSkillOnController.php:19
+* @see Http/Controllers/Skills/TurnSkillOnController.php:19
 * @route '/skills/{skill}/on'
 */
 const TurnSkillOnControllerForm = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const TurnSkillOnControllerForm = (args: { skill: string | number } | [skill: st
 
 /**
 * @see \App\Http\Controllers\Skills\TurnSkillOnController::__invoke
-* @see app/Http/Controllers/Skills/TurnSkillOnController.php:19
+* @see Http/Controllers/Skills/TurnSkillOnController.php:19
 * @route '/skills/{skill}/on'
 */
 TurnSkillOnControllerForm.post = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

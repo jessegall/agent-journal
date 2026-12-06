@@ -118,6 +118,7 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
             fn (SequenceStepData $step) => "{$step->title}\nRuns when: {$step->runsWhen}\nDone when: {$step->doneWhen}",
             $sequence->stepList(),
         );
+
         self::assertInstructions($steps);
 
         $this->sequence_id = $sequence->id;

@@ -28,6 +28,7 @@ final readonly class ResourceLimitCatalogue
     public function __construct()
     {
         $minimumCpu = Decimal::parse('1');
+
         $this->agentCpu = DecimalSetting::make(
             'agent_cpu',
             'CPU',
@@ -37,6 +38,7 @@ final readonly class ResourceLimitCatalogue
             minimum: $minimumCpu,
             description: 'Cores one agent may use at most',
         );
+
         $this->agentMemory = IntegerSetting::make(
             'agent_memory',
             'Memory',
@@ -44,6 +46,7 @@ final readonly class ResourceLimitCatalogue
             minimum: 1,
             description: 'Memory one agent may use at most',
         );
+
         $this->journalCpu = DecimalSetting::make(
             'journal_cpu',
             'CPU',
@@ -53,6 +56,7 @@ final readonly class ResourceLimitCatalogue
             minimum: $minimumCpu,
             description: 'Cores the app, database and queue share',
         );
+
         $this->journalMemory = IntegerSetting::make(
             'journal_memory',
             'Memory',
@@ -60,6 +64,7 @@ final readonly class ResourceLimitCatalogue
             minimum: 2,
             description: 'Memory the app, database and queue share',
         );
+
         $this->group = SettingGroup::make(
             self::GROUP,
             'Resource allocation',

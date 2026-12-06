@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Pages\CancelScriptTestController::__invoke
-* @see app/Http/Controllers/Pages/CancelScriptTestController.php:17
+* @see Http/Controllers/Pages/CancelScriptTestController.php:17
 * @route '/scripts/{profile}/runs/{run}/cancel'
 */
 const CancelScriptTestController = (args: { profile: string | number, run: string | number } | [profile: string | number, run: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CancelScriptTestController.definition = {
 
 /**
 * @see \App\Http\Controllers\Pages\CancelScriptTestController::__invoke
-* @see app/Http/Controllers/Pages/CancelScriptTestController.php:17
+* @see Http/Controllers/Pages/CancelScriptTestController.php:17
 * @route '/scripts/{profile}/runs/{run}/cancel'
 */
 CancelScriptTestController.url = (args: { profile: string | number, run: string | number } | [profile: string | number, run: string | number ], options?: RouteQueryOptions) => {
@@ -42,7 +42,7 @@ CancelScriptTestController.url = (args: { profile: string | number, run: string 
 
 /**
 * @see \App\Http\Controllers\Pages\CancelScriptTestController::__invoke
-* @see app/Http/Controllers/Pages/CancelScriptTestController.php:17
+* @see Http/Controllers/Pages/CancelScriptTestController.php:17
 * @route '/scripts/{profile}/runs/{run}/cancel'
 */
 CancelScriptTestController.post = (args: { profile: string | number, run: string | number } | [profile: string | number, run: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -52,7 +52,7 @@ CancelScriptTestController.post = (args: { profile: string | number, run: string
 
 /**
 * @see \App\Http\Controllers\Pages\CancelScriptTestController::__invoke
-* @see app/Http/Controllers/Pages/CancelScriptTestController.php:17
+* @see Http/Controllers/Pages/CancelScriptTestController.php:17
 * @route '/scripts/{profile}/runs/{run}/cancel'
 */
 const CancelScriptTestControllerForm = (args: { profile: string | number, run: string | number } | [profile: string | number, run: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -62,7 +62,7 @@ const CancelScriptTestControllerForm = (args: { profile: string | number, run: s
 
 /**
 * @see \App\Http\Controllers\Pages\CancelScriptTestController::__invoke
-* @see app/Http/Controllers/Pages/CancelScriptTestController.php:17
+* @see Http/Controllers/Pages/CancelScriptTestController.php:17
 * @route '/scripts/{profile}/runs/{run}/cancel'
 */
 CancelScriptTestControllerForm.post = (args: { profile: string | number, run: string | number } | [profile: string | number, run: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

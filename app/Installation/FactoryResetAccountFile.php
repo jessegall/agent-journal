@@ -43,6 +43,7 @@ final readonly class FactoryResetAccountFile
             'sessionKey' => $guard->getName(),
             'csrfToken' => $session->token(),
         ]);
+
         $path = $this->paths->request;
         $sealed = $this->encryption->encrypt($account->toArray());
         $this->files->write($path, $sealed, Permission::OwnerOnly);

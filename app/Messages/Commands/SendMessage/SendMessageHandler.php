@@ -20,7 +20,6 @@ use App\Projects\Contracts\ProjectJoinValidator as ProjectJoinValidatorContract;
 use App\Projects\Exceptions\CrossProjectEdge;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Support\Resolver\Attributes\Lock;
@@ -43,9 +42,6 @@ final readonly class SendMessageHandler implements CommandHandler
 
         #[Lock]
         private InboxResolver $inbox,
-
-        #[Resolver]
-        private InboxMemberResolver $member,
 
         #[Resolver]
         private AgentSessionResolver $session,
@@ -100,11 +96,11 @@ final readonly class SendMessageHandler implements CommandHandler
     {
         $isJournal = $actor->isSameAs(ActorReference::system());
 
-        if (! $isJournal && ! $this->member->isAttached($inboxId, $actor)->resolve()) {
+        $inbox = $this->inbox->one($inboxId)->resolve();
+
+        if (! $isJournal && ! $inbox->hasActiveMember($actor)) {
             throw InboxUnavailable::forActor($inboxId);
         }
-
-        $inbox = $this->inbox->one($inboxId)->resolve();
 
         if (! $isJournal) {
             $this->assertSameProjectAsHolder($this->participants->sender($actor), $inbox);
@@ -141,7 +137,7 @@ final readonly class SendMessageHandler implements CommandHandler
     /** @return Generator<int, AfterCommit, null, void> */
     private function attentionRequests(Inbox $inbox, ActorReference $sender, string $messageId): Generator
     {
-        $recipients = $this->member->attachedTo([$inbox->id], Agent::class)->resolve();
+        $recipients = $inbox->activeActorsOfType(Agent::class);
         $agentIds = array_column($recipients, 'id');
         $running = $this->session->runningAgentIds($agentIds)->resolve();
 

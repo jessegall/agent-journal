@@ -19,11 +19,7 @@ use Generator;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(NumberGroup::class, [
-    new NameScope(NumberedName::Agent->value),
-])]
-
-// ----------[ Class ]----------
+#[Scoped(NumberGroup::class, [new NameScope(NumberedName::Agent->value)])]
 
 /**
  * Starts the agent, then opens the chat between the starter and it, in one transaction.

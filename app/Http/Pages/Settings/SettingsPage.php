@@ -160,7 +160,10 @@ final class SettingsPage extends ListPageLayout
         public readonly SettingsRequest $request,
         #[Hidden, FromContainer(SettingsGroupsResolver::class)]
         public readonly SettingsGroupsResolver $groupReader,
-        #[Resolver(FactoryResetPendingResolver::class, invalidatedBy: [PageData::InstallationUpdate, PageData::Services])]
+        #[Resolver(FactoryResetPendingResolver::class, invalidatedBy: [
+            PageData::InstallationUpdate,
+            PageData::Services,
+        ])]
         public readonly LiveProp|bool|null $factoryResetPending,
         #[Hidden, FromContainer(DomainRegistry::class)]
         public readonly DomainRegistry $domains,

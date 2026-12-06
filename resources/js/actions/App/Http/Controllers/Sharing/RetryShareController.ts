@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Sharing\RetryShareController::__invoke
-* @see app/Http/Controllers/Sharing/RetryShareController.php:20
+* @see Http/Controllers/Sharing/RetryShareController.php:20
 * @route '/sharing/shares/{share}/retry'
 */
 const RetryShareController = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ RetryShareController.definition = {
 
 /**
 * @see \App\Http\Controllers\Sharing\RetryShareController::__invoke
-* @see app/Http/Controllers/Sharing/RetryShareController.php:20
+* @see Http/Controllers/Sharing/RetryShareController.php:20
 * @route '/sharing/shares/{share}/retry'
 */
 RetryShareController.url = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ RetryShareController.url = (args: { share: string | number } | [share: string | 
 
 /**
 * @see \App\Http\Controllers\Sharing\RetryShareController::__invoke
-* @see app/Http/Controllers/Sharing/RetryShareController.php:20
+* @see Http/Controllers/Sharing/RetryShareController.php:20
 * @route '/sharing/shares/{share}/retry'
 */
 RetryShareController.post = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ RetryShareController.post = (args: { share: string | number } | [share: string |
 
 /**
 * @see \App\Http\Controllers\Sharing\RetryShareController::__invoke
-* @see app/Http/Controllers/Sharing/RetryShareController.php:20
+* @see Http/Controllers/Sharing/RetryShareController.php:20
 * @route '/sharing/shares/{share}/retry'
 */
 const RetryShareControllerForm = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const RetryShareControllerForm = (args: { share: string | number } | [share: str
 
 /**
 * @see \App\Http\Controllers\Sharing\RetryShareController::__invoke
-* @see app/Http/Controllers/Sharing/RetryShareController.php:20
+* @see Http/Controllers/Sharing/RetryShareController.php:20
 * @route '/sharing/shares/{share}/retry'
 */
 RetryShareControllerForm.post = (args: { share: string | number } | [share: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
