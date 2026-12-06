@@ -6,21 +6,21 @@ namespace Domain\Plans\Http\Support;
 
 use App\Http\Contracts\RecordHolderLabel;
 use App\Support\Data\RecordIdentity;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Models\Phase;
+use Domain\Plans\Resolvers\PhaseResolver;
 
 /**
  * The plan a task belongs to, read from the phase that holds it, labelled as the task's reader names it.
  */
 final readonly class PlanOfTask implements RecordHolderLabel
 {
+    public function __construct(#[Resolver] private PhaseResolver $phaseResolver) {}
+
     public function labelOf(RecordIdentity $record): string|null
     {
-        $phase = Phase::query()->holdingTask($record->id)->withPlan()->first();
+        $phase = $this->phaseResolver->holdingTask($record->id)->optional()->resolve();
 
-        if ($phase === null) {
-            return null;
-        }
-
-        return "plan {$phase->plan->number}";
+        return $phase->map(static fn (Phase $holder) => "plan {$holder->plan->number}")->getOrElse(null);
     }
 }

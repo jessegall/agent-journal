@@ -11,6 +11,7 @@ use Domain\Plans\Exceptions\TaskAlreadyInAPhase;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseTask;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Resolvers\PhaseTaskResolver;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Tasks\Contracts\TaskProgressCounter;
 
@@ -25,6 +26,8 @@ final readonly class PlanStructureEditor
         private PlanReviewChecks $approvals,
         #[Resolver]
         private PlanResolver $planResolver,
+        #[Resolver]
+        private PhaseTaskResolver $phaseTaskResolver,
     ) {}
 
     public function addPhase(Plan $plan, string $title): Phase
@@ -51,7 +54,7 @@ final readonly class PlanStructureEditor
         $phase->refresh();
         $this->assertTasksUnassigned($ids);
 
-        $next = PhaseTask::query()->ofPhase($phase->id)->count() + 1;
+        $next = $this->phaseTaskResolver->countInPhase($phase->id)->resolve() + 1;
 
         foreach ($ids as $offset => $taskId) {
             PhaseTask::create($phase, $taskId, $next + $offset);

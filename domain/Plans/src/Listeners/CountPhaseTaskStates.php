@@ -9,6 +9,7 @@ use App\Bus\Contracts\Events\Listener;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Plans\Support\Plan\PlanProgressCount;
 use Domain\Tasks\Contracts\TaskStateEvent;
@@ -21,7 +22,12 @@ use Domain\Tasks\Contracts\TaskStateEvent;
 #[InCommandTransaction]
 final readonly class CountPhaseTaskStates implements Listener
 {
-    public function __construct(#[Resolver(lock: true)] private PlanResolver $planResolver) {}
+    public function __construct(
+        #[Resolver(lock: true)]
+        private PlanResolver $planResolver,
+        #[Resolver]
+        private PhaseResolver $phaseResolver,
+    ) {}
 
     public function handle(TaskStateEvent $event): void
     {
@@ -38,7 +44,7 @@ final readonly class CountPhaseTaskStates implements Listener
         }
 
         $plan = $this->planResolver->structure((string) $planId)->one()->resolve();
-        $phase = Phase::query()->holdingTask($event->taskId)->sole();
+        $phase = $this->phaseResolver->holdingTask($event->taskId)->one()->resolve();
 
         $phase->recordProgress(PlanProgressCount::afterMove($phase->progress, $event->previousStatus, $enteredState));
         $plan->recordProgress(PlanProgressCount::afterMove($plan->progress, $event->previousStatus, $enteredState));

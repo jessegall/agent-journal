@@ -36,6 +36,7 @@ use PhpOption\Option;
  * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> forId(string $id)
  * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> byId(string $id)
  * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> numbered(int $number)
+ * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> blockedLongestFirst(int $limit)
  */
 class TaskResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -152,5 +153,33 @@ class TaskResolver extends ModelResolver implements ResolvesRecordsContract
     protected static function scopeNumbered(int $number): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->numberedInJournal($number));
+    }
+
+    /**
+     * How many tasks finished since the moment.
+     *
+     * @return TaskResolver<int>
+     */
+    public static function finishedCountSince(CarbonImmutable $since): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readFinishedCountSince($query, $since));
+    }
+
+    /**
+     * @param  JournalBuilder<Task>  $query
+     */
+    private static function readFinishedCountSince(JournalBuilder $query, CarbonImmutable $since): int
+    {
+        return $query->finishedSince($since)->count();
+    }
+
+    /**
+     * The blocked tasks, the longest blocked first, at most the limit.
+     *
+     * @return ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
+     */
+    protected static function scopeBlockedLongestFirst(int $limit): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->blockedLongestFirst()->limit($limit));
     }
 }

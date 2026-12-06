@@ -102,4 +102,22 @@ class PhaseTaskResolver extends ModelResolver implements ResolvesRecordsContract
             ->map(fn (mixed $taskId) => (string) $taskId)
             ->all();
     }
+
+    /**
+     * How many tasks the phase holds.
+     *
+     * @return PhaseTaskResolver<int>
+     */
+    public static function countInPhase(string $phaseId): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readCountInPhase($query, $phaseId));
+    }
+
+    /**
+     * @param  JournalBuilder<PhaseTask>  $query
+     */
+    private static function readCountInPhase(JournalBuilder $query, string $phaseId): int
+    {
+        return $query->ofPhase($phaseId)->count();
+    }
 }

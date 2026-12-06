@@ -6,12 +6,13 @@ namespace Domain\Tasks\Support\Mcp;
 
 use App\Mcp\Data\ToolResult;
 use App\Shell\Enums\ReadView;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Contracts\TaskActivityRepository;
 use Domain\Tasks\Contracts\TaskRepository;
 use Domain\Tasks\Dtos\TaskLogLine;
 use Domain\Tasks\Dtos\TaskLogLocation;
 use Domain\Tasks\Exceptions\TaskLocationUnavailable;
-use Domain\Tasks\Models\TaskLogEntry;
+use Domain\Tasks\Resolvers\TaskLogEntryResolver;
 
 /**
  * One log line of a task, as search opened it, with the lines just before and after it. The task is read through
@@ -29,6 +30,8 @@ final readonly class TaskLogReadResult
     public function __construct(
         private TaskRepository $tasks,
         private TaskActivityRepository $log,
+        #[Resolver]
+        private TaskLogEntryResolver $taskLogEntryResolver,
     ) {}
 
     /**
@@ -37,11 +40,8 @@ final readonly class TaskLogReadResult
     public function read(string $taskId, string $entryId): ToolResult
     {
         $task = $this->tasks->details($taskId, ReadView::Summary);
-        $entry = TaskLogEntry::query()->ofTask($taskId)->whereKey($entryId)->first();
-
-        if (! $entry instanceof TaskLogEntry) {
-            throw TaskLocationUnavailable::make();
-        }
+        $unavailable = TaskLocationUnavailable::make();
+        $entry = $this->taskLogEntryResolver->ofTaskWithId($taskId, $entryId)->refusing($unavailable)->one()->resolve();
 
         $line = $entry->line;
 

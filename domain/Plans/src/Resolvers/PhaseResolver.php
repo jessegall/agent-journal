@@ -32,6 +32,7 @@ use PhpOption\Option;
  * @implements ResolvesRecordsContract<Phase>
  *
  * @method static ScopedRecords<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>> numberedInPlanId(string $planId, int $number)
+ * @method static ScopedRecords<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>> holdingTask(string $taskId)
  */
 class PhaseResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -99,5 +100,15 @@ class PhaseResolver extends ModelResolver implements ResolvesRecordsContract
     private static function readHeadingsIn(JournalBuilder $query, string $planId, int $after, int $limit): EloquentCollection
     {
         return $query->ofPlan($planId)->numberedAfter($after)->inNumberOrder()->limit($limit)->get();
+    }
+
+    /**
+     * The phase that holds the task, with its plan.
+     *
+     * @return ScopedRecords<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>>
+     */
+    protected static function scopeHoldingTask(string $taskId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->holdingTask($taskId)->withPlan());
     }
 }
