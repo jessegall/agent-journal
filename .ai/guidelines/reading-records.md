@@ -70,3 +70,12 @@ Entity
 
 - A page prop's resolver is built through `ResolverFactory` with the page's entry, `page.selection` and `page.pagination`, and who is signed in.
 - A state's event method may take resolvers after its event: `onSessionProjectAdmitted(SessionProjectAdmitted $event, SessionProjectResolver & RecordResolver $admission)`. The engine builds them for that event (the `event` entry), inside the scopes the state class and the parameter declare.
+
+## The shape rules a test holds
+
+`tests/Architecture/ResolverShapeTest.php` judges every model resolver and every class that uses one. What breaks a rule today is in its baseline, which only shrinks: a new class follows every rule from its first line.
+
+- Injected: the parameter names its shape (`ProjectFolderResolver & CollectionResolver $folders`), carries no `#[Resolver]` attribute, is a promoted constructor property in a bus handler, and has no `Resolver` in its name. `#[Locked]` stands only on a model resolver property.
+- Used: a class calls only the resolver's own narrowings that take nothing (`removed()`), `resolve()` and `exists()`. It calls no maker (`oneById`, `forProject(...)`, `locked()`, `refusing()`, `optional()`), no static read on a resolver, no `withScope(fn ...)` and no `withoutScope(...)`, and lowers no id before a read. A property that needs other scopes states its own `#[Scoped([...])]` list.
+- Defined: a resolver has no method that takes a context a scope gives (a project, agent, session or actor id, an `ActorReference`, `User`, `Agent`, `Project` or `AgentSession`), no narrowing with an argument, no name with a lock or purpose word (`locked`, `forUpdate`, `keyShared`) or `of`, and no `restrictTo...` method.
+

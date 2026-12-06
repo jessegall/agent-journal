@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Fixtures\ResolverShapes;
+
+use App\Actors\ActorReference;
+use App\Support\Resolver\ModelResolver;
+
+/**
+ * A model resolver that breaks each definition rule once, beside a rightly shaped narrowing.
+ */
+abstract class NoteRecordResolver extends ModelResolver
+{
+    public function removed(): static
+    {
+        return $this;
+    }
+
+    public static function ownedBy(ActorReference $owner): static
+    {
+        return static::locking();
+    }
+
+    public function titled(string $title): static
+    {
+        return $this;
+    }
+
+    public static function lockedForEditing(): static
+    {
+        return static::locking();
+    }
+
+    public function restrictToOwner(): static
+    {
+        return $this;
+    }
+}

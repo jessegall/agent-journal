@@ -1,0 +1,264 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use PhpParser\Node;
+use PhpParser\Node\Arg;
+use PhpParser\Node\Attribute;
+use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\NullsafeMethodCall;
+use PhpParser\Node\Expr\PropertyFetch;
+use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\IntersectionType;
+use PhpParser\Node\Name;
+use PhpParser\Node\Param;
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Property;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
+
+/**
+ * What a file's classes say about resolvers, for the resolver shape rules to judge: each typed parameter and property,
+ * each call made on one, each static call, each scope call and each method a class declares. The scan names every class
+ * it meets; which of them is a model resolver is decided where the rules are judged.
+ *
+ * @phpstan-type TypedValue array{fact: 'typed', class: string, line: int, method: string, name: string, place: string, types: list<string>, isIntersection: bool, attributes: list<string>}
+ * @phpstan-type CallOnValue array{fact: 'call', class: string, line: int, method: string, name: string, called: string, arguments: int, isLowercased: bool}
+ * @phpstan-type StaticCallOn array{fact: 'static', class: string, line: int, target: string, called: string, isLowercased: bool}
+ * @phpstan-type ScopeCall array{fact: 'scope', class: string, line: int, called: string}
+ * @phpstan-type DeclaredMethod array{fact: 'method', class: string, line: int, name: string, isPublic: bool, isStatic: bool, parameters: list<array{name: string, types: list<string>}>}
+ *
+ * @implements FileScan<TypedValue|CallOnValue|StaticCallOn|ScopeCall|DeclaredMethod>
+ */
+final readonly class ResolverShapeScan implements FileScan
+{
+    private const array SCOPE_CALLS = ['withScope', 'withoutScope'];
+
+    private const array LOWERCASING = ['strtolower', 'mb_strtolower'];
+
+    public function key(): string
+    {
+        return 'resolver-shapes-1';
+    }
+
+    public function resultsIn(ParsedFile $file): array
+    {
+        $facts = [];
+
+        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+            array_push($facts, ...$this->factsOf($class));
+        }
+
+        return $facts;
+    }
+
+    /**
+     * @return list<TypedValue|CallOnValue|StaticCallOn|ScopeCall|DeclaredMethod>
+     */
+    private function factsOf(Class_ $class): array
+    {
+        $name = $class->namespacedName?->toString() ?? '';
+        $facts = [];
+
+        foreach ($class->getProperties() as $property) {
+            array_push($facts, ...$this->propertyFacts($name, $property));
+        }
+
+        foreach ($class->getMethods() as $method) {
+            $facts[] = $this->declared($name, $method);
+            array_push($facts, ...$this->parameterFacts($name, $method));
+            array_push($facts, ...$this->callFacts($name, $method));
+        }
+
+        return $facts;
+    }
+
+    /**
+     * @return list<TypedValue>
+     */
+    private function propertyFacts(string $class, Property $property): array
+    {
+        $facts = [];
+
+        foreach ($property->props as $item) {
+            $facts[] = self::typed($class, '', $item->name->toString(), 'property', $property->type, $property->attrGroups, $property->getStartLine());
+        }
+
+        return $facts;
+    }
+
+    /**
+     * @return list<TypedValue>
+     */
+    private function parameterFacts(string $class, ClassMethod $method): array
+    {
+        $facts = [];
+        $methodName = $method->name->toString();
+
+        foreach ($method->params as $param) {
+            $place = $param->flags !== 0 ? 'promoted' : 'parameter';
+            $facts[] = self::typed($class, $methodName, self::parameterName($param), $place, $param->type, $param->attrGroups, $param->getStartLine());
+        }
+
+        return $facts;
+    }
+
+    /**
+     * @return list<CallOnValue|StaticCallOn|ScopeCall>
+     */
+    private function callFacts(string $class, ClassMethod $method): array
+    {
+        $facts = [];
+        $methodName = $method->name->toString();
+
+        foreach (new NodeFinder()->find($method->stmts ?? [], self::isNamedCall(...)) as $call) {
+            /** @var MethodCall|NullsafeMethodCall|StaticCall $call */
+            $called = self::identifierOf($call->name);
+
+            if (in_array($called, self::SCOPE_CALLS, true)) {
+                $facts[] = ['fact' => 'scope', 'class' => $class, 'line' => $call->getStartLine(), 'called' => $called];
+            }
+
+            if ($call instanceof StaticCall) {
+                if ($call->class instanceof Name) {
+                    $facts[] = ['fact' => 'static', 'class' => $class, 'line' => $call->getStartLine(), 'target' => $call->class->toString(), 'called' => $called, 'isLowercased' => self::isLowercased($call->getArgs())];
+                }
+
+                continue;
+            }
+
+            $root = self::rootValueOf($call);
+
+            if ($root !== '') {
+                $facts[] = ['fact' => 'call', 'class' => $class, 'line' => $call->getStartLine(), 'method' => $methodName, 'name' => $root, 'called' => $called, 'arguments' => count($call->getArgs()), 'isLowercased' => self::isLowercased($call->getArgs())];
+            }
+        }
+
+        return $facts;
+    }
+
+    /**
+     * @return DeclaredMethod
+     */
+    private function declared(string $class, ClassMethod $method): array
+    {
+        $parameters = [];
+
+        foreach ($method->params as $param) {
+            $parameters[] = ['name' => self::parameterName($param), 'types' => self::typeNames($param->type)];
+        }
+
+        return ['fact' => 'method', 'class' => $class, 'line' => $method->getStartLine(), 'name' => $method->name->toString(), 'isPublic' => $method->isPublic(), 'isStatic' => $method->isStatic(), 'parameters' => $parameters];
+    }
+
+    /**
+     * @param  array<Node\AttributeGroup>  $groups
+     * @return TypedValue
+     */
+    private static function typed(string $class, string $method, string $name, string $place, Node|null $type, array $groups, int $line): array
+    {
+        return ['fact' => 'typed', 'class' => $class, 'line' => $line, 'method' => $method, 'name' => $name, 'place' => $place, 'types' => self::typeNames($type), 'isIntersection' => $type instanceof IntersectionType, 'attributes' => self::attributeNames($groups)];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function typeNames(Node|null $type): array
+    {
+        if ($type === null) {
+            return [];
+        }
+
+        $names = array_map(self::nameOf(...), new NodeFinder()->findInstanceOf([$type], Name::class));
+
+        return array_values(array_unique($names));
+    }
+
+    /**
+     * @param  array<Node\AttributeGroup>  $groups
+     * @return list<string>
+     */
+    private static function attributeNames(array $groups): array
+    {
+        $names = [];
+
+        foreach ($groups as $group) {
+            array_push($names, ...array_map(self::attributeName(...), $group->attrs));
+        }
+
+        return $names;
+    }
+
+    private static function attributeName(Attribute $attribute): string
+    {
+        return $attribute->name->toString();
+    }
+
+    private static function nameOf(Name $name): string
+    {
+        return $name->toString();
+    }
+
+    private static function parameterName(Param $param): string
+    {
+        return $param->var instanceof Variable && is_string($param->var->name) ? $param->var->name : '';
+    }
+
+    private static function isNamedCall(Node $node): bool
+    {
+        $isCall = $node instanceof MethodCall || $node instanceof NullsafeMethodCall || $node instanceof StaticCall;
+
+        return $isCall && $node->name instanceof Identifier && ! $node->isFirstClassCallable();
+    }
+
+    private static function identifierOf(Node $name): string
+    {
+        return $name instanceof Identifier ? $name->toString() : '';
+    }
+
+    /**
+     * The value a call chain starts from: this.name for a property of the class, the name for a local value, or nothing.
+     */
+    private static function rootValueOf(Expr $call): string
+    {
+        $value = $call;
+
+        while ($value instanceof MethodCall || $value instanceof NullsafeMethodCall) {
+            $value = $value->var;
+        }
+
+        if ($value instanceof PropertyFetch && $value->var instanceof Variable && $value->var->name === 'this' && $value->name instanceof Identifier) {
+            return 'this.'.$value->name->toString();
+        }
+
+        return $value instanceof Variable && is_string($value->name) && $value->name !== 'this' ? $value->name : '';
+    }
+
+    /**
+     * Whether an argument lowers its value's case before the read, such as strtolower($id) or Str::lower($id).
+     *
+     * @param  array<Arg>  $arguments
+     */
+    private static function isLowercased(array $arguments): bool
+    {
+        return new NodeFinder()->findFirst($arguments, self::isLowercasing(...)) !== null;
+    }
+
+    private static function isLowercasing(Node $node): bool
+    {
+        if ($node instanceof FuncCall && $node->name instanceof Name) {
+            return in_array(strtolower($node->name->toString()), self::LOWERCASING, true);
+        }
+
+        return $node instanceof StaticCall && $node->class instanceof Name && str_ends_with($node->class->toString(), 'Str')
+            && $node->name instanceof Identifier && $node->name->toString() === 'lower';
+    }
+}
