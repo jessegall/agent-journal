@@ -8,6 +8,7 @@ use App\Accounts\AccountSignInService;
 use App\Accounts\Models\SignInAttempt;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Accounts\SignInAttemptResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 
 final readonly class CancelSignInHandler implements CommandHandler
@@ -19,7 +20,7 @@ final readonly class CancelSignInHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind, Lock]
         private SignInAttemptResolver $attempt,
 
         // ----------[ Dependencies ]----------
@@ -30,12 +31,12 @@ final readonly class CancelSignInHandler implements CommandHandler
 
     public function handle(CancelSignInCommand $command): void
     {
-        $this->signIns->withinAttempt($command->attemptId, fn () => $this->cancelLive($command->attemptId));
+        $this->signIns->withinAttempt($command->attemptId, $this->cancelLive(...));
     }
 
-    private function cancelLive(string $attemptId): void
+    private function cancelLive(): void
     {
-        $attempt = $this->attempt->one($attemptId)->resolve();
+        $attempt = $this->attempt->resolve();
 
         if ($attempt->isLive()) {
             $this->signIns->cancel($attempt);
