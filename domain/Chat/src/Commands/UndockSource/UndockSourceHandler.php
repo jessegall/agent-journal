@@ -4,25 +4,37 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\UndockSource;
 
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
-use Domain\Chat\Models\DockEntry;
-use Domain\Chat\Resolvers\DockEntryResolver;
+use Domain\Chat\Models\Chat;
+use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Support\DockRequestCheck;
 
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(Chat::class, new PredicateScope('notRemoving'))]
+
+/**
+ * Takes the source out of the chat's dock; an entry that is not there, or docks another source, is answered as
+ * unavailable.
+ */
 final readonly class UndockSourceHandler extends ChatCommandHandler
 {
     /**
-     * @param  DockEntryResolver<DockEntry>  $entry
+     * @param  ChatResolver<Chat>  $chat
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
-        private DockEntryResolver $entry,
+        #[Bind('inboxId'), Lock, Load('activeMembers')]
+        private ChatResolver $chat,
 
         // ----------[ Dependencies ]----------
 
@@ -30,24 +42,18 @@ final readonly class UndockSourceHandler extends ChatCommandHandler
 
     ) {}
 
-    /**
-     * Removes the entry when it docks that source in this chat; any other id is answered as nothing to
-     * act on, without saying why.
-     */
     public function handle(UndockSourceCommand $command): DockResult
     {
-        $inbox = $this->requests->lockedInbox($command->chat);
-        $source = $command->source;
-        $this->requests->assertReadable($source);
-        $found = $this->entry->inInboxWithIdForSource($inbox, $command->entryId, $source)->optional()->resolve();
+        $chat = $this->chat->resolve();
+        $chat->assertAttached($command->actor());
+        $this->requests->assertReadable($command->source);
+        $docked = $chat->dockEntryOf($command->source);
 
-        if ($found->isEmpty()) {
+        if ($docked->isEmpty() || $docked->get()->id !== $command->entryId) {
             return DockResult::unavailable();
         }
 
-        $entry = $found->get();
-
-        $entry->remove();
+        $docked->get()->remove();
 
         return DockResult::of(DockOutcome::Removed, $command->entryId);
     }

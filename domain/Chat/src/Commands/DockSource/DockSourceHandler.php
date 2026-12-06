@@ -4,25 +4,38 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\DockSource;
 
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
+use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\DockEntry;
-use Domain\Chat\Resolvers\DockEntryResolver;
+use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Support\DockRequestCheck;
 
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(Chat::class, new PredicateScope('notRemoving'))]
+
+/**
+ * Docks the source in the chat, or answers the entry it has there already; the locked chat keeps two docks of one
+ * source to one row.
+ */
 final readonly class DockSourceHandler extends ChatCommandHandler
 {
     /**
-     * @param  DockEntryResolver<DockEntry>  $entry
+     * @param  ChatResolver<Chat>  $chat
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
-        private DockEntryResolver $entry,
+        #[Bind('inboxId'), Lock, Load('activeMembers')]
+        private ChatResolver $chat,
 
         // ----------[ Dependencies ]----------
 
@@ -30,32 +43,19 @@ final readonly class DockSourceHandler extends ChatCommandHandler
 
     ) {}
 
-    /**
-     * Docks the source, or answers the entry it has there already; the locked chat keeps two docks of
-     * one source to one row.
-     */
     public function handle(DockSourceCommand $command): DockResult
     {
-        $inbox = $this->requests->lockedInbox($command->chat);
-        $source = $command->source;
-        $this->requests->assertReadable($source, $command->presentation);
-        $found = $this->entry->inInboxForSource($inbox, $source)->optional()->resolve();
+        $chat = $this->chat->resolve();
+        $chat->assertAttached($command->actor());
+        $this->requests->assertReadable($command->source, $command->presentation);
+        $docked = $chat->dockEntryOf($command->source);
 
-        if ($found->isDefined()) {
-            $existing = $found->get();
-
-            return DockResult::of(DockOutcome::Present, $existing->id);
+        if ($docked->isDefined()) {
+            return DockResult::of(DockOutcome::Present, $docked->get()->id);
         }
 
-        $sourceOwner = $this->requests->ownerOf($source);
-
-        $entry = DockEntry::create(
-            $inbox,
-            $source,
-            $sourceOwner,
-            $command->presentation,
-            $command->actor(),
-        );
+        $owner = $this->requests->ownerOf($command->source);
+        $entry = DockEntry::create($chat, $command->source, $owner, $command->presentation, $command->actor());
 
         return DockResult::of(DockOutcome::Added, $entry->id);
     }

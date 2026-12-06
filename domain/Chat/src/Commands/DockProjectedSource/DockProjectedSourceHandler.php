@@ -4,35 +4,30 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\DockProjectedSource;
 
-use App\Inboxes\Models\Inbox;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
-use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Dtos\DockDefinition;
 use Domain\Chat\Exceptions\DockSourceUnavailable;
+use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\DockEntry;
-use Domain\Chat\Resolvers\DockEntryResolver;
+use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
 final readonly class DockProjectedSourceHandler extends ChatCommandHandler
 {
     /**
-     * @param  InboxResolver<Inbox>  $inbox
-     * @param  DockEntryResolver<DockEntry>  $entry
+     * @param  ChatResolver<Chat>  $chat
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('chatId'), Lock]
-        private InboxResolver $inbox,
-
-        #[Lock]
-        private DockEntryResolver $entry,
+        #[Bind, Lock]
+        private ChatResolver $chat,
 
     ) {}
 
@@ -41,19 +36,17 @@ final readonly class DockProjectedSourceHandler extends ChatCommandHandler
      */
     public function handle(DockProjectedSourceCommand $command): string
     {
-        $inbox = $this->inbox->resolve();
-        $found = $this->entry->inInboxForSource($inbox, $command->source)->optional()->resolve();
+        $chat = $this->chat->resolve();
+        $docked = $chat->dockEntryOf($command->source);
 
-        if ($found->isDefined()) {
-            $existing = $found->get();
-
-            return $existing->id;
+        if ($docked->isDefined()) {
+            return $docked->get()->id;
         }
 
         $owner = $this->ownerOf($command->source);
         $presentation = DockDefinition::DEFAULT_PRESENTATION;
 
-        return DockEntry::create($inbox, $command->source, $owner, $presentation, $command->assignedBy)->id;
+        return DockEntry::create($chat, $command->source, $owner, $presentation, $command->assignedBy)->id;
     }
 
     /**

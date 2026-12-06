@@ -26,7 +26,7 @@ final readonly class UndockSourceCommand extends ChatCommand
     public DockIdentity $source;
 
     public function __construct(
-        public string|null $chat,
+        public string $inboxId,
         public string $entryId,
         Identifiable $source,
     ) {
