@@ -22,23 +22,37 @@ use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Support\ChatCatalogue;
 use Generator;
 
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(AgentRestart::class, [
+    new IdScope(new EntryValue('command.restartId')),
+])]
+
+// ----------[ Class ]----------
+
 /**
  * Docks the restart in the chat of whoever asked it with the agent, and records its chat mark in the same transaction,
  * so the chat never shows one without the other; with no such chat nothing is shown.
  */
+
 #[AtomicChildren('The docked restart and its chat mark are shown together.')]
-#[Scoped(AgentRestart::class, [new IdScope(new EntryValue('command.restartId'))])]
 final readonly class DockRestartHandler extends ChatCommandHandler
 {
     /**
-     * @param  AgentRestartResolver<AgentRestart>  $agentRestart
+     * @param  AgentRestartResolver<AgentRestart>  $restart
      */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
+        private AgentRestartResolver $restart,
+
+        // ----------[ Dependencies ]----------
+
         private ChatCatalogue $chats,
         private CurrentActor $actors,
-        #[Locked]
-        #[ResolvesAs(ModelResolver::ONE)]
-        private AgentRestartResolver $agentRestart,
+
     ) {}
 
     /**
@@ -46,7 +60,7 @@ final readonly class DockRestartHandler extends ChatCommandHandler
      */
     public function handle(DockRestartCommand $command): Generator
     {
-        $restart = $this->agentRestart->resolve();
+        $restart = $this->restart->resolve();
         $agent = ActorReference::forAgent($restart->agent_id);
         $existing = $this->chats->existingOf([$this->actors->actor(), $agent]);
 

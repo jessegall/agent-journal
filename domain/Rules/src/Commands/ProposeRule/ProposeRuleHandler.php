@@ -15,15 +15,26 @@ use Domain\Rules\Models\Rule;
 use Domain\Rules\Resolvers\RuleResolver;
 use PhpOption\Option;
 
-#[Scoped(Rule::class, [new IdScope(new EntryValue('command.replacedRuleId'))])]
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(Rule::class, [
+    new IdScope(new EntryValue('command.replacedRuleId')),
+])]
+
+// ----------[ Class ]----------
+
 final readonly class ProposeRuleHandler extends RuleCommandHandler
 {
     /**
-     * @param  RuleResolver<Option<Rule>>  $replacedRule
+     * @param  RuleResolver<Option<Rule>>  $rule
      */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[ResolvesAs(ModelResolver::OPTION)]
-        private RuleResolver $replacedRule,
+        private RuleResolver $rule,
+
     ) {}
 
     /**
@@ -31,7 +42,7 @@ final readonly class ProposeRuleHandler extends RuleCommandHandler
      */
     public function handle(ProposeRuleCommand $command): string
     {
-        if ($command->replacesRuleId !== null && ! $this->replacedRule->exists()) {
+        if ($command->replacesRuleId !== null && ! $this->rule->exists()) {
             throw RuleMissing::withId($command->replacesRuleId);
         }
 

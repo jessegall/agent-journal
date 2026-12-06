@@ -18,18 +18,31 @@ use Domain\Plans\Models\PlanReviewEdition;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Plans\Resolvers\PlanReviewEditionResolver;
 
-#[Scoped(Plan::class, [new IdScope(new EntryValue('command.planId'))])]
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(Plan::class, [
+    new IdScope(new EntryValue('command.planId')),
+])]
+
+// ----------[ Class ]----------
+
 final readonly class RequestPlanReviewHandler extends PlanCommandHandler
 {
     /**
      * @param  PlanResolver<Plan>  $plan
      */
     public function __construct(
-        #[Locked]
-        #[ResolvesAs(ModelResolver::ONE)]
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
         private PlanResolver $plan,
+
+        // ----------[ Dependencies ]----------
+
         #[Resolver]
         private PlanReviewEditionResolver $planReviewEditionResolver,
+
     ) {}
 
     /**

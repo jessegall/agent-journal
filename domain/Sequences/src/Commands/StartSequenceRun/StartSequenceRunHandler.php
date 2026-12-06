@@ -18,16 +18,27 @@ use Domain\Sequences\Models\SequenceRun;
 use Domain\Sequences\Resolvers\SequenceResolver;
 use Generator;
 
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(Sequence::class, [
+    new IdScope(new EntryValue('command.sequenceId')),
+])]
+
+// ----------[ Class ]----------
+
 #[AtomicChildren('A sequence run is recorded only when it starts.')]
-#[Scoped(Sequence::class, [new IdScope(new EntryValue('command.sequenceId'))])]
 final readonly class StartSequenceRunHandler extends SequenceCommandHandler
 {
     /**
      * @param  SequenceResolver<Sequence>  $sequence
      */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[ResolvesAs(ModelResolver::ONE)]
         private SequenceResolver $sequence,
+
     ) {}
 
     /** @return Generator<int, StartSequenceCommand, mixed, string> */

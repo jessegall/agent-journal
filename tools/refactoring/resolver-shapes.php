@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\NodeFinder;
+use Tests\Architecture\Support\ParameterTypeWriter;
 use Tests\Architecture\Support\ResolverShapeRule;
 use Tests\Architecture\Support\ResolverShapeScan;
 use Tests\Support\ScanCache\ParsedFile;
@@ -134,10 +135,9 @@ function writeDocumentedTypes(string $root): int
         $code = $parsed->code;
 
         foreach (array_reverse(new NodeFinder()->findInstanceOf($parsed->statements, ClassMethod::class)) as $method) {
-            foreach (wrongDocumentedTypes($scan->resultsIn($parsed), $method) as $name => $type) {
-                $code = withParameterType($code, $method, $name, $type);
-                $written++;
-            }
+            $wrong = wrongDocumentedTypes($scan->resultsIn($parsed), $method);
+            $code = ParameterTypeWriter::write($code, $method, $wrong);
+            $written += count($wrong);
         }
 
         if ($code !== $parsed->code) {
@@ -175,27 +175,4 @@ function wrongDocumentedTypes(array $facts, ClassMethod $method): array
     }
 
     return $wrong;
-}
-
-/**
- * The code with the method's doc comment giving the parameter this type: its line replaced, added to the comment, or
- * a comment written above a method that has none.
- */
-function withParameterType(string $code, ClassMethod $method, string $name, string $type): string
-{
-    $line = "     * @param  {$type}  \${$name}\n";
-    $comment = $method->getDocComment();
-
-    if ($comment === null) {
-        $start = (int) strrpos(substr($code, 0, $method->getStartFilePos()), "\n") + 1;
-
-        return substr($code, 0, $start)."    /**\n{$line}     */\n".substr($code, $start);
-    }
-
-    $text = $comment->getText();
-    $pattern = '/^ *\* @param\s+.+?\s+\$'.preg_quote($name, '/').'(?:[ \t][^\n]*)?\n/m';
-    $replaced = preg_replace($pattern, $line, $text, 1, $count);
-    $added = $count === 1 ? (string) $replaced : substr($text, 0, (int) strrpos($text, '     */')).$line.'     */';
-
-    return substr($code, 0, $comment->getStartFilePos()).$added.substr($code, $comment->getEndFilePos() + 1);
 }

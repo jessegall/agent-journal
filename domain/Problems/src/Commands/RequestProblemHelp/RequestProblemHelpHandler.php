@@ -25,25 +25,39 @@ use Domain\Problems\Resolvers\ProblemResolver;
 use Domain\Problems\Support\ProblemHelp;
 use Generator;
 
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(Problem::class, [
+    new IdScope(new EntryValue('command.problem.id')),
+])]
+
+// ----------[ Class ]----------
+
 /**
  * Opens the owner's pair inbox with the chosen agent, hands the problem off, sends its note and links the problem to
  * that message in one transaction, so a refusal anywhere leaves nothing behind. A retry of the handoff, or a second tab
  * acting on the same version, gets the conversation it already went to.
  */
+
 #[AtomicChildren('The note and its problem link commit with the handoff.')]
-#[Scoped(Problem::class, [new IdScope(new EntryValue('command.problem.id'))])]
 final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
 {
     /**
      * @param  ProblemResolver<Problem>  $problem
      */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
+        private ProblemResolver $problem,
+
+        // ----------[ Dependencies ]----------
+
         private ProblemHelp $help,
         private ProblemHandoff $handoff,
         private RequestKey $keys,
-        #[Locked]
-        #[ResolvesAs(ModelResolver::ONE)]
-        private ProblemResolver $problem,
+
     ) {}
 
     /**

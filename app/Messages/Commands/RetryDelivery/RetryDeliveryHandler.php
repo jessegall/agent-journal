@@ -16,19 +16,33 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(Message::class, [
+    new IdScope(new EntryValue('command.messageId')),
+])]
+
+// ----------[ Class ]----------
+
 /**
  * Only the message's own sender may queue it again; anyone else is refused as if the message were not there.
  */
-#[Scoped(Message::class, [new IdScope(new EntryValue('command.messageId'))])]
 final readonly class RetryDeliveryHandler implements CommandHandler
 {
     /**
      * @param  MessageResolver<Message>  $message
      */
     public function __construct(
-        private MessageParticipantSource $participants,
+
+        // ----------[ Resolvers ]----------
+
         #[ResolvesAs(ModelResolver::ONE)]
         private MessageResolver $message,
+
+        // ----------[ Dependencies ]----------
+
+        private MessageParticipantSource $participants,
+
     ) {}
 
     /**

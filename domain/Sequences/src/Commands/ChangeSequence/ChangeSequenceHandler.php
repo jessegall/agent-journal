@@ -20,8 +20,18 @@ use Domain\Sequences\Resolvers\SequenceResolver;
 use Domain\Sequences\Support\SequenceScriptSnapshot;
 use Illuminate\Support\Collection;
 
-#[Scoped(Sequence::class, [new IdScope(new EntryValue('command.sequenceId'))])]
-#[Scoped(ScriptTemplate::class, [AuthenticatedActor::class])]
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(Sequence::class, [
+    new IdScope(new EntryValue('command.sequenceId')),
+])]
+
+#[Scoped(ScriptTemplate::class, [
+    AuthenticatedActor::class,
+])]
+
+// ----------[ Class ]----------
+
 final readonly class ChangeSequenceHandler extends SequenceCommandHandler
 {
     /**
@@ -29,12 +39,19 @@ final readonly class ChangeSequenceHandler extends SequenceCommandHandler
      * @param  ScriptTemplateResolver<Collection<int, ScriptTemplate>>  $templates
      */
     public function __construct(
-        #[Locked]
-        #[ResolvesAs(ModelResolver::ONE)]
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
         private SequenceResolver $sequence,
-        private SequenceScriptSnapshot $scripts,
+
         #[ResolvesAs(ModelResolver::COLLECTION)]
         private ScriptTemplateResolver $templates,
+
+        // ----------[ Dependencies ]----------
+
+        private SequenceScriptSnapshot $scripts,
+
     ) {}
 
     public function handle(ChangeSequenceCommand $command): void

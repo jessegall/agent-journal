@@ -15,21 +15,35 @@ use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Plans\Support\Plan\PlanStructureEditor;
 use Domain\Tasks\Contracts\TaskVisibility;
 
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(Phase::class, [
+    new IdScope(new EntryValue('command.phaseId')),
+])]
+
+// ----------[ Class ]----------
+
 /**
  * Adds the tasks once Tasks confirmed, in one read, that every one exists for the actor and is of the phase's project;
  * one missing or of another project refuses all.
  */
-#[Scoped(Phase::class, [new IdScope(new EntryValue('command.phaseId'))])]
 final readonly class AddPhaseTasksHandler extends PlanCommandHandler
 {
     /**
      * @param  PhaseResolver<Phase>  $phase
      */
     public function __construct(
-        private TaskVisibility $tasks,
-        private PlanStructureEditor $structure,
+
+        // ----------[ Resolvers ]----------
+
         #[ResolvesAs(ModelResolver::ONE)]
         private PhaseResolver $phase,
+
+        // ----------[ Dependencies ]----------
+
+        private TaskVisibility $tasks,
+        private PlanStructureEditor $structure,
+
     ) {}
 
     public function handle(AddPhaseTasksCommand $command): void

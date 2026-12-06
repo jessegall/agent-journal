@@ -18,16 +18,26 @@ use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Generator;
 
-#[Scoped(ClassificationRule::class, [new IdScope(new EntryValue('command.classificationRuleId'))])]
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(ClassificationRule::class, [
+    new IdScope(new EntryValue('command.classificationRuleId')),
+])]
+
+// ----------[ Class ]----------
+
 final readonly class RetireShellRuleHandler implements CommandHandler
 {
     /**
-     * @param  ClassificationRuleResolver<ClassificationRule>  $classificationRule
+     * @param  ClassificationRuleResolver<ClassificationRule>  $rule
      */
     public function __construct(
-        #[Locked]
-        #[ResolvesAs(ModelResolver::ONE)]
-        private ClassificationRuleResolver $classificationRule
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
+        private ClassificationRuleResolver $rule,
+
     ) {}
 
     /**
@@ -37,7 +47,7 @@ final readonly class RetireShellRuleHandler implements CommandHandler
      */
     public function handle(RetireShellRuleCommand $command): Generator
     {
-        $rule = $this->classificationRule->resolve();
+        $rule = $this->rule->resolve();
 
         $rule->retire($command->expectedRevision, $command->reason);
         $retired = RuleRetired::forRule($rule, $command->reason);

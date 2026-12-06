@@ -17,19 +17,33 @@ use Domain\Questions\Dtos\QuestionNotificationKey;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Resolvers\QuestionResolver;
 
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(Question::class, [
+    new IdScope(new EntryValue('command.questionId')),
+])]
+
+// ----------[ Class ]----------
+
 /**
  * The question becomes one notification for its target alone.
  */
-#[Scoped(Question::class, [new IdScope(new EntryValue('command.questionId'))])]
 final readonly class NotifyQuestionTargetHandler extends QuestionCommandHandler
 {
     /**
      * @param  QuestionResolver<Question>  $question
      */
     public function __construct(
-        private NotificationDelivery $delivery,
+
+        // ----------[ Resolvers ]----------
+
         #[ResolvesAs(ModelResolver::ONE)]
         private QuestionResolver $question,
+
+        // ----------[ Dependencies ]----------
+
+        private NotificationDelivery $delivery,
+
     ) {}
 
     public function handle(NotifyQuestionTargetCommand $command): void

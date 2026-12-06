@@ -73,7 +73,10 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      */
     public const string PAGINATOR = PaginatorResolver::class;
 
-    private ReadRestriction $options;
+    /**
+     * The Options of the model resolver
+     */
+    private ModelResolverConfiguration $options;
 
     /**
      * What a made resolver delegates its read to; a bare target, made only for its scopes, has none.
@@ -87,7 +90,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      */
     final public function __construct(public readonly array $scopes = [])
     {
-        $this->options = ReadRestriction::unlocked();
+        $this->options = ModelResolverConfiguration::unlocked();
         $this->delegate = None::create();
     }
 
@@ -127,7 +130,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      * This resolver, reading inside the options' scopes and under their lock: what an injected resolver hands the
      * readers its makers make.
      */
-    final public function carrying(ReadRestriction $options): static
+    final public function carrying(ModelResolverConfiguration $options): static
     {
         return clone ($this, ['options' => $options]);
     }
@@ -148,7 +151,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     /**
      * The target as an attribute injects it: a resolver whose makers carry the attribute's options.
      */
-    public static function injected(ReadRestriction $options): static
+    public static function injected(ModelResolverConfiguration $options): static
     {
         return clone (self::bare(), ['options' => $options]);
     }
@@ -168,7 +171,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      */
     public static function locking(): static
     {
-        $options = ReadRestriction::lockedAs(ReadLock::Update);
+        $options = ModelResolverConfiguration::lockedAs(ReadLock::Update);
 
         return static::injected($options);
     }

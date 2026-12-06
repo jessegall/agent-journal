@@ -18,23 +18,38 @@ use Domain\Questions\Resolvers\QuestionResolver;
 use Domain\Questions\Resolvers\Scopes\QuestionScope;
 use PhpOption\Option;
 
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(Question::class, [
+    new IdScope(new EntryValue('command.questionId')),
+])]
+
+#[Scoped(QuestionAnswerNotice::class, [
+    new QuestionScope(new EntryValue('command.questionId')),
+])]
+
+// ----------[ Class ]----------
+
 /**
  * An answer to an agent's question keeps the agent's notice beside it, so the answer never stands without it; an
  * answer to anyone else needs none.
  */
-#[Scoped(Question::class, [new IdScope(new EntryValue('command.questionId'))])]
-#[Scoped(QuestionAnswerNotice::class, [new QuestionScope(new EntryValue('command.questionId'))])]
 final readonly class RecordQuestionAnswerNoticeHandler extends QuestionCommandHandler
 {
     /**
      * @param  QuestionResolver<Question>  $question
-     * @param  QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>>  $answerNotice
+     * @param  QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>>  $notice
      */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[ResolvesAs(ModelResolver::ONE)]
         private QuestionResolver $question,
+
         #[ResolvesAs(ModelResolver::OPTION)]
-        private QuestionAnswerNoticeResolver $answerNotice,
+        private QuestionAnswerNoticeResolver $notice,
+
     ) {}
 
     public function handle(RecordQuestionAnswerNoticeCommand $command): void
@@ -42,7 +57,7 @@ final readonly class RecordQuestionAnswerNoticeHandler extends QuestionCommandHa
         $question = $this->question->resolve();
         $sender = $question->sender;
 
-        $written = $this->answerNotice->resolve();
+        $written = $this->notice->resolve();
 
         if (ActorAbility::WorksInSessions->isHeldBy($sender) && $written->isEmpty()) {
             QuestionAnswerNotice::create($question, $sender);

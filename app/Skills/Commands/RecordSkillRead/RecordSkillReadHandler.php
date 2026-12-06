@@ -14,20 +14,31 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
-#[Scoped(AgentSession::class, [new IdScope(new EntryValue('command.sessionId'))])]
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(AgentSession::class, [
+    new IdScope(new EntryValue('command.sessionId')),
+])]
+
+// ----------[ Class ]----------
+
 final readonly class RecordSkillReadHandler implements CommandHandler
 {
     /**
-     * @param  AgentSessionResolver<AgentSession>  $agentSession
+     * @param  AgentSessionResolver<AgentSession>  $session
      */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[ResolvesAs(ModelResolver::ONE)]
-        private AgentSessionResolver $agentSession
+        private AgentSessionResolver $session,
+
     ) {}
 
     public function handle(RecordSkillReadCommand $command): bool
     {
-        $session = $this->agentSession->resolve();
+        $session = $this->session->resolve();
 
         if (! $session->hasSkill($command->skillKey)) {
             return false;

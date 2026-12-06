@@ -31,25 +31,40 @@ use App\Support\Resolver\Scopes\IdScope;
 use Carbon\CarbonImmutable;
 use Generator;
 
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(ShellRequest::class, [
+    new IdScope(new EntryValue('command.requestId')),
+])]
+
+// ----------[ Class ]----------
+
 /**
  * Approves and starts the sample run, records the stored bytes as its one segment, records its envelope and its whole
  * stdout as read, and settles the request after it.
  */
+
 #[AtomicChildren('A shipped sample is recorded, read and settled together.')]
-#[Scoped(ShellRequest::class, [new IdScope(new EntryValue('command.requestId'))])]
 final readonly class RecordShippedSampleHandler implements CommandHandler
 {
     /**
-     * @param  ShellRequestResolver<ShellRequest>  $shellRequest
+     * @param  ShellRequestResolver<ShellRequest>  $request
      */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE)]
+        private ShellRequestResolver $request,
+
+        // ----------[ Dependencies ]----------
+
         private OutputRecorder $recorder,
         #[Resolver]
         private ProcessRunResolver $processRunResolver,
         #[Resolver]
         private RunOutcomeResolver $runOutcomeResolver,
-        #[ResolvesAs(ModelResolver::ONE)]
-        private ShellRequestResolver $shellRequest,
+
     ) {}
 
     /**
@@ -59,7 +74,7 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
     {
         $reader = $command->reader;
         $sample = $command->sample;
-        $request = $this->shellRequest->resolve();
+        $request = $this->request->resolve();
         $permit = (yield from Child::run(new ApproveSampleCommand($request->id, 1, $request->source_digest)))->get();
         $runId = (yield from Child::run(new StartSampleCommand($request->id, $permit, "shipped-{$reader->tool}-{$sample->file}")))->get();
 

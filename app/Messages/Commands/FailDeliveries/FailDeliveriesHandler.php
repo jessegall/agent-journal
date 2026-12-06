@@ -18,7 +18,14 @@ use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 use Carbon\CarbonImmutable;
 
-#[Scoped(Agent::class, [new IdScope(new EntryValue('command.agentId'))])]
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(Agent::class, [
+    new IdScope(new EntryValue('command.agentId')),
+])]
+
+// ----------[ Class ]----------
+
 final readonly class FailDeliveriesHandler implements CommandHandler
 {
     /**
@@ -30,10 +37,17 @@ final readonly class FailDeliveriesHandler implements CommandHandler
      * @param  AgentResolver<Agent>  $agent
      */
     public function __construct(
-        #[Resolver]
-        private MessageResolver $messageResolver,
+
+        // ----------[ Resolvers ]----------
+
         #[ResolvesAs(ModelResolver::ONE)]
         private AgentResolver $agent,
+
+        // ----------[ Dependencies ]----------
+
+        #[Resolver]
+        private MessageResolver $messageResolver,
+
     ) {}
 
     public function handle(FailDeliveriesCommand $command): void

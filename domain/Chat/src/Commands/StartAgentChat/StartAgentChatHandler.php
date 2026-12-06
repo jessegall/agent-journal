@@ -19,10 +19,17 @@ use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Enums\NumberedName;
 use Generator;
 
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(NumberGroup::class, [
+    new NameScope(NumberedName::Agent->value),
+])]
+
+// ----------[ Class ]----------
+
 /**
  * Starts the agent, then opens the chat between the starter and it, in one transaction.
  */
-#[Scoped(NumberGroup::class, [new NameScope(NumberedName::Agent->value)])]
 final readonly class StartAgentChatHandler extends ChatCommandHandler
 {
     /**
@@ -30,10 +37,15 @@ final readonly class StartAgentChatHandler extends ChatCommandHandler
      * @param  NumberGroupResolver<NumberGroup>  $chatNames
      */
     public function __construct(
-        #[Locked, ResolvesAs(ModelResolver::ONE)]
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
         private NumberGroupResolver $agentNames,
-        #[Locked, ResolvesAs(ModelResolver::ONE), Scoped([new NameScope(NumberedName::Chat->value)])]
+
+        #[ResolvesAs(ModelResolver::ONE), Locked, Scoped([new NameScope(NumberedName::Chat->value)])]
         private NumberGroupResolver $chatNames,
+
     ) {}
 
     /**

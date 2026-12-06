@@ -20,22 +20,37 @@ use Domain\Questions\Resolvers\Scopes\QuestionScope;
 use Domain\Questions\Support\ShownQuestion;
 use PhpOption\Option;
 
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(QuestionAnswerNotice::class, [
+    new QuestionScope(new EntryValue('command.questionId')),
+])]
+
+#[Scoped(Question::class, [
+    new IdScope(new EntryValue('command.questionId')),
+])]
+
+// ----------[ Class ]----------
+
 /**
  * Only the question's sender and its target read it.
  */
-#[Scoped(QuestionAnswerNotice::class, [new QuestionScope(new EntryValue('command.questionId'))])]
-#[Scoped(Question::class, [new IdScope(new EntryValue('command.questionId'))])]
 final readonly class ReadQuestionHandler extends QuestionCommandHandler
 {
     /**
      * @param  QuestionResolver<Question>  $question
-     * @param  QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>>  $answerNotice
+     * @param  QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>>  $notice
      */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
         #[ResolvesAs(ModelResolver::OPTION)]
-        private QuestionAnswerNoticeResolver $answerNotice,
+        private QuestionAnswerNoticeResolver $notice,
+
         #[ResolvesAs(ModelResolver::ONE)]
         private QuestionResolver $question,
+
     ) {}
 
     /**
@@ -51,7 +66,7 @@ final readonly class ReadQuestionHandler extends QuestionCommandHandler
         }
 
         // Only the asker's own read of the answered question counts as the answer reaching it.
-        $notice = $this->answerNotice->resolve();
+        $notice = $this->notice->resolve();
 
         if ($question->sender->isSameAs($reader) && $question->answered_at !== null) {
             $now = CarbonImmutable::now();

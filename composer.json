@@ -120,11 +120,13 @@
         ],
         "lint": [
             "@php -d memory_limit=1G vendor/bin/php-cs-fixer fix --quiet --config=tools/code-style/php-cs-fixer.php",
-            "pint --parallel"
+            "pint --parallel",
+            "@php tools/refactoring/handler-constructors.php --apply"
         ],
         "lint:check": [
             "pint --parallel --test",
-            "@php -d memory_limit=1G vendor/bin/php-cs-fixer check --config=tools/code-style/php-cs-fixer.php"
+            "@php -d memory_limit=1G vendor/bin/php-cs-fixer check --config=tools/code-style/php-cs-fixer.php",
+            "@php tools/refactoring/handler-constructors.php"
         ],
         "ci:check": [
             "Composer\\Config::disableProcessTimeout",

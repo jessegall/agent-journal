@@ -26,27 +26,41 @@ use App\Support\Resolver\Scopes\IdScope;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
 
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(Message::class, [
+    new IdScope(new EntryValue('command.messageId')),
+])]
+
+// ----------[ Class ]----------
+
 /**
  * Returns the message to a reader attached to its inbox and records that reader's read on the locked message, so two
  * reads of one reader at once raise one MessageRead.
  */
+
 #[AtomicChildren('Reading work belongs to the read.')]
-#[Scoped(Message::class, [new IdScope(new EntryValue('command.messageId'))])]
 final readonly class ReadMessageHandler implements CommandHandler
 {
     /**
      * @param  MessageResolver<Message>  $message
      */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
+        private MessageResolver $message,
+
+        // ----------[ Dependencies ]----------
+
         private ServerClock $clock,
         private MessageParticipantSource $participants,
         #[Resolver]
         private MessageReadEntryResolver $messageReadEntryResolver,
         #[Resolver]
         private InboxMemberResolver $inboxMemberResolver,
-        #[Locked]
-        #[ResolvesAs(ModelResolver::ONE)]
-        private MessageResolver $message,
+
     ) {}
 
     /**

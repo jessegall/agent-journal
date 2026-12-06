@@ -24,7 +24,7 @@ final class RenameChatControllerRenamePostTest extends GuardedRouteEntryTestCase
     protected function arrange(TestJournal $journal): RouteCall
     {
         $journal->owner();
-        $chat = '01jpagerequestinbox0000000';
+        $chat = $journal->inboxCalled('Owner')->id;
 
         return RouteCall::as(Caller::User)
             ->parameters(['chat' => $chat])

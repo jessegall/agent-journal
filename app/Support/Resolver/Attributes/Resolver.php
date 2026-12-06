@@ -12,7 +12,7 @@ use App\Support\Resolver\Contracts\Resolver as ResolverContract;
 use App\Support\Resolver\Delegates\ModelResolverDelegate;
 use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ReadRestriction;
+use App\Support\Resolver\ModelResolverConfiguration;
 use App\Support\Resolver\ResolverFactory;
 use Attribute;
 use Illuminate\Container\Container;
@@ -90,7 +90,7 @@ class Resolver extends AbstractResolver implements ContextualAttribute
             $resolved = $this->parameter->attributes(ResolvesAs::class)->first();
 
             if ($resolved->isEmpty()) {
-                return $target::injected(ReadRestriction::unlocked());
+                return $target::injected(ModelResolverConfiguration::unlocked());
             }
 
             return $target::delegateTo($this->delegateOf($resolved->get()->delegate));

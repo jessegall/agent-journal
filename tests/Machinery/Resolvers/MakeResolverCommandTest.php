@@ -13,8 +13,8 @@ use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\TestCase;
 
 /**
- * make:resolver writes a model's target resolver and its generated makers trait where its area keeps resolvers,
- * refuses what is no model, and on a second run rewrites only the trait, keeping the resolver's own makers.
+ * make:resolver writes a model's target resolver where its area keeps resolvers, refuses what is no model, and on a
+ * second run rewrites only the method lines at its top, keeping the resolver's own makers.
  */
 #[TestsMachinery(MakeResolverCommand::class)]
 final class MakeResolverCommandTest extends TestCase
@@ -25,7 +25,7 @@ final class MakeResolverCommandTest extends TestCase
 
     private const string WRITTEN = 'app/Resolvers/Agents/ActivityEntryResolver.php';
 
-    private const string WRITTEN_MAKERS = 'app/Resolvers/Agents/Generated/ActivityEntryResolverMakers.php';
+    private const string CLASS_OPENING = "class ActivityEntryResolver extends ModelResolver\n{\n";
 
     private const string WRITTEN_FOLDER = 'app/Resolvers/Agents';
 
@@ -35,7 +35,7 @@ final class MakeResolverCommandTest extends TestCase
             /**
              * @param  list<string>  $agentIds
              */
-            protected static function scopeAmongAgents(array $agentIds, int $limit = 10): ScopedRecords
+            protected static function scopeAmongAgents(array $agentIds, int $limit = 10): ScopedRecordSelection
             {
                 return self::withScope(static fn ($query) => $query);
             }
@@ -46,7 +46,6 @@ final class MakeResolverCommandTest extends TestCase
     {
         $files = new Filesystem();
         $files->delete(base_path(self::WRITTEN));
-        $files->delete(base_path(self::WRITTEN_MAKERS));
 
         $folder = base_path(self::WRITTEN_FOLDER);
 
@@ -65,44 +64,31 @@ final class MakeResolverCommandTest extends TestCase
         $this->assertSame(ActivityEntry::class, (self::RESOLVER)::modelClass());
     }
 
-    public function test_a_second_run_rewrites_only_the_generated_trait_and_keeps_custom_reads(): void
+    public function test_a_second_run_keeps_custom_reads(): void
     {
         $this->mockArtisan('make:resolver', ['model' => self::MODEL])->assertSuccessful();
         $resolver = (string) file_get_contents(base_path(self::WRITTEN));
-        $withCustomRead = str_replace("    use ActivityEntryResolverMakers;\n", "    use ActivityEntryResolverMakers;\n\n    ".self::CUSTOM_READ."\n", $resolver);
+        $customRead = self::CLASS_OPENING.'    '.self::CUSTOM_READ."\n\n";
+        $withCustomRead = str_replace(self::CLASS_OPENING, $customRead, $resolver);
         file_put_contents(base_path(self::WRITTEN), $withCustomRead);
-        file_put_contents(base_path(self::WRITTEN_MAKERS), 'stale');
 
         $this->mockArtisan('make:resolver', ['model' => self::MODEL])->assertSuccessful();
 
         $this->assertSame($withCustomRead, file_get_contents(base_path(self::WRITTEN)));
-        $this->assertMatchesRegularExpression('/^trait\sActivityEntryResolverMakers$/m', (string) file_get_contents(base_path(self::WRITTEN_MAKERS)));
     }
 
-    public function test_each_scope_method_gets_its_method_line_with_its_documented_parameter_types(): void
+    public function test_each_scope_method_gets_its_method_line_with_its_parameters(): void
     {
         $this->mockArtisan('make:resolver', ['model' => self::MODEL])->assertSuccessful();
         $resolver = (string) file_get_contents(base_path(self::WRITTEN));
-        $withScope = str_replace("    use ActivityEntryResolverMakers;\n", "    use ActivityEntryResolverMakers;\n\n".self::SCOPE_METHOD, $resolver);
+        $withScope = str_replace(self::CLASS_OPENING, self::CLASS_OPENING.self::SCOPE_METHOD, $resolver);
         file_put_contents(base_path(self::WRITTEN), $withScope);
 
         $this->mockArtisan('make:resolver', ['model' => self::MODEL])->assertSuccessful();
 
         $written = (string) file_get_contents(base_path(self::WRITTEN));
-        $this->assertStringContainsString('amongAgents(list<string>', $written);
+        $this->assertStringContainsString('amongAgents(list $agentIds', $written);
         $this->assertStringContainsString('$limit', $written);
-    }
-
-    public function test_an_existing_resolver_without_its_makers_gets_the_trait_and_nothing_else(): void
-    {
-        $this->mockArtisan('make:resolver', ['model' => self::MODEL])->assertSuccessful();
-        $resolver = (string) file_get_contents(base_path(self::WRITTEN));
-        $withoutTrait = str_replace(["    /**\n     * @use ActivityEntryResolverMakers<T>\n     */\n    use ActivityEntryResolverMakers;\n", "use App\\Resolvers\\Agents\\Generated\\ActivityEntryResolverMakers;\n"], '', $resolver);
-        file_put_contents(base_path(self::WRITTEN), $withoutTrait);
-
-        $this->mockArtisan('make:resolver', ['model' => self::MODEL])->assertSuccessful();
-
-        $this->assertMatchesRegularExpression('/^\s+use\sActivityEntryResolverMakers;$/m', (string) file_get_contents(base_path(self::WRITTEN)));
     }
 
     public function test_it_refuses_a_class_that_is_no_model(): void

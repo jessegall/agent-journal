@@ -28,18 +28,33 @@ use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\EntryValue;
 use App\Support\Resolver\Scopes\IdScope;
 
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(ShareGatewayConfiguration::class, [
+    new IdScope(new EntryValue('command.configurationId')),
+])]
+
+// ----------[ Class ]----------
+
 /**
  * Locks the installation, the configuration and its unended shares by id; revokes every one of them, then cancels the
  * configuration's waiting opens, requests a close when an endpoint still runs, disables the configuration and audits
  * the change, all in one transaction.
  */
-#[Scoped(ShareGatewayConfiguration::class, [new IdScope(new EntryValue('command.configurationId'))])]
 final readonly class DisableShareGatewayHandler extends SharingCommandHandler
 {
     /**
-     * @param  ShareGatewayConfigurationResolver<ShareGatewayConfiguration>  $shareGatewayConfiguration
+     * @param  ShareGatewayConfigurationResolver<ShareGatewayConfiguration>  $configuration
      */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[ResolvesAs(ModelResolver::ONE), Locked]
+        private ShareGatewayConfigurationResolver $configuration,
+
+        // ----------[ Dependencies ]----------
+
         private SharePolicy $policy,
         private ShareEnding $endings,
         #[Locked]
@@ -48,9 +63,7 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
         private ShareGatewayEndpointResolver $shareGatewayEndpointResolver,
         #[Locked]
         private ShareResolver $shareResolver,
-        #[Locked]
-        #[ResolvesAs(ModelResolver::ONE)]
-        private ShareGatewayConfigurationResolver $shareGatewayConfiguration,
+
     ) {}
 
     public function handle(DisableShareGatewayCommand $command): GatewayConfiguration
@@ -58,7 +71,7 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
         $owner = $command->dispatchedBy();
         $this->policy->assertEditor($owner);
         ShareInstallation::create();
-        $configuration = $this->shareGatewayConfiguration->resolve();
+        $configuration = $this->configuration->resolve();
 
         $this->closeAffected($configuration, $owner);
 
