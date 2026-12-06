@@ -1,0 +1,11 @@
+/* The first-account step and the sign-in page: field stacks, an error under a field and the danger border of
+   Input.vue's invalid state, all drawn with the Journal tokens. */
+.fa-form { display:flex; flex-direction:column; gap:14px; }
+.fa-field { display:flex; flex-direction:column; gap:5px; }
+.fa-hint { font-size:var(--text-small); color:var(--text-3); }
+.fa-error { font-size:var(--text-small); color:var(--danger); }
+.jr-input.invalid { border-color:var(--danger); }
+.jr-input.focused { outline:2px solid var(--focus); outline-offset:1px; }
+.jr-input:disabled { opacity:.6; }
+.fa-check { display:flex; align-items:center; gap:10px; font-size:var(--text-field); color:var(--text-2); }
+.fa-pending { display:inline-flex; align-items:center; gap:8px; }

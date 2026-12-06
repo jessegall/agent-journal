@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>First account and sign-in</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/journal/components/bundle.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="first.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div class="{{rootClass}}" style="width: 1280px; height: 800px">
+<div class="jr-setup">
+  <header class="jr-setup-bar">
+    <span class="jr-setup-name">{{setupName}}</span>
+    <span class="jr-grow"></span>
+    <sc-if value="{{showSteps}}" hint-placeholder-val="{{true}}">
+      <div class="jr-setup-steps" role="img" aria-label="{{stepLabel}}">
+        <sc-for list="{{dots}}" as="dot" hint-placeholder-count="5"><span class="{{dot.cls}}"></span></sc-for>
+      </div>
+    </sc-if>
+    <span class="jr-grow"></span>
+  </header>
+
+  <main class="jr-setup-main">
+    <sc-if value="{{isWelcome}}" hint-placeholder-val="{{false}}">
+      <div class="jr-setup-col center">
+        <div class="jr-setup-head center">
+          <h1 class="jr-setup-title">Welcome to your journal</h1>
+          <p class="jr-setup-lead">Create your account first, then connect a project.</p>
+        </div>
+        <div class="jr-setup-actions">
+          <button type="button" class="jr-button primary md" onClick="{{goAccount}}">Create your account</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isForm}}" hint-placeholder-val="{{true}}">
+      <form class="jr-setup-col" onSubmit="{{create}}">
+        <div class="jr-setup-head">
+          <h1 class="jr-setup-title">Create your account</h1>
+          <p class="jr-setup-lead">You sign in with it each time you open the journal. This is the one account setup makes.</p>
+        </div>
+        <div class="fa-form">
+          <div class="fa-field">
+            <label class="jr-field-label" for="fa-name">Name</label>
+            <input class="{{nameClass}}" id="fa-name" type="text" autocomplete="name" value="{{name}}" onChange="{{typeName}}" disabled="{{busy}}">
+          </div>
+          <div class="fa-field">
+            <label class="jr-field-label" for="fa-username">Username</label>
+            <input class="{{usernameClass}}" id="fa-username" type="text" autocomplete="username" spellcheck="false" value="{{username}}" onChange="{{typeUsername}}" disabled="{{busy}}" aria-invalid="{{usernameInvalid}}" aria-describedby="fa-username-note">
+            <sc-if value="{{usernameError}}" hint-placeholder-val="{{false}}"><p class="fa-error" id="fa-username-note">Use only lowercase letters, numbers, dots and dashes.</p></sc-if>
+            <sc-if value="{{usernameHint}}" hint-placeholder-val="{{true}}"><p class="fa-hint" id="fa-username-note">Lowercase letters, numbers, dots and dashes.</p></sc-if>
+          </div>
+          <div class="fa-field">
+            <label class="jr-field-label" for="fa-password">Password</label>
+            <input class="{{passwordClass}}" id="fa-password" type="password" autocomplete="new-password" value="{{password}}" onChange="{{typePassword}}" disabled="{{busy}}" aria-invalid="{{passwordInvalid}}" aria-describedby="fa-password-note">
+            <sc-if value="{{passwordError}}" hint-placeholder-val="{{false}}"><p class="fa-error" id="fa-password-note">Choose a stronger password: at least 12 characters, with upper and lower case letters, a number and a symbol.</p></sc-if>
+            <sc-if value="{{passwordHint}}" hint-placeholder-val="{{true}}"><p class="fa-hint" id="fa-password-note">At least 12 characters, with upper and lower case letters, a number and a symbol.</p></sc-if>
+          </div>
+        </div>
+        <div class="jr-setup-actions">
+          <button type="button" class="jr-button ghost md" onClick="{{goWelcome}}" disabled="{{busy}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>Back</button>
+          <span class="jr-grow"></span>
+          <sc-if value="{{busy}}" hint-placeholder-val="{{false}}">
+            <button type="submit" class="jr-button primary md" aria-disabled="true" aria-busy="true"><span class="jr-label-hidden">Create account</span><span class="jr-spinner" role="status" aria-label="Creating your account"></span></button>
+          </sc-if>
+          <sc-if value="{{ready}}" hint-placeholder-val="{{false}}">
+            <button type="submit" class="jr-button primary md">Create account</button>
+          </sc-if>
+          <sc-if value="{{notReady}}" hint-placeholder-val="{{true}}">
+            <button type="submit" class="jr-button primary md" disabled>Create account</button>
+          </sc-if>
+        </div>
+      </form>
+    </sc-if>
+
+    <sc-if value="{{isCreated}}" hint-placeholder-val="{{false}}">
+      <div class="jr-setup-col center">
+        <span class="jr-setup-mark good"><svg width="22" height="22" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg></span>
+        <div class="jr-setup-head center">
+          <h1 class="jr-setup-title">You are signed in</h1>
+          <p class="jr-setup-lead">Your account {{name}} ({{username}}) is ready. Next, connect a project.</p>
+        </div>
+        <div class="jr-setup-actions">
+          <button type="button" class="jr-button primary md">Connect a project</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isSignIn}}" hint-placeholder-val="{{false}}">
+      <form class="jr-setup-col" onSubmit="{{signIn}}">
+        <div class="jr-setup-head">
+          <h1 class="jr-setup-title">Sign in</h1>
+          <p class="jr-setup-lead">Welcome back to your journal.</p>
+        </div>
+        <sc-if value="{{isClosed}}" hint-placeholder-val="{{false}}">
+          <div class="jr-note" role="note"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 7.5v3.5M8 5.2v.1"/></svg><span>This journal already has an account, so setup cannot make another. Sign in to go on.</span></div>
+        </sc-if>
+        <sc-if value="{{isWrong}}" hint-placeholder-val="{{false}}">
+          <div class="jr-note danger" role="alert"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.8v3.7M8 10.8v.1"/></svg><span>That username and password do not match. Try again.</span></div>
+        </sc-if>
+        <sc-if value="{{isThrottled}}" hint-placeholder-val="{{false}}">
+          <div class="jr-note danger" role="alert"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.8v3.7M8 10.8v.1"/></svg><span>Too many tries. You can try again in 58 seconds.</span></div>
+        </sc-if>
+        <div class="fa-form">
+          <div class="fa-field">
+            <label class="jr-field-label" for="fa-signin-username">Username</label>
+            <input class="jr-input" id="fa-signin-username" type="text" autocomplete="username" spellcheck="false" value="{{username}}" onChange="{{typeUsername}}" disabled="{{signingIn}}">
+          </div>
+          <div class="fa-field">
+            <label class="jr-field-label" for="fa-signin-password">Password</label>
+            <input class="{{signInPasswordClass}}" id="fa-signin-password" type="password" autocomplete="current-password" value="{{password}}" onChange="{{typePassword}}" disabled="{{signingIn}}">
+          </div>
+          <label class="fa-check"><button type="button" class="jr-toggle" role="switch" aria-checked="{{remember}}" onClick="{{toggleRemember}}" disabled="{{signingIn}}" aria-label="Keep me signed in"><span></span></button>Keep me signed in</label>
+        </div>
+        <div class="jr-setup-actions">
+          <span class="jr-grow"></span>
+          <sc-if value="{{signingIn}}" hint-placeholder-val="{{false}}">
+            <button type="submit" class="jr-button primary md" aria-disabled="true" aria-busy="true"><span class="jr-label-hidden">Sign in</span><span class="jr-spinner" role="status" aria-label="Signing in"></span></button>
+          </sc-if>
+          <sc-if value="{{canSignIn}}" hint-placeholder-val="{{true}}">
+            <button type="submit" class="jr-button primary md">Sign in</button>
+          </sc-if>
+          <sc-if value="{{cannotSignIn}}" hint-placeholder-val="{{false}}">
+            <button type="submit" class="jr-button primary md" disabled>Sign in</button>
+          </sc-if>
+        </div>
+      </form>
+    </sc-if>
+  </main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"step":{"editor":"enum","options":["welcome","account","typing","refused","creating","created","signin","wrong","signingIn","closed","throttled"],"default":"welcome"},"dark":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  seed(step) {
+    const filled = { name: 'Ada Lovelace', username: 'ada', password: 'Engine-Notes-1843' };
+    const seeds = {
+      welcome: { name: '', username: '', password: '' },
+      account: { name: '', username: '', password: '' },
+      typing: { ...filled, focus: 'password' },
+      refused: { name: 'Ada Lovelace', username: 'Ada Lovelace', password: 'lovelace' },
+      creating: filled,
+      created: filled,
+      signin: { username: '', password: '' },
+      wrong: { username: 'ada', password: '', focus: 'password' },
+      signingIn: { username: 'ada', password: 'Engine-Notes-1843' },
+      closed: { username: '', password: '' },
+      throttled: { username: 'ada', password: '' },
+    };
+    return { step, focus: null, remember: true, ...seeds[step] };
+  }
+  current() { return this.state.step ? this.state : this.seed(this.props.step ?? 'welcome'); }
+  go(step) { return () => { const c = this.current(); this.setState({ ...this.seed(step), name: c.name, username: c.username }); }; }
+  type(field) { return (event) => { const c = this.current(); this.setState({ ...c, [field]: event.target.value, focus: field, step: c.step === 'account' ? 'typing' : c.step }); }; }
+  renderVals() {
+    const s = this.current();
+    const step = s.step;
+    const isRefused = step === 'refused';
+    const busy = step === 'creating';
+    const isForm = ['account', 'typing', 'refused', 'refusedTyping', 'creating'].includes(step);
+    const isSignIn = ['signin', 'wrong', 'signingIn', 'closed', 'throttled'].includes(step);
+    const filled = s.name !== '' && s.username !== '' && s.password !== '';
+    const stage = step === 'welcome' ? null : 0;
+    const dots = [0, 1, 2, 3, 4].map((i) => ({ cls: i === stage ? 'jr-setup-step on' : 'jr-setup-step' }));
+    const inputClass = (field, invalid) => ['jr-input', invalid ? 'invalid' : '', s.focus === field ? 'focused' : ''].join(' ');
+    const strong = (p) => p.length >= 12 && /[a-z]/.test(p) && /[A-Z]/.test(p) && /[0-9]/.test(p) && /[^A-Za-z0-9]/.test(p);
+    return {
+      rootClass: this.props.dark ? 'jl page dark' : 'jl page',
+      setupName: isSignIn ? 'Agent Journal' : 'Journal setup',
+      showSteps: isForm || step === 'created',
+      stepLabel: 'Step 1 of 5',
+      dots,
+      isWelcome: step === 'welcome', isForm, isCreated: step === 'created', isSignIn,
+      isClosed: step === 'closed', isWrong: step === 'wrong', isThrottled: step === 'throttled',
+      name: s.name, username: s.username, password: s.password, remember: s.remember,
+      busy, ready: !busy && filled, notReady: !busy && !filled,
+      usernameError: isRefused, usernameHint: !isRefused, usernameInvalid: isRefused ? 'true' : 'false',
+      passwordError: isRefused, passwordHint: !isRefused, passwordInvalid: isRefused ? 'true' : 'false',
+      nameClass: inputClass('name', false),
+      usernameClass: inputClass('username', isRefused),
+      passwordClass: inputClass('password', isRefused),
+      signInPasswordClass: inputClass('password', false),
+      signingIn: step === 'signingIn',
+      canSignIn: step !== 'signingIn' && step !== 'throttled',
+      cannotSignIn: step === 'throttled',
+      goAccount: this.go('account'), goWelcome: this.go('welcome'),
+      typeName: this.type('name'), typeUsername: this.type('username'), typePassword: this.type('password'),
+      toggleRemember: () => this.setState({ ...s, remember: !s.remember }),
+      create: (event) => {
+        event.preventDefault();
+        if (!filled) return;
+        if (!/^[a-z0-9.-]+$/.test(s.username) || !strong(s.password)) { this.setState({ ...s, step: 'refused', focus: null }); return; }
+        this.setState({ ...s, step: 'creating', focus: null });
+        setTimeout(() => this.setState({ ...this.current(), step: 'created' }), 1400);
+      },
+      signIn: (event) => {
+        event.preventDefault();
+        if (s.password !== 'Engine-Notes-1843') { this.setState({ ...s, step: 'wrong', password: '', focus: 'password' }); return; }
+        this.setState({ ...s, step: 'signingIn', focus: null });
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>
