@@ -72,8 +72,7 @@ final class ResolverFactory
             return [];
         }
 
-        $declared = iterator_to_array($declaration->attributes(Scoped::class), false);
-        $scopes = new ClassScopeDeclaration($declared);
+        $scopes = ClassScopeDeclaration::of($declaration);
 
         return self::readersOf($constructor->get(), $scopes, $context);
     }
@@ -97,8 +96,7 @@ final class ResolverFactory
             return;
         }
 
-        $declared = iterator_to_array($declaration->attributes(Scoped::class), false);
-        $scopes = new ClassScopeDeclaration($declared);
+        $scopes = ClassScopeDeclaration::of($declaration);
 
         foreach ($constructor->get()->parameters() as $parameter) {
             $target = self::readerTargetOf($parameter);
@@ -196,8 +194,7 @@ final class ResolverFactory
     public static function readersAfterFirst(string $class, string $method, ResolverContext $context): array
     {
         $declaration = Reflector::of($class);
-        $declared = iterator_to_array($declaration->attributes(Scoped::class), false);
-        $scopes = new ClassScopeDeclaration($declared);
+        $scopes = ClassScopeDeclaration::of($declaration);
         $parameters = $declaration->method($method)->parameters();
         array_shift($parameters);
         $readers = [];

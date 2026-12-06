@@ -18,4 +18,12 @@ use Domain\Chat\Dtos\MarkChange;
 final readonly class ProjectChatMarkCommand extends ChatCommand
 {
     public function __construct(public MarkChange $change) {}
+
+    /**
+     * The inbox of the chat the change is shown in.
+     */
+    public function inboxId(): string
+    {
+        return $this->change->chatId();
+    }
 }

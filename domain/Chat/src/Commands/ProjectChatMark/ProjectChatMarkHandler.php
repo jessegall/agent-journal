@@ -10,11 +10,10 @@ use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\InboxScope;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Chat\Commands\DockProjectedSource\DockProjectedSourceCommand;
 use Domain\Chat\Commands\ShowProjectedTranscriptSource\ShowProjectedTranscriptSourceCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
+use Domain\Chat\Commands\Support\RequiresActiveChat;
 use Domain\Chat\Dtos\MarkChange;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Models\ActivityMark;
@@ -33,8 +32,6 @@ use PhpOption\Some;
 
 #[Scoped(ChatMessage::class, SourceEntryScope::class)]
 
-#[Scoped(Chat::class, [new InboxScope('change.address.inbox.id'), new PredicateScope('notRemoving')])]
-
 /**
  * Keeps the newer view of a mark in the chat its fact named and shows it there: a new line of its own, or the record
  * it stands for docked once and its one row refreshed after. A chat that is gone, a recipient no longer in it, or a
@@ -42,7 +39,7 @@ use PhpOption\Some;
  */
 
 #[Atomic]
-final readonly class ProjectChatMarkHandler extends ChatCommandHandler
+final readonly class ProjectChatMarkHandler extends ChatCommandHandler implements RequiresActiveChat
 {
     /**
      * @param  ChatResolver<Option<Chat>>  $chat
