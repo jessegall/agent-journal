@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\PruneShareAudit;
 
 use App\Actors\ActorReference;
+use App\Bus\Attributes\QueriesModelDirectly;
 use App\Resolvers\Sharing\ShareAuditResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\ShareAuditType;
@@ -20,6 +21,7 @@ use Illuminate\Support\Collection;
  * totals with the time of pruning, removes the rows and records one AuditPruned fact for the run. A run with nothing to
  * prune writes nothing.
  */
+#[QueriesModelDirectly]
 final readonly class PruneShareAuditHandler extends SharingCommandHandler
 {
     private const int MOST_PER_RUN = 100;

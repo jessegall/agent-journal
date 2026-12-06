@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\DockProjectedSource;
 
+use App\Bus\Attributes\QueriesModelDirectly;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
 use App\Support\Resolver\Attributes\Lock;
@@ -16,6 +17,7 @@ use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
+#[QueriesModelDirectly]
 final readonly class DockProjectedSourceHandler extends ChatCommandHandler
 {
     /**
