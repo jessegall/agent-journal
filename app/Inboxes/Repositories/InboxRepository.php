@@ -9,7 +9,6 @@ use App\Inboxes\Contracts\InboxEligibility;
 use App\Inboxes\Contracts\InboxRepository as InboxRepositoryContract;
 use App\Inboxes\Dtos\InboxMembers;
 use App\Inboxes\Models\Inbox;
-use App\Inboxes\Models\InboxMember;
 use App\Messages\Enums\InboxPermission;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Resolvers\Inboxes\InboxMemberResolver;
@@ -26,7 +25,7 @@ final readonly class InboxRepository implements InboxRepositoryContract
     {
         $inbox = InboxResolver::addressedTo($members)->optional()->resolve()->getOrElse(null);
 
-        if ($inbox === null || ! InboxMember::isAttached($inbox->id, $this->actors->actor())) {
+        if ($inbox === null || ! InboxMemberResolver::isAttached($inbox->id, $this->actors->actor())->resolve()) {
             return null;
         }
 
@@ -59,7 +58,7 @@ final readonly class InboxRepository implements InboxRepositoryContract
      */
     private function assertAttached(string $inboxId): void
     {
-        if (! InboxMember::isAttached($inboxId, $this->actors->actor())) {
+        if (! InboxMemberResolver::isAttached($inboxId, $this->actors->actor())->resolve()) {
             throw InboxUnavailable::forId($inboxId);
         }
     }

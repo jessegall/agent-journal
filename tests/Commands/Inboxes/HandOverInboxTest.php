@@ -6,7 +6,7 @@ namespace Tests\Commands\Inboxes;
 
 use App\Inboxes\Commands\HandOverInbox\HandOverInboxCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
-use App\Inboxes\Models\InboxMember;
+use App\Resolvers\Inboxes\InboxMemberResolver;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -32,7 +32,7 @@ final class HandOverInboxTest extends TestCase
 
         $this->assertSame(
             [false, true],
-            [InboxMember::isAttached($inboxId, $planner), InboxMember::isAttached($inboxId, $builder)],
+            [InboxMemberResolver::isAttached($inboxId, $planner)->resolve(), InboxMemberResolver::isAttached($inboxId, $builder)->resolve()],
         );
     }
 }

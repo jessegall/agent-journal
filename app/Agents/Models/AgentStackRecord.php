@@ -29,9 +29,6 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * @property string $id
@@ -189,52 +186,6 @@ final class AgentStackRecord extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The active stack of the target as the caller may read it, unlocked; none when it is missing or closed.
-     *
-     * @return Option<self>
-     */
-    public static function findActiveFor(StackTarget $target): Option
-    {
-        $record = self::query()->forTarget($target)->first();
-
-        if ($record !== null && $record->isActive()) {
-            return new Some($record);
-        }
-
-        return None::create();
-    }
-
-    /**
-     * The active stack of a target the caller was authorized for, unlocked; none when it is missing or closed.
-     *
-     * @return Option<self>
-     */
-    public static function findActiveAuthorizedFor(StackTarget $target): Option
-    {
-        $record = self::query()->authorizedFor($target)->first();
-
-        if ($record !== null && $record->isActive()) {
-            return new Some($record);
-        }
-
-        return None::create();
-    }
-
-    /**
-     * @return Option<self>
-     */
-    public static function findLockedActiveAuthorizedFor(StackTarget $target): Option
-    {
-        $record = self::locked()->authorizedFor($target)->first();
-
-        if ($record !== null && $record->isActive()) {
-            return new Some($record);
-        }
-
-        return None::create();
-    }
 
     /**
      * The target's stack as the given query finds it, open or closed, locked for this transaction: a closed stack is

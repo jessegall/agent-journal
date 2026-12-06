@@ -33,7 +33,7 @@ final readonly class RecordViewFactory
     {
         $documentResource = $document->asResource();
 
-        $revision = DocumentRevision::findCurrentOf($document);
+        $revision = $document->currentRevisionOrFail();
 
         return new DocumentView(
             $documentResource->id,
@@ -66,7 +66,7 @@ final readonly class RecordViewFactory
             'authorType' => $revisionResource->authorType,
             'authorId' => $revisionResource->authorId,
             'closedAt' => $revisionResource->closedAt,
-            'isHistorical' => DocumentRevision::findCurrentOf($document)->number !== $revisionResource->number,
+            'isHistorical' => $document->currentRevisionOrFail()->number !== $revisionResource->number,
         ]);
     }
 
@@ -113,7 +113,7 @@ final readonly class RecordViewFactory
     {
         $documentResource = $document->asResource();
 
-        $revision = DocumentRevision::findCurrentOf($document);
+        $revision = $document->currentRevisionOrFail();
 
         return PublicationCard::from([
             'id' => $documentResource->id,
@@ -185,7 +185,7 @@ final readonly class RecordViewFactory
     {
         $documentResource = $document->asResource();
 
-        $revision = DocumentRevision::findCurrentOf($document);
+        $revision = $document->currentRevisionOrFail();
 
         return new DockSuggestion(
             'doc',

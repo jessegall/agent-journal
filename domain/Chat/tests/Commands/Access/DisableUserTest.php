@@ -6,7 +6,7 @@ namespace Domain\Chat\Tests\Commands\Access;
 
 use App\Access\Commands\DisableUser\DisableUserCommand;
 use App\Actors\ActorReference;
-use App\Inboxes\Models\InboxMember;
+use App\Resolvers\Inboxes\InboxMemberResolver;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Tests\Support\CommitsHookRecords;
@@ -42,6 +42,6 @@ final class DisableUserTest extends TestCase
         $this->journal->run(new DisableUserCommand($guest->id));
 
         $this->assertNotNull($guest->refresh()->disabled_at);
-        $this->assertFalse(InboxMember::isAttached($chat->id, ActorReference::of($guest)));
+        $this->assertFalse(InboxMemberResolver::isAttached($chat->id, ActorReference::of($guest))->resolve());
     }
 }

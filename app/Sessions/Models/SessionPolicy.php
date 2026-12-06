@@ -131,14 +131,6 @@ final class SessionPolicy extends JournalModel
 
     // ----------[ Queries ]----------
 
-    /**
-     * Whether the session's start froze its policy.
-     */
-    public static function hasPolicyOf(string $sessionId): bool
-    {
-        return self::query()->ofSession($sessionId)->exists();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

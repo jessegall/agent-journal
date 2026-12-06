@@ -128,7 +128,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
         int|null $expectedRevision = null,
     ): RecordText {
         $document = self::published($number);
-        $current = DocumentRevision::findCurrentOf($document)->number;
+        $current = $document->currentRevisionOrFail()->number;
 
         if ($expectedRevision !== null && $expectedRevision !== $current) {
             throw StaleRead::revision($expectedRevision, $current);

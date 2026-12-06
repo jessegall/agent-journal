@@ -11,11 +11,11 @@ use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
 use App\Drivers\DriverKey;
 use App\Inboxes\Models\Inbox;
-use App\Inboxes\Models\InboxMember;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\ProfileKey;
 use App\Projects\Enums\WorkspaceMode;
 use App\Resolvers\Agents\AgentProjectResolver;
+use App\Resolvers\Inboxes\InboxMemberResolver;
 use Domain\Chat\Commands\StartAgentChat\StartAgentChatCommand;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Str;
@@ -44,8 +44,8 @@ final class StartAgentChatTest extends TestCase
 
         $agent = Agent::query()->where('name', 'Writer')->sole();
         $this->assertSame($inboxId, $again);
-        $this->assertTrue(InboxMember::isAttached($inboxId, ActorReference::forAgent($agent->id)));
-        $this->assertTrue(InboxMember::isAttached($inboxId, $this->journal->actorCalled('Owner')));
+        $this->assertTrue(InboxMemberResolver::isAttached($inboxId, ActorReference::forAgent($agent->id))->resolve());
+        $this->assertTrue(InboxMemberResolver::isAttached($inboxId, $this->journal->actorCalled('Owner'))->resolve());
     }
 
     public function test_the_new_agent_starts_in_the_main_project_and_keeps_its_other_workspace(): void

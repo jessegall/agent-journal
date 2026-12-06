@@ -104,7 +104,7 @@ final class TestJournalInboxesTest extends TestCase
         $inbox = $this->journal->inboxes()->defaultOf($owner);
 
         $this->assertSame($inbox->id, $this->journal->inboxes()->defaultOf($owner)->id);
-        $this->assertTrue(InboxMember::isAttached($inbox->id, $owner));
+        $this->assertTrue(InboxMemberResolver::isAttached($inbox->id, $owner)->resolve());
     }
 
     public function test_run_outcome_notifications_stay_unread_until_their_recipient_reads_one(): void

@@ -41,6 +41,7 @@ use Domain\Plans\Events\PlanReviewCancelled;
 use Domain\Plans\Events\PlanReviewDecided;
 use Domain\Plans\Events\PlanReviewRequested;
 use Domain\Plans\Events\PlanStarted;
+use Domain\Plans\Exceptions\PhaseMissing;
 use Domain\Plans\Exceptions\PlanReviewRefused;
 use Domain\Plans\Exceptions\PlanUnderReview;
 use Domain\Plans\Exceptions\StartRefused;
@@ -393,6 +394,16 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
     }
 
     // ----------[ Accessors ]----------
+
+    /**
+     * The plan's phase with this number.
+     *
+     * @throws PhaseMissing
+     */
+    public function phaseNumbered(int $number): Phase
+    {
+        return $this->phases()->numbered($number)->firstOr(PhaseMissing::throwing()->numbered($this->number, $number));
+    }
 
     /**
      * The plan's safe card for a share: its title. A plan keeps no revisions, so its published version is always 1.

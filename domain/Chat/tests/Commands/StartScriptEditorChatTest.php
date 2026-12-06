@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Commands;
 
 use App\Actors\ActorReference;
-use App\Inboxes\Models\InboxMember;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
+use App\Resolvers\Inboxes\InboxMemberResolver;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
 use Tests\Support\CommitsHookRecords;
@@ -36,6 +36,6 @@ final class StartScriptEditorChatTest extends TestCase
 
         $this->assertSame($first, $again);
         $binding = ScriptEditorBinding::locked()->findOrFail($first);
-        $this->assertTrue(InboxMember::isAttached($binding->inbox_id, ActorReference::forAgent($binding->agent_id)));
+        $this->assertTrue(InboxMemberResolver::isAttached($binding->inbox_id, ActorReference::forAgent($binding->agent_id))->resolve());
     }
 }

@@ -6,7 +6,7 @@ namespace Domain\Chat\Tests\Commands\Inboxes;
 
 use App\Actors\ActorReference;
 use App\Inboxes\Commands\EndActorInboxParticipation\EndActorInboxParticipationCommand;
-use App\Inboxes\Models\InboxMember;
+use App\Resolvers\Inboxes\InboxMemberResolver;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Tests\Fixtures\ChatFixtures;
 use Domain\Chat\Tests\TestCase;
@@ -38,7 +38,7 @@ final class EndActorInboxParticipationTest extends TestCase
         $this->journal->run(new EndActorInboxParticipationCommand($guest));
         $this->journal->run(new EndActorInboxParticipationCommand($guest));
 
-        $this->assertFalse(InboxMember::isAttached($chat->id, $guest));
-        $this->assertTrue(InboxMember::isAttached($chat->id, $this->journal->actorCalled('Owner')));
+        $this->assertFalse(InboxMemberResolver::isAttached($chat->id, $guest)->resolve());
+        $this->assertTrue(InboxMemberResolver::isAttached($chat->id, $this->journal->actorCalled('Owner'))->resolve());
     }
 }

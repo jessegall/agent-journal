@@ -70,7 +70,7 @@ final readonly class StateEventStacks
     {
         $type = StateTypeKeys::keyOf(ProfileScriptState::class);
 
-        return AgentStackRecord::findActiveFor($target)
+        return AgentStackRecordResolver::activeFor($target)->resolve()
             ->map(fn (AgentStackRecord $record) => $record->frames->holdAnyOf([$type]))
             ->getOrElse(false);
     }
@@ -86,7 +86,7 @@ final readonly class StateEventStacks
             return None::create();
         }
 
-        return AgentStackRecord::findLockedActiveAuthorizedFor($target)->map(
+        return AgentStackRecordResolver::lockedActiveAuthorizedFor($target)->resolve()->map(
             fn (AgentStackRecord $record) => $this->restorer->restore($record->frames, $record->target),
         );
     }

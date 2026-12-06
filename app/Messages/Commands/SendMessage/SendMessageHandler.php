@@ -9,7 +9,6 @@ use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Inboxes\Models\Inbox;
-use App\Inboxes\Models\InboxMember;
 use App\Messages\Commands\RequestMessageAttention\RequestMessageAttentionCommand;
 use App\Messages\Contracts\MessageSender;
 use App\Messages\Exceptions\InboxUnavailable;
@@ -70,7 +69,7 @@ final readonly class SendMessageHandler implements CommandHandler
     {
         $isJournal = $actor->isSameAs(ActorReference::system());
 
-        if (! $isJournal && ! InboxMember::isAttached($inboxId, $actor)) {
+        if (! $isJournal && ! $this->inboxMemberResolver->isAttached($inboxId, $actor)->resolve()) {
             throw InboxUnavailable::forActor($inboxId);
         }
 

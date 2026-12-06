@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Fixtures;
 
+use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Inboxes\Models\InboxMember;
 use Domain\Chat\Commands\UnpinMessage\UnpinMessageCommand;
 use Domain\Chat\Tests\TestCase;
@@ -28,8 +29,8 @@ final class ChatFixturesTest extends TestCase
 
         $this->assertSame($chat->id, $chats->pairChatOf('Owner', 'Planner')->id);
 
-        $this->assertTrue(InboxMember::isAttached($chat->id, $this->journal->actorCalled('Owner')));
-        $this->assertTrue(InboxMember::isAttached($chat->id, $this->journal->actorCalled('Planner')));
+        $this->assertTrue(InboxMemberResolver::isAttached($chat->id, $this->journal->actorCalled('Owner'))->resolve());
+        $this->assertTrue(InboxMemberResolver::isAttached($chat->id, $this->journal->actorCalled('Planner'))->resolve());
     }
 
     public function test_a_member_takes_away_only_their_pin_and_the_message_stays(): void

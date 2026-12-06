@@ -20,7 +20,6 @@ use Domain\Plans\Dtos\PhaseDetails;
 use Domain\Plans\Dtos\PlanProgress;
 use Domain\Plans\Events\PhaseProgressRecorded;
 use Domain\Plans\Events\PhaseRevisionAdvanced;
-use Domain\Plans\Exceptions\PhaseMissing;
 use Domain\Plans\Exceptions\PhaseRevisionChanged;
 use Domain\Plans\Resources\PhaseResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -233,19 +232,6 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The phase with this number within the plan; a phase of another plan never answers.
-     *
-     * @throws PhaseMissing
-     */
-    public static function findNumberedIn(Plan $plan, int $number): self
-    {
-        return $plan
-            ->phases()
-            ->numbered($number)
-            ->firstOr(PhaseMissing::throwing()->numbered($plan->number, $number));
-    }
 
     // ----------[ Scopes ]----------
 

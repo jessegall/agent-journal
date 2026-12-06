@@ -11,11 +11,9 @@ use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\HasNumber;
 use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\Eloquent\JournalModel;
-use App\Support\Reads\Exceptions\TextVersionUnavailable;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Data\RevisionCard;
 use Domain\Documents\Data\RevisionView;
-use Domain\Documents\Exceptions\DocumentMissing;
 use Domain\Documents\Exceptions\RecordImmutable;
 use Domain\Documents\Models\Concerns\MeasuresBody;
 use Domain\Documents\Models\Concerns\SearchesText;
@@ -137,18 +135,6 @@ final class DocumentRevision extends JournalModel implements Numbered
     // ----------[ Asserts ]----------
 
     /**
-     * Refuses a version that is not a revision number.
-     *
-     * @throws TextVersionUnavailable
-     */
-    private static function assertVersionNumber(string $version): void
-    {
-        if (! ctype_digit($version)) {
-            throw TextVersionUnavailable::named($version);
-        }
-    }
-
-    /**
      * Refuses every edit: a revision stays as it was written.
      *
      * @throws RecordImmutable
@@ -180,42 +166,6 @@ final class DocumentRevision extends JournalModel implements Numbered
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * The document's current revision; every published document has one from the moment it is created.
-     *
-     * @throws DocumentMissing
-     */
-    public static function findCurrentOf(Document $document): self
-    {
-        $document->assertHasCurrentRevision();
-
-        return $document->currentRevision;
-    }
-
-    /**
-     * The document's current revision for no version, otherwise its closed revision with that number.
-     *
-     * @throws TextVersionUnavailable
-     */
-    public static function findPublishedOf(Document $document, string|null $version): self
-    {
-        if ($version === null) {
-            return $document
-                ->revisions()
-                ->whereKey($document->current_revision_id)
-                ->closed()
-                ->firstOr(TextVersionUnavailable::throwing()->named('current'));
-        }
-
-        self::assertVersionNumber($version);
-
-        return $document
-            ->revisions()
-            ->numbered((int) $version)
-            ->closed()
-            ->firstOr(TextVersionUnavailable::throwing()->named($version));
-    }
 
     // ----------[ Scopes ]----------
 

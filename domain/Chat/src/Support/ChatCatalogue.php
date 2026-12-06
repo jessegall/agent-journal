@@ -12,9 +12,9 @@ use App\Inboxes\Contracts\InboxEligibility;
 use App\Inboxes\Contracts\InboxRepository;
 use App\Inboxes\Dtos\InboxMembers;
 use App\Inboxes\Models\Inbox;
-use App\Inboxes\Models\InboxMember;
 use App\Messages\Enums\InboxPermission;
 use App\Messages\Exceptions\InboxUnavailable;
+use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Support\Eloquent\JournalBuilder;
@@ -109,7 +109,7 @@ final readonly class ChatCatalogue
         $viewer = $this->actors->actor();
 
         if (! ScriptEditorBindingResolver::hasCurrentInbox($position, $viewer->id, $inbox)->resolve()
-            || ! InboxMember::isAttached($inbox, $viewer)) {
+            || ! InboxMemberResolver::isAttached($inbox, $viewer)->resolve()) {
             throw ChatUnavailable::notAttached($inbox);
         }
     }
@@ -174,7 +174,7 @@ final readonly class ChatCatalogue
         $inbox = Inbox::query()->notRemoving()->whereKey($inboxId)->first();
 
         if ($inbox === null || ScriptEditorBindingResolver::isEditorInbox($inboxId)->resolve()
-            || ! InboxMember::isAttached($inbox->id, $this->actors->actor())) {
+            || ! InboxMemberResolver::isAttached($inbox->id, $this->actors->actor())->resolve()) {
             return null;
         }
 

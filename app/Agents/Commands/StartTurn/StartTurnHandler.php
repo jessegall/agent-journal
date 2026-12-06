@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\StartTurn;
 
+use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Project\ProjectService;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
+use App\Resolvers\Sessions\SessionPolicyResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
@@ -31,6 +33,8 @@ final readonly class StartTurnHandler implements CommandHandler
         private ScriptEditorBindingResolver $scriptEditorBindingResolver,
         #[Resolver]
         private SessionTurnResolver $sessionTurnResolver,
+        #[Resolver]
+        private SessionPolicyResolver $sessionPolicyResolver,
     ) {}
 
     public function handle(StartTurnCommand $command): TurnAdmission
@@ -52,7 +56,7 @@ final readonly class StartTurnHandler implements CommandHandler
     private function reserveTurn(TurnRequest $request, AgentSession $session): TurnAdmission
     {
         $earlier = $this->sessionTurnResolver->ofRequest($request->id)->optional()->resolve()->getOrElse(null);
-        $turn = $earlier ?? SessionTurn::create($request);
+        $turn = $earlier ?? $this->newTurn($request);
 
         if ($turn === null) {
             return TurnAdmission::Busy;
@@ -74,5 +78,17 @@ final readonly class StartTurnHandler implements CommandHandler
         $this->projects->admit($session);
 
         return TurnAdmission::Admitted;
+    }
+
+    /**
+     * A new turn for the request, once the session's policy is known to be frozen.
+     *
+     * @throws StartRefused when the session started before its policy was frozen
+     */
+    private function newTurn(TurnRequest $request): SessionTurn|null
+    {
+        $this->sessionPolicyResolver->frozenOf($request->sessionId)->resolve();
+
+        return SessionTurn::create($request);
     }
 }

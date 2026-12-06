@@ -40,7 +40,7 @@ final readonly class DocumentReader implements DocumentReaderContract
     public function document(int|string $id, ToolArguments $arguments): ToolResult
     {
         $document = DocumentRepository::published($id);
-        $current = DocumentRevision::findCurrentOf($document);
+        $current = $document->currentRevisionOrFail();
         $cursor = $arguments->continuation();
 
         $position = $this->position($cursor, $id, $current, $arguments);
@@ -125,7 +125,7 @@ final readonly class DocumentReader implements DocumentReaderContract
             return $current;
         }
 
-        return DocumentRevision::findPublishedOf($document, (string) $position->revision);
+        return $document->publishedRevision((string) $position->revision);
     }
 
     private function bodyPosition(

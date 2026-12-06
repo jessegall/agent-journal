@@ -20,6 +20,7 @@ use App\Support\Eloquent\Concerns\HasNumber;
 use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectOrGlobalMembership;
+use App\Support\Reads\Exceptions\TextVersionUnavailable;
 use App\Support\ShareRecordCard;
 use App\Support\Text\Dtos\TextVersion;
 use Carbon\CarbonImmutable;
@@ -207,7 +208,7 @@ final class Document extends JournalModel implements
      */
     public function textVersion(string|null $version = null): TextVersion
     {
-        $revision = DocumentRevision::findPublishedOf($this, $version);
+        $revision = $this->publishedRevision($version);
 
         return TextVersion::ofMarkdown((string) $revision->number, "Revision {$revision->number}", $revision->body);
     }
@@ -218,12 +219,48 @@ final class Document extends JournalModel implements
      */
     public function shareCard(): ShareRecordCard
     {
-        $revision = DocumentRevision::findCurrentOf($this);
+        $revision = $this->currentRevisionOrFail();
 
         return new ShareRecordCard($this->shareIdentity(), $revision->title, (string) $revision->number);
     }
 
     // ----------[ Accessors ]----------
+
+    /**
+     * The document's current revision; every published document has one from the moment it is created.
+     *
+     * @throws DocumentMissing
+     */
+    public function currentRevisionOrFail(): DocumentRevision
+    {
+        $this->assertHasCurrentRevision();
+
+        return $this->currentRevision;
+    }
+
+    /**
+     * The document's current revision for no version, otherwise its closed revision with that number.
+     *
+     * @throws TextVersionUnavailable
+     */
+    public function publishedRevision(string|null $version): DocumentRevision
+    {
+        if ($version === null) {
+            return $this
+                ->revisions()
+                ->whereKey($this->current_revision_id)
+                ->closed()
+                ->firstOr(TextVersionUnavailable::throwing()->named('current'));
+        }
+
+        self::assertVersionNumber($version);
+
+        return $this
+            ->revisions()
+            ->numbered((int) $version)
+            ->closed()
+            ->firstOr(TextVersionUnavailable::throwing()->named($version));
+    }
 
     /**
      * @return Attribute<PublicationCard, never>
@@ -280,6 +317,18 @@ final class Document extends JournalModel implements
     // ----------[ Asserts ]----------
 
     /**
+     * Refuses a version that is not a revision number.
+     *
+     * @throws TextVersionUnavailable
+     */
+    private static function assertVersionNumber(string $version): void
+    {
+        if (! ctype_digit($version)) {
+            throw TextVersionUnavailable::named($version);
+        }
+    }
+
+    /**
      * Refuses a document without its current revision; every published document has one from the moment it is
      * created.
      *
@@ -303,7 +352,7 @@ final class Document extends JournalModel implements
     {
         $matchingRevision = $this->matchingRevision($relation);
 
-        return $matchingRevision ?? DocumentRevision::findCurrentOf($this);
+        return $matchingRevision ?? $this->currentRevisionOrFail();
     }
 
     // ----------[ Queries ]----------

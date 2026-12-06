@@ -11,8 +11,8 @@ use App\Inboxes\Commands\JoinInbox\JoinInboxCommand;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Inboxes\Models\Inbox;
-use App\Inboxes\Models\InboxMember;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
+use App\Resolvers\Inboxes\InboxMemberResolver;
 
 /**
  * A team inbox the owner and Builder are attached to, holding one message the owner sent, with Reviewer started but
@@ -57,7 +57,7 @@ trait OpensTeamInboxMessage
     private function replaceMember(string $leavingAgentId, string $joiningAgentId): void
     {
         $leaving = ActorReference::ofClass(Agent::class, $leavingAgentId);
-        $this->assertTrue(InboxMember::isAttached($this->team->id, $leaving));
+        $this->assertTrue(InboxMemberResolver::isAttached($this->team->id, $leaving)->resolve());
         $this->journal->run(new LeaveInboxCommand($this->team->id, [$leaving]));
         $joining = ActorReference::ofClass(Agent::class, $joiningAgentId);
         $this->journal->run(new JoinInboxCommand($this->team->id, $joining));

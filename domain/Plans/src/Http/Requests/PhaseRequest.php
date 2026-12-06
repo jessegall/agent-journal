@@ -63,7 +63,7 @@ final class PhaseRequest extends TargetFormRequest
         try {
             $number = $this->routeNumber('phase');
 
-            $phase = Phase::findNumberedIn($plan, $number);
+            $phase = $plan->phaseNumbered($number);
 
             return $phase->setRelation('plan', $plan);
         } catch (PhaseMissing $missingPhase) {

@@ -7,11 +7,11 @@ namespace App\States\Listeners;
 use App\Access\Contracts\StackAdmission;
 use App\Actors\Contracts\ActorRunner;
 use App\Agents\Events\StateCommandReplied;
-use App\Agents\Models\AgentStackRecord;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\Events\Listener;
 use App\Bus\Contracts\GuardedCommandBus;
 use App\Bus\RequestKey;
+use App\Resolvers\Agents\AgentStackRecordResolver;
 use App\States\Engine\Enums\CommandOriginStatus;
 use App\States\Exceptions\StateReplyRefused;
 use App\Support\CommandRegistry;
@@ -107,7 +107,7 @@ final readonly class RunStateCommand implements Listener
      */
     private static function targetStatus(StateCommandReplied $replied): CommandOriginStatus
     {
-        if (! AgentStackRecord::findActiveFor($replied->target)->isDefined()) {
+        if (! AgentStackRecordResolver::activeFor($replied->target)->resolve()->isDefined()) {
             return CommandOriginStatus::TargetUnavailable;
         }
 

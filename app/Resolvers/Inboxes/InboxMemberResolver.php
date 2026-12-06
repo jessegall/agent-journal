@@ -169,4 +169,22 @@ class InboxMemberResolver extends ModelResolver implements ResolvesRecordsContra
 
         return array_values($identities);
     }
+
+    /**
+     * Whether the actor is attached to the inbox now.
+     *
+     * @return InboxMemberResolver<bool>
+     */
+    public static function isAttached(string $inboxId, ActorReference $actor): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readIsAttached($query, $inboxId, $actor));
+    }
+
+    /**
+     * @param  JournalBuilder<InboxMember>  $query
+     */
+    private static function readIsAttached(JournalBuilder $query, string $inboxId, ActorReference $actor): bool
+    {
+        return $query->active()->ofActor($actor)->ofInbox($inboxId)->exists();
+    }
 }

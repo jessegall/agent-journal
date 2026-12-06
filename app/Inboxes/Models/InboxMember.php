@@ -55,14 +55,10 @@ final class InboxMember extends JournalModel
     // ----------[ Constructors ]----------
 
     /**
-     * Attaches the actor to the inbox; an actor already attached stays as it is.
+     * Attaches the actor to the inbox; the caller has checked that it is not attached yet.
      */
     public static function create(string $inboxId, ActorReference $actor, CarbonImmutable $at): void
     {
-        if (self::isAttached($inboxId, $actor)) {
-            return;
-        }
-
         $member = new self();
         $member->inbox_id = $inboxId;
         $member->actor_type = $actor->type;
@@ -95,14 +91,6 @@ final class InboxMember extends JournalModel
     }
 
     // ----------[ Queries ]----------
-
-    /**
-     * Whether the actor is attached to the inbox now.
-     */
-    public static function isAttached(string $inboxId, ActorReference $actor): bool
-    {
-        return self::query()->active()->ofActor($actor)->ofInbox($inboxId)->exists();
-    }
 
     // ----------[ Scopes ]----------
 

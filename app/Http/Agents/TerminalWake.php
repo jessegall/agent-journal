@@ -6,13 +6,13 @@ namespace App\Http\Agents;
 
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Inputs\TerminalWorkRequested;
-use App\Agents\Models\AgentStackRecord;
 use App\Drivers\Hooks\DriverCapabilities;
 use App\Drivers\Hooks\DriverReply;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Http\Hooks\AgentStateMachine;
 use App\Http\Responses\PlainTextResponse;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Agents\AgentStackRecordResolver;
 use App\States\HookReply;
 use App\States\StackAccess;
 use App\States\StackRestorer;
@@ -57,7 +57,7 @@ final readonly class TerminalWake
         $until = hrtime(true) + $this->waitSeconds * 1_000_000_000;
 
         do {
-            $record = AgentStackRecord::findActiveFor($target);
+            $record = AgentStackRecordResolver::activeFor($target)->resolve();
 
             if ($record->isEmpty()) {
                 return null;

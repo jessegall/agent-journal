@@ -16,12 +16,12 @@ use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Exceptions\CommandAdmissionRefused;
-use App\Inboxes\Models\InboxMember;
 use App\Messages\Models\Message;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Dtos\RefusedGrant;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Inboxes\InboxMemberResolver;
 use Tests\Fixtures\Profiles\TestProposals;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -59,8 +59,8 @@ final class DispatchSubagentTest extends TestCase
 
         $this->assertInstanceOf(DispatchedAgentData::class, $dispatched);
         $this->assertSame($lead->id, $child->parent_agent_id);
-        $this->assertTrue(InboxMember::isAttached($dispatched->inboxId, ActorReference::of($lead)));
-        $this->assertTrue(InboxMember::isAttached($dispatched->inboxId, ActorReference::of($child)));
+        $this->assertTrue(InboxMemberResolver::isAttached($dispatched->inboxId, ActorReference::of($lead))->resolve());
+        $this->assertTrue(InboxMemberResolver::isAttached($dispatched->inboxId, ActorReference::of($child))->resolve());
         $this->assertSame(self::BRIEF, Message::query()->findOrFail($dispatched->messageId)->body);
     }
 

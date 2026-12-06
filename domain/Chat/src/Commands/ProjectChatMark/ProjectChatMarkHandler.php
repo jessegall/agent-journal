@@ -6,7 +6,7 @@ namespace Domain\Chat\Commands\ProjectChatMark;
 
 use App\Bus\Attributes\AtomicChildren;
 use App\Inboxes\Models\Inbox;
-use App\Inboxes\Models\InboxMember;
+use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Commands\DockProjectedSource\DockProjectedSourceCommand;
@@ -28,6 +28,8 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
         private ActivityMarkResolver $activityMarkResolver,
         #[Resolver]
         private ChatMessageResolver $chatMessageResolver,
+        #[Resolver]
+        private InboxMemberResolver $inboxMemberResolver,
     ) {}
 
     /**
@@ -101,6 +103,6 @@ final readonly class ProjectChatMarkHandler extends ChatCommandHandler
 
         $chat = Inbox::locked()->notRemoving()->whereKey($address->inbox->id)->first();
 
-        return $chat !== null && InboxMember::isAttached($chat->id, $address->recipient);
+        return $chat !== null && $this->inboxMemberResolver->isAttached($chat->id, $address->recipient)->resolve();
     }
 }

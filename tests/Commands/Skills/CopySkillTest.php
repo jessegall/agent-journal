@@ -15,7 +15,6 @@ use App\Skills\Contracts\SkillRepository;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Models\Skill;
-use App\Skills\Models\SkillRevision;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestActors;
@@ -52,7 +51,7 @@ final class CopySkillTest extends TestCase
     {
         $source = $this->app->make(SkillRepository::class)->find(SkillKey::fromString('journal-plans'));
         $copied = $this->as(7, new CopySkillCommand('journal-plans', 'user-plans', 'copy-1'));
-        $revision = SkillRevision::findCurrentOf(Skill::query()->whereKey($copied->skillId)->firstOrFail());
+        $revision = Skill::query()->whereKey($copied->skillId)->firstOrFail()->currentRevisionOrFail();
 
         $this->assertSame(1, $copied->revision);
         $this->assertSame('journal-plans', $revision->source_key);

@@ -11,7 +11,6 @@ use App\Console\Concerns\ReadsAudienceOptions;
 use App\Skills\Commands\ReviseSkill\ReviseSkillCommand;
 use App\Skills\Dtos\SectionDraft;
 use App\Skills\Dtos\SkillDraft;
-use App\Skills\Models\SkillRevision;
 use App\Skills\SkillAuthoringService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
@@ -36,7 +35,7 @@ final class SkillEditCommand extends Command
 
         return $this->printRefusals($console, function () use ($console, $commands, $requestId) {
             $skill = $console->storedSkill($this->skillNumber());
-            $current = SkillRevision::findCurrentOf($skill)->draft;
+            $current = $skill->currentRevisionOrFail()->draft;
 
             $body = $this->bodyOption();
             $draftSections = $this->draftSections($body, $current, $console);

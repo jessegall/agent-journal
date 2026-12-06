@@ -6,7 +6,7 @@ namespace Tests\Commands\Inboxes;
 
 use App\Inboxes\Commands\JoinInbox\JoinInboxCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
-use App\Inboxes\Models\InboxMember;
+use App\Resolvers\Inboxes\InboxMemberResolver;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -35,7 +35,7 @@ final class JoinInboxTest extends TestCase
 
         $this->journal->run(new JoinInboxCommand($inboxId, $this->journal->actorCalled('Planner')));
 
-        $this->assertTrue(InboxMember::isAttached($inboxId, $this->journal->actorCalled('Planner')));
+        $this->assertTrue(InboxMemberResolver::isAttached($inboxId, $this->journal->actorCalled('Planner'))->resolve());
     }
 
     public function test_a_join_moves_the_address_to_the_new_member_set(): void
@@ -56,7 +56,7 @@ final class JoinInboxTest extends TestCase
         $this->journal->run(new JoinInboxCommand($joined, $this->journal->actorCalled('Reviewer')));
 
         $this->assertSame($holder, $this->open(['Owner', 'Planner', 'Reviewer']));
-        $this->assertTrue(InboxMember::isAttached($joined, $this->journal->actorCalled('Reviewer')));
+        $this->assertTrue(InboxMemberResolver::isAttached($joined, $this->journal->actorCalled('Reviewer'))->resolve());
     }
 
     public function test_an_actors_inbox_stays_bound_to_it_after_a_join(): void

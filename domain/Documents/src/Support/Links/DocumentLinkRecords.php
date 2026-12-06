@@ -10,7 +10,6 @@ use App\Records\Contracts\RecordProvider;
 use App\Records\Pages\Data\RecordCard;
 use App\Support\Eloquent\JournalBuilder;
 use Domain\Documents\Models\Document;
-use Domain\Documents\Models\DocumentRevision;
 use Domain\Documents\Support\RecordChangeGuard;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Model;
@@ -48,7 +47,7 @@ final readonly class DocumentLinkRecords implements RecordProvider
 
     protected function cardOf(Model $record): RecordCard
     {
-        $revision = DocumentRevision::findCurrentOf($record);
+        $revision = $record->currentRevisionOrFail();
 
         return $this->numberedCard(
             $record,

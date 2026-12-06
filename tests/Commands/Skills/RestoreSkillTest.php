@@ -14,7 +14,6 @@ use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Dtos\SectionDraft;
 use App\Skills\Dtos\SkillDraft;
 use App\Skills\Models\Skill;
-use App\Skills\Models\SkillRevision;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestIds;
@@ -52,7 +51,7 @@ final class RestoreSkillTest extends TestCase
         $skill = Skill::query()->whereKey($created->skillId)->firstOrFail();
 
         $this->assertSame(3, $restored->revision);
-        $this->assertSame('First.', SkillRevision::findCurrentOf($skill)->sections[0]->content);
+        $this->assertSame('First.', $skill->currentRevisionOrFail()->sections[0]->content);
         $this->assertSame('Second.', SkillRevisionResolver::numbered($skill, 2)->resolve()->sections[0]->content);
     }
 

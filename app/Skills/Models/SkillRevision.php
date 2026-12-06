@@ -172,11 +172,6 @@ final class SkillRevision extends JournalModel
 
     // ----------[ Queries ]----------
 
-    public static function findCurrentOf(Skill $skill): self
-    {
-        return self::query()->ofSkill($skill)->whereKey($skill->current_revision_id)->firstOrFail();
-    }
-
     // ----------[ Scopes ]----------
 
     /**

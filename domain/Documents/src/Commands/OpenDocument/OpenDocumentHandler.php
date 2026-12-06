@@ -38,7 +38,7 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
             $this->assertDocumentRevision($document, $command->expectedRevision);
         }
 
-        $baseRevision = DocumentRevision::findCurrentOf($document);
+        $baseRevision = $document->currentRevisionOrFail();
 
         $editor = $this->editors->editor();
 

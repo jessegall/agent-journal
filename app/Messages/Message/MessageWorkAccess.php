@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Messages\Message;
 
 use App\Actors\ActorReference;
-use App\Inboxes\Models\InboxMember;
 use App\Messages\Contracts\MessageReaderPolicy;
 use App\Messages\Enums\ReaderAction;
 use App\Messages\Models\Message;
+use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Messages\MessageReadEntryResolver;
 
 /**
@@ -24,7 +24,7 @@ final readonly class MessageWorkAccess
         $reader = $this->participants->reader($actor);
 
         return $message->expectsReply()
-            && InboxMember::isAttached($message->inbox_id, $actor)
+            && InboxMemberResolver::isAttached($message->inbox_id, $actor)->resolve()
             && MessageReadEntryResolver::ofReader($message, $reader)->optional()->resolve()->getOrElse(null) !== null
             && $this->policy->actionFor($actor) === $action;
     }

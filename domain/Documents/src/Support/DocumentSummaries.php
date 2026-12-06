@@ -12,7 +12,6 @@ use App\Records\Dtos\SummaryLine;
 use App\Records\Dtos\SummaryPage;
 use App\Records\Exceptions\RecordUnavailable;
 use Domain\Documents\Models\Document;
-use Domain\Documents\Models\DocumentRevision;
 
 /**
  * Published documents as a short card shows them: the current title, the revision and where the document stands, with
@@ -58,7 +57,7 @@ final readonly class DocumentSummaries implements SummaryProvider
 
     private static function summary(Document $document): RecordSummary
     {
-        $revision = DocumentRevision::findCurrentOf($document);
+        $revision = $document->currentRevisionOrFail();
 
         return new RecordSummary(
             $document->id,

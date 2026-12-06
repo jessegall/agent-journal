@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Commands;
 
 use App\Actors\ActorReference;
-use App\Inboxes\Models\InboxMember;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
+use App\Resolvers\Inboxes\InboxMemberResolver;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\RemoveScriptEditorChat\RemoveScriptEditorChatCommand;
 use Domain\Chat\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
@@ -38,6 +38,6 @@ final class RemoveScriptEditorChatTest extends TestCase
 
         $binding = ScriptEditorBinding::locked()->findOrFail($first);
         $this->assertNotNull($binding->removed_at);
-        $this->assertFalse(InboxMember::isAttached($binding->inbox_id, ActorReference::forAgent($binding->agent_id)));
+        $this->assertFalse(InboxMemberResolver::isAttached($binding->inbox_id, ActorReference::forAgent($binding->agent_id))->resolve());
     }
 }

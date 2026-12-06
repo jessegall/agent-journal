@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Inboxes\Models\InboxMember;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
+use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use Domain\Chat\Data\AgentOptionData;
@@ -32,7 +32,7 @@ final readonly class ScriptEditorChat
         $owner = $this->actors->actor();
         $binding = ScriptEditorBindingResolver::currentFor($profile, $owner->id)->optional()->resolve()->getOrElse(null);
 
-        if ($binding === null || ! InboxMember::isAttached($binding->inbox_id, $owner)) {
+        if ($binding === null || ! InboxMemberResolver::isAttached($binding->inbox_id, $owner)->resolve()) {
             return null;
         }
 

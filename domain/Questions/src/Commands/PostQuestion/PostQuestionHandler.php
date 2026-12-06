@@ -8,8 +8,9 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorRepository;
 use App\Actors\Contracts\RecipientActor;
 use App\Bus\Attributes\AtomicChildren;
-use App\Inboxes\Models\InboxMember;
 use App\Messages\Exceptions\InboxUnavailable;
+use App\Resolvers\Inboxes\InboxMemberResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Questions\Commands\NotifyQuestionTarget\NotifyQuestionTargetCommand;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Enums\QuestionType;
@@ -24,7 +25,11 @@ use Generator;
 #[AtomicChildren('The notice to the target must agree with the question.')]
 final readonly class PostQuestionHandler extends QuestionCommandHandler
 {
-    public function __construct(private ActorRepository $actors) {}
+    public function __construct(
+        private ActorRepository $actors,
+        #[Resolver]
+        private InboxMemberResolver $inboxMemberResolver,
+    ) {}
 
     /**
      * @return Generator<int, NotifyQuestionTargetCommand, null, string>
@@ -57,7 +62,7 @@ final readonly class PostQuestionHandler extends QuestionCommandHandler
 
     private function assertParticipants(PostQuestionCommand $command, ActorReference $sender): void
     {
-        if (! InboxMember::isAttached($command->inboxId, $sender)) {
+        if (! $this->inboxMemberResolver->isAttached($command->inboxId, $sender)->resolve()) {
             throw InboxUnavailable::forActor($command->inboxId);
         }
 
@@ -65,7 +70,7 @@ final readonly class PostQuestionHandler extends QuestionCommandHandler
             throw QuestionRefused::targetCannotAnswer($command->target);
         }
 
-        if (! InboxMember::isAttached($command->inboxId, $command->target)) {
+        if (! $this->inboxMemberResolver->isAttached($command->inboxId, $command->target)->resolve()) {
             throw QuestionRefused::targetNotInInbox($command->target);
         }
     }

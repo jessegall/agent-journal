@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -97,7 +98,7 @@ final class Skill extends JournalModel implements Numbered
 
         $this->retired_at = CarbonImmutable::now();
         $this->saveAndAssert();
-        $revision = SkillRevision::findCurrentOf($this);
+        $revision = $this->currentRevisionOrFail();
         SkillRefreshRequest::createForRetirement($revision);
         $this->raise(new SkillsChanged($this->id, $revision->revision));
     }
@@ -122,11 +123,29 @@ final class Skill extends JournalModel implements Numbered
     // ----------[ Accessors ]----------
 
     /**
+     * The skill's current revision.
+     */
+    public function currentRevisionOrFail(): SkillRevision
+    {
+        return $this->currentRevision()->firstOrFail();
+    }
+
+    /**
      * @return Attribute<SkillKey, never>
      */
     protected function skillKey(): Attribute
     {
         return Accessor::get(fn () => SkillKey::fromString($this->key));
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<SkillRevision, $this>
+     */
+    public function currentRevision(): BelongsTo
+    {
+        return $this->belongsTo(SkillRevision::class, 'current_revision_id');
     }
 
     // ----------[ Asserts ]----------
@@ -143,7 +162,7 @@ final class Skill extends JournalModel implements Numbered
             throw SkillRetired::for($this->key);
         }
 
-        $latest = SkillRevision::findCurrentOf($this)->revision;
+        $latest = $this->currentRevisionOrFail()->revision;
 
         if ($latest !== $expectedRevision) {
             throw SkillRevisionConflict::latest($this->key, $latest);

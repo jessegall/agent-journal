@@ -56,6 +56,6 @@ final readonly class SessionStateLifecycle
         $closedAt = CarbonImmutable::now();
 
         // A session reserved but never started has no stack yet.
-        AgentStackRecord::findLockedActiveAuthorizedFor($target)->forAll(fn (AgentStackRecord $stack) => $stack->closeAt($closedAt));
+        AgentStackRecordResolver::lockedActiveAuthorizedFor($target)->resolve()->forAll(fn (AgentStackRecord $stack) => $stack->closeAt($closedAt));
     }
 }

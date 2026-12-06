@@ -14,6 +14,9 @@ use App\States\Data\StackTarget;
 use App\Support\Eloquent\AgentSessionScope;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The AgentStackRecord records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -199,5 +202,55 @@ class AgentStackRecordResolver extends ModelResolver implements ResolvesRecordsC
             ->inSessionOrder()->get();
 
         return array_values($stacks->all());
+    }
+
+    /**
+     * The active stack of the target as the caller may read it, unlocked; none when it is missing or closed.
+     *
+     * @return AgentStackRecordResolver<Option<AgentStackRecord>>
+     */
+    public static function activeFor(StackTarget $target): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readActiveFor($query, $target));
+    }
+
+    /**
+     * @param  JournalBuilder<AgentStackRecord>  $query
+     * @return Option<AgentStackRecord>
+     */
+    private static function readActiveFor(JournalBuilder $query, StackTarget $target): Option
+    {
+        $record = $query->forTarget($target)->first();
+
+        if ($record !== null && $record->isActive()) {
+            return new Some($record);
+        }
+
+        return None::create();
+    }
+
+    /**
+     * The active stack of a target the caller was authorized for, locked; none when it is missing or closed.
+     *
+     * @return AgentStackRecordResolver<Option<AgentStackRecord>>
+     */
+    public static function lockedActiveAuthorizedFor(StackTarget $target): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readLockedActiveAuthorizedFor($query, $target));
+    }
+
+    /**
+     * @param  JournalBuilder<AgentStackRecord>  $query
+     * @return Option<AgentStackRecord>
+     */
+    private static function readLockedActiveAuthorizedFor(JournalBuilder $query, StackTarget $target): Option
+    {
+        $record = $query->locked()->authorizedFor($target)->first();
+
+        if ($record !== null && $record->isActive()) {
+            return new Some($record);
+        }
+
+        return None::create();
     }
 }

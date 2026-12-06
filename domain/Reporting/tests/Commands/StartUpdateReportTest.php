@@ -6,8 +6,8 @@ namespace Domain\Reporting\Tests\Commands;
 
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
-use App\Inboxes\Models\InboxMember;
 use App\Messages\Models\Message;
+use App\Resolvers\Inboxes\InboxMemberResolver;
 use Carbon\CarbonImmutable;
 use Domain\Reporting\Commands\StartUpdateReport\StartUpdateReportCommand;
 use Domain\Reporting\Enums\ReporterRunStatus;
@@ -51,7 +51,7 @@ final class StartUpdateReportTest extends TestCase
         $this->assertSame($this->now->subHours(4)->toIso8601String(), $run->window_from->toIso8601String());
         $this->assertSame($this->now->toIso8601String(), $run->window_until->toIso8601String());
         $job = Message::query()->sole();
-        $this->assertTrue(InboxMember::isAttached($job->inbox_id, ActorReference::forAgent($agent->id)));
+        $this->assertTrue(InboxMemberResolver::isAttached($job->inbox_id, ActorReference::forAgent($agent->id))->resolve());
     }
 
     public function test_a_later_report_starts_where_the_last_one_ended(): void

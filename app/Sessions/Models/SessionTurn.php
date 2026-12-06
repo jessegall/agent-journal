@@ -72,15 +72,10 @@ final class SessionTurn extends JournalModel
 
     /**
      * Reserves the request's turn and answers the winner: the same request again answers its own row, and a request
-     * meeting another live turn of the session answers nothing. A session started before its policy was frozen takes
-     * no turn: it must be started fresh.
-     *
-     * @throws StartRefused
+     * meeting another live turn of the session answers nothing; the caller has checked the session's frozen policy.
      */
     public static function create(TurnRequest $request): self|null
     {
-        self::assertPolicyFrozen($request->sessionId);
-
         $turn = new self();
         $turn->prepare($request);
 
@@ -211,16 +206,6 @@ final class SessionTurn extends JournalModel
     {
         if ($this->container_start_digest !== $digest) {
             throw StartRefused::changedContainer($this->container_name);
-        }
-    }
-
-    /**
-     * @throws StartRefused when the session started before its policy was frozen, so it must be started fresh
-     */
-    private static function assertPolicyFrozen(string $sessionId): void
-    {
-        if (! SessionPolicy::hasPolicyOf($sessionId)) {
-            throw StartRefused::withoutFrozenPolicy($sessionId);
         }
     }
 

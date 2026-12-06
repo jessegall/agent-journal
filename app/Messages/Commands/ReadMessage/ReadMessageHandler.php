@@ -7,13 +7,13 @@ namespace App\Messages\Commands\ReadMessage;
 use App\Actors\ActorReference;
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
-use App\Inboxes\Models\InboxMember;
 use App\Messages\Commands\AssignFirstReadWork\AssignFirstReadWorkCommand;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\Message\MessageParticipants;
 use App\Messages\Models\Message;
 use App\Messages\Models\MessageReadEntry;
 use App\Messages\ShownMessage;
+use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Messages\MessageReadEntryResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
@@ -31,6 +31,8 @@ final readonly class ReadMessageHandler implements CommandHandler
         private MessageParticipants $participants,
         #[Resolver]
         private MessageReadEntryResolver $messageReadEntryResolver,
+        #[Resolver]
+        private InboxMemberResolver $inboxMemberResolver,
     ) {}
 
     /**
@@ -43,7 +45,7 @@ final readonly class ReadMessageHandler implements CommandHandler
         $reader = $this->participants->reader($command->dispatchedBy());
         $message = Message::locked()->findOrFail($command->messageId);
 
-        if (! InboxMember::isAttached($message->inbox_id, ActorReference::of($reader))) {
+        if (! $this->inboxMemberResolver->isAttached($message->inbox_id, ActorReference::of($reader))->resolve()) {
             throw InboxUnavailable::forActor($message->inbox_id);
         }
 

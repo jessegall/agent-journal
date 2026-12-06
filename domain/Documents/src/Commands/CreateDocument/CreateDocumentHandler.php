@@ -77,7 +77,7 @@ final readonly class CreateDocumentHandler extends DocumentCommandHandler
     private function recordProvenance(Document $document): void
     {
         $this->provenance->record($document);
-        $revision = DocumentRevision::findCurrentOf($document);
+        $revision = $document->currentRevisionOrFail();
         $this->provenance->record($revision);
     }
 }

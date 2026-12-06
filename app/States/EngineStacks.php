@@ -73,7 +73,7 @@ final readonly class EngineStacks
         $this->transaction->assertOpen($target);
         $after = $stack->records();
 
-        AgentStackRecord::findLockedActiveAuthorizedFor($target)
+        AgentStackRecordResolver::lockedActiveAuthorizedFor($target)->resolve()
             ->filter(fn (AgentStackRecord $record) => ! $record->frames->hasSameValuesAs($after))
             ->forAll(fn (AgentStackRecord $record) => $record->saveFrames($after, $this->types->ticking()));
     }
