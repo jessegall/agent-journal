@@ -27,7 +27,7 @@ final readonly class SharedHolderQuery implements SharedHoldersContract
         return [
             Inbox::ASSIGNEE_TYPE => InboxMember::query()
                 ->active()
-                ->ofActor(ActorReference::fromStored($member->type, $member->id))
+                ->ownedBy(ActorReference::fromStored($member->type, $member->id))
                 ->inboxIds(),
         ];
     }

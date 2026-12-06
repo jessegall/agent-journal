@@ -18,6 +18,7 @@ use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -55,13 +56,21 @@ class InboxMemberResolver extends ModelResolver implements TargetResolver
     use InboxMemberResolverMakers;
 
     /**
+     * The memberships still attached: those whose actor has not left the inbox.
+     */
+    public function attached(): static
+    {
+        return $this->within(new PredicateScope('active'));
+    }
+
+    /**
      * The actor's active membership of the inbox.
      *
      * @return ScopedRecordSelection<InboxMember, InboxMemberResolver<InboxMember> & RecordResolver<InboxMember>, InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember>, InboxMemberResolver<Collection<int, InboxMember>> & CollectionResolver<InboxMember>, InboxMemberResolver<LengthAwarePaginator<int, InboxMember>> & PaginatorResolver<InboxMember>>
      */
     protected static function scopeActiveFor(string $inboxId, ActorReference $actor): ScopedRecordSelection
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->active()->ofInbox($inboxId)->ofActor($actor));
+        return self::withScope(static fn (JournalBuilder $query) => $query->active()->ofInbox($inboxId)->ownedBy($actor));
     }
 
     /**
@@ -71,7 +80,7 @@ class InboxMemberResolver extends ModelResolver implements TargetResolver
      */
     protected static function scopeActive(string $inboxId, ActorReference $actor): ScopedRecordSelection
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->active()->ofActor($actor)->ofInbox($inboxId));
+        return self::withScope(static fn (JournalBuilder $query) => $query->active()->ownedBy($actor)->ofInbox($inboxId));
     }
 
     /**
@@ -121,7 +130,7 @@ class InboxMemberResolver extends ModelResolver implements TargetResolver
             return [];
         }
 
-        return array_values($query->active()->ofActor($actor)->ofInboxes($ids)->pluck('inbox_id')->all());
+        return array_values($query->active()->ownedBy($actor)->ofInboxes($ids)->pluck('inbox_id')->all());
     }
 
     /**
@@ -200,7 +209,7 @@ class InboxMemberResolver extends ModelResolver implements TargetResolver
      */
     private static function readIsAttached(JournalBuilder $query, string $inboxId, ActorReference $actor): bool
     {
-        return $query->active()->ofActor($actor)->ofInbox($inboxId)->exists();
+        return $query->active()->ownedBy($actor)->ofInbox($inboxId)->exists();
     }
 
     /**
@@ -237,7 +246,7 @@ class InboxMemberResolver extends ModelResolver implements TargetResolver
      */
     private static function readActiveInboxIdsFor(JournalBuilder $query, ActorReference $actor): array
     {
-        $inboxIds = $query->active()->ofActor($actor)->pluck('inbox_id')->all();
+        $inboxIds = $query->active()->ownedBy($actor)->pluck('inbox_id')->all();
 
         return self::idsOf($inboxIds);
     }
@@ -263,7 +272,7 @@ class InboxMemberResolver extends ModelResolver implements TargetResolver
         ActorReference $actor,
         array $ids,
     ): array {
-        $memberships = $query->active()->ofActor($actor)->ofInboxes($ids);
+        $memberships = $query->active()->ownedBy($actor)->ofInboxes($ids);
 
         return self::idsOf($memberships->pluck('inbox_id')->all());
     }

@@ -29,6 +29,8 @@ Entity
   - the four dimensions, each taking where its value comes from: `ActorScope`, `ProjectScope`, `AgentScope`, `SessionScope`;
   - the named combinations for what recurs: `AuthenticatedActor`, `AuthenticatedUser`, `AuthenticatedAgent` and `ProjectTargetScope`;
   - the value scopes: `IdScope`, `VersionScope`, `PageScope`, `NameScope`, `StatusScope`, `TypeScope`, `DeletedScope`.
+  - `InboxScope` for the records of an inbox, and `PredicateScope('active')` for a model's own predicate that takes nothing, which a resolver's narrowing uses when the state is no status or type (`attached()` on `InboxMemberResolver`).
+  - A domain's own relation gets a scope class beside its resolvers, such as `Domain\Questions\Resolvers\Scopes\QuestionScope`.
 - A value of the running command, event, route or page is an `EntryValue` with its path, such as `new IdScope(new EntryValue('command.phaseId'))`. A one-off source is built in place; only a source many classes use gets a class.
 - A scope applies the model's own named Eloquent predicate, the same one its makers use, so one meaning has one query: `ActorScope` calls `ownedBy`, `ProjectScope` `inProject`, `StatusScope` `withStatus`, `MessageScope` `ofMessageId`. A resolver holds no restricting method of its own.
 - Both scope validators implement `ScopeValidator`: `validate($scopes)` makes each scope given by its class name, refuses the first that is not valid and returns the scopes. `new ScopeTargetValidator($resolver)->validate($scopes)` refuses with `ScopeRefused` a scope whose predicate the resolver's model does not declare (a `#[Scope]` method or a `scope<Name>` method) and a scope given by class name that takes arguments. A status or type of another model fails on the predicate's own parameter type.

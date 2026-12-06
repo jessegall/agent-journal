@@ -144,7 +144,7 @@ final class InboxMember extends JournalModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofActor(Builder $query, ActorReference $actor): void
+    protected function ownedBy(Builder $query, ActorReference $actor): void
     {
         $query->where($actor->asActorColumns());
     }

@@ -236,7 +236,7 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox
     #[Scope]
     protected function attachedTo(Builder $query, ActorReference $actor): void
     {
-        $query->whereIn('id', InboxMember::query()->active()->ofActor($actor)->inboxIds());
+        $query->whereIn('id', InboxMember::query()->active()->ownedBy($actor)->inboxIds());
     }
 
     /**
