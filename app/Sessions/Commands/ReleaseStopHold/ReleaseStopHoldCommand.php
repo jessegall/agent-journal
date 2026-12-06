@@ -13,7 +13,7 @@ use App\Sessions\SessionCommand;
  * The owner releases one exact hold of an agent's running session, named by its id, so the agent may stop again with
  * its failures counted afresh.
  *
- * @extends SessionCommand<void>
+ * @extends SessionCommand<null>
  */
 #[Authorize(AgentPolicy::class, AccessType::Edit)]
 final readonly class ReleaseStopHoldCommand extends SessionCommand

@@ -16,7 +16,7 @@ use App\Sessions\SessionCommand;
  * Opens the attempt of a stop the session's profile checks; with no stop conditions it passes at once and its
  * work is certified.
  *
- * @extends SessionCommand<void>
+ * @extends SessionCommand<null>
  */
 #[Authorize(AgentPolicy::class, AccessType::Edit)]
 final readonly class OpenStopCheckCommand extends SessionCommand implements AgentStackCommand

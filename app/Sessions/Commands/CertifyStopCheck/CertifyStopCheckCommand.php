@@ -15,7 +15,7 @@ use App\Sessions\SessionCommand;
 /**
  * Certifies the work of a stop whose attempt passed its stop conditions.
  *
- * @extends SessionCommand<void>
+ * @extends SessionCommand<null>
  */
 #[Authorize(AgentPolicy::class, AccessType::Edit)]
 final readonly class CertifyStopCheckCommand extends SessionCommand implements AgentStackCommand

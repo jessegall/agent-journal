@@ -10,7 +10,7 @@ use Domain\Documents\DocumentCommand;
 use Domain\Documents\Policies\UploadPolicy;
 
 /**
- * @extends DocumentCommand<void>
+ * @extends DocumentCommand<null>
  */
 #[Authorize(UploadPolicy::class, AccessType::Edit)]
 final readonly class DiscardUploadCommand extends DocumentCommand

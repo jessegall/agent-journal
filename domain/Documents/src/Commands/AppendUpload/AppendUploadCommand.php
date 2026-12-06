@@ -11,7 +11,7 @@ use Domain\Documents\Enums\UploadLimit;
 use Domain\Documents\Policies\UploadPolicy;
 
 /**
- * @extends DocumentCommand<void>
+ * @extends DocumentCommand<null>
  */
 #[Authorize(UploadPolicy::class, AccessType::Edit)]
 final readonly class AppendUploadCommand extends DocumentCommand

@@ -14,7 +14,7 @@ use App\States\Data\StackTarget;
  * A user keeps an agent's stack of one session, open or closed, and its hook calls past their retention, to
  * investigate it.
  *
- * @extends AgentCommand<void>
+ * @extends AgentCommand<null>
  */
 #[Authorize(AgentPolicy::class, AccessType::ChangeAgentCleanup)]
 final readonly class HoldAgentStackCommand extends AgentCommand

@@ -77,14 +77,14 @@ final readonly class CommandResultTypeScan implements FileScan
     {
         $handle = $class->getMethod('handle');
 
-        if (! $handle instanceof ClassMethod || ! self::mayReturnNull($handle->returnType)) {
+        if (! $handle instanceof ClassMethod || ! self::canReturnNull($handle->returnType)) {
             return [];
         }
 
         return [['line' => $handle->getStartLine(), 'fault' => self::NULLABLE_HANDLER]];
     }
 
-    private static function mayReturnNull(Node|null $type): bool
+    private static function canReturnNull(Node|null $type): bool
     {
         if ($type instanceof Node\NullableType) {
             return true;

@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Machinery\Bus;
+
+use App\Console\Commands\CommandTypesCommand;
+use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\TestCase;
+
+#[TestsMachinery(CommandTypesCommand::class)]
+final class CommandTypesCommandTest extends TestCase
+{
+    public function test_every_command_declares_the_result_its_handler_gives(): void
+    {
+        $this->artisan('commands:types', ['--check' => true])->assertSuccessful();
+    }
+}
