@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Tests\Routes\Sharing;
 
 use App\Http\Pages\Shares\SharesPage;
+use App\Sharing\Models\ShareGatewayConfiguration;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
+use Tests\Support\Sharing\FakeShareGateway;
+use Tests\Support\TestActors;
 
 /**
  * The owner opens the list of shares.
@@ -28,6 +31,26 @@ final class SharingPagesControllerSharesGetTest extends GuardedRouteEntryTestCas
                 ->has('shares.items')
                 ->where('shares.after', null),
         );
+    }
+
+    public function test_the_next_share_page_reads_only_the_list(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $configuration = ShareGatewayConfiguration::create(FakeShareGateway::settings());
+        $journal->shareForADay('First', TestActors::record('binders.binder', 1), $configuration)
+            ->shareForADay('Second', TestActors::record('binders.binder', 2), $configuration);
+        $first = $journal->shareCalled('First');
+        $second = $journal->shareCalled('Second');
+
+        $this->actingAs($journal->ownerUser())
+            ->get(route('sharing.shares', ['after' => $second->id]))
+            ->assertInertia(fn (AssertableInertia $page) => $page->reloadOnly(
+                'shares',
+                fn (AssertableInertia $later) => $later->has('shares.items', 1)
+                    ->where('shares.items.0.id', $first->id)
+                    ->missing('filters')
+                    ->etc(),
+            )->etc());
     }
 
     public function test_a_bad_cursor_is_refused(): void

@@ -10,6 +10,7 @@ use App\Http\Pages\Shares\Resolvers\ShareFiltersResolver;
 use App\Http\Pages\Shares\Resolvers\ShareListResolver;
 use App\Http\View\Sharing\ShareList;
 use App\Sharing\Data\ShareFiltersData;
+use Inertia\ScrollProp;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -22,11 +23,12 @@ final class SharesPage extends PageObject
 {
     public const string COMPONENT = 'sharing/Index';
 
+    /** @param ScrollProp<ShareList>|ShareList $shares */
     public function __construct(
         #[Resolver(ShareFiltersResolver::class)]
         public readonly ClosureLazy|ShareFiltersData $filters,
-        #[Resolver(ShareListResolver::class)]
-        public readonly ClosureLazy|ShareList $shares,
+        #[Resolver(ShareListResolver::class, scrollIdentity: 'id')]
+        public readonly ScrollProp|ShareList $shares,
     ) {}
 
     public function title(): string

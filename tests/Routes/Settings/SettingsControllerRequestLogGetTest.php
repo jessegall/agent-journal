@@ -55,12 +55,38 @@ final class SettingsControllerRequestLogGetTest extends GuardedRouteEntryTestCas
         );
     }
 
+    public function test_older_requests_scroll_independently_of_the_newest_requests(): void
+    {
+        $journal = $this->journal->owner()->installProfiles();
+        $this->get('/login');
+        $this->get('/no-such-page');
+        $this->actingAs($journal->ownerUser());
+
+        $initial = $this->get(route('settings.request-log'))->assertInertia(
+            fn (AssertableInertia $page) => $page->has('requestLog.items', 2)
+                ->has('olderRequests.items', 0)
+                ->etc(),
+        );
+        $newest = $initial->inertiaProps('requestLog.items.0.id');
+        $address = route('settings.request-log', ['beforeId' => $newest]);
+
+        $this->get($address)->assertInertia(
+            fn (AssertableInertia $page) => $page->has('requestLog.items', 3)
+                ->has('olderRequests.items', 1)
+                ->reloadOnly('olderRequests', fn (AssertableInertia $later) => $later
+                    ->where('olderRequests.items.0.path', '/login')
+                    ->missing('requestLog')
+                    ->etc())
+                ->etc(),
+        );
+    }
+
     public function test_another_section_reads_no_log(): void
     {
         $journal = $this->journal->owner()->installProfiles();
 
         $this->actingAs($journal->ownerUser())->get(route('settings.settings'))->assertInertia(
-            fn (AssertableInertia $page) => $page->where('requestLog', null)->where('openedRequest', null)->etc(),
+            fn (AssertableInertia $page) => $page->where('requestLog', null)->where('olderRequests', null)->where('openedRequest', null)->etc(),
         );
     }
 

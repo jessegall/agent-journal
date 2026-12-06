@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Setups\IssueSetupCommandLineController::__invoke
-* @see Http/Controllers/Setups/IssueSetupCommandLineController.php:22
+* @see app/Http/Controllers/Setups/IssueSetupCommandLineController.php:22
 * @route '/setups/{run}/command-line'
 */
 const IssueSetupCommandLineController = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ IssueSetupCommandLineController.definition = {
 
 /**
 * @see \App\Http\Controllers\Setups\IssueSetupCommandLineController::__invoke
-* @see Http/Controllers/Setups/IssueSetupCommandLineController.php:22
+* @see app/Http/Controllers/Setups/IssueSetupCommandLineController.php:22
 * @route '/setups/{run}/command-line'
 */
 IssueSetupCommandLineController.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ IssueSetupCommandLineController.url = (args: { run: string | number } | [run: st
 
 /**
 * @see \App\Http\Controllers\Setups\IssueSetupCommandLineController::__invoke
-* @see Http/Controllers/Setups/IssueSetupCommandLineController.php:22
+* @see app/Http/Controllers/Setups/IssueSetupCommandLineController.php:22
 * @route '/setups/{run}/command-line'
 */
 IssueSetupCommandLineController.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ IssueSetupCommandLineController.post = (args: { run: string | number } | [run: s
 
 /**
 * @see \App\Http\Controllers\Setups\IssueSetupCommandLineController::__invoke
-* @see Http/Controllers/Setups/IssueSetupCommandLineController.php:22
+* @see app/Http/Controllers/Setups/IssueSetupCommandLineController.php:22
 * @route '/setups/{run}/command-line'
 */
 const IssueSetupCommandLineControllerForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const IssueSetupCommandLineControllerForm = (args: { run: string | number } | [r
 
 /**
 * @see \App\Http\Controllers\Setups\IssueSetupCommandLineController::__invoke
-* @see Http/Controllers/Setups/IssueSetupCommandLineController.php:22
+* @see app/Http/Controllers/Setups/IssueSetupCommandLineController.php:22
 * @route '/setups/{run}/command-line'
 */
 IssueSetupCommandLineControllerForm.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

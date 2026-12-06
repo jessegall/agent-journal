@@ -38,6 +38,6 @@ final class RequestLogResolver extends Resolver
         $this->reading->mark();
         $filter = $this->filters->toData();
 
-        return ($this->pages)($filter);
+        return $this->pages->newest($filter);
     }
 }

@@ -26,6 +26,7 @@ use App\Http\Pages\Settings\Resolvers\SettingsServiceGroupResolver;
 use App\Http\Pages\Settings\Resolvers\SettingsServiceResolver;
 use App\Http\Pages\Settings\Resolvers\SetupRequiredResolver;
 use App\Http\Pages\Setups\SetupsPage;
+use App\Http\Requests\Log\Data\OlderRequestsData;
 use App\Http\Requests\Log\Data\RequestLogEntryData;
 use App\Http\Requests\Log\Data\RequestLogPageData;
 use App\Http\Requests\Log\Data\RequestLogPageInput;
@@ -38,7 +39,7 @@ use App\Http\View\Settings\SettingsGroupView;
 use App\Settings\Setting\SettingRegistry;
 use Illuminate\Support\Collection;
 use Inertia\LiveProp;
-use Inertia\OptionalProp;
+use Inertia\ScrollProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -105,6 +106,7 @@ final class SettingsPage extends ListPageLayout
 
     /**
      * @param  ClosureLazy|list<SettingsGroupView>  $groups
+     * @param  ScrollProp<OlderRequestsData|null>|OlderRequestsData|null  $olderRequests
      * @param  LiveProp|list<ServicesPageData>|null  $serviceReports  every group of services while their section is
      *                                                                open
      */
@@ -125,8 +127,8 @@ final class SettingsPage extends ListPageLayout
         public readonly LiveProp|RequestLogPageData|null $requestLog,
         #[Resolver(RequestLogFiltersResolver::class)]
         public readonly ClosureLazy|RequestLogPageInput|null $requestLogFilters,
-        #[Resolver(OlderRequestsResolver::class)]
-        public readonly OptionalProp|RequestLogPageData|null $olderRequests,
+        #[Resolver(OlderRequestsResolver::class, scrollIdentity: 'id')]
+        public readonly ScrollProp|OlderRequestsData|null $olderRequests,
         #[Resolver(OpenedRequestResolver::class)]
         public readonly ClosureLazy|RequestLogEntryData|null $openedRequest,
         #[Hidden, FromContainer(SettingsGroupsResolver::class)]

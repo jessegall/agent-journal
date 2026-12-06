@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Links\LinkRecordsController::__invoke
-* @see Http/Controllers/Links/LinkRecordsController.php:19
+* @see app/Http/Controllers/Links/LinkRecordsController.php:19
 * @route '/links/add'
 */
 const LinkRecordsController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ LinkRecordsController.definition = {
 
 /**
 * @see \App\Http\Controllers\Links\LinkRecordsController::__invoke
-* @see Http/Controllers/Links/LinkRecordsController.php:19
+* @see app/Http/Controllers/Links/LinkRecordsController.php:19
 * @route '/links/add'
 */
 LinkRecordsController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ LinkRecordsController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Links\LinkRecordsController::__invoke
-* @see Http/Controllers/Links/LinkRecordsController.php:19
+* @see app/Http/Controllers/Links/LinkRecordsController.php:19
 * @route '/links/add'
 */
 LinkRecordsController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ LinkRecordsController.post = (options?: RouteQueryOptions): RouteDefinition<'pos
 
 /**
 * @see \App\Http\Controllers\Links\LinkRecordsController::__invoke
-* @see Http/Controllers/Links/LinkRecordsController.php:19
+* @see app/Http/Controllers/Links/LinkRecordsController.php:19
 * @route '/links/add'
 */
 const LinkRecordsControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const LinkRecordsControllerForm = (options?: RouteQueryOptions): RouteFormDefini
 
 /**
 * @see \App\Http\Controllers\Links\LinkRecordsController::__invoke
-* @see Http/Controllers/Links/LinkRecordsController.php:19
+* @see app/Http/Controllers/Links/LinkRecordsController.php:19
 * @route '/links/add'
 */
 LinkRecordsControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

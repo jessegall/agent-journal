@@ -2,7 +2,7 @@ import { GatewayOperationType, GatewayOutcome, ShareAuditType, ShareStatus, Gate
 import { RequestPauseReason, RequestStatus, ClassificationStatus, EvidenceSource, ProposalStatus, ResultOutcome, OutputStream, PositionPurpose, InterpretationStatus, RunLogicalResult, RunResultSource, LifecycleStatus, SegmentEndType, CaptureStatus, RunMode, ShellDialect, RunRequestIntent, RunOutcomeSummaryData, RequestWindowData, RequestSort, RequestList, ClassificationRuleListItemData, BundleListSectionData, RunListItemData, RunWindowData } from '../processes';
 import { RepositoryImportData } from '../connections';
 import { SignInMethod, SignInStatus, SignInReceiptData, AccountSummaryData, AccountListData, CommandFolder } from '../accounts';
-import { StringChoiceOptionData, ServiceGroup, ServicesPageData, RequestLogPageData, RequestLogPageInput, RequestLogEntryData } from '../settings';
+import { RequestLogListItemData, StringChoiceOptionData, ServiceGroup, ServicesPageData, RequestLogPageData, RequestLogPageInput, RequestLogEntryData } from '../settings';
 import { RecordMenuTargetData } from '../shell';
 import { SetupOptionData } from '../setups';
 import { ProfileScriptData, FlowGraphData, ProfileRunStatus, StepStatus } from '../scripts';
@@ -704,6 +704,10 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
 export type OfflineReplyMode = 'neutral' | 'refuse';
+export type OlderRequestsData = {
+readonly items: RequestLogListItemData[],
+readonly nextBeforeId: string | null,
+};
 export type OutputAssessmentResource = {
 readonly id: string,
 readonly projectId: string | null,
@@ -1636,7 +1640,7 @@ readonly groups: SettingsGroupView[],
 readonly serviceReports: ServicesPageData[] | null,
 readonly requestLog: RequestLogPageData | null,
 readonly requestLogFilters: RequestLogPageInput | null,
-readonly olderRequests?: RequestLogPageData | null,
+readonly olderRequests: OlderRequestsData | null,
 readonly openedRequest: RequestLogEntryData | null,
 layout: ListPageLayoutData,
 title?: string | null,

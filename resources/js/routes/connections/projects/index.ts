@@ -3,7 +3,7 @@ import folderAttemptsB60113 from './folder-attempts'
 import agents from './agents'
 /**
 * @see \App\Http\Controllers\Connections\GithubRepositoriesController::__invoke
-* @see Http/Controllers/Connections/GithubRepositoriesController.php:20
+* @see app/Http/Controllers/Connections/GithubRepositoriesController.php:20
 * @route '/connections/projects/github-repositories'
 */
 export const githubRepositories = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -18,7 +18,7 @@ githubRepositories.definition = {
 
 /**
 * @see \App\Http\Controllers\Connections\GithubRepositoriesController::__invoke
-* @see Http/Controllers/Connections/GithubRepositoriesController.php:20
+* @see app/Http/Controllers/Connections/GithubRepositoriesController.php:20
 * @route '/connections/projects/github-repositories'
 */
 githubRepositories.url = (options?: RouteQueryOptions) => {
@@ -27,7 +27,7 @@ githubRepositories.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Connections\GithubRepositoriesController::__invoke
-* @see Http/Controllers/Connections/GithubRepositoriesController.php:20
+* @see app/Http/Controllers/Connections/GithubRepositoriesController.php:20
 * @route '/connections/projects/github-repositories'
 */
 githubRepositories.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -37,7 +37,7 @@ githubRepositories.get = (options?: RouteQueryOptions): RouteDefinition<'get'> =
 
 /**
 * @see \App\Http\Controllers\Connections\GithubRepositoriesController::__invoke
-* @see Http/Controllers/Connections/GithubRepositoriesController.php:20
+* @see app/Http/Controllers/Connections/GithubRepositoriesController.php:20
 * @route '/connections/projects/github-repositories'
 */
 githubRepositories.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -47,7 +47,7 @@ githubRepositories.head = (options?: RouteQueryOptions): RouteDefinition<'head'>
 
 /**
 * @see \App\Http\Controllers\Connections\GithubRepositoriesController::__invoke
-* @see Http/Controllers/Connections/GithubRepositoriesController.php:20
+* @see app/Http/Controllers/Connections/GithubRepositoriesController.php:20
 * @route '/connections/projects/github-repositories'
 */
 const githubRepositoriesForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -57,7 +57,7 @@ const githubRepositoriesForm = (options?: RouteQueryOptions): RouteFormDefinitio
 
 /**
 * @see \App\Http\Controllers\Connections\GithubRepositoriesController::__invoke
-* @see Http/Controllers/Connections/GithubRepositoriesController.php:20
+* @see app/Http/Controllers/Connections/GithubRepositoriesController.php:20
 * @route '/connections/projects/github-repositories'
 */
 githubRepositoriesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -67,7 +67,7 @@ githubRepositoriesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<
 
 /**
 * @see \App\Http\Controllers\Connections\GithubRepositoriesController::__invoke
-* @see Http/Controllers/Connections/GithubRepositoriesController.php:20
+* @see app/Http/Controllers/Connections/GithubRepositoriesController.php:20
 * @route '/connections/projects/github-repositories'
 */
 githubRepositoriesForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -84,7 +84,7 @@ githubRepositories.form = githubRepositoriesForm
 
 /**
 * @see \App\Http\Controllers\Connections\IssueProjectExportAttemptController::__invoke
-* @see Http/Controllers/Connections/IssueProjectExportAttemptController.php:22
+* @see app/Http/Controllers/Connections/IssueProjectExportAttemptController.php:22
 * @route '/connections/projects/folder-attempts'
 */
 export const folderAttempts = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -99,7 +99,7 @@ folderAttempts.definition = {
 
 /**
 * @see \App\Http\Controllers\Connections\IssueProjectExportAttemptController::__invoke
-* @see Http/Controllers/Connections/IssueProjectExportAttemptController.php:22
+* @see app/Http/Controllers/Connections/IssueProjectExportAttemptController.php:22
 * @route '/connections/projects/folder-attempts'
 */
 folderAttempts.url = (options?: RouteQueryOptions) => {
@@ -108,7 +108,7 @@ folderAttempts.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Connections\IssueProjectExportAttemptController::__invoke
-* @see Http/Controllers/Connections/IssueProjectExportAttemptController.php:22
+* @see app/Http/Controllers/Connections/IssueProjectExportAttemptController.php:22
 * @route '/connections/projects/folder-attempts'
 */
 folderAttempts.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -118,7 +118,7 @@ folderAttempts.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => 
 
 /**
 * @see \App\Http\Controllers\Connections\IssueProjectExportAttemptController::__invoke
-* @see Http/Controllers/Connections/IssueProjectExportAttemptController.php:22
+* @see app/Http/Controllers/Connections/IssueProjectExportAttemptController.php:22
 * @route '/connections/projects/folder-attempts'
 */
 const folderAttemptsForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -128,7 +128,7 @@ const folderAttemptsForm = (options?: RouteQueryOptions): RouteFormDefinition<'p
 
 /**
 * @see \App\Http\Controllers\Connections\IssueProjectExportAttemptController::__invoke
-* @see Http/Controllers/Connections/IssueProjectExportAttemptController.php:22
+* @see app/Http/Controllers/Connections/IssueProjectExportAttemptController.php:22
 * @route '/connections/projects/folder-attempts'
 */
 folderAttemptsForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -140,7 +140,7 @@ folderAttempts.form = folderAttemptsForm
 
 /**
 * @see \App\Http\Controllers\Connections\ConnectProjectFolderController::__invoke
-* @see Http/Controllers/Connections/ConnectProjectFolderController.php:21
+* @see app/Http/Controllers/Connections/ConnectProjectFolderController.php:21
 * @route '/connections/projects/connect'
 */
 export const connect = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -155,7 +155,7 @@ connect.definition = {
 
 /**
 * @see \App\Http\Controllers\Connections\ConnectProjectFolderController::__invoke
-* @see Http/Controllers/Connections/ConnectProjectFolderController.php:21
+* @see app/Http/Controllers/Connections/ConnectProjectFolderController.php:21
 * @route '/connections/projects/connect'
 */
 connect.url = (options?: RouteQueryOptions) => {
@@ -164,7 +164,7 @@ connect.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Connections\ConnectProjectFolderController::__invoke
-* @see Http/Controllers/Connections/ConnectProjectFolderController.php:21
+* @see app/Http/Controllers/Connections/ConnectProjectFolderController.php:21
 * @route '/connections/projects/connect'
 */
 connect.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -174,7 +174,7 @@ connect.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Connections\ConnectProjectFolderController::__invoke
-* @see Http/Controllers/Connections/ConnectProjectFolderController.php:21
+* @see app/Http/Controllers/Connections/ConnectProjectFolderController.php:21
 * @route '/connections/projects/connect'
 */
 const connectForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -184,7 +184,7 @@ const connectForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =
 
 /**
 * @see \App\Http\Controllers\Connections\ConnectProjectFolderController::__invoke
-* @see Http/Controllers/Connections/ConnectProjectFolderController.php:21
+* @see app/Http/Controllers/Connections/ConnectProjectFolderController.php:21
 * @route '/connections/projects/connect'
 */
 connectForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -196,7 +196,7 @@ connect.form = connectForm
 
 /**
 * @see \App\Http\Controllers\Connections\RemoveProjectController::__invoke
-* @see Http/Controllers/Connections/RemoveProjectController.php:19
+* @see app/Http/Controllers/Connections/RemoveProjectController.php:19
 * @route '/connections/projects/{project}'
 */
 export const remove = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -211,7 +211,7 @@ remove.definition = {
 
 /**
 * @see \App\Http\Controllers\Connections\RemoveProjectController::__invoke
-* @see Http/Controllers/Connections/RemoveProjectController.php:19
+* @see app/Http/Controllers/Connections/RemoveProjectController.php:19
 * @route '/connections/projects/{project}'
 */
 remove.url = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -238,7 +238,7 @@ remove.url = (args: { project: string | number } | [project: string | number ] |
 
 /**
 * @see \App\Http\Controllers\Connections\RemoveProjectController::__invoke
-* @see Http/Controllers/Connections/RemoveProjectController.php:19
+* @see app/Http/Controllers/Connections/RemoveProjectController.php:19
 * @route '/connections/projects/{project}'
 */
 remove.delete = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -248,7 +248,7 @@ remove.delete = (args: { project: string | number } | [project: string | number 
 
 /**
 * @see \App\Http\Controllers\Connections\RemoveProjectController::__invoke
-* @see Http/Controllers/Connections/RemoveProjectController.php:19
+* @see app/Http/Controllers/Connections/RemoveProjectController.php:19
 * @route '/connections/projects/{project}'
 */
 const removeForm = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -263,7 +263,7 @@ const removeForm = (args: { project: string | number } | [project: string | numb
 
 /**
 * @see \App\Http\Controllers\Connections\RemoveProjectController::__invoke
-* @see Http/Controllers/Connections/RemoveProjectController.php:19
+* @see app/Http/Controllers/Connections/RemoveProjectController.php:19
 * @route '/connections/projects/{project}'
 */
 removeForm.delete = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -280,7 +280,7 @@ remove.form = removeForm
 
 /**
 * @see \App\Http\Controllers\Connections\ReattachProjectFolderController::__invoke
-* @see Http/Controllers/Connections/ReattachProjectFolderController.php:19
+* @see app/Http/Controllers/Connections/ReattachProjectFolderController.php:19
 * @route '/connections/projects/{project}/reattach'
 */
 export const reattach = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -295,7 +295,7 @@ reattach.definition = {
 
 /**
 * @see \App\Http\Controllers\Connections\ReattachProjectFolderController::__invoke
-* @see Http/Controllers/Connections/ReattachProjectFolderController.php:19
+* @see app/Http/Controllers/Connections/ReattachProjectFolderController.php:19
 * @route '/connections/projects/{project}/reattach'
 */
 reattach.url = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -322,7 +322,7 @@ reattach.url = (args: { project: string | number } | [project: string | number ]
 
 /**
 * @see \App\Http\Controllers\Connections\ReattachProjectFolderController::__invoke
-* @see Http/Controllers/Connections/ReattachProjectFolderController.php:19
+* @see app/Http/Controllers/Connections/ReattachProjectFolderController.php:19
 * @route '/connections/projects/{project}/reattach'
 */
 reattach.post = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -332,7 +332,7 @@ reattach.post = (args: { project: string | number } | [project: string | number 
 
 /**
 * @see \App\Http\Controllers\Connections\ReattachProjectFolderController::__invoke
-* @see Http/Controllers/Connections/ReattachProjectFolderController.php:19
+* @see app/Http/Controllers/Connections/ReattachProjectFolderController.php:19
 * @route '/connections/projects/{project}/reattach'
 */
 const reattachForm = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -342,7 +342,7 @@ const reattachForm = (args: { project: string | number } | [project: string | nu
 
 /**
 * @see \App\Http\Controllers\Connections\ReattachProjectFolderController::__invoke
-* @see Http/Controllers/Connections/ReattachProjectFolderController.php:19
+* @see app/Http/Controllers/Connections/ReattachProjectFolderController.php:19
 * @route '/connections/projects/{project}/reattach'
 */
 reattachForm.post = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -354,7 +354,7 @@ reattach.form = reattachForm
 
 /**
 * @see \App\Http\Controllers\Connections\FolderReportScriptController::__invoke
-* @see Http/Controllers/Connections/FolderReportScriptController.php:18
+* @see app/Http/Controllers/Connections/FolderReportScriptController.php:18
 * @route '/{code}.sh'
 */
 export const folderScript = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -369,7 +369,7 @@ folderScript.definition = {
 
 /**
 * @see \App\Http\Controllers\Connections\FolderReportScriptController::__invoke
-* @see Http/Controllers/Connections/FolderReportScriptController.php:18
+* @see app/Http/Controllers/Connections/FolderReportScriptController.php:18
 * @route '/{code}.sh'
 */
 folderScript.url = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -396,7 +396,7 @@ folderScript.url = (args: { code: string | number } | [code: string | number ] |
 
 /**
 * @see \App\Http\Controllers\Connections\FolderReportScriptController::__invoke
-* @see Http/Controllers/Connections/FolderReportScriptController.php:18
+* @see app/Http/Controllers/Connections/FolderReportScriptController.php:18
 * @route '/{code}.sh'
 */
 folderScript.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -406,7 +406,7 @@ folderScript.get = (args: { code: string | number } | [code: string | number ] |
 
 /**
 * @see \App\Http\Controllers\Connections\FolderReportScriptController::__invoke
-* @see Http/Controllers/Connections/FolderReportScriptController.php:18
+* @see app/Http/Controllers/Connections/FolderReportScriptController.php:18
 * @route '/{code}.sh'
 */
 folderScript.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -416,7 +416,7 @@ folderScript.head = (args: { code: string | number } | [code: string | number ] 
 
 /**
 * @see \App\Http\Controllers\Connections\FolderReportScriptController::__invoke
-* @see Http/Controllers/Connections/FolderReportScriptController.php:18
+* @see app/Http/Controllers/Connections/FolderReportScriptController.php:18
 * @route '/{code}.sh'
 */
 const folderScriptForm = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -426,7 +426,7 @@ const folderScriptForm = (args: { code: string | number } | [code: string | numb
 
 /**
 * @see \App\Http\Controllers\Connections\FolderReportScriptController::__invoke
-* @see Http/Controllers/Connections/FolderReportScriptController.php:18
+* @see app/Http/Controllers/Connections/FolderReportScriptController.php:18
 * @route '/{code}.sh'
 */
 folderScriptForm.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -436,7 +436,7 @@ folderScriptForm.get = (args: { code: string | number } | [code: string | number
 
 /**
 * @see \App\Http\Controllers\Connections\FolderReportScriptController::__invoke
-* @see Http/Controllers/Connections/FolderReportScriptController.php:18
+* @see app/Http/Controllers/Connections/FolderReportScriptController.php:18
 * @route '/{code}.sh'
 */
 folderScriptForm.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -453,7 +453,7 @@ folderScript.form = folderScriptForm
 
 /**
 * @see \App\Http\Controllers\Connections\RecordProjectExportPathController::__invoke
-* @see Http/Controllers/Connections/RecordProjectExportPathController.php:22
+* @see app/Http/Controllers/Connections/RecordProjectExportPathController.php:22
 * @route '/connections/projects/folder-reports'
 */
 export const folderReports = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -468,7 +468,7 @@ folderReports.definition = {
 
 /**
 * @see \App\Http\Controllers\Connections\RecordProjectExportPathController::__invoke
-* @see Http/Controllers/Connections/RecordProjectExportPathController.php:22
+* @see app/Http/Controllers/Connections/RecordProjectExportPathController.php:22
 * @route '/connections/projects/folder-reports'
 */
 folderReports.url = (options?: RouteQueryOptions) => {
@@ -477,7 +477,7 @@ folderReports.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Connections\RecordProjectExportPathController::__invoke
-* @see Http/Controllers/Connections/RecordProjectExportPathController.php:22
+* @see app/Http/Controllers/Connections/RecordProjectExportPathController.php:22
 * @route '/connections/projects/folder-reports'
 */
 folderReports.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -487,7 +487,7 @@ folderReports.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
 /**
 * @see \App\Http\Controllers\Connections\RecordProjectExportPathController::__invoke
-* @see Http/Controllers/Connections/RecordProjectExportPathController.php:22
+* @see app/Http/Controllers/Connections/RecordProjectExportPathController.php:22
 * @route '/connections/projects/folder-reports'
 */
 const folderReportsForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -497,7 +497,7 @@ const folderReportsForm = (options?: RouteQueryOptions): RouteFormDefinition<'po
 
 /**
 * @see \App\Http\Controllers\Connections\RecordProjectExportPathController::__invoke
-* @see Http/Controllers/Connections/RecordProjectExportPathController.php:22
+* @see app/Http/Controllers/Connections/RecordProjectExportPathController.php:22
 * @route '/connections/projects/folder-reports'
 */
 folderReportsForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -509,7 +509,7 @@ folderReports.form = folderReportsForm
 
 /**
 * @see \App\Http\Controllers\Connections\FolderReportStatusController::__invoke
-* @see Http/Controllers/Connections/FolderReportStatusController.php:18
+* @see app/Http/Controllers/Connections/FolderReportStatusController.php:18
 * @route '/connections/projects/folder-report-status'
 */
 export const folderReportStatus = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -524,7 +524,7 @@ folderReportStatus.definition = {
 
 /**
 * @see \App\Http\Controllers\Connections\FolderReportStatusController::__invoke
-* @see Http/Controllers/Connections/FolderReportStatusController.php:18
+* @see app/Http/Controllers/Connections/FolderReportStatusController.php:18
 * @route '/connections/projects/folder-report-status'
 */
 folderReportStatus.url = (options?: RouteQueryOptions) => {
@@ -533,7 +533,7 @@ folderReportStatus.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Connections\FolderReportStatusController::__invoke
-* @see Http/Controllers/Connections/FolderReportStatusController.php:18
+* @see app/Http/Controllers/Connections/FolderReportStatusController.php:18
 * @route '/connections/projects/folder-report-status'
 */
 folderReportStatus.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -543,7 +543,7 @@ folderReportStatus.get = (options?: RouteQueryOptions): RouteDefinition<'get'> =
 
 /**
 * @see \App\Http\Controllers\Connections\FolderReportStatusController::__invoke
-* @see Http/Controllers/Connections/FolderReportStatusController.php:18
+* @see app/Http/Controllers/Connections/FolderReportStatusController.php:18
 * @route '/connections/projects/folder-report-status'
 */
 folderReportStatus.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -553,7 +553,7 @@ folderReportStatus.head = (options?: RouteQueryOptions): RouteDefinition<'head'>
 
 /**
 * @see \App\Http\Controllers\Connections\FolderReportStatusController::__invoke
-* @see Http/Controllers/Connections/FolderReportStatusController.php:18
+* @see app/Http/Controllers/Connections/FolderReportStatusController.php:18
 * @route '/connections/projects/folder-report-status'
 */
 const folderReportStatusForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -563,7 +563,7 @@ const folderReportStatusForm = (options?: RouteQueryOptions): RouteFormDefinitio
 
 /**
 * @see \App\Http\Controllers\Connections\FolderReportStatusController::__invoke
-* @see Http/Controllers/Connections/FolderReportStatusController.php:18
+* @see app/Http/Controllers/Connections/FolderReportStatusController.php:18
 * @route '/connections/projects/folder-report-status'
 */
 folderReportStatusForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -573,7 +573,7 @@ folderReportStatusForm.get = (options?: RouteQueryOptions): RouteFormDefinition<
 
 /**
 * @see \App\Http\Controllers\Connections\FolderReportStatusController::__invoke
-* @see Http/Controllers/Connections/FolderReportStatusController.php:18
+* @see app/Http/Controllers/Connections/FolderReportStatusController.php:18
 * @route '/connections/projects/folder-report-status'
 */
 folderReportStatusForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

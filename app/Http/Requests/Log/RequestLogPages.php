@@ -25,8 +25,17 @@ final readonly class RequestLogPages
 
     public function __invoke(RequestLogPageInput $input): RequestLogPageData
     {
-        $filter = RequestLogFilter::of($input);
-        $entries = RequestLogEntry::findPage($filter, $input->beforeId, self::PAGE_LIMIT + 1);
+        return $this->page(RequestLogFilter::of($input), $input->beforeId);
+    }
+
+    public function newest(RequestLogPageInput $input): RequestLogPageData
+    {
+        return $this->page(RequestLogFilter::of($input), null);
+    }
+
+    private function page(RequestLogFilter $filter, string|null $beforeId): RequestLogPageData
+    {
+        $entries = RequestLogEntry::findPage($filter, $beforeId, self::PAGE_LIMIT + 1);
         $page = array_slice($entries, 0, self::PAGE_LIMIT);
         $hasOlder = count($entries) > self::PAGE_LIMIT && $page !== [];
 

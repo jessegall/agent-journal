@@ -7,14 +7,18 @@ import RequestLogReader from "./RequestLogReader.vue";
 type Reload = {
     only?: string[];
     data?: Record<string, unknown>;
-    preserveUrl?: boolean;
-    onSuccess?: (visited: { props: Record<string, unknown> }) => void;
 };
 
 const reloads: Reload[] = [];
+const fetchOlder = vi.hoisted(() => vi.fn());
 
 vi.mock("@inertiajs/vue3", () => ({
     router: { reload: (options: Reload) => reloads.push(options) },
+    InfiniteScroll: {
+        template: '<div :data-scroll="data"><slot name="next" :fetch="fetch" :has-more="true" :loading="false" /></div>',
+        props: ["data"],
+        setup: () => ({ fetch: fetchOlder }),
+    },
 }));
 
 function request(id: string, path: string): RequestLogListItemData {
@@ -41,6 +45,7 @@ function opened(item: RequestLogListItemData): RequestLogEntryData {
 
 describe("the request log", () => {
     beforeEach(() => {
+        fetchOlder.mockClear();
         reloads.length = 0;
     });
 
@@ -72,21 +77,20 @@ describe("the request log", () => {
         const newest = request("01k000000000000000000000b3", "/plans");
         const earlier = request("01k000000000000000000000b1", "/tasks");
         const view = mount(RequestLogReader, {
-            props: { requestLog: pageBefore([newest], newest.id), openedRequest: null },
+            props: { requestLog: pageBefore([newest], newest.id), olderRequests: pageBefore([], newest.id), openedRequest: null },
         });
 
         const olderButton = view.findAll("button").find((button) => button.text() === "Older requests");
         await olderButton?.trigger("click");
-        const [asked] = reloads;
-        asked.onSuccess?.({ props: { olderRequests: pageBefore([earlier], null) } });
-        await flushPromises();
+        expect(fetchOlder).toHaveBeenCalledOnce();
+        expect(view.get("[data-scroll]").attributes("data-scroll")).toBe("olderRequests");
+        expect(reloads).toEqual([]);
 
-        expect([asked.only, asked.data?.beforeId, asked.preserveUrl]).toEqual([["olderRequests"], newest.id, true]);
+        await view.setProps({ olderRequests: pageBefore([earlier], null) });
         expect(view.findAll("tbody tr").map((row) => row.text())).toEqual([
             expect.stringContaining("/plans"),
             expect.stringContaining("/tasks"),
         ]);
-        expect(view.findAll("button").map((button) => button.text())).not.toContain("Older requests");
         view.unmount();
     });
 });

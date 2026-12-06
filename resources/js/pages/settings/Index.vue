@@ -37,6 +37,7 @@ const props = defineProps<{
     serviceLabels: SettingsPage["serviceLabels"];
     serviceReports: SettingsPage["serviceReports"];
     requestLog: SettingsPage["requestLog"];
+    olderRequests?: SettingsPage["olderRequests"];
     openedRequest: SettingsPage["openedRequest"];
     requestLogFilters: SettingsPage["requestLogFilters"];
 }>();
@@ -131,7 +132,7 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
                     :requested-group="serviceGroup" :requested-service="requestedService" :last-observed="lastObserved" @refresh="readServices" />
             </template>
             <template v-else-if="isSystem"><SystemSection /></template>
-            <template v-else-if="isRequestLog"><RequestLogReader :request-log="requestLog" :opened-request="openedRequest" :filters="requestLogFilters" /></template>
+            <template v-else-if="isRequestLog"><RequestLogReader :request-log="requestLog" :older-requests="olderRequests" :opened-request="openedRequest" :filters="requestLogFilters" /></template>
             <template v-else-if="chosen">
                 <section class="space-y-3 p-4" :data-setting-reader="chosen.key">
                     <ReaderHeader :title="chosen.label" :description="chosen.description">

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Search\SearchHitsController::__invoke
-* @see Http/Controllers/Search/SearchHitsController.php:16
+* @see app/Http/Controllers/Search/SearchHitsController.php:16
 * @route '/search/hits'
 */
 const SearchHitsController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ SearchHitsController.definition = {
 
 /**
 * @see \App\Http\Controllers\Search\SearchHitsController::__invoke
-* @see Http/Controllers/Search/SearchHitsController.php:16
+* @see app/Http/Controllers/Search/SearchHitsController.php:16
 * @route '/search/hits'
 */
 SearchHitsController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ SearchHitsController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Search\SearchHitsController::__invoke
-* @see Http/Controllers/Search/SearchHitsController.php:16
+* @see app/Http/Controllers/Search/SearchHitsController.php:16
 * @route '/search/hits'
 */
 SearchHitsController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ SearchHitsController.get = (options?: RouteQueryOptions): RouteDefinition<'get'>
 
 /**
 * @see \App\Http\Controllers\Search\SearchHitsController::__invoke
-* @see Http/Controllers/Search/SearchHitsController.php:16
+* @see app/Http/Controllers/Search/SearchHitsController.php:16
 * @route '/search/hits'
 */
 SearchHitsController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ SearchHitsController.head = (options?: RouteQueryOptions): RouteDefinition<'head
 
 /**
 * @see \App\Http\Controllers\Search\SearchHitsController::__invoke
-* @see Http/Controllers/Search/SearchHitsController.php:16
+* @see app/Http/Controllers/Search/SearchHitsController.php:16
 * @route '/search/hits'
 */
 const SearchHitsControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const SearchHitsControllerForm = (options?: RouteQueryOptions): RouteFormDefinit
 
 /**
 * @see \App\Http\Controllers\Search\SearchHitsController::__invoke
-* @see Http/Controllers/Search/SearchHitsController.php:16
+* @see app/Http/Controllers/Search/SearchHitsController.php:16
 * @route '/search/hits'
 */
 SearchHitsControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ SearchHitsControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinitio
 
 /**
 * @see \App\Http\Controllers\Search\SearchHitsController::__invoke
-* @see Http/Controllers/Search/SearchHitsController.php:16
+* @see app/Http/Controllers/Search/SearchHitsController.php:16
 * @route '/search/hits'
 */
 SearchHitsControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

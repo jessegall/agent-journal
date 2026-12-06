@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { InfiniteScroll } from "@inertiajs/vue3";
 import Button from "@components/button/Button.vue";
 import { dateTime } from "@shared/format";
 import type { ShareAuditData } from "@generated/types/sharing";
-import { useRecordQuery } from "@shared/useRecordQuery";
 
 /**
  * A share's audit as a native part of its page, a page at a time: public reads set apart from the steps of its life,
@@ -15,7 +15,6 @@ const actorNames = {
     visitor: "Unknown visitor",
 } as const;
 const audit = defineProps<ShareAuditData>();
-const reload = useRecordQuery();
 
 type AuditEntry = ShareAuditData["entries"][number];
 
@@ -28,17 +27,10 @@ function whatHappened(entry: AuditEntry): string {
     return `Public read: ${entry.type === "read_allowed" ? "allowed" : "denied"}`;
 }
 
-function older(): void {
-    if (audit.nextAfter === null) {
-        return;
-    }
-
-    reload({ auditAfter: audit.nextAfter }, { onNetworkError: () => true, onHttpException: () => true });
-}
 </script>
 
 <template>
-    <section class="flex flex-col gap-3" aria-label="Audit">
+    <InfiniteScroll data="audit" manual only-next preserve-url as="section" class="flex flex-col gap-3" aria-label="Audit">
         <table>
             <thead>
                 <tr>
@@ -61,14 +53,14 @@ function older(): void {
                 </template>
             </tbody>
         </table>
-        <template v-if="audit.nextAfter">
-            <Button variant="bordered" @click="older">Older entries</Button>
-        </template>
         <template v-if="audit.lastPrunedAt">
             <p>
                 Cleared old entries on {{ audit.lastPrunedAt }}: {{ audit.prunedAllowedReads }} allowed and
                 {{ audit.prunedRefusedReads }} refused reads, and {{ audit.prunedLifecycleRecords }} others.
             </p>
         </template>
-    </section>
+        <template #next="{ fetch, hasMore, loading }">
+            <Button v-if="hasMore" variant="bordered" :disabled="loading" @click="fetch">Older entries</Button>
+        </template>
+    </InfiniteScroll>
 </template>
