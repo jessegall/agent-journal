@@ -4,4 +4,4 @@ services:
         volumes:
             - agent-docker-data:/var/lib/docker
             - accounts-data:/srv/journal/accounts
-            - ./.docker/helper/no-workspaces:/srv/journal/workspaces
+            - ./.docker/agent/no-workspaces:/srv/journal/workspaces

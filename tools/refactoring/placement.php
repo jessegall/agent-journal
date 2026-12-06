@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 /*
- * Lists the free classes of app (Data, Support helpers, exceptions, repositories, queries) that live away from where their users
+ * Lists the free classes of app (Data, Support classes, exceptions, repositories, queries) that live away from where their users
  * meet: a class used by one subject alone belongs in that subject. --list prints move.php lines. --folders lists the
- * top folders that own no model: one most subjects use is a helper for Support, one only one subject uses joins it.
+ * top folders that own no model: one most subjects use belongs in Support, one only one subject uses joins it.
  *
  *   php tools/refactoring/placement.php [--list] [--folders|--groups|--nested] [<root>]
  */
@@ -635,7 +635,7 @@ function isUsedInItsSubject(string $class, array $appFacts, string $root): bool
 }
 
 /**
- * Each top folder of app that owns no model, with what its users say it is: a helper many subjects use, or a part of
+ * Each top folder of app that owns no model, with what its users say it is: code many subjects use, or a part of
  * the one subject that uses it.
  *
  * @param  list<string>  $classes
@@ -668,7 +668,7 @@ function folderFindings(array $classes, array $users, string $root): array
         $names = array_keys($subjects);
 
         if (count($names) >= HELPER_USER_MINIMUM) {
-            $findings[] = "{$folder} owns no model and serves ".count($names).' subjects: a helper for App\\Support';
+            $findings[] = "{$folder} owns no model and serves ".count($names).' subjects: shared code for App\\Support';
         } elseif (count($names) === 1) {
             $findings[] = "{$folder} owns no model and only {$names[0]} uses it: part of App\\{$names[0]}";
         }

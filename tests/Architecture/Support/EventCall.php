@@ -32,7 +32,7 @@ final readonly class EventCall
     ) {}
 
     /**
-     * A string named as the event where only an event can stand: listen, the event() helper or the Event facade.
+     * A string named as the event where only an event can stand: listen, the event() function or the Event facade.
      */
     public function isEventNamedByString(): bool
     {

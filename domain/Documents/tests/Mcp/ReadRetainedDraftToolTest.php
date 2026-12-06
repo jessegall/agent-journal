@@ -22,7 +22,7 @@ use Tests\Support\Seeding\TestJournal;
 use Tests\Support\TestProjects;
 
 /**
- * A parent agent reads the draft its helper's session left broken when it closed, which the journal kept.
+ * A parent agent reads the draft its subagent's session left broken when it closed, which the journal kept.
  */
 #[TestsMcpTool(ReadRetainedDraftTool::class)]
 final class ReadRetainedDraftToolTest extends McpToolEntryTestCase
@@ -34,11 +34,11 @@ final class ReadRetainedDraftToolTest extends McpToolEntryTestCase
 
     protected function arrange(TestJournal $journal): ToolCall
     {
-        $editor = $journal->owner()->signedStart('Document editor', 'writing-helper');
+        $editor = $journal->owner()->signedStart('Document editor', 'writing-subagent');
         $session = $editor->session;
-        $helper = $journal->agentCalled('Document editor');
+        $subagent = $journal->agentCalled('Document editor');
 
-        $journal->actAsAgentIds($helper->id, $session->id);
+        $journal->actAsAgentIds($subagent->id, $session->id);
 
         $document = $journal->run(
             new CreateDocumentCommand('Design', 'The plan.', "# Design\nText.", TestProjects::local()->id),
@@ -54,7 +54,7 @@ final class ReadRetainedDraftToolTest extends McpToolEntryTestCase
 
         $this->app->make(StackTransaction::class)->run(
             fn () => $this->app->make(CloseEndedSessionDraft::class)->handle(
-                new SessionClosed($helper->id, $session->id),
+                new SessionClosed($subagent->id, $session->id),
             ),
         );
 

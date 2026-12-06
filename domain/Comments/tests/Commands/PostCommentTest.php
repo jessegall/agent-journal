@@ -78,7 +78,7 @@ final class PostCommentTest extends TestCase
 
         $this->createNotesTables();
         $this->installNotesModule();
-        $this->journal->agent('Writer', 'read-only-helper')->owner();
+        $this->journal->agent('Writer', 'read-only-subagent')->owner();
         $note = new Note(['text' => 'Check the lock order']);
         $note->saveFor($this->journal->agentCalled('Writer')->id);
         $this->note = new RecordIdentity(Note::linkType(), $note->id);

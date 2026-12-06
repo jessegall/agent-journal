@@ -140,7 +140,7 @@ const PAST_FORM = '/(ed|en|wn|ne|ung|un|ound|ought|aught|ent|ept|eft|eld|old|ost
 
 /**
  * The verbs of the code, learned from its actions: those a command method or function starts with, and with
- * $shouldIncludeActionClasses also those an action class starts with. A test's helpers are left out, since a test may name a
+ * $shouldIncludeActionClasses also those an action class starts with. A test's support methods are left out, since a test may name a
  * step for its subject.
  *
  * @param  list<DeclaredName>  $names

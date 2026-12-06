@@ -18,7 +18,7 @@ function line(type: AgentLogLineData["type"], reason: string | null = null): Age
 
 describe("the chat's runs", () => {
     it("shows a start the host refused as failed, with the host's reason", () => {
-        const refusal = "The helper container was refused.";
+        const refusal = "The agent container was refused.";
 
         const runs = chatRuns([line("start-asked"), line("start-refused", refusal)], "idle");
 
@@ -33,7 +33,7 @@ describe("the chat's runs", () => {
     });
 
     it("names the refused start, not the turn it kept from opening, as the turn's failure", () => {
-        const refusal = "The helper container was refused.";
+        const refusal = "The agent container was refused.";
         const runs = chatRuns([line("turn-failed", "The turn did not go through."), line("start-refused", refusal)], "idle");
 
         expect(turnLog(runs, false).label).toContain(refusal);

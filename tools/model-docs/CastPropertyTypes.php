@@ -20,7 +20,7 @@ use Spatie\LaravelData\Contracts\BaseData;
 use Spatie\LaravelData\DataCollection;
 
 /**
- * Types each property whose cast IDE Helper reads too loosely or not at all: a cast with no column, an alias the
+ * Types each property whose cast the IDE generator reads too loosely or not at all: a cast with no column, an alias the
  * model's queries select, as a read-only property; a Spatie Data cast as its Data class or a collection of it; and an
  * array column as the type its "@column <name> <type>" line in the casts() doc comment states.
  */

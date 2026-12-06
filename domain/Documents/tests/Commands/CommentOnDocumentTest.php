@@ -209,7 +209,7 @@ final class CommentOnDocumentTest extends TestCase
 
     public function test_an_agent_comments_as_itself(): void
     {
-        $agent = $this->journal->idleAgent('Commenter', 'read-only-helper')->agentCalled('Commenter');
+        $agent = $this->journal->idleAgent('Commenter', 'read-only-subagent')->agentCalled('Commenter');
         $this->journal->actAsAgentIds($agent->id, TestIds::of(9));
 
         $this->comment('From an agent.', WholeRecord::Record);

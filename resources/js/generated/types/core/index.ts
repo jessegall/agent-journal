@@ -370,7 +370,7 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
 export type DisclosureStatus = 'open' | 'closed';
-export type DiscoveryProfile = 'agent' | 'writing-helper' | 'read-only-helper' | 'script-editor';
+export type DiscoveryProfile = 'agent' | 'writing-subagent' | 'read-only-subagent' | 'script-editor';
 export type DispatchSetting = 'journal' | 'native';
 export type DraftQuestionData = {
 readonly prompt: string,

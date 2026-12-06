@@ -97,7 +97,7 @@ final class ProblemModelsTest extends TestCase
         $problem->assertCurrent(1);
     }
 
-    public function test_the_lock_helpers_read_the_record_under_a_lock(): void
+    public function test_the_finders_read_the_record_under_a_lock(): void
     {
         $problem = Problem::create($this->observation());
         $subject = new ProblemSubject(ProblemType::InstallationService, self::HOST);

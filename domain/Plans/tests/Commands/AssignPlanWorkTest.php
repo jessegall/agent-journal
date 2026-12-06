@@ -68,7 +68,7 @@ final class AssignPlanWorkTest extends TestCase
 
     private Task $open;
 
-    private TestStart $helper;
+    private TestStart $subagent;
 
     private TestStart $main;
 
@@ -76,7 +76,7 @@ final class AssignPlanWorkTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->owner()->idleAgent('Builder', 'read-only-helper');
+        $this->journal->owner()->idleAgent('Builder', 'read-only-subagent');
         $this->builder = AssigneeIdentity::of($this->journal->agentCalled('Builder'));
 
         $tasks = $this->journal->fixtures(TaskFixtures::class)

@@ -83,7 +83,7 @@ export function recordingInertia(sent: SentRequest[]) {
                     return form;
                 },
                 optimistic: () => form,
-                // a route helper's { url, method } and options, or a layout form's method, url and options
+                // a generated route's { url, method } and options, or a layout form's method, url and options
                 submit: (route: FormRoute | string, ...rest: unknown[]) => {
                     const [method, url, options] =
                         typeof route === "string"

@@ -302,11 +302,11 @@ write_project_exports() {
 prune_agent_daemon() {
     [ -n "$profiles" ] || return 0
     docker compose $profiles exec -T -e DOCKER_HOST=unix:///run/agent-docker/docker.sock agent-docker sh -s \
-        < .docker/helper/prune.sh >/dev/null || return 0
+        < .docker/agent/prune.sh >/dev/null || return 0
 }
 
 prune_docker() {
-    sh .docker/helper/prune.sh >/dev/null
+    sh .docker/agent/prune.sh >/dev/null
 }
 
 build_services() {

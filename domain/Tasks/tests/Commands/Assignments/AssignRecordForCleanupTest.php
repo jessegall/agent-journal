@@ -51,7 +51,7 @@ final class AssignRecordForCleanupTest extends TestCase
 
         $holder = $this->journal->idleAgent(
             'Recipient',
-            'writing-helper',
+            'writing-subagent',
         )->agentCalled('Recipient')->assigneeIdentity();
 
         $this->actAsEngine();
@@ -92,7 +92,7 @@ final class AssignRecordForCleanupTest extends TestCase
 
         $holder = $this->journal->idleAgent(
             'Recipient',
-            'writing-helper',
+            'writing-subagent',
         )->agentCalled('Recipient')->assigneeIdentity();
 
         $this->actAsEngine();

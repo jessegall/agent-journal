@@ -3185,7 +3185,7 @@
                 "title": "Discard Upload Tool"
             }
         },
-        "read-only-helper": {
+        "read-only-subagent": {
             "assignees_list": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -6616,7 +6616,7 @@
                 "title": "Run Script Test Tool"
             }
         },
-        "writing-helper": {
+        "writing-subagent": {
             "assignees_list": {
                 "inputSchema": {
                     "additionalProperties": false,

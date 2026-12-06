@@ -21,7 +21,7 @@ final class MemoryFixturesTest extends TestCase
 
     public function test_a_stale_edit_conflicts_and_the_newer_text_and_its_revision_survive(): void
     {
-        $memories = $this->journal->owner()->agent('Keeper', 'read-only-helper')->fixtures(MemoryFixtures::class)
+        $memories = $this->journal->owner()->agent('Keeper', 'read-only-subagent')->fixtures(MemoryFixtures::class)
             ->memory('Plan', 'Keeper', 'First words.', 4)
             ->assertRevision('Plan', revision: 1, weight: 4, text: 'First words.');
 
@@ -39,7 +39,7 @@ final class MemoryFixturesTest extends TestCase
 
     public function test_a_created_memory_is_given_back_and_still_found_by_its_name(): void
     {
-        $memories = $this->journal->owner()->agent('Keeper', 'read-only-helper')->fixtures(MemoryFixtures::class);
+        $memories = $this->journal->owner()->agent('Keeper', 'read-only-subagent')->fixtures(MemoryFixtures::class);
 
         $this->assertTrue(
             $memories->createMemory('Plan', 'Keeper', 'First words.')->is($memories->memoryCalled('Plan')),
@@ -48,7 +48,7 @@ final class MemoryFixturesTest extends TestCase
 
     public function test_a_removed_memory_is_forgotten_and_a_kept_one_is_not(): void
     {
-        $memories = $this->journal->owner()->agent('Keeper', 'read-only-helper')->fixtures(MemoryFixtures::class)
+        $memories = $this->journal->owner()->agent('Keeper', 'read-only-subagent')->fixtures(MemoryFixtures::class)
             ->memory('Plan', 'Keeper', 'First words.')
             ->memory('Notes', 'Keeper', 'Other words.');
 

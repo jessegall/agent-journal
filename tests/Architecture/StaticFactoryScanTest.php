@@ -11,7 +11,7 @@ use Tests\Support\ScanCache\ParsedFile;
 /**
  * The scan finds a static factory called again with the same arguments in one function body and a static Reflector
  * call in an instance method of a class the container builds, and leaves alone other arguments, calls without
- * arguments, calls in a nested closure, a static helper and a value object whose constructor hides no service.
+ * arguments, calls in a nested closure, a static method and a value object whose constructor hides no service.
  */
 final class StaticFactoryScanTest extends TestCase
 {

@@ -7,7 +7,7 @@ namespace App\Support;
 use App\Profiles\Data\ProfileStartPolicy;
 
 /**
- * The image a session's container runs: the agent image AGENT_IMAGE names by its digest on a server, the local helper
+ * The image a session's container runs: the agent image AGENT_IMAGE names by its digest on a server, the local agent
  * image otherwise. The one place that names it.
  */
 final readonly class AgentImage
@@ -26,7 +26,7 @@ final readonly class AgentImage
 
     public static function fromConfig(string $configured): self
     {
-        return new self($configured === '' ? ProfileStartPolicy::HELPER_IMAGE : $configured);
+        return new self($configured === '' ? ProfileStartPolicy::DEFAULT_IMAGE : $configured);
     }
 
     /**

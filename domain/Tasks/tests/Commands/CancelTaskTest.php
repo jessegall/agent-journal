@@ -36,7 +36,7 @@ final class CancelTaskTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->owner()->agent('First')->agent('Second', 'read-only-helper');
+        $this->journal->owner()->agent('First')->agent('Second', 'read-only-subagent');
         $this->task = $this->tasks()->createTask('Owned work', 'Build it.');
         $this->journal->actAs('First')->run(new StartTaskCommand($this->task->id));
     }

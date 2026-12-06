@@ -70,7 +70,7 @@ final class SaveProfileDraftTest extends TestCase
         $this->assertSame(TestIds::of(1), $latest->getAttribute('author_id'));
         $this->assertSame($draft->toArray(), $latest->script_source->toArray());
         $this->assertSame(CommandFolder::Workspace, $latest->script_source->definitions()['tests']->folder);
-        $actor = $this->journal->idleAgent('Editor', 'writing-helper')->agentCalled('Editor');
+        $actor = $this->journal->idleAgent('Editor', 'writing-subagent')->agentCalled('Editor');
         $this->journal->actAsAgentIds($actor->id, TestIds::of(87));
         $this->assertThrows(
             fn () => $commands->run(new ActivateProfilesCommand($this->proposal())),
@@ -115,8 +115,8 @@ final class SaveProfileDraftTest extends TestCase
     private function proposal(): ProfileProposal
     {
         return ProfileProposal::fromConfiguration(['profiles' => [
-            'draft-test' => ['base' => 'writing-helper', 'tier' => 3],
-            'another-draft' => ['base' => 'writing-helper', 'tier' => 3],
+            'draft-test' => ['base' => 'writing-subagent', 'tier' => 3],
+            'another-draft' => ['base' => 'writing-subagent', 'tier' => 3],
         ]]);
     }
 }

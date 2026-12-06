@@ -58,7 +58,7 @@ final class EnableAutoAssignmentTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->owner()->idleAgent('Worker', 'writing-helper')->startSession('Worker', 'Worker');
+        $this->journal->owner()->idleAgent('Worker', 'writing-subagent')->startSession('Worker', 'Worker');
         $this->worker = $this->journal->testStartCalled('Worker');
         $this->key = new AutoAssignmentKey(ActorReference::of($this->worker->agent), TaskType::linkType());
         $this->journal->actAs('Owner');

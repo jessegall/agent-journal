@@ -116,7 +116,7 @@
     --color-blocking: var(--blocking);
     --color-tone-work: var(--tone-work);
     --color-tone-commit: var(--tone-commit);
-    --color-tone-helper: var(--tone-helper);
+    --color-tone-subagent: var(--tone-subagent);
     --color-tone-sequence: var(--tone-sequence);
     --color-tone-paused: var(--tone-paused);
     --color-paused: var(--paused);
@@ -216,7 +216,7 @@
     --blocking: #a4731a;
     --tone-work: #2f6cc9;
     --tone-commit: #1f7f8c;
-    --tone-helper: #1f8a7e;
+    --tone-subagent: #1f8a7e;
     --tone-sequence: #6e6861;
     --tone-paused: #6e6861;
     --paused: #397f78;
@@ -301,7 +301,7 @@
     --blocking: #d9a441;
     --tone-work: #82b1f5;
     --tone-commit: #56b6c2;
-    --tone-helper: #4fb8ab;
+    --tone-subagent: #4fb8ab;
     --tone-sequence: #a09a93;
     --tone-paused: #a09a93;
     --paused: #5fa8a0;

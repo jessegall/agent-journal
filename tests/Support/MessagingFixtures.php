@@ -12,7 +12,7 @@ use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Support\Assign\AssigneeIdentity;
 
 /**
- * The messaging fixtures a test of messages shares: the owner, two started agents and the helpers that act as each.
+ * The messaging fixtures a test of messages shares: the owner, two started agents and the methods that act as each.
  */
 trait MessagingFixtures
 {

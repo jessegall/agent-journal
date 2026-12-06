@@ -54,7 +54,7 @@ final class UnassignPlanWorkTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->owner()->idleAgent('Builder', 'read-only-helper');
+        $this->journal->owner()->idleAgent('Builder', 'read-only-subagent');
         $this->builder = AssigneeIdentity::of($this->journal->agentCalled('Builder'));
 
         $tasks = $this->journal->fixtures(TaskFixtures::class)

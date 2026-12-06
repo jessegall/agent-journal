@@ -48,7 +48,7 @@ final class EditDocumentTest extends TestCase
 
     public function test_a_designer_can_publish_a_section_from_a_sealed_upload(): void
     {
-        $designer = $this->journal->signedStart('Test agent', 'writing-helper');
+        $designer = $this->journal->signedStart('Test agent', 'writing-subagent');
         $designer->startRequest($this->app);
         $bus = $this->app->make(CommandBus::class);
 

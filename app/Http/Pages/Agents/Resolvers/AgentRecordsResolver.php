@@ -35,7 +35,15 @@ final class AgentRecordsResolver extends Resolver implements ScrollPages
         $search = $this->request->searchWords();
         $list = $this->shownList();
 
-        return $list->pageOf($this->request->targetId(), $search, $this->request->recordPage());
+        $position = $this->request->recordPage();
+        $page = $list->pageOf($this->request->targetId(), $search, $position);
+
+        return AgentItemPageData::from([
+            'items' => $page->items,
+            'total' => $page->total,
+            'search' => $search,
+            'page' => $position->number,
+        ]);
     }
 
     public function itemsField(): string
@@ -46,7 +54,7 @@ final class AgentRecordsResolver extends Resolver implements ScrollPages
     public function pagesAround(mixed $page): ScrollMetadata
     {
         $number = $this->request->recordPage()->number;
-        $hasNext = $number * AgentsRequest::RECORD_PAGE_LIMIT < $page->total;
+        $hasNext = $page->items !== [] && $number * AgentsRequest::RECORD_PAGE_LIMIT < $page->total;
         $next = $hasNext ? $number + 1 : null;
         $previous = $number > 1 ? $number - 1 : null;
 

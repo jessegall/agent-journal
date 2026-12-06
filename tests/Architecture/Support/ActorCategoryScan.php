@@ -26,7 +26,7 @@ use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Finds where code chooses behaviour by the kind of actor: an actor class's stored type compared or matched on, a call
- * of a removed identity-category helper, and a use of a removed role or actor attribute. Each finding is the file and
+ * of a removed identity-category function, and a use of a removed role or actor attribute. Each finding is the file and
  * line with what was found.
  *
  * @implements FileScan<string>
@@ -34,7 +34,7 @@ use Tests\Support\ScanCache\ParsedFile;
 final class ActorCategoryScan implements FileScan
 {
     /**
-     * The helpers that once asked what kind of actor called.
+     * The functions that once asked what kind of actor called.
      */
     private const array REMOVED_CALLS = ['requireUser', 'requireAgent', 'isJournalActor', 'isSignedIn', 'isMainAgent'];
 
@@ -76,8 +76,8 @@ final class ActorCategoryScan implements FileScan
             $results[] = self::at($file, $node, 'chooses behaviour by an actor category predicate');
         }
 
-        foreach ($finder->find($file->statements, self::callsRemovedHelper(...)) as $node) {
-            $results[] = self::at($file, $node, 'calls a removed identity-category helper');
+        foreach ($finder->find($file->statements, self::callsRemovedFunction(...)) as $node) {
+            $results[] = self::at($file, $node, 'calls a removed identity-category function');
         }
 
         foreach ($finder->find($file->statements, self::namesRemovedType(...)) as $node) {
@@ -187,7 +187,7 @@ final class ActorCategoryScan implements FileScan
             && $node->name->toString() === 'storedType';
     }
 
-    private static function callsRemovedHelper(Node $node): bool
+    private static function callsRemovedFunction(Node $node): bool
     {
         $isCall = $node instanceof MethodCall || $node instanceof NullsafeMethodCall || $node instanceof StaticCall;
 

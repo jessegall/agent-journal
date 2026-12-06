@@ -25,7 +25,7 @@ return [
     | Models filename
     |--------------------------------------------------------------------------
     |
-    | The default filename for the models helper file.
+    | The default filename for the model stub file.
     |
     */
 
@@ -45,7 +45,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Fluent helpers
+    | Fluent methods
     |--------------------------------------------------------------------------
     |
     | Set to true to generate commonly used Fluent methods.
@@ -117,11 +117,10 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Helper files to include
+    | Source files to include
     |--------------------------------------------------------------------------
     |
-    | Include helper files. By default not included, but can be toggled with the
-    | -- helpers (-H) option. Extra helper files can be included.
+    | Use -H to include these additional source files.
     |
     */
 
@@ -201,7 +200,7 @@ return [
     |--------------------------------------------------------------------------
     |
     | These interfaces will be replaced with the implementing class. Some interfaces
-    | are detected by the helpers, others can be listed below.
+    | are detected by the generator, others can be listed below.
     |
     */
 
@@ -372,7 +371,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Run artisan commands after migrations to generate model helpers
+    | Run artisan commands after migrations to generate model stubs
     |--------------------------------------------------------------------------
     |
     | The specified commands should run after migrations are finished running.

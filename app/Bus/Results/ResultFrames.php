@@ -90,7 +90,7 @@ final readonly class ResultFrames
     }
 
     /**
-     * Gives the open attempt one fact for after its commit, for a helper whose callers are no producers: it takes its
+     * Gives the open attempt one fact for after its commit, for a method that produces no result itself: it takes its
      * place in the unit's ordered stream at once, as a yielded fact or an AfterCommit part does.
      */
     public function afterCommit(Event $fact): void

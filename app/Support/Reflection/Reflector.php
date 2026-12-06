@@ -226,7 +226,7 @@ final class Reflector implements ReflectorContract
 
     /**
      * The process's ReflectorFactory, for code that has nothing to inject it into: a static method, a value object or
-     * a test helper. A class the container builds takes the factory in its constructor instead.
+     * a test factory. A class the container builds takes the factory in its constructor instead.
      */
     public static function factory(): ReflectorFactory
     {

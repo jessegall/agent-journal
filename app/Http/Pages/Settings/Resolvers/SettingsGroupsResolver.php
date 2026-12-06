@@ -28,7 +28,6 @@ final class SettingsGroupsResolver extends Resolver
         'sequences',
         'memory',
         'reminders',
-        'helpers',
     ];
 
     private const string DOMAIN_SWITCH = 'domain_';

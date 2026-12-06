@@ -33,7 +33,7 @@ final readonly class TestClassMethods implements FileScan
             $declarations[] = [
                 'class' => $class->namespacedName->toString(),
                 'parent' => $class->extends->toString(),
-                'methods' => $this->helperMethodsOf($class),
+                'methods' => $this->declaredMethodsOf($class),
             ];
         }
 
@@ -43,7 +43,7 @@ final readonly class TestClassMethods implements FileScan
     /**
      * @return list<array{name: string, line: int, protected: bool}>
      */
-    private function helperMethodsOf(Class_ $class): array
+    private function declaredMethodsOf(Class_ $class): array
     {
         $methods = [];
 

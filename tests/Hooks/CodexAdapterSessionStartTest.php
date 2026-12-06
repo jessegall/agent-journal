@@ -29,7 +29,7 @@ final class CodexAdapterSessionStartTest extends TestCase
 
     private const string ROUTE = 'hooks.reply';
 
-    public function test_the_driver_starts_a_helper_with_the_boost_server(): void
+    public function test_the_driver_starts_a_subagent_with_the_boost_server(): void
     {
         $driver = $this->app->make(CodexDriver::class);
         $run = new AgentRun('gpt-6.2-sol', 'medium', 'Read the docs', 'codex', 'agent', false, 'session');

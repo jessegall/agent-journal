@@ -338,7 +338,7 @@ final class TestJournal
         $accountId = $this->sessionOf($parent)->account_id;
         $dispatch = AgentDispatch::from([
             'name' => $name,
-            'profile_key' => 'read-only-helper',
+            'profile_key' => 'read-only-subagent',
             'driver' => self::TEST_DRIVER,
             'account_id' => $accountId,
             'model' => 'haiku',

@@ -1,4 +1,4 @@
-# Collects the selected helper's inputs from its JSON form and runs it with separate arguments.
+# Collects the selected command's inputs from its JSON form and runs it with separate arguments.
 project_tools_state() {
     jq -n --arg origin "$1" '{journal: ($origin | sub("^https?://"; ""))}'
 }

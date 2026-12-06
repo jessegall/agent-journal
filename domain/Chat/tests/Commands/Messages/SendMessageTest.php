@@ -87,7 +87,7 @@ final class SendMessageTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->agent('Builder', 'read-only-helper')->owner();
+        $this->journal->agent('Builder', 'read-only-subagent')->owner();
         $this->ownedInboxId = $this->journal->inboxCalled('Owner')->id;
         $this->builderInboxId = $this->journal->inboxCalled('Builder')->id;
     }
@@ -258,7 +258,7 @@ final class SendMessageTest extends TestCase
 
     public function test_messages_between_agents_alone_are_not_recorded(): void
     {
-        $this->journal->agent('Reviewer', 'read-only-helper');
+        $this->journal->agent('Reviewer', 'read-only-subagent');
         $builder = $this->journal->agentCalled('Builder');
         $inboxId = $this->journal->inboxCalled('Reviewer')->id;
         InboxMember::create($inboxId, ActorReference::of($builder), CarbonImmutable::now());

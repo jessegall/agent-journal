@@ -96,7 +96,7 @@ final class StartTaskTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->owner()->agent('First')->agent('Second', 'read-only-helper');
+        $this->journal->owner()->agent('First')->agent('Second', 'read-only-subagent');
         $this->tasks = $this->journal->fixtures(TaskFixtures::class)->task('Owned work', 'Build it.');
     }
 

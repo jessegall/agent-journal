@@ -13,7 +13,7 @@ use Domain\Documents\Models\Report;
 
 /**
  * A report-ready notification leads to the report's own page while the reader may read the report: its title as
- * plain text with the name of the helper that filed it. A report out of sight is never named.
+ * plain text with the name of the subagent that filed it. A report out of sight is never named.
  */
 final readonly class ReportNotificationTargetQuery implements NotificationTargetQuery
 {

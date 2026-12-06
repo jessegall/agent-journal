@@ -19,9 +19,9 @@ final class ConstructorChecksTest extends TestCase
     {
         $this->assertSame(
             [
-                'tests/Fixtures/ConstructorChecks/CheckedByHelper.php:11',
                 'tests/Fixtures/ConstructorChecks/CheckedByMethod.php:12',
                 'tests/Fixtures/ConstructorChecks/CheckedInConstructor.php:12',
+                'tests/Fixtures/ConstructorChecks/CheckedThroughMethod.php:11',
             ],
             ConstructorChecks::in([base_path('tests/Fixtures/ConstructorChecks')]),
         );

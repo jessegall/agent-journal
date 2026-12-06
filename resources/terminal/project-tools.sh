@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs a named project helper using the inputs from the terminal menu or a chat command.
+# Runs a named project command using the inputs from the terminal menu or a chat command.
 set -eu
 
 fail() {
