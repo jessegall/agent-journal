@@ -22,6 +22,7 @@ use Domain\Documents\Exceptions\UploadInvalid;
 use Domain\Documents\Resources\TextUploadResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use PhpOption\Option;
 
 /**
  * @property string $id
@@ -80,15 +81,17 @@ final class TextUpload extends JournalModel implements ProjectOwned
      * Whether the chunk at this position was already received with this text; a chunk that does not fit next, or
      * repeats a position with other text, is refused.
      *
+     * @param  Option<string>  $storedText  the text already stored at the position, if any
+     *
      * @throws UploadInvalid
      * @throws UploadChunkConflict
      */
-    public function hasReceivedChunk(int $position, string $text, string $digest): bool
+    public function hasReceivedChunk(int $position, string $text, string $digest, Option $storedText): bool
     {
         self::assertChunkValid($text, $digest);
 
         if ($position >= 0 && $position < $this->next_index) {
-            $this->assertSameChunkAt($position, $text);
+            self::assertSameChunk($storedText, $text);
 
             return true;
         }
@@ -111,14 +114,16 @@ final class TextUpload extends JournalModel implements ProjectOwned
 
     /**
      * The complete upload is sealed so nothing more is added; sealing it again changes nothing.
+     *
+     * @param  string  $body  the text received so far
      */
-    public function seal(): void
+    public function seal(string $body): void
     {
         if ($this->sealed_at !== null) {
             return;
         }
 
-        $this->assertComplete();
+        $this->assertComplete($body);
 
         $this->sealed_at = CarbonImmutable::now();
         $this->saveAndAssert();
@@ -127,12 +132,13 @@ final class TextUpload extends JournalModel implements ProjectOwned
 
     /**
      * The upload is used once as the type given, and its text is handed back.
+     *
+     * @param  string  $body  the upload's whole text
      */
-    public function consume(UploadType $type): string
+    public function consume(UploadType $type, string $body): string
     {
         $this->assertConsumableAs($type);
 
-        $body = $this->body();
         $this->consumed_at = CarbonImmutable::now();
         $this->saveAndAssert();
         $this->raise(new TextUploadConsumed($this->id));
@@ -148,13 +154,6 @@ final class TextUpload extends JournalModel implements ProjectOwned
     public function asResource(): TextUploadResource
     {
         return TextUploadResource::from($this);
-    }
-
-    // ----------[ Answers ]----------
-
-    public function attachmentText(): string
-    {
-        return $this->body();
     }
 
     // ----------[ Asserts ]----------
@@ -187,15 +186,15 @@ final class TextUpload extends JournalModel implements ProjectOwned
     }
 
     /**
-     * Refuses a chunk sent again at a position that holds another text.
+     * Refuses a chunk sent again at a position that holds another text, or none.
+     *
+     * @param  Option<string>  $storedText
      *
      * @throws UploadChunkConflict
      */
-    private function assertSameChunkAt(int $position, string $text): void
+    private static function assertSameChunk(Option $storedText, string $text): void
     {
-        $chunk = TextUploadChunk::query()->ofUpload($this->id)->atPosition($position)->sole();
-
-        if ($chunk->text !== $text) {
+        if ($storedText->isEmpty() || $storedText->get() !== $text) {
             throw UploadChunkConflict::atPosition();
         }
     }
@@ -218,9 +217,9 @@ final class TextUpload extends JournalModel implements ProjectOwned
      *
      * @throws UploadIncomplete
      */
-    private function assertComplete(): void
+    private function assertComplete(string $body): void
     {
-        if ($this->received_bytes !== $this->bytes || ! hash_equals($this->digest, hash('sha256', $this->body()))) {
+        if ($this->received_bytes !== $this->bytes || ! hash_equals($this->digest, hash('sha256', $body))) {
             throw UploadIncomplete::forUpload();
         }
     }
@@ -243,18 +242,6 @@ final class TextUpload extends JournalModel implements ProjectOwned
     }
 
     // ----------[ Internals ]----------
-
-    private function body(): string
-    {
-        $body = '';
-        $chunks = TextUploadChunk::query()->ofUpload($this->id)->inPositionOrder();
-
-        foreach ($chunks->limit($this->next_index)->cursor() as $chunk) {
-            $body .= $chunk->text;
-        }
-
-        return $body;
-    }
 
     private static function isDigest(string $digest): bool
     {
