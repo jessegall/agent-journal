@@ -8,7 +8,6 @@ use App\Actors\ActorReference;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandFactCollector;
 use App\States\Contracts\Work\CallerStackTargetReader;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Contracts\TaskWaitRepository;
 use Domain\Tasks\Dtos\TaskWaitLink;
@@ -20,7 +19,6 @@ use Domain\Tasks\Exceptions\TaskRunTaken;
 use Domain\Tasks\Exceptions\TaskWaitsUnmet;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
-use Domain\Tasks\Resolvers\TaskRunResolver;
 use Domain\Tasks\Support\TaskGraphLock;
 use Domain\Tasks\Support\TaskHolderService;
 use Generator;
@@ -35,13 +33,6 @@ use Illuminate\Contracts\Events\Dispatcher;
 final readonly class StartTaskHandler extends TaskCommandHandler
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private TaskRunResolver $run,
-
-        // ----------[ Dependencies ]----------
 
         private CommandFactCollector $facts,
         private TaskHolderService $holders,
@@ -127,7 +118,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
      */
     private function currentRunOf(Task $task, ActorReference $starter): TaskRun
     {
-        $current = $this->run->numberedFor($task, $task->run_number)->optional()->resolve();
+        $current = $task->currentRun();
 
         return $current->getOrCall(fn (): TaskRun => TaskRun::create($task, $starter));
     }

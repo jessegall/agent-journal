@@ -5,27 +5,35 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\RefreshTaskWait;
 
 use App\Projects\Exceptions\ModelMissing;
-use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Contracts\TaskWaitRepository;
 use Domain\Tasks\Enums\TaskStartWaitEnd;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskStartWait;
 use Domain\Tasks\Resolvers\TaskResolver;
-use Domain\Tasks\Resolvers\TaskStartWaitResolver;
 use Domain\Tasks\Support\TaskGraphLock;
+use PhpOption\Option;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(Task::class, new PredicateScope('hasStartWaitForReview', new Bind('waitId')))]
 
 final readonly class RefreshTaskWaitHandler extends TaskCommandHandler
 {
     /**
-     * @param  TaskStartWaitResolver<TaskStartWait>  $wait
+     * @param  TaskResolver<Option<Task>>  $task
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
-        private TaskStartWaitResolver $wait,
+        #[Optional]
+        private TaskResolver $task,
 
         // ----------[ Dependencies ]----------
 
@@ -42,8 +50,15 @@ final readonly class RefreshTaskWaitHandler extends TaskCommandHandler
      */
     public function handle(RefreshTaskWaitCommand $command): void
     {
-        $wait = $this->wait->forAnyoneWithId($command->waitId)->resolve();
-        $task = $this->lock->lockForStart(TaskResolver::one($wait->task_id)->resolve());
+        $found = $this->task->resolve();
+        $missing = ModelMissing::for(TaskStartWait::class, $command->waitId);
+
+        if ($found->isEmpty()) {
+            throw $missing;
+        }
+
+        $task = $this->lock->lockForStart($found->get());
+        $wait = $task->startWaitForReview($command->waitId)->getOrThrow($missing);
 
         match (true) {
             $task->status === TaskStatus::Started => $wait->endWith(TaskStartWaitEnd::Started),

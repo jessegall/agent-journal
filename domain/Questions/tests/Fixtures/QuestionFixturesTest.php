@@ -51,7 +51,7 @@ final class QuestionFixturesTest extends TestCase
             new AnswerQuestionCommand($questions->questionCalled('Database')->id, ' Postgres. '),
         );
 
-        $questions->assertAnswered('Database', answer: 'Postgres.', by: 'Owner')
+        $questions->assertAnswered('Database', answer: 'Postgres.', targetName: 'Owner')
             ->assertAnswerNotice('Database', recipient: 'Planner');
     }
 }

@@ -4,29 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\LogTaskRun;
 
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Exceptions\TaskRunMissing;
 use Domain\Tasks\Exceptions\TaskRunOfAnotherActor;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLogEntry;
-use Domain\Tasks\Resolvers\TaskLogEntryResolver;
-use Domain\Tasks\Resolvers\TaskRunResolver;
 
 final readonly class LogTaskRunHandler extends TaskCommandHandler
 {
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private TaskRunResolver $run,
-
-        #[Resolver]
-        private TaskLogEntryResolver $entry,
-
-    ) {}
-
     /**
      * The new entry's id; a run that is not the task's current one is refused.
      *
@@ -35,10 +20,9 @@ final readonly class LogTaskRunHandler extends TaskCommandHandler
      */
     public function handle(LogTaskRunCommand $command, Task $task): string
     {
-        $this->assertCurrentTaskRun($task, $command->runNumber);
-        $run = $this->run->numberedFor($task, $command->runNumber)->one()->resolve();
+        $run = $this->requireCurrentRun($task, $command->runNumber);
 
-        $sequence = $this->entry->nextSequenceFor($task)->resolve();
+        $sequence = $task->nextLogSequence();
 
         return TaskLogEntry::create($task, $run, $command->actor(), $command->text, $sequence)->getKey();
     }

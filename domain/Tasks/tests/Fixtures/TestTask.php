@@ -4,11 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Fixtures;
 
-use Domain\Tasks\Resolvers\TaskWaitResolver;
 use Domain\Tasks\Enums\TaskStartWaitEnd;
-use Domain\Tasks\Models\TaskRun;
-use Domain\Tasks\Models\TaskStartWait;
-use Domain\Tasks\Models\TaskWait;
 use PHPUnit\Framework\Assert;
 
 /**
@@ -20,7 +16,7 @@ final readonly class TestTask
 
     public function assertRunCount(int $count): self
     {
-        $taskRun = TaskRun::query()->where('task_id', $this->tasks->taskCalled($this->name)->id)->count();
+        $taskRun = $this->tasks->taskCalled($this->name)->runs()->count();
 
         Assert::assertSame(
             $count,
@@ -37,7 +33,7 @@ final readonly class TestTask
     {
         $before = $this->tasks->taskCalled($prerequisite);
 
-        $wait = TaskWaitResolver::between($this->tasks->taskCalled($this->name)->id, $before->id)->optional()->resolve()->getOrElse(null)
+        $wait = $this->tasks->taskCalled($this->name)->waitOn($before->id)->getOrElse(null)
             ?? Assert::fail("{$this->name} does not wait on {$prerequisite}.");
 
         Assert::assertSame([$isSatisfied, $isSkipped], [$wait->isSatisfiedBy($before->status), $wait->isSkipped()]);
@@ -60,7 +56,7 @@ final readonly class TestTask
      */
     public function assertOpenStartWaits(int $count): self
     {
-        $open = TaskStartWait::query()->acrossActors()->openFor($this->tasks->taskCalled($this->name)->id)->count();
+        $open = $this->tasks->taskCalled($this->name)->startWaitsForReview()->open()->count();
 
         Assert::assertSame($count, $open);
 

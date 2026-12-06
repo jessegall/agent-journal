@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\EditTask;
 
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use Domain\Tasks\Commands\Support\TaskCommandHandler;
+use Domain\Tasks\Commands\Support\TaskTargetHandler;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Exceptions\TaskRevisionChanged;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
 
-final readonly class EditTaskHandler extends TaskCommandHandler
+final readonly class EditTaskHandler extends TaskTargetHandler
 {
     /**
      * @param  TaskResolver<Task>  $task
@@ -21,7 +20,7 @@ final readonly class EditTaskHandler extends TaskCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
+        #[Lock]
         private TaskResolver $task,
 
     ) {}
