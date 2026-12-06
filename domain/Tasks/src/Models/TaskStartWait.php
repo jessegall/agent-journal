@@ -118,13 +118,13 @@ final class TaskStartWait extends JournalModel
     // ----------[ Scopes ]----------
 
     /**
-     * The caller's open waits to start one task.
+     * The caller's open waits.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function openFor(Builder $query, string $taskId): void
+    protected function open(Builder $query): void
     {
-        $query->where('task_id', $taskId)->whereNull('ended_at');
+        $query->whereNull('ended_at');
     }
 }

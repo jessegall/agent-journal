@@ -55,8 +55,10 @@ use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Support\Str;
+use PhpOption\None;
 use PhpOption\Option;
 
 /**
@@ -323,6 +325,60 @@ final class Task extends JournalModel implements
         return $this->details($holder, $execution)->withText(TaskDetailsFactory::text($this));
     }
 
+    /**
+     * @return Option<TaskRun>
+     */
+    public function currentRun(): Option
+    {
+        if ($this->run_number === 0) {
+            return None::create();
+        }
+
+        return $this->runNumbered($this->run_number);
+    }
+
+    /**
+     * @return Option<TaskRun>
+     */
+    public function runNumbered(int $number): Option
+    {
+        return Option::fromValue($this->runs()->numbered($number)->first());
+    }
+
+    /**
+     * @return Option<TaskCheck>
+     */
+    public function checkOfProcessRun(string $processRunId): Option
+    {
+        return Option::fromValue($this->checks()->ofRun($processRunId)->first());
+    }
+
+    /**
+     * @return Option<TaskWait>
+     */
+    public function waitOn(string $prerequisiteId): Option
+    {
+        return Option::fromValue($this->waits()->onPrerequisite($prerequisiteId)->first());
+    }
+
+    /**
+     * @return Option<TaskStartWait>
+     */
+    public function startWaitForReview(string $waitId): Option
+    {
+        return Option::fromValue($this->startWaitsForReview()->find($waitId));
+    }
+
+    public function nextLogSequence(): int
+    {
+        return (int) $this->logEntries()->max('sequence') + 1;
+    }
+
+    public function nextHistorySequence(): int
+    {
+        return (int) $this->historyEntries()->max('sequence') + 1;
+    }
+
     // ----------[ Accessors ]----------
 
     /**
@@ -353,6 +409,70 @@ final class Task extends JournalModel implements
             TaskStatus::Cancelled => $this->cancel_reason,
             TaskStatus::Open, TaskStatus::Started => null,
         });
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return HasMany<TaskRun, $this>
+     */
+    public function runs(): HasMany
+    {
+        return $this->hasMany(TaskRun::class);
+    }
+
+    /**
+     * @return HasMany<TaskCheck, $this>
+     */
+    public function checks(): HasMany
+    {
+        return $this->hasMany(TaskCheck::class);
+    }
+
+    /**
+     * @return HasMany<TaskLogEntry, $this>
+     */
+    public function logEntries(): HasMany
+    {
+        return $this->hasMany(TaskLogEntry::class);
+    }
+
+    /**
+     * @return HasMany<TaskHistoryEntry, $this>
+     */
+    public function historyEntries(): HasMany
+    {
+        return $this->hasMany(TaskHistoryEntry::class);
+    }
+
+    /**
+     * @return HasMany<TaskWait, $this>
+     */
+    public function waits(): HasMany
+    {
+        return $this->hasMany(TaskWait::class, 'dependent_task_id');
+    }
+
+    /**
+     * @return HasMany<TaskStartWait, $this>
+     */
+    public function openStartWaits(): HasMany
+    {
+        $waits = $this->hasMany(TaskStartWait::class);
+        $waits->open();
+
+        return $waits;
+    }
+
+    /**
+     * @return HasMany<TaskStartWait, $this>
+     */
+    public function startWaitsForReview(): HasMany
+    {
+        $waits = $this->hasMany(TaskStartWait::class);
+        $waits->acrossActors();
+
+        return $waits;
     }
 
     // ----------[ Asserts ]----------
@@ -387,6 +507,33 @@ final class Task extends JournalModel implements
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function checkedByProcessRun(Builder $query, string $processRunId): void
+    {
+        $query->whereHas('checks', static fn (Builder $checks) => $checks->ofRun($processRunId));
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function checkedByReceipt(Builder $query, string $receiptId): void
+    {
+        $query->whereHas('checks.resultReceipts', static fn (Builder $receipts) => $receipts->whereKey($receiptId));
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function hasStartWaitForReview(Builder $query, string $waitId): void
+    {
+        $query->whereHas('startWaitsForReview', static fn (Builder $waits) => $waits->whereKey($waitId));
+    }
 
     /**
      * Tasks whose brief matches the LIKE pattern without regard to case, served by the brief trigram index.

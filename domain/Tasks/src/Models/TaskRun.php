@@ -140,14 +140,12 @@ final class TaskRun extends JournalModel
     // ----------[ Scopes ]----------
 
     /**
-     * The task's run of that number.
-     *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofRun(Builder $query, string $taskId, int $number): void
+    protected function numbered(Builder $query, int $number): void
     {
-        $query->where('task_id', $taskId)->where('run_number', $number);
+        $query->where('run_number', $number);
     }
 
     /**

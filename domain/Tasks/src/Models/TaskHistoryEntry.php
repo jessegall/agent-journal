@@ -113,11 +113,6 @@ final class TaskHistoryEntry extends JournalModel
         );
     }
 
-    private static function lastSequenceOf(string $taskId): int
-    {
-        return (int) self::query()->ofTask($taskId)->max('sequence');
-    }
-
     private function setChange(
         string $id,
         Task $task,
@@ -134,7 +129,7 @@ final class TaskHistoryEntry extends JournalModel
         $this->from_state = $fromStatus;
         $this->to_state = $task->status;
         $this->text = $text;
-        $this->sequence = self::lastSequenceOf($task->id) + 1;
+        $this->sequence = $task->nextHistorySequence();
 
         $this->id = $id;
     }
