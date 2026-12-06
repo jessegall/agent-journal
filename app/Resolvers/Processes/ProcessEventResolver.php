@@ -30,11 +30,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ProcessEvent>
  *
- * @method static ProcessEventResolver<ProcessEvent> & RecordResolver<ProcessEvent> oneById(string $id)
- * @method static ProcessEventResolver<Option<ProcessEvent>> & OptionResolver<ProcessEvent> optionalById(string $id)
- * @method static ProcessEventResolver<Collection<int, ProcessEvent>> & CollectionResolver<ProcessEvent> manyById(string ...$ids)
- * @method static ProcessEventResolver<LengthAwarePaginator<int, ProcessEvent>> & PaginatorResolver<ProcessEvent> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<ProcessEvent, ProcessEventResolver<ProcessEvent> & RecordResolver<ProcessEvent>, ProcessEventResolver<Option<ProcessEvent>> & OptionResolver<ProcessEvent>, ProcessEventResolver<Collection<int, ProcessEvent>> & CollectionResolver<ProcessEvent>, ProcessEventResolver<LengthAwarePaginator<int, ProcessEvent>> & PaginatorResolver<ProcessEvent>> atSequence(ProcessRun $run, int $sequence)
+ * @method static ProcessEventResolver<ProcessEvent>&RecordResolver<ProcessEvent> oneById(string $id)
+ * @method static ProcessEventResolver<Option<ProcessEvent>>&OptionResolver<ProcessEvent> optionalById(string $id)
+ * @method static ProcessEventResolver<Collection<int,ProcessEvent>>&CollectionResolver<ProcessEvent> manyById(string ...$ids)
+ * @method static ProcessEventResolver<LengthAwarePaginator<int,ProcessEvent>>&PaginatorResolver<ProcessEvent> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<ProcessEvent,ProcessEventResolver<ProcessEvent>&RecordResolver<ProcessEvent>,ProcessEventResolver<Option<ProcessEvent>>&OptionResolver<ProcessEvent>,ProcessEventResolver<Collection<int,ProcessEvent>>&CollectionResolver<ProcessEvent>,ProcessEventResolver<LengthAwarePaginator<int,ProcessEvent>>&PaginatorResolver<ProcessEvent>> atSequence(ProcessRun $run, int $sequence)
  * @method static ProcessEventResolver<int> nextSequenceFor(ProcessRun $run)
  * @method static ProcessEventResolver<Option<ProcessEvent>> atSequenceFor(ProcessRun $run, int $sequence)
  */

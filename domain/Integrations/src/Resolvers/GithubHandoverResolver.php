@@ -29,11 +29,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<GithubHandover>
  *
- * @method static GithubHandoverResolver<GithubHandover> & RecordResolver<GithubHandover> oneById(string $id)
- * @method static GithubHandoverResolver<Option<GithubHandover>> & OptionResolver<GithubHandover> optionalById(string $id)
- * @method static GithubHandoverResolver<Collection<int, GithubHandover>> & CollectionResolver<GithubHandover> manyById(string ...$ids)
- * @method static GithubHandoverResolver<LengthAwarePaginator<int, GithubHandover>> & PaginatorResolver<GithubHandover> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<GithubHandover, GithubHandoverResolver<GithubHandover> & RecordResolver<GithubHandover>, GithubHandoverResolver<Option<GithubHandover>> & OptionResolver<GithubHandover>, GithubHandoverResolver<Collection<int, GithubHandover>> & CollectionResolver<GithubHandover>, GithubHandoverResolver<LengthAwarePaginator<int, GithubHandover>> & PaginatorResolver<GithubHandover>> waitingOn(string $codeDigest)
+ * @method static GithubHandoverResolver<GithubHandover>&RecordResolver<GithubHandover> oneById(string $id)
+ * @method static GithubHandoverResolver<Option<GithubHandover>>&OptionResolver<GithubHandover> optionalById(string $id)
+ * @method static GithubHandoverResolver<Collection<int,GithubHandover>>&CollectionResolver<GithubHandover> manyById(string ...$ids)
+ * @method static GithubHandoverResolver<LengthAwarePaginator<int,GithubHandover>>&PaginatorResolver<GithubHandover> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<GithubHandover,GithubHandoverResolver<GithubHandover>&RecordResolver<GithubHandover>,GithubHandoverResolver<Option<GithubHandover>>&OptionResolver<GithubHandover>,GithubHandoverResolver<Collection<int,GithubHandover>>&CollectionResolver<GithubHandover>,GithubHandoverResolver<LengthAwarePaginator<int,GithubHandover>>&PaginatorResolver<GithubHandover>> waitingOn(string $codeDigest)
  * @method static GithubHandoverResolver<bool> isWaitingFor(string $codeDigest)
  */
 class GithubHandoverResolver extends ModelResolver implements TargetResolver

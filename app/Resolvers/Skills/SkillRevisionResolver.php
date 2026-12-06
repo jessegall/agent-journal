@@ -29,12 +29,12 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<SkillRevision>
  *
- * @method static SkillRevisionResolver<SkillRevision> & RecordResolver<SkillRevision> oneById(string $id)
- * @method static SkillRevisionResolver<Option<SkillRevision>> & OptionResolver<SkillRevision> optionalById(string $id)
- * @method static SkillRevisionResolver<Collection<int, SkillRevision>> & CollectionResolver<SkillRevision> manyById(string ...$ids)
- * @method static SkillRevisionResolver<LengthAwarePaginator<int, SkillRevision>> & PaginatorResolver<SkillRevision> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<SkillRevision, SkillRevisionResolver<SkillRevision> & RecordResolver<SkillRevision>, SkillRevisionResolver<Option<SkillRevision>> & OptionResolver<SkillRevision>, SkillRevisionResolver<Collection<int, SkillRevision>> & CollectionResolver<SkillRevision>, SkillRevisionResolver<LengthAwarePaginator<int, SkillRevision>> & PaginatorResolver<SkillRevision>> historyFor(Skill $skill, int $limit)
- * @method static SkillRevisionResolver<array<string, SkillRevision>> currentForEach(list<Skill> $skills)
+ * @method static SkillRevisionResolver<SkillRevision>&RecordResolver<SkillRevision> oneById(string $id)
+ * @method static SkillRevisionResolver<Option<SkillRevision>>&OptionResolver<SkillRevision> optionalById(string $id)
+ * @method static SkillRevisionResolver<Collection<int,SkillRevision>>&CollectionResolver<SkillRevision> manyById(string ...$ids)
+ * @method static SkillRevisionResolver<LengthAwarePaginator<int,SkillRevision>>&PaginatorResolver<SkillRevision> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<SkillRevision,SkillRevisionResolver<SkillRevision>&RecordResolver<SkillRevision>,SkillRevisionResolver<Option<SkillRevision>>&OptionResolver<SkillRevision>,SkillRevisionResolver<Collection<int,SkillRevision>>&CollectionResolver<SkillRevision>,SkillRevisionResolver<LengthAwarePaginator<int,SkillRevision>>&PaginatorResolver<SkillRevision>> historyFor(Skill $skill, int $limit)
+ * @method static SkillRevisionResolver<array<string,SkillRevision>> currentForEach(list<Skill> $skills)
  * @method static SkillRevisionResolver<SkillRevision> numbered(Skill $skill, int $revision)
  * @method static SkillRevisionResolver<int> nextNumberFor(Skill $skill)
  */

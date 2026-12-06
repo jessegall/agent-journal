@@ -29,14 +29,14 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<TaskWait>
  *
- * @method static TaskWaitResolver<TaskWait> & RecordResolver<TaskWait> oneById(string $id)
- * @method static TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait> optionalById(string $id)
- * @method static TaskWaitResolver<Collection<int, TaskWait>> & CollectionResolver<TaskWait> manyById(string ...$ids)
- * @method static TaskWaitResolver<LengthAwarePaginator<int, TaskWait>> & PaginatorResolver<TaskWait> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<TaskWait, TaskWaitResolver<TaskWait> & RecordResolver<TaskWait>, TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait>, TaskWaitResolver<Collection<int, TaskWait>> & CollectionResolver<TaskWait>, TaskWaitResolver<LengthAwarePaginator<int, TaskWait>> & PaginatorResolver<TaskWait>> forDependent(string $dependentId, int $limit)
- * @method static ScopedRecordSelection<TaskWait, TaskWaitResolver<TaskWait> & RecordResolver<TaskWait>, TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait>, TaskWaitResolver<Collection<int, TaskWait>> & CollectionResolver<TaskWait>, TaskWaitResolver<LengthAwarePaginator<int, TaskWait>> & PaginatorResolver<TaskWait>> onPrerequisite(string $prerequisiteId, int $limit)
- * @method static ScopedRecordSelection<TaskWait, TaskWaitResolver<TaskWait> & RecordResolver<TaskWait>, TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait>, TaskWaitResolver<Collection<int, TaskWait>> & CollectionResolver<TaskWait>, TaskWaitResolver<LengthAwarePaginator<int, TaskWait>> & PaginatorResolver<TaskWait>> forDependents(list<string> $ids)
- * @method static ScopedRecordSelection<TaskWait, TaskWaitResolver<TaskWait> & RecordResolver<TaskWait>, TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait>, TaskWaitResolver<Collection<int, TaskWait>> & CollectionResolver<TaskWait>, TaskWaitResolver<LengthAwarePaginator<int, TaskWait>> & PaginatorResolver<TaskWait>> between(string $dependentId, string $prerequisiteId)
+ * @method static TaskWaitResolver<TaskWait>&RecordResolver<TaskWait> oneById(string $id)
+ * @method static TaskWaitResolver<Option<TaskWait>>&OptionResolver<TaskWait> optionalById(string $id)
+ * @method static TaskWaitResolver<Collection<int,TaskWait>>&CollectionResolver<TaskWait> manyById(string ...$ids)
+ * @method static TaskWaitResolver<LengthAwarePaginator<int,TaskWait>>&PaginatorResolver<TaskWait> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<TaskWait,TaskWaitResolver<TaskWait>&RecordResolver<TaskWait>,TaskWaitResolver<Option<TaskWait>>&OptionResolver<TaskWait>,TaskWaitResolver<Collection<int,TaskWait>>&CollectionResolver<TaskWait>,TaskWaitResolver<LengthAwarePaginator<int,TaskWait>>&PaginatorResolver<TaskWait>> forDependent(string $dependentId, int $limit)
+ * @method static ScopedRecordSelection<TaskWait,TaskWaitResolver<TaskWait>&RecordResolver<TaskWait>,TaskWaitResolver<Option<TaskWait>>&OptionResolver<TaskWait>,TaskWaitResolver<Collection<int,TaskWait>>&CollectionResolver<TaskWait>,TaskWaitResolver<LengthAwarePaginator<int,TaskWait>>&PaginatorResolver<TaskWait>> onPrerequisite(string $prerequisiteId, int $limit)
+ * @method static ScopedRecordSelection<TaskWait,TaskWaitResolver<TaskWait>&RecordResolver<TaskWait>,TaskWaitResolver<Option<TaskWait>>&OptionResolver<TaskWait>,TaskWaitResolver<Collection<int,TaskWait>>&CollectionResolver<TaskWait>,TaskWaitResolver<LengthAwarePaginator<int,TaskWait>>&PaginatorResolver<TaskWait>> forDependents(list<string> $ids)
+ * @method static ScopedRecordSelection<TaskWait,TaskWaitResolver<TaskWait>&RecordResolver<TaskWait>,TaskWaitResolver<Option<TaskWait>>&OptionResolver<TaskWait>,TaskWaitResolver<Collection<int,TaskWait>>&CollectionResolver<TaskWait>,TaskWaitResolver<LengthAwarePaginator<int,TaskWait>>&PaginatorResolver<TaskWait>> between(string $dependentId, string $prerequisiteId)
  * @method static TaskWaitResolver<list<string>> prerequisiteIdsFor(list<string> $dependentIds, int $limit)
  * @method static TaskWaitResolver<list<string>> dependentIdsAmong(list<string> $ids)
  * @method static TaskWaitResolver<list<TaskWait>> within(list<string> $ids)

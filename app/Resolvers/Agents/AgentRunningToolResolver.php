@@ -29,11 +29,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<AgentRunningTool>
  *
- * @method static AgentRunningToolResolver<AgentRunningTool> & RecordResolver<AgentRunningTool> oneById(string $id)
- * @method static AgentRunningToolResolver<Option<AgentRunningTool>> & OptionResolver<AgentRunningTool> optionalById(string $id)
- * @method static AgentRunningToolResolver<Collection<int, AgentRunningTool>> & CollectionResolver<AgentRunningTool> manyById(string ...$ids)
- * @method static AgentRunningToolResolver<LengthAwarePaginator<int, AgentRunningTool>> & PaginatorResolver<AgentRunningTool> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<AgentRunningTool, AgentRunningToolResolver<AgentRunningTool> & RecordResolver<AgentRunningTool>, AgentRunningToolResolver<Option<AgentRunningTool>> & OptionResolver<AgentRunningTool>, AgentRunningToolResolver<Collection<int, AgentRunningTool>> & CollectionResolver<AgentRunningTool>, AgentRunningToolResolver<LengthAwarePaginator<int, AgentRunningTool>> & PaginatorResolver<AgentRunningTool>> shownFor(string $agentId)
+ * @method static AgentRunningToolResolver<AgentRunningTool>&RecordResolver<AgentRunningTool> oneById(string $id)
+ * @method static AgentRunningToolResolver<Option<AgentRunningTool>>&OptionResolver<AgentRunningTool> optionalById(string $id)
+ * @method static AgentRunningToolResolver<Collection<int,AgentRunningTool>>&CollectionResolver<AgentRunningTool> manyById(string ...$ids)
+ * @method static AgentRunningToolResolver<LengthAwarePaginator<int,AgentRunningTool>>&PaginatorResolver<AgentRunningTool> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<AgentRunningTool,AgentRunningToolResolver<AgentRunningTool>&RecordResolver<AgentRunningTool>,AgentRunningToolResolver<Option<AgentRunningTool>>&OptionResolver<AgentRunningTool>,AgentRunningToolResolver<Collection<int,AgentRunningTool>>&CollectionResolver<AgentRunningTool>,AgentRunningToolResolver<LengthAwarePaginator<int,AgentRunningTool>>&PaginatorResolver<AgentRunningTool>> shownFor(string $agentId)
  */
 class AgentRunningToolResolver extends ModelResolver implements TargetResolver
 {

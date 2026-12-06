@@ -33,23 +33,23 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<Agent>
  *
- * @method static AgentResolver<Agent> & RecordResolver<Agent> oneById(string $id)
- * @method static AgentResolver<Option<Agent>> & OptionResolver<Agent> optionalById(string $id)
- * @method static AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent> manyById(string ...$ids)
- * @method static AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent> pageById(RecordPage $page, string ...$ids)
+ * @method static AgentResolver<Agent>&RecordResolver<Agent> oneById(string $id)
+ * @method static AgentResolver<Option<Agent>>&OptionResolver<Agent> optionalById(string $id)
+ * @method static AgentResolver<Collection<int,Agent>>&CollectionResolver<Agent> manyById(string ...$ids)
+ * @method static AgentResolver<LengthAwarePaginator<int,Agent>>&PaginatorResolver<Agent> pageById(RecordPage $page, string ...$ids)
  * @method static AgentResolver<list<Agent>> subagentsFor(string $id)
- * @method static AgentResolver<array<string, ProjectOwner>> projectOwnersFor(list<string> $ids)
+ * @method static AgentResolver<array<string,ProjectOwner>> projectOwnersFor(list<string> $ids)
  * @method static AgentResolver<list<Agent>> listedChildrenFor(Agent $parent)
- * @method static AgentResolver<LengthAwarePaginator<int, Agent>> listedInProject(string $projectId, int $page)
+ * @method static AgentResolver<LengthAwarePaginator<int,Agent>> listedInProject(string $projectId, int $page)
  * @method static AgentResolver<list<Agent>> workingIn(string $projectId)
- * @method static AgentResolver<LengthAwarePaginator<int, Agent>> listedOutsideProject(string $projectId, int $page)
+ * @method static AgentResolver<LengthAwarePaginator<int,Agent>> listedOutsideProject(string $projectId, int $page)
  * @method static AgentResolver<list<string>> namesFor(list<string> $ids)
- * @method static ScopedRecordSelection<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> unretiredWithId(string $id)
- * @method static ScopedRecordSelection<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> oldestFirstAmong(list<string> $ids)
+ * @method static ScopedRecordSelection<Agent,AgentResolver<Agent>&RecordResolver<Agent>,AgentResolver<Option<Agent>>&OptionResolver<Agent>,AgentResolver<Collection<int,Agent>>&CollectionResolver<Agent>,AgentResolver<LengthAwarePaginator<int,Agent>>&PaginatorResolver<Agent>> unretiredWithId(string $id)
+ * @method static ScopedRecordSelection<Agent,AgentResolver<Agent>&RecordResolver<Agent>,AgentResolver<Option<Agent>>&OptionResolver<Agent>,AgentResolver<Collection<int,Agent>>&CollectionResolver<Agent>,AgentResolver<LengthAwarePaginator<int,Agent>>&PaginatorResolver<Agent>> oldestFirstAmong(list<string> $ids)
  * @method static AgentResolver<list<string>> childIdsFor(string $agentId)
- * @method static AgentResolver<array<string, string>> namesById(list<string> $ids)
- * @method static ScopedRecordSelection<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> holdingDefaultInbox(string $inboxId)
- * @method static ScopedRecordSelection<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> unretiredOnPage(IdListPage $page)
+ * @method static AgentResolver<array<string,string>> namesById(list<string> $ids)
+ * @method static ScopedRecordSelection<Agent,AgentResolver<Agent>&RecordResolver<Agent>,AgentResolver<Option<Agent>>&OptionResolver<Agent>,AgentResolver<Collection<int,Agent>>&CollectionResolver<Agent>,AgentResolver<LengthAwarePaginator<int,Agent>>&PaginatorResolver<Agent>> holdingDefaultInbox(string $inboxId)
+ * @method static ScopedRecordSelection<Agent,AgentResolver<Agent>&RecordResolver<Agent>,AgentResolver<Option<Agent>>&OptionResolver<Agent>,AgentResolver<Collection<int,Agent>>&CollectionResolver<Agent>,AgentResolver<LengthAwarePaginator<int,Agent>>&PaginatorResolver<Agent>> unretiredOnPage(IdListPage $page)
  */
 class AgentResolver extends ModelResolver implements TargetResolver
 {

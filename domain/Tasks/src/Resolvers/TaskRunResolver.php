@@ -32,12 +32,12 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<TaskRun>
  *
- * @method static TaskRunResolver<TaskRun> & RecordResolver<TaskRun> oneById(string $id)
- * @method static TaskRunResolver<Option<TaskRun>> & OptionResolver<TaskRun> optionalById(string $id)
- * @method static TaskRunResolver<Collection<int, TaskRun>> & CollectionResolver<TaskRun> manyById(string ...$ids)
- * @method static TaskRunResolver<LengthAwarePaginator<int, TaskRun>> & PaginatorResolver<TaskRun> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<TaskRun, TaskRunResolver<TaskRun> & RecordResolver<TaskRun>, TaskRunResolver<Option<TaskRun>> & OptionResolver<TaskRun>, TaskRunResolver<Collection<int, TaskRun>> & CollectionResolver<TaskRun>, TaskRunResolver<LengthAwarePaginator<int, TaskRun>> & PaginatorResolver<TaskRun>> numberedFor(Task $task, int $number)
- * @method static TaskRunResolver<\Illuminate\Database\Eloquent\Collection<int, TaskRun>> forPairs(list<array{0: string, 1: int}> $pairs)
+ * @method static TaskRunResolver<TaskRun>&RecordResolver<TaskRun> oneById(string $id)
+ * @method static TaskRunResolver<Option<TaskRun>>&OptionResolver<TaskRun> optionalById(string $id)
+ * @method static TaskRunResolver<Collection<int,TaskRun>>&CollectionResolver<TaskRun> manyById(string ...$ids)
+ * @method static TaskRunResolver<LengthAwarePaginator<int,TaskRun>>&PaginatorResolver<TaskRun> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<TaskRun,TaskRunResolver<TaskRun>&RecordResolver<TaskRun>,TaskRunResolver<Option<TaskRun>>&OptionResolver<TaskRun>,TaskRunResolver<Collection<int,TaskRun>>&CollectionResolver<TaskRun>,TaskRunResolver<LengthAwarePaginator<int,TaskRun>>&PaginatorResolver<TaskRun>> numberedFor(Task $task, int $number)
+ * @method static TaskRunResolver<\Illuminate\Database\Eloquent\Collection<int,TaskRun>> forPairs(list<array{0: string, 1: int}> $pairs)
  * @method static TaskRunResolver<Option<TaskRun>> currentFor(Task $task)
  */
 class TaskRunResolver extends ModelResolver implements TargetResolver

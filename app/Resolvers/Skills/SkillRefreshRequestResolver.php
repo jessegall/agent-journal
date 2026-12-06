@@ -27,10 +27,10 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<SkillRefreshRequest>
  *
- * @method static SkillRefreshRequestResolver<SkillRefreshRequest> & RecordResolver<SkillRefreshRequest> oneById(string $id)
- * @method static SkillRefreshRequestResolver<Option<SkillRefreshRequest>> & OptionResolver<SkillRefreshRequest> optionalById(string $id)
- * @method static SkillRefreshRequestResolver<Collection<int, SkillRefreshRequest>> & CollectionResolver<SkillRefreshRequest> manyById(string ...$ids)
- * @method static SkillRefreshRequestResolver<LengthAwarePaginator<int, SkillRefreshRequest>> & PaginatorResolver<SkillRefreshRequest> pageById(RecordPage $page, string ...$ids)
+ * @method static SkillRefreshRequestResolver<SkillRefreshRequest>&RecordResolver<SkillRefreshRequest> oneById(string $id)
+ * @method static SkillRefreshRequestResolver<Option<SkillRefreshRequest>>&OptionResolver<SkillRefreshRequest> optionalById(string $id)
+ * @method static SkillRefreshRequestResolver<Collection<int,SkillRefreshRequest>>&CollectionResolver<SkillRefreshRequest> manyById(string ...$ids)
+ * @method static SkillRefreshRequestResolver<LengthAwarePaginator<int,SkillRefreshRequest>>&PaginatorResolver<SkillRefreshRequest> pageById(RecordPage $page, string ...$ids)
  * @method static SkillRefreshRequestResolver<bool> hasPending()
  */
 class SkillRefreshRequestResolver extends ModelResolver implements TargetResolver

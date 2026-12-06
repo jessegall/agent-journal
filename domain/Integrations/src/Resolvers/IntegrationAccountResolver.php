@@ -31,11 +31,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<IntegrationAccount>
  *
- * @method static IntegrationAccountResolver<IntegrationAccount> & RecordResolver<IntegrationAccount> oneById(string $id)
- * @method static IntegrationAccountResolver<Option<IntegrationAccount>> & OptionResolver<IntegrationAccount> optionalById(string $id)
- * @method static IntegrationAccountResolver<Collection<int, IntegrationAccount>> & CollectionResolver<IntegrationAccount> manyById(string ...$ids)
- * @method static IntegrationAccountResolver<LengthAwarePaginator<int, IntegrationAccount>> & PaginatorResolver<IntegrationAccount> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<IntegrationAccount, IntegrationAccountResolver<IntegrationAccount> & RecordResolver<IntegrationAccount>, IntegrationAccountResolver<Option<IntegrationAccount>> & OptionResolver<IntegrationAccount>, IntegrationAccountResolver<Collection<int, IntegrationAccount>> & CollectionResolver<IntegrationAccount>, IntegrationAccountResolver<LengthAwarePaginator<int, IntegrationAccount>> & PaginatorResolver<IntegrationAccount>> githubFor(ActorReference $owner)
+ * @method static IntegrationAccountResolver<IntegrationAccount>&RecordResolver<IntegrationAccount> oneById(string $id)
+ * @method static IntegrationAccountResolver<Option<IntegrationAccount>>&OptionResolver<IntegrationAccount> optionalById(string $id)
+ * @method static IntegrationAccountResolver<Collection<int,IntegrationAccount>>&CollectionResolver<IntegrationAccount> manyById(string ...$ids)
+ * @method static IntegrationAccountResolver<LengthAwarePaginator<int,IntegrationAccount>>&PaginatorResolver<IntegrationAccount> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<IntegrationAccount,IntegrationAccountResolver<IntegrationAccount>&RecordResolver<IntegrationAccount>,IntegrationAccountResolver<Option<IntegrationAccount>>&OptionResolver<IntegrationAccount>,IntegrationAccountResolver<Collection<int,IntegrationAccount>>&CollectionResolver<IntegrationAccount>,IntegrationAccountResolver<LengthAwarePaginator<int,IntegrationAccount>>&PaginatorResolver<IntegrationAccount>> githubFor(ActorReference $owner)
  */
 class IntegrationAccountResolver extends ModelResolver implements TargetResolver
 {

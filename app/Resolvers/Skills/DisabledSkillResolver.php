@@ -29,11 +29,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<DisabledSkill>
  *
- * @method static DisabledSkillResolver<DisabledSkill> & RecordResolver<DisabledSkill> oneById(string $id)
- * @method static DisabledSkillResolver<Option<DisabledSkill>> & OptionResolver<DisabledSkill> optionalById(string $id)
- * @method static DisabledSkillResolver<Collection<int, DisabledSkill>> & CollectionResolver<DisabledSkill> manyById(string ...$ids)
- * @method static DisabledSkillResolver<LengthAwarePaginator<int, DisabledSkill>> & PaginatorResolver<DisabledSkill> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<DisabledSkill, DisabledSkillResolver<DisabledSkill> & RecordResolver<DisabledSkill>, DisabledSkillResolver<Option<DisabledSkill>> & OptionResolver<DisabledSkill>, DisabledSkillResolver<Collection<int, DisabledSkill>> & CollectionResolver<DisabledSkill>, DisabledSkillResolver<LengthAwarePaginator<int, DisabledSkill>> & PaginatorResolver<DisabledSkill>> of(SkillKey $key)
+ * @method static DisabledSkillResolver<DisabledSkill>&RecordResolver<DisabledSkill> oneById(string $id)
+ * @method static DisabledSkillResolver<Option<DisabledSkill>>&OptionResolver<DisabledSkill> optionalById(string $id)
+ * @method static DisabledSkillResolver<Collection<int,DisabledSkill>>&CollectionResolver<DisabledSkill> manyById(string ...$ids)
+ * @method static DisabledSkillResolver<LengthAwarePaginator<int,DisabledSkill>>&PaginatorResolver<DisabledSkill> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<DisabledSkill,DisabledSkillResolver<DisabledSkill>&RecordResolver<DisabledSkill>,DisabledSkillResolver<Option<DisabledSkill>>&OptionResolver<DisabledSkill>,DisabledSkillResolver<Collection<int,DisabledSkill>>&CollectionResolver<DisabledSkill>,DisabledSkillResolver<LengthAwarePaginator<int,DisabledSkill>>&PaginatorResolver<DisabledSkill>> of(SkillKey $key)
  * @method static DisabledSkillResolver<list<string>> keys()
  */
 class DisabledSkillResolver extends ModelResolver implements TargetResolver

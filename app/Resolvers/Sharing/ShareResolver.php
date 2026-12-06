@@ -36,15 +36,15 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<Share>
  *
- * @method static ShareResolver<Share> & RecordResolver<Share> oneById(string $id)
- * @method static ShareResolver<Option<Share>> & OptionResolver<Share> optionalById(string $id)
- * @method static ShareResolver<Collection<int, Share>> & CollectionResolver<Share> manyById(string ...$ids)
- * @method static ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>> pastDeadline(int $most)
- * @method static ScopedRecordSelection<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>> proposedWithId(string $id)
- * @method static ScopedRecordSelection<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>> liveFor(RecordIdentity $root)
- * @method static ScopedRecordSelection<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>> filteredNewestFirst(ShareListSelection $filters, int $records)
- * @method static ScopedRecordSelection<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>> grantedBy(string $ownerUserId, string $id)
+ * @method static ShareResolver<Share>&RecordResolver<Share> oneById(string $id)
+ * @method static ShareResolver<Option<Share>>&OptionResolver<Share> optionalById(string $id)
+ * @method static ShareResolver<Collection<int,Share>>&CollectionResolver<Share> manyById(string ...$ids)
+ * @method static ShareResolver<LengthAwarePaginator<int,Share>>&PaginatorResolver<Share> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<Share,ShareResolver<Share>&RecordResolver<Share>,ShareResolver<Option<Share>>&OptionResolver<Share>,ShareResolver<Collection<int,Share>>&CollectionResolver<Share>,ShareResolver<LengthAwarePaginator<int,Share>>&PaginatorResolver<Share>> pastDeadline(int $most)
+ * @method static ScopedRecordSelection<Share,ShareResolver<Share>&RecordResolver<Share>,ShareResolver<Option<Share>>&OptionResolver<Share>,ShareResolver<Collection<int,Share>>&CollectionResolver<Share>,ShareResolver<LengthAwarePaginator<int,Share>>&PaginatorResolver<Share>> proposedWithId(string $id)
+ * @method static ScopedRecordSelection<Share,ShareResolver<Share>&RecordResolver<Share>,ShareResolver<Option<Share>>&OptionResolver<Share>,ShareResolver<Collection<int,Share>>&CollectionResolver<Share>,ShareResolver<LengthAwarePaginator<int,Share>>&PaginatorResolver<Share>> liveFor(RecordIdentity $root)
+ * @method static ScopedRecordSelection<Share,ShareResolver<Share>&RecordResolver<Share>,ShareResolver<Option<Share>>&OptionResolver<Share>,ShareResolver<Collection<int,Share>>&CollectionResolver<Share>,ShareResolver<LengthAwarePaginator<int,Share>>&PaginatorResolver<Share>> filteredNewestFirst(ShareListSelection $filters, int $records)
+ * @method static ScopedRecordSelection<Share,ShareResolver<Share>&RecordResolver<Share>,ShareResolver<Option<Share>>&OptionResolver<Share>,ShareResolver<Collection<int,Share>>&CollectionResolver<Share>,ShareResolver<LengthAwarePaginator<int,Share>>&PaginatorResolver<Share>> grantedBy(string $ownerUserId, string $id)
  * @method static ShareResolver<list<string>> reopenableConfigurations()
  * @method static ShareResolver<bool> hasAnyLiveOn(string $configurationId)
  * @method static ShareResolver<int> proposedCount()
@@ -54,7 +54,7 @@ use PhpOption\Option;
  * @method static ShareResolver<Option<Share>> forTokenDigest(string $digest)
  * @method static ShareResolver<list<Share>> awaitingGatewayServedBy(string $configurationId)
  * @method static ShareResolver<list<Share>> openServedBy(string $configurationId)
- * @method static ShareResolver<array<string, int>> liveScopeVersions(list<string> $ids)
+ * @method static ShareResolver<array<string,int>> liveScopeVersions(list<string> $ids)
  * @method static ShareResolver<list<Share>> openFor(string $configurationId)
  */
 class ShareResolver extends ModelResolver implements TargetResolver

@@ -32,12 +32,12 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<RunOutcome>
  *
- * @method static RunOutcomeResolver<RunOutcome> & RecordResolver<RunOutcome> oneById(string $id)
- * @method static RunOutcomeResolver<Option<RunOutcome>> & OptionResolver<RunOutcome> optionalById(string $id)
- * @method static RunOutcomeResolver<Collection<int, RunOutcome>> & CollectionResolver<RunOutcome> manyById(string ...$ids)
- * @method static RunOutcomeResolver<LengthAwarePaginator<int, RunOutcome>> & PaginatorResolver<RunOutcome> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<RunOutcome, RunOutcomeResolver<RunOutcome> & RecordResolver<RunOutcome>, RunOutcomeResolver<Option<RunOutcome>> & OptionResolver<RunOutcome>, RunOutcomeResolver<Collection<int, RunOutcome>> & CollectionResolver<RunOutcome>, RunOutcomeResolver<LengthAwarePaginator<int, RunOutcome>> & PaginatorResolver<RunOutcome>> forRun(ProcessRun $run)
- * @method static ScopedRecordSelection<RunOutcome, RunOutcomeResolver<RunOutcome> & RecordResolver<RunOutcome>, RunOutcomeResolver<Option<RunOutcome>> & OptionResolver<RunOutcome>, RunOutcomeResolver<Collection<int, RunOutcome>> & CollectionResolver<RunOutcome>, RunOutcomeResolver<LengthAwarePaginator<int, RunOutcome>> & PaginatorResolver<RunOutcome>> forAttempt(string $attemptId)
+ * @method static RunOutcomeResolver<RunOutcome>&RecordResolver<RunOutcome> oneById(string $id)
+ * @method static RunOutcomeResolver<Option<RunOutcome>>&OptionResolver<RunOutcome> optionalById(string $id)
+ * @method static RunOutcomeResolver<Collection<int,RunOutcome>>&CollectionResolver<RunOutcome> manyById(string ...$ids)
+ * @method static RunOutcomeResolver<LengthAwarePaginator<int,RunOutcome>>&PaginatorResolver<RunOutcome> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<RunOutcome,RunOutcomeResolver<RunOutcome>&RecordResolver<RunOutcome>,RunOutcomeResolver<Option<RunOutcome>>&OptionResolver<RunOutcome>,RunOutcomeResolver<Collection<int,RunOutcome>>&CollectionResolver<RunOutcome>,RunOutcomeResolver<LengthAwarePaginator<int,RunOutcome>>&PaginatorResolver<RunOutcome>> forRun(ProcessRun $run)
+ * @method static ScopedRecordSelection<RunOutcome,RunOutcomeResolver<RunOutcome>&RecordResolver<RunOutcome>,RunOutcomeResolver<Option<RunOutcome>>&OptionResolver<RunOutcome>,RunOutcomeResolver<Collection<int,RunOutcome>>&CollectionResolver<RunOutcome>,RunOutcomeResolver<LengthAwarePaginator<int,RunOutcome>>&PaginatorResolver<RunOutcome>> forAttempt(string $attemptId)
  * @method static RunOutcomeResolver<int> versionFor(string $runId)
  * @method static RunOutcomeResolver<CarbonImmutable|null> newestNumberedForActor(string $actorId)
  */

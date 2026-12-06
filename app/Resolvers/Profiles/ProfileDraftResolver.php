@@ -30,14 +30,14 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ProfileDraft>
  *
- * @method static ProfileDraftResolver<ProfileDraft> & RecordResolver<ProfileDraft> oneById(string $id)
- * @method static ProfileDraftResolver<Option<ProfileDraft>> & OptionResolver<ProfileDraft> optionalById(string $id)
- * @method static ProfileDraftResolver<Collection<int, ProfileDraft>> & CollectionResolver<ProfileDraft> manyById(string ...$ids)
- * @method static ProfileDraftResolver<LengthAwarePaginator<int, ProfileDraft>> & PaginatorResolver<ProfileDraft> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<ProfileDraft, ProfileDraftResolver<ProfileDraft> & RecordResolver<ProfileDraft>, ProfileDraftResolver<Option<ProfileDraft>> & OptionResolver<ProfileDraft>, ProfileDraftResolver<Collection<int, ProfileDraft>> & CollectionResolver<ProfileDraft>, ProfileDraftResolver<LengthAwarePaginator<int, ProfileDraft>> & PaginatorResolver<ProfileDraft>> forProfile(ProfileKey $profile)
+ * @method static ProfileDraftResolver<ProfileDraft>&RecordResolver<ProfileDraft> oneById(string $id)
+ * @method static ProfileDraftResolver<Option<ProfileDraft>>&OptionResolver<ProfileDraft> optionalById(string $id)
+ * @method static ProfileDraftResolver<Collection<int,ProfileDraft>>&CollectionResolver<ProfileDraft> manyById(string ...$ids)
+ * @method static ProfileDraftResolver<LengthAwarePaginator<int,ProfileDraft>>&PaginatorResolver<ProfileDraft> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<ProfileDraft,ProfileDraftResolver<ProfileDraft>&RecordResolver<ProfileDraft>,ProfileDraftResolver<Option<ProfileDraft>>&OptionResolver<ProfileDraft>,ProfileDraftResolver<Collection<int,ProfileDraft>>&CollectionResolver<ProfileDraft>,ProfileDraftResolver<LengthAwarePaginator<int,ProfileDraft>>&PaginatorResolver<ProfileDraft>> forProfile(ProfileKey $profile)
  * @method static ProfileDraftResolver<ProfileDraft> forProfileOrNew(ProfileKey $profile)
  * @method static ProfileDraftResolver<ProfileDraft> lockedFor(ProfileKey $profile)
- * @method static ProfileDraftResolver<array<string, ProfileDraft>> lockedForProfiles(list<string> $profiles)
+ * @method static ProfileDraftResolver<array<string,ProfileDraft>> lockedForProfiles(list<string> $profiles)
  */
 class ProfileDraftResolver extends ModelResolver implements TargetResolver
 {

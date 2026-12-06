@@ -33,11 +33,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<AgentProject>
  *
- * @method static AgentProjectResolver<AgentProject> & RecordResolver<AgentProject> oneById(string $id)
- * @method static AgentProjectResolver<Option<AgentProject>> & OptionResolver<AgentProject> optionalById(string $id)
- * @method static AgentProjectResolver<Collection<int, AgentProject>> & CollectionResolver<AgentProject> manyById(string ...$ids)
- * @method static AgentProjectResolver<LengthAwarePaginator<int, AgentProject>> & PaginatorResolver<AgentProject> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<AgentProject, AgentProjectResolver<AgentProject> & RecordResolver<AgentProject>, AgentProjectResolver<Option<AgentProject>> & OptionResolver<AgentProject>, AgentProjectResolver<Collection<int, AgentProject>> & CollectionResolver<AgentProject>, AgentProjectResolver<LengthAwarePaginator<int, AgentProject>> & PaginatorResolver<AgentProject>> forAgent(string $agentId)
+ * @method static AgentProjectResolver<AgentProject>&RecordResolver<AgentProject> oneById(string $id)
+ * @method static AgentProjectResolver<Option<AgentProject>>&OptionResolver<AgentProject> optionalById(string $id)
+ * @method static AgentProjectResolver<Collection<int,AgentProject>>&CollectionResolver<AgentProject> manyById(string ...$ids)
+ * @method static AgentProjectResolver<LengthAwarePaginator<int,AgentProject>>&PaginatorResolver<AgentProject> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<AgentProject,AgentProjectResolver<AgentProject>&RecordResolver<AgentProject>,AgentProjectResolver<Option<AgentProject>>&OptionResolver<AgentProject>,AgentProjectResolver<Collection<int,AgentProject>>&CollectionResolver<AgentProject>,AgentProjectResolver<LengthAwarePaginator<int,AgentProject>>&PaginatorResolver<AgentProject>> forAgent(string $agentId)
  * @method static AgentProjectResolver<list<ProjectWorkspace>> desiredWorkspacesFor(string $agentId)
  */
 class AgentProjectResolver extends ModelResolver implements TargetResolver

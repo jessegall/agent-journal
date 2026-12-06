@@ -31,17 +31,17 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ShellReceipt>
  *
- * @method static ShellReceiptResolver<ShellReceipt> & RecordResolver<ShellReceipt> oneById(string $id)
- * @method static ShellReceiptResolver<Option<ShellReceipt>> & OptionResolver<ShellReceipt> optionalById(string $id)
- * @method static ShellReceiptResolver<Collection<int, ShellReceipt>> & CollectionResolver<ShellReceipt> manyById(string ...$ids)
- * @method static ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> & PaginatorResolver<ShellReceipt> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<ShellReceipt, ShellReceiptResolver<ShellReceipt> & RecordResolver<ShellReceipt>, ShellReceiptResolver<Option<ShellReceipt>> & OptionResolver<ShellReceipt>, ShellReceiptResolver<Collection<int, ShellReceipt>> & CollectionResolver<ShellReceipt>, ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> & PaginatorResolver<ShellReceipt>> pastRetention(CarbonImmutable $now, int $batch)
- * @method static ShellReceiptResolver<array<string, string>> readableKeysFor(list<string> $ids)
+ * @method static ShellReceiptResolver<ShellReceipt>&RecordResolver<ShellReceipt> oneById(string $id)
+ * @method static ShellReceiptResolver<Option<ShellReceipt>>&OptionResolver<ShellReceipt> optionalById(string $id)
+ * @method static ShellReceiptResolver<Collection<int,ShellReceipt>>&CollectionResolver<ShellReceipt> manyById(string ...$ids)
+ * @method static ShellReceiptResolver<LengthAwarePaginator<int,ShellReceipt>>&PaginatorResolver<ShellReceipt> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<ShellReceipt,ShellReceiptResolver<ShellReceipt>&RecordResolver<ShellReceipt>,ShellReceiptResolver<Option<ShellReceipt>>&OptionResolver<ShellReceipt>,ShellReceiptResolver<Collection<int,ShellReceipt>>&CollectionResolver<ShellReceipt>,ShellReceiptResolver<LengthAwarePaginator<int,ShellReceipt>>&PaginatorResolver<ShellReceipt>> pastRetention(CarbonImmutable $now, int $batch)
+ * @method static ShellReceiptResolver<array<string,string>> readableKeysFor(list<string> $ids)
  * @method static ShellReceiptResolver<bool> hasCommandBySince(string $command, string $authorId, CarbonImmutable $since)
  * @method static ShellReceiptResolver<ShellReceipt|null> forCallerRequest(ReceiptCaller $caller, string $command, string $requestKey)
  * @method static ShellReceiptResolver<ShellReceipt|null> lockedFor(ReceiptCaller $caller, class-string $command, string $requestKey)
- * @method static ScopedRecordSelection<ShellReceipt, ShellReceiptResolver<ShellReceipt> & RecordResolver<ShellReceipt>, ShellReceiptResolver<Option<ShellReceipt>> & OptionResolver<ShellReceipt>, ShellReceiptResolver<Collection<int, ShellReceipt>> & CollectionResolver<ShellReceipt>, ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> & PaginatorResolver<ShellReceipt>> withRequestKey(string $requestKey)
- * @method static ScopedRecordSelection<ShellReceipt, ShellReceiptResolver<ShellReceipt> & RecordResolver<ShellReceipt>, ShellReceiptResolver<Option<ShellReceipt>> & OptionResolver<ShellReceipt>, ShellReceiptResolver<Collection<int, ShellReceipt>> & CollectionResolver<ShellReceipt>, ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> & PaginatorResolver<ShellReceipt>> currentWithRequestKey(string $requestKey)
+ * @method static ScopedRecordSelection<ShellReceipt,ShellReceiptResolver<ShellReceipt>&RecordResolver<ShellReceipt>,ShellReceiptResolver<Option<ShellReceipt>>&OptionResolver<ShellReceipt>,ShellReceiptResolver<Collection<int,ShellReceipt>>&CollectionResolver<ShellReceipt>,ShellReceiptResolver<LengthAwarePaginator<int,ShellReceipt>>&PaginatorResolver<ShellReceipt>> withRequestKey(string $requestKey)
+ * @method static ScopedRecordSelection<ShellReceipt,ShellReceiptResolver<ShellReceipt>&RecordResolver<ShellReceipt>,ShellReceiptResolver<Option<ShellReceipt>>&OptionResolver<ShellReceipt>,ShellReceiptResolver<Collection<int,ShellReceipt>>&CollectionResolver<ShellReceipt>,ShellReceiptResolver<LengthAwarePaginator<int,ShellReceipt>>&PaginatorResolver<ShellReceipt>> currentWithRequestKey(string $requestKey)
  */
 class ShellReceiptResolver extends ModelResolver implements TargetResolver
 {

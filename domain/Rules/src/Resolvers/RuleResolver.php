@@ -32,15 +32,15 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<Rule>
  *
- * @method static RuleResolver<Rule> & RecordResolver<Rule> oneById(string $id)
- * @method static RuleResolver<Option<Rule>> & OptionResolver<Rule> optionalById(string $id)
- * @method static RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule> manyById(string ...$ids)
- * @method static RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule> pageById(RecordPage $page, string ...$ids)
+ * @method static RuleResolver<Rule>&RecordResolver<Rule> oneById(string $id)
+ * @method static RuleResolver<Option<Rule>>&OptionResolver<Rule> optionalById(string $id)
+ * @method static RuleResolver<Collection<int,Rule>>&CollectionResolver<Rule> manyById(string ...$ids)
+ * @method static RuleResolver<LengthAwarePaginator<int,Rule>>&PaginatorResolver<Rule> pageById(RecordPage $page, string ...$ids)
  * @method static RuleResolver<string> ownerKeyFor(string $id)
  * @method static RuleResolver<list<Rule>> activeOldestFirst()
- * @method static ScopedRecordSelection<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>> numbered(int $number)
- * @method static ScopedRecordSelection<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>> newestFirst()
- * @method static ScopedRecordSelection<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>> listedPage(string $search, list<RuleStatus> $statuses, int $page, int $size)
+ * @method static ScopedRecordSelection<Rule,RuleResolver<Rule>&RecordResolver<Rule>,RuleResolver<Option<Rule>>&OptionResolver<Rule>,RuleResolver<Collection<int,Rule>>&CollectionResolver<Rule>,RuleResolver<LengthAwarePaginator<int,Rule>>&PaginatorResolver<Rule>> numbered(int $number)
+ * @method static ScopedRecordSelection<Rule,RuleResolver<Rule>&RecordResolver<Rule>,RuleResolver<Option<Rule>>&OptionResolver<Rule>,RuleResolver<Collection<int,Rule>>&CollectionResolver<Rule>,RuleResolver<LengthAwarePaginator<int,Rule>>&PaginatorResolver<Rule>> newestFirst()
+ * @method static ScopedRecordSelection<Rule,RuleResolver<Rule>&RecordResolver<Rule>,RuleResolver<Option<Rule>>&OptionResolver<Rule>,RuleResolver<Collection<int,Rule>>&CollectionResolver<Rule>,RuleResolver<LengthAwarePaginator<int,Rule>>&PaginatorResolver<Rule>> listedPage(string $search, list<RuleStatus> $statuses, int $page, int $size)
  * @method static RuleResolver<int> countListed(string $search, list<RuleStatus> $statuses)
  * @method static RuleResolver<bool> isAnyAwaitingReview()
  * @method static RuleResolver<int> countActive()

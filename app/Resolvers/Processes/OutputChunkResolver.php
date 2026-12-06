@@ -29,13 +29,13 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<OutputChunk>
  *
- * @method static OutputChunkResolver<OutputChunk> & RecordResolver<OutputChunk> oneById(string $id)
- * @method static OutputChunkResolver<Option<OutputChunk>> & OptionResolver<OutputChunk> optionalById(string $id)
- * @method static OutputChunkResolver<Collection<int, OutputChunk>> & CollectionResolver<OutputChunk> manyById(string ...$ids)
- * @method static OutputChunkResolver<LengthAwarePaginator<int, OutputChunk>> & PaginatorResolver<OutputChunk> pageById(RecordPage $page, string ...$ids)
- * @method static OutputChunkResolver<Collection<int, OutputChunk>> pageAfter(string $id)
- * @method static ScopedRecordSelection<OutputChunk, OutputChunkResolver<OutputChunk> & RecordResolver<OutputChunk>, OutputChunkResolver<Option<OutputChunk>> & OptionResolver<OutputChunk>, OutputChunkResolver<Collection<int, OutputChunk>> & CollectionResolver<OutputChunk>, OutputChunkResolver<LengthAwarePaginator<int, OutputChunk>> & PaginatorResolver<OutputChunk>> newestForSegment(string $runId)
- * @method static ScopedRecordSelection<OutputChunk, OutputChunkResolver<OutputChunk> & RecordResolver<OutputChunk>, OutputChunkResolver<Option<OutputChunk>> & OptionResolver<OutputChunk>, OutputChunkResolver<Collection<int, OutputChunk>> & CollectionResolver<OutputChunk>, OutputChunkResolver<LengthAwarePaginator<int, OutputChunk>> & PaginatorResolver<OutputChunk>> forSegmentRunsAtMost(list<string> $ids, int $limit)
+ * @method static OutputChunkResolver<OutputChunk>&RecordResolver<OutputChunk> oneById(string $id)
+ * @method static OutputChunkResolver<Option<OutputChunk>>&OptionResolver<OutputChunk> optionalById(string $id)
+ * @method static OutputChunkResolver<Collection<int,OutputChunk>>&CollectionResolver<OutputChunk> manyById(string ...$ids)
+ * @method static OutputChunkResolver<LengthAwarePaginator<int,OutputChunk>>&PaginatorResolver<OutputChunk> pageById(RecordPage $page, string ...$ids)
+ * @method static OutputChunkResolver<Collection<int,OutputChunk>> pageAfter(string $id)
+ * @method static ScopedRecordSelection<OutputChunk,OutputChunkResolver<OutputChunk>&RecordResolver<OutputChunk>,OutputChunkResolver<Option<OutputChunk>>&OptionResolver<OutputChunk>,OutputChunkResolver<Collection<int,OutputChunk>>&CollectionResolver<OutputChunk>,OutputChunkResolver<LengthAwarePaginator<int,OutputChunk>>&PaginatorResolver<OutputChunk>> newestForSegment(string $runId)
+ * @method static ScopedRecordSelection<OutputChunk,OutputChunkResolver<OutputChunk>&RecordResolver<OutputChunk>,OutputChunkResolver<Option<OutputChunk>>&OptionResolver<OutputChunk>,OutputChunkResolver<Collection<int,OutputChunk>>&CollectionResolver<OutputChunk>,OutputChunkResolver<LengthAwarePaginator<int,OutputChunk>>&PaginatorResolver<OutputChunk>> forSegmentRunsAtMost(list<string> $ids, int $limit)
  */
 class OutputChunkResolver extends ModelResolver implements TargetResolver
 {

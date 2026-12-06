@@ -30,12 +30,12 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<SessionPolicy>
  *
- * @method static SessionPolicyResolver<SessionPolicy> & RecordResolver<SessionPolicy> oneById(string $id)
- * @method static SessionPolicyResolver<Option<SessionPolicy>> & OptionResolver<SessionPolicy> optionalById(string $id)
- * @method static SessionPolicyResolver<Collection<int, SessionPolicy>> & CollectionResolver<SessionPolicy> manyById(string ...$ids)
- * @method static SessionPolicyResolver<LengthAwarePaginator<int, SessionPolicy>> & PaginatorResolver<SessionPolicy> pageById(RecordPage $page, string ...$ids)
+ * @method static SessionPolicyResolver<SessionPolicy>&RecordResolver<SessionPolicy> oneById(string $id)
+ * @method static SessionPolicyResolver<Option<SessionPolicy>>&OptionResolver<SessionPolicy> optionalById(string $id)
+ * @method static SessionPolicyResolver<Collection<int,SessionPolicy>>&CollectionResolver<SessionPolicy> manyById(string ...$ids)
+ * @method static SessionPolicyResolver<LengthAwarePaginator<int,SessionPolicy>>&PaginatorResolver<SessionPolicy> pageById(RecordPage $page, string ...$ids)
  * @method static SessionPolicyResolver<SessionPolicy> frozenFor(string $sessionId)
- * @method static ScopedRecordSelection<SessionPolicy, SessionPolicyResolver<SessionPolicy> & RecordResolver<SessionPolicy>, SessionPolicyResolver<Option<SessionPolicy>> & OptionResolver<SessionPolicy>, SessionPolicyResolver<Collection<int, SessionPolicy>> & CollectionResolver<SessionPolicy>, SessionPolicyResolver<LengthAwarePaginator<int, SessionPolicy>> & PaginatorResolver<SessionPolicy>> forSession(string $sessionId)
+ * @method static ScopedRecordSelection<SessionPolicy,SessionPolicyResolver<SessionPolicy>&RecordResolver<SessionPolicy>,SessionPolicyResolver<Option<SessionPolicy>>&OptionResolver<SessionPolicy>,SessionPolicyResolver<Collection<int,SessionPolicy>>&CollectionResolver<SessionPolicy>,SessionPolicyResolver<LengthAwarePaginator<int,SessionPolicy>>&PaginatorResolver<SessionPolicy>> forSession(string $sessionId)
  * @method static SessionPolicyResolver<bool> isFrozenFor(string $sessionId)
  */
 class SessionPolicyResolver extends ModelResolver implements TargetResolver

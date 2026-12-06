@@ -33,14 +33,14 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<MessageReadEntry>
  *
- * @method static MessageReadEntryResolver<MessageReadEntry> & RecordResolver<MessageReadEntry> oneById(string $id)
- * @method static MessageReadEntryResolver<Option<MessageReadEntry>> & OptionResolver<MessageReadEntry> optionalById(string $id)
- * @method static MessageReadEntryResolver<Collection<int, MessageReadEntry>> & CollectionResolver<MessageReadEntry> manyById(string ...$ids)
- * @method static MessageReadEntryResolver<LengthAwarePaginator<int, MessageReadEntry>> & PaginatorResolver<MessageReadEntry> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<MessageReadEntry, MessageReadEntryResolver<MessageReadEntry> & RecordResolver<MessageReadEntry>, MessageReadEntryResolver<Option<MessageReadEntry>> & OptionResolver<MessageReadEntry>, MessageReadEntryResolver<Collection<int, MessageReadEntry>> & CollectionResolver<MessageReadEntry>, MessageReadEntryResolver<LengthAwarePaginator<int, MessageReadEntry>> & PaginatorResolver<MessageReadEntry>> forReader(Message $message, MessageSender&MessageReceiver $reader)
+ * @method static MessageReadEntryResolver<MessageReadEntry>&RecordResolver<MessageReadEntry> oneById(string $id)
+ * @method static MessageReadEntryResolver<Option<MessageReadEntry>>&OptionResolver<MessageReadEntry> optionalById(string $id)
+ * @method static MessageReadEntryResolver<Collection<int,MessageReadEntry>>&CollectionResolver<MessageReadEntry> manyById(string ...$ids)
+ * @method static MessageReadEntryResolver<LengthAwarePaginator<int,MessageReadEntry>>&PaginatorResolver<MessageReadEntry> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<MessageReadEntry,MessageReadEntryResolver<MessageReadEntry>&RecordResolver<MessageReadEntry>,MessageReadEntryResolver<Option<MessageReadEntry>>&OptionResolver<MessageReadEntry>,MessageReadEntryResolver<Collection<int,MessageReadEntry>>&CollectionResolver<MessageReadEntry>,MessageReadEntryResolver<LengthAwarePaginator<int,MessageReadEntry>>&PaginatorResolver<MessageReadEntry>> forReader(Message $message, MessageSender&MessageReceiver $reader)
  * @method static MessageReadEntryResolver<list<string>> messageIdsReadBy(MessageParticipant $reader, list<string> $ids)
  * @method static MessageReadEntryResolver<list<string>> messageIdsReadByOthers(MessageParticipant $reader, list<string> $ids)
- * @method static ScopedRecordSelection<MessageReadEntry, MessageReadEntryResolver<MessageReadEntry> & RecordResolver<MessageReadEntry>, MessageReadEntryResolver<Option<MessageReadEntry>> & OptionResolver<MessageReadEntry>, MessageReadEntryResolver<Collection<int, MessageReadEntry>> & CollectionResolver<MessageReadEntry>, MessageReadEntryResolver<LengthAwarePaginator<int, MessageReadEntry>> & PaginatorResolver<MessageReadEntry>> forMessages(list<string> $ids)
+ * @method static ScopedRecordSelection<MessageReadEntry,MessageReadEntryResolver<MessageReadEntry>&RecordResolver<MessageReadEntry>,MessageReadEntryResolver<Option<MessageReadEntry>>&OptionResolver<MessageReadEntry>,MessageReadEntryResolver<Collection<int,MessageReadEntry>>&CollectionResolver<MessageReadEntry>,MessageReadEntryResolver<LengthAwarePaginator<int,MessageReadEntry>>&PaginatorResolver<MessageReadEntry>> forMessages(list<string> $ids)
  */
 class MessageReadEntryResolver extends ModelResolver implements TargetResolver
 {

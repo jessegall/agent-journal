@@ -33,11 +33,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<InboxMember>
  *
- * @method static InboxMemberResolver<InboxMember> & RecordResolver<InboxMember> oneById(string $id)
- * @method static InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember> optionalById(string $id)
- * @method static InboxMemberResolver<Collection<int, InboxMember>> & CollectionResolver<InboxMember> manyById(string ...$ids)
- * @method static InboxMemberResolver<LengthAwarePaginator<int, InboxMember>> & PaginatorResolver<InboxMember> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<InboxMember, InboxMemberResolver<InboxMember> & RecordResolver<InboxMember>, InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember>, InboxMemberResolver<Collection<int, InboxMember>> & CollectionResolver<InboxMember>, InboxMemberResolver<LengthAwarePaginator<int, InboxMember>> & PaginatorResolver<InboxMember>> activeFor(string $inboxId, ActorReference $actor)
+ * @method static InboxMemberResolver<InboxMember>&RecordResolver<InboxMember> oneById(string $id)
+ * @method static InboxMemberResolver<Option<InboxMember>>&OptionResolver<InboxMember> optionalById(string $id)
+ * @method static InboxMemberResolver<Collection<int,InboxMember>>&CollectionResolver<InboxMember> manyById(string ...$ids)
+ * @method static InboxMemberResolver<LengthAwarePaginator<int,InboxMember>>&PaginatorResolver<InboxMember> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<InboxMember,InboxMemberResolver<InboxMember>&RecordResolver<InboxMember>,InboxMemberResolver<Option<InboxMember>>&OptionResolver<InboxMember>,InboxMemberResolver<Collection<int,InboxMember>>&CollectionResolver<InboxMember>,InboxMemberResolver<LengthAwarePaginator<int,InboxMember>>&PaginatorResolver<InboxMember>> activeFor(string $inboxId, ActorReference $actor)
  * @method static InboxMemberResolver<list<string>> activeIdsAmong(list<string> $ids)
  * @method static InboxMemberResolver<list<string>> attachedInboxIdsAmong(ActorReference $actor, list<string> $ids)
  * @method static InboxMemberResolver<list<ActorReference>> activeActorsFor(string $inboxId)

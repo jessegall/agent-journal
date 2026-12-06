@@ -29,10 +29,10 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<SkillReadEntry>
  *
- * @method static SkillReadEntryResolver<SkillReadEntry> & RecordResolver<SkillReadEntry> oneById(string $id)
- * @method static SkillReadEntryResolver<Option<SkillReadEntry>> & OptionResolver<SkillReadEntry> optionalById(string $id)
- * @method static SkillReadEntryResolver<Collection<int, SkillReadEntry>> & CollectionResolver<SkillReadEntry> manyById(string ...$ids)
- * @method static SkillReadEntryResolver<LengthAwarePaginator<int, SkillReadEntry>> & PaginatorResolver<SkillReadEntry> pageById(RecordPage $page, string ...$ids)
+ * @method static SkillReadEntryResolver<SkillReadEntry>&RecordResolver<SkillReadEntry> oneById(string $id)
+ * @method static SkillReadEntryResolver<Option<SkillReadEntry>>&OptionResolver<SkillReadEntry> optionalById(string $id)
+ * @method static SkillReadEntryResolver<Collection<int,SkillReadEntry>>&CollectionResolver<SkillReadEntry> manyById(string ...$ids)
+ * @method static SkillReadEntryResolver<LengthAwarePaginator<int,SkillReadEntry>>&PaginatorResolver<SkillReadEntry> pageById(RecordPage $page, string ...$ids)
  * @method static SkillReadEntryResolver<bool> isOwnedByRecipient(RecordIdentity $entry, ActorReference $recipient)
  */
 class SkillReadEntryResolver extends ModelResolver implements TargetResolver

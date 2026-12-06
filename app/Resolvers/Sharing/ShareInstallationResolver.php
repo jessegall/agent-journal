@@ -28,10 +28,10 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ShareInstallation>
  *
- * @method static ShareInstallationResolver<ShareInstallation> & RecordResolver<ShareInstallation> oneById(string $id)
- * @method static ShareInstallationResolver<Option<ShareInstallation>> & OptionResolver<ShareInstallation> optionalById(string $id)
- * @method static ShareInstallationResolver<Collection<int, ShareInstallation>> & CollectionResolver<ShareInstallation> manyById(string ...$ids)
- * @method static ShareInstallationResolver<LengthAwarePaginator<int, ShareInstallation>> & PaginatorResolver<ShareInstallation> pageById(RecordPage $page, string ...$ids)
+ * @method static ShareInstallationResolver<ShareInstallation>&RecordResolver<ShareInstallation> oneById(string $id)
+ * @method static ShareInstallationResolver<Option<ShareInstallation>>&OptionResolver<ShareInstallation> optionalById(string $id)
+ * @method static ShareInstallationResolver<Collection<int,ShareInstallation>>&CollectionResolver<ShareInstallation> manyById(string ...$ids)
+ * @method static ShareInstallationResolver<LengthAwarePaginator<int,ShareInstallation>>&PaginatorResolver<ShareInstallation> pageById(RecordPage $page, string ...$ids)
  * @method static ShareInstallationResolver<bool> hasLiveRun()
  */
 class ShareInstallationResolver extends ModelResolver implements TargetResolver

@@ -29,11 +29,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ReaderProof>
  *
- * @method static ReaderProofResolver<ReaderProof> & RecordResolver<ReaderProof> oneById(string $id)
- * @method static ReaderProofResolver<Option<ReaderProof>> & OptionResolver<ReaderProof> optionalById(string $id)
- * @method static ReaderProofResolver<Collection<int, ReaderProof>> & CollectionResolver<ReaderProof> manyById(string ...$ids)
- * @method static ReaderProofResolver<LengthAwarePaginator<int, ReaderProof>> & PaginatorResolver<ReaderProof> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<ReaderProof, ReaderProofResolver<ReaderProof> & RecordResolver<ReaderProof>, ReaderProofResolver<Option<ReaderProof>> & OptionResolver<ReaderProof>, ReaderProofResolver<Collection<int, ReaderProof>> & CollectionResolver<ReaderProof>, ReaderProofResolver<LengthAwarePaginator<int, ReaderProof>> & PaginatorResolver<ReaderProof>> forReaderRevisionWithId(string $revisionId, string $proofId)
+ * @method static ReaderProofResolver<ReaderProof>&RecordResolver<ReaderProof> oneById(string $id)
+ * @method static ReaderProofResolver<Option<ReaderProof>>&OptionResolver<ReaderProof> optionalById(string $id)
+ * @method static ReaderProofResolver<Collection<int,ReaderProof>>&CollectionResolver<ReaderProof> manyById(string ...$ids)
+ * @method static ReaderProofResolver<LengthAwarePaginator<int,ReaderProof>>&PaginatorResolver<ReaderProof> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<ReaderProof,ReaderProofResolver<ReaderProof>&RecordResolver<ReaderProof>,ReaderProofResolver<Option<ReaderProof>>&OptionResolver<ReaderProof>,ReaderProofResolver<Collection<int,ReaderProof>>&CollectionResolver<ReaderProof>,ReaderProofResolver<LengthAwarePaginator<int,ReaderProof>>&PaginatorResolver<ReaderProof>> forReaderRevisionWithId(string $revisionId, string $proofId)
  */
 class ReaderProofResolver extends ModelResolver implements TargetResolver
 {

@@ -30,10 +30,10 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ScriptTestRun>
  *
- * @method static ScriptTestRunResolver<ScriptTestRun> & RecordResolver<ScriptTestRun> oneById(string $id)
- * @method static ScriptTestRunResolver<Option<ScriptTestRun>> & OptionResolver<ScriptTestRun> optionalById(string $id)
- * @method static ScriptTestRunResolver<Collection<int, ScriptTestRun>> & CollectionResolver<ScriptTestRun> manyById(string ...$ids)
- * @method static ScriptTestRunResolver<LengthAwarePaginator<int, ScriptTestRun>> & PaginatorResolver<ScriptTestRun> pageById(RecordPage $page, string ...$ids)
+ * @method static ScriptTestRunResolver<ScriptTestRun>&RecordResolver<ScriptTestRun> oneById(string $id)
+ * @method static ScriptTestRunResolver<Option<ScriptTestRun>>&OptionResolver<ScriptTestRun> optionalById(string $id)
+ * @method static ScriptTestRunResolver<Collection<int,ScriptTestRun>>&CollectionResolver<ScriptTestRun> manyById(string ...$ids)
+ * @method static ScriptTestRunResolver<LengthAwarePaginator<int,ScriptTestRun>>&PaginatorResolver<ScriptTestRun> pageById(RecordPage $page, string ...$ids)
  * @method static ScriptTestRunResolver<list<ScriptTestRunResource>> recentFor(ProfileKey $profile, int $limit)
  */
 class ScriptTestRunResolver extends ModelResolver implements TargetResolver

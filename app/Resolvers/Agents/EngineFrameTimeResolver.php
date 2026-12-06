@@ -29,11 +29,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<EngineFrameTime>
  *
- * @method static EngineFrameTimeResolver<EngineFrameTime> & RecordResolver<EngineFrameTime> oneById(string $id)
- * @method static EngineFrameTimeResolver<Option<EngineFrameTime>> & OptionResolver<EngineFrameTime> optionalById(string $id)
- * @method static EngineFrameTimeResolver<Collection<int, EngineFrameTime>> & CollectionResolver<EngineFrameTime> manyById(string ...$ids)
- * @method static EngineFrameTimeResolver<LengthAwarePaginator<int, EngineFrameTime>> & PaginatorResolver<EngineFrameTime> pageById(RecordPage $page, string ...$ids)
- * @method static EngineFrameTimeResolver<array<string, CarbonImmutable>> settledAtFor(list<string> $ids)
+ * @method static EngineFrameTimeResolver<EngineFrameTime>&RecordResolver<EngineFrameTime> oneById(string $id)
+ * @method static EngineFrameTimeResolver<Option<EngineFrameTime>>&OptionResolver<EngineFrameTime> optionalById(string $id)
+ * @method static EngineFrameTimeResolver<Collection<int,EngineFrameTime>>&CollectionResolver<EngineFrameTime> manyById(string ...$ids)
+ * @method static EngineFrameTimeResolver<LengthAwarePaginator<int,EngineFrameTime>>&PaginatorResolver<EngineFrameTime> pageById(RecordPage $page, string ...$ids)
+ * @method static EngineFrameTimeResolver<array<string,CarbonImmutable>> settledAtFor(list<string> $ids)
  */
 class EngineFrameTimeResolver extends ModelResolver implements TargetResolver
 {

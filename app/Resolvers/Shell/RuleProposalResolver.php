@@ -31,13 +31,13 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<RuleProposal>
  *
- * @method static RuleProposalResolver<RuleProposal> & RecordResolver<RuleProposal> oneById(string $id)
- * @method static RuleProposalResolver<Option<RuleProposal>> & OptionResolver<RuleProposal> optionalById(string $id)
- * @method static RuleProposalResolver<Collection<int, RuleProposal>> & CollectionResolver<RuleProposal> manyById(string ...$ids)
- * @method static RuleProposalResolver<LengthAwarePaginator<int, RuleProposal>> & PaginatorResolver<RuleProposal> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<RuleProposal, RuleProposalResolver<RuleProposal> & RecordResolver<RuleProposal>, RuleProposalResolver<Option<RuleProposal>> & OptionResolver<RuleProposal>, RuleProposalResolver<Collection<int, RuleProposal>> & CollectionResolver<RuleProposal>, RuleProposalResolver<LengthAwarePaginator<int, RuleProposal>> & PaginatorResolver<RuleProposal>> requestedBy(Project $project, ActorReference $author, string $requestId)
- * @method static ScopedRecordSelection<RuleProposal, RuleProposalResolver<RuleProposal> & RecordResolver<RuleProposal>, RuleProposalResolver<Option<RuleProposal>> & OptionResolver<RuleProposal>, RuleProposalResolver<Collection<int, RuleProposal>> & CollectionResolver<RuleProposal>, RuleProposalResolver<LengthAwarePaginator<int, RuleProposal>> & PaginatorResolver<RuleProposal>> forShellRequest(string $requestId)
- * @method static ScopedRecordSelection<RuleProposal, RuleProposalResolver<RuleProposal> & RecordResolver<RuleProposal>, RuleProposalResolver<Option<RuleProposal>> & OptionResolver<RuleProposal>, RuleProposalResolver<Collection<int, RuleProposal>> & CollectionResolver<RuleProposal>, RuleProposalResolver<LengthAwarePaginator<int, RuleProposal>> & PaginatorResolver<RuleProposal>> forShellRequestUpTo(string $requestId, int $limit)
+ * @method static RuleProposalResolver<RuleProposal>&RecordResolver<RuleProposal> oneById(string $id)
+ * @method static RuleProposalResolver<Option<RuleProposal>>&OptionResolver<RuleProposal> optionalById(string $id)
+ * @method static RuleProposalResolver<Collection<int,RuleProposal>>&CollectionResolver<RuleProposal> manyById(string ...$ids)
+ * @method static RuleProposalResolver<LengthAwarePaginator<int,RuleProposal>>&PaginatorResolver<RuleProposal> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<RuleProposal,RuleProposalResolver<RuleProposal>&RecordResolver<RuleProposal>,RuleProposalResolver<Option<RuleProposal>>&OptionResolver<RuleProposal>,RuleProposalResolver<Collection<int,RuleProposal>>&CollectionResolver<RuleProposal>,RuleProposalResolver<LengthAwarePaginator<int,RuleProposal>>&PaginatorResolver<RuleProposal>> requestedBy(Project $project, ActorReference $author, string $requestId)
+ * @method static ScopedRecordSelection<RuleProposal,RuleProposalResolver<RuleProposal>&RecordResolver<RuleProposal>,RuleProposalResolver<Option<RuleProposal>>&OptionResolver<RuleProposal>,RuleProposalResolver<Collection<int,RuleProposal>>&CollectionResolver<RuleProposal>,RuleProposalResolver<LengthAwarePaginator<int,RuleProposal>>&PaginatorResolver<RuleProposal>> forShellRequest(string $requestId)
+ * @method static ScopedRecordSelection<RuleProposal,RuleProposalResolver<RuleProposal>&RecordResolver<RuleProposal>,RuleProposalResolver<Option<RuleProposal>>&OptionResolver<RuleProposal>,RuleProposalResolver<Collection<int,RuleProposal>>&CollectionResolver<RuleProposal>,RuleProposalResolver<LengthAwarePaginator<int,RuleProposal>>&PaginatorResolver<RuleProposal>> forShellRequestUpTo(string $requestId, int $limit)
  */
 class RuleProposalResolver extends ModelResolver implements TargetResolver
 {

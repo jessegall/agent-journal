@@ -30,11 +30,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ShellCommandClassification>
  *
- * @method static ShellCommandClassificationResolver<ShellCommandClassification> & RecordResolver<ShellCommandClassification> oneById(string $id)
- * @method static ShellCommandClassificationResolver<Option<ShellCommandClassification>> & OptionResolver<ShellCommandClassification> optionalById(string $id)
- * @method static ShellCommandClassificationResolver<Collection<int, ShellCommandClassification>> & CollectionResolver<ShellCommandClassification> manyById(string ...$ids)
- * @method static ShellCommandClassificationResolver<LengthAwarePaginator<int, ShellCommandClassification>> & PaginatorResolver<ShellCommandClassification> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<ShellCommandClassification, ShellCommandClassificationResolver<ShellCommandClassification> & RecordResolver<ShellCommandClassification>, ShellCommandClassificationResolver<Option<ShellCommandClassification>> & OptionResolver<ShellCommandClassification>, ShellCommandClassificationResolver<Collection<int, ShellCommandClassification>> & CollectionResolver<ShellCommandClassification>, ShellCommandClassificationResolver<LengthAwarePaginator<int, ShellCommandClassification>> & PaginatorResolver<ShellCommandClassification>> forProgram(string $program)
+ * @method static ShellCommandClassificationResolver<ShellCommandClassification>&RecordResolver<ShellCommandClassification> oneById(string $id)
+ * @method static ShellCommandClassificationResolver<Option<ShellCommandClassification>>&OptionResolver<ShellCommandClassification> optionalById(string $id)
+ * @method static ShellCommandClassificationResolver<Collection<int,ShellCommandClassification>>&CollectionResolver<ShellCommandClassification> manyById(string ...$ids)
+ * @method static ShellCommandClassificationResolver<LengthAwarePaginator<int,ShellCommandClassification>>&PaginatorResolver<ShellCommandClassification> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<ShellCommandClassification,ShellCommandClassificationResolver<ShellCommandClassification>&RecordResolver<ShellCommandClassification>,ShellCommandClassificationResolver<Option<ShellCommandClassification>>&OptionResolver<ShellCommandClassification>,ShellCommandClassificationResolver<Collection<int,ShellCommandClassification>>&CollectionResolver<ShellCommandClassification>,ShellCommandClassificationResolver<LengthAwarePaginator<int,ShellCommandClassification>>&PaginatorResolver<ShellCommandClassification>> forProgram(string $program)
  * @method static ShellCommandClassificationResolver<list<string>> classifiedAmong(list<string> $programs)
  */
 class ShellCommandClassificationResolver extends ModelResolver implements TargetResolver

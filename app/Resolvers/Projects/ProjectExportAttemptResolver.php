@@ -30,12 +30,12 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ProjectExportAttempt>
  *
- * @method static ProjectExportAttemptResolver<ProjectExportAttempt> & RecordResolver<ProjectExportAttempt> oneById(string $id)
- * @method static ProjectExportAttemptResolver<Option<ProjectExportAttempt>> & OptionResolver<ProjectExportAttempt> optionalById(string $id)
- * @method static ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>> & CollectionResolver<ProjectExportAttempt> manyById(string ...$ids)
- * @method static ProjectExportAttemptResolver<LengthAwarePaginator<int, ProjectExportAttempt>> & PaginatorResolver<ProjectExportAttempt> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<ProjectExportAttempt, ProjectExportAttemptResolver<ProjectExportAttempt> & RecordResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Option<ProjectExportAttempt>> & OptionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>> & CollectionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<LengthAwarePaginator<int, ProjectExportAttempt>> & PaginatorResolver<ProjectExportAttempt>> openForActor()
- * @method static ScopedRecordSelection<ProjectExportAttempt, ProjectExportAttemptResolver<ProjectExportAttempt> & RecordResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Option<ProjectExportAttempt>> & OptionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>> & CollectionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<LengthAwarePaginator<int, ProjectExportAttempt>> & PaginatorResolver<ProjectExportAttempt>> waitingByDigest(string $codeDigest)
+ * @method static ProjectExportAttemptResolver<ProjectExportAttempt>&RecordResolver<ProjectExportAttempt> oneById(string $id)
+ * @method static ProjectExportAttemptResolver<Option<ProjectExportAttempt>>&OptionResolver<ProjectExportAttempt> optionalById(string $id)
+ * @method static ProjectExportAttemptResolver<Collection<int,ProjectExportAttempt>>&CollectionResolver<ProjectExportAttempt> manyById(string ...$ids)
+ * @method static ProjectExportAttemptResolver<LengthAwarePaginator<int,ProjectExportAttempt>>&PaginatorResolver<ProjectExportAttempt> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<ProjectExportAttempt,ProjectExportAttemptResolver<ProjectExportAttempt>&RecordResolver<ProjectExportAttempt>,ProjectExportAttemptResolver<Option<ProjectExportAttempt>>&OptionResolver<ProjectExportAttempt>,ProjectExportAttemptResolver<Collection<int,ProjectExportAttempt>>&CollectionResolver<ProjectExportAttempt>,ProjectExportAttemptResolver<LengthAwarePaginator<int,ProjectExportAttempt>>&PaginatorResolver<ProjectExportAttempt>> openForActor()
+ * @method static ScopedRecordSelection<ProjectExportAttempt,ProjectExportAttemptResolver<ProjectExportAttempt>&RecordResolver<ProjectExportAttempt>,ProjectExportAttemptResolver<Option<ProjectExportAttempt>>&OptionResolver<ProjectExportAttempt>,ProjectExportAttemptResolver<Collection<int,ProjectExportAttempt>>&CollectionResolver<ProjectExportAttempt>,ProjectExportAttemptResolver<LengthAwarePaginator<int,ProjectExportAttempt>>&PaginatorResolver<ProjectExportAttempt>> waitingByDigest(string $codeDigest)
  * @method static ProjectExportAttemptResolver<bool> isWaitingFor(string $codeDigest)
  * @method static ProjectExportAttemptResolver<FolderReportStatus> folderReportStatus(string $codeDigest)
  * @method static ProjectExportAttemptResolver<ProjectExportAttempt|null> liveForActor()

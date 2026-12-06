@@ -31,12 +31,12 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<TextUpload>
  *
- * @method static TextUploadResolver<TextUpload> & RecordResolver<TextUpload> oneById(string $id)
- * @method static TextUploadResolver<Option<TextUpload>> & OptionResolver<TextUpload> optionalById(string $id)
- * @method static TextUploadResolver<Collection<int, TextUpload>> & CollectionResolver<TextUpload> manyById(string ...$ids)
- * @method static TextUploadResolver<LengthAwarePaginator<int, TextUpload>> & PaginatorResolver<TextUpload> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<TextUpload, TextUploadResolver<TextUpload> & RecordResolver<TextUpload>, TextUploadResolver<Option<TextUpload>> & OptionResolver<TextUpload>, TextUploadResolver<Collection<int, TextUpload>> & CollectionResolver<TextUpload>, TextUploadResolver<LengthAwarePaginator<int, TextUpload>> & PaginatorResolver<TextUpload>> unexpiredWithId(string $id)
- * @method static ScopedRecordSelection<TextUpload, TextUploadResolver<TextUpload> & RecordResolver<TextUpload>, TextUploadResolver<Option<TextUpload>> & OptionResolver<TextUpload>, TextUploadResolver<Collection<int, TextUpload>> & CollectionResolver<TextUpload>, TextUploadResolver<LengthAwarePaginator<int, TextUpload>> & PaginatorResolver<TextUpload>> sealedWithId(string $id)
+ * @method static TextUploadResolver<TextUpload>&RecordResolver<TextUpload> oneById(string $id)
+ * @method static TextUploadResolver<Option<TextUpload>>&OptionResolver<TextUpload> optionalById(string $id)
+ * @method static TextUploadResolver<Collection<int,TextUpload>>&CollectionResolver<TextUpload> manyById(string ...$ids)
+ * @method static TextUploadResolver<LengthAwarePaginator<int,TextUpload>>&PaginatorResolver<TextUpload> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<TextUpload,TextUploadResolver<TextUpload>&RecordResolver<TextUpload>,TextUploadResolver<Option<TextUpload>>&OptionResolver<TextUpload>,TextUploadResolver<Collection<int,TextUpload>>&CollectionResolver<TextUpload>,TextUploadResolver<LengthAwarePaginator<int,TextUpload>>&PaginatorResolver<TextUpload>> unexpiredWithId(string $id)
+ * @method static ScopedRecordSelection<TextUpload,TextUploadResolver<TextUpload>&RecordResolver<TextUpload>,TextUploadResolver<Option<TextUpload>>&OptionResolver<TextUpload>,TextUploadResolver<Collection<int,TextUpload>>&CollectionResolver<TextUpload>,TextUploadResolver<LengthAwarePaginator<int,TextUpload>>&PaginatorResolver<TextUpload>> sealedWithId(string $id)
  * @method static TextUploadResolver<TextUpload> sealedFor(SessionProvenance $sessions, string $sessionId, string $id)
  * @method static TextUploadResolver<int> countActive()
  */

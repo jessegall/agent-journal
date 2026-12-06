@@ -34,20 +34,20 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<SegmentRun>
  *
- * @method static SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun> oneById(string $id)
- * @method static SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun> optionalById(string $id)
- * @method static SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun> manyById(string ...$ids)
- * @method static SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun> pageById(RecordPage $page, string ...$ids)
+ * @method static SegmentRunResolver<SegmentRun>&RecordResolver<SegmentRun> oneById(string $id)
+ * @method static SegmentRunResolver<Option<SegmentRun>>&OptionResolver<SegmentRun> optionalById(string $id)
+ * @method static SegmentRunResolver<Collection<int,SegmentRun>>&CollectionResolver<SegmentRun> manyById(string ...$ids)
+ * @method static SegmentRunResolver<LengthAwarePaginator<int,SegmentRun>>&PaginatorResolver<SegmentRun> pageById(RecordPage $page, string ...$ids)
  * @method static SegmentRunResolver<bool> hasAnyFor(string $runId)
  * @method static SegmentRunResolver<int> newestNodeFor(string $runId)
- * @method static ScopedRecordSelection<SegmentRun, SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>, SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>, SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>, SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>> withOutputSince(CarbonImmutable $since, int $limit)
- * @method static ScopedRecordSelection<SegmentRun, SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>, SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>, SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>, SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>> endedUnassessedFor(ProcessRun $run, int $limit)
+ * @method static ScopedRecordSelection<SegmentRun,SegmentRunResolver<SegmentRun>&RecordResolver<SegmentRun>,SegmentRunResolver<Option<SegmentRun>>&OptionResolver<SegmentRun>,SegmentRunResolver<Collection<int,SegmentRun>>&CollectionResolver<SegmentRun>,SegmentRunResolver<LengthAwarePaginator<int,SegmentRun>>&PaginatorResolver<SegmentRun>> withOutputSince(CarbonImmutable $since, int $limit)
+ * @method static ScopedRecordSelection<SegmentRun,SegmentRunResolver<SegmentRun>&RecordResolver<SegmentRun>,SegmentRunResolver<Option<SegmentRun>>&OptionResolver<SegmentRun>,SegmentRunResolver<Collection<int,SegmentRun>>&CollectionResolver<SegmentRun>,SegmentRunResolver<LengthAwarePaginator<int,SegmentRun>>&PaginatorResolver<SegmentRun>> endedUnassessedFor(ProcessRun $run, int $limit)
  * @method static SegmentRunResolver<string> operationFor(string $runId)
- * @method static ScopedRecordSelection<SegmentRun, SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>, SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>, SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>, SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>> forRunAtMost(string $runId, int $limit)
+ * @method static ScopedRecordSelection<SegmentRun,SegmentRunResolver<SegmentRun>&RecordResolver<SegmentRun>,SegmentRunResolver<Option<SegmentRun>>&OptionResolver<SegmentRun>,SegmentRunResolver<Collection<int,SegmentRun>>&CollectionResolver<SegmentRun>,SegmentRunResolver<LengthAwarePaginator<int,SegmentRun>>&PaginatorResolver<SegmentRun>> forRunAtMost(string $runId, int $limit)
  * @method static SegmentRunResolver<list<int>> sampledEndCodesFor(ShellRequest $request)
- * @method static ScopedRecordSelection<SegmentRun, SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>, SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>, SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>, SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>> forRunsAtMost(list<string> $ids, int $limit)
- * @method static ScopedRecordSelection<SegmentRun, SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>, SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>, SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>, SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>> forRunAt(string $runId, int $node, int $attempt)
- * @method static ScopedRecordSelection<SegmentRun, SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>, SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>, SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>, SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>> latestAttemptAt(string $runId, int $node)
+ * @method static ScopedRecordSelection<SegmentRun,SegmentRunResolver<SegmentRun>&RecordResolver<SegmentRun>,SegmentRunResolver<Option<SegmentRun>>&OptionResolver<SegmentRun>,SegmentRunResolver<Collection<int,SegmentRun>>&CollectionResolver<SegmentRun>,SegmentRunResolver<LengthAwarePaginator<int,SegmentRun>>&PaginatorResolver<SegmentRun>> forRunsAtMost(list<string> $ids, int $limit)
+ * @method static ScopedRecordSelection<SegmentRun,SegmentRunResolver<SegmentRun>&RecordResolver<SegmentRun>,SegmentRunResolver<Option<SegmentRun>>&OptionResolver<SegmentRun>,SegmentRunResolver<Collection<int,SegmentRun>>&CollectionResolver<SegmentRun>,SegmentRunResolver<LengthAwarePaginator<int,SegmentRun>>&PaginatorResolver<SegmentRun>> forRunAt(string $runId, int $node, int $attempt)
+ * @method static ScopedRecordSelection<SegmentRun,SegmentRunResolver<SegmentRun>&RecordResolver<SegmentRun>,SegmentRunResolver<Option<SegmentRun>>&OptionResolver<SegmentRun>,SegmentRunResolver<Collection<int,SegmentRun>>&CollectionResolver<SegmentRun>,SegmentRunResolver<LengthAwarePaginator<int,SegmentRun>>&PaginatorResolver<SegmentRun>> latestAttemptAt(string $runId, int $node)
  */
 class SegmentRunResolver extends ModelResolver implements TargetResolver
 {

@@ -29,11 +29,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<RetainedDraft>
  *
- * @method static RetainedDraftResolver<RetainedDraft> & RecordResolver<RetainedDraft> oneById(string $id)
- * @method static RetainedDraftResolver<Option<RetainedDraft>> & OptionResolver<RetainedDraft> optionalById(string $id)
- * @method static RetainedDraftResolver<Collection<int, RetainedDraft>> & CollectionResolver<RetainedDraft> manyById(string ...$ids)
- * @method static RetainedDraftResolver<LengthAwarePaginator<int, RetainedDraft>> & PaginatorResolver<RetainedDraft> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<RetainedDraft, RetainedDraftResolver<RetainedDraft> & RecordResolver<RetainedDraft>, RetainedDraftResolver<Option<RetainedDraft>> & OptionResolver<RetainedDraft>, RetainedDraftResolver<Collection<int, RetainedDraft>> & CollectionResolver<RetainedDraft>, RetainedDraftResolver<LengthAwarePaginator<int, RetainedDraft>> & PaginatorResolver<RetainedDraft>> recoverableWithId(string $id)
+ * @method static RetainedDraftResolver<RetainedDraft>&RecordResolver<RetainedDraft> oneById(string $id)
+ * @method static RetainedDraftResolver<Option<RetainedDraft>>&OptionResolver<RetainedDraft> optionalById(string $id)
+ * @method static RetainedDraftResolver<Collection<int,RetainedDraft>>&CollectionResolver<RetainedDraft> manyById(string ...$ids)
+ * @method static RetainedDraftResolver<LengthAwarePaginator<int,RetainedDraft>>&PaginatorResolver<RetainedDraft> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<RetainedDraft,RetainedDraftResolver<RetainedDraft>&RecordResolver<RetainedDraft>,RetainedDraftResolver<Option<RetainedDraft>>&OptionResolver<RetainedDraft>,RetainedDraftResolver<Collection<int,RetainedDraft>>&CollectionResolver<RetainedDraft>,RetainedDraftResolver<LengthAwarePaginator<int,RetainedDraft>>&PaginatorResolver<RetainedDraft>> recoverableWithId(string $id)
  */
 class RetainedDraftResolver extends ModelResolver implements TargetResolver
 {

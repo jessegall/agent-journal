@@ -32,13 +32,13 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ReaderPosition>
  *
- * @method static ReaderPositionResolver<ReaderPosition> & RecordResolver<ReaderPosition> oneById(string $id)
- * @method static ReaderPositionResolver<Option<ReaderPosition>> & OptionResolver<ReaderPosition> optionalById(string $id)
- * @method static ReaderPositionResolver<Collection<int, ReaderPosition>> & CollectionResolver<ReaderPosition> manyById(string ...$ids)
- * @method static ReaderPositionResolver<LengthAwarePaginator<int, ReaderPosition>> & PaginatorResolver<ReaderPosition> pageById(RecordPage $page, string ...$ids)
+ * @method static ReaderPositionResolver<ReaderPosition>&RecordResolver<ReaderPosition> oneById(string $id)
+ * @method static ReaderPositionResolver<Option<ReaderPosition>>&OptionResolver<ReaderPosition> optionalById(string $id)
+ * @method static ReaderPositionResolver<Collection<int,ReaderPosition>>&CollectionResolver<ReaderPosition> manyById(string ...$ids)
+ * @method static ReaderPositionResolver<LengthAwarePaginator<int,ReaderPosition>>&PaginatorResolver<ReaderPosition> pageById(RecordPage $page, string ...$ids)
  * @method static ReaderPositionResolver<ReaderPosition> forPurpose(SegmentRun $segment, ReaderRevision $revision, PositionPurpose $purpose)
- * @method static ScopedRecordSelection<ReaderPosition, ReaderPositionResolver<ReaderPosition> & RecordResolver<ReaderPosition>, ReaderPositionResolver<Option<ReaderPosition>> & OptionResolver<ReaderPosition>, ReaderPositionResolver<Collection<int, ReaderPosition>> & CollectionResolver<ReaderPosition>, ReaderPositionResolver<LengthAwarePaginator<int, ReaderPosition>> & PaginatorResolver<ReaderPosition>> newestForSegment(string $runId)
- * @method static ScopedRecordSelection<ReaderPosition, ReaderPositionResolver<ReaderPosition> & RecordResolver<ReaderPosition>, ReaderPositionResolver<Option<ReaderPosition>> & OptionResolver<ReaderPosition>, ReaderPositionResolver<Collection<int, ReaderPosition>> & CollectionResolver<ReaderPosition>, ReaderPositionResolver<LengthAwarePaginator<int, ReaderPosition>> & PaginatorResolver<ReaderPosition>> liveForSegment(string $runId)
+ * @method static ScopedRecordSelection<ReaderPosition,ReaderPositionResolver<ReaderPosition>&RecordResolver<ReaderPosition>,ReaderPositionResolver<Option<ReaderPosition>>&OptionResolver<ReaderPosition>,ReaderPositionResolver<Collection<int,ReaderPosition>>&CollectionResolver<ReaderPosition>,ReaderPositionResolver<LengthAwarePaginator<int,ReaderPosition>>&PaginatorResolver<ReaderPosition>> newestForSegment(string $runId)
+ * @method static ScopedRecordSelection<ReaderPosition,ReaderPositionResolver<ReaderPosition>&RecordResolver<ReaderPosition>,ReaderPositionResolver<Option<ReaderPosition>>&OptionResolver<ReaderPosition>,ReaderPositionResolver<Collection<int,ReaderPosition>>&CollectionResolver<ReaderPosition>,ReaderPositionResolver<LengthAwarePaginator<int,ReaderPosition>>&PaginatorResolver<ReaderPosition>> liveForSegment(string $runId)
  */
 class ReaderPositionResolver extends ModelResolver implements TargetResolver
 {

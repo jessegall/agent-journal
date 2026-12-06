@@ -30,14 +30,14 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<SessionTurn>
  *
- * @method static SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn> oneById(string $id)
- * @method static SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn> optionalById(string $id)
- * @method static SessionTurnResolver<Collection<int, SessionTurn>> & CollectionResolver<SessionTurn> manyById(string ...$ids)
- * @method static SessionTurnResolver<LengthAwarePaginator<int, SessionTurn>> & PaginatorResolver<SessionTurn> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<SessionTurn, SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn>, SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>, SessionTurnResolver<Collection<int, SessionTurn>> & CollectionResolver<SessionTurn>, SessionTurnResolver<LengthAwarePaginator<int, SessionTurn>> & PaginatorResolver<SessionTurn>> forSessions(list<string> $ids, int $limit)
- * @method static ScopedRecordSelection<SessionTurn, SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn>, SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>, SessionTurnResolver<Collection<int, SessionTurn>> & CollectionResolver<SessionTurn>, SessionTurnResolver<LengthAwarePaginator<int, SessionTurn>> & PaginatorResolver<SessionTurn>> reservedWithId(string $turnId)
- * @method static ScopedRecordSelection<SessionTurn, SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn>, SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>, SessionTurnResolver<Collection<int, SessionTurn>> & CollectionResolver<SessionTurn>, SessionTurnResolver<LengthAwarePaginator<int, SessionTurn>> & PaginatorResolver<SessionTurn>> withIdInSession(string $requestId, string $sessionId)
- * @method static ScopedRecordSelection<SessionTurn, SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn>, SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>, SessionTurnResolver<Collection<int, SessionTurn>> & CollectionResolver<SessionTurn>, SessionTurnResolver<LengthAwarePaginator<int, SessionTurn>> & PaginatorResolver<SessionTurn>> liveFor(string $sessionId)
+ * @method static SessionTurnResolver<SessionTurn>&RecordResolver<SessionTurn> oneById(string $id)
+ * @method static SessionTurnResolver<Option<SessionTurn>>&OptionResolver<SessionTurn> optionalById(string $id)
+ * @method static SessionTurnResolver<Collection<int,SessionTurn>>&CollectionResolver<SessionTurn> manyById(string ...$ids)
+ * @method static SessionTurnResolver<LengthAwarePaginator<int,SessionTurn>>&PaginatorResolver<SessionTurn> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<SessionTurn,SessionTurnResolver<SessionTurn>&RecordResolver<SessionTurn>,SessionTurnResolver<Option<SessionTurn>>&OptionResolver<SessionTurn>,SessionTurnResolver<Collection<int,SessionTurn>>&CollectionResolver<SessionTurn>,SessionTurnResolver<LengthAwarePaginator<int,SessionTurn>>&PaginatorResolver<SessionTurn>> forSessions(list<string> $ids, int $limit)
+ * @method static ScopedRecordSelection<SessionTurn,SessionTurnResolver<SessionTurn>&RecordResolver<SessionTurn>,SessionTurnResolver<Option<SessionTurn>>&OptionResolver<SessionTurn>,SessionTurnResolver<Collection<int,SessionTurn>>&CollectionResolver<SessionTurn>,SessionTurnResolver<LengthAwarePaginator<int,SessionTurn>>&PaginatorResolver<SessionTurn>> reservedWithId(string $turnId)
+ * @method static ScopedRecordSelection<SessionTurn,SessionTurnResolver<SessionTurn>&RecordResolver<SessionTurn>,SessionTurnResolver<Option<SessionTurn>>&OptionResolver<SessionTurn>,SessionTurnResolver<Collection<int,SessionTurn>>&CollectionResolver<SessionTurn>,SessionTurnResolver<LengthAwarePaginator<int,SessionTurn>>&PaginatorResolver<SessionTurn>> withIdInSession(string $requestId, string $sessionId)
+ * @method static ScopedRecordSelection<SessionTurn,SessionTurnResolver<SessionTurn>&RecordResolver<SessionTurn>,SessionTurnResolver<Option<SessionTurn>>&OptionResolver<SessionTurn>,SessionTurnResolver<Collection<int,SessionTurn>>&CollectionResolver<SessionTurn>,SessionTurnResolver<LengthAwarePaginator<int,SessionTurn>>&PaginatorResolver<SessionTurn>> liveFor(string $sessionId)
  * @method static SessionTurnResolver<list<string>> unwatchedIds()
  * @method static SessionTurnResolver<bool> hasAnyInSession(string $sessionId)
  * @method static SessionTurnResolver<list<string>> admittedLiveSessionIds()

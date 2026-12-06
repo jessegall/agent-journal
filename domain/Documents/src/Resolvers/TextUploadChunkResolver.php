@@ -29,10 +29,10 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<TextUploadChunk>
  *
- * @method static TextUploadChunkResolver<TextUploadChunk> & RecordResolver<TextUploadChunk> oneById(string $id)
- * @method static TextUploadChunkResolver<Option<TextUploadChunk>> & OptionResolver<TextUploadChunk> optionalById(string $id)
- * @method static TextUploadChunkResolver<Collection<int, TextUploadChunk>> & CollectionResolver<TextUploadChunk> manyById(string ...$ids)
- * @method static TextUploadChunkResolver<LengthAwarePaginator<int, TextUploadChunk>> & PaginatorResolver<TextUploadChunk> pageById(RecordPage $page, string ...$ids)
+ * @method static TextUploadChunkResolver<TextUploadChunk>&RecordResolver<TextUploadChunk> oneById(string $id)
+ * @method static TextUploadChunkResolver<Option<TextUploadChunk>>&OptionResolver<TextUploadChunk> optionalById(string $id)
+ * @method static TextUploadChunkResolver<Collection<int,TextUploadChunk>>&CollectionResolver<TextUploadChunk> manyById(string ...$ids)
+ * @method static TextUploadChunkResolver<LengthAwarePaginator<int,TextUploadChunk>>&PaginatorResolver<TextUploadChunk> pageById(RecordPage $page, string ...$ids)
  * @method static TextUploadChunkResolver<string> bodyFor(TextUpload $upload)
  * @method static TextUploadChunkResolver<Option<string>> storedTextAt(string $uploadId, int $position)
  */

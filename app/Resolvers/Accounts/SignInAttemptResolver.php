@@ -32,13 +32,13 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<SignInAttempt>
  *
- * @method static SignInAttemptResolver<SignInAttempt> & RecordResolver<SignInAttempt> oneById(string $id)
- * @method static SignInAttemptResolver<Option<SignInAttempt>> & OptionResolver<SignInAttempt> optionalById(string $id)
- * @method static SignInAttemptResolver<Collection<int, SignInAttempt>> & CollectionResolver<SignInAttempt> manyById(string ...$ids)
- * @method static SignInAttemptResolver<LengthAwarePaginator<int, SignInAttempt>> & PaginatorResolver<SignInAttempt> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<SignInAttempt, SignInAttemptResolver<SignInAttempt> & RecordResolver<SignInAttempt>, SignInAttemptResolver<Option<SignInAttempt>> & OptionResolver<SignInAttempt>, SignInAttemptResolver<Collection<int, SignInAttempt>> & CollectionResolver<SignInAttempt>, SignInAttemptResolver<LengthAwarePaginator<int, SignInAttempt>> & PaginatorResolver<SignInAttempt>> shown()
- * @method static ScopedRecordSelection<SignInAttempt, SignInAttemptResolver<SignInAttempt> & RecordResolver<SignInAttempt>, SignInAttemptResolver<Option<SignInAttempt>> & OptionResolver<SignInAttempt>, SignInAttemptResolver<Collection<int, SignInAttempt>> & CollectionResolver<SignInAttempt>, SignInAttemptResolver<LengthAwarePaginator<int, SignInAttempt>> & PaginatorResolver<SignInAttempt>> liveFor(DriverKey $driver, SignInMethod $method, string|null $accountId)
- * @method static ScopedRecordSelection<SignInAttempt, SignInAttemptResolver<SignInAttempt> & RecordResolver<SignInAttempt>, SignInAttemptResolver<Option<SignInAttempt>> & OptionResolver<SignInAttempt>, SignInAttemptResolver<Collection<int, SignInAttempt>> & CollectionResolver<SignInAttempt>, SignInAttemptResolver<LengthAwarePaginator<int, SignInAttempt>> & PaginatorResolver<SignInAttempt>> liveForAccount(string $accountId)
+ * @method static SignInAttemptResolver<SignInAttempt>&RecordResolver<SignInAttempt> oneById(string $id)
+ * @method static SignInAttemptResolver<Option<SignInAttempt>>&OptionResolver<SignInAttempt> optionalById(string $id)
+ * @method static SignInAttemptResolver<Collection<int,SignInAttempt>>&CollectionResolver<SignInAttempt> manyById(string ...$ids)
+ * @method static SignInAttemptResolver<LengthAwarePaginator<int,SignInAttempt>>&PaginatorResolver<SignInAttempt> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<SignInAttempt,SignInAttemptResolver<SignInAttempt>&RecordResolver<SignInAttempt>,SignInAttemptResolver<Option<SignInAttempt>>&OptionResolver<SignInAttempt>,SignInAttemptResolver<Collection<int,SignInAttempt>>&CollectionResolver<SignInAttempt>,SignInAttemptResolver<LengthAwarePaginator<int,SignInAttempt>>&PaginatorResolver<SignInAttempt>> shown()
+ * @method static ScopedRecordSelection<SignInAttempt,SignInAttemptResolver<SignInAttempt>&RecordResolver<SignInAttempt>,SignInAttemptResolver<Option<SignInAttempt>>&OptionResolver<SignInAttempt>,SignInAttemptResolver<Collection<int,SignInAttempt>>&CollectionResolver<SignInAttempt>,SignInAttemptResolver<LengthAwarePaginator<int,SignInAttempt>>&PaginatorResolver<SignInAttempt>> liveFor(DriverKey $driver, SignInMethod $method, string|null $accountId)
+ * @method static ScopedRecordSelection<SignInAttempt,SignInAttemptResolver<SignInAttempt>&RecordResolver<SignInAttempt>,SignInAttemptResolver<Option<SignInAttempt>>&OptionResolver<SignInAttempt>,SignInAttemptResolver<Collection<int,SignInAttempt>>&CollectionResolver<SignInAttempt>,SignInAttemptResolver<LengthAwarePaginator<int,SignInAttempt>>&PaginatorResolver<SignInAttempt>> liveForAccount(string $accountId)
  * @method static SignInAttemptResolver<list<string>> watchIds()
  * @method static SignInAttemptResolver<list<string>> cleanupIds()
  * @method static SignInAttemptResolver<list<string>> orphanedGenerationIds()

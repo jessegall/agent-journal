@@ -29,10 +29,10 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ProfileRevisionRetirement>
  *
- * @method static ProfileRevisionRetirementResolver<ProfileRevisionRetirement> & RecordResolver<ProfileRevisionRetirement> oneById(string $id)
- * @method static ProfileRevisionRetirementResolver<Option<ProfileRevisionRetirement>> & OptionResolver<ProfileRevisionRetirement> optionalById(string $id)
- * @method static ProfileRevisionRetirementResolver<Collection<int, ProfileRevisionRetirement>> & CollectionResolver<ProfileRevisionRetirement> manyById(string ...$ids)
- * @method static ProfileRevisionRetirementResolver<LengthAwarePaginator<int, ProfileRevisionRetirement>> & PaginatorResolver<ProfileRevisionRetirement> pageById(RecordPage $page, string ...$ids)
+ * @method static ProfileRevisionRetirementResolver<ProfileRevisionRetirement>&RecordResolver<ProfileRevisionRetirement> oneById(string $id)
+ * @method static ProfileRevisionRetirementResolver<Option<ProfileRevisionRetirement>>&OptionResolver<ProfileRevisionRetirement> optionalById(string $id)
+ * @method static ProfileRevisionRetirementResolver<Collection<int,ProfileRevisionRetirement>>&CollectionResolver<ProfileRevisionRetirement> manyById(string ...$ids)
+ * @method static ProfileRevisionRetirementResolver<LengthAwarePaginator<int,ProfileRevisionRetirement>>&PaginatorResolver<ProfileRevisionRetirement> pageById(RecordPage $page, string ...$ids)
  * @method static ProfileRevisionRetirementResolver<bool> isRetired(ProfileKey $key, int $revision)
  */
 class ProfileRevisionRetirementResolver extends ModelResolver implements TargetResolver

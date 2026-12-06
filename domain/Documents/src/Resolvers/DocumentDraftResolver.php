@@ -30,13 +30,13 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<DocumentDraft>
  *
- * @method static DocumentDraftResolver<DocumentDraft> & RecordResolver<DocumentDraft> oneById(string $id)
- * @method static DocumentDraftResolver<Option<DocumentDraft>> & OptionResolver<DocumentDraft> optionalById(string $id)
- * @method static DocumentDraftResolver<Collection<int, DocumentDraft>> & CollectionResolver<DocumentDraft> manyById(string ...$ids)
- * @method static DocumentDraftResolver<LengthAwarePaginator<int, DocumentDraft>> & PaginatorResolver<DocumentDraft> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<DocumentDraft, DocumentDraftResolver<DocumentDraft> & RecordResolver<DocumentDraft>, DocumentDraftResolver<Option<DocumentDraft>> & OptionResolver<DocumentDraft>, DocumentDraftResolver<Collection<int, DocumentDraft>> & CollectionResolver<DocumentDraft>, DocumentDraftResolver<LengthAwarePaginator<int, DocumentDraft>> & PaginatorResolver<DocumentDraft>> forDocument(string $documentId)
- * @method static ScopedRecordSelection<DocumentDraft, DocumentDraftResolver<DocumentDraft> & RecordResolver<DocumentDraft>, DocumentDraftResolver<Option<DocumentDraft>> & OptionResolver<DocumentDraft>, DocumentDraftResolver<Collection<int, DocumentDraft>> & CollectionResolver<DocumentDraft>, DocumentDraftResolver<LengthAwarePaginator<int, DocumentDraft>> & PaginatorResolver<DocumentDraft>> withToken(string $documentId, string $token)
- * @method static ScopedRecordSelection<DocumentDraft, DocumentDraftResolver<DocumentDraft> & RecordResolver<DocumentDraft>, DocumentDraftResolver<Option<DocumentDraft>> & OptionResolver<DocumentDraft>, DocumentDraftResolver<Collection<int, DocumentDraft>> & CollectionResolver<DocumentDraft>, DocumentDraftResolver<LengthAwarePaginator<int, DocumentDraft>> & PaginatorResolver<DocumentDraft>> heldBy(ActorReference $author)
+ * @method static DocumentDraftResolver<DocumentDraft>&RecordResolver<DocumentDraft> oneById(string $id)
+ * @method static DocumentDraftResolver<Option<DocumentDraft>>&OptionResolver<DocumentDraft> optionalById(string $id)
+ * @method static DocumentDraftResolver<Collection<int,DocumentDraft>>&CollectionResolver<DocumentDraft> manyById(string ...$ids)
+ * @method static DocumentDraftResolver<LengthAwarePaginator<int,DocumentDraft>>&PaginatorResolver<DocumentDraft> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<DocumentDraft,DocumentDraftResolver<DocumentDraft>&RecordResolver<DocumentDraft>,DocumentDraftResolver<Option<DocumentDraft>>&OptionResolver<DocumentDraft>,DocumentDraftResolver<Collection<int,DocumentDraft>>&CollectionResolver<DocumentDraft>,DocumentDraftResolver<LengthAwarePaginator<int,DocumentDraft>>&PaginatorResolver<DocumentDraft>> forDocument(string $documentId)
+ * @method static ScopedRecordSelection<DocumentDraft,DocumentDraftResolver<DocumentDraft>&RecordResolver<DocumentDraft>,DocumentDraftResolver<Option<DocumentDraft>>&OptionResolver<DocumentDraft>,DocumentDraftResolver<Collection<int,DocumentDraft>>&CollectionResolver<DocumentDraft>,DocumentDraftResolver<LengthAwarePaginator<int,DocumentDraft>>&PaginatorResolver<DocumentDraft>> withToken(string $documentId, string $token)
+ * @method static ScopedRecordSelection<DocumentDraft,DocumentDraftResolver<DocumentDraft>&RecordResolver<DocumentDraft>,DocumentDraftResolver<Option<DocumentDraft>>&OptionResolver<DocumentDraft>,DocumentDraftResolver<Collection<int,DocumentDraft>>&CollectionResolver<DocumentDraft>,DocumentDraftResolver<LengthAwarePaginator<int,DocumentDraft>>&PaginatorResolver<DocumentDraft>> heldBy(ActorReference $author)
  * @method static DocumentDraftResolver<bool> isBeingEdited(string $documentId)
  */
 class DocumentDraftResolver extends ModelResolver implements TargetResolver

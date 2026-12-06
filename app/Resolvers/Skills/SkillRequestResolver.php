@@ -30,11 +30,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<SkillRequest>
  *
- * @method static SkillRequestResolver<SkillRequest> & RecordResolver<SkillRequest> oneById(string $id)
- * @method static SkillRequestResolver<Option<SkillRequest>> & OptionResolver<SkillRequest> optionalById(string $id)
- * @method static SkillRequestResolver<Collection<int, SkillRequest>> & CollectionResolver<SkillRequest> manyById(string ...$ids)
- * @method static SkillRequestResolver<LengthAwarePaginator<int, SkillRequest>> & PaginatorResolver<SkillRequest> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<SkillRequest, SkillRequestResolver<SkillRequest> & RecordResolver<SkillRequest>, SkillRequestResolver<Option<SkillRequest>> & OptionResolver<SkillRequest>, SkillRequestResolver<Collection<int, SkillRequest>> & CollectionResolver<SkillRequest>, SkillRequestResolver<LengthAwarePaginator<int, SkillRequest>> & PaginatorResolver<SkillRequest>> forActorRequest(ActorReference $actor, string $requestId)
+ * @method static SkillRequestResolver<SkillRequest>&RecordResolver<SkillRequest> oneById(string $id)
+ * @method static SkillRequestResolver<Option<SkillRequest>>&OptionResolver<SkillRequest> optionalById(string $id)
+ * @method static SkillRequestResolver<Collection<int,SkillRequest>>&CollectionResolver<SkillRequest> manyById(string ...$ids)
+ * @method static SkillRequestResolver<LengthAwarePaginator<int,SkillRequest>>&PaginatorResolver<SkillRequest> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<SkillRequest,SkillRequestResolver<SkillRequest>&RecordResolver<SkillRequest>,SkillRequestResolver<Option<SkillRequest>>&OptionResolver<SkillRequest>,SkillRequestResolver<Collection<int,SkillRequest>>&CollectionResolver<SkillRequest>,SkillRequestResolver<LengthAwarePaginator<int,SkillRequest>>&PaginatorResolver<SkillRequest>> forActorRequest(ActorReference $actor, string $requestId)
  */
 class SkillRequestResolver extends ModelResolver implements TargetResolver
 {

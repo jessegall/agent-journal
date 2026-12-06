@@ -31,11 +31,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<SessionProject>
  *
- * @method static SessionProjectResolver<SessionProject> & RecordResolver<SessionProject> oneById(string $id)
- * @method static SessionProjectResolver<Option<SessionProject>> & OptionResolver<SessionProject> optionalById(string $id)
- * @method static SessionProjectResolver<Collection<int, SessionProject>> & CollectionResolver<SessionProject> manyById(string ...$ids)
- * @method static SessionProjectResolver<LengthAwarePaginator<int, SessionProject>> & PaginatorResolver<SessionProject> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<SessionProject, SessionProjectResolver<SessionProject> & RecordResolver<SessionProject>, SessionProjectResolver<Option<SessionProject>> & OptionResolver<SessionProject>, SessionProjectResolver<Collection<int, SessionProject>> & CollectionResolver<SessionProject>, SessionProjectResolver<LengthAwarePaginator<int, SessionProject>> & PaginatorResolver<SessionProject>> forSession(string $sessionId)
+ * @method static SessionProjectResolver<SessionProject>&RecordResolver<SessionProject> oneById(string $id)
+ * @method static SessionProjectResolver<Option<SessionProject>>&OptionResolver<SessionProject> optionalById(string $id)
+ * @method static SessionProjectResolver<Collection<int,SessionProject>>&CollectionResolver<SessionProject> manyById(string ...$ids)
+ * @method static SessionProjectResolver<LengthAwarePaginator<int,SessionProject>>&PaginatorResolver<SessionProject> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<SessionProject,SessionProjectResolver<SessionProject>&RecordResolver<SessionProject>,SessionProjectResolver<Option<SessionProject>>&OptionResolver<SessionProject>,SessionProjectResolver<Collection<int,SessionProject>>&CollectionResolver<SessionProject>,SessionProjectResolver<LengthAwarePaginator<int,SessionProject>>&PaginatorResolver<SessionProject>> forSession(string $sessionId)
  * @method static SessionProjectResolver<list<string>> holderSessionIds(string $projectId)
  * @method static SessionProjectResolver<bool> hasVersion(SessionProjectVersion $version)
  * @method static SessionProjectResolver<bool> hasProject(string $sessionId, string $projectId)

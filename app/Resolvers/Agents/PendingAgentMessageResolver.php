@@ -29,10 +29,10 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<PendingAgentMessage>
  *
- * @method static PendingAgentMessageResolver<PendingAgentMessage> & RecordResolver<PendingAgentMessage> oneById(string $id)
- * @method static PendingAgentMessageResolver<Option<PendingAgentMessage>> & OptionResolver<PendingAgentMessage> optionalById(string $id)
- * @method static PendingAgentMessageResolver<Collection<int, PendingAgentMessage>> & CollectionResolver<PendingAgentMessage> manyById(string ...$ids)
- * @method static PendingAgentMessageResolver<LengthAwarePaginator<int, PendingAgentMessage>> & PaginatorResolver<PendingAgentMessage> pageById(RecordPage $page, string ...$ids)
+ * @method static PendingAgentMessageResolver<PendingAgentMessage>&RecordResolver<PendingAgentMessage> oneById(string $id)
+ * @method static PendingAgentMessageResolver<Option<PendingAgentMessage>>&OptionResolver<PendingAgentMessage> optionalById(string $id)
+ * @method static PendingAgentMessageResolver<Collection<int,PendingAgentMessage>>&CollectionResolver<PendingAgentMessage> manyById(string ...$ids)
+ * @method static PendingAgentMessageResolver<LengthAwarePaginator<int,PendingAgentMessage>>&PaginatorResolver<PendingAgentMessage> pageById(RecordPage $page, string ...$ids)
  * @method static PendingAgentMessageResolver<int> countFor(ActorReference $agent)
  * @method static PendingAgentMessageResolver<list<PendingAgentMessage>> waitingFor(ActorReference $agent)
  * @method static PendingAgentMessageResolver<PendingAgentMessage|null> forReceipt(string $receiptKey)

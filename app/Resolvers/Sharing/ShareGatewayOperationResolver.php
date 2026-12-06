@@ -32,12 +32,12 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ShareGatewayOperation>
  *
- * @method static ShareGatewayOperationResolver<ShareGatewayOperation> & RecordResolver<ShareGatewayOperation> oneById(string $id)
- * @method static ShareGatewayOperationResolver<Option<ShareGatewayOperation>> & OptionResolver<ShareGatewayOperation> optionalById(string $id)
- * @method static ShareGatewayOperationResolver<Collection<int, ShareGatewayOperation>> & CollectionResolver<ShareGatewayOperation> manyById(string ...$ids)
- * @method static ShareGatewayOperationResolver<LengthAwarePaginator<int, ShareGatewayOperation>> & PaginatorResolver<ShareGatewayOperation> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<ShareGatewayOperation, ShareGatewayOperationResolver<ShareGatewayOperation> & RecordResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<Option<ShareGatewayOperation>> & OptionResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<Collection<int, ShareGatewayOperation>> & CollectionResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<LengthAwarePaginator<int, ShareGatewayOperation>> & PaginatorResolver<ShareGatewayOperation>> unfinishedOpensFor(string $configurationId)
- * @method static ScopedRecordSelection<ShareGatewayOperation, ShareGatewayOperationResolver<ShareGatewayOperation> & RecordResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<Option<ShareGatewayOperation>> & OptionResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<Collection<int, ShareGatewayOperation>> & CollectionResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<LengthAwarePaginator<int, ShareGatewayOperation>> & PaginatorResolver<ShareGatewayOperation>> unfinishedClaimedByOtherThan(string $runId)
+ * @method static ShareGatewayOperationResolver<ShareGatewayOperation>&RecordResolver<ShareGatewayOperation> oneById(string $id)
+ * @method static ShareGatewayOperationResolver<Option<ShareGatewayOperation>>&OptionResolver<ShareGatewayOperation> optionalById(string $id)
+ * @method static ShareGatewayOperationResolver<Collection<int,ShareGatewayOperation>>&CollectionResolver<ShareGatewayOperation> manyById(string ...$ids)
+ * @method static ShareGatewayOperationResolver<LengthAwarePaginator<int,ShareGatewayOperation>>&PaginatorResolver<ShareGatewayOperation> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<ShareGatewayOperation,ShareGatewayOperationResolver<ShareGatewayOperation>&RecordResolver<ShareGatewayOperation>,ShareGatewayOperationResolver<Option<ShareGatewayOperation>>&OptionResolver<ShareGatewayOperation>,ShareGatewayOperationResolver<Collection<int,ShareGatewayOperation>>&CollectionResolver<ShareGatewayOperation>,ShareGatewayOperationResolver<LengthAwarePaginator<int,ShareGatewayOperation>>&PaginatorResolver<ShareGatewayOperation>> unfinishedOpensFor(string $configurationId)
+ * @method static ScopedRecordSelection<ShareGatewayOperation,ShareGatewayOperationResolver<ShareGatewayOperation>&RecordResolver<ShareGatewayOperation>,ShareGatewayOperationResolver<Option<ShareGatewayOperation>>&OptionResolver<ShareGatewayOperation>,ShareGatewayOperationResolver<Collection<int,ShareGatewayOperation>>&CollectionResolver<ShareGatewayOperation>,ShareGatewayOperationResolver<LengthAwarePaginator<int,ShareGatewayOperation>>&PaginatorResolver<ShareGatewayOperation>> unfinishedClaimedByOtherThan(string $runId)
  * @method static ShareGatewayOperationResolver<Option<string>> nextClaimable()
  * @method static ShareGatewayOperationResolver<list<string>> configurationsWaitingToOpen(list<string> $ids)
  */

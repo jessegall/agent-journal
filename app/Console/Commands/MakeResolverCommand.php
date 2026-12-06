@@ -296,7 +296,7 @@ final class MakeResolverCommand extends Command
         $name = lcfirst(Str::after($method->name->toString(), 'scope'));
         $comment = self::commentOf($method);
         $returnType = preg_match('/@return\s+(.+?)\s*$/m', $comment, $found) === 1 ? $found[1] : '';
-        $scoped = str_starts_with($returnType, 'ScopedRecords<') ? '' : $returnType;
+        $scoped = str_starts_with($returnType, 'ScopedRecordSelection<') ? '' : $returnType;
 
         return [
             'name' => $name,
@@ -344,7 +344,9 @@ final class MakeResolverCommand extends Command
     private static function methodLineOf(string $model, array $called): string
     {
         if ($called['returnType'] !== '') {
-            return " * @method static {$called['returnType']} {$called['name']}({$called['parameters']})\n";
+            $returnType = self::withoutSpaces($called['returnType']);
+
+            return " * @method static {$returnType} {$called['name']}({$called['parameters']})\n";
         }
 
         $target = class_basename($model);
@@ -357,7 +359,17 @@ final class MakeResolverCommand extends Command
             "{$resolver}<LengthAwarePaginator<int, {$target}>> & PaginatorResolver<{$target}>",
         ]);
 
-        return " * @method static ScopedRecords<{$target}, {$scopedReturns}> {$called['name']}({$called['parameters']})\n";
+        $returnType = self::withoutSpaces("ScopedRecordSelection<{$target}, {$scopedReturns}>");
+
+        return " * @method static {$returnType} {$called['name']}({$called['parameters']})\n";
+    }
+
+    /**
+     * A type as one word: an editor reads a method line's return type only up to its first space.
+     */
+    private static function withoutSpaces(string $type): string
+    {
+        return (string) preg_replace('/\s+/', '', $type);
     }
 
     /**

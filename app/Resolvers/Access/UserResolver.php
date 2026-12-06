@@ -28,16 +28,16 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<User>
  *
- * @method static UserResolver<User> & RecordResolver<User> oneById(string $id)
- * @method static UserResolver<Option<User>> & OptionResolver<User> optionalById(string $id)
- * @method static UserResolver<Collection<int, User>> & CollectionResolver<User> manyById(string ...$ids)
- * @method static UserResolver<LengthAwarePaginator<int, User>> & PaginatorResolver<User> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<User, UserResolver<User> & RecordResolver<User>, UserResolver<Option<User>> & OptionResolver<User>, UserResolver<Collection<int, User>> & CollectionResolver<User>, UserResolver<LengthAwarePaginator<int, User>> & PaginatorResolver<User>> withEmail(string $email)
+ * @method static UserResolver<User>&RecordResolver<User> oneById(string $id)
+ * @method static UserResolver<Option<User>>&OptionResolver<User> optionalById(string $id)
+ * @method static UserResolver<Collection<int,User>>&CollectionResolver<User> manyById(string ...$ids)
+ * @method static UserResolver<LengthAwarePaginator<int,User>>&PaginatorResolver<User> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<User,UserResolver<User>&RecordResolver<User>,UserResolver<Option<User>>&OptionResolver<User>,UserResolver<Collection<int,User>>&CollectionResolver<User>,UserResolver<LengthAwarePaginator<int,User>>&PaginatorResolver<User>> withEmail(string $email)
  * @method static UserResolver<string|null> ownerIdFor(string $email)
  * @method static UserResolver<list<string>> personalValues()
  * @method static UserResolver<list<string>> enabledIds(int $limit)
  * @method static UserResolver<bool> isEnabledUser(string $id)
- * @method static ScopedRecordSelection<User, UserResolver<User> & RecordResolver<User>, UserResolver<Option<User>> & OptionResolver<User>, UserResolver<Collection<int, User>> & CollectionResolver<User>, UserResolver<LengthAwarePaginator<int, User>> & PaginatorResolver<User>> byIdAmong(list<string> $ids)
+ * @method static ScopedRecordSelection<User,UserResolver<User>&RecordResolver<User>,UserResolver<Option<User>>&OptionResolver<User>,UserResolver<Collection<int,User>>&CollectionResolver<User>,UserResolver<LengthAwarePaginator<int,User>>&PaginatorResolver<User>> byIdAmong(list<string> $ids)
  */
 class UserResolver extends ModelResolver implements TargetResolver
 {

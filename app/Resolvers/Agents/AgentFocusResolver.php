@@ -30,12 +30,12 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<AgentFocus>
  *
- * @method static AgentFocusResolver<AgentFocus> & RecordResolver<AgentFocus> oneById(string $id)
- * @method static AgentFocusResolver<Option<AgentFocus>> & OptionResolver<AgentFocus> optionalById(string $id)
- * @method static AgentFocusResolver<Collection<int, AgentFocus>> & CollectionResolver<AgentFocus> manyById(string ...$ids)
- * @method static AgentFocusResolver<LengthAwarePaginator<int, AgentFocus>> & PaginatorResolver<AgentFocus> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<AgentFocus, AgentFocusResolver<AgentFocus> & RecordResolver<AgentFocus>, AgentFocusResolver<Option<AgentFocus>> & OptionResolver<AgentFocus>, AgentFocusResolver<Collection<int, AgentFocus>> & CollectionResolver<AgentFocus>, AgentFocusResolver<LengthAwarePaginator<int, AgentFocus>> & PaginatorResolver<AgentFocus>> forAgent(string $agentId)
- * @method static ScopedRecordSelection<AgentFocus, AgentFocusResolver<AgentFocus> & RecordResolver<AgentFocus>, AgentFocusResolver<Option<AgentFocus>> & OptionResolver<AgentFocus>, AgentFocusResolver<Collection<int, AgentFocus>> & CollectionResolver<AgentFocus>, AgentFocusResolver<LengthAwarePaginator<int, AgentFocus>> & PaginatorResolver<AgentFocus>> onRecords(list<RecordIdentity> $records)
+ * @method static AgentFocusResolver<AgentFocus>&RecordResolver<AgentFocus> oneById(string $id)
+ * @method static AgentFocusResolver<Option<AgentFocus>>&OptionResolver<AgentFocus> optionalById(string $id)
+ * @method static AgentFocusResolver<Collection<int,AgentFocus>>&CollectionResolver<AgentFocus> manyById(string ...$ids)
+ * @method static AgentFocusResolver<LengthAwarePaginator<int,AgentFocus>>&PaginatorResolver<AgentFocus> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<AgentFocus,AgentFocusResolver<AgentFocus>&RecordResolver<AgentFocus>,AgentFocusResolver<Option<AgentFocus>>&OptionResolver<AgentFocus>,AgentFocusResolver<Collection<int,AgentFocus>>&CollectionResolver<AgentFocus>,AgentFocusResolver<LengthAwarePaginator<int,AgentFocus>>&PaginatorResolver<AgentFocus>> forAgent(string $agentId)
+ * @method static ScopedRecordSelection<AgentFocus,AgentFocusResolver<AgentFocus>&RecordResolver<AgentFocus>,AgentFocusResolver<Option<AgentFocus>>&OptionResolver<AgentFocus>,AgentFocusResolver<Collection<int,AgentFocus>>&CollectionResolver<AgentFocus>,AgentFocusResolver<LengthAwarePaginator<int,AgentFocus>>&PaginatorResolver<AgentFocus>> onRecords(list<RecordIdentity> $records)
  */
 class AgentFocusResolver extends ModelResolver implements TargetResolver
 {

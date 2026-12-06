@@ -29,10 +29,10 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<TurnOriginReceipt>
  *
- * @method static TurnOriginReceiptResolver<TurnOriginReceipt> & RecordResolver<TurnOriginReceipt> oneById(string $id)
- * @method static TurnOriginReceiptResolver<Option<TurnOriginReceipt>> & OptionResolver<TurnOriginReceipt> optionalById(string $id)
- * @method static TurnOriginReceiptResolver<Collection<int, TurnOriginReceipt>> & CollectionResolver<TurnOriginReceipt> manyById(string ...$ids)
- * @method static TurnOriginReceiptResolver<LengthAwarePaginator<int, TurnOriginReceipt>> & PaginatorResolver<TurnOriginReceipt> pageById(RecordPage $page, string ...$ids)
+ * @method static TurnOriginReceiptResolver<TurnOriginReceipt>&RecordResolver<TurnOriginReceipt> oneById(string $id)
+ * @method static TurnOriginReceiptResolver<Option<TurnOriginReceipt>>&OptionResolver<TurnOriginReceipt> optionalById(string $id)
+ * @method static TurnOriginReceiptResolver<Collection<int,TurnOriginReceipt>>&CollectionResolver<TurnOriginReceipt> manyById(string ...$ids)
+ * @method static TurnOriginReceiptResolver<LengthAwarePaginator<int,TurnOriginReceipt>>&PaginatorResolver<TurnOriginReceipt> pageById(RecordPage $page, string ...$ids)
  * @method static TurnOriginReceiptResolver<list<string>> matchingKeys(SessionTurn $turn, list<string> $keys)
  */
 class TurnOriginReceiptResolver extends ModelResolver implements TargetResolver

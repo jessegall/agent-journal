@@ -29,10 +29,10 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<PendingFactDelivery>
  *
- * @method static PendingFactDeliveryResolver<PendingFactDelivery> & RecordResolver<PendingFactDelivery> oneById(string $id)
- * @method static PendingFactDeliveryResolver<Option<PendingFactDelivery>> & OptionResolver<PendingFactDelivery> optionalById(string $id)
- * @method static PendingFactDeliveryResolver<Collection<int, PendingFactDelivery>> & CollectionResolver<PendingFactDelivery> manyById(string ...$ids)
- * @method static PendingFactDeliveryResolver<LengthAwarePaginator<int, PendingFactDelivery>> & PaginatorResolver<PendingFactDelivery> pageById(RecordPage $page, string ...$ids)
+ * @method static PendingFactDeliveryResolver<PendingFactDelivery>&RecordResolver<PendingFactDelivery> oneById(string $id)
+ * @method static PendingFactDeliveryResolver<Option<PendingFactDelivery>>&OptionResolver<PendingFactDelivery> optionalById(string $id)
+ * @method static PendingFactDeliveryResolver<Collection<int,PendingFactDelivery>>&CollectionResolver<PendingFactDelivery> manyById(string ...$ids)
+ * @method static PendingFactDeliveryResolver<LengthAwarePaginator<int,PendingFactDelivery>>&PaginatorResolver<PendingFactDelivery> pageById(RecordPage $page, string ...$ids)
  * @method static PendingFactDeliveryResolver<list<PendingFactDelivery>> due(list<string>|null $ids, int $limit)
  */
 class PendingFactDeliveryResolver extends ModelResolver implements TargetResolver

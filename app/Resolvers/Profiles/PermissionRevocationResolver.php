@@ -29,10 +29,10 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<PermissionRevocation>
  *
- * @method static PermissionRevocationResolver<PermissionRevocation> & RecordResolver<PermissionRevocation> oneById(string $id)
- * @method static PermissionRevocationResolver<Option<PermissionRevocation>> & OptionResolver<PermissionRevocation> optionalById(string $id)
- * @method static PermissionRevocationResolver<Collection<int, PermissionRevocation>> & CollectionResolver<PermissionRevocation> manyById(string ...$ids)
- * @method static PermissionRevocationResolver<LengthAwarePaginator<int, PermissionRevocation>> & PaginatorResolver<PermissionRevocation> pageById(RecordPage $page, string ...$ids)
+ * @method static PermissionRevocationResolver<PermissionRevocation>&RecordResolver<PermissionRevocation> oneById(string $id)
+ * @method static PermissionRevocationResolver<Option<PermissionRevocation>>&OptionResolver<PermissionRevocation> optionalById(string $id)
+ * @method static PermissionRevocationResolver<Collection<int,PermissionRevocation>>&CollectionResolver<PermissionRevocation> manyById(string ...$ids)
+ * @method static PermissionRevocationResolver<LengthAwarePaginator<int,PermissionRevocation>>&PaginatorResolver<PermissionRevocation> pageById(RecordPage $page, string ...$ids)
  * @method static PermissionRevocationResolver<ShellPermission> afterRevocations(ShellPermission $permissions)
  */
 class PermissionRevocationResolver extends ModelResolver implements TargetResolver

@@ -32,11 +32,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<Problem>
  *
- * @method static ProblemResolver<Problem> & RecordResolver<Problem> oneById(string $id)
- * @method static ProblemResolver<Option<Problem>> & OptionResolver<Problem> optionalById(string $id)
- * @method static ProblemResolver<Collection<int, Problem>> & CollectionResolver<Problem> manyById(string ...$ids)
- * @method static ProblemResolver<LengthAwarePaginator<int, Problem>> & PaginatorResolver<Problem> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<Problem, ProblemResolver<Problem> & RecordResolver<Problem>, ProblemResolver<Option<Problem>> & OptionResolver<Problem>, ProblemResolver<Collection<int, Problem>> & CollectionResolver<Problem>, ProblemResolver<LengthAwarePaginator<int, Problem>> & PaginatorResolver<Problem>> active(ProblemSubject $subject)
+ * @method static ProblemResolver<Problem>&RecordResolver<Problem> oneById(string $id)
+ * @method static ProblemResolver<Option<Problem>>&OptionResolver<Problem> optionalById(string $id)
+ * @method static ProblemResolver<Collection<int,Problem>>&CollectionResolver<Problem> manyById(string ...$ids)
+ * @method static ProblemResolver<LengthAwarePaginator<int,Problem>>&PaginatorResolver<Problem> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<Problem,ProblemResolver<Problem>&RecordResolver<Problem>,ProblemResolver<Option<Problem>>&OptionResolver<Problem>,ProblemResolver<Collection<int,Problem>>&CollectionResolver<Problem>,ProblemResolver<LengthAwarePaginator<int,Problem>>&PaginatorResolver<Problem>> active(ProblemSubject $subject)
  * @method static ProblemResolver<bool> isHandoffMessage(ActorReference $reader, string $messageId)
  * @method static ProblemResolver<int> countClosedAs(ProblemStatus $status)
  * @method static ProblemResolver<int> countHiddenFrom(ActorReference $owner)

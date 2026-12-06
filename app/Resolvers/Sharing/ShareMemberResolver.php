@@ -33,15 +33,15 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ShareMember>
  *
- * @method static ShareMemberResolver<ShareMember> & RecordResolver<ShareMember> oneById(string $id)
- * @method static ShareMemberResolver<Option<ShareMember>> & OptionResolver<ShareMember> optionalById(string $id)
- * @method static ShareMemberResolver<Collection<int, ShareMember>> & CollectionResolver<ShareMember> manyById(string ...$ids)
- * @method static ShareMemberResolver<LengthAwarePaginator<int, ShareMember>> & PaginatorResolver<ShareMember> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<ShareMember, ShareMemberResolver<ShareMember> & RecordResolver<ShareMember>, ShareMemberResolver<Option<ShareMember>> & OptionResolver<ShareMember>, ShareMemberResolver<Collection<int, ShareMember>> & CollectionResolver<ShareMember>, ShareMemberResolver<LengthAwarePaginator<int, ShareMember>> & PaginatorResolver<ShareMember>> currentFor(Share $share)
+ * @method static ShareMemberResolver<ShareMember>&RecordResolver<ShareMember> oneById(string $id)
+ * @method static ShareMemberResolver<Option<ShareMember>>&OptionResolver<ShareMember> optionalById(string $id)
+ * @method static ShareMemberResolver<Collection<int,ShareMember>>&CollectionResolver<ShareMember> manyById(string ...$ids)
+ * @method static ShareMemberResolver<LengthAwarePaginator<int,ShareMember>>&PaginatorResolver<ShareMember> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<ShareMember,ShareMemberResolver<ShareMember>&RecordResolver<ShareMember>,ShareMemberResolver<Option<ShareMember>>&OptionResolver<ShareMember>,ShareMemberResolver<Collection<int,ShareMember>>&CollectionResolver<ShareMember>,ShareMemberResolver<LengthAwarePaginator<int,ShareMember>>&PaginatorResolver<ShareMember>> currentFor(Share $share)
  * @method static ShareMemberResolver<list<string>> approvedLinkIdsFor(Share $share)
  * @method static ShareMemberResolver<bool> isApprovedInLiveShare(RecordIdentity $record)
  * @method static ShareMemberResolver<bool> isApprovedOverLiveLink(Share $share, RecordIdentity $source, RecordIdentity $target)
- * @method static ShareMemberResolver<array<string, list<RecordIdentity>>> approvedTargetsFrom(Share $share, RecordIdentity $source)
+ * @method static ShareMemberResolver<array<string,list<RecordIdentity>>> approvedTargetsFrom(Share $share, RecordIdentity $source)
  */
 class ShareMemberResolver extends ModelResolver implements TargetResolver
 {

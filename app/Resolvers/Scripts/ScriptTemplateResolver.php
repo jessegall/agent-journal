@@ -27,10 +27,10 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ScriptTemplate>
  *
- * @method static ScriptTemplateResolver<ScriptTemplate> & RecordResolver<ScriptTemplate> oneById(string $id)
- * @method static ScriptTemplateResolver<Option<ScriptTemplate>> & OptionResolver<ScriptTemplate> optionalById(string $id)
- * @method static ScriptTemplateResolver<Collection<int, ScriptTemplate>> & CollectionResolver<ScriptTemplate> manyById(string ...$ids)
- * @method static ScriptTemplateResolver<LengthAwarePaginator<int, ScriptTemplate>> & PaginatorResolver<ScriptTemplate> pageById(RecordPage $page, string ...$ids)
+ * @method static ScriptTemplateResolver<ScriptTemplate>&RecordResolver<ScriptTemplate> oneById(string $id)
+ * @method static ScriptTemplateResolver<Option<ScriptTemplate>>&OptionResolver<ScriptTemplate> optionalById(string $id)
+ * @method static ScriptTemplateResolver<Collection<int,ScriptTemplate>>&CollectionResolver<ScriptTemplate> manyById(string ...$ids)
+ * @method static ScriptTemplateResolver<LengthAwarePaginator<int,ScriptTemplate>>&PaginatorResolver<ScriptTemplate> pageById(RecordPage $page, string ...$ids)
  */
 class ScriptTemplateResolver extends ModelResolver implements TargetResolver
 {

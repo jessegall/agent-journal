@@ -29,12 +29,12 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<TaskCheck>
  *
- * @method static TaskCheckResolver<TaskCheck> & RecordResolver<TaskCheck> oneById(string $id)
- * @method static TaskCheckResolver<Option<TaskCheck>> & OptionResolver<TaskCheck> optionalById(string $id)
- * @method static TaskCheckResolver<Collection<int, TaskCheck>> & CollectionResolver<TaskCheck> manyById(string ...$ids)
- * @method static TaskCheckResolver<LengthAwarePaginator<int, TaskCheck>> & PaginatorResolver<TaskCheck> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<TaskCheck, TaskCheckResolver<TaskCheck> & RecordResolver<TaskCheck>, TaskCheckResolver<Option<TaskCheck>> & OptionResolver<TaskCheck>, TaskCheckResolver<Collection<int, TaskCheck>> & CollectionResolver<TaskCheck>, TaskCheckResolver<LengthAwarePaginator<int, TaskCheck>> & PaginatorResolver<TaskCheck>> pageFor(string $taskId, string|null $afterId, int $limit)
- * @method static ScopedRecordSelection<TaskCheck, TaskCheckResolver<TaskCheck> & RecordResolver<TaskCheck>, TaskCheckResolver<Option<TaskCheck>> & OptionResolver<TaskCheck>, TaskCheckResolver<Collection<int, TaskCheck>> & CollectionResolver<TaskCheck>, TaskCheckResolver<LengthAwarePaginator<int, TaskCheck>> & PaginatorResolver<TaskCheck>> forProcessRun(string $runId)
+ * @method static TaskCheckResolver<TaskCheck>&RecordResolver<TaskCheck> oneById(string $id)
+ * @method static TaskCheckResolver<Option<TaskCheck>>&OptionResolver<TaskCheck> optionalById(string $id)
+ * @method static TaskCheckResolver<Collection<int,TaskCheck>>&CollectionResolver<TaskCheck> manyById(string ...$ids)
+ * @method static TaskCheckResolver<LengthAwarePaginator<int,TaskCheck>>&PaginatorResolver<TaskCheck> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<TaskCheck,TaskCheckResolver<TaskCheck>&RecordResolver<TaskCheck>,TaskCheckResolver<Option<TaskCheck>>&OptionResolver<TaskCheck>,TaskCheckResolver<Collection<int,TaskCheck>>&CollectionResolver<TaskCheck>,TaskCheckResolver<LengthAwarePaginator<int,TaskCheck>>&PaginatorResolver<TaskCheck>> pageFor(string $taskId, string|null $afterId, int $limit)
+ * @method static ScopedRecordSelection<TaskCheck,TaskCheckResolver<TaskCheck>&RecordResolver<TaskCheck>,TaskCheckResolver<Option<TaskCheck>>&OptionResolver<TaskCheck>,TaskCheckResolver<Collection<int,TaskCheck>>&CollectionResolver<TaskCheck>,TaskCheckResolver<LengthAwarePaginator<int,TaskCheck>>&PaginatorResolver<TaskCheck>> forProcessRun(string $runId)
  */
 class TaskCheckResolver extends ModelResolver implements TargetResolver
 {

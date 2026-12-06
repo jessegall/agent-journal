@@ -28,10 +28,10 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<SetupRun>
  *
- * @method static SetupRunResolver<SetupRun> & RecordResolver<SetupRun> oneById(string $id)
- * @method static SetupRunResolver<Option<SetupRun>> & OptionResolver<SetupRun> optionalById(string $id)
- * @method static SetupRunResolver<Collection<int, SetupRun>> & CollectionResolver<SetupRun> manyById(string ...$ids)
- * @method static SetupRunResolver<LengthAwarePaginator<int, SetupRun>> & PaginatorResolver<SetupRun> pageById(RecordPage $page, string ...$ids)
+ * @method static SetupRunResolver<SetupRun>&RecordResolver<SetupRun> oneById(string $id)
+ * @method static SetupRunResolver<Option<SetupRun>>&OptionResolver<SetupRun> optionalById(string $id)
+ * @method static SetupRunResolver<Collection<int,SetupRun>>&CollectionResolver<SetupRun> manyById(string ...$ids)
+ * @method static SetupRunResolver<LengthAwarePaginator<int,SetupRun>>&PaginatorResolver<SetupRun> pageById(RecordPage $page, string ...$ids)
  * @method static SetupRunResolver<SetupRun> ownedWithId(string $id)
  * @method static SetupRunResolver<list<string>> setupKeysForOwner()
  * @method static SetupRunResolver<list<string>> openRunIdsForOwner()

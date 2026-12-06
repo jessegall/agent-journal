@@ -31,12 +31,12 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ShareAudit>
  *
- * @method static ShareAuditResolver<ShareAudit> & RecordResolver<ShareAudit> oneById(string $id)
- * @method static ShareAuditResolver<Option<ShareAudit>> & OptionResolver<ShareAudit> optionalById(string $id)
- * @method static ShareAuditResolver<Collection<int, ShareAudit>> & CollectionResolver<ShareAudit> manyById(string ...$ids)
- * @method static ShareAuditResolver<LengthAwarePaginator<int, ShareAudit>> & PaginatorResolver<ShareAudit> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<ShareAudit, ShareAuditResolver<ShareAudit> & RecordResolver<ShareAudit>, ShareAuditResolver<Option<ShareAudit>> & OptionResolver<ShareAudit>, ShareAuditResolver<Collection<int, ShareAudit>> & CollectionResolver<ShareAudit>, ShareAuditResolver<LengthAwarePaginator<int, ShareAudit>> & PaginatorResolver<ShareAudit>> pageFor(Share $share, string|null $after, int $records)
- * @method static ScopedRecordSelection<ShareAudit, ShareAuditResolver<ShareAudit> & RecordResolver<ShareAudit>, ShareAuditResolver<Option<ShareAudit>> & OptionResolver<ShareAudit>, ShareAuditResolver<Collection<int, ShareAudit>> & CollectionResolver<ShareAudit>, ShareAuditResolver<LengthAwarePaginator<int, ShareAudit>> & PaginatorResolver<ShareAudit>> pastRetention(CarbonImmutable $now, int $most)
+ * @method static ShareAuditResolver<ShareAudit>&RecordResolver<ShareAudit> oneById(string $id)
+ * @method static ShareAuditResolver<Option<ShareAudit>>&OptionResolver<ShareAudit> optionalById(string $id)
+ * @method static ShareAuditResolver<Collection<int,ShareAudit>>&CollectionResolver<ShareAudit> manyById(string ...$ids)
+ * @method static ShareAuditResolver<LengthAwarePaginator<int,ShareAudit>>&PaginatorResolver<ShareAudit> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<ShareAudit,ShareAuditResolver<ShareAudit>&RecordResolver<ShareAudit>,ShareAuditResolver<Option<ShareAudit>>&OptionResolver<ShareAudit>,ShareAuditResolver<Collection<int,ShareAudit>>&CollectionResolver<ShareAudit>,ShareAuditResolver<LengthAwarePaginator<int,ShareAudit>>&PaginatorResolver<ShareAudit>> pageFor(Share $share, string|null $after, int $records)
+ * @method static ScopedRecordSelection<ShareAudit,ShareAuditResolver<ShareAudit>&RecordResolver<ShareAudit>,ShareAuditResolver<Option<ShareAudit>>&OptionResolver<ShareAudit>,ShareAuditResolver<Collection<int,ShareAudit>>&CollectionResolver<ShareAudit>,ShareAuditResolver<LengthAwarePaginator<int,ShareAudit>>&PaginatorResolver<ShareAudit>> pastRetention(CarbonImmutable $now, int $most)
  */
 class ShareAuditResolver extends ModelResolver implements TargetResolver
 {

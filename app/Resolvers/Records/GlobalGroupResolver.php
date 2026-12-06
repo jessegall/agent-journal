@@ -27,10 +27,10 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<GlobalGroup>
  *
- * @method static GlobalGroupResolver<GlobalGroup> & RecordResolver<GlobalGroup> oneById(string $id)
- * @method static GlobalGroupResolver<Option<GlobalGroup>> & OptionResolver<GlobalGroup> optionalById(string $id)
- * @method static GlobalGroupResolver<Collection<int, GlobalGroup>> & CollectionResolver<GlobalGroup> manyById(string ...$ids)
- * @method static GlobalGroupResolver<LengthAwarePaginator<int, GlobalGroup>> & PaginatorResolver<GlobalGroup> pageById(RecordPage $page, string ...$ids)
+ * @method static GlobalGroupResolver<GlobalGroup>&RecordResolver<GlobalGroup> oneById(string $id)
+ * @method static GlobalGroupResolver<Option<GlobalGroup>>&OptionResolver<GlobalGroup> optionalById(string $id)
+ * @method static GlobalGroupResolver<Collection<int,GlobalGroup>>&CollectionResolver<GlobalGroup> manyById(string ...$ids)
+ * @method static GlobalGroupResolver<LengthAwarePaginator<int,GlobalGroup>>&PaginatorResolver<GlobalGroup> pageById(RecordPage $page, string ...$ids)
  */
 class GlobalGroupResolver extends ModelResolver implements TargetResolver
 {

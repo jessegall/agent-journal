@@ -30,13 +30,13 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ProjectWorktree>
  *
- * @method static ProjectWorktreeResolver<ProjectWorktree> & RecordResolver<ProjectWorktree> oneById(string $id)
- * @method static ProjectWorktreeResolver<Option<ProjectWorktree>> & OptionResolver<ProjectWorktree> optionalById(string $id)
- * @method static ProjectWorktreeResolver<Collection<int, ProjectWorktree>> & CollectionResolver<ProjectWorktree> manyById(string ...$ids)
- * @method static ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> & PaginatorResolver<ProjectWorktree> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<ProjectWorktree, ProjectWorktreeResolver<ProjectWorktree> & RecordResolver<ProjectWorktree>, ProjectWorktreeResolver<Option<ProjectWorktree>> & OptionResolver<ProjectWorktree>, ProjectWorktreeResolver<Collection<int, ProjectWorktree>> & CollectionResolver<ProjectWorktree>, ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> & PaginatorResolver<ProjectWorktree>> forAgentIn(string $projectId, string $agentId)
- * @method static ScopedRecordSelection<ProjectWorktree, ProjectWorktreeResolver<ProjectWorktree> & RecordResolver<ProjectWorktree>, ProjectWorktreeResolver<Option<ProjectWorktree>> & OptionResolver<ProjectWorktree>, ProjectWorktreeResolver<Collection<int, ProjectWorktree>> & CollectionResolver<ProjectWorktree>, ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> & PaginatorResolver<ProjectWorktree>> removingByOperation(string $treeId, string $operationId)
- * @method static ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> pageForProject(string $projectId, int $page)
+ * @method static ProjectWorktreeResolver<ProjectWorktree>&RecordResolver<ProjectWorktree> oneById(string $id)
+ * @method static ProjectWorktreeResolver<Option<ProjectWorktree>>&OptionResolver<ProjectWorktree> optionalById(string $id)
+ * @method static ProjectWorktreeResolver<Collection<int,ProjectWorktree>>&CollectionResolver<ProjectWorktree> manyById(string ...$ids)
+ * @method static ProjectWorktreeResolver<LengthAwarePaginator<int,ProjectWorktree>>&PaginatorResolver<ProjectWorktree> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<ProjectWorktree,ProjectWorktreeResolver<ProjectWorktree>&RecordResolver<ProjectWorktree>,ProjectWorktreeResolver<Option<ProjectWorktree>>&OptionResolver<ProjectWorktree>,ProjectWorktreeResolver<Collection<int,ProjectWorktree>>&CollectionResolver<ProjectWorktree>,ProjectWorktreeResolver<LengthAwarePaginator<int,ProjectWorktree>>&PaginatorResolver<ProjectWorktree>> forAgentIn(string $projectId, string $agentId)
+ * @method static ScopedRecordSelection<ProjectWorktree,ProjectWorktreeResolver<ProjectWorktree>&RecordResolver<ProjectWorktree>,ProjectWorktreeResolver<Option<ProjectWorktree>>&OptionResolver<ProjectWorktree>,ProjectWorktreeResolver<Collection<int,ProjectWorktree>>&CollectionResolver<ProjectWorktree>,ProjectWorktreeResolver<LengthAwarePaginator<int,ProjectWorktree>>&PaginatorResolver<ProjectWorktree>> removingByOperation(string $treeId, string $operationId)
+ * @method static ProjectWorktreeResolver<LengthAwarePaginator<int,ProjectWorktree>> pageForProject(string $projectId, int $page)
  * @method static ProjectWorktreeResolver<bool> hasRetainedIn(string $projectId)
  * @method static ProjectWorktreeResolver<list<ProjectWorktree>> pendingRemovals()
  */

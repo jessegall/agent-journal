@@ -29,11 +29,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<TaskHistoryEntry>
  *
- * @method static TaskHistoryEntryResolver<TaskHistoryEntry> & RecordResolver<TaskHistoryEntry> oneById(string $id)
- * @method static TaskHistoryEntryResolver<Option<TaskHistoryEntry>> & OptionResolver<TaskHistoryEntry> optionalById(string $id)
- * @method static TaskHistoryEntryResolver<Collection<int, TaskHistoryEntry>> & CollectionResolver<TaskHistoryEntry> manyById(string ...$ids)
- * @method static TaskHistoryEntryResolver<LengthAwarePaginator<int, TaskHistoryEntry>> & PaginatorResolver<TaskHistoryEntry> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<TaskHistoryEntry, TaskHistoryEntryResolver<TaskHistoryEntry> & RecordResolver<TaskHistoryEntry>, TaskHistoryEntryResolver<Option<TaskHistoryEntry>> & OptionResolver<TaskHistoryEntry>, TaskHistoryEntryResolver<Collection<int, TaskHistoryEntry>> & CollectionResolver<TaskHistoryEntry>, TaskHistoryEntryResolver<LengthAwarePaginator<int, TaskHistoryEntry>> & PaginatorResolver<TaskHistoryEntry>> pageFor(string $taskId, int|null $beforeSequence, int $limit)
+ * @method static TaskHistoryEntryResolver<TaskHistoryEntry>&RecordResolver<TaskHistoryEntry> oneById(string $id)
+ * @method static TaskHistoryEntryResolver<Option<TaskHistoryEntry>>&OptionResolver<TaskHistoryEntry> optionalById(string $id)
+ * @method static TaskHistoryEntryResolver<Collection<int,TaskHistoryEntry>>&CollectionResolver<TaskHistoryEntry> manyById(string ...$ids)
+ * @method static TaskHistoryEntryResolver<LengthAwarePaginator<int,TaskHistoryEntry>>&PaginatorResolver<TaskHistoryEntry> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<TaskHistoryEntry,TaskHistoryEntryResolver<TaskHistoryEntry>&RecordResolver<TaskHistoryEntry>,TaskHistoryEntryResolver<Option<TaskHistoryEntry>>&OptionResolver<TaskHistoryEntry>,TaskHistoryEntryResolver<Collection<int,TaskHistoryEntry>>&CollectionResolver<TaskHistoryEntry>,TaskHistoryEntryResolver<LengthAwarePaginator<int,TaskHistoryEntry>>&PaginatorResolver<TaskHistoryEntry>> pageFor(string $taskId, int|null $beforeSequence, int $limit)
  */
 class TaskHistoryEntryResolver extends ModelResolver implements TargetResolver
 {

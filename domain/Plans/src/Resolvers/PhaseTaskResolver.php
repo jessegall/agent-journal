@@ -29,19 +29,19 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<PhaseTask>
  *
- * @method static PhaseTaskResolver<PhaseTask> & RecordResolver<PhaseTask> oneById(string $id)
- * @method static PhaseTaskResolver<Option<PhaseTask>> & OptionResolver<PhaseTask> optionalById(string $id)
- * @method static PhaseTaskResolver<Collection<int, PhaseTask>> & CollectionResolver<PhaseTask> manyById(string ...$ids)
- * @method static PhaseTaskResolver<LengthAwarePaginator<int, PhaseTask>> & PaginatorResolver<PhaseTask> pageById(RecordPage $page, string ...$ids)
- * @method static PhaseTaskResolver<array<string, int>> phaseNumbersInPlan(string $planId)
- * @method static PhaseTaskResolver<array<string, list<string>>> taskIdsByPhase(list<string> $ids)
- * @method static PhaseTaskResolver<array<int, string>> pageFor(string $phaseId, int $afterPosition, int $limit)
+ * @method static PhaseTaskResolver<PhaseTask>&RecordResolver<PhaseTask> oneById(string $id)
+ * @method static PhaseTaskResolver<Option<PhaseTask>>&OptionResolver<PhaseTask> optionalById(string $id)
+ * @method static PhaseTaskResolver<Collection<int,PhaseTask>>&CollectionResolver<PhaseTask> manyById(string ...$ids)
+ * @method static PhaseTaskResolver<LengthAwarePaginator<int,PhaseTask>>&PaginatorResolver<PhaseTask> pageById(RecordPage $page, string ...$ids)
+ * @method static PhaseTaskResolver<array<string,int>> phaseNumbersInPlan(string $planId)
+ * @method static PhaseTaskResolver<array<string,list<string>>> taskIdsByPhase(list<string> $ids)
+ * @method static PhaseTaskResolver<array<int,string>> pageFor(string $phaseId, int $afterPosition, int $limit)
  * @method static PhaseTaskResolver<int> countInPhase(string $phaseId)
- * @method static ScopedRecordSelection<PhaseTask, PhaseTaskResolver<PhaseTask> & RecordResolver<PhaseTask>, PhaseTaskResolver<Option<PhaseTask>> & OptionResolver<PhaseTask>, PhaseTaskResolver<Collection<int, PhaseTask>> & CollectionResolver<PhaseTask>, PhaseTaskResolver<LengthAwarePaginator<int, PhaseTask>> & PaginatorResolver<PhaseTask>> forTasks(list<string> $ids)
+ * @method static ScopedRecordSelection<PhaseTask,PhaseTaskResolver<PhaseTask>&RecordResolver<PhaseTask>,PhaseTaskResolver<Option<PhaseTask>>&OptionResolver<PhaseTask>,PhaseTaskResolver<Collection<int,PhaseTask>>&CollectionResolver<PhaseTask>,PhaseTaskResolver<LengthAwarePaginator<int,PhaseTask>>&PaginatorResolver<PhaseTask>> forTasks(list<string> $ids)
  * @method static PhaseTaskResolver<list<string>> taskIdsForPhases(list<string> $ids)
  * @method static PhaseTaskResolver<list<string>> taskIdsForPlan(string $planId)
  * @method static PhaseTaskResolver<list<string>> taskIdsForPhase(string $phaseId)
- * @method static ScopedRecordSelection<PhaseTask, PhaseTaskResolver<PhaseTask> & RecordResolver<PhaseTask>, PhaseTaskResolver<Option<PhaseTask>> & OptionResolver<PhaseTask>, PhaseTaskResolver<Collection<int, PhaseTask>> & CollectionResolver<PhaseTask>, PhaseTaskResolver<LengthAwarePaginator<int, PhaseTask>> & PaginatorResolver<PhaseTask>> forPhasesByPosition(list<string> $ids)
+ * @method static ScopedRecordSelection<PhaseTask,PhaseTaskResolver<PhaseTask>&RecordResolver<PhaseTask>,PhaseTaskResolver<Option<PhaseTask>>&OptionResolver<PhaseTask>,PhaseTaskResolver<Collection<int,PhaseTask>>&CollectionResolver<PhaseTask>,PhaseTaskResolver<LengthAwarePaginator<int,PhaseTask>>&PaginatorResolver<PhaseTask>> forPhasesByPosition(list<string> $ids)
  */
 class PhaseTaskResolver extends ModelResolver implements TargetResolver
 {

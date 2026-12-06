@@ -33,14 +33,14 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<Profile>
  *
- * @method static ProfileResolver<Profile> & RecordResolver<Profile> oneById(string $id)
- * @method static ProfileResolver<Option<Profile>> & OptionResolver<Profile> optionalById(string $id)
- * @method static ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile> manyById(string ...$ids)
- * @method static ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<Profile, ProfileResolver<Profile> & RecordResolver<Profile>, ProfileResolver<Option<Profile>> & OptionResolver<Profile>, ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile>, ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile>> byKey(ProfileKey $key)
- * @method static ScopedRecordSelection<Profile, ProfileResolver<Profile> & RecordResolver<Profile>, ProfileResolver<Option<Profile>> & OptionResolver<Profile>, ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile>, ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile>> current()
- * @method static ScopedRecordSelection<Profile, ProfileResolver<Profile> & RecordResolver<Profile>, ProfileResolver<Option<Profile>> & OptionResolver<Profile>, ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile>, ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile>> currentWithKeys(list<string> $keys)
- * @method static ScopedRecordSelection<Profile, ProfileResolver<Profile> & RecordResolver<Profile>, ProfileResolver<Option<Profile>> & OptionResolver<Profile>, ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile>, ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile>> listed(int $limit)
+ * @method static ProfileResolver<Profile>&RecordResolver<Profile> oneById(string $id)
+ * @method static ProfileResolver<Option<Profile>>&OptionResolver<Profile> optionalById(string $id)
+ * @method static ProfileResolver<Collection<int,Profile>>&CollectionResolver<Profile> manyById(string ...$ids)
+ * @method static ProfileResolver<LengthAwarePaginator<int,Profile>>&PaginatorResolver<Profile> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<Profile,ProfileResolver<Profile>&RecordResolver<Profile>,ProfileResolver<Option<Profile>>&OptionResolver<Profile>,ProfileResolver<Collection<int,Profile>>&CollectionResolver<Profile>,ProfileResolver<LengthAwarePaginator<int,Profile>>&PaginatorResolver<Profile>> byKey(ProfileKey $key)
+ * @method static ScopedRecordSelection<Profile,ProfileResolver<Profile>&RecordResolver<Profile>,ProfileResolver<Option<Profile>>&OptionResolver<Profile>,ProfileResolver<Collection<int,Profile>>&CollectionResolver<Profile>,ProfileResolver<LengthAwarePaginator<int,Profile>>&PaginatorResolver<Profile>> current()
+ * @method static ScopedRecordSelection<Profile,ProfileResolver<Profile>&RecordResolver<Profile>,ProfileResolver<Option<Profile>>&OptionResolver<Profile>,ProfileResolver<Collection<int,Profile>>&CollectionResolver<Profile>,ProfileResolver<LengthAwarePaginator<int,Profile>>&PaginatorResolver<Profile>> currentWithKeys(list<string> $keys)
+ * @method static ScopedRecordSelection<Profile,ProfileResolver<Profile>&RecordResolver<Profile>,ProfileResolver<Option<Profile>>&OptionResolver<Profile>,ProfileResolver<Collection<int,Profile>>&CollectionResolver<Profile>,ProfileResolver<LengthAwarePaginator<int,Profile>>&PaginatorResolver<Profile>> listed(int $limit)
  * @method static ProfileResolver<bool> hasCurrent(ProfileKey $key)
  * @method static ProfileResolver<Profile> scriptsEditableBy(ProfileKey $profile, ActorReference $actor)
  */

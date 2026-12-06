@@ -31,12 +31,12 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<AgentToolCall>
  *
- * @method static AgentToolCallResolver<AgentToolCall> & RecordResolver<AgentToolCall> oneById(string $id)
- * @method static AgentToolCallResolver<Option<AgentToolCall>> & OptionResolver<AgentToolCall> optionalById(string $id)
- * @method static AgentToolCallResolver<Collection<int, AgentToolCall>> & CollectionResolver<AgentToolCall> manyById(string ...$ids)
- * @method static AgentToolCallResolver<LengthAwarePaginator<int, AgentToolCall>> & PaginatorResolver<AgentToolCall> pageById(RecordPage $page, string ...$ids)
- * @method static AgentToolCallResolver<Collection<int, AgentToolCall>> newestFor(ActorReference $agent)
- * @method static AgentToolCallResolver<Collection<int, AgentToolCall>> pastLimitFor(ActorReference $agent)
+ * @method static AgentToolCallResolver<AgentToolCall>&RecordResolver<AgentToolCall> oneById(string $id)
+ * @method static AgentToolCallResolver<Option<AgentToolCall>>&OptionResolver<AgentToolCall> optionalById(string $id)
+ * @method static AgentToolCallResolver<Collection<int,AgentToolCall>>&CollectionResolver<AgentToolCall> manyById(string ...$ids)
+ * @method static AgentToolCallResolver<LengthAwarePaginator<int,AgentToolCall>>&PaginatorResolver<AgentToolCall> pageById(RecordPage $page, string ...$ids)
+ * @method static AgentToolCallResolver<Collection<int,AgentToolCall>> newestFor(ActorReference $agent)
+ * @method static AgentToolCallResolver<Collection<int,AgentToolCall>> pastLimitFor(ActorReference $agent)
  * @method static AgentToolCallResolver<AgentToolCall> requiredFor(string $agentId, string $id)
  */
 class AgentToolCallResolver extends ModelResolver implements TargetResolver

@@ -30,11 +30,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<RetainedPage>
  *
- * @method static RetainedPageResolver<RetainedPage> & RecordResolver<RetainedPage> oneById(string $id)
- * @method static RetainedPageResolver<Option<RetainedPage>> & OptionResolver<RetainedPage> optionalById(string $id)
- * @method static RetainedPageResolver<Collection<int, RetainedPage>> & CollectionResolver<RetainedPage> manyById(string ...$ids)
- * @method static RetainedPageResolver<LengthAwarePaginator<int, RetainedPage>> & PaginatorResolver<RetainedPage> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<RetainedPage, RetainedPageResolver<RetainedPage> & RecordResolver<RetainedPage>, RetainedPageResolver<Option<RetainedPage>> & OptionResolver<RetainedPage>, RetainedPageResolver<Collection<int, RetainedPage>> & CollectionResolver<RetainedPage>, RetainedPageResolver<LengthAwarePaginator<int, RetainedPage>> & PaginatorResolver<RetainedPage>> unexpiredWithId(string $pageId, CarbonImmutable $moment)
+ * @method static RetainedPageResolver<RetainedPage>&RecordResolver<RetainedPage> oneById(string $id)
+ * @method static RetainedPageResolver<Option<RetainedPage>>&OptionResolver<RetainedPage> optionalById(string $id)
+ * @method static RetainedPageResolver<Collection<int,RetainedPage>>&CollectionResolver<RetainedPage> manyById(string ...$ids)
+ * @method static RetainedPageResolver<LengthAwarePaginator<int,RetainedPage>>&PaginatorResolver<RetainedPage> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<RetainedPage,RetainedPageResolver<RetainedPage>&RecordResolver<RetainedPage>,RetainedPageResolver<Option<RetainedPage>>&OptionResolver<RetainedPage>,RetainedPageResolver<Collection<int,RetainedPage>>&CollectionResolver<RetainedPage>,RetainedPageResolver<LengthAwarePaginator<int,RetainedPage>>&PaginatorResolver<RetainedPage>> unexpiredWithId(string $pageId, CarbonImmutable $moment)
  */
 class RetainedPageResolver extends ModelResolver implements TargetResolver
 {

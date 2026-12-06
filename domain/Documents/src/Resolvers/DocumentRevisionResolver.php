@@ -28,10 +28,10 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<DocumentRevision>
  *
- * @method static DocumentRevisionResolver<DocumentRevision> & RecordResolver<DocumentRevision> oneById(string $id)
- * @method static DocumentRevisionResolver<Option<DocumentRevision>> & OptionResolver<DocumentRevision> optionalById(string $id)
- * @method static DocumentRevisionResolver<Collection<int, DocumentRevision>> & CollectionResolver<DocumentRevision> manyById(string ...$ids)
- * @method static DocumentRevisionResolver<LengthAwarePaginator<int, DocumentRevision>> & PaginatorResolver<DocumentRevision> pageById(RecordPage $page, string ...$ids)
+ * @method static DocumentRevisionResolver<DocumentRevision>&RecordResolver<DocumentRevision> oneById(string $id)
+ * @method static DocumentRevisionResolver<Option<DocumentRevision>>&OptionResolver<DocumentRevision> optionalById(string $id)
+ * @method static DocumentRevisionResolver<Collection<int,DocumentRevision>>&CollectionResolver<DocumentRevision> manyById(string ...$ids)
+ * @method static DocumentRevisionResolver<LengthAwarePaginator<int,DocumentRevision>>&PaginatorResolver<DocumentRevision> pageById(RecordPage $page, string ...$ids)
  * @method static DocumentRevisionResolver<int> bodyBytesFor(string $id)
  * @method static DocumentRevisionResolver<string> bodyFor(string $id)
  */

@@ -30,11 +30,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<SessionSwitch>
  *
- * @method static SessionSwitchResolver<SessionSwitch> & RecordResolver<SessionSwitch> oneById(string $id)
- * @method static SessionSwitchResolver<Option<SessionSwitch>> & OptionResolver<SessionSwitch> optionalById(string $id)
- * @method static SessionSwitchResolver<Collection<int, SessionSwitch>> & CollectionResolver<SessionSwitch> manyById(string ...$ids)
- * @method static SessionSwitchResolver<LengthAwarePaginator<int, SessionSwitch>> & PaginatorResolver<SessionSwitch> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<SessionSwitch, SessionSwitchResolver<SessionSwitch> & RecordResolver<SessionSwitch>, SessionSwitchResolver<Option<SessionSwitch>> & OptionResolver<SessionSwitch>, SessionSwitchResolver<Collection<int, SessionSwitch>> & CollectionResolver<SessionSwitch>, SessionSwitchResolver<LengthAwarePaginator<int, SessionSwitch>> & PaginatorResolver<SessionSwitch>> for(AgentSession $session)
+ * @method static SessionSwitchResolver<SessionSwitch>&RecordResolver<SessionSwitch> oneById(string $id)
+ * @method static SessionSwitchResolver<Option<SessionSwitch>>&OptionResolver<SessionSwitch> optionalById(string $id)
+ * @method static SessionSwitchResolver<Collection<int,SessionSwitch>>&CollectionResolver<SessionSwitch> manyById(string ...$ids)
+ * @method static SessionSwitchResolver<LengthAwarePaginator<int,SessionSwitch>>&PaginatorResolver<SessionSwitch> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<SessionSwitch,SessionSwitchResolver<SessionSwitch>&RecordResolver<SessionSwitch>,SessionSwitchResolver<Option<SessionSwitch>>&OptionResolver<SessionSwitch>,SessionSwitchResolver<Collection<int,SessionSwitch>>&CollectionResolver<SessionSwitch>,SessionSwitchResolver<LengthAwarePaginator<int,SessionSwitch>>&PaginatorResolver<SessionSwitch>> for(AgentSession $session)
  */
 class SessionSwitchResolver extends ModelResolver implements TargetResolver
 {

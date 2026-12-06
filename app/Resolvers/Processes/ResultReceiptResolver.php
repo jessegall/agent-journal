@@ -29,12 +29,12 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ResultReceipt>
  *
- * @method static ResultReceiptResolver<ResultReceipt> & RecordResolver<ResultReceipt> oneById(string $id)
- * @method static ResultReceiptResolver<Option<ResultReceipt>> & OptionResolver<ResultReceipt> optionalById(string $id)
- * @method static ResultReceiptResolver<Collection<int, ResultReceipt>> & CollectionResolver<ResultReceipt> manyById(string ...$ids)
- * @method static ResultReceiptResolver<LengthAwarePaginator<int, ResultReceipt>> & PaginatorResolver<ResultReceipt> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<ResultReceipt, ResultReceiptResolver<ResultReceipt> & RecordResolver<ResultReceipt>, ResultReceiptResolver<Option<ResultReceipt>> & OptionResolver<ResultReceipt>, ResultReceiptResolver<Collection<int, ResultReceipt>> & CollectionResolver<ResultReceipt>, ResultReceiptResolver<LengthAwarePaginator<int, ResultReceipt>> & PaginatorResolver<ResultReceipt>> current(string $receiptId)
- * @method static ScopedRecordSelection<ResultReceipt, ResultReceiptResolver<ResultReceipt> & RecordResolver<ResultReceipt>, ResultReceiptResolver<Option<ResultReceipt>> & OptionResolver<ResultReceipt>, ResultReceiptResolver<Collection<int, ResultReceipt>> & CollectionResolver<ResultReceipt>, ResultReceiptResolver<LengthAwarePaginator<int, ResultReceipt>> & PaginatorResolver<ResultReceipt>> currentForSegment(string $runId)
+ * @method static ResultReceiptResolver<ResultReceipt>&RecordResolver<ResultReceipt> oneById(string $id)
+ * @method static ResultReceiptResolver<Option<ResultReceipt>>&OptionResolver<ResultReceipt> optionalById(string $id)
+ * @method static ResultReceiptResolver<Collection<int,ResultReceipt>>&CollectionResolver<ResultReceipt> manyById(string ...$ids)
+ * @method static ResultReceiptResolver<LengthAwarePaginator<int,ResultReceipt>>&PaginatorResolver<ResultReceipt> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<ResultReceipt,ResultReceiptResolver<ResultReceipt>&RecordResolver<ResultReceipt>,ResultReceiptResolver<Option<ResultReceipt>>&OptionResolver<ResultReceipt>,ResultReceiptResolver<Collection<int,ResultReceipt>>&CollectionResolver<ResultReceipt>,ResultReceiptResolver<LengthAwarePaginator<int,ResultReceipt>>&PaginatorResolver<ResultReceipt>> current(string $receiptId)
+ * @method static ScopedRecordSelection<ResultReceipt,ResultReceiptResolver<ResultReceipt>&RecordResolver<ResultReceipt>,ResultReceiptResolver<Option<ResultReceipt>>&OptionResolver<ResultReceipt>,ResultReceiptResolver<Collection<int,ResultReceipt>>&CollectionResolver<ResultReceipt>,ResultReceiptResolver<LengthAwarePaginator<int,ResultReceipt>>&PaginatorResolver<ResultReceipt>> currentForSegment(string $runId)
  */
 class ResultReceiptResolver extends ModelResolver implements TargetResolver
 {

@@ -31,11 +31,11 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<EvidenceRead>
  *
- * @method static EvidenceReadResolver<EvidenceRead> & RecordResolver<EvidenceRead> oneById(string $id)
- * @method static EvidenceReadResolver<Option<EvidenceRead>> & OptionResolver<EvidenceRead> optionalById(string $id)
- * @method static EvidenceReadResolver<Collection<int, EvidenceRead>> & CollectionResolver<EvidenceRead> manyById(string ...$ids)
- * @method static EvidenceReadResolver<LengthAwarePaginator<int, EvidenceRead>> & PaginatorResolver<EvidenceRead> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<EvidenceRead, EvidenceReadResolver<EvidenceRead> & RecordResolver<EvidenceRead>, EvidenceReadResolver<Option<EvidenceRead>> & OptionResolver<EvidenceRead>, EvidenceReadResolver<Collection<int, EvidenceRead>> & CollectionResolver<EvidenceRead>, EvidenceReadResolver<LengthAwarePaginator<int, EvidenceRead>> & PaginatorResolver<EvidenceRead>> forRunReadBy(ProcessRun $run, ActorReference $reader, int $limit)
+ * @method static EvidenceReadResolver<EvidenceRead>&RecordResolver<EvidenceRead> oneById(string $id)
+ * @method static EvidenceReadResolver<Option<EvidenceRead>>&OptionResolver<EvidenceRead> optionalById(string $id)
+ * @method static EvidenceReadResolver<Collection<int,EvidenceRead>>&CollectionResolver<EvidenceRead> manyById(string ...$ids)
+ * @method static EvidenceReadResolver<LengthAwarePaginator<int,EvidenceRead>>&PaginatorResolver<EvidenceRead> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<EvidenceRead,EvidenceReadResolver<EvidenceRead>&RecordResolver<EvidenceRead>,EvidenceReadResolver<Option<EvidenceRead>>&OptionResolver<EvidenceRead>,EvidenceReadResolver<Collection<int,EvidenceRead>>&CollectionResolver<EvidenceRead>,EvidenceReadResolver<LengthAwarePaginator<int,EvidenceRead>>&PaginatorResolver<EvidenceRead>> forRunReadBy(ProcessRun $run, ActorReference $reader, int $limit)
  */
 class EvidenceReadResolver extends ModelResolver implements TargetResolver
 {

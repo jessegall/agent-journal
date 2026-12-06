@@ -34,13 +34,13 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<Account>
  *
- * @method static AccountResolver<Account> & RecordResolver<Account> oneById(string $id)
- * @method static AccountResolver<Option<Account>> & OptionResolver<Account> optionalById(string $id)
- * @method static AccountResolver<Collection<int, Account>> & CollectionResolver<Account> manyById(string ...$ids)
- * @method static AccountResolver<LengthAwarePaginator<int, Account>> & PaginatorResolver<Account> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<Account, AccountResolver<Account> & RecordResolver<Account>, AccountResolver<Option<Account>> & OptionResolver<Account>, AccountResolver<Collection<int, Account>> & CollectionResolver<Account>, AccountResolver<LengthAwarePaginator<int, Account>> & PaginatorResolver<Account>> defaultsFor(DriverKey $driver)
- * @method static ScopedRecordSelection<Account, AccountResolver<Account> & RecordResolver<Account>, AccountResolver<Option<Account>> & OptionResolver<Account>, AccountResolver<Collection<int, Account>> & CollectionResolver<Account>, AccountResolver<LengthAwarePaginator<int, Account>> & PaginatorResolver<Account>> listed()
- * @method static AccountResolver<LengthAwarePaginator<int, Account>> listedPage(int $page, int $size)
+ * @method static AccountResolver<Account>&RecordResolver<Account> oneById(string $id)
+ * @method static AccountResolver<Option<Account>>&OptionResolver<Account> optionalById(string $id)
+ * @method static AccountResolver<Collection<int,Account>>&CollectionResolver<Account> manyById(string ...$ids)
+ * @method static AccountResolver<LengthAwarePaginator<int,Account>>&PaginatorResolver<Account> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<Account,AccountResolver<Account>&RecordResolver<Account>,AccountResolver<Option<Account>>&OptionResolver<Account>,AccountResolver<Collection<int,Account>>&CollectionResolver<Account>,AccountResolver<LengthAwarePaginator<int,Account>>&PaginatorResolver<Account>> defaultsFor(DriverKey $driver)
+ * @method static ScopedRecordSelection<Account,AccountResolver<Account>&RecordResolver<Account>,AccountResolver<Option<Account>>&OptionResolver<Account>,AccountResolver<Collection<int,Account>>&CollectionResolver<Account>,AccountResolver<LengthAwarePaginator<int,Account>>&PaginatorResolver<Account>> listed()
+ * @method static AccountResolver<LengthAwarePaginator<int,Account>> listedPage(int $page, int $size)
  * @method static AccountResolver<bool> hasAnyFor(DriverKey $driver)
  * @method static AccountResolver<bool> hasAny()
  * @method static AccountResolver<bool> isKept(string $accountId)

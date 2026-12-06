@@ -31,13 +31,13 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ProfileRevision>
  *
- * @method static ProfileRevisionResolver<ProfileRevision> & RecordResolver<ProfileRevision> oneById(string $id)
- * @method static ProfileRevisionResolver<Option<ProfileRevision>> & OptionResolver<ProfileRevision> optionalById(string $id)
- * @method static ProfileRevisionResolver<Collection<int, ProfileRevision>> & CollectionResolver<ProfileRevision> manyById(string ...$ids)
- * @method static ProfileRevisionResolver<LengthAwarePaginator<int, ProfileRevision>> & PaginatorResolver<ProfileRevision> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<ProfileRevision, ProfileRevisionResolver<ProfileRevision> & RecordResolver<ProfileRevision>, ProfileRevisionResolver<Option<ProfileRevision>> & OptionResolver<ProfileRevision>, ProfileRevisionResolver<Collection<int, ProfileRevision>> & CollectionResolver<ProfileRevision>, ProfileRevisionResolver<LengthAwarePaginator<int, ProfileRevision>> & PaginatorResolver<ProfileRevision>> currentFor(Profile $profile)
+ * @method static ProfileRevisionResolver<ProfileRevision>&RecordResolver<ProfileRevision> oneById(string $id)
+ * @method static ProfileRevisionResolver<Option<ProfileRevision>>&OptionResolver<ProfileRevision> optionalById(string $id)
+ * @method static ProfileRevisionResolver<Collection<int,ProfileRevision>>&CollectionResolver<ProfileRevision> manyById(string ...$ids)
+ * @method static ProfileRevisionResolver<LengthAwarePaginator<int,ProfileRevision>>&PaginatorResolver<ProfileRevision> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<ProfileRevision,ProfileRevisionResolver<ProfileRevision>&RecordResolver<ProfileRevision>,ProfileRevisionResolver<Option<ProfileRevision>>&OptionResolver<ProfileRevision>,ProfileRevisionResolver<Collection<int,ProfileRevision>>&CollectionResolver<ProfileRevision>,ProfileRevisionResolver<LengthAwarePaginator<int,ProfileRevision>>&PaginatorResolver<ProfileRevision>> currentFor(Profile $profile)
  * @method static ProfileRevisionResolver<ProfileRevision> numbered(Profile $profile, int $revision)
- * @method static ProfileRevisionResolver<array<string, ScriptSource>> currentSources(list<string> $keys)
+ * @method static ProfileRevisionResolver<array<string,ScriptSource>> currentSources(list<string> $keys)
  * @method static ProfileRevisionResolver<int> nextRevisionFor(Profile $profile)
  */
 class ProfileRevisionResolver extends ModelResolver implements TargetResolver

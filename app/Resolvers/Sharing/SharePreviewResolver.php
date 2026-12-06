@@ -31,10 +31,10 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<SharePreview>
  *
- * @method static SharePreviewResolver<SharePreview> & RecordResolver<SharePreview> oneById(string $id)
- * @method static SharePreviewResolver<Option<SharePreview>> & OptionResolver<SharePreview> optionalById(string $id)
- * @method static SharePreviewResolver<Collection<int, SharePreview>> & CollectionResolver<SharePreview> manyById(string ...$ids)
- * @method static SharePreviewResolver<LengthAwarePaginator<int, SharePreview>> & PaginatorResolver<SharePreview> pageById(RecordPage $page, string ...$ids)
+ * @method static SharePreviewResolver<SharePreview>&RecordResolver<SharePreview> oneById(string $id)
+ * @method static SharePreviewResolver<Option<SharePreview>>&OptionResolver<SharePreview> optionalById(string $id)
+ * @method static SharePreviewResolver<Collection<int,SharePreview>>&CollectionResolver<SharePreview> manyById(string ...$ids)
+ * @method static SharePreviewResolver<LengthAwarePaginator<int,SharePreview>>&PaginatorResolver<SharePreview> pageById(RecordPage $page, string ...$ids)
  * @method static SharePreviewResolver<Option<SharePreview>> openFor(string $ownerUserId, RecordIdentity $root)
  */
 class SharePreviewResolver extends ModelResolver implements TargetResolver

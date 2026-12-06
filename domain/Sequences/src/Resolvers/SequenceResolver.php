@@ -29,10 +29,10 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<Sequence>
  *
- * @method static SequenceResolver<Sequence> & RecordResolver<Sequence> oneById(string $id)
- * @method static SequenceResolver<Option<Sequence>> & OptionResolver<Sequence> optionalById(string $id)
- * @method static SequenceResolver<Collection<int, Sequence>> & CollectionResolver<Sequence> manyById(string ...$ids)
- * @method static SequenceResolver<LengthAwarePaginator<int, Sequence>> & PaginatorResolver<Sequence> pageById(RecordPage $page, string ...$ids)
+ * @method static SequenceResolver<Sequence>&RecordResolver<Sequence> oneById(string $id)
+ * @method static SequenceResolver<Option<Sequence>>&OptionResolver<Sequence> optionalById(string $id)
+ * @method static SequenceResolver<Collection<int,Sequence>>&CollectionResolver<Sequence> manyById(string ...$ids)
+ * @method static SequenceResolver<LengthAwarePaginator<int,Sequence>>&PaginatorResolver<Sequence> pageById(RecordPage $page, string ...$ids)
  */
 class SequenceResolver extends ModelResolver implements TargetResolver
 {

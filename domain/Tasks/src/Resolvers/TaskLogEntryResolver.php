@@ -30,14 +30,14 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<TaskLogEntry>
  *
- * @method static TaskLogEntryResolver<TaskLogEntry> & RecordResolver<TaskLogEntry> oneById(string $id)
- * @method static TaskLogEntryResolver<Option<TaskLogEntry>> & OptionResolver<TaskLogEntry> optionalById(string $id)
- * @method static TaskLogEntryResolver<Collection<int, TaskLogEntry>> & CollectionResolver<TaskLogEntry> manyById(string ...$ids)
- * @method static TaskLogEntryResolver<LengthAwarePaginator<int, TaskLogEntry>> & PaginatorResolver<TaskLogEntry> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<TaskLogEntry, TaskLogEntryResolver<TaskLogEntry> & RecordResolver<TaskLogEntry>, TaskLogEntryResolver<Option<TaskLogEntry>> & OptionResolver<TaskLogEntry>, TaskLogEntryResolver<Collection<int, TaskLogEntry>> & CollectionResolver<TaskLogEntry>, TaskLogEntryResolver<LengthAwarePaginator<int, TaskLogEntry>> & PaginatorResolver<TaskLogEntry>> pageAfter(string $taskId, int $sequence, int $limit)
- * @method static ScopedRecordSelection<TaskLogEntry, TaskLogEntryResolver<TaskLogEntry> & RecordResolver<TaskLogEntry>, TaskLogEntryResolver<Option<TaskLogEntry>> & OptionResolver<TaskLogEntry>, TaskLogEntryResolver<Collection<int, TaskLogEntry>> & CollectionResolver<TaskLogEntry>, TaskLogEntryResolver<LengthAwarePaginator<int, TaskLogEntry>> & PaginatorResolver<TaskLogEntry>> pageBefore(string $taskId, int|null $sequence, int $limit)
+ * @method static TaskLogEntryResolver<TaskLogEntry>&RecordResolver<TaskLogEntry> oneById(string $id)
+ * @method static TaskLogEntryResolver<Option<TaskLogEntry>>&OptionResolver<TaskLogEntry> optionalById(string $id)
+ * @method static TaskLogEntryResolver<Collection<int,TaskLogEntry>>&CollectionResolver<TaskLogEntry> manyById(string ...$ids)
+ * @method static TaskLogEntryResolver<LengthAwarePaginator<int,TaskLogEntry>>&PaginatorResolver<TaskLogEntry> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<TaskLogEntry,TaskLogEntryResolver<TaskLogEntry>&RecordResolver<TaskLogEntry>,TaskLogEntryResolver<Option<TaskLogEntry>>&OptionResolver<TaskLogEntry>,TaskLogEntryResolver<Collection<int,TaskLogEntry>>&CollectionResolver<TaskLogEntry>,TaskLogEntryResolver<LengthAwarePaginator<int,TaskLogEntry>>&PaginatorResolver<TaskLogEntry>> pageAfter(string $taskId, int $sequence, int $limit)
+ * @method static ScopedRecordSelection<TaskLogEntry,TaskLogEntryResolver<TaskLogEntry>&RecordResolver<TaskLogEntry>,TaskLogEntryResolver<Option<TaskLogEntry>>&OptionResolver<TaskLogEntry>,TaskLogEntryResolver<Collection<int,TaskLogEntry>>&CollectionResolver<TaskLogEntry>,TaskLogEntryResolver<LengthAwarePaginator<int,TaskLogEntry>>&PaginatorResolver<TaskLogEntry>> pageBefore(string $taskId, int|null $sequence, int $limit)
  * @method static TaskLogEntryResolver<int> nextSequenceFor(Task $task)
- * @method static ScopedRecordSelection<TaskLogEntry, TaskLogEntryResolver<TaskLogEntry> & RecordResolver<TaskLogEntry>, TaskLogEntryResolver<Option<TaskLogEntry>> & OptionResolver<TaskLogEntry>, TaskLogEntryResolver<Collection<int, TaskLogEntry>> & CollectionResolver<TaskLogEntry>, TaskLogEntryResolver<LengthAwarePaginator<int, TaskLogEntry>> & PaginatorResolver<TaskLogEntry>> forTaskWithId(string $taskId, string $entryId)
+ * @method static ScopedRecordSelection<TaskLogEntry,TaskLogEntryResolver<TaskLogEntry>&RecordResolver<TaskLogEntry>,TaskLogEntryResolver<Option<TaskLogEntry>>&OptionResolver<TaskLogEntry>,TaskLogEntryResolver<Collection<int,TaskLogEntry>>&CollectionResolver<TaskLogEntry>,TaskLogEntryResolver<LengthAwarePaginator<int,TaskLogEntry>>&PaginatorResolver<TaskLogEntry>> forTaskWithId(string $taskId, string $entryId)
  */
 class TaskLogEntryResolver extends ModelResolver implements TargetResolver
 {

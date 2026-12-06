@@ -27,10 +27,10 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ProcessCard>
  *
- * @method static ProcessCardResolver<ProcessCard> & RecordResolver<ProcessCard> oneById(string $id)
- * @method static ProcessCardResolver<Option<ProcessCard>> & OptionResolver<ProcessCard> optionalById(string $id)
- * @method static ProcessCardResolver<Collection<int, ProcessCard>> & CollectionResolver<ProcessCard> manyById(string ...$ids)
- * @method static ProcessCardResolver<LengthAwarePaginator<int, ProcessCard>> & PaginatorResolver<ProcessCard> pageById(RecordPage $page, string ...$ids)
+ * @method static ProcessCardResolver<ProcessCard>&RecordResolver<ProcessCard> oneById(string $id)
+ * @method static ProcessCardResolver<Option<ProcessCard>>&OptionResolver<ProcessCard> optionalById(string $id)
+ * @method static ProcessCardResolver<Collection<int,ProcessCard>>&CollectionResolver<ProcessCard> manyById(string ...$ids)
+ * @method static ProcessCardResolver<LengthAwarePaginator<int,ProcessCard>>&PaginatorResolver<ProcessCard> pageById(RecordPage $page, string ...$ids)
  */
 class ProcessCardResolver extends ModelResolver implements TargetResolver
 {

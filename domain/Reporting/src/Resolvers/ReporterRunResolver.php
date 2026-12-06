@@ -31,12 +31,12 @@ use PhpOption\Option;
  *
  * @implements TargetResolver<ReporterRun>
  *
- * @method static ReporterRunResolver<ReporterRun> & RecordResolver<ReporterRun> oneById(string $id)
- * @method static ReporterRunResolver<Option<ReporterRun>> & OptionResolver<ReporterRun> optionalById(string $id)
- * @method static ReporterRunResolver<Collection<int, ReporterRun>> & CollectionResolver<ReporterRun> manyById(string ...$ids)
- * @method static ReporterRunResolver<LengthAwarePaginator<int, ReporterRun>> & PaginatorResolver<ReporterRun> pageById(RecordPage $page, string ...$ids)
- * @method static ScopedRecordSelection<ReporterRun, ReporterRunResolver<ReporterRun> & RecordResolver<ReporterRun>, ReporterRunResolver<Option<ReporterRun>> & OptionResolver<ReporterRun>, ReporterRunResolver<Collection<int, ReporterRun>> & CollectionResolver<ReporterRun>, ReporterRunResolver<LengthAwarePaginator<int, ReporterRun>> & PaginatorResolver<ReporterRun>> runningFor(ActorReference $reporter)
- * @method static ScopedRecordSelection<ReporterRun, ReporterRunResolver<ReporterRun> & RecordResolver<ReporterRun>, ReporterRunResolver<Option<ReporterRun>> & OptionResolver<ReporterRun>, ReporterRunResolver<Collection<int, ReporterRun>> & CollectionResolver<ReporterRun>, ReporterRunResolver<LengthAwarePaginator<int, ReporterRun>> & PaginatorResolver<ReporterRun>> newestFiled()
+ * @method static ReporterRunResolver<ReporterRun>&RecordResolver<ReporterRun> oneById(string $id)
+ * @method static ReporterRunResolver<Option<ReporterRun>>&OptionResolver<ReporterRun> optionalById(string $id)
+ * @method static ReporterRunResolver<Collection<int,ReporterRun>>&CollectionResolver<ReporterRun> manyById(string ...$ids)
+ * @method static ReporterRunResolver<LengthAwarePaginator<int,ReporterRun>>&PaginatorResolver<ReporterRun> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecordSelection<ReporterRun,ReporterRunResolver<ReporterRun>&RecordResolver<ReporterRun>,ReporterRunResolver<Option<ReporterRun>>&OptionResolver<ReporterRun>,ReporterRunResolver<Collection<int,ReporterRun>>&CollectionResolver<ReporterRun>,ReporterRunResolver<LengthAwarePaginator<int,ReporterRun>>&PaginatorResolver<ReporterRun>> runningFor(ActorReference $reporter)
+ * @method static ScopedRecordSelection<ReporterRun,ReporterRunResolver<ReporterRun>&RecordResolver<ReporterRun>,ReporterRunResolver<Option<ReporterRun>>&OptionResolver<ReporterRun>,ReporterRunResolver<Collection<int,ReporterRun>>&CollectionResolver<ReporterRun>,ReporterRunResolver<LengthAwarePaginator<int,ReporterRun>>&PaginatorResolver<ReporterRun>> newestFiled()
  * @method static ReporterRunResolver<bool> hasStartedSince(CarbonImmutable $moment)
  * @method static ReporterRunResolver<CarbonImmutable> nextWindowStart(CarbonImmutable $firstStart)
  */
