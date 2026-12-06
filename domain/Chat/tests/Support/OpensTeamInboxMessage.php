@@ -46,7 +46,7 @@ trait OpensTeamInboxMessage
         $this->team = Inbox::query()->findOrFail($this->journal->run(new OpenInboxCommand(
             [ActorReference::of($this->owner), ActorReference::ofClass(Agent::class, $this->builder[0])],
             'Team',
-        ))->get());
+        ))->get()->id);
 
         $this->messageId = $this->journal->run(new SendMessageCommand($this->team->id, 'Pin me.'))->get();
     }

@@ -32,7 +32,7 @@ final class AddParticipantControllerAddMemberPostTest extends GuardedRouteEntryT
         $group = $journal->run(new OpenInboxCommand([
             $journal->actorCalled('Owner'),
             $journal->actorCalled('Bo'),
-        ], 'Design'))->get();
+        ], 'Design'))->get()->id;
 
         $candidate = $journal->userCalled('Cy');
 

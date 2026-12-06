@@ -20,8 +20,8 @@ final readonly class StartAgentChatController
     #[DispatchesCommand(StartAgentChatCommand::class)]
     public function __invoke(StartAgentRequest $request, CommandBus $commands, Redirector $redirect): RedirectResponse
     {
-        $inboxId = $commands->run(new StartAgentChatCommand($request->toData()))->get();
+        $chat = $commands->run(new StartAgentChatCommand($request->toData()))->get();
 
-        return $redirect->route('chat.show', ['chat' => $inboxId], 303);
+        return $redirect->route('chat.show', ['chat' => $chat->id], 303);
     }
 }

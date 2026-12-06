@@ -16,6 +16,7 @@ use App\Support\Reflection\ReflectedProperty;
 use App\Support\Reflection\Reflector;
 use BackedEnum;
 use Generator;
+use Illuminate\Database\Eloquent\Model;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\PropertyForMorph;
 use Spatie\LaravelData\Contracts\PropertyMorphableData;
@@ -115,7 +116,7 @@ final readonly class CommandGrammar
 
     /**
      * Why a handler method's declared return type falls outside the grammar, or null when it fits; an Option result
-     * holds its command's declared result type.
+     * holds its command's declared result type, and a record is always allowed.
      */
     public function problemWithResult(ReflectedMethod $handle): string|null
     {
@@ -131,7 +132,26 @@ final readonly class CommandGrammar
             return null;
         }
 
+        if ($type->isDefined() && self::namesRecord($type->get())) {
+            return null;
+        }
+
         return $this->problemWithType($type, null, []);
+    }
+
+    /**
+     * Whether the type is a record a handler may answer with: a model with an identity, which leaves the bus as that
+     * identity and never as the model.
+     */
+    private static function namesRecord(DeclaredType $type): bool
+    {
+        if (! $type->isNamed()) {
+            return false;
+        }
+
+        $name = $type->name();
+
+        return is_subclass_of($name, Model::class) && is_subclass_of($name, Identifiable::class);
     }
 
     /**

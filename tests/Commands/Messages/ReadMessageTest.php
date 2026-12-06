@@ -64,7 +64,7 @@ final class ReadMessageTest extends TestCase
     public function test_two_members_each_get_their_receipt_and_one_fact(): void
     {
         $members = array_map($this->journal->actorCalled(...), ['Owner', 'Planner', 'Reviewer']);
-        $inbox = Inbox::query()->findOrFail($this->journal->run(new OpenInboxCommand($members, 'Team'))->get());
+        $inbox = Inbox::query()->findOrFail($this->journal->run(new OpenInboxCommand($members, 'Team'))->get()->id);
         $message = $this->journal->postMessage('Owner', $inbox, 'Start the build.');
         Event::fake([MessageRead::class]);
 

@@ -8,6 +8,7 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
+use App\Support\Data\RecordIdentity;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Generator;
 
@@ -18,16 +19,16 @@ use Generator;
 final readonly class StartChatHandler extends ChatCommandHandler
 {
     /**
-     * @return Generator<int, OpenInboxCommand|SendMessageCommand, mixed, string>
+     * @return Generator<int, OpenInboxCommand|SendMessageCommand, mixed, RecordIdentity>
      */
     public function handle(StartChatCommand $command): Generator
     {
-        $inboxId = yield from Child::result(new OpenInboxCommand($command->members, $command->title));
+        $inbox = yield from Child::result(new OpenInboxCommand($command->members, $command->title));
 
         if ($command->firstMessage !== null) {
-            yield new SendMessageCommand($inboxId, $command->firstMessage);
+            yield new SendMessageCommand($inbox->id, $command->firstMessage);
         }
 
-        return $inboxId;
+        return $inbox;
     }
 }

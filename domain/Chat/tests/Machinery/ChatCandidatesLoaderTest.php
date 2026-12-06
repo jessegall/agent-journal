@@ -69,7 +69,7 @@ final class ChatCandidatesLoaderTest extends TestCase
             $this->journal->actorCalled('Sam'),
         ];
 
-        return $this->journal->run(new StartChatCommand($members, 'Team'))->get();
+        return $this->journal->run(new StartChatCommand($members, 'Team'))->get()->id;
     }
 
     private function read(string $inboxId): ChatCandidatesData

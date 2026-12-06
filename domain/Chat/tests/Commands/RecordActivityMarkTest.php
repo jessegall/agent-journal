@@ -28,7 +28,7 @@ final class RecordActivityMarkTest extends TestCase
     {
         $this->journal->owner()->agent('Builder');
         $agent = $this->journal->actorCalled('Builder');
-        $chat = $this->journal->run(new StartChatCommand([$this->journal->actorCalled('Owner'), $agent]))->get();
+        $chat = $this->journal->run(new StartChatCommand([$this->journal->actorCalled('Owner'), $agent]))->get()->id;
 
         $this->journal->run(new RecordActivityMarkCommand($agent, ActivityMarkType::SkillRead, 'journal-memory'));
 

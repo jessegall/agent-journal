@@ -226,7 +226,7 @@ final class TestJournalRecordsCommandsTest extends TestCase
         $this->journal->recorderReply(OpenInboxCommand::class, $id);
         $members = [ActorReference::of($this->journal->agentCalled('Ada'))];
 
-        $this->assertSame((string) $id, $this->journal->run(new OpenInboxCommand($members, 'Notes'))->get());
+        $this->assertSame((string) $id, $this->journal->run(new OpenInboxCommand($members, 'Notes'))->get()->id);
     }
 
     public function test_a_reply_its_handler_could_not_give_is_refused(): void
@@ -241,7 +241,7 @@ final class TestJournalRecordsCommandsTest extends TestCase
             RecordedReplyRefused::class,
         );
         $this->assertThrows(
-            fn () => $this->journal->run(new OpenInboxCommand($members, 'Notes'))->get(),
+            fn () => $this->journal->run(new OpenInboxCommand($members, 'Notes'))->get()->id,
             RecordedReplyRefused::class,
         );
     }

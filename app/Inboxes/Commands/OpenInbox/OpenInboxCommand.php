@@ -9,6 +9,7 @@ use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\ReceiptPartition;
 use App\Data\Attributes\Rules\DistinctList;
 use App\Inboxes\InboxCommand;
+use App\Support\Data\RecordIdentity;
 use Spatie\LaravelData\Attributes\Validation\Min;
 
 /**
@@ -16,7 +17,7 @@ use Spatie\LaravelData\Attributes\Validation\Min;
  * new inbox is shown as: it never makes a second inbox, never renames one and never parts the receipt. When the exact
  * address is absent, the choice of an existing inbox reads its unlocked membership rows.
  *
- * @extends InboxCommand<string>
+ * @extends InboxCommand<RecordIdentity>
  */
 #[ReadsOneSnapshot]
 #[ReceiptPartition(['members'])]

@@ -10,10 +10,11 @@ use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Profiles\Policies\ProfilePolicy;
 use App\Profiles\ProfileKey;
+use App\Support\Data\RecordIdentity;
 use Domain\Chat\ChatCommand;
 
 /**
- * @extends ChatCommand<string>
+ * @extends ChatCommand<RecordIdentity>
  */
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]

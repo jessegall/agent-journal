@@ -201,6 +201,16 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
         return Accessor::get(fn () => ActorReference::fromStored($this->target_type, $this->target_id));
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return HasOne<QuestionAnswerNotice, $this>
+     */
+    public function answerNotice(): HasOne
+    {
+        return $this->hasOne(QuestionAnswerNotice::class);
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -221,16 +231,6 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
         if ($this->type === QuestionType::Choice && ! in_array($answer, $this->options, true)) {
             throw QuestionRefused::notAnOption($this->id);
         }
-    }
-
-    // ----------[ Relations ]----------
-
-    /**
-     * @return HasOne<QuestionAnswerNotice, $this>
-     */
-    public function answerNotice(): HasOne
-    {
-        return $this->hasOne(QuestionAnswerNotice::class);
     }
 
     // ----------[ Internals ]----------

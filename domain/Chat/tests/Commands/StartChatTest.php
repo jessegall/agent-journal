@@ -34,7 +34,7 @@ final class StartChatTest extends TestCase
 
     public function test_a_start_with_no_first_message_only_opens(): void
     {
-        $inboxId = $this->journal->run(new StartChatCommand($this->members()))->get();
+        $inboxId = $this->journal->run(new StartChatCommand($this->members()))->get()->id;
 
         $inbox = Inbox::query()->whereKey($inboxId)->exists();
         $this->assertTrue($inbox);
@@ -44,7 +44,7 @@ final class StartChatTest extends TestCase
 
     public function test_an_editor_starts_with_text(): void
     {
-        $inboxId = $this->journal->run(new StartChatCommand($this->members(), firstMessage: 'Look at the plan.'))->get();
+        $inboxId = $this->journal->run(new StartChatCommand($this->members(), firstMessage: 'Look at the plan.'))->get()->id;
 
         $inbox = Inbox::query()->findOrFail($inboxId);
         $this->journal->assertMessageSent($inbox, 'Owner', 'Look at the plan.');
@@ -58,8 +58,8 @@ final class StartChatTest extends TestCase
         $first = $this->journal->run($start, $key)->get();
         $again = $this->journal->run($start, $key)->get();
 
-        $this->assertSame($first, $again);
-        $inbox = Inbox::query()->findOrFail($first);
+        $this->assertEquals($first, $again);
+        $inbox = Inbox::query()->findOrFail($first->id);
         $this->journal->assertMessageSent($inbox, 'Owner', 'Look at the plan.');
 
         $this->assertSame($first, $this->journal->run($start, strtolower((string) Str::ulid()))->get());
@@ -68,9 +68,9 @@ final class StartChatTest extends TestCase
 
     public function test_a_titled_start_of_members_with_a_chat_reaches_that_chat(): void
     {
-        $first = $this->journal->run(new StartChatCommand($this->members(), 'Build'))->get();
+        $first = $this->journal->run(new StartChatCommand($this->members(), 'Build'))->get()->id;
 
-        $this->assertSame($first, $this->journal->run(new StartChatCommand($this->members(), 'Release'))->get());
+        $this->assertSame($first, $this->journal->run(new StartChatCommand($this->members(), 'Release'))->get()->id);
         $this->assertSame('Build', Inbox::query()->findOrFail($first)->label);
     }
 

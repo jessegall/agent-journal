@@ -53,7 +53,7 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
     ) {}
 
     /**
-     * @return Generator<int, StartAgentCommand|StartChatCommand|AfterCommit, string, string>
+     * @return Generator<int, StartAgentCommand|StartChatCommand|AfterCommit, mixed, ScriptEditorBinding>
      */
     public function handle(StartScriptEditorChatCommand $command): Generator
     {
@@ -63,19 +63,17 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
         $found = $this->binding->currentFor($command->profile, $owner->id)->optional()->resolve();
 
         if ($found->isDefined()) {
-            $current = $found->get();
-
-            return $current->id;
+            return $found->get();
         }
 
         $agent = yield from Child::result(new StartAgentCommand($this->startFor($command->profile)));
         $inbox = yield from Child::result(new StartChatCommand([$owner, ActorReference::forAgent($agent)]));
 
-        $binding = ScriptEditorBinding::create($command->profile, $owner, $agent, $inbox, $this->clock->now());
+        $binding = ScriptEditorBinding::create($command->profile, $owner, $agent, $inbox->id, $this->clock->now());
 
         yield AfterCommit::job(new StopIdleScriptEditor($binding->id, $binding->generation)->delay($binding->due_at));
 
-        return $binding->id;
+        return $binding;
     }
 
     private function startFor(ProfileKey $profile): AgentStart

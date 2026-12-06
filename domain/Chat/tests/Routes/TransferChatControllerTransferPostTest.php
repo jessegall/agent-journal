@@ -33,7 +33,7 @@ final class TransferChatControllerTransferPostTest extends GuardedRouteEntryTest
         $group = $journal->run(new OpenInboxCommand([
             $journal->actorCalled('Owner'),
             $journal->actorCalled('Sam'),
-        ], 'Design'))->get();
+        ], 'Design'))->get()->id;
 
         $member = $journal->userCalled('Sam');
 

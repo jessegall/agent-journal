@@ -59,8 +59,10 @@ final readonly class TaskActivityRepository implements TaskActivityResolverContr
     {
         $task = $this->visibleTask($taskId);
         $size = self::sizeOf($limit);
+
         $entries = $task->historyEntries()->before($beforeSequence)->newestSequenceFirst()->newestFirst()
             ->limit($size + 1)->get();
+
         $shown = $entries->take($size);
 
         $transitions = [...$shown->map(fn (TaskHistoryEntry $entry) => $entry->transition)];
@@ -92,6 +94,7 @@ final readonly class TaskActivityRepository implements TaskActivityResolverContr
     {
         $task = $this->visibleTask($taskId);
         $size = self::sizeOf($limit);
+
         $read = $task->logEntries()->before($sequence)->newestSequenceFirst()->newestFirst()
             ->limit($size + 1)->get();
 

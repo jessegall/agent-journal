@@ -55,8 +55,8 @@ final class ProcessMarkTest extends TestCase
         $this->journal->owner()->agent('Builder')->agent('Planner');
         $owner = $this->journal->actorCalled('Owner');
         $builder = $this->journal->actorCalled('Builder');
-        $chat = $this->journal->actAs('Owner')->run(new StartChatCommand([$owner, $builder]))->get();
-        $other = $this->journal->actAs('Owner')->run(new StartChatCommand([$owner, $builder, $this->journal->actorCalled('Planner')]))->get();
+        $chat = $this->journal->actAs('Owner')->run(new StartChatCommand([$owner, $builder]))->get()->id;
+        $other = $this->journal->actAs('Owner')->run(new StartChatCommand([$owner, $builder, $this->journal->actorCalled('Planner')]))->get()->id;
         $this->journal->actAs('Owner')->run(new SendMessageCommand($chat, 'Build the viewer.'));
         $reading = $this->app->make(StateBuilder::class)->make(new InboxReading($chat, $builder->actorId()));
         $this->journal->pushState('Builder', $reading);
@@ -85,7 +85,7 @@ final class ProcessMarkTest extends TestCase
         $this->journal->owner()->agent('Builder')->holdSupervisorStarts();
         $owner = $this->journal->actorCalled('Owner');
         $builder = $this->journal->actorCalled('Builder');
-        $chat = $this->journal->actAs('Owner')->run(new StartChatCommand([$owner, $builder]))->get();
+        $chat = $this->journal->actAs('Owner')->run(new StartChatCommand([$owner, $builder]))->get()->id;
         $this->journal->actAs('Owner')->run(new SendMessageCommand($chat, 'Start the server.'));
         $reading = $this->app->make(StateBuilder::class)->make(new InboxReading($chat, $builder->actorId()));
         $this->journal->pushState('Builder', $reading);

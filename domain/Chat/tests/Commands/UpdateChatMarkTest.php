@@ -37,7 +37,7 @@ final class UpdateChatMarkTest extends TestCase
     public function test_a_new_mark_shows_once_as_an_event_line_and_a_replay_changes_nothing(): void
     {
         $this->journal->owner()->agent('Builder');
-        $chat = $this->journal->run(new StartChatCommand([$this->journal->actorCalled('Owner'), $this->journal->actorCalled('Builder')]))->get();
+        $chat = $this->journal->run(new StartChatCommand([$this->journal->actorCalled('Owner'), $this->journal->actorCalled('Builder')]))->get()->id;
         $change = $this->skillChange($chat, 'Builder');
 
         $shown = $this->journal->run(new UpdateChatMarkCommand($change))->get();
@@ -55,7 +55,7 @@ final class UpdateChatMarkTest extends TestCase
     public function test_a_recipient_no_longer_in_the_chat_is_shown_nothing(): void
     {
         $this->journal->owner()->agent('Builder')->agent('Outsider');
-        $chat = $this->journal->run(new StartChatCommand([$this->journal->actorCalled('Owner'), $this->journal->actorCalled('Builder')]))->get();
+        $chat = $this->journal->run(new StartChatCommand([$this->journal->actorCalled('Owner'), $this->journal->actorCalled('Builder')]))->get()->id;
 
         $shown = $this->journal->run(new UpdateChatMarkCommand($this->skillChange($chat, 'Outsider')));
 
