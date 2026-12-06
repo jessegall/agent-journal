@@ -82,11 +82,7 @@ final readonly class AgentAssigneeProvider implements AssigneeProvider
     {
         $this->actors->actor();
 
-        $agents = Agent::query()->unretired()
-            ->when($page->afterId !== null, fn ($query) => $query->where('id', '>', $page->afterId))
-            ->oldestFirst()
-            ->limit($page->limit + 1)
-            ->get();
+        $agents = $this->agentResolver->unretiredOnPage($page)->many()->resolve();
 
         $shown = $agents->take($page->limit);
 

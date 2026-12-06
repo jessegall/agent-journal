@@ -10,6 +10,7 @@ use App\Projects\Models\Project;
 use App\Resolvers\Agents\Generated\AgentResolverMakers;
 use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\IdListPage;
 use App\Support\Resolver\CollectionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\OptionResolver;
@@ -36,6 +37,7 @@ use PhpOption\Option;
  * @method static ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> unretired(string $id)
  * @method static ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> oldestFirstAmong(list<string> $ids)
  * @method static ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> holdingDefaultInbox(string $inboxId)
+ * @method static ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>> unretiredOnPage(IdListPage $page)
  */
 class AgentResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -357,5 +359,15 @@ class AgentResolver extends ModelResolver implements ResolvesRecordsContract
     protected static function scopeHoldingDefaultInbox(string $inboxId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->holdingDefaultInbox($inboxId));
+    }
+
+    /**
+     * The agents not retired on this id page, oldest first.
+     *
+     * @return ScopedRecords<Agent, AgentResolver<Agent> & RecordResolver<Agent>, AgentResolver<Option<Agent>> & OptionResolver<Agent>, AgentResolver<Collection<int, Agent>> & CollectionResolver<Agent>, AgentResolver<LengthAwarePaginator<int, Agent>> & PaginatorResolver<Agent>>
+     */
+    protected static function scopeUnretiredOnPage(IdListPage $page): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->unretired()->oldestFirst()->onIdPage($page));
     }
 }

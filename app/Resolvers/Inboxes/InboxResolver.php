@@ -14,6 +14,7 @@ use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
 use App\Resolvers\Inboxes\Generated\InboxResolverMakers;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\IdListPage;
 use App\Support\Resolver\CollectionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\OptionResolver;
@@ -43,6 +44,7 @@ use PhpOption\Option;
  * @method static ScopedRecords<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>> oldestForwardingOf(ActorReference $actor)
  * @method static ScopedRecords<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>> notRemovingWithId(string $inboxId)
  * @method static ScopedRecords<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>> namedAmong(list<string> $ids)
+ * @method static ScopedRecords<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>> namedOnPage(IdListPage $page)
  */
 class InboxResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -160,5 +162,15 @@ class InboxResolver extends ModelResolver implements ResolvesRecordsContract
         $members = InboxMembers::of([ActorReference::forAgent($agent->parent_agent_id), ActorReference::of($agent)]);
 
         return Option::fromValue($query->addressedTo($members)->first());
+    }
+
+    /**
+     * The named inboxes on this id page, oldest first.
+     *
+     * @return ScopedRecords<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>>
+     */
+    protected static function scopeNamedOnPage(IdListPage $page): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->named()->oldestFirst()->onIdPage($page));
     }
 }

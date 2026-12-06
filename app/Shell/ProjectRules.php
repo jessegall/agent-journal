@@ -6,9 +6,12 @@ namespace App\Shell;
 
 use App\Access\Exceptions\ClassificationUnavailable;
 use App\Actors\Contracts\AgentTextRenderer;
+use App\Resolvers\Shell\ClassificationRuleResolver;
+use App\Resolvers\Shell\ModuleRuleBundleResolver;
 use App\Shell\Models\ClassificationRule;
 use App\Shell\Models\ModuleRuleBundle;
 use App\Shell\Models\RuleRevision;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Database\QueryException;
 
 /**
@@ -17,7 +20,13 @@ use Illuminate\Database\QueryException;
  */
 final readonly class ProjectRules
 {
-    public function __construct(private AgentTextRenderer $texts) {}
+    public function __construct(
+        private AgentTextRenderer $texts,
+        #[Resolver]
+        private ClassificationRuleResolver $classificationRuleResolver,
+        #[Resolver]
+        private ModuleRuleBundleResolver $moduleRuleBundleResolver,
+    ) {}
 
     /**
      * @return list<RuleRevision>
@@ -27,12 +36,8 @@ final readonly class ProjectRules
     public function activeRevisions(): array
     {
         try {
-            $revisions = ClassificationRule::query()
-                ->active()
-                ->withActiveRevision()
-                ->limit(1_000)
-                ->get()
-                ->map(fn (ClassificationRule $rule) => $rule->activeRevision);
+            $rules = $this->classificationRuleResolver->activeWithRevision(1_000)->many()->resolve();
+            $revisions = $rules->map(fn (ClassificationRule $rule) => $rule->activeRevision);
 
             return array_values($revisions->all());
         } catch (QueryException $failure) {
@@ -49,7 +54,7 @@ final readonly class ProjectRules
     {
         try {
             return array_values(
-                ModuleRuleBundle::query()->limit(500)->get()->all(),
+                $this->moduleRuleBundleResolver->atMost(500)->many()->resolve()->all(),
             );
         } catch (QueryException $failure) {
             throw ClassificationUnavailable::storeFailed($failure, $this->texts);

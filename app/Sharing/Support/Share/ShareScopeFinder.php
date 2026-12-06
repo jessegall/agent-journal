@@ -10,12 +10,15 @@ use App\Records\Contracts\ShareRecordProvider;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Records\Exceptions\ShareBudgetExceeded;
 use App\Records\Models\Link;
+use App\Resolvers\Records\LinkResolver;
 use App\Sharing\Exceptions\ShareScopeTooLarge;
 use App\Sharing\Exceptions\UnknownShareRecordType;
 use App\Support\Data\RecordIdentity;
+use App\Support\Resolver\Attributes\Resolver;
 use App\Support\ShareRecordCard;
 use App\Support\ShareSelection;
 use App\Support\ShareTargetRequest;
+use Illuminate\Support\Collection;
 
 /**
  * Finds what a share of a root could include for the owner's preview: the root's card, then the records linked to it,
@@ -29,6 +32,8 @@ final readonly class ShareScopeFinder
     public function __construct(
         private ShareRecordRegistry $records,
         private CurrentProject $selections,
+        #[Resolver]
+        private LinkResolver $linkResolver,
     ) {}
 
     /**
@@ -119,10 +124,7 @@ final readonly class ShareScopeFinder
         array $seen,
     ): array {
         $links = $budget->run(
-            fn () => Link::query()->touchingKey(
-                $source->type,
-                $source->id,
-            )->oldestFirst()->limit($budget->mostLinks + 1)->get(),
+            fn () => $this->touchingLinks($source, $budget->mostLinks + 1),
         );
 
         $budget->chargeLinks($links->count());
@@ -188,5 +190,15 @@ final readonly class ShareScopeFinder
     private function key(RecordIdentity $record): string
     {
         return "{$record->type}:{$record->id}";
+    }
+
+    /**
+     * The links that touch the source, oldest first, at most this many.
+     *
+     * @return Collection<int, Link>
+     */
+    private function touchingLinks(RecordIdentity $source, int $limit): Collection
+    {
+        return $this->linkResolver->touchingKeyOldest($source->type, $source->id, $limit)->many()->resolve();
     }
 }

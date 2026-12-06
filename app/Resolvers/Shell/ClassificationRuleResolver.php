@@ -32,6 +32,7 @@ use PhpOption\Option;
  *
  * @method static ScopedRecords<ClassificationRule, ClassificationRuleResolver<ClassificationRule> & RecordResolver<ClassificationRule>, ClassificationRuleResolver<Option<ClassificationRule>> & OptionResolver<ClassificationRule>, ClassificationRuleResolver<Collection<int, ClassificationRule>> & CollectionResolver<ClassificationRule>, ClassificationRuleResolver<LengthAwarePaginator<int, ClassificationRule>> & PaginatorResolver<ClassificationRule>> forRule(Project $project, ShellRule $rule)
  * @method static ScopedRecords<ClassificationRule, ClassificationRuleResolver<ClassificationRule> & RecordResolver<ClassificationRule>, ClassificationRuleResolver<Option<ClassificationRule>> & OptionResolver<ClassificationRule>, ClassificationRuleResolver<Collection<int, ClassificationRule>> & CollectionResolver<ClassificationRule>, ClassificationRuleResolver<LengthAwarePaginator<int, ClassificationRule>> & PaginatorResolver<ClassificationRule>> withProjectById(string $id)
+ * @method static ScopedRecords<ClassificationRule, ClassificationRuleResolver<ClassificationRule> & RecordResolver<ClassificationRule>, ClassificationRuleResolver<Option<ClassificationRule>> & OptionResolver<ClassificationRule>, ClassificationRuleResolver<Collection<int, ClassificationRule>> & CollectionResolver<ClassificationRule>, ClassificationRuleResolver<LengthAwarePaginator<int, ClassificationRule>> & PaginatorResolver<ClassificationRule>> activeWithRevision(int $limit)
  */
 class ClassificationRuleResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -58,5 +59,15 @@ class ClassificationRuleResolver extends ModelResolver implements ResolvesRecord
     protected static function scopeWithProjectById(string $id): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withProject()->whereKey($id));
+    }
+
+    /**
+     * The active rules with their active revisions, at most this many.
+     *
+     * @return ScopedRecords<ClassificationRule, ClassificationRuleResolver<ClassificationRule> & RecordResolver<ClassificationRule>, ClassificationRuleResolver<Option<ClassificationRule>> & OptionResolver<ClassificationRule>, ClassificationRuleResolver<Collection<int, ClassificationRule>> & CollectionResolver<ClassificationRule>, ClassificationRuleResolver<LengthAwarePaginator<int, ClassificationRule>> & PaginatorResolver<ClassificationRule>>
+     */
+    protected static function scopeActiveWithRevision(int $limit): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->active()->withActiveRevision()->limit($limit));
     }
 }

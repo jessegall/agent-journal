@@ -19,6 +19,7 @@ use App\Processes\Models\SegmentRun;
 use App\Processes\RunOutcomes;
 use App\Processes\Support\Reads\Contracts\OutputRecorder;
 use App\Resolvers\Processes\ProcessEventResolver;
+use App\Resolvers\Processes\SegmentRunResolver;
 use Carbon\CarbonImmutable;
 use PhpOption\Option;
 
@@ -181,11 +182,11 @@ final class RunEvents implements RunEventsContract
 
     private function segment(SegmentKey $segment): SegmentRun
     {
-        return $this->segments[$segment->name()] ??= SegmentRun::query()
-            ->ofProcessRun($this->run->id)
-            ->atNode($segment->node)
-            ->withAttempt($segment->attempt)
-            ->firstOrFail();
+        return $this->segments[$segment->name()] ??= SegmentRunResolver::ofRunAt(
+            $this->run->id,
+            $segment->node,
+            $segment->attempt,
+        )->one()->resolve();
     }
 
     /**

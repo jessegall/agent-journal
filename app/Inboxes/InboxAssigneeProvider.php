@@ -70,11 +70,7 @@ final readonly class InboxAssigneeProvider implements AssigneeProvider
     {
         $this->actors->actor();
 
-        $inboxes = Inbox::query()->named()
-            ->when($page->afterId !== null, fn ($query) => $query->where('id', '>', $page->afterId))
-            ->oldestFirst()
-            ->limit($page->limit + 1)
-            ->get();
+        $inboxes = $this->inboxResolver->namedOnPage($page)->many()->resolve();
 
         $shown = $inboxes->take($page->limit);
 
