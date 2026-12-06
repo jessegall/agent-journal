@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture;
+
+use Tests\Architecture\Support\CommandResultTypeScan;
+use Tests\Support\ScanCache\DomainFiles;
+use Tests\Support\ScanCache\ScanCache;
+use Tests\Support\TimeLimits\TimeLimit;
+
+/**
+ * Every command declares its result type in @extends <Base>Command<TResult>, and no command or handler result holds
+ * null: a result that can be missing is an Option of the value, so every caller of the bus handles its absence.
+ */
+#[TimeLimit(seconds: 30, reason: 'It parses every PHP file of the app and the domains.')]
+final class CommandResultTypesTest extends TestCase
+{
+    private const string FIXTURES = 'tests/Fixtures/CommandResultTypes';
+
+    public function test_an_undeclared_result_a_nullable_result_and_a_nullable_handler_are_found(): void
+    {
+        $found = self::faultsIn([base_path(self::FIXTURES)]);
+
+        $this->assertSame([
+            self::FIXTURES.'/Commands/Find/FindNoteCommand.php:14 '.CommandResultTypeScan::NULLABLE_RESULT,
+            self::FIXTURES.'/Commands/Find/FindNoteHandler.php:12 '.CommandResultTypeScan::NULLABLE_HANDLER,
+            self::FIXTURES.'/Commands/Lose/LoseNoteCommand.php:9 '.CommandResultTypeScan::UNDECLARED,
+        ], $found);
+    }
+
+    public function test_every_command_declares_a_result_that_holds_no_null(): void
+    {
+        $this->assertNoResults(self::faultsIn([app_path(), ...DomainFiles::domainCode()]));
+    }
+
+    /**
+     * @param  list<string>  $folders
+     * @return list<string>
+     */
+    private static function faultsIn(array $folders): array
+    {
+        $found = [];
+
+        foreach (ScanCache::findingsInFolders(new CommandResultTypeScan(), $folders) as $path => $faults) {
+            $relative = ltrim(str_replace(base_path(), '', $path), '/');
+
+            foreach ($faults as $fault) {
+                $found[] = "{$relative}:{$fault['line']} {$fault['fault']}";
+            }
+        }
+
+        sort($found);
+
+        return $found;
+    }
+}

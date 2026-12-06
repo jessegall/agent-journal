@@ -1,0 +1,114 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use PhpParser\Node;
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
+
+/**
+ * The result type faults of a file's commands and handlers: a command that declares no result type in its
+ *
+ * @extends <Base>Command<TResult> tag, a declared result that holds null beside a value, and a handler whose
+ * handle() may return null instead of an Option.
+ *
+ * @implements FileScan<array{line: int, fault: string}>
+ */
+final readonly class CommandResultTypeScan implements FileScan
+{
+    public const string UNDECLARED = 'declares no result type: add @extends <Base>Command<TResult>';
+
+    public const string NULLABLE_RESULT = 'declares a result that holds null: declare the value and return an Option';
+
+    public const string NULLABLE_HANDLER = 'handle() may return null: return an Option of the value';
+
+    public function key(): string
+    {
+        return 'command-result-types-1';
+    }
+
+    public function resultsIn(ParsedFile $file): array
+    {
+        $found = [];
+
+        foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
+            array_push($found, ...self::faultsOf($class));
+        }
+
+        return $found;
+    }
+
+    /**
+     * @return list<array{line: int, fault: string}>
+     */
+    private static function faultsOf(Class_ $class): array
+    {
+        $name = $class->name?->toString() ?? '';
+
+        if (str_ends_with($name, 'Handler')) {
+            return self::handlerFaults($class);
+        }
+
+        if (! str_ends_with($name, 'Command') || $class->isAbstract() || ! self::isBusCommand($class)) {
+            return [];
+        }
+
+        $comment = $class->getDocComment()?->getText() ?? '';
+
+        if (preg_match('/@extends\s+\w*Command<(.+)>/', $comment, $tag) !== 1) {
+            return [['line' => $class->getStartLine(), 'fault' => self::UNDECLARED]];
+        }
+
+        $types = array_map(trim(...), explode('|', $tag[1]));
+        $holdsNull = count($types) > 1 && in_array('null', $types, true);
+
+        return $holdsNull ? [['line' => $class->getStartLine(), 'fault' => self::NULLABLE_RESULT]] : [];
+    }
+
+    /**
+     * @return list<array{line: int, fault: string}>
+     */
+    private static function handlerFaults(Class_ $class): array
+    {
+        $handle = $class->getMethod('handle');
+
+        if (! $handle instanceof ClassMethod || ! self::mayReturnNull($handle->returnType)) {
+            return [];
+        }
+
+        return [['line' => $handle->getStartLine(), 'fault' => self::NULLABLE_HANDLER]];
+    }
+
+    private static function mayReturnNull(Node|null $type): bool
+    {
+        if ($type instanceof Node\NullableType) {
+            return true;
+        }
+
+        if (! $type instanceof Node\UnionType) {
+            return false;
+        }
+
+        return array_any($type->types, self::isNull(...));
+    }
+
+    private static function isNull(Node $type): bool
+    {
+        return $type instanceof Node\Identifier && $type->toLowerString() === 'null';
+    }
+
+    /**
+     * A class that extends Command or a domain's base command, never a console command.
+     */
+    private static function isBusCommand(Class_ $class): bool
+    {
+        $parent = $class->extends?->toString() ?? '';
+
+        return str_ends_with($parent, 'Command') && ! str_starts_with($parent, 'Illuminate\\');
+    }
+}
