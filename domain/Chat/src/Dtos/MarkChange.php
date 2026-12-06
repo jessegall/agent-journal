@@ -30,10 +30,10 @@ final class MarkChange extends Dto
         public readonly ChangeOrigin $origin,
         public readonly FactAddress $address,
         public readonly RecordIdentity $source,
-        public readonly int $version,
-        public readonly string $firstVisibleAt,
         public readonly MarkSnapshot $snapshot,
         public readonly MarkPosition $position,
+        public readonly string $firstVisibleAt,
+        public readonly int $version,
     ) {}
 
     /**
@@ -59,7 +59,7 @@ final class MarkChange extends Dto
     {
         $source = new RecordIdentity(self::OCCURRENCE_TYPE, $origin->occurrenceId);
 
-        return new self($origin, $address, $source, 1, $origin->at, $snapshot, MarkPosition::Line);
+        return new self($origin, $address, $source, $snapshot, MarkPosition::Line, $origin->at, 1);
     }
 
     /**
@@ -75,7 +75,7 @@ final class MarkChange extends Dto
     ): self {
         $shownAt = $firstVisibleAt->toIso8601ZuluString('microsecond');
 
-        return new self($origin, $address, $source, $revision, $shownAt, $view, MarkPosition::Docked);
+        return new self($origin, $address, $source, $view, MarkPosition::Docked, $shownAt, $revision);
     }
 
     /**

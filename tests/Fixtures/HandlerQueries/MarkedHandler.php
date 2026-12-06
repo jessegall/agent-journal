@@ -7,6 +7,7 @@ namespace Tests\Fixtures\HandlerQueries;
 use App\Bus\Attributes\QueriesModelDirectly;
 use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Models\Inbox;
+use App\Support\Eloquent\JournalBuilder;
 
 /**
  * A handler marked as still starting a query itself.
@@ -14,8 +15,11 @@ use App\Inboxes\Models\Inbox;
 #[QueriesModelDirectly]
 final class MarkedHandler implements CommandHandler
 {
-    public function startByQuery(): void
+    /**
+     * @return JournalBuilder<Inbox>
+     */
+    public function startByQuery(): JournalBuilder
     {
-        Inbox::query();
+        return Inbox::query();
     }
 }

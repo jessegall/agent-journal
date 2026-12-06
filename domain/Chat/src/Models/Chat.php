@@ -37,6 +37,14 @@ final class Chat extends Inbox implements RootModel
     // ----------[ Getters ]----------
 
     /**
+     * The inbox's own relationships, such as its members, keep naming it as the inbox it is.
+     */
+    public function getForeignKey(): string
+    {
+        return 'inbox_id';
+    }
+
+    /**
      * The entry that docks the source in this chat, none when it is not docked here.
      *
      * @return Option<DockEntry>
