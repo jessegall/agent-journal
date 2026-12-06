@@ -12,6 +12,7 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\SessionSwitchResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\AgentSessionService;
+use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionTokenService;
 use App\Support\Lifecycle\AgentLockService;
 use App\Support\Resolver\Attributes\Resolver;
@@ -49,8 +50,8 @@ final readonly class FinishSessionStopHandler implements CommandHandler
 
     private function finishDeparture(AgentSession $session): void
     {
-        $turn = $this->sessionTurnResolver->liveOf($session->id)->optional()->resolve()->getOrElse(null);
-        $turn?->exit();
+        $turn = $this->sessionTurnResolver->liveOf($session->id)->optional()->resolve();
+        $turn->forAll(static fn (SessionTurn $live) => $live->exit());
         $this->projects->release($session);
         $this->sessions->end($session);
 

@@ -145,9 +145,11 @@ final readonly class AgentContainerService
      */
     public function stop(AgentSession $session): void
     {
-        $turn = $this->sessionTurnResolver->liveOf($session->id)->optional()->resolve()->getOrElse(null);
+        $live = $this->sessionTurnResolver->liveOf($session->id)->optional()->resolve();
+        $launching = $live->filter(self::isLaunchingWithoutContainer(...));
 
-        if ($turn !== null && $turn->launch_claimed_at !== null && $turn->container_id === null) {
+        if ($launching->isDefined()) {
+            $turn = $launching->get();
             $found = $this->docker->inspectNamed($turn->container_name);
 
             if ($found !== null && $found->hasLabel(self::TURN_LABEL, $turn->id)) {
@@ -554,5 +556,13 @@ final readonly class AgentContainerService
     private static function mountDigestOf(ProjectMountConfiguration $project): string
     {
         return $project->mountDigest();
+    }
+
+    /**
+     * Whether the turn claimed its launch but has no container recorded yet.
+     */
+    private static function isLaunchingWithoutContainer(SessionTurn $turn): bool
+    {
+        return $turn->launch_claimed_at !== null && $turn->container_id === null;
     }
 }

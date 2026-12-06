@@ -12,6 +12,7 @@ use App\Resolvers\Processes\ProcessOutputResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
+use PhpOption\Option;
 
 /**
  * Under the run's lock: a run already numbered answers its number again, a run that ended first answers none, and
@@ -37,10 +38,11 @@ final readonly class MoveOutputHandler implements CommandHandler
             throw MoveRefused::ofAnotherActor($run->id);
         }
 
-        $numbered = $this->processOutputResolver->ofRun($run->id)->optional()->resolve()->getOrElse(null);
+        $numbered = $this->processOutputResolver->ofRun($run->id)->optional()->resolve();
+        $movedOn = $numbered->filter(static fn (ProcessOutput $output) => $output->hasMovedOn());
 
-        if ($numbered !== null && $numbered->hasMovedOn()) {
-            return $numbered->number;
+        if ($movedOn->isDefined()) {
+            return $movedOn->get()->number;
         }
 
         if ($run->lifecycle->isFinal()) {
@@ -52,9 +54,12 @@ final readonly class MoveOutputHandler implements CommandHandler
         return $this->moveNumberedOutput($run, $numbered);
     }
 
-    private function moveNumberedOutput(ProcessRun $run, ProcessOutput|null $numbered): int
+    /**
+     * @param  Option<ProcessOutput>  $numbered
+     */
+    private function moveNumberedOutput(ProcessRun $run, Option $numbered): int
     {
-        $output = $numbered ?? ProcessOutput::create($run);
+        $output = $numbered->getOrCall(static fn () => ProcessOutput::create($run));
         $output->moveOn($run->foreground_seconds);
 
         return $output->number;

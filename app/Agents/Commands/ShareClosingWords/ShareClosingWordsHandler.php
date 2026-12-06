@@ -11,6 +11,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Models\Message;
 use App\Profiles\Jobs\StopIdleScriptEditor;
+use App\Profiles\Models\ScriptEditorBinding;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
@@ -62,9 +63,9 @@ final readonly class ShareClosingWordsHandler implements CommandHandler
      */
     private function replyWith(TaggedReply $reply, Agent $agent): Generator
     {
-        $binding = $this->scriptEditorBindingResolver->forInbox($reply->inboxId)->optional()->resolve()->getOrElse(null);
+        $binding = $this->scriptEditorBindingResolver->forInbox($reply->inboxId)->optional()->resolve();
 
-        if ($binding !== null && ($binding->agent_id !== $agent->id || $binding->removed_at !== null)) {
+        if ($binding->filter(fn (ScriptEditorBinding $held) => ! $this->isBoundTo($held, $agent))->isDefined()) {
             return;
         }
 
@@ -74,9 +75,17 @@ final readonly class ShareClosingWordsHandler implements CommandHandler
 
         yield new SendMessageCommand($reply->inboxId, $reply->body, $reply->messageNumber);
 
-        if ($binding !== null) {
-            $binding->admitMessage($this->clock->now());
-            $this->jobs->dispatch(new StopIdleScriptEditor($binding->id, $binding->generation)->delay($binding->due_at));
-        }
+        $binding->forAll($this->admitClosingWords(...));
+    }
+
+    private function isBoundTo(ScriptEditorBinding $binding, Agent $agent): bool
+    {
+        return $binding->agent_id === $agent->id && $binding->removed_at === null;
+    }
+
+    private function admitClosingWords(ScriptEditorBinding $binding): void
+    {
+        $binding->admitMessage($this->clock->now());
+        $this->jobs->dispatch(new StopIdleScriptEditor($binding->id, $binding->generation)->delay($binding->due_at));
     }
 }
