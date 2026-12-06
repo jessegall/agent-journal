@@ -30,6 +30,9 @@ use PhpOption\Option;
  */
 final readonly class AssignmentStorage implements AssignmentStorageContract
 {
+    /**
+     * @param  AssignmentRecordResolver<AssignmentRecord>  $record
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

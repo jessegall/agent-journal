@@ -8,6 +8,7 @@ use App\Access\Contracts\SharePolicy;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Exceptions\GatewayNotSetUp;
+use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareInstallation;
 use App\Sharing\Support\ShareGatewayRegistry;
 use App\Support\Resolver\Attributes\Locked;
@@ -18,6 +19,9 @@ use App\Support\Resolver\Attributes\Locked;
  */
 final readonly class SetDefaultShareGatewayHandler extends SharingCommandHandler
 {
+    /**
+     * @param  ShareGatewayConfigurationResolver<ShareGatewayConfiguration>  $configuration
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

@@ -10,6 +10,7 @@ use App\Messages\Models\Message;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Sessions\Enums\StartRefusalType;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 
@@ -27,6 +28,7 @@ final readonly class FailDeliveriesHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
+        #[Bind]
         private AgentResolver $agent,
 
         #[Resolver]

@@ -20,7 +20,7 @@ final readonly class CancelScriptTestHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('runId'), Locked]
+        #[Bind, Locked]
         private ScriptTestRunResolver $run,
 
     ) {}

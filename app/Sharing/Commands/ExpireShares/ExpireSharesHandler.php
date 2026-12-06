@@ -6,6 +6,7 @@ namespace App\Sharing\Commands\ExpireShares;
 
 use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
+use App\Sharing\Models\Share;
 use App\Sharing\Support\ShareEnding;
 use App\Sharing\Support\ShareExpiry;
 use App\Support\Resolver\Attributes\Locked;
@@ -14,6 +15,9 @@ final readonly class ExpireSharesHandler extends SharingCommandHandler
 {
     private const int MOST_PER_RUN = 100;
 
+    /**
+     * @param  ShareResolver<Share>  $share
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

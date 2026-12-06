@@ -41,7 +41,7 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('requestId')]
+        #[Bind]
         private ShellRequestResolver $request,
 
         #[Resolver]

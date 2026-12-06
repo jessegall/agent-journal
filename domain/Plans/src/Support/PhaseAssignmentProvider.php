@@ -25,6 +25,9 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final readonly class PhaseAssignmentProvider implements AssignableProvider
 {
+    /**
+     * @param  PhaseResolver<Phase>  $assignablePhases
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

@@ -22,6 +22,9 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class ReopenSharedGatewaysHandler extends SharingCommandHandler
 {
+    /**
+     * @param  ShareGatewayConfigurationResolver<ShareGatewayConfiguration>  $configuration
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

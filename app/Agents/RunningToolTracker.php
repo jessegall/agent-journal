@@ -16,6 +16,9 @@ use App\Support\Resolver\Attributes\Locked;
  */
 final readonly class RunningToolTracker implements RunningToolsContract
 {
+    /**
+     * @param  AgentRunningToolResolver<AgentRunningTool>  $tool
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

@@ -20,7 +20,7 @@ final readonly class RestartSetupHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('runId'), Locked]
+        #[Bind, Locked]
         private SetupRunResolver $run,
 
         // ----------[ Dependencies ]----------

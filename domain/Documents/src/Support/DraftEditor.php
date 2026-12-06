@@ -23,6 +23,9 @@ final readonly class DraftEditor
 {
     use RefusesOtherDrafts;
 
+    /**
+     * @param  DocumentResolver<Document>  $document
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

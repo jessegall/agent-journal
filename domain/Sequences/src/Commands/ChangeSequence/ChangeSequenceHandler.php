@@ -20,7 +20,7 @@ final readonly class ChangeSequenceHandler extends SequenceCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind(Bind::ONE), Locked]
+        #[Bind, Locked]
         private SequenceResolver $sequence,
 
     ) {}

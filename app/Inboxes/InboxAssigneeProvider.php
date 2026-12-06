@@ -21,6 +21,9 @@ use App\Support\Resolver\Attributes\Locked;
  */
 final readonly class InboxAssigneeProvider implements AssigneeProvider
 {
+    /**
+     * @param  InboxResolver<Inbox>  $inbox
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

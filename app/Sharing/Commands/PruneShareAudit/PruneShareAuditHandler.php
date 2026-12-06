@@ -23,6 +23,9 @@ final readonly class PruneShareAuditHandler extends SharingCommandHandler
 {
     private const int MOST_PER_RUN = 100;
 
+    /**
+     * @param  ShareAuditResolver<ShareAudit>  $audit
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\RecordHeartbeat;
 
 use App\Agents\Concerns\RefusesUnusableSessions;
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Resolver\Attributes\Locked;
@@ -17,6 +18,9 @@ final readonly class RecordHeartbeatHandler implements CommandHandler
 {
     use RefusesUnusableSessions;
 
+    /**
+     * @param  AgentSessionResolver<AgentSession>  $session
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

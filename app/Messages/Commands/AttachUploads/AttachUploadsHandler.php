@@ -15,6 +15,9 @@ use App\Support\Resolver\Attributes\Locked;
  */
 final readonly class AttachUploadsHandler implements CommandHandler
 {
+    /**
+     * @param  UploadResolver<Upload>  $upload
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

@@ -14,6 +14,7 @@ use App\Drivers\DriverService;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Jobs\StopIdleScriptEditor;
+use App\Profiles\Models\Profile;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Profiles\ProfileResolver;
@@ -28,6 +29,10 @@ use Illuminate\Contracts\Bus\Dispatcher;
 #[AtomicChildren('An editor agent and its private chat are recorded together.')]
 final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
 {
+    /**
+     * @param  ScriptEditorBindingResolver<ScriptEditorBinding>  $binding
+     * @param  ProfileResolver<Profile>  $profile
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

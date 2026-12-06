@@ -23,6 +23,9 @@ use Domain\Tasks\Contracts\TaskStateEvent;
 #[InCommandTransaction]
 final readonly class CountPhaseTaskState implements Listener
 {
+    /**
+     * @param  PlanResolver<Plan>  $plan
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

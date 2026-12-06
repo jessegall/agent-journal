@@ -21,7 +21,7 @@ final readonly class CloseTerminalTurnHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('sessionId'), Locked]
+        #[Bind, Locked]
         private AgentSessionResolver $session,
 
         #[Resolver]

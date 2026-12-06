@@ -32,7 +32,7 @@ final readonly class AnswerQuestionHandler extends QuestionCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind(Bind::ONE), Locked]
+        #[Bind, Locked]
         private QuestionResolver $question,
 
         #[Resolver]

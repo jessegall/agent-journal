@@ -20,7 +20,7 @@ final readonly class WatchSignInHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('attemptId'), Locked]
+        #[Bind, Locked]
         private SignInAttemptResolver $attempt,
 
         // ----------[ Dependencies ]----------

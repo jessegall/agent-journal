@@ -28,6 +28,10 @@ use PhpOption\Some;
 #[AtomicChildren('A mark and the chat line that shows it commit together.')]
 final readonly class ProjectChatMarkHandler extends ChatCommandHandler
 {
+    /**
+     * @param  ActivityMarkResolver<ActivityMark>  $mark
+     * @param  InboxResolver<Inbox>  $inbox
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

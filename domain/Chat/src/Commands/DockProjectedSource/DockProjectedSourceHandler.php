@@ -22,6 +22,7 @@ final readonly class DockProjectedSourceHandler extends ChatCommandHandler
 {
     /**
      * @param  InboxResolver<Inbox>  $inbox
+     * @param  DockEntryResolver<DockEntry>  $entry
      */
     public function __construct(
 

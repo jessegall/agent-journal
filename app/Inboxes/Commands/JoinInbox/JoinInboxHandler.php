@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\InboxMembershipService;
 use App\Inboxes\Models\InboxMember;
 use App\Resolvers\Inboxes\InboxMemberResolver;
-use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\ActorScope;
 use App\Support\Resolver\Scopes\EntryValue;
@@ -37,7 +37,7 @@ final readonly class JoinInboxHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind(Bind::OPTIONAL)]
+        #[Resolve(Resolve::OPTIONAL)]
         private InboxMemberResolver $member,
 
         // ----------[ Dependencies ]----------

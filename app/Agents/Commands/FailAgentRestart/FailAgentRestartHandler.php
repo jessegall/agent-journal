@@ -37,10 +37,10 @@ final readonly class FailAgentRestartHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind(Bind::ONE), Locked]
+        #[Bind, Locked]
         private AgentResolver $agent,
 
-        #[Bind('restartId'), Locked]
+        #[Bind, Locked]
         private AgentRestartResolver $restart,
 
         // ----------[ Dependencies ]----------

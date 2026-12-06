@@ -23,6 +23,9 @@ use App\Support\Resolver\Attributes\Resolver;
  */
 final readonly class StartSampleHandler implements CommandHandler
 {
+    /**
+     * @param  ShellRequestResolver<ShellRequest>  $request
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

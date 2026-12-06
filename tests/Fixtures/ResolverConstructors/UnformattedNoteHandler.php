@@ -17,7 +17,7 @@ final readonly class UnformattedNoteHandler
     public function __construct(
         private string $title,
         #[Locked]
-        #[Bind(Bind::ONE)]
+        #[Bind]
         private NoteRecordResolver $pendingNote,
     ) {}
 

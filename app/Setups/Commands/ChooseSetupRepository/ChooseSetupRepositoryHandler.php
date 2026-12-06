@@ -25,7 +25,7 @@ final readonly class ChooseSetupRepositoryHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('runId'), Locked]
+        #[Bind, Locked]
         private SetupRunResolver $run,
 
         // ----------[ Dependencies ]----------

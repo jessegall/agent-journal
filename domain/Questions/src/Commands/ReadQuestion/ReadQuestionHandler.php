@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Questions\Commands\ReadQuestion;
 
 use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\EntryValue;
 use Carbon\CarbonImmutable;
@@ -39,9 +40,10 @@ final readonly class ReadQuestionHandler extends QuestionCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind(Bind::OPTIONAL)]
+        #[Resolve(Resolve::OPTIONAL)]
         private QuestionAnswerNoticeResolver $notice,
 
+        #[Bind]
         private QuestionResolver $question,
 
     ) {}

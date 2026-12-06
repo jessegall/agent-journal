@@ -26,6 +26,9 @@ use Illuminate\Contracts\Bus\Dispatcher;
 #[AtomicChildren('A message and the files sent with it are kept together or not at all.')]
 final readonly class PostChatMessageHandler extends ChatCommandHandler
 {
+    /**
+     * @param  ScriptEditorBindingResolver<ScriptEditorBinding>  $binding
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

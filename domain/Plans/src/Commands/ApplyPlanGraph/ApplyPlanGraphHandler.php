@@ -36,7 +36,7 @@ final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind(Bind::ONE), Locked]
+        #[Bind, Locked]
         private PlanResolver $plan,
 
         #[Resolver]

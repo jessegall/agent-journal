@@ -32,7 +32,7 @@ final readonly class DockRestartHandler extends ChatCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('restartId'), Locked]
+        #[Bind, Locked]
         private AgentRestartResolver $restart,
 
         // ----------[ Dependencies ]----------

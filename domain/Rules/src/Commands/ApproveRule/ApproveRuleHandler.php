@@ -22,7 +22,7 @@ final readonly class ApproveRuleHandler extends RuleCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind(Bind::ONE), Locked]
+        #[Bind, Locked]
         private RuleResolver $rule,
 
     ) {}

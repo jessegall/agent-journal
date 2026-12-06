@@ -8,6 +8,8 @@ use App\Resolvers\Sharing\ShareGatewayEndpointResolver;
 use App\Resolvers\Sharing\ShareGatewayOperationResolver;
 use App\Sharing\Enums\GatewayEndpointStatus;
 use App\Sharing\Exceptions\GatewayRunStale;
+use App\Sharing\Models\ShareGatewayEndpoint;
+use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Models\ShareInstallation;
 use App\Support\Resolver\Attributes\Locked;
 
@@ -18,6 +20,10 @@ use App\Support\Resolver\Attributes\Locked;
  */
 final readonly class GatewayRunHolder
 {
+    /**
+     * @param  ShareGatewayEndpointResolver<ShareGatewayEndpoint>  $endpoint
+     * @param  ShareGatewayOperationResolver<ShareGatewayOperation>  $operation
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

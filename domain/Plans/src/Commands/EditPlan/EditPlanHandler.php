@@ -7,11 +7,15 @@ namespace Domain\Plans\Commands\EditPlan;
 use App\Support\Resolver\Attributes\Locked;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PlanRevisionChanged;
+use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Plans\Support\Plan\PlanReviewCheck;
 
 final readonly class EditPlanHandler extends PlanCommandHandler
 {
+    /**
+     * @param  PlanResolver<Plan>  $plan
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

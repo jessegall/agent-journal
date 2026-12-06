@@ -9,12 +9,16 @@ use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PlanRevisionChanged;
 use Domain\Plans\Exceptions\PlanUnfinishedTaskRefusal;
+use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PhaseTaskResolver;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Tasks\Contracts\TaskProgressCounter;
 
 final readonly class FinishPlanHandler extends PlanCommandHandler
 {
+    /**
+     * @param  PlanResolver<Plan>  $plan
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

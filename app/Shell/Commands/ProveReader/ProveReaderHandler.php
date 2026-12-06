@@ -23,6 +23,7 @@ use App\Shell\Exceptions\ReaderProofFailed;
 use App\Shell\Exceptions\ReaderProposalRefused;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Models\ClassificationRule;
+use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Attributes\Locked;
@@ -37,6 +38,10 @@ use Generator;
 #[AtomicChildren('A proof that approves its reader includes the approval.')]
 final readonly class ProveReaderHandler implements CommandHandler
 {
+    /**
+     * @param  ShellRequestResolver<ShellRequest>  $request
+     * @param  RuleProposalResolver<RuleProposal>  $proposal
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

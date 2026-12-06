@@ -35,6 +35,9 @@ use App\Support\Storage\SettingsDocument;
  */
 final readonly class SettingsWriter
 {
+    /**
+     * @param  SettingsRecordResolver<SettingsRecord>  $record
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

@@ -24,6 +24,9 @@ use Generator;
  */
 final readonly class RecoverDraftHandler extends DocumentCommandHandler
 {
+    /**
+     * @param  DocumentResolver<Document>  $document
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

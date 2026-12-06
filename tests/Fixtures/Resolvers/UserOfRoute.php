@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Resolvers;
 
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Delegates\OneResolver;
-use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Resolve;
 use App\Access\Models\User;
 use App\Resolvers\Access\UserResolver;
 use App\Support\Resolver\Attributes\Resolver;
@@ -19,7 +19,7 @@ final readonly class UserOfRoute
     /**
      * @param  UserResolver<User>  $user
      */
-    public function __construct(#[Bind(Bind::ONE)] #[Resolver] private UserResolver $user) {}
+    public function __construct(#[Resolve(Resolve::ONE)] #[Resolver] private UserResolver $user) {}
 
     public function name(): string
     {

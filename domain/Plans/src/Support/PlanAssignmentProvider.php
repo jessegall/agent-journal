@@ -23,6 +23,9 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final readonly class PlanAssignmentProvider implements AssignableProvider
 {
+    /**
+     * @param  PlanResolver<Plan>  $assignablePlans
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

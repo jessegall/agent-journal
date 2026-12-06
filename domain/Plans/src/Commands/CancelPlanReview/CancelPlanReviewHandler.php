@@ -23,7 +23,7 @@ final readonly class CancelPlanReviewHandler extends PlanCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind(Bind::ONE), Locked]
+        #[Bind, Locked]
         private PlanResolver $plan,
 
         #[Resolver]

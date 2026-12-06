@@ -29,6 +29,9 @@ use PhpOption\Some;
  */
 final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
 {
+    /**
+     * @param  ShareGatewayEndpointResolver<ShareGatewayEndpoint>  $endpoint
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

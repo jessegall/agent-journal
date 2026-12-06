@@ -15,6 +15,9 @@ use App\Support\Time\Contracts\ServerClock;
 
 final readonly class RecordReplyDeliveryHandler implements CommandHandler
 {
+    /**
+     * @param  MessageHandlingResolver<MessageHandling>  $handling
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

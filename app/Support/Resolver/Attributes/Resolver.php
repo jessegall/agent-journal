@@ -21,7 +21,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 
 /**
- * Gives a constructor parameter its resolver. A model resolver marked #[Bind], such as UserResolver, reads
+ * Gives a constructor parameter its resolver. A model resolver marked #[Resolve], such as UserResolver, reads
  * through that delegate the route value of the parameter's name (or of `route`) or a scope (`scope`); one typed as a
  * resolver class, such as AuthenticatedUserResolver, is made.
  *
@@ -87,13 +87,13 @@ class Resolver extends AbstractResolver implements ContextualAttribute
              * @var class-string<ModelResolver<mixed, Model>> $target isTargetResolver has just checked it
              */
             $target = $type->name();
-            $bound = $this->parameter->attributes(Bind::class)->first();
+            $named = $this->parameter->attributes(Resolve::class)->first();
 
-            if ($bound->isEmpty()) {
+            if ($named->isEmpty()) {
                 return $target::injected(ModelResolverConfiguration::unlocked());
             }
 
-            return $target::delegateTo($this->delegateOf($bound->get()->delegate));
+            return $target::delegateTo($this->delegateOf($named->get()->delegate));
         }
 
         if ($type->namesClass() && Reflector::extendsType($type->name(), ResolverContract::class)) {

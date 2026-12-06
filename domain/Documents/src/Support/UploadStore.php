@@ -23,6 +23,9 @@ final readonly class UploadStore
 {
     private const int ACTIVE_UPLOADS = 4;
 
+    /**
+     * @param  TextUploadResolver<TextUpload>  $upload
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

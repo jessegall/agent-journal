@@ -22,6 +22,9 @@ use Domain\Tasks\Events\TaskDescribed;
 #[InCommandTransaction]
 final readonly class RefuseTaskChangeUnderReview implements Listener
 {
+    /**
+     * @param  PlanResolver<Plan>  $plan
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

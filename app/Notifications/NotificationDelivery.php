@@ -23,6 +23,9 @@ use App\Support\Resolver\Attributes\Locked;
  */
 final readonly class NotificationDelivery implements NotificationDeliveryContract
 {
+    /**
+     * @param  NotificationScopeResolver<NotificationScope>  $scope
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

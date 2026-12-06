@@ -23,6 +23,9 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final readonly class TaskAssignmentProvider implements AssignableProvider
 {
+    /**
+     * @param  TaskResolver<Task>  $assignableTasks
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

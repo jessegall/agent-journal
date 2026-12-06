@@ -7,11 +7,15 @@ namespace Domain\Tasks\Commands\RefreshTaskWait;
 use App\Projects\Exceptions\ModelMissing;
 use App\Support\Resolver\Attributes\Locked;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
+use Domain\Tasks\Models\TaskStartWait;
 use Domain\Tasks\Resolvers\TaskStartWaitResolver;
 use Domain\Tasks\Support\TaskStartWaitService;
 
 final readonly class RefreshTaskWaitHandler extends TaskCommandHandler
 {
+    /**
+     * @param  TaskStartWaitResolver<TaskStartWait>  $wait
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

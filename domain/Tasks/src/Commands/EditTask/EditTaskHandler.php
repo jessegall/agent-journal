@@ -21,7 +21,7 @@ final readonly class EditTaskHandler extends TaskCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind(Bind::ONE), Locked]
+        #[Bind, Locked]
         private TaskResolver $task,
 
     ) {}

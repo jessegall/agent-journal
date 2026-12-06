@@ -6,6 +6,7 @@ namespace App\Processes\Commands\CatchUpLiveReaders;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\LiveReader;
+use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\SegmentRunResolver;
 use App\Support\Resolver\Attributes\Locked;
 use Carbon\CarbonImmutable;
@@ -22,6 +23,9 @@ final readonly class CatchUpLiveReadersHandler implements CommandHandler
      */
     public const int LOOKBACK_MINUTES = 10;
 
+    /**
+     * @param  SegmentRunResolver<SegmentRun>  $run
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

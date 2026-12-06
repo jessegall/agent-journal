@@ -8,6 +8,7 @@ use App\Accounts\AccountSignInService;
 use App\Accounts\Models\Account;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Accounts\AccountResolver;
+use App\Support\Resolver\Attributes\Bind;
 
 final readonly class SignInAgainHandler implements CommandHandler
 {
@@ -18,6 +19,7 @@ final readonly class SignInAgainHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
+        #[Bind]
         private AccountResolver $account,
 
         // ----------[ Dependencies ]----------

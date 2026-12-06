@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\PinMessage;
 
 use App\Support\Exceptions\MessageMissing;
-use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\AuthenticatedActor;
 use App\Support\Resolver\Scopes\EntryValue;
@@ -32,7 +32,7 @@ final readonly class PinMessageHandler extends ChatCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind(Bind::OPTIONAL)]
+        #[Resolve(Resolve::OPTIONAL)]
         private MessagePinResolver $pin,
 
         // ----------[ Dependencies ]----------

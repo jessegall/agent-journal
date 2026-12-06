@@ -14,6 +14,9 @@ use Domain\Chat\Support\DockRequestCheck;
 
 final readonly class DockSourceHandler extends ChatCommandHandler
 {
+    /**
+     * @param  DockEntryResolver<DockEntry>  $entry
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

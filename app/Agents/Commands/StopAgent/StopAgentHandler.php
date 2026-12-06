@@ -6,6 +6,7 @@ namespace App\Agents\Commands\StopAgent;
 
 use App\Agents\AgentStopService;
 use App\Agents\Exceptions\StartRefused;
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\AgentSessionService;
@@ -15,6 +16,9 @@ use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class StopAgentHandler implements CommandHandler
 {
+    /**
+     * @param  AgentSessionResolver<AgentSession>  $lockedAgentSessionResolver
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

@@ -34,6 +34,9 @@ use PhpOption\Option;
  */
 final readonly class SendMessageHandler implements CommandHandler
 {
+    /**
+     * @param  InboxResolver<Inbox>  $inbox
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

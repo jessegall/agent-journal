@@ -23,7 +23,7 @@ final readonly class KillAgentRunHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('restartId'), Locked]
+        #[Bind, Locked]
         private AgentRestartResolver $restart,
 
         // ----------[ Dependencies ]----------

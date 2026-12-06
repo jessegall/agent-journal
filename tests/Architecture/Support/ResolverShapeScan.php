@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
@@ -208,7 +208,7 @@ final readonly class ResolverShapeScan implements FileScan
     }
 
     /**
-     * The delegate class a #[Bind] names among the attributes, or nothing.
+     * The delegate class a #[Resolve] names among the attributes, or nothing.
      *
      * @param  array<Node\AttributeGroup>  $groups
      */
@@ -218,8 +218,8 @@ final readonly class ResolverShapeScan implements FileScan
 
         foreach ($groups as $group) {
             foreach ($group->attrs as $attribute) {
-                if ($attribute->name->toString() === Bind::class) {
-                    $bound = self::delegateOfBind($attribute);
+                if ($attribute->name->toString() === Resolve::class) {
+                    $bound = self::delegateOf($attribute);
                 }
             }
         }
@@ -228,26 +228,11 @@ final readonly class ResolverShapeScan implements FileScan
     }
 
     /**
-     * The delegate a #[Bind] names: its only argument when that is a constant, else its second; nothing when it
-     * names none.
+     * The delegate class a #[Resolve] attribute names; nothing when it names no constant.
      */
-    public static function delegateOfBind(Attribute $bind): string
+    public static function delegateOf(Attribute $attribute): string
     {
-        $first = $bind->args[0]->value ?? null;
-
-        if ($first instanceof ClassConstFetch) {
-            return self::delegateOf($bind);
-        }
-
-        return count($bind->args) > 1 ? self::delegateOf($bind, 1) : '';
-    }
-
-    /**
-     * The delegate class the attribute's argument at the position names; nothing when it names no constant.
-     */
-    public static function delegateOf(Attribute $attribute, int $position = 0): string
-    {
-        $first = $attribute->args[$position]->value ?? null;
+        $first = $attribute->args[0]->value ?? null;
 
         if (! $first instanceof ClassConstFetch || ! $first->class instanceof Name) {
             return '';

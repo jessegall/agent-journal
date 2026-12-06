@@ -23,7 +23,7 @@ final readonly class RetireShellRuleHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind(Bind::ONE), Locked]
+        #[Bind('classificationRuleId'), Locked]
         private ClassificationRuleResolver $rule,
 
     ) {}

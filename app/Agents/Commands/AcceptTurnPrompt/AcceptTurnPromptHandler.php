@@ -18,6 +18,7 @@ use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Resolvers\Sessions\TurnOriginReceiptResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 use PhpOption\Option;
@@ -34,7 +35,7 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('turnId', Bind::OPTIONAL)]
+        #[Resolve(Resolve::OPTIONAL), Bind]
         private SessionTurnResolver $turn,
 
         #[Resolver]

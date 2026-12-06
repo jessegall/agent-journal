@@ -7,6 +7,7 @@ namespace App\Sharing\Commands\RecordGatewayHealth;
 use App\Resolvers\Sharing\ShareGatewayEndpointResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Concerns\RefusesStaleGatewayRuns;
+use App\Sharing\Models\ShareGatewayEndpoint;
 use App\Sharing\Models\ShareInstallation;
 use App\Support\Resolver\Attributes\Locked;
 
@@ -18,6 +19,9 @@ final readonly class RecordGatewayHealthHandler extends SharingCommandHandler
 {
     use RefusesStaleGatewayRuns;
 
+    /**
+     * @param  ShareGatewayEndpointResolver<ShareGatewayEndpoint>  $endpoint
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
