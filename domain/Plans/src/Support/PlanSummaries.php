@@ -12,12 +12,14 @@ use App\Records\Dtos\SummaryLine;
 use App\Records\Dtos\SummaryPage;
 use App\Records\Dtos\SummaryProgress;
 use App\Records\Exceptions\RecordUnavailable;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Dtos\PlanCard;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Repositories\PlanRepository;
+use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Plans\Resolvers\PlanResolver;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 
 /**
  * Plans as a short card shows them: the title, the phase a plan is at (the first unfinished one, as every plan card
@@ -26,7 +28,13 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final readonly class PlanSummaries implements SummaryProvider
 {
-    public function __construct(private PlanRepository $plans) {}
+    public function __construct(
+        private PlanRepository $plans,
+        #[Resolver]
+        private PlanResolver $planResolver,
+        #[Resolver]
+        private PhaseResolver $phaseResolver,
+    ) {}
 
     public function icon(): Icon
     {
@@ -35,21 +43,21 @@ final readonly class PlanSummaries implements SummaryProvider
 
     public function requireReadable(string $id): RecordSummary
     {
-        $plan = PlanResolver::ofId($id)->refusing(RecordUnavailable::forModel(Plan::class, $id))->one()->resolve();
+        $plan = $this->planResolver->ofId($id)->refusing(RecordUnavailable::forModel(Plan::class, $id))->one()->resolve();
 
         return $this->summaries($plan->newCollection([$plan]))[0];
     }
 
     public function ownerOf(string $id): ProjectOwner
     {
-        $plan = PlanResolver::ofId($id)->refusing(RecordUnavailable::forModel(Plan::class, $id))->one()->resolve();
+        $plan = $this->planResolver->ofId($id)->refusing(RecordUnavailable::forModel(Plan::class, $id))->one()->resolve();
 
         return $plan->projectOwner();
     }
 
     public function visibleSummaries(array $ids): array
     {
-        $plans = Plan::query()->whereKey($ids)->get();
+        $plans = $this->planResolver->manyById(...$ids)->resolve();
 
         return $this->summaries($plans);
     }
@@ -62,9 +70,8 @@ final readonly class PlanSummaries implements SummaryProvider
     {
         $titles = [];
 
-        $phases = Phase::query()
-            ->ofPlans($plans->modelKeys())
-            ->get(['plan_id', 'number', 'title']);
+        $planIds = array_values($plans->map(static fn (Plan $plan) => $plan->id)->all());
+        $phases = $this->phaseResolver->titlesOfPlans($planIds)->many()->resolve();
 
         foreach ($phases as $phase) {
             $titles["{$phase->plan_id}:{$phase->number}"] = $phase->title;

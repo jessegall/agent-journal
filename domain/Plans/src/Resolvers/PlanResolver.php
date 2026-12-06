@@ -35,6 +35,8 @@ use PhpOption\Option;
  * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> startedAmong(list<string> $ids)
  * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> listedPage(string|null $search, list<PlanStatus> $states, Option<string> $focused, int $page, int $size)
  * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> heldPage(list<string> $ids, string|null $search, list<PlanStatus> $states, Option<string> $focused, int $page, int $size)
+ * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> keyShared(string $id)
+ * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> shareCardsAmong(list<string> $ids, list<string> $columns)
  */
 class PlanResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -224,5 +226,50 @@ class PlanResolver extends ModelResolver implements ResolvesRecordsContract
     private static function readIsListed(JournalBuilder $query, string $id, string|null $search): bool
     {
         return $query->matching($search)->whereKey($id)->exists();
+    }
+
+    /**
+     * The plan read under a key share lock, so it cannot be deleted while it is assigned.
+     *
+     * @return ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>>
+     */
+    protected static function scopeKeyShared(string $id): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id)->lock('for key share'));
+    }
+
+    /**
+     * Which of these ids name a plan.
+     *
+     * @param  list<string>  $ids
+     * @return PlanResolver<list<string>>
+     */
+    public static function existingIdsAmong(array $ids): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readExistingIdsAmong($query, $ids));
+    }
+
+    /**
+     * @param  JournalBuilder<Plan>  $query
+     * @param  list<string>  $ids
+     * @return list<string>
+     */
+    private static function readExistingIdsAmong(JournalBuilder $query, array $ids): array
+    {
+        $foundIds = $query->whereKey($ids)->pluck('id')->all();
+
+        return array_values(array_map(strval(...), $foundIds));
+    }
+
+    /**
+     * These plans with only the columns their share cards show.
+     *
+     * @param  list<string>  $ids
+     * @param  list<string>  $columns
+     * @return ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>>
+     */
+    protected static function scopeShareCardsAmong(array $ids, array $columns): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->select($columns));
     }
 }

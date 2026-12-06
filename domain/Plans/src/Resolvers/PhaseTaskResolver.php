@@ -29,6 +29,7 @@ use PhpOption\Option;
  * @implements ResolvesRecordsContract<PhaseTask>
  *
  * @method static ScopedRecords<PhaseTask, PhaseTaskResolver<PhaseTask> & RecordResolver<PhaseTask>, PhaseTaskResolver<Option<PhaseTask>> & OptionResolver<PhaseTask>, PhaseTaskResolver<Collection<int, PhaseTask>> & CollectionResolver<PhaseTask>, PhaseTaskResolver<LengthAwarePaginator<int, PhaseTask>> & PaginatorResolver<PhaseTask>> ofTasks(list<string> $taskIds)
+ * @method static ScopedRecords<PhaseTask, PhaseTaskResolver<PhaseTask> & RecordResolver<PhaseTask>, PhaseTaskResolver<Option<PhaseTask>> & OptionResolver<PhaseTask>, PhaseTaskResolver<Collection<int, PhaseTask>> & CollectionResolver<PhaseTask>, PhaseTaskResolver<LengthAwarePaginator<int, PhaseTask>> & PaginatorResolver<PhaseTask>> ofPhasesByPosition(list<string> $phaseIds)
  */
 class PhaseTaskResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -205,5 +206,16 @@ class PhaseTaskResolver extends ModelResolver implements ResolvesRecordsContract
         $taskIds = $query->ofPhase($phaseId)->inPositionOrder()->pluck('task_id')->all();
 
         return array_values(array_map(strval(...), $taskIds));
+    }
+
+    /**
+     * The tasks placed in these phases, by position.
+     *
+     * @param  list<string>  $phaseIds
+     * @return ScopedRecords<PhaseTask, PhaseTaskResolver<PhaseTask> & RecordResolver<PhaseTask>, PhaseTaskResolver<Option<PhaseTask>> & OptionResolver<PhaseTask>, PhaseTaskResolver<Collection<int, PhaseTask>> & CollectionResolver<PhaseTask>, PhaseTaskResolver<LengthAwarePaginator<int, PhaseTask>> & PaginatorResolver<PhaseTask>>
+     */
+    protected static function scopeOfPhasesByPosition(array $phaseIds): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofPhases($phaseIds)->byPosition());
     }
 }

@@ -9,8 +9,10 @@ use App\Assignments\Contracts\Assignable;
 use App\Assignments\Contracts\AssignableProvider;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Data\RecordIdentity;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Models\Phase;
-use Domain\Plans\Models\PhaseTask;
+use Domain\Plans\Resolvers\PhaseResolver;
+use Domain\Plans\Resolvers\PhaseTaskResolver;
 use Domain\Tasks\Contracts\TaskAssignmentRepository;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -24,15 +26,19 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
     public function __construct(
         private CurrentActor $actors,
         private TaskAssignmentRepository $tasks,
+        #[Resolver]
+        private PhaseResolver $phaseResolver,
+        #[Resolver]
+        private PhaseTaskResolver $phaseTaskResolver,
     ) {}
 
     public function requireAssignable(RecordIdentity $record): Assignable
     {
         $this->actors->actor();
 
-        return Phase::query()->whereKey(
-            $record->id,
-        )->lock('for key share')->firstOr(RecordUnavailable::throwing()->for($record));
+        $unavailable = RecordUnavailable::for($record);
+
+        return $this->phaseResolver->keyShared($record->id)->refusing($unavailable)->one()->resolve();
     }
 
     /**
@@ -43,9 +49,8 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
     {
         $this->actors->actor();
 
-        $visiblePhaseIds = Phase::query()->whereKey(
-            array_map(fn (RecordIdentity $record) => $record->id, $records),
-        )->pluck('id')->all();
+        $requestedIds = array_map(fn (RecordIdentity $record) => $record->id, $records);
+        $visiblePhaseIds = $this->phaseResolver->existingIdsAmong($requestedIds)->resolve();
 
         $visible = array_filter($records, fn (RecordIdentity $record) => in_array($record->id, $visiblePhaseIds, true));
 
@@ -98,9 +103,7 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
     {
         $taskGroups = array_fill_keys($ids, []);
 
-        $phaseTasks = PhaseTask::query()->ofPhases($ids)
-            ->byPosition()
-            ->get();
+        $phaseTasks = $this->phaseTaskResolver->ofPhasesByPosition($ids)->many()->resolve();
 
         foreach ($phaseTasks as $phaseTask) {
             $taskGroups[$phaseTask->phase_id][] = $phaseTask->task_id;

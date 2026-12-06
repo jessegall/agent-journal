@@ -9,7 +9,9 @@ use App\Assignments\Contracts\Assignable;
 use App\Assignments\Contracts\AssignableProvider;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Data\RecordIdentity;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Resolvers\PlanResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -19,15 +21,15 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final readonly class PlanAssignmentProvider implements AssignableProvider
 {
-    public function __construct(private CurrentActor $actors) {}
+    public function __construct(private CurrentActor $actors, #[Resolver] private PlanResolver $planResolver) {}
 
     public function requireAssignable(RecordIdentity $record): Assignable
     {
         $this->actors->actor();
 
-        return Plan::query()->whereKey(
-            $record->id,
-        )->lock('for key share')->firstOr(RecordUnavailable::throwing()->for($record));
+        $unavailable = RecordUnavailable::for($record);
+
+        return $this->planResolver->keyShared($record->id)->refusing($unavailable)->one()->resolve();
     }
 
     /**
@@ -38,9 +40,8 @@ final readonly class PlanAssignmentProvider implements AssignableProvider
     {
         $this->actors->actor();
 
-        $visiblePlanIds = Plan::query()->whereKey(
-            array_map(fn (RecordIdentity $record) => $record->id, $records),
-        )->pluck('id')->all();
+        $requestedIds = array_map(fn (RecordIdentity $record) => $record->id, $records);
+        $visiblePlanIds = $this->planResolver->existingIdsAmong($requestedIds)->resolve();
 
         $visible = array_filter($records, fn (RecordIdentity $record) => in_array($record->id, $visiblePlanIds, true));
 
