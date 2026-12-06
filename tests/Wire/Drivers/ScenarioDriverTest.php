@@ -31,6 +31,8 @@ final class ScenarioDriverTest extends TestCase
     use CommitsHookRecords;
     use UsesTemporaryRootFolders;
 
+    protected const array TABLES = ['agent_stacks', 'skill_reads', 'messages', 'chat_messages', 'dock_entries'];
+
     private const string OUTPUT = 'journal-scenario-output';
 
     private const string SKILL = 'journal';
