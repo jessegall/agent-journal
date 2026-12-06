@@ -13,7 +13,6 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
-use App\Support\Resolver\ReadLock;
 use App\Support\Resolver\RecordPage;
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -34,7 +33,7 @@ use PhpOption\Option;
  * @method static PendingFactDeliveryResolver<Option<PendingFactDelivery>> & OptionResolver<PendingFactDelivery> optionalById(string $id)
  * @method static PendingFactDeliveryResolver<Collection<int, PendingFactDelivery>> & CollectionResolver<PendingFactDelivery> manyById(string ...$ids)
  * @method static PendingFactDeliveryResolver<LengthAwarePaginator<int, PendingFactDelivery>> & PaginatorResolver<PendingFactDelivery> pageById(RecordPage $page, string ...$ids)
- * @method static PendingFactDeliveryResolver<list<PendingFactDelivery>> lockedDue(list<string>|null $ids, int $limit)
+ * @method static PendingFactDeliveryResolver<list<PendingFactDelivery>> due(list<string>|null $ids, int $limit)
  */
 class PendingFactDeliveryResolver extends ModelResolver implements SubjectResolver
 {
@@ -44,14 +43,14 @@ class PendingFactDeliveryResolver extends ModelResolver implements SubjectResolv
     use PendingFactDeliveryResolverMakers;
 
     /**
-     * The due deliveries, of these ids when given, oldest due first and locked, skipping those another worker holds.
+     * The due deliveries, of these ids when given, oldest due first.
      *
      * @param  list<string>|null  $ids
      * @return PendingFactDeliveryResolver<list<PendingFactDelivery>>
      */
-    protected static function scopeLockedDue(array|null $ids, int $limit): self
+    protected static function scopeDue(array|null $ids, int $limit): self
     {
-        return self::reading(static fn (JournalBuilder $query) => self::readLockedDue($query, $ids, $limit));
+        return self::reading(static fn (JournalBuilder $query) => self::readDue($query, $ids, $limit));
     }
 
     /**
@@ -59,9 +58,9 @@ class PendingFactDeliveryResolver extends ModelResolver implements SubjectResolv
      * @param  list<string>|null  $ids
      * @return list<PendingFactDelivery>
      */
-    private static function readLockedDue(JournalBuilder $query, array|null $ids, int $limit): array
+    private static function readDue(JournalBuilder $query, array|null $ids, int $limit): array
     {
-        $query = $query->due(CarbonImmutable::now())->oldestDueFirst()->limit($limit)->locked(ReadLock::SkipLocked);
+        $query = $query->due(CarbonImmutable::now())->oldestDueFirst()->limit($limit);
 
         if ($ids !== null) {
             $query->whereKey($ids);

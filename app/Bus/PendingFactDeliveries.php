@@ -11,7 +11,8 @@ use App\Bus\Exceptions\FactFieldsMissing;
 use App\Records\Enums\FactDeliveryStatus;
 use App\Records\Models\PendingFactDelivery;
 use App\Resolvers\Records\PendingFactDeliveryResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\ReadLock;
 use Throwable;
 
 /**
@@ -31,8 +32,8 @@ final readonly class PendingFactDeliveries
         private DurableSubscribers $subscribers,
         private FactCodecRegistry $codecs,
         private JournalCommands $journal,
-        #[Resolver]
-        private PendingFactDeliveryResolver $pendingFactDeliveryResolver,
+        #[Locked(ReadLock::SkipLocked)]
+        private PendingFactDeliveryResolver $dueDeliveries,
     ) {}
 
     /**
@@ -73,7 +74,7 @@ final readonly class PendingFactDeliveries
      */
     private function claim(array|null $ids, int $limit): array
     {
-        $due = $this->pendingFactDeliveryResolver->lockedDue($ids, $limit)->resolve();
+        $due = $this->dueDeliveries->due($ids, $limit)->resolve();
 
         foreach ($due as $delivery) {
             $delivery->claim();

@@ -8,20 +8,23 @@ use App\Agents\Data\TurnDispatchClaim;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Sessions\Models\TurnDispatch;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Locked;
+use App\Support\Resolver\ReadLock;
 use PhpOption\Option;
 
 final readonly class ClaimTurnDispatchHandler implements CommandHandler
 {
-    public function __construct(#[Resolver]
-        private TurnDispatchResolver $turnDispatchResolver) {}
+    public function __construct(
+        #[Locked(ReadLock::SkipLocked)]
+        private TurnDispatchResolver $dispatches,
+    ) {}
 
     /**
      * @return Option<TurnDispatchClaim>
      */
     public function handle(ClaimTurnDispatchCommand $command): Option
     {
-        $found = $this->turnDispatchResolver->nextDue()->optional()->resolve();
+        $found = $this->dispatches->nextDue()->optional()->resolve();
 
         return $found->map(self::claimed(...));
     }
