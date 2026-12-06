@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
-use Tests\Support\Bus\RegisteredOuterTransaction;
 use App\Access\AccessConfiguration;
 use App\Access\Models\User;
 use App\Accounts\Enums\SignInMethod;
@@ -71,6 +70,7 @@ use Tests\Fixtures\Projects\LocalAgentProjectSource;
 use Tests\Support\Agents\TestAgent;
 use Tests\Support\Assertions\Assert;
 use Tests\Support\Assertions\Facts\JournalFact;
+use Tests\Support\Bus\RegisteredOuterTransaction;
 use Tests\Support\FakeServerClock;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 use Tests\Support\Storage\TestStorage;
@@ -1135,6 +1135,7 @@ final class TestJournal
 
         return $project === null ? TestProjectFactory::local() : $this->projectCalled($project);
     }
+
     private function tokenFor(AgentSession $session): string
     {
         $token = Str::random(64);
@@ -1143,5 +1144,4 @@ final class TestJournal
 
         return $token;
     }
-
 }

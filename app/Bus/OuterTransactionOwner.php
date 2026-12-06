@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
-use App\Bus\Contracts\OuterTransactionOwner;
+use App\Bus\Contracts\OuterTransactionOwner as OuterTransactionOwnerContract;
 use App\Bus\Enums\EffectOutcome;
 
-final readonly class UnregisteredOuterTransaction implements OuterTransactionOwner
+final readonly class OuterTransactionOwner implements OuterTransactionOwnerContract
 {
     public function isRegistered(): bool
     {

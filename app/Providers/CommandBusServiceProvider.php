@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Bus\UnregisteredOuterTransaction;
 use App\Access\Contracts\OperationRepository as OperationResolverContract;
 use App\Access\Repositories\OperationRepository;
 use App\Bus\AcceptedReceipt;
@@ -20,6 +19,7 @@ use App\Bus\Contracts\CommittedListenerFailureReporter as CommittedListenerFailu
 use App\Bus\Contracts\Events\FactStaging;
 use App\Bus\Contracts\GuardedCommandBus;
 use App\Bus\Contracts\JournalCommandDispatcher as JournalCommandsContract;
+use App\Bus\Contracts\OuterTransactionOwner as OuterTransactionOwnerContract;
 use App\Bus\Contracts\OwnerCommandDispatcher as OwnerCommandsContract;
 use App\Bus\Contracts\Refusals\RefusalMapper as RefusalMapperContract;
 use App\Bus\Contracts\RequestKey as RequestKeyContract;
@@ -34,7 +34,7 @@ use App\Bus\FactCodecRegistry;
 use App\Bus\JournalCommandDispatcher;
 use App\Bus\LaravelCommandBus;
 use App\Bus\MiddlewareRunner;
-use App\Bus\Contracts\OuterTransactionOwner;
+use App\Bus\OuterTransactionOwner;
 use App\Bus\OutsideCommandAllowance;
 use App\Bus\OwnerCommandDispatcher;
 use App\Bus\PendingFactDeliverer;
@@ -160,7 +160,7 @@ final class CommandBusServiceProvider extends ServiceProvider
     {
         $this->app->bindIf(FactStaging::class, DispatcherFactStaging::class);
         $this->app->singleton(OutsideCommandAllowance::class);
-        $this->app->singleton(OuterTransactionOwner::class, UnregisteredOuterTransaction::class);
+        $this->app->singleton(OuterTransactionOwnerContract::class, OuterTransactionOwner::class);
         $this->app->singleton(FactCodecRegistry::class);
         $this->app->scoped(ActiveEventUnitRegistry::class);
         $this->app->bind(RecordCapture::class, EventUnitCapture::class);

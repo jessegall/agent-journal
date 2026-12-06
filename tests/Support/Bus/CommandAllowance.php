@@ -13,6 +13,7 @@ final readonly class CommandAllowance
 
     /**
      * @template TResult
+     *
      * @param  Closure(): TResult  $work
      * @return TResult
      */

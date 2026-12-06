@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
-use Tests\Support\Bus\CommandAllowance;
 use App\Actors\ActorStore;
 use App\Bus\CommandEntrance;
 use App\Bus\Contracts\Command;
@@ -20,6 +19,7 @@ use Illuminate\Support\Str;
 use PhpOption\Option;
 use PHPUnit\Framework\Assert;
 use Tests\Fixtures\Agents\TestStart;
+use Tests\Support\Bus\CommandAllowance;
 use Tests\Support\Bus\RecordedListenerFailureSink;
 
 /**

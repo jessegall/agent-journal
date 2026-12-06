@@ -23,7 +23,7 @@ final class TestStartPolicy
     public static function for(ProfileBase $type): ProfileStartPolicy
     {
         $image = Container::getInstance()->make(AgentImage::class);
-        $mode = $type->defaultExecutionMode();
+        $mode = $type->executionMode;
         $reference = $mode === ExecutionModeType::RequiredContainer ? $image->reference : null;
         $provenance = ProfileProvenance::from([
             'configuration_digest' => hash('sha256', "test defaults of {$type->key}"),

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Support\Reflection\Reflector;
 use App\Support\Reflection\ReflectedMethod;
+use App\Support\Reflection\Reflector;
 use Tests\Support\ScanCache\ScanCache;
 
 final class TraitInterfaceScan

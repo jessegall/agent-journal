@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Tests;
 
-use Tests\Support\Bus\RegisteredOuterTransaction;
-use Tests\Support\Bus\CommandAllowance;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommittedListenerFailureReporter;
 use App\Bus\Contracts\GuardedCommandBus;
-use App\Bus\LaravelCommandBus;
 use App\Bus\Contracts\OuterTransactionOwner;
+use App\Bus\LaravelCommandBus;
 use App\Bus\OutsideCommandAllowance;
 use App\Domains\Domain;
 use App\Domains\DomainRegistry;
@@ -44,8 +42,10 @@ use Laravel\Fortify\Features;
 use PDO;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
+use Tests\Support\Bus\CommandAllowance;
 use Tests\Support\Bus\RecordedListenerFailureSink;
 use Tests\Support\Bus\RefusingCommandBus;
+use Tests\Support\Bus\RegisteredOuterTransaction;
 use Tests\Support\Console\PendingAppCommand;
 use Tests\Support\DomainLoadGuard;
 use Tests\Support\Exceptions\BusUsedInUnitTest;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Pipes;
 
+use App\Bus\Contracts\OuterTransactionOwner;
 use App\Bus\Contracts\Pipe;
 use App\Bus\CurrentTransaction;
 use App\Bus\Dtos\CommandOutcome;
@@ -11,7 +12,6 @@ use App\Bus\Dtos\CommandTransactionRun;
 use App\Bus\Enums\TransactionIsolation;
 use App\Bus\EventUnitLifecycle;
 use App\Bus\Exceptions\CommandTransactionMismatch;
-use App\Bus\Contracts\OuterTransactionOwner;
 use App\Bus\Transaction;
 use App\Support\ActiveEventUnitRegistry;
 use Closure;

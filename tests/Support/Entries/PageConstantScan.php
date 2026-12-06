@@ -47,7 +47,7 @@ final class PageConstantScan implements FileScan
     {
         $declarations = [];
 
-        foreach ((new NodeFinder())->findInstanceOf($file->statements, ClassLike::class) as $type) {
+        foreach (new NodeFinder()->findInstanceOf($file->statements, ClassLike::class) as $type) {
             if ($type->namespacedName === null) {
                 continue;
             }

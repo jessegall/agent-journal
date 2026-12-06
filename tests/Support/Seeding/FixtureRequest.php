@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Support\Seeding;
 
-use Tests\Support\Bus\CommandAllowance;
 use App\Access\Contracts\AuthoritySource;
 use App\Access\Dtos\InboxMemberAuthority;
 use App\Access\Dtos\OwnerAuthority;
@@ -28,6 +27,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Contracts\Foundation\Application;
+use Tests\Support\Bus\CommandAllowance;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 use Tests\Support\TestStartAuthority;
 use Throwable;

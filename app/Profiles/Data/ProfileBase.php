@@ -217,14 +217,6 @@ final class ProfileBase extends Data
     }
 
     /**
-     * Where a start runs unless its profile says otherwise.
-     */
-    public function defaultExecutionMode(): ExecutionModeType
-    {
-        return $this->executionMode;
-    }
-
-    /**
      * Whether a contained start's driver is its container's own terminal process, which the host attaches to.
      */
     public function isAttachable(): bool

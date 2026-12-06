@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Support\Console;
 
-use Tests\Support\Bus\CommandAllowance;
 use Illuminate\Testing\PendingCommand;
+use Tests\Support\Bus\CommandAllowance;
 
 /**
  * An artisan command a test runs, which refuses a write outside a bus command while it runs, as the running app does.

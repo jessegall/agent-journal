@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Agents;
 
-use App\Support\StackOperationDeadline;
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActorSetter;
-use App\Agents\SignedCall;
+use App\Agents\AgentContext;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
+use App\Agents\SignedCall;
 use App\Profiles\StartProfilePin;
-use App\States\StackTransaction;
 use App\Sessions\States\Support\SessionStateLifecycle;
-use App\Actors\ActorReference;
-use App\Agents\AgentContext;
 use App\States\Data\StackTarget;
+use App\States\StackTransaction;
+use App\Support\StackOperationDeadline;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Application;
 use Tests\Support\TestStartAuthority;

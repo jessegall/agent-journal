@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Fixtures;
 
+use App\Actors\Contracts\Actor;
 use App\Agents\Models\AgentFocus;
 use App\Resolvers\Agents\AgentFocusResolver;
 use App\Support\Data\RecordIdentity;
-use PhpOption\Option;
-use Domain\Tasks\Resolvers\TaskRunResolver;
-use App\Actors\Contracts\Actor;
 use Closure;
 use Domain\Tasks\Commands\AddTaskWait\AddTaskWaitCommand;
 use Domain\Tasks\Commands\SkipTaskWait\SkipTaskWaitCommand;
@@ -18,8 +16,10 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLogEntry;
 use Domain\Tasks\Models\TaskRun;
-use Domain\Tasks\Support\TaskHolderService;
 use Domain\Tasks\Models\TaskStartWait;
+use Domain\Tasks\Resolvers\TaskRunResolver;
+use Domain\Tasks\Support\TaskHolderService;
+use PhpOption\Option;
 use PHPUnit\Framework\Assert;
 use Tests\Support\Seeding\FixtureAliasRegistry;
 use Tests\Support\Seeding\TestJournal;

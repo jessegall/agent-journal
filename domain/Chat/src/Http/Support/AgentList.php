@@ -295,7 +295,7 @@ final readonly class AgentList
     private function pairChats(): array
     {
         return $this->chats->joined()
-            ->whereIn('id', InboxMember::query()->inboxIdsWithMemberCount(2))
+            ->withMemberCount(2)
             ->limit(InboxMember::ATTACHED_LIMIT)
             ->pluck('label', 'id')
             ->all();

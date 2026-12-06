@@ -14,6 +14,7 @@ use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\Concerns\HasNumber;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
+use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\Data\SequenceStepScriptPair;
 use Domain\Sequences\Enums\SequenceRunStatus;
 use Domain\Sequences\Events\SequenceEnded;
@@ -103,17 +104,25 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered
 
     public static function createForDefinition(Sequence $sequence): self
     {
-        $steps = array_map(fn ($step) => "{$step->title}\nRuns when: {$step->runsWhen}\nDone when: {$step->doneWhen}", $sequence->stepList());
-        self::assertInstructions($steps);
-
         $run = new self();
-        $run->sequence_id = $sequence->id;
-        $run->name = $sequence->name;
-        $run->steps = $steps;
-        $run->step_scripts = $sequence->step_scripts;
+        $run->copyDefinition($sequence);
         $run->saveAndAssert();
 
         return $run;
+    }
+
+    private function copyDefinition(Sequence $sequence): void
+    {
+        $steps = array_map(
+            fn (SequenceStepData $step) => "{$step->title}\nRuns when: {$step->runsWhen}\nDone when: {$step->doneWhen}",
+            $sequence->stepList(),
+        );
+        self::assertInstructions($steps);
+
+        $this->sequence_id = $sequence->id;
+        $this->name = $sequence->name;
+        $this->steps = $steps;
+        $this->step_scripts = $sequence->step_scripts;
     }
 
     // ----------[ Mutations ]----------

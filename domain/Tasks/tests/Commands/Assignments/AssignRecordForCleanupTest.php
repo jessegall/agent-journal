@@ -75,12 +75,12 @@ final class AssignRecordForCleanupTest extends TestCase
                     $assignment = $result->outcomes[0]->current;
                     $this->assertNotNull($assignment);
                     $this->assertTrue($assignment->holder()->isSameAs($holder));
-        
+
                     $this->assertThrows(
                         fn () => $bus->run(new ReassignRecordCommand($record, $assignment->reference, $holder)),
                         CommandNotRegistered::class,
                     );
-        
+
                     $this->assertThrows(
                         fn () => $bus->run(new UnassignRecordCommand($record, $assignment->reference)),
                         CommandNotRegistered::class,

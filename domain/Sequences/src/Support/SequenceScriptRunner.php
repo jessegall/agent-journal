@@ -12,6 +12,7 @@ use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\ScriptSource;
 use App\Scripts\Rehearsal\ScriptTrace;
 use App\Scripts\ScriptMomentExecution;
+use Domain\Sequences\Data\SequenceStepScriptPair;
 use Domain\Sequences\Events\SequenceStepReached;
 use Domain\Sequences\Exceptions\SequenceRunInvalid;
 use Domain\Sequences\Models\SequenceRun;
@@ -38,17 +39,25 @@ final readonly class SequenceScriptRunner
                 continue;
             }
 
-            if ($scripts->action !== null) {
-                $script = $this->compiler->compile($scripts->action);
-
-                foreach ($this->dispatches($script, $event, new ScriptTrace()) as $command) {
-                    if ($this->admission->admits($command::class)->isAllowed) {
-                        yield from Child::run($command);
-                    }
-                }
-            }
+            yield from $this->runAction($scripts, $event);
 
             return;
+        }
+    }
+
+    /** @return Generator<int, Command<mixed>, mixed, void> */
+    private function runAction(SequenceStepScriptPair $scripts, SequenceStepReached $event): Generator
+    {
+        if ($scripts->action === null) {
+            return;
+        }
+
+        $script = $this->compiler->compile($scripts->action);
+
+        foreach ($this->dispatches($script, $event, new ScriptTrace()) as $command) {
+            if ($this->admission->admits($command::class)->isAllowed) {
+                yield from Child::run($command);
+            }
         }
     }
 

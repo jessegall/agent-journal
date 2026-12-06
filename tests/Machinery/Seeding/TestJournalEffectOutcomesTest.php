@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Seeding;
 
-use App\Bus\Enums\EffectOutcome;
 use App\Bus\Contracts\OuterTransactionOwner;
+use App\Bus\Enums\EffectOutcome;
 use App\Sessions\SessionDriverLock;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;

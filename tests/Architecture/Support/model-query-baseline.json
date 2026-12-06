@@ -167,7 +167,6 @@
         "Domain\\Chat\\Commands\\UnpinMessage\\UnpinMessageHandler::handle starts MessagePin::query": 1
     },
     "domain/Chat/src/Http/Support/AgentList.php": {
-        "Domain\\Chat\\Http\\Support\\AgentList::pairChatIds starts InboxMember::query": 1,
         "Domain\\Chat\\Http\\Support\\AgentList::ranked starts ChatMessage::query": 1,
         "Domain\\Chat\\Http\\Support\\AgentList::ranked starts InboxMember::query": 1
     },

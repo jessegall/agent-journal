@@ -167,6 +167,15 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox
      * @param  Builder<self>  $query
      */
     #[Scope]
+    protected function withMemberCount(Builder $query, int $count): void
+    {
+        $query->whereHas('members', fn (Builder $members) => $members->active(), '=', $count);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
     protected function notRemoving(Builder $query): void
     {
         $query->where('is_removing', false);

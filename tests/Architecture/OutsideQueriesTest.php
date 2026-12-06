@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Support\ToolFileScan;
+use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -33,7 +35,15 @@ final class OutsideQueriesTest extends TestCase
 
     private function checkOutput(string ...$paths): string
     {
-        $files = array_values($paths);
+        ToolFileScan::load('outside-queries.php');
+        $absolute = DomainFileReader::in(array_map(base_path(...), array_values($paths)));
+        $files = [];
+
+        foreach ($absolute as $path) {
+            if (! isDomainTest($path)) {
+                $files[] = substr($path, strlen(base_path()) + 1);
+            }
+        }
         $facts = self::toolFindings('outside-queries.php', 'outsideQueryFactsIn', $files);
         $context = outsideQueryContext($facts);
         $faults = self::toolFindings('outside-queries.php', 'outsideQueryFaultsIn', $files, $context);
