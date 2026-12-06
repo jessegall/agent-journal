@@ -1,6 +1,7 @@
-/* The first-account step and the sign-in page: field stacks, an error under a field and the danger border of
-   Input.vue's invalid state, all drawn with the Journal tokens. */
+/* The first-account steps and the sign-in page: field stacks, an error under a field, Input.vue's invalid border,
+   the two-step code and the backup codes, all drawn with the Journal tokens. */
 .fa-form { display:flex; flex-direction:column; gap:14px; }
+.fa-pair { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
 .fa-field { display:flex; flex-direction:column; gap:5px; }
 .fa-hint { font-size:var(--text-small); color:var(--text-3); }
 .fa-error { font-size:var(--text-small); color:var(--danger); }
@@ -8,4 +9,9 @@
 .jr-input.focused { outline:2px solid var(--focus); outline-offset:1px; }
 .jr-input:disabled { opacity:.6; }
 .fa-check { display:flex; align-items:center; gap:10px; font-size:var(--text-field); color:var(--text-2); }
-.fa-pending { display:inline-flex; align-items:center; gap:8px; }
+.fa-scan { display:flex; align-items:center; gap:20px; }
+.fa-qr { width:132px; height:132px; flex-shrink:0; padding:8px; border-radius:var(--radius-field); border:1px solid var(--border-2); background:#fff; color:#1c1a18; }
+.fa-scan-text { display:flex; flex-direction:column; gap:6px; font-size:var(--text-small); color:var(--text-3); }
+.fa-key { font-family:var(--font-mono); font-size:var(--text-field); color:var(--text); letter-spacing:.04em; }
+.fa-codes { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px 24px; padding:14px 16px; border-radius:var(--radius-field); border:1px solid var(--line); background:var(--bg-2); font-family:var(--font-mono); font-size:var(--text-field); color:var(--text); }
+.fa-code-input { font-family:var(--font-mono); letter-spacing:.3em; font-size:15px; }

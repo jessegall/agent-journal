@@ -18,7 +18,7 @@
     <span class="jr-grow"></span>
     <sc-if value="{{showSteps}}" hint-placeholder-val="{{true}}">
       <div class="jr-setup-steps" role="img" aria-label="{{stepLabel}}">
-        <sc-for list="{{dots}}" as="dot" hint-placeholder-count="5"><span class="{{dot.cls}}"></span></sc-for>
+        <sc-for list="{{dots}}" as="dot" hint-placeholder-count="6"><span class="{{dot.cls}}"></span></sc-for>
       </div>
     </sc-if>
     <span class="jr-grow"></span>
@@ -29,60 +29,141 @@
       <div class="jr-setup-col center">
         <div class="jr-setup-head center">
           <h1 class="jr-setup-title">Welcome to your journal</h1>
-          <p class="jr-setup-lead">Create your account first, then connect a project.</p>
+          <p class="jr-setup-lead">Let's start with you.</p>
         </div>
         <div class="jr-setup-actions">
-          <button type="button" class="jr-button primary md" onClick="{{goAccount}}">Create your account</button>
+          <button type="button" class="jr-button primary md" onClick="{{goName}}">Get started</button>
         </div>
       </div>
     </sc-if>
 
-    <sc-if value="{{isForm}}" hint-placeholder-val="{{true}}">
-      <form class="jr-setup-col" onSubmit="{{create}}">
+    <sc-if value="{{isName}}" hint-placeholder-val="{{true}}">
+      <form class="jr-setup-col" onSubmit="{{saveName}}">
         <div class="jr-setup-head">
-          <h1 class="jr-setup-title">Create your account</h1>
-          <p class="jr-setup-lead">You sign in with it each time you open the journal. This is the one account setup makes.</p>
+          <h1 class="jr-setup-title">Hi, who are you?</h1>
+          <p class="jr-setup-lead">Just your name for now.</p>
         </div>
-        <div class="fa-form">
+        <div class="fa-pair">
           <div class="fa-field">
-            <label class="jr-field-label" for="fa-name">Name</label>
-            <input class="{{nameClass}}" id="fa-name" type="text" autocomplete="name" value="{{name}}" onChange="{{typeName}}" disabled="{{busy}}">
+            <label class="jr-field-label" for="fa-first">First name</label>
+            <input class="{{firstClass}}" id="fa-first" type="text" autocomplete="given-name" value="{{first}}" onChange="{{typeFirst}}" aria-describedby="fa-first-note">
+            <sc-if value="{{nameRefused}}" hint-placeholder-val="{{false}}"><p class="fa-error" id="fa-first-note">Please enter your first name.</p></sc-if>
           </div>
           <div class="fa-field">
-            <label class="jr-field-label" for="fa-username">Username</label>
-            <input class="{{usernameClass}}" id="fa-username" type="text" autocomplete="username" spellcheck="false" value="{{username}}" onChange="{{typeUsername}}" disabled="{{busy}}" aria-invalid="{{usernameInvalid}}" aria-describedby="fa-username-note">
-            <sc-if value="{{usernameError}}" hint-placeholder-val="{{false}}"><p class="fa-error" id="fa-username-note">Use only lowercase letters, numbers, dots and dashes.</p></sc-if>
-            <sc-if value="{{usernameHint}}" hint-placeholder-val="{{true}}"><p class="fa-hint" id="fa-username-note">Lowercase letters, numbers, dots and dashes.</p></sc-if>
-          </div>
-          <div class="fa-field">
-            <label class="jr-field-label" for="fa-password">Password</label>
-            <input class="{{passwordClass}}" id="fa-password" type="password" autocomplete="new-password" value="{{password}}" onChange="{{typePassword}}" disabled="{{busy}}" aria-invalid="{{passwordInvalid}}" aria-describedby="fa-password-note">
-            <sc-if value="{{passwordError}}" hint-placeholder-val="{{false}}"><p class="fa-error" id="fa-password-note">Choose a stronger password: at least 12 characters, with upper and lower case letters, a number and a symbol.</p></sc-if>
-            <sc-if value="{{passwordHint}}" hint-placeholder-val="{{true}}"><p class="fa-hint" id="fa-password-note">At least 12 characters, with upper and lower case letters, a number and a symbol.</p></sc-if>
+            <label class="jr-field-label" for="fa-last">Last name</label>
+            <input class="{{lastClass}}" id="fa-last" type="text" autocomplete="family-name" value="{{last}}" onChange="{{typeLast}}">
           </div>
         </div>
         <div class="jr-setup-actions">
-          <button type="button" class="jr-button ghost md" onClick="{{goWelcome}}" disabled="{{busy}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>Back</button>
+          <button type="button" class="jr-button ghost md" onClick="{{goWelcome}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>Back</button>
+          <span class="jr-grow"></span>
+          <button type="submit" class="jr-button primary md">Continue</button>
+        </div>
+      </form>
+    </sc-if>
+
+    <sc-if value="{{isLogin}}" hint-placeholder-val="{{false}}">
+      <form class="jr-setup-col" onSubmit="{{create}}">
+        <div class="jr-setup-head">
+          <h1 class="jr-setup-title">Nice to meet you, {{first}}</h1>
+          <p class="jr-setup-lead">Now pick the email and password you'll sign in with.</p>
+        </div>
+        <div class="fa-form">
+          <div class="fa-field">
+            <label class="jr-field-label" for="fa-email">Email</label>
+            <input class="{{emailClass}}" id="fa-email" type="email" autocomplete="username" spellcheck="false" value="{{email}}" onChange="{{typeEmail}}" disabled="{{busy}}" aria-describedby="fa-email-note">
+            <sc-if value="{{loginRefused}}" hint-placeholder-val="{{false}}"><p class="fa-error" id="fa-email-note">That doesn't look like an email address.</p></sc-if>
+          </div>
+          <div class="fa-field">
+            <label class="jr-field-label" for="fa-password">Password</label>
+            <input class="{{passwordClass}}" id="fa-password" type="password" autocomplete="new-password" value="{{password}}" onChange="{{typePassword}}" disabled="{{busy}}" aria-describedby="fa-password-note">
+            <sc-if value="{{loginRefused}}" hint-placeholder-val="{{false}}"><p class="fa-error" id="fa-password-note">That password is too easy to guess. Use at least 12 characters, with a capital letter, a number and a symbol.</p></sc-if>
+            <sc-if value="{{loginHint}}" hint-placeholder-val="{{true}}"><p class="fa-hint" id="fa-password-note">At least 12 characters, with a capital letter, a number and a symbol.</p></sc-if>
+          </div>
+        </div>
+        <div class="jr-setup-actions">
+          <button type="button" class="jr-button ghost md" onClick="{{goName}}" disabled="{{busy}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>Back</button>
           <span class="jr-grow"></span>
           <sc-if value="{{busy}}" hint-placeholder-val="{{false}}">
             <button type="submit" class="jr-button primary md" aria-disabled="true" aria-busy="true"><span class="jr-label-hidden">Create account</span><span class="jr-spinner" role="status" aria-label="Creating your account"></span></button>
           </sc-if>
-          <sc-if value="{{ready}}" hint-placeholder-val="{{false}}">
+          <sc-if value="{{notBusy}}" hint-placeholder-val="{{true}}">
             <button type="submit" class="jr-button primary md">Create account</button>
-          </sc-if>
-          <sc-if value="{{notReady}}" hint-placeholder-val="{{true}}">
-            <button type="submit" class="jr-button primary md" disabled>Create account</button>
           </sc-if>
         </div>
       </form>
     </sc-if>
 
-    <sc-if value="{{isCreated}}" hint-placeholder-val="{{false}}">
+    <sc-if value="{{isTwoFactor}}" hint-placeholder-val="{{false}}">
+      <div class="jr-setup-col">
+        <div class="jr-setup-head">
+          <h1 class="jr-setup-title">Want extra security?</h1>
+          <p class="jr-setup-lead">With two-step sign-in, you also enter a code from an app on your phone each time you sign in. You can turn it on later in Settings too.</p>
+        </div>
+        <div class="jr-setup-actions">
+          <span class="jr-grow"></span>
+          <button type="button" class="jr-button ghost md" onClick="{{goDone}}">Skip for now</button>
+          <button type="button" class="jr-button primary md" onClick="{{goScan}}">Turn it on</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isScan}}" hint-placeholder-val="{{false}}">
+      <form class="jr-setup-col" onSubmit="{{checkCode}}">
+        <div class="jr-setup-head">
+          <h1 class="jr-setup-title">Scan this code</h1>
+          <p class="jr-setup-lead">Open an authenticator app on your phone and scan it. Then type the six-digit code the app shows.</p>
+        </div>
+        <div class="fa-scan">
+          <svg class="fa-qr" viewBox="0 0 21 21" role="img" aria-label="QR code for your authenticator app" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0z"/><path fill="#fff" d="M1 1h5v5H1zM15 1h5v5h-5zM1 15h5v5H1z"/><path fill="currentColor" d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2zM8 0h1v2H8zM10 1h2v1h-2zM9 3h2v2H9zM12 4h1v3h-1zM8 6h2v1H8zM8 8h3v1H8zM0 8h2v1H0zM3 9h3v1H3zM13 8h2v2h-2zM16 8h1v3h-1zM18 9h3v1h-3zM9 10h1v3H9zM11 11h3v1h-3zM14 12h2v2h-2zM17 12h3v1h-3zM8 14h2v2H8zM11 14h2v1h-2zM12 16h3v1h-3zM16 15h1v3h-1zM18 15h2v2h-2zM8 18h3v1H8zM13 18h2v3h-2zM17 19h4v1h-4z"/></svg>
+          <div class="fa-scan-text">
+            <span>Can't scan it? Type this key into the app instead:</span>
+            <span class="fa-key">JBSW Y3DP EHPK 3PXP</span>
+          </div>
+        </div>
+        <div class="fa-field">
+          <label class="jr-field-label" for="fa-code">Code</label>
+          <input class="{{codeClass}}" id="fa-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="{{code}}" onChange="{{typeCode}}" disabled="{{checking}}" aria-describedby="fa-code-note">
+          <sc-if value="{{scanRefused}}" hint-placeholder-val="{{false}}"><p class="fa-error" id="fa-code-note">That code didn't work. Check the app and try the newest code.</p></sc-if>
+        </div>
+        <div class="jr-setup-actions">
+          <button type="button" class="jr-button ghost md" onClick="{{goTwoFactor}}" disabled="{{checking}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>Back</button>
+          <span class="jr-grow"></span>
+          <sc-if value="{{checking}}" hint-placeholder-val="{{false}}">
+            <button type="submit" class="jr-button primary md" aria-disabled="true" aria-busy="true"><span class="jr-label-hidden">Turn on</span><span class="jr-spinner" role="status" aria-label="Checking the code"></span></button>
+          </sc-if>
+          <sc-if value="{{notChecking}}" hint-placeholder-val="{{true}}">
+            <button type="submit" class="jr-button primary md">Turn on</button>
+          </sc-if>
+        </div>
+      </form>
+    </sc-if>
+
+    <sc-if value="{{isBackup}}" hint-placeholder-val="{{false}}">
+      <div class="jr-setup-col">
+        <div class="jr-setup-head">
+          <h1 class="jr-setup-title">Two-step sign-in is on</h1>
+          <p class="jr-setup-lead">Keep these backup codes somewhere safe. If you lose your phone, each one lets you sign in once.</p>
+        </div>
+        <div class="fa-codes" aria-label="Backup codes">
+          <span>4k7q-9xbm</span><span>p2hd-7tna</span><span>w8re-3vcz</span><span>m5yb-6kqs</span>
+          <span>c9fu-2jle</span><span>t3ng-8wdo</span><span>h6sa-4rpx</span><span>z1vk-5mfy</span>
+        </div>
+        <div class="jr-setup-actions">
+          <button type="button" class="jr-button bordered md">Copy codes</button>
+          <button type="button" class="jr-button bordered md">Download</button>
+          <span class="jr-grow"></span>
+          <button type="button" class="jr-button primary md" onClick="{{goDone}}">I've saved them</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isDone}}" hint-placeholder-val="{{false}}">
       <div class="jr-setup-col center">
         <span class="jr-setup-mark good"><svg width="22" height="22" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg></span>
         <div class="jr-setup-head center">
-          <h1 class="jr-setup-title">You are signed in</h1>
-          <p class="jr-setup-lead">Your account {{name}} ({{username}}) is ready. Next, connect a project.</p>
+          <h1 class="jr-setup-title">You're all set, {{first}}</h1>
+          <p class="jr-setup-lead">Your account is ready. Next, let's connect a project.</p>
         </div>
         <div class="jr-setup-actions">
           <button type="button" class="jr-button primary md">Connect a project</button>
@@ -93,22 +174,22 @@
     <sc-if value="{{isSignIn}}" hint-placeholder-val="{{false}}">
       <form class="jr-setup-col" onSubmit="{{signIn}}">
         <div class="jr-setup-head">
-          <h1 class="jr-setup-title">Sign in</h1>
-          <p class="jr-setup-lead">Welcome back to your journal.</p>
+          <h1 class="jr-setup-title">Welcome back</h1>
+          <p class="jr-setup-lead">Sign in to your journal.</p>
         </div>
         <sc-if value="{{isClosed}}" hint-placeholder-val="{{false}}">
-          <div class="jr-note" role="note"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 7.5v3.5M8 5.2v.1"/></svg><span>This journal already has an account, so setup cannot make another. Sign in to go on.</span></div>
+          <div class="jr-note" role="note"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 7.5v3.5M8 5.2v.1"/></svg><span>This journal already has an account. Sign in to continue.</span></div>
         </sc-if>
         <sc-if value="{{isWrong}}" hint-placeholder-val="{{false}}">
-          <div class="jr-note danger" role="alert"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.8v3.7M8 10.8v.1"/></svg><span>That username and password do not match. Try again.</span></div>
+          <div class="jr-note danger" role="alert"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.8v3.7M8 10.8v.1"/></svg><span>That email and password don't match. Please try again.</span></div>
         </sc-if>
         <sc-if value="{{isThrottled}}" hint-placeholder-val="{{false}}">
-          <div class="jr-note danger" role="alert"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.8v3.7M8 10.8v.1"/></svg><span>Too many tries. You can try again in 58 seconds.</span></div>
+          <div class="jr-note danger" role="alert"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.8v3.7M8 10.8v.1"/></svg><span>Too many tries. Please wait a minute and try again.</span></div>
         </sc-if>
         <div class="fa-form">
           <div class="fa-field">
-            <label class="jr-field-label" for="fa-signin-username">Username</label>
-            <input class="jr-input" id="fa-signin-username" type="text" autocomplete="username" spellcheck="false" value="{{username}}" onChange="{{typeUsername}}" disabled="{{signingIn}}">
+            <label class="jr-field-label" for="fa-signin-email">Email</label>
+            <input class="jr-input" id="fa-signin-email" type="email" autocomplete="username" spellcheck="false" value="{{email}}" onChange="{{typeEmail}}" disabled="{{signingIn}}">
           </div>
           <div class="fa-field">
             <label class="jr-field-label" for="fa-signin-password">Password</label>
@@ -124,9 +205,27 @@
           <sc-if value="{{canSignIn}}" hint-placeholder-val="{{true}}">
             <button type="submit" class="jr-button primary md">Sign in</button>
           </sc-if>
-          <sc-if value="{{cannotSignIn}}" hint-placeholder-val="{{false}}">
+          <sc-if value="{{isThrottled}}" hint-placeholder-val="{{false}}">
             <button type="submit" class="jr-button primary md" disabled>Sign in</button>
           </sc-if>
+        </div>
+      </form>
+    </sc-if>
+
+    <sc-if value="{{isSignInCode}}" hint-placeholder-val="{{false}}">
+      <form class="jr-setup-col" onSubmit="{{finishSignIn}}">
+        <div class="jr-setup-head">
+          <h1 class="jr-setup-title">Enter your code</h1>
+          <p class="jr-setup-lead">Open the authenticator app on your phone and type the six-digit code.</p>
+        </div>
+        <div class="fa-field">
+          <label class="jr-field-label" for="fa-signin-code">Code</label>
+          <input class="jr-input fa-code-input focused" id="fa-signin-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="{{code}}" onChange="{{typeCode}}">
+        </div>
+        <div class="jr-setup-actions">
+          <button type="button" class="jr-button ghost md">Use a backup code</button>
+          <span class="jr-grow"></span>
+          <button type="submit" class="jr-button primary md">Sign in</button>
         </div>
       </form>
     </sc-if>
@@ -134,74 +233,86 @@
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"step":{"editor":"enum","options":["welcome","account","typing","refused","creating","created","signin","wrong","signingIn","closed","throttled"],"default":"welcome"},"dark":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":800}}'>
+<script type="text/x-dc" data-dc-script data-props='{"step":{"editor":"enum","options":["welcome","name","nameTyping","nameRefused","login","loginTyping","loginRefused","creating","twoFactor","scan","scanRefused","checking","backup","done","signin","wrong","signingIn","signinCode","closed","throttled"],"default":"welcome"},"dark":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":800}}'>
 class Component extends DCLogic {
   seed(step) {
-    const filled = { name: 'Ada Lovelace', username: 'ada', password: 'Engine-Notes-1843' };
+    const named = { first: 'Ada', last: 'Lovelace' };
     const seeds = {
-      welcome: { name: '', username: '', password: '' },
-      account: { name: '', username: '', password: '' },
-      typing: { ...filled, focus: 'password' },
-      refused: { name: 'Ada Lovelace', username: 'Ada Lovelace', password: 'lovelace' },
-      creating: filled,
-      created: filled,
-      signin: { username: '', password: '' },
-      wrong: { username: 'ada', password: '', focus: 'password' },
-      signingIn: { username: 'ada', password: 'Engine-Notes-1843' },
-      closed: { username: '', password: '' },
-      throttled: { username: 'ada', password: '' },
+      nameTyping: { first: 'Ada', last: 'Love', focus: 'last' },
+      nameRefused: { first: '', last: 'Lovelace' },
+      login: named,
+      loginTyping: { ...named, email: 'ada@example.com', password: 'Engine-Notes', focus: 'password' },
+      loginRefused: { ...named, email: 'ada@example', password: 'lovelace' },
+      creating: { ...named, email: 'ada@example.com', password: 'Engine-Notes-1843' },
+      twoFactor: named, scan: named, backup: named, done: named,
+      scanRefused: { ...named, code: '482913' },
+      checking: { ...named, code: '730214' },
+      wrong: { email: 'ada@example.com', focus: 'password' },
+      signingIn: { email: 'ada@example.com', password: 'Engine-Notes-1843' },
+      signinCode: { code: '7302', focus: 'code' },
+      throttled: { email: 'ada@example.com' },
     };
-    return { step, focus: null, remember: true, ...seeds[step] };
+    return { step, first: '', last: '', email: '', password: '', code: '', focus: null, remember: true, ...(seeds[step] ?? {}) };
   }
-  current() { return this.state.step ? this.state : this.seed(this.props.step ?? 'welcome'); }
-  go(step) { return () => { const c = this.current(); this.setState({ ...this.seed(step), name: c.name, username: c.username }); }; }
-  type(field) { return (event) => { const c = this.current(); this.setState({ ...c, [field]: event.target.value, focus: field, step: c.step === 'account' ? 'typing' : c.step }); }; }
+  current() { return this.state && this.state.step ? this.state : this.seed(this.props.step ?? 'welcome'); }
+  go(step) { return () => { const c = this.current(); this.setState({ ...c, step, focus: null, code: '' }); }; }
+  type(field) {
+    return (event) => {
+      const c = this.current();
+      const moves = { name: 'nameTyping', login: 'loginTyping' };
+      this.setState({ ...c, [field]: event.target.value, focus: field, step: moves[c.step] ?? c.step });
+    };
+  }
   renderVals() {
     const s = this.current();
     const step = s.step;
-    const isRefused = step === 'refused';
-    const busy = step === 'creating';
-    const isForm = ['account', 'typing', 'refused', 'refusedTyping', 'creating'].includes(step);
-    const isSignIn = ['signin', 'wrong', 'signingIn', 'closed', 'throttled'].includes(step);
-    const filled = s.name !== '' && s.username !== '' && s.password !== '';
-    const stage = step === 'welcome' ? null : 0;
-    const dots = [0, 1, 2, 3, 4].map((i) => ({ cls: i === stage ? 'jr-setup-step on' : 'jr-setup-step' }));
+    const nameSteps = ['name', 'nameTyping', 'nameRefused'];
+    const loginSteps = ['login', 'loginTyping', 'loginRefused', 'creating'];
+    const scanSteps = ['scan', 'scanRefused', 'checking'];
+    const signInSteps = ['signin', 'wrong', 'signingIn', 'closed', 'throttled'];
+    const stage = nameSteps.includes(step) ? 0 : loginSteps.includes(step) ? 1 : (['twoFactor', 'backup'].includes(step) || scanSteps.includes(step)) ? 2 : step === 'done' ? 2 : null;
+    const dots = [0, 1, 2, 3, 4, 5].map((i) => ({ cls: i === stage ? 'jr-setup-step on' : i < stage ? 'jr-setup-step done' : 'jr-setup-step' }));
     const inputClass = (field, invalid) => ['jr-input', invalid ? 'invalid' : '', s.focus === field ? 'focused' : ''].join(' ');
-    const strong = (p) => p.length >= 12 && /[a-z]/.test(p) && /[A-Z]/.test(p) && /[0-9]/.test(p) && /[^A-Za-z0-9]/.test(p);
+    const strong = (p) => p.length >= 12 && /[A-Z]/.test(p) && /[0-9]/.test(p) && /[^A-Za-z0-9]/.test(p);
+    const busy = step === 'creating';
+    const checking = step === 'checking';
     return {
       rootClass: this.props.dark ? 'jl page dark' : 'jl page',
-      setupName: isSignIn ? 'Agent Journal' : 'Journal setup',
-      showSteps: isForm || step === 'created',
-      stepLabel: 'Step 1 of 5',
-      dots,
-      isWelcome: step === 'welcome', isForm, isCreated: step === 'created', isSignIn,
+      setupName: signInSteps.includes(step) || step === 'signinCode' ? 'Your journal' : 'Journal setup',
+      showSteps: stage !== null, stepLabel: 'Step ' + ((stage ?? 0) + 1) + ' of 6', dots,
+      isWelcome: step === 'welcome', isName: nameSteps.includes(step), isLogin: loginSteps.includes(step),
+      isTwoFactor: step === 'twoFactor', isScan: scanSteps.includes(step), isBackup: step === 'backup', isDone: step === 'done',
+      isSignIn: signInSteps.includes(step), isSignInCode: step === 'signinCode',
       isClosed: step === 'closed', isWrong: step === 'wrong', isThrottled: step === 'throttled',
-      name: s.name, username: s.username, password: s.password, remember: s.remember,
-      busy, ready: !busy && filled, notReady: !busy && !filled,
-      usernameError: isRefused, usernameHint: !isRefused, usernameInvalid: isRefused ? 'true' : 'false',
-      passwordError: isRefused, passwordHint: !isRefused, passwordInvalid: isRefused ? 'true' : 'false',
-      nameClass: inputClass('name', false),
-      usernameClass: inputClass('username', isRefused),
-      passwordClass: inputClass('password', isRefused),
-      signInPasswordClass: inputClass('password', false),
-      signingIn: step === 'signingIn',
-      canSignIn: step !== 'signingIn' && step !== 'throttled',
-      cannotSignIn: step === 'throttled',
-      goAccount: this.go('account'), goWelcome: this.go('welcome'),
-      typeName: this.type('name'), typeUsername: this.type('username'), typePassword: this.type('password'),
+      first: s.first || 'there', last: s.last, email: s.email, password: s.password, code: s.code, remember: s.remember,
+      nameRefused: step === 'nameRefused', loginRefused: step === 'loginRefused', loginHint: step !== 'loginRefused', scanRefused: step === 'scanRefused',
+      busy, notBusy: !busy, checking, notChecking: !checking,
+      firstClass: inputClass('first', step === 'nameRefused'), lastClass: inputClass('last', false),
+      emailClass: inputClass('email', step === 'loginRefused'), passwordClass: inputClass('password', step === 'loginRefused'),
+      codeClass: inputClass('code', step === 'scanRefused') + ' fa-code-input', signInPasswordClass: inputClass('password', false),
+      signingIn: step === 'signingIn', canSignIn: step !== 'signingIn' && step !== 'throttled',
+      goWelcome: this.go('welcome'), goName: this.go('name'), goTwoFactor: this.go('twoFactor'), goScan: this.go('scan'), goDone: this.go('done'),
+      typeFirst: this.type('first'), typeLast: this.type('last'), typeEmail: this.type('email'), typePassword: this.type('password'), typeCode: this.type('code'),
       toggleRemember: () => this.setState({ ...s, remember: !s.remember }),
+      saveName: (event) => { event.preventDefault(); this.setState({ ...s, step: s.first.trim() === '' ? 'nameRefused' : 'login', focus: null }); },
       create: (event) => {
         event.preventDefault();
-        if (!filled) return;
-        if (!/^[a-z0-9.-]+$/.test(s.username) || !strong(s.password)) { this.setState({ ...s, step: 'refused', focus: null }); return; }
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s.email) || !strong(s.password)) { this.setState({ ...s, step: 'loginRefused', focus: null }); return; }
         this.setState({ ...s, step: 'creating', focus: null });
-        setTimeout(() => this.setState({ ...this.current(), step: 'created' }), 1400);
+        setTimeout(() => this.setState({ ...this.current(), step: 'twoFactor' }), 1200);
+      },
+      checkCode: (event) => {
+        event.preventDefault();
+        if (!/^[0-9]{6}$/.test(s.code)) { this.setState({ ...s, step: 'scanRefused', focus: null }); return; }
+        this.setState({ ...s, step: 'checking', focus: null });
+        setTimeout(() => this.setState({ ...this.current(), step: 'backup' }), 1000);
       },
       signIn: (event) => {
         event.preventDefault();
         if (s.password !== 'Engine-Notes-1843') { this.setState({ ...s, step: 'wrong', password: '', focus: 'password' }); return; }
         this.setState({ ...s, step: 'signingIn', focus: null });
       },
+      finishSignIn: (event) => { event.preventDefault(); },
     };
   }
 }
