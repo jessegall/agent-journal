@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use App\Bus\Contracts\JournalCommands;
+use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use App\Projects\Commands\ProvisionLocalProject\ProvisionLocalProjectCommand;
 use Illuminate\Config\Repository;
@@ -16,7 +16,7 @@ use Illuminate\Database\Seeder;
  */
 final class LocalProjectSeeder extends Seeder
 {
-    public function run(Repository $config, JournalCommands $commands): void
+    public function run(Repository $config, JournalCommandDispatcher $commands): void
     {
         $commands->runAsJournal(
             CommandEntry::HostControl,

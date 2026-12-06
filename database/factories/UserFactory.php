@@ -8,7 +8,7 @@ use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
 use App\Bus\Enums\CommandEntry;
-use App\Bus\JournalCommands;
+use App\Bus\JournalCommandDispatcher;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
@@ -70,7 +70,7 @@ class UserFactory extends Factory
     public function withService(): static
     {
         return $this->afterCreating(function (User $user): void {
-            Container::getInstance()->make(JournalCommands::class)->runAsJournal(
+            Container::getInstance()->make(JournalCommandDispatcher::class)->runAsJournal(
                 CommandEntry::HostControl,
                 'desk install',
                 new ProvisionActorInboxCommand(ActorReference::of($user), $user->name),

@@ -13,25 +13,25 @@ use App\Http\Controllers\RestoreRulePageController;
 use App\Http\Controllers\RetireRulePageController;
 use App\Http\Controllers\StopRunPageController;
 use App\Http\Controllers\VerifyRestoredOutputPageController;
-use App\Http\Navigation\DeclaredPages;
+use App\Http\Navigation\DeclaredPageCatalogue;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
     Route::get('processes', [ShellRequestsController::class, 'index'])
         ->name('processes.shell-requests')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
     Route::get('processes/requests/{request}', [ShellRequestsController::class, 'show'])
         ->name('processes.shell-request')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
     Route::get('processes/runs', [ProcessRunsController::class, 'runs'])
         ->name('processes.runs')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
     Route::get('processes/runs/{run}', [ProcessRunsController::class, 'run'])
         ->name('processes.run')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
     Route::get('processes/runs/{run}/outcome', [ProcessRunsController::class, 'outcome'])
         ->name('processes.run-outcome')
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
     Route::post('processes/bundles/approval', ApproveBundlePageController::class)
         ->name('processes.approve-rule-bundle');
     Route::post('processes/requests/{request}/sample-approval', ApproveSamplePageController::class)

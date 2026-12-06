@@ -19,7 +19,7 @@ use App\Http\Controllers\Skills\TurnSkillOffController;
 use App\Http\Controllers\Skills\TurnSkillOnController;
 use App\Http\Controllers\StartSignInController;
 use App\Http\Controllers\SubmitSignInCodeController;
-use App\Http\Navigation\DeclaredPages;
+use App\Http\Navigation\DeclaredPageCatalogue;
 use App\Support\Text\StableKey;
 use Illuminate\Support\Facades\Route;
 
@@ -27,24 +27,24 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
     Route::get('accounts', [AccountsController::class, 'index'])
         ->name('accounts.accounts')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
     // Adding an account and signing one in again have their own addresses, declared before accounts/{account}.
     Route::get('accounts/new', [AccountsController::class, 'new'])
         ->name('accounts.new')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
     Route::get('accounts/{account}/sign-in-again', [AccountsController::class, 'renewal'])
         ->name('accounts.renewal')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
     Route::get('accounts/profiles', [ProfilesController::class, 'index'])
         ->name('accounts.profiles')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
     Route::get('accounts/profiles/{profile}', [ProfilesController::class, 'profile'])
         ->name('accounts.profile')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
     Route::post('accounts/profiles/{profile}/settings/save', SaveProfileSettingsController::class)
         ->name('accounts.profile-stage')
         ->middleware('journal.check:'.AccountOwnerCheck::class);
@@ -54,12 +54,12 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
     Route::get('skills', [SkillsController::class, 'index'])
         ->name('accounts.skills')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
     Route::get('skills/{skill}', [SkillsController::class, 'skill'])
         ->name('accounts.skill')
         ->where('skill', StableKey::ROUTE_PATTERN)
         ->middleware('journal.check:'.AccountOwnerCheck::class)
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
     Route::post('skills/{skill}/on', TurnSkillOnController::class)
         ->name('accounts.skill-on')
         ->where('skill', StableKey::ROUTE_PATTERN)
@@ -76,7 +76,7 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
         ->name('accounts.account')
         ->whereUlid('account')
         ->middleware('journal.check:'.AccountOwnerCheck::class)
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
     Route::post('accounts/{account}/start-defaults', SetStartDefaultsController::class)
         ->name('accounts.start-defaults')
         ->middleware('journal.check:'.AccountOwnerCheck::class);

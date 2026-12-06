@@ -5,8 +5,8 @@ declare(strict_types=1);
 use App\Data\Casts\StringValueCast;
 use App\Data\Normalizers\PublicPropertiesNormalizer;
 use App\Data\Transformers\StringValueTransformer;
-use App\Data\Validation\DefaultValueRules;
-use App\Data\Validation\TextOrArrayRules;
+use App\Data\Validation\DefaultValueRuleResolver;
+use App\Data\Validation\TextOrArrayRuleResolver;
 use App\Support\Values\Contracts\StringValue;
 use Illuminate\Contracts\Support\Arrayable;
 use Spatie\LaravelData\Casts\DateTimeInterfaceCast;
@@ -88,9 +88,9 @@ return [
         SometimesRuleInferrer::class,
         NullableRuleInferrer::class,
         RequiredRuleInferrer::class,
-        DefaultValueRules::class,
+        DefaultValueRuleResolver::class,
         BuiltInTypesRuleInferrer::class,
-        TextOrArrayRules::class,
+        TextOrArrayRuleResolver::class,
         AttributesRuleInferrer::class,
     ],
 

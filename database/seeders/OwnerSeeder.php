@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Access\Commands\EnsureInstallationOwner\EnsureInstallationOwnerCommand;
-use App\Bus\Contracts\JournalCommands;
+use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use Illuminate\Database\Seeder;
 
@@ -15,7 +15,7 @@ use Illuminate\Database\Seeder;
  */
 final class OwnerSeeder extends Seeder
 {
-    public function run(JournalCommands $commands): void
+    public function run(JournalCommandDispatcher $commands): void
     {
         $commands->runAsJournal(
             CommandEntry::HostControl,

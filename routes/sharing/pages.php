@@ -13,7 +13,7 @@ use App\Http\Controllers\Sharing\RevealShareLinkController;
 use App\Http\Controllers\Sharing\RevokeShareController;
 use App\Http\Controllers\Sharing\SharePreviewController;
 use App\Http\Controllers\Sharing\SharingPagesController;
-use App\Http\Navigation\DeclaredPages;
+use App\Http\Navigation\DeclaredPageCatalogue;
 use App\Http\Sharing\SharingOwnerCheck;
 use Illuminate\Support\Facades\Route;
 
@@ -21,23 +21,23 @@ Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
     Route::get('sharing', [SharingPagesController::class, 'shares'])
         ->name('sharing.shares')
         ->middleware('journal.check:'.SharingOwnerCheck::class)
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
     Route::get('sharing/shares/{share}', [SharingPagesController::class, 'share'])
         ->name('sharing.share')
         ->middleware('journal.check:'.SharingOwnerCheck::class)
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
     Route::get('sharing/shares/{share}/audit', [SharingPagesController::class, 'shareAudit'])
         ->name('sharing.share-audit')
         ->middleware('journal.check:'.SharingOwnerCheck::class)
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
     Route::get('sharing/gateways', [SharingPagesController::class, 'gateways'])
         ->name('sharing.gateways')
         ->middleware('journal.check:'.SharingOwnerCheck::class)
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
     Route::get('sharing/{reference}', [SharingPagesController::class, 'preview'])
         ->name('sharing.share-preview')
         ->middleware('journal.check:'.SharingOwnerCheck::class)
-        ->defaults(DeclaredPages::PAGE_MARK, true);
+        ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
     Route::post('sharing/shares/{share}/link', RevealShareLinkController::class)
         ->name('sharing.reveal-share-link')
         ->middleware('journal.check:'.SharingOwnerCheck::class);

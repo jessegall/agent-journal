@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
-use Tools\ModelDocs\CastPropertyTypes;
+use Tools\ModelDocs\CastPropertyType;
 use Tools\ModelDocs\QueryMethodRemoval;
 
 return [
@@ -174,7 +174,7 @@ return [
     */
 
     'model_hooks' => [
-        CastPropertyTypes::class,
+        CastPropertyType::class,
         QueryMethodRemoval::class,
     ],
 
