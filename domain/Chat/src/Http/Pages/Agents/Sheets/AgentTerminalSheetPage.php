@@ -41,9 +41,13 @@ final class AgentTerminalSheetPage extends AgentSheetPageLayout
         return self::ROUTE;
     }
 
+    /** @return array<string, mixed> */
     public function with(): array
     {
-        return [...parent::with(), ...$this->scroll->properties()];
+        $pageProperties = parent::with();
+        $scrollProperties = $this->scroll->properties();
+
+        return [...$pageProperties, ...$scrollProperties];
     }
 
     protected static function sheetComponent(): PageComponentData

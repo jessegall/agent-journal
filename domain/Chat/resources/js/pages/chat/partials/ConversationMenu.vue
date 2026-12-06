@@ -275,7 +275,7 @@ function handTo(event: DragEvent, agent: AgentOptionData): void {
                     v-if="choices.ready.value"
                     :key="choices.requestId.value"
                     data="agentChoices"
-                    :params="choices.params.value"
+                    :params="choices.parameters.value"
                     :buffer="48"
                     only-next
                     preserve-url

@@ -41,11 +41,11 @@ abstract class ChatFields
     }
 
     /**
-     * @param  list<AgentOptionData>  $selectedAgents
+     * @param  list<AgentOptionData>  $agents
      */
-    public function selectedAgents(array $selectedAgents): static
+    public function selectedAgents(array $agents): static
     {
-        $this->selectedAgents = $selectedAgents;
+        $this->selectedAgents = $agents;
 
         return $this;
     }

@@ -5,15 +5,14 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Http\Data\ScrollReadFailureData;
-use App\Http\Enums\ScrollReadStatus;
-use App\Http\Pages\ScrollPageProp;
+use App\Http\Pages\ScrolledList;
 use Domain\Chat\Data\AgentChoiceScopeData;
 use Domain\Chat\Data\AgentPageCursorData;
 use Domain\Chat\Data\AgentPageData;
+use Domain\Chat\Data\ScrollReadFailureData;
+use Domain\Chat\Enums\ScrollReadStatus;
 use Domain\Chat\Http\Pages\Chat\Resolvers\AgentChoicesResolver;
 use Domain\Chat\Http\Requests\ChatScrollRequest;
-use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Contracts\Encryption\Encrypter;
 use Inertia\Inertia;
 use Inertia\OptionalProp;
@@ -25,6 +24,7 @@ final readonly class AgentChoiceProps
         private CurrentActor $actors,
         private ChatScrollRequest $request,
         private Encrypter $encryption,
+        private ScrollTokens $tokens,
         private AgentList $listing,
     ) {}
 
@@ -50,7 +50,7 @@ final readonly class AgentChoiceProps
             return ScrollReadFailureData::from(['status' => ScrollReadStatus::Expired, 'requestId' => $requestId]);
         }
 
-        return ScrollPageProp::make(new AgentChoicesResolver(
+        return ScrolledList::make(new AgentChoicesResolver(
             $this->listing,
             $this->encryption,
             $scope,
@@ -66,13 +66,12 @@ final readonly class AgentChoiceProps
             return null;
         }
 
-        try {
-            $cursor = $this->encryption->decrypt($token);
+        $cursor = $this->tokens->read($token);
 
-            return $cursor instanceof AgentChoiceCursor && $cursor->matches($scope, $requestId)
-                ? $cursor->position : null;
-        } catch (DecryptException) {
+        if (! $cursor instanceof AgentChoiceCursor || ! $cursor->matches($scope, $requestId)) {
             return null;
         }
+
+        return $cursor->position;
     }
 }

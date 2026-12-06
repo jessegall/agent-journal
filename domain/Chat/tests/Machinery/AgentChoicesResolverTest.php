@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Tests\Reads;
+namespace Domain\Chat\Tests\Machinery;
 
 use Domain\Chat\Data\AgentChoiceScopeData;
 use Domain\Chat\Data\AgentOptionData;
@@ -10,14 +10,14 @@ use Domain\Chat\Data\AgentPageCursorData;
 use Domain\Chat\Http\Pages\Chat\Resolvers\AgentChoicesResolver;
 use Domain\Chat\Tests\TestCase;
 use Spatie\LaravelData\Optional;
-use Tests\Support\Entries\Attributes\TestsRead;
+use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 
 /**
  * The chat list's next page holds the agents after the one its cursor names, those never active by id downward, and
  * names no page after the last.
  */
-#[TestsRead(AgentChoicesResolver::class)]
+#[TestsMachinery(AgentChoicesResolver::class)]
 final class AgentChoicesResolverTest extends TestCase
 {
     use RefreshHookDatabase;

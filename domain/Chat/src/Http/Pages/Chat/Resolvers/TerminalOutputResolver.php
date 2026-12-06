@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 
 use App\Http\Contracts\ScrollPages;
-use App\Http\Data\TerminalScrollScopeData;
-use App\Http\Enums\ScrollReadStatus;
 use App\Http\Pages\Resolver;
 use App\Processes\Contracts\StoredOutput;
 use App\Processes\Enums\OutputStream;
@@ -14,7 +12,9 @@ use App\Processes\Models\SegmentRun;
 use Domain\Chat\Data\StreamPositionData;
 use Domain\Chat\Data\TerminalFragmentData;
 use Domain\Chat\Data\TerminalLinesPageData;
-use Domain\Chat\Http\Support\TerminalDirection;
+use Domain\Chat\Data\TerminalScrollScopeData;
+use Domain\Chat\Enums\ScrollReadStatus;
+use Domain\Chat\Enums\TerminalDirection;
 use Domain\Chat\Http\Support\TerminalOccurrence;
 use Domain\Chat\Http\Support\TerminalPosition;
 use Illuminate\Contracts\Encryption\Encrypter;
@@ -22,6 +22,7 @@ use Inertia\ScrollMetadata;
 
 /**
  * @extends Resolver<TerminalLinesPageData>
+ *
  * @implements ScrollPages<TerminalLinesPageData>
  */
 final class TerminalOutputResolver extends Resolver implements ScrollPages
@@ -48,11 +49,11 @@ final class TerminalOutputResolver extends Resolver implements ScrollPages
         $hasEarlier = false;
 
         foreach ($this->occurrence->streams() as $stream) {
-            $available = $this->segment?->committedLengthOf($stream) ?? 0;
+            $available = $this->availableOf($stream);
             $start = $this->startOf($stream, $available);
             $end = min($start + self::BLOCK_SIZE, $available);
             $fragment = $this->fragment($stream, $start, $end);
-            $ends[] = new StreamPositionData($stream, $fragment?->endByte ?? $start);
+            $ends[] = new StreamPositionData($stream, $fragment->endByte ?? $start);
             $starts[] = new StreamPositionData($stream, $start);
             $hasEarlier = $hasEarlier || $start > 0;
 
@@ -69,7 +70,7 @@ final class TerminalOutputResolver extends Resolver implements ScrollPages
             'fragments' => $fragments,
             'starts' => $starts,
             'ends' => $ends,
-            'earlier' => $hasEarlier ? $this->positionToken(TerminalDirection::Earlier, $starts) : null,
+            'earlier' => $this->earlierToken($hasEarlier, $starts),
             'later' => $this->positionToken(TerminalDirection::Later, $ends),
         ]);
     }
@@ -84,10 +85,40 @@ final class TerminalOutputResolver extends Resolver implements ScrollPages
         return new ScrollMetadata($this->scope->position, $page->earlier, $page->later, $this->token ?? 1);
     }
 
+    private function availableOf(OutputStream $stream): int
+    {
+        if ($this->segment === null) {
+            return 0;
+        }
+
+        return $this->segment->committedLengthOf($stream);
+    }
+
+    /**
+     * @param  list<StreamPositionData>  $starts
+     */
+    private function earlierToken(bool $hasEarlier, array $starts): string|null
+    {
+        if (! $hasEarlier) {
+            return null;
+        }
+
+        return $this->positionToken(TerminalDirection::Earlier, $starts);
+    }
+
+    private function anchoredEnd(OutputStream $stream, int $available): int
+    {
+        if ($this->anchor?->stream !== $stream) {
+            return $available;
+        }
+
+        return min($this->anchor->byte + 1, $available);
+    }
+
     private function startOf(OutputStream $stream, int $available): int
     {
         if ($this->position === null) {
-            $end = $this->anchor?->stream === $stream ? min($this->anchor->byte + 1, $available) : $available;
+            $end = $this->anchoredEnd($stream, $available);
 
             return self::aligned(max(0, $end - 1));
         }

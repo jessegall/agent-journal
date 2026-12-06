@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Enums;
+namespace Domain\Chat\Enums;
 
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -11,5 +11,5 @@ enum ScrollReadStatus: string
 {
     case Ready = 'ready';
     case Expired = 'expired';
-    case Denied = 'denied';
+    case Refused = 'refused';
 }

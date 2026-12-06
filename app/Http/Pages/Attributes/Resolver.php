@@ -11,7 +11,7 @@ use App\Http\Enums\PageData;
 use App\Http\Pages\Attributes\Exceptions\ResolverRefused;
 use App\Http\Pages\Props\DeepMergeValue;
 use App\Http\Pages\Resolver as PropertyResolver;
-use App\Http\Pages\ScrollPageProp;
+use App\Http\Pages\ScrolledList;
 use App\Support\Reflection\Reflector;
 use Attribute;
 use Illuminate\Container\Container;
@@ -199,7 +199,7 @@ final readonly class Resolver implements InjectsPropertyValue
         }
 
         if ($this->scrollIdentity !== null) {
-            return ScrollPageProp::make($resolver, $this->scrollIdentity);
+            return ScrolledList::make($resolver, $this->scrollIdentity);
         }
 
         return new ScrollProp($resolver->resolve(...), $resolver->itemsField(), $resolver->pagesAround(...));

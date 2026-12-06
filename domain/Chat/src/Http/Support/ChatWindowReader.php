@@ -155,9 +155,7 @@ final readonly class ChatWindowReader
      */
     public function reviewEntries(string $inboxId, array $entryIds, array $messageIds): ChatItemsPageData
     {
-        $query = ChatMessage::query()->ofInbox($inboxId)->where(fn ($wanted) => $wanted
-            ->whereIn('id', $entryIds)
-            ->orWhere(fn ($message) => $message->ofType(ChatMessageType::Message)->whereIn('source_id', $messageIds)));
+        $query = ChatMessage::query()->ofInbox($inboxId)->entriesOrMessages($entryIds, $messageIds);
 
         $records = $query->withSource()->limit(count($entryIds) + count($messageIds))->get();
 

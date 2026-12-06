@@ -49,8 +49,8 @@ const words = {
 };
 const emit = defineEmits<{ showTests: [] }>();
 const page = usePage<{ scriptEditorChat?: ScriptEditorChatData | null }>();
-const answeredFor = ref<string | undefined>();
-const editor = computed(() => answeredFor.value === props.recordKey ? page.props.scriptEditorChat : undefined);
+const loadedFor = ref<string | undefined>();
+const editor = computed(() => loadedFor.value === props.recordKey ? page.props.scriptEditorChat : undefined);
 const isSubmitting = ref(false);
 const readFailed = ref(false);
 const notice = ref("");
@@ -66,7 +66,7 @@ function load(): void {
         preserveUrl: true,
         data: { editorRecord: record },
         onSuccess: () => {
-            if (record === props.recordKey) answeredFor.value = record;
+            if (record === props.recordKey) loadedFor.value = record;
         },
         onHttpException: failedRead,
         onNetworkError: failedRead,

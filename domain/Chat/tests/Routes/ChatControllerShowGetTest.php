@@ -51,16 +51,16 @@ final class ChatControllerShowGetTest extends GuardedRouteEntryTestCase
             'slots' => [['slot' => 'main'], ['slot' => 'beside']],
         ]);
 
-        $answer = $this->actingAs($this->journal->ownerUser())->get($address);
-        $answer->assertInertia(fn (AssertableInertia $page) => $page
+        $response = $this->actingAs($this->journal->ownerUser())->get($address);
+        $response->assertInertia(fn (AssertableInertia $page) => $page
             ->where('chatScrollScopes.registration', 2)
             ->has('chatScrollScopes.scopes', 2)
             ->where('chatScrollScopes.scopes.0.inboxId', $inbox->id)
             ->where('chatScrollScopes.scopes.1.inboxId', $inbox->id)
             ->etc());
 
-        $main = $answer->inertiaProps('chatScrollScopes.scopes.0');
-        $beside = $answer->inertiaProps('chatScrollScopes.scopes.1');
+        $main = $response->inertiaProps('chatScrollScopes.scopes.0');
+        $beside = $response->inertiaProps('chatScrollScopes.scopes.1');
         $this->assertNotSame($main['history'], $beside['history']);
         $this->assertNotSame($main['before'], $beside['before']);
 
@@ -71,7 +71,7 @@ final class ChatControllerShowGetTest extends GuardedRouteEntryTestCase
                 ->missing($beside['history'])
                 ->etc())
             ->reloadOnly($beside['history'], fn (AssertableInertia $partial) => $partial
-                ->where($beside['history'].'.status', 'denied')
+                ->where($beside['history'].'.status', 'refused')
                 ->missing($main['history'])
                 ->etc())
             ->reloadOnly($main['dock'], fn (AssertableInertia $dock) => $dock

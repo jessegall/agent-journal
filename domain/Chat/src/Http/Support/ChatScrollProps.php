@@ -5,20 +5,19 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Http\Data\ChatScrollScopeData;
-use App\Http\Data\ChatScrollScopesData;
-use App\Http\Data\ScrollReadFailureData;
-use App\Http\Data\TerminalScrollScopeData;
-use App\Http\Enums\ScrollReadStatus;
-use App\Http\Pages\ScrollPageProp;
+use App\Http\Pages\ScrolledList;
 use App\Http\Requests\Scripts\ProfileScriptRequest;
 use App\Inboxes\Models\Inbox;
 use Domain\Chat\Data\ChatItemsPageData;
+use Domain\Chat\Data\ChatScrollScopeData;
+use Domain\Chat\Data\ChatScrollScopesData;
 use Domain\Chat\Data\DockPageData;
 use Domain\Chat\Data\ScriptEditorChatData;
+use Domain\Chat\Data\ScrollReadFailureData;
 use Domain\Chat\Data\TerminalLinesPageData;
+use Domain\Chat\Data\TerminalScrollScopeData;
 use Domain\Chat\Data\TerminalStatusData;
-use Domain\Chat\Exceptions\ChatUnavailable;
+use Domain\Chat\Enums\ScrollReadStatus;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ChatHistoryResolver;
 use Domain\Chat\Http\Pages\Chat\Resolvers\DockCardsResolver;
 use Domain\Chat\Http\Requests\ChatRequest;
@@ -57,23 +56,24 @@ final readonly class ChatScrollProps
         $subject = $this->subject();
         $scopes = [];
 
-        foreach ($slots as $placement) {
-            if (isset($placement['runId'])) {
+        foreach ($slots as $position) {
+            if (isset($position['runId'])) {
                 continue;
             }
 
-            $record = $placement['record'] ?? null;
-            $admitted = $this->placementSubject($subject, $record);
+            $record = $position['record'] ?? null;
+            $admitted = $this->positionSubject($subject, $record);
 
-            if ($admitted === null || $admitted->binding !== ($placement['binding'] ?? null)) {
+            if ($admitted === null || $admitted->binding !== ($position['binding'] ?? null)) {
                 continue;
             }
 
-            $current = $this->occurrence($admitted, $placement['slot'], $record);
-            $previous = $this->tokens->read($placement['token'] ?? '');
+            $current = $this->occurrence($admitted, $position['slot'], $record);
+            $token = $position['token'] ?? null;
+            $previous = $this->previousOccurrence($token);
 
-            if ($previous !== null && $previous->matches($current)) {
-                $scopes[] = $previous->descriptor($placement['token']);
+            if ($token !== null && $previous !== null && $previous->matches($current)) {
+                $scopes[] = $previous->descriptor($token);
 
                 continue;
             }
@@ -118,7 +118,7 @@ final readonly class ChatScrollProps
 
     /**
      * @return ChatItemsPageData|ScrollReadFailureData|TerminalStatusData
-     *     |ScrollProp<ChatItemsPageData>|ScrollProp<DockPageData>|ScrollProp<TerminalLinesPageData>
+     *                                                                    |ScrollProp<ChatItemsPageData>|ScrollProp<DockPageData>|ScrollProp<TerminalLinesPageData>
      */
     private function read(string $property): ChatItemsPageData|ScrollReadFailureData|TerminalStatusData|ScrollProp
     {
@@ -132,7 +132,7 @@ final readonly class ChatScrollProps
             $descriptor?->history => $this->history($descriptor),
             $descriptor?->review => $this->review($descriptor),
             $descriptor?->dock => $this->dockCards($descriptor),
-            default => $this->failure(ScrollReadStatus::Denied),
+            default => $this->failure(ScrollReadStatus::Refused),
         };
     }
 
@@ -141,21 +141,21 @@ final readonly class ChatScrollProps
     {
         $before = $this->request->cursor($descriptor->before);
 
-        $position = $before === null ? null : ChatHistoryPosition::read($before);
+        $position = $this->historyPosition($before);
 
         if ($before !== null && $position === null) {
             return $this->failure(ScrollReadStatus::Expired);
         }
 
         $anchor = $this->request->cursor('chatAnchor');
-        $boundary = $position?->entryId ?? $anchor;
+        $boundary = $position->entryId ?? $anchor;
 
         if ($boundary !== null
             && ! ChatMessage::query()->ofInbox($descriptor->inboxId)->whereKey($boundary)->exists()) {
             return $this->failure(ScrollReadStatus::Expired);
         }
 
-        return ScrollPageProp::make(new ChatHistoryResolver(
+        return ScrolledList::make(new ChatHistoryResolver(
             $this->reader,
             $descriptor->inboxId,
             $before,
@@ -194,7 +194,7 @@ final readonly class ChatScrollProps
             return $this->failure(ScrollReadStatus::Expired);
         }
 
-        return ScrollPageProp::make(new DockCardsResolver(
+        return ScrolledList::make(new DockCardsResolver(
             $this->dock,
             $inbox,
             $scope,
@@ -212,7 +212,7 @@ final readonly class ChatScrollProps
             return null;
         }
 
-        $subject = $this->placementSubject($this->subject(), $occurrence->record);
+        $subject = $this->positionSubject($this->subject(), $occurrence->record);
 
         if ($subject === null) {
             return null;
@@ -243,25 +243,48 @@ final readonly class ChatScrollProps
     private function subject(): ChatScrollSubject|null
     {
         if (is_string($this->script->route('profile'))) {
-            $binding = $this->editor->currentBinding($this->script->profileKey());
-
-            return $binding === null ? null : new ChatScrollSubject($binding->inbox_id, $binding->id);
+            return $this->editorSubject();
         }
 
         $inbox = $this->chat->chosenInbox();
 
-        if ($inbox->isEmpty()) {
+        if ($inbox->isEmpty() || ! $this->chats->isAttached($inbox->get())) {
             return null;
         }
 
-        try {
-            return new ChatScrollSubject($this->chats->attached($inbox->get())->id, null);
-        } catch (ChatUnavailable) {
-            return null;
-        }
+        return new ChatScrollSubject($inbox->get(), null);
     }
 
-    private function placementSubject(ChatScrollSubject|null $host, string|null $record): ChatScrollSubject|null
+    private function editorSubject(): ChatScrollSubject|null
+    {
+        $binding = $this->editor->currentBinding($this->script->profileKey());
+
+        if ($binding === null) {
+            return null;
+        }
+
+        return new ChatScrollSubject($binding->inbox_id, $binding->id);
+    }
+
+    private function historyPosition(string|null $before): ChatHistoryPosition|null
+    {
+        if ($before === null) {
+            return null;
+        }
+
+        return ChatHistoryPosition::read($before);
+    }
+
+    private function previousOccurrence(string|null $token): ChatOccurrence|null
+    {
+        if ($token === null) {
+            return null;
+        }
+
+        return $this->tokens->read($token);
+    }
+
+    private function positionSubject(ChatScrollSubject|null $host, string|null $record): ChatScrollSubject|null
     {
         if ($host === null || $record === null) {
             return $host;

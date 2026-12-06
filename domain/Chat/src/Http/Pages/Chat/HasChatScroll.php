@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Chat;
 
-use App\Http\Data\ChatScrollScopesData;
-use App\Http\Data\ScrollReadFailureData;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\AgentPageData;
+use Domain\Chat\Data\ChatScrollScopesData;
+use Domain\Chat\Data\ScrollReadFailureData;
 use Domain\Chat\Http\Support\AgentChoiceProps;
 use Domain\Chat\Http\Support\ChatScrollProps;
 use Inertia\OptionalProp;

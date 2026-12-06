@@ -39,7 +39,7 @@ vi.mock("../../../composables/useChatTimeline", async () => {
             scope: ref({ history: "chatHistory_test", dock: "dockCards_test" }),
             scroller: ref(null),
             ready: ref(true),
-            params: ref({}),
+            parameters: ref({}),
             arrivals: ref([]),
             receiptIds: ref([]),
             readReceipts: ref([]),

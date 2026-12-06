@@ -2,7 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { reactive, ref } from "vue";
 import { describe, expect, it, vi } from "vitest";
-import type { ChatScrollScopeData } from "@generated/types/core";
+import type { ChatScrollScopeData } from "@generated/types/chat";
 import type { DockPageData } from "@generated/types/chat";
 import DockStack from "./DockStack.vue";
 

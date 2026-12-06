@@ -3,7 +3,7 @@ import TextLink from "@components/Text/TextLink.vue";
 import { InfiniteScroll, router, usePage, useProp } from "@inertiajs/vue3";
 import { computed, onMounted, onScopeDispose, ref, watch } from "vue";
 import { undock as undockRoute } from "@generated/routes/chat";
-import type { ChatScrollScopeData, ScrollReadFailureData } from "@generated/types/core";
+import type { ChatScrollScopeData, ScrollReadFailureData } from "@generated/types/chat";
 import type { DockPageData } from "@generated/types/chat";
 import { keepStoredJson, readStoredJson } from "@shared/browserStorage";
 import type { DockCardEnvelope } from "@shared/dockCards";
@@ -19,7 +19,7 @@ import { provideDockFolds } from "../../../dock/dockFolds";
  * whose grant may be gone empties at once.
  */
 const props = defineProps<{ scope: ChatScrollScopeData; refreshOn: object; hostProp: string }>();
-const emit = defineEmits<{ denied: []; expired: [] }>();
+const emit = defineEmits<{ refused: []; expired: [] }>();
 const page = usePage();
 const { value: dock } = useProp<DockPageData | ScrollReadFailureData>(props.scope.dock);
 
@@ -33,15 +33,15 @@ let dirty = false;
 let cancel: (() => void) | undefined;
 
 const current = computed(() => {
-    const answer = dock.value;
-    if (answer?.status === "ready" && "cards" in answer && answer.scope === props.scope.dock
-        && page.scrollProps?.[props.scope.dock] !== undefined) return answer;
+    const response = dock.value;
+    if (response?.status === "ready" && "cards" in response && response.scope === props.scope.dock
+        && page.scrollProps?.[props.scope.dock] !== undefined) return response;
     return undefined;
 });
 const loaded = computed(() => current.value?.cards ?? []);
 const isOpen = computed(() => folds.value[STACK] ?? false);
 const shown = computed(() => isOpen.value ? loaded.value : loaded.value.slice(0, 1));
-const params = {
+const parameters = {
     data: { occurrence: props.scope.token },
     onStart: () => {
         reading = true;
@@ -68,7 +68,7 @@ function refresh(): void {
 
     dirty = false;
     router.reload({
-        ...params,
+        ...parameters,
         only: [props.scope.dock],
         reset: [props.scope.dock],
         preserveUrl: true,
@@ -85,7 +85,7 @@ onMounted(() => {
 });
 watch(() => props.refreshOn, refresh);
 watch(() => dock.value?.status, (status) => {
-    if (status === "denied") emit("denied");
+    if (status === "refused") emit("refused");
     if (status === "expired") emit("expired");
 });
 const stopLive = router.on("live", (event) => {
@@ -124,35 +124,37 @@ function undock(card: DockCardEnvelope): void {
 </script>
 
 <template>
-    <InfiniteScroll v-if="current" :data="scope.dock" :params="params" manual only-next preserve-url>
-        <section v-if="loaded.length > 0" class="mb-2 flex max-h-[40%] min-h-0 flex-none flex-col gap-1.5" aria-label="Docked to this chat">
-            <header class="flex items-center gap-2 text-small text-text-3">
-                <Icon name="pin" :size="14" />
-                <span>{{ loaded.length }} docked</span>
-                <span class="flex-1"></span>
-                <template v-if="loaded.length > 1">
-                    <Button size="small" variant="ghost" :aria-expanded="isOpen" @click="fold(STACK, !isOpen)">
-                        {{ isOpen ? "Fold" : `Show all ${loaded.length}` }}
-                    </Button>
-                </template>
-            </header>
-            <ul class="flex min-h-0 flex-col gap-1.5 overflow-y-auto">
-                <template v-for="(card, index) in shown" :key="card.entryId">
-                    <li
-                        :class="{
-                            'shadow-[0_4px_0_-1px_var(--raised),0_4px_0_0_var(--border-3),0_8px_0_-2px_var(--raised),0_8px_0_-1px_var(--border-3)] rounded-card':
-                                !isOpen && index === 0 && loaded.length > 1,
-                        }"
-                    >
-                        <DockCard v-if="'version' in card" :card="card" @undock="undock(card)" />
-                        <p v-else class="p-2 text-small text-text-3">This docked item is too large to display.</p>
-                    </li>
-                </template>
-            </ul>
-        </section>
-        <template #next="{ fetch, hasMore, loading }">
-            <TextLink v-if="hasMore" variant="quiet" :disabled="loading" @click="fetch">Show more</TextLink>
-        </template>
-    </InfiniteScroll>
+    <template v-if="current">
+        <InfiniteScroll :data="scope.dock" :params="parameters" manual only-next preserve-url>
+            <section v-if="loaded.length > 0" class="mb-2 flex max-h-[40%] min-h-0 flex-none flex-col gap-1.5" aria-label="Docked to this chat">
+                <header class="flex items-center gap-2 text-small text-text-3">
+                    <Icon name="pin" :size="14" />
+                    <span>{{ loaded.length }} docked</span>
+                    <span class="flex-1"></span>
+                    <template v-if="loaded.length > 1">
+                        <Button size="small" variant="ghost" :aria-expanded="isOpen" @click="fold(STACK, !isOpen)">
+                            {{ isOpen ? "Fold" : `Show all ${loaded.length}` }}
+                        </Button>
+                    </template>
+                </header>
+                <ul class="flex min-h-0 flex-col gap-1.5 overflow-y-auto">
+                    <template v-for="(card, index) in shown" :key="card.entryId">
+                        <li
+                            :class="{
+                                'shadow-[0_4px_0_-1px_var(--raised),0_4px_0_0_var(--border-3),0_8px_0_-2px_var(--raised),0_8px_0_-1px_var(--border-3)] rounded-card':
+                                    !isOpen && index === 0 && loaded.length > 1,
+                            }"
+                        >
+                            <DockCard v-if="'version' in card" :card="card" @undock="undock(card)" />
+                            <p v-else class="p-2 text-small text-text-3">This docked item is too large to display.</p>
+                        </li>
+                    </template>
+                </ul>
+            </section>
+            <template #next="{ fetch, hasMore, loading }">
+                <TextLink v-if="hasMore" variant="quiet" :disabled="loading" @click="fetch">Show more</TextLink>
+            </template>
+        </InfiniteScroll>
+    </template>
     <Button v-if="failed" variant="bare" @click="refresh">Retry dock</Button>
 </template>

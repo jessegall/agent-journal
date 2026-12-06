@@ -3,7 +3,7 @@ import type { InfiniteScrollRef, ReloadOptions } from "@inertiajs/core";
 import { computed, onMounted, onScopeDispose, ref, watch } from "vue";
 import type { Ref } from "vue";
 import type { StreamPositionData, TerminalFragmentData, TerminalLinesPageData, TerminalStatusData } from "@generated/types/chat";
-import type { ScrollReadFailureData, TerminalScrollScopeData } from "@generated/types/core";
+import type { ScrollReadFailureData, TerminalScrollScopeData } from "@generated/types/chat";
 import { listenOnUserChannel } from "@shared/liveEvents";
 import { onReconnected } from "@shared/retainedPages";
 import { terminalLines } from "./terminalLines";
@@ -29,7 +29,7 @@ export function useTerminalOutput(
     const { value: output } = useProp<TerminalLinesPageData | ScrollReadFailureData>(scope.output);
     const { value: status } = useProp<TerminalStatusData | ScrollReadFailureData>(scope.status);
     const failed = ref(false);
-    const denied = ref(false);
+    const refused = ref(false);
     const shownLimit = ref(initialLineLimit);
     const finalized = ref(false);
     let cancel: (() => void) | undefined;
@@ -42,13 +42,15 @@ export function useTerminalOutput(
     const position = ref<TerminalAnchor>();
 
     const current = computed(() => {
-        const answer = output.value;
-        if (denied.value || status.value?.status === "denied" || answer?.status !== "ready" || !("fragments" in answer)) return undefined;
-        return answer.scope === scope.output && page.scrollProps?.[scope.output] !== undefined ? answer : undefined;
+        const response = output.value;
+        const isRefused = refused.value || status.value?.status === "refused";
+        const hasFragments = response?.status === "ready" && "fragments" in response;
+        if (isRefused || !hasFragments) return undefined;
+        return response.scope === scope.output && page.scrollProps?.[scope.output] !== undefined ? response : undefined;
     });
     const run = computed(() => {
-        const answer = status.value;
-        return answer?.status === "ready" && "ends" in answer ? answer : undefined;
+        const response = status.value;
+        return response?.status === "ready" && "ends" in response ? response : undefined;
     });
     const fragments = computed(() => current.value?.fragments ?? []);
     const allLines = computed(() => terminalLines(fragments.value, finalized.value, dock));
@@ -61,7 +63,7 @@ export function useTerminalOutput(
         }
         return ends;
     });
-    const params: ReloadOptions = {
+    const parameters: ReloadOptions = {
         data: { occurrence: scope.token },
         preserveErrors: true,
         onStart: () => {
@@ -96,12 +98,12 @@ export function useTerminalOutput(
         byteReads.delete(scope.output);
         active = false;
         cancel = undefined;
-        if (!denied.value && Date.now() >= retryAt) drain();
+        if (!refused.value && Date.now() >= retryAt) drain();
     }
 
     function seed(anchor?: TerminalAnchor): void {
-        if (active || denied.value) return;
-        if (!hasRoom(true)) {
+        if (active || refused.value) return;
+        if (!hasCapacity(true)) {
             fail();
             return;
         }
@@ -109,7 +111,7 @@ export function useTerminalOutput(
         finalized.value = false;
         finalReadWanted = false;
         router.reload({
-            ...params,
+            ...parameters,
             only: [scope.output],
             reset: [scope.output],
             preserveUrl: true,
@@ -128,15 +130,15 @@ export function useTerminalOutput(
 
     function statusOptions(): ReloadOptions {
         return {
-            ...params,
+            ...parameters,
             only: [scope.status],
             onStart: () => (active = true),
             preserveUrl: true,
-            onBefore: () => !denied.value && !active && Date.now() >= retryAt,
+            onBefore: () => !refused.value && !active && Date.now() >= retryAt,
             onSuccess: () => {
                 dirty = false;
                 succeed();
-                if (finalReadWanted && run.value?.finished && !hasUnseenBytes()) {
+                if (finalReadWanted && run.value?.isFinished && !hasUnseenBytes()) {
                     finalized.value = true;
                     poll.stop();
                 }
@@ -147,7 +149,7 @@ export function useTerminalOutput(
     const poll = usePoll(statusInterval, statusOptions, { autoStart: false, mode: "rest", background: "pause" });
 
     function readStatus(): void {
-        if (active || denied.value || Date.now() < retryAt) return;
+        if (active || refused.value || Date.now() < retryAt) return;
         router.reload(statusOptions());
     }
 
@@ -155,13 +157,13 @@ export function useTerminalOutput(
         return run.value?.ends.some(({ stream, byte }) => (byteEnds.value.get(stream) ?? 0) < byte) ?? false;
     }
 
-    function hasRoom(replacing = false): boolean {
-        const bytes = Object.entries(page.props).reduce((total, [name, prop]) => {
+    function hasCapacity(replacing = false): boolean {
+        const bytes = Object.entries(page.props).reduce((total, [name, value]) => {
             if (replacing && name === scope.output) return total;
-            if (!name.startsWith("terminalOutput_") || typeof prop !== "object" || prop === null || !("fragments" in prop)) {
+            if (!name.startsWith("terminalOutput_") || typeof value !== "object" || value === null || !("fragments" in value)) {
                 return total;
             }
-            return total + (prop.fragments as TerminalFragmentData[])
+            return total + (value.fragments as TerminalFragmentData[])
                 .reduce((sum, { startByte, endByte }) => sum + endByte - startByte, 0);
         }, 0);
 
@@ -172,7 +174,8 @@ export function useTerminalOutput(
         const observed = run.value;
         const shown = current.value;
 
-        if (active || denied.value || finalized.value || failed.value) return;
+        const isStopped = refused.value || finalized.value || failed.value;
+        if (active || isStopped) return;
         if (shown === undefined || (observed !== undefined && shown.segmentId !== observed.segmentId)) {
             seed();
             return;
@@ -182,7 +185,7 @@ export function useTerminalOutput(
             return;
         }
         if (hasUnseenBytes() && scroll.value?.hasNext()) {
-            if (!hasRoom()) {
+            if (!hasCapacity()) {
                 seed(position.value);
                 return;
             }
@@ -193,7 +196,7 @@ export function useTerminalOutput(
             } });
             return;
         }
-        if (observed.finished && !hasUnseenBytes() && !finalReadWanted) {
+        if (observed.isFinished && !hasUnseenBytes() && !finalReadWanted) {
             finalReadWanted = true;
             readStatus();
         }
@@ -204,7 +207,7 @@ export function useTerminalOutput(
             shownLimit.value += initialLineLimit;
             return;
         }
-        if (!hasRoom()) {
+        if (!hasCapacity()) {
             seed(position.value);
             return;
         }
@@ -227,8 +230,8 @@ export function useTerminalOutput(
 
     watch(scroll, drain);
     watch([output, status], ([bytes, state]) => {
-        if (bytes?.status === "denied" || state?.status === "denied") {
-            denied.value = true;
+        if (bytes?.status === "refused" || state?.status === "refused") {
+            refused.value = true;
             cancel?.();
             poll.stop();
             router.clearHistory();
@@ -244,7 +247,7 @@ export function useTerminalOutput(
         poll.start();
     });
     onScopeDispose(() => {
-        denied.value = true;
+        refused.value = true;
         poll.stop();
         cancel?.();
         stopListening();
@@ -253,5 +256,5 @@ export function useTerminalOutput(
         router.replaceProp(scope.status, undefined);
     });
 
-    return { current, lines, run, params, denied, failed, hasHiddenLines, earlier, retry, wake, restore, keepPosition };
+    return { current, lines, run, parameters, refused, failed, hasHiddenLines, earlier, retry, wake, restore, keepPosition };
 }

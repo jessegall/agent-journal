@@ -3,7 +3,7 @@ import { mount } from "@vue/test-utils";
 import type { ReloadOptions } from "@inertiajs/core";
 import { describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, reactive, ref } from "vue";
-import type { ChatScrollScopeData, ChatScrollScopesData } from "@generated/types/core";
+import type { ChatScrollScopeData, ChatScrollScopesData } from "@generated/types/chat";
 import { provideChatScrollScopes, useChatScrollScope } from "./useChatScrollScopes";
 
 const requests: ReloadOptions[] = vi.hoisted(() => []);

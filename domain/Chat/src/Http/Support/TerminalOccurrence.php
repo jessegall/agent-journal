@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Support;
 
-use App\Http\Data\TerminalScrollScopeData;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
+use Domain\Chat\Data\TerminalScrollScopeData;
 
 final readonly class TerminalOccurrence
 {

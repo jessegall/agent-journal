@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Http\Enums\ScrollReadStatus;
+use Domain\Chat\Enums\ScrollReadStatus;
 use Domain\Chat\Support\Wire\EncodedCard;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;

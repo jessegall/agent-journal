@@ -1,7 +1,7 @@
 import { router, usePage } from "@inertiajs/vue3";
 import { computed, inject, onMounted, onScopeDispose, provide, shallowRef, watch } from "vue";
 import type { Ref } from "vue";
-import type { ChatScrollScopeData, ChatScrollScopesData, TerminalScrollScopeData } from "@generated/types/core";
+import type { ChatScrollScopeData, ChatScrollScopesData, TerminalScrollScopeData } from "@generated/types/chat";
 import type { TerminalSelectorData } from "@generated/types/chat";
 import { protectedViewGeneration } from "@shared/protectedView";
 
@@ -25,9 +25,9 @@ function makeChatScrollHost() {
         if (active || disposed || slots.size + selectors.size === 0 || !navigator.onLine) return;
 
         const requested = registration;
-        const placements = [...slots].map(([slot, placement]) => {
-            const previous = scopes.value.find((scope) => scope.slot === slot && scope.inboxId === placement.inboxId);
-            return { slot, binding: placement.binding, record: placement.record, token: previous?.token };
+        const positions = [...slots].map(([slot, position]) => {
+            const previous = scopes.value.find((scope) => scope.slot === slot && scope.inboxId === position.inboxId);
+            return { slot, binding: position.binding, record: position.record, token: previous?.token };
         });
 
         const outputPlacements = [...selectors].map(([slot, selector]) => {
@@ -47,13 +47,13 @@ function makeChatScrollHost() {
             only: ["chatScrollScopes"],
             preserveUrl: true,
             preserveErrors: true,
-            data: { registration: requested, slots: [...placements, ...outputPlacements] },
+            data: { registration: requested, slots: [...positions, ...outputPlacements] },
             onCancelToken: (token) => (cancel = token.cancel),
             onSuccess: () => {
-                const answer = page.props.chatScrollScopes;
-                if (requested !== registration || answer?.registration !== requested) return;
-                scopes.value = answer.scopes;
-                terminals.value = answer.terminals;
+                const response = page.props.chatScrollScopes;
+                if (requested !== registration || response?.registration !== requested) return;
+                scopes.value = response.scopes;
+                terminals.value = response.terminals;
                 retryDelay = 1_000;
             },
             onHttpException: retryRegistration,
@@ -173,7 +173,7 @@ export function useChatScrollScope(
     ));
 
     onMounted(() => {
-        watch([inbox, binding, record], ([id, placement, key]) => host.change(slot, id, placement, key), {
+        watch([inbox, binding, record], ([id, position, key]) => host.change(slot, id, position, key), {
             immediate: true, flush: "sync",
         });
     });

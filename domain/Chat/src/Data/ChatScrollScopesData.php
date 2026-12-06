@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Data;
+namespace Domain\Chat\Data;
 
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;

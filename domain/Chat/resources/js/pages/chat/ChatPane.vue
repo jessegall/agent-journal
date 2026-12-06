@@ -433,7 +433,7 @@ watch(() => conversation.value?.inboxId, () => (replyingTo.value = null));
                                 :render-key="owner?.renderKey"
                                 :key="timeline.scope.value.history"
                                 :scroll-data="timeline.scope.value.history"
-                                :scroll-params="timeline.params.value"
+                                :scroll-params="timeline.parameters.value"
                                 :anchored="timeline.anchored.value"
                                 :restore="timeline.restore.value"
                                 :showing-newer="timeline.showingNewer.value"
@@ -473,7 +473,7 @@ watch(() => conversation.value?.inboxId, () => (replyingTo.value = null));
                             :refresh-on="conversation"
                             :host-prop="protectedProp"
                             @expired="timeline.retire"
-                            @denied="timeline.deny"
+                            @refused="timeline.deny"
                         />
                     </div>
                 </Transition>

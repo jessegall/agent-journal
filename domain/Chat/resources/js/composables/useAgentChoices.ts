@@ -3,17 +3,17 @@ import type { ReloadOptions } from "@inertiajs/core";
 import { computed, onMounted, onScopeDispose, ref, watch } from "vue";
 import type { Ref } from "vue";
 import type { AgentChoiceScopeData, AgentPageData } from "@generated/types/chat";
-import type { ScrollReadFailureData } from "@generated/types/core";
+import type { ScrollReadFailureData } from "@generated/types/chat";
 import { useAppContext } from "@shared/appContext";
 import { onReconnected } from "@shared/retainedPages";
 
-const choicesProp = "agentChoices";
+const choicesName = "agentChoices";
 type ChoiceFilters = Omit<AgentChoiceScopeData, "viewer">;
 
 export function useAgentChoices(open: Readonly<Ref<boolean>>, filters: Readonly<Ref<ChoiceFilters>>) {
     const page = usePage();
     const { viewer } = useAppContext();
-    const { value: answer } = useProp<AgentPageData | ScrollReadFailureData>(choicesProp);
+    const { value: response } = useProp<AgentPageData | ScrollReadFailureData>(choicesName);
     const requestId = ref(0);
     const failed = ref(false);
     let cancel: (() => void) | undefined;
@@ -22,19 +22,19 @@ export function useAgentChoices(open: Readonly<Ref<boolean>>, filters: Readonly<
 
     const current = computed(() => {
         const scope = filters.value;
-        const read = answer.value;
+        const read = response.value;
         if (!open.value || read?.status !== "ready" || !("agents" in read) || read.requestId !== requestId.value) {
             return undefined;
         }
         if (read.scope?.viewer !== "user:" + viewer.value.id || read.scope.search !== scope.search
             || read.scope.filter !== scope.filter
-            || read.scope.showsRetired !== scope.showsRetired || page.scrollProps?.[choicesProp] === undefined) {
+            || read.scope.showsRetired !== scope.showsRetired || page.scrollProps?.[choicesName] === undefined) {
             return undefined;
         }
         return read;
     });
     const agents = computed(() => current.value?.agents ?? []);
-    const params = computed<ReloadOptions>(() => {
+    const parameters = computed<ReloadOptions>(() => {
         const { search, filter, showsRetired } = filters.value;
         return {
             data: {
@@ -69,9 +69,9 @@ export function useAgentChoices(open: Readonly<Ref<boolean>>, filters: Readonly<
         failed.value = false;
         requestId.value++;
         router.reload({
-            ...params.value,
-            only: [choicesProp],
-            reset: [choicesProp],
+            ...parameters.value,
+            only: [choicesName],
+            reset: [choicesName],
             preserveUrl: true,
             preserveErrors: true,
             onSuccess: () => {
@@ -94,7 +94,7 @@ export function useAgentChoices(open: Readonly<Ref<boolean>>, filters: Readonly<
         if (dirty) read();
     }, { flush: "sync" });
 
-    watch(() => answer.value, (read) => {
+    watch(() => response.value, (read) => {
         if (open.value && read?.status === "expired" && read.requestId === requestId.value) refresh();
     });
 
@@ -114,5 +114,5 @@ export function useAgentChoices(open: Readonly<Ref<boolean>>, filters: Readonly<
         window.removeEventListener("online", refresh);
     });
 
-    return { agents, ready: computed(() => current.value !== undefined), params, requestId, failed, refresh };
+    return { agents, ready: computed(() => current.value !== undefined), parameters, requestId, failed, refresh };
 }

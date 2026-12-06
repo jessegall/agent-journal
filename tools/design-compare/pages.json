@@ -7,7 +7,7 @@
     "chat.index": {
         "views": [
             "ended-chat",
-            "helper-start-line",
+            "subagent-start-line",
             "home-chat",
             "home-composer",
             "new-chat-files",

@@ -109,7 +109,7 @@ final readonly class AgentList
     {
         $count = $this->agents->visibleQuery()->notDeleted()
             ->whereNotIn('agents.id', ScriptEditorBinding::findAgentIds())
-            ->limit(self::PAGE_SIZE)->pluck('agents.id')->count();
+            ->count();
 
         return 'Agent '.($count + 1);
     }

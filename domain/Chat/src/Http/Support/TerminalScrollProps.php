@@ -5,21 +5,20 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Http\Data\ScrollReadFailureData;
-use App\Http\Data\TerminalScrollScopeData;
-use App\Http\Enums\ScrollReadStatus;
-use App\Http\Pages\ScrollPageProp;
+use App\Http\Pages\ScrolledList;
 use App\Processes\Contracts\StoredOutput;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
+use Domain\Chat\Data\ScrollReadFailureData;
 use Domain\Chat\Data\StreamPositionData;
 use Domain\Chat\Data\TerminalLinesPageData;
+use Domain\Chat\Data\TerminalScrollScopeData;
 use Domain\Chat\Data\TerminalStatusData;
+use Domain\Chat\Enums\ScrollReadStatus;
 use Domain\Chat\Http\Pages\Chat\Resolvers\TerminalOutputResolver;
 use Domain\Chat\Http\Requests\ChatScrollRequest;
 use Domain\Chat\Support\VisibleRuns;
-use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Contracts\Encryption\Encrypter;
 use Inertia\ScrollProp;
 
@@ -29,6 +28,7 @@ final readonly class TerminalScrollProps
         private CurrentActor $actors,
         private ChatScrollRequest $request,
         private Encrypter $encryption,
+        private ScrollTokens $tokens,
         private VisibleRuns $runs,
         private StoredOutput $output,
     ) {}
@@ -42,7 +42,8 @@ final readonly class TerminalScrollProps
             return [];
         }
 
-        $ids = array_values(array_unique(array_column($slots, 'runId')));
+        $runIds = array_column($slots, 'runId');
+        $ids = array_values(array_unique($runIds));
         $visible = array_map(fn (ProcessRun $run) => $run->id, $this->runs->among($ids));
         $scopes = [];
 
@@ -51,21 +52,11 @@ final readonly class TerminalScrollProps
                 continue;
             }
 
-            $current = new TerminalOccurrence(
-                $this->actors->actor()->text(),
-                $this->request->host(),
-                $slot['slot'],
-                $slot['runId'],
-                isset($slot['piece']) ? (int) $slot['piece'] : null,
-                isset($slot['stream']) ? OutputStream::from($slot['stream']) : null,
-                bin2hex(random_bytes(16)),
-                $subject?->identity(),
-                $slot['segmentId'] ?? null,
-            );
-            $token = $slot['token'] ?? '';
-            $previous = $this->occurrence($token);
+            $current = $this->occurrenceOf($slot, $subject);
+            $token = $slot['token'] ?? null;
+            $previous = $this->previousOccurrence($token);
 
-            if ($previous !== null && $previous->matches($current)) {
+            if ($token !== null && $previous !== null && $previous->matches($current)) {
                 $scopes[] = $previous->descriptor($token);
 
                 continue;
@@ -86,31 +77,53 @@ final readonly class TerminalScrollProps
         $occurrence = $this->occurrence($token);
 
         if ($occurrence === null || ! $this->isCurrent($occurrence, $subject)) {
-            return $this->failure(ScrollReadStatus::Denied);
+            return $this->failure(ScrollReadStatus::Refused);
         }
 
         $scope = $occurrence->descriptor($token);
 
+        return $this->readScope($property, $occurrence, $scope);
+    }
+
+    /**
+     * @return ScrollProp<TerminalLinesPageData>|TerminalStatusData|ScrollReadFailureData
+     */
+    private function readScope(
+        string $property,
+        TerminalOccurrence $occurrence,
+        TerminalScrollScopeData $scope,
+    ): ScrollProp|TerminalStatusData|ScrollReadFailureData {
         if ($property !== $scope->output && $property !== $scope->status) {
-            return $this->failure(ScrollReadStatus::Denied);
+            return $this->failure(ScrollReadStatus::Refused);
         }
 
         $run = $this->runs->among([$occurrence->runId])[0] ?? null;
 
         if ($run === null) {
-            return $this->failure(ScrollReadStatus::Denied);
+            return $this->failure(ScrollReadStatus::Refused);
         }
 
         $segment = $occurrence->segmentOf($run);
 
         if ($occurrence->segmentId !== null && $segment === null) {
-            return $this->failure(ScrollReadStatus::Denied);
+            return $this->failure(ScrollReadStatus::Refused);
         }
 
         if ($property === $scope->status) {
             return $this->status($occurrence, $segment);
         }
 
+        return $this->output($occurrence, $scope, $segment);
+    }
+
+    /**
+     * @return ScrollProp<TerminalLinesPageData>|ScrollReadFailureData
+     */
+    private function output(
+        TerminalOccurrence $occurrence,
+        TerminalScrollScopeData $scope,
+        SegmentRun|null $segment,
+    ): ScrollProp|ScrollReadFailureData {
         $cursor = $this->request->cursor($scope->position);
         $position = $this->position($cursor, $occurrence, $segment);
 
@@ -118,7 +131,7 @@ final readonly class TerminalScrollProps
             return $this->failure(ScrollReadStatus::Expired);
         }
 
-        return ScrollPageProp::make(new TerminalOutputResolver(
+        $resolver = new TerminalOutputResolver(
             $this->output,
             $this->encryption,
             $occurrence,
@@ -127,14 +140,91 @@ final readonly class TerminalScrollProps
             $position,
             $cursor,
             $this->request->requestId(),
-            $this->request->terminalAnchor(),
-        ), 'fragmentId');
+            $this->terminalAnchor(),
+        );
+
+        return ScrolledList::make($resolver, 'fragmentId');
+    }
+
+    private function terminalAnchor(): StreamPositionData|null
+    {
+        $stream = $this->request->terminalStream();
+
+        if ($stream === null) {
+            return null;
+        }
+
+        return new StreamPositionData($stream, $this->request->terminalByte());
+    }
+
+    /**
+     * @param  array<string, mixed>  $slot
+     */
+    private function occurrenceOf(array $slot, ChatScrollSubject|null $subject): TerminalOccurrence
+    {
+        $piece = $this->pieceOf($slot);
+        $stream = $this->streamOf($slot);
+        $key = bin2hex(random_bytes(16));
+
+        return new TerminalOccurrence(
+            $this->actors->actor()->text(),
+            $this->request->host(),
+            $slot['slot'],
+            $slot['runId'],
+            $piece,
+            $stream,
+            $key,
+            $subject?->identity(),
+            $slot['segmentId'] ?? null,
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $slot
+     */
+    private function pieceOf(array $slot): int|null
+    {
+        if (! isset($slot['piece'])) {
+            return null;
+        }
+
+        return (int) $slot['piece'];
+    }
+
+    /**
+     * @param  array<string, mixed>  $slot
+     */
+    private function streamOf(array $slot): OutputStream|null
+    {
+        if (! isset($slot['stream'])) {
+            return null;
+        }
+
+        return OutputStream::from($slot['stream']);
+    }
+
+    private function previousOccurrence(string|null $token): TerminalOccurrence|null
+    {
+        if ($token === null) {
+            return null;
+        }
+
+        return $this->occurrence($token);
+    }
+
+    private function committedLength(SegmentRun|null $segment, OutputStream $stream): int
+    {
+        if ($segment === null) {
+            return 0;
+        }
+
+        return $segment->committedLengthOf($stream);
     }
 
     private function status(TerminalOccurrence $occurrence, SegmentRun|null $segment): TerminalStatusData
     {
         $ends = array_map(
-            fn (OutputStream $stream) => new StreamPositionData($stream, $segment?->committedLengthOf($stream) ?? 0),
+            fn (OutputStream $stream) => new StreamPositionData($stream, $this->committedLength($segment, $stream)),
             $occurrence->streams(),
         );
         $finished = $segment !== null && $segment->lifecycle->isFinal();
@@ -142,9 +232,9 @@ final readonly class TerminalScrollProps
         return TerminalStatusData::from([
             'status' => ScrollReadStatus::Ready,
             'segmentId' => $segment?->id,
-            'finished' => $finished,
-            'incomplete' => $finished && (! $segment->streams_drained || ! $segment->capture_state->isComplete()),
-            'drained' => $segment?->streams_drained ?? false,
+            'isFinished' => $finished,
+            'isIncomplete' => $finished && (! $segment->streams_drained || ! $segment->capture_state->isComplete()),
+            'isDrained' => $segment !== null && $segment->streams_drained,
             'ends' => $ends,
         ]);
     }
@@ -189,11 +279,7 @@ final readonly class TerminalScrollProps
             return null;
         }
 
-        try {
-            return $this->encryption->decrypt($token);
-        } catch (DecryptException) {
-            return null;
-        }
+        return $this->tokens->read($token);
     }
 
     private function failure(ScrollReadStatus $status): ScrollReadFailureData

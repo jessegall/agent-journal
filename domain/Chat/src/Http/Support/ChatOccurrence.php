@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Support;
 
-use App\Http\Data\ChatScrollScopeData;
+use Domain\Chat\Data\ChatScrollScopeData;
 
 final readonly class ChatOccurrence
 {
