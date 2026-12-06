@@ -21,7 +21,7 @@ use Tests\Support\ScanCache\ParsedFile;
 final readonly class OptionalDomainUseScan implements FileScan
 {
     /**
-     * @param  array<class-string, string>  $optionalNamespaces  each optionally required domain class by its namespace
+     * @param  array<string, string>  $optionalNamespaces  each optionally required domain's namespace, by its Domain class name
      */
     public function __construct(private array $optionalNamespaces) {}
 

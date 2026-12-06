@@ -83,7 +83,7 @@ final class OptionalDomainsTest extends TestCase
      * Each domain the entry optionally requires, by its namespace: the namespace its Domain class sits in, read from
      * the class name so a domain removed from disk still counts.
      *
-     * @return array<class-string, string>
+     * @return array<string, string>
      */
     private static function optionalNamespacesOf(DomainEntry $entry): array
     {
