@@ -234,7 +234,7 @@ final class ResolverConstructorFormat
             return [$joined];
         }
 
-        $lines = array_map(static fn (string $scope) => '    '.$scope.',', $scopes);
+        $lines = array_values(array_map(static fn (string $scope) => '    '.$scope.',', $scopes));
 
         return ["#[Scoped({$model}, [", ...$lines, '])]'];
     }
