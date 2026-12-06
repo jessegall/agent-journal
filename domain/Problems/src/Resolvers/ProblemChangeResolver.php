@@ -11,6 +11,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Problems\Models\ProblemChange;
 use Domain\Problems\Resolvers\Generated\ProblemChangeResolverMakers;
@@ -28,7 +29,14 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<ProblemChange>
  *
+ * @method static ProblemChangeResolver<ProblemChange> & RecordResolver<ProblemChange> oneById(string $id)
+ * @method static ProblemChangeResolver<Option<ProblemChange>> & OptionResolver<ProblemChange> optionalById(string $id)
+ * @method static ProblemChangeResolver<Collection<int, ProblemChange>> & CollectionResolver<ProblemChange> manyById(string ...$ids)
+ * @method static ProblemChangeResolver<LengthAwarePaginator<int, ProblemChange>> & PaginatorResolver<ProblemChange> pageById(RecordPage $page, string ...$ids)
+ * @method static ProblemChangeResolver<int> nextSequence()
+ * @method static ProblemChangeResolver<int> latestSequence()
  * @method static ScopedRecords<ProblemChange, ProblemChangeResolver<ProblemChange> & RecordResolver<ProblemChange>, ProblemChangeResolver<Option<ProblemChange>> & OptionResolver<ProblemChange>, ProblemChangeResolver<Collection<int, ProblemChange>> & CollectionResolver<ProblemChange>, ProblemChangeResolver<LengthAwarePaginator<int, ProblemChange>> & PaginatorResolver<ProblemChange>> afterSequence(int $sequence, int $limit)
+ * @method static ProblemChangeResolver<int> oldestSequence()
  */
 class ProblemChangeResolver extends ModelResolver implements SubjectResolver
 {
@@ -43,7 +51,7 @@ class ProblemChangeResolver extends ModelResolver implements SubjectResolver
      *
      * @return ProblemChangeResolver<int>
      */
-    public static function nextSequence(): self
+    protected static function scopeNextSequence(): self
     {
         return new self(static fn (JournalBuilder $query) => self::readNextSequence($query));
     }
@@ -61,7 +69,7 @@ class ProblemChangeResolver extends ModelResolver implements SubjectResolver
      *
      * @return ProblemChangeResolver<int>
      */
-    public static function latestSequence(): self
+    protected static function scopeLatestSequence(): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLatestSequence($query));
     }
@@ -89,7 +97,7 @@ class ProblemChangeResolver extends ModelResolver implements SubjectResolver
      *
      * @return ProblemChangeResolver<int>
      */
-    public static function oldestSequence(): self
+    protected static function scopeOldestSequence(): self
     {
         return new self(static fn (JournalBuilder $query) => self::readOldestSequence($query));
     }

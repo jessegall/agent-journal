@@ -48,7 +48,7 @@ trait ModuleRuleBundleResolverMakers
     /**
      * @return ModuleRuleBundleResolver<ModuleRuleBundle> & RecordResolver<ModuleRuleBundle>
      */
-    public static function oneById(string $id): ModuleRuleBundleResolver&RecordResolver
+    protected static function scopeOneById(string $id): ModuleRuleBundleResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait ModuleRuleBundleResolverMakers
     /**
      * @return ModuleRuleBundleResolver<Option<ModuleRuleBundle>> & OptionResolver<ModuleRuleBundle>
      */
-    public static function optionalById(string $id): ModuleRuleBundleResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): ModuleRuleBundleResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait ModuleRuleBundleResolverMakers
     /**
      * @return ModuleRuleBundleResolver<Collection<int, ModuleRuleBundle>> & CollectionResolver<ModuleRuleBundle>
      */
-    public static function manyById(string ...$ids): ModuleRuleBundleResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): ModuleRuleBundleResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait ModuleRuleBundleResolverMakers
     /**
      * @return ModuleRuleBundleResolver<LengthAwarePaginator<int, ModuleRuleBundle>> & PaginatorResolver<ModuleRuleBundle>
      */
-    public static function pageById(RecordPage $page, string ...$ids): ModuleRuleBundleResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): ModuleRuleBundleResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait ModuleRuleBundleResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(ModuleRuleBundle::query());
+        $query = $this->queryAsAsked(ModuleRuleBundle::query());
+
+        return ($this->read)($query);
     }
 }

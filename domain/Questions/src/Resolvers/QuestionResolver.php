@@ -11,6 +11,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Resolvers\Generated\QuestionResolverMakers;
@@ -28,6 +29,11 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<Question>
  *
+ * @method static QuestionResolver<Question> & RecordResolver<Question> oneById(string $id)
+ * @method static QuestionResolver<Option<Question>> & OptionResolver<Question> optionalById(string $id)
+ * @method static QuestionResolver<Collection<int, Question>> & CollectionResolver<Question> manyById(string ...$ids)
+ * @method static QuestionResolver<LengthAwarePaginator<int, Question>> & PaginatorResolver<Question> pageById(RecordPage $page, string ...$ids)
+ * @method static QuestionResolver<Question> lockedById(string $id)
  * @method static ScopedRecords<Question, QuestionResolver<Question> & RecordResolver<Question>, QuestionResolver<Option<Question>> & OptionResolver<Question>, QuestionResolver<Collection<int, Question>> & CollectionResolver<Question>, QuestionResolver<LengthAwarePaginator<int, Question>> & PaginatorResolver<Question>> unansweredNewestFirst(int $limit)
  */
 class QuestionResolver extends ModelResolver implements SubjectResolver
@@ -42,7 +48,7 @@ class QuestionResolver extends ModelResolver implements SubjectResolver
      *
      * @return QuestionResolver<Question>
      */
-    public static function lockedById(string $id): self
+    protected static function scopeLockedById(string $id): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLockedById($query, $id));
     }

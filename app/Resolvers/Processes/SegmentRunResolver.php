@@ -16,6 +16,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -33,10 +34,18 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<SegmentRun>
  *
+ * @method static SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun> oneById(string $id)
+ * @method static SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun> optionalById(string $id)
+ * @method static SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun> manyById(string ...$ids)
+ * @method static SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun> pageById(RecordPage $page, string ...$ids)
+ * @method static SegmentRunResolver<bool> hasAnyOf(string $runId)
+ * @method static SegmentRunResolver<int> newestNodeOf(string $runId)
  * @method static ScopedRecords<SegmentRun, SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>, SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>, SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>, SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>> withOutputSince(CarbonImmutable $since, int $limit)
  * @method static ScopedRecords<SegmentRun, SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>, SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>, SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>, SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>> endedUnassessedOf(ProcessRun $run, int $limit)
+ * @method static SegmentRunResolver<string> operationOf(string $runId)
  * @method static ScopedRecords<SegmentRun, SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>, SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>, SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>, SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>> ofRunAtMost(string $runId, int $limit)
- * @method static ScopedRecords<SegmentRun, SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>, SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>, SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>, SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>> ofRunsAtMost(list<string> $runIds, int $limit)
+ * @method static SegmentRunResolver<list<int>> sampledEndCodesOf(ShellRequest $request)
+ * @method static ScopedRecords<SegmentRun, SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>, SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>, SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>, SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>> ofRunsAtMost(list<string> $ids, int $limit)
  * @method static ScopedRecords<SegmentRun, SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>, SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>, SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>, SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>> ofRunAt(string $runId, int $node, int $attempt)
  * @method static ScopedRecords<SegmentRun, SegmentRunResolver<SegmentRun> & RecordResolver<SegmentRun>, SegmentRunResolver<Option<SegmentRun>> & OptionResolver<SegmentRun>, SegmentRunResolver<Collection<int, SegmentRun>> & CollectionResolver<SegmentRun>, SegmentRunResolver<LengthAwarePaginator<int, SegmentRun>> & PaginatorResolver<SegmentRun>> latestAttemptAt(string $runId, int $node)
  */
@@ -52,7 +61,7 @@ class SegmentRunResolver extends ModelResolver implements SubjectResolver
      *
      * @return SegmentRunResolver<bool>
      */
-    public static function hasAnyOf(string $runId): self
+    protected static function scopeHasAnyOf(string $runId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readHasAnyOf($query, $runId));
     }
@@ -72,7 +81,7 @@ class SegmentRunResolver extends ModelResolver implements SubjectResolver
      *
      * @throws ModelNotFoundException
      */
-    public static function newestNodeOf(string $runId): self
+    protected static function scopeNewestNodeOf(string $runId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readNewestNodeOf($query, $runId));
     }
@@ -112,7 +121,7 @@ class SegmentRunResolver extends ModelResolver implements SubjectResolver
      *
      * @return SegmentRunResolver<string>
      */
-    public static function operationOf(string $runId): self
+    protected static function scopeOperationOf(string $runId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readOperationOf($query, $runId));
     }
@@ -140,7 +149,7 @@ class SegmentRunResolver extends ModelResolver implements SubjectResolver
      *
      * @return SegmentRunResolver<list<int>>
      */
-    public static function sampledEndCodesOf(ShellRequest $request): self
+    protected static function scopeSampledEndCodesOf(ShellRequest $request): self
     {
         return new self(static fn (JournalBuilder $query) => self::readSampledEndCodesOf($query, $request));
     }

@@ -48,7 +48,7 @@ trait TaskHistoryEntryResolverMakers
     /**
      * @return TaskHistoryEntryResolver<TaskHistoryEntry> & RecordResolver<TaskHistoryEntry>
      */
-    public static function oneById(string $id): TaskHistoryEntryResolver&RecordResolver
+    protected static function scopeOneById(string $id): TaskHistoryEntryResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait TaskHistoryEntryResolverMakers
     /**
      * @return TaskHistoryEntryResolver<Option<TaskHistoryEntry>> & OptionResolver<TaskHistoryEntry>
      */
-    public static function optionalById(string $id): TaskHistoryEntryResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): TaskHistoryEntryResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait TaskHistoryEntryResolverMakers
     /**
      * @return TaskHistoryEntryResolver<Collection<int, TaskHistoryEntry>> & CollectionResolver<TaskHistoryEntry>
      */
-    public static function manyById(string ...$ids): TaskHistoryEntryResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): TaskHistoryEntryResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait TaskHistoryEntryResolverMakers
     /**
      * @return TaskHistoryEntryResolver<LengthAwarePaginator<int, TaskHistoryEntry>> & PaginatorResolver<TaskHistoryEntry>
      */
-    public static function pageById(RecordPage $page, string ...$ids): TaskHistoryEntryResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): TaskHistoryEntryResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait TaskHistoryEntryResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(TaskHistoryEntry::query());
+        $query = $this->queryAsAsked(TaskHistoryEntry::query());
+
+        return ($this->read)($query);
     }
 }

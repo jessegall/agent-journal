@@ -48,7 +48,7 @@ trait HookCallResolverMakers
     /**
      * @return HookCallResolver<HookCall> & RecordResolver<HookCall>
      */
-    public static function oneById(string $id): HookCallResolver&RecordResolver
+    protected static function scopeOneById(string $id): HookCallResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait HookCallResolverMakers
     /**
      * @return HookCallResolver<Option<HookCall>> & OptionResolver<HookCall>
      */
-    public static function optionalById(string $id): HookCallResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): HookCallResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait HookCallResolverMakers
     /**
      * @return HookCallResolver<Collection<int, HookCall>> & CollectionResolver<HookCall>
      */
-    public static function manyById(string ...$ids): HookCallResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): HookCallResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait HookCallResolverMakers
     /**
      * @return HookCallResolver<LengthAwarePaginator<int, HookCall>> & PaginatorResolver<HookCall>
      */
-    public static function pageById(RecordPage $page, string ...$ids): HookCallResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): HookCallResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait HookCallResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(HookCall::query());
+        $query = $this->queryAsAsked(HookCall::query());
+
+        return ($this->read)($query);
     }
 }

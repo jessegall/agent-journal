@@ -14,6 +14,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -29,6 +30,10 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<AgentFocus>
  *
+ * @method static AgentFocusResolver<AgentFocus> & RecordResolver<AgentFocus> oneById(string $id)
+ * @method static AgentFocusResolver<Option<AgentFocus>> & OptionResolver<AgentFocus> optionalById(string $id)
+ * @method static AgentFocusResolver<Collection<int, AgentFocus>> & CollectionResolver<AgentFocus> manyById(string ...$ids)
+ * @method static AgentFocusResolver<LengthAwarePaginator<int, AgentFocus>> & PaginatorResolver<AgentFocus> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<AgentFocus, AgentFocusResolver<AgentFocus> & RecordResolver<AgentFocus>, AgentFocusResolver<Option<AgentFocus>> & OptionResolver<AgentFocus>, AgentFocusResolver<Collection<int, AgentFocus>> & CollectionResolver<AgentFocus>, AgentFocusResolver<LengthAwarePaginator<int, AgentFocus>> & PaginatorResolver<AgentFocus>> ofAgent(string $agentId)
  * @method static ScopedRecords<AgentFocus, AgentFocusResolver<AgentFocus> & RecordResolver<AgentFocus>, AgentFocusResolver<Option<AgentFocus>> & OptionResolver<AgentFocus>, AgentFocusResolver<Collection<int, AgentFocus>> & CollectionResolver<AgentFocus>, AgentFocusResolver<LengthAwarePaginator<int, AgentFocus>> & PaginatorResolver<AgentFocus>> onRecords(list<RecordIdentity> $records)
  */

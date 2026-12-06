@@ -11,6 +11,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Integrations\Models\GithubHandover;
 use Domain\Integrations\Resolvers\Generated\GithubHandoverResolverMakers;
@@ -28,8 +29,13 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<GithubHandover>
  *
+ * @method static GithubHandoverResolver<GithubHandover> & RecordResolver<GithubHandover> oneById(string $id)
+ * @method static GithubHandoverResolver<Option<GithubHandover>> & OptionResolver<GithubHandover> optionalById(string $id)
+ * @method static GithubHandoverResolver<Collection<int, GithubHandover>> & CollectionResolver<GithubHandover> manyById(string ...$ids)
+ * @method static GithubHandoverResolver<LengthAwarePaginator<int, GithubHandover>> & PaginatorResolver<GithubHandover> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<GithubHandover, GithubHandoverResolver<GithubHandover> & RecordResolver<GithubHandover>, GithubHandoverResolver<Option<GithubHandover>> & OptionResolver<GithubHandover>, GithubHandoverResolver<Collection<int, GithubHandover>> & CollectionResolver<GithubHandover>, GithubHandoverResolver<LengthAwarePaginator<int, GithubHandover>> & PaginatorResolver<GithubHandover>> waitingOn(string $codeDigest)
  * @method static ScopedRecords<GithubHandover, GithubHandoverResolver<GithubHandover> & RecordResolver<GithubHandover>, GithubHandoverResolver<Option<GithubHandover>> & OptionResolver<GithubHandover>, GithubHandoverResolver<Collection<int, GithubHandover>> & CollectionResolver<GithubHandover>, GithubHandoverResolver<LengthAwarePaginator<int, GithubHandover>> & PaginatorResolver<GithubHandover>> waitingByDigest(string $codeDigest)
+ * @method static GithubHandoverResolver<bool> isWaitingFor(string $codeDigest)
  */
 class GithubHandoverResolver extends ModelResolver implements SubjectResolver
 {
@@ -63,7 +69,7 @@ class GithubHandoverResolver extends ModelResolver implements SubjectResolver
      *
      * @return GithubHandoverResolver<bool>
      */
-    public static function isWaitingFor(string $codeDigest): self
+    protected static function scopeIsWaitingFor(string $codeDigest): self
     {
         return new self(static fn (JournalBuilder $query) => self::readIsWaitingFor($query, $codeDigest));
     }

@@ -48,7 +48,7 @@ trait PlanReviewEditionResolverMakers
     /**
      * @return PlanReviewEditionResolver<PlanReviewEdition> & RecordResolver<PlanReviewEdition>
      */
-    public static function oneById(string $id): PlanReviewEditionResolver&RecordResolver
+    protected static function scopeOneById(string $id): PlanReviewEditionResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait PlanReviewEditionResolverMakers
     /**
      * @return PlanReviewEditionResolver<Option<PlanReviewEdition>> & OptionResolver<PlanReviewEdition>
      */
-    public static function optionalById(string $id): PlanReviewEditionResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): PlanReviewEditionResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait PlanReviewEditionResolverMakers
     /**
      * @return PlanReviewEditionResolver<Collection<int, PlanReviewEdition>> & CollectionResolver<PlanReviewEdition>
      */
-    public static function manyById(string ...$ids): PlanReviewEditionResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): PlanReviewEditionResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait PlanReviewEditionResolverMakers
     /**
      * @return PlanReviewEditionResolver<LengthAwarePaginator<int, PlanReviewEdition>> & PaginatorResolver<PlanReviewEdition>
      */
-    public static function pageById(RecordPage $page, string ...$ids): PlanReviewEditionResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): PlanReviewEditionResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait PlanReviewEditionResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(PlanReviewEdition::query());
+        $query = $this->queryAsAsked(PlanReviewEdition::query());
+
+        return ($this->read)($query);
     }
 }

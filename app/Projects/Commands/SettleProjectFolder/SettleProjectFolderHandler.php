@@ -16,7 +16,7 @@ final readonly class SettleProjectFolderHandler implements CommandHandler
     public function handle(SettleProjectFolderCommand $command): void
     {
         $receipt = $command->receipt;
-        $folder = $this->projectFolderResolver->all($receipt->folderId)->one()->resolve();
+        $folder = $this->projectFolderResolver->oneById($receipt->folderId)->resolve();
 
         if ($receipt->identity === null || ! $receipt->capabilities->allowsDirectRead) {
             $folder->fail($receipt->operationId, $receipt->generation, $receipt->diagnostic ?? 'direct_read_refused');

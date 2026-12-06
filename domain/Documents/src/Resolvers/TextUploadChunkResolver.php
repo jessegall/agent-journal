@@ -6,10 +6,17 @@ namespace Domain\Documents\Resolvers;
 
 use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use Domain\Documents\Models\TextUpload;
 use Domain\Documents\Models\TextUploadChunk;
 use Domain\Documents\Resolvers\Generated\TextUploadChunkResolverMakers;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
@@ -21,6 +28,13 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements SubjectResolver<TextUploadChunk>
+ *
+ * @method static TextUploadChunkResolver<TextUploadChunk> & RecordResolver<TextUploadChunk> oneById(string $id)
+ * @method static TextUploadChunkResolver<Option<TextUploadChunk>> & OptionResolver<TextUploadChunk> optionalById(string $id)
+ * @method static TextUploadChunkResolver<Collection<int, TextUploadChunk>> & CollectionResolver<TextUploadChunk> manyById(string ...$ids)
+ * @method static TextUploadChunkResolver<LengthAwarePaginator<int, TextUploadChunk>> & PaginatorResolver<TextUploadChunk> pageById(RecordPage $page, string ...$ids)
+ * @method static TextUploadChunkResolver<string> bodyOf(TextUpload $upload)
+ * @method static TextUploadChunkResolver<Option<string>> storedTextAt(string $uploadId, int $position)
  */
 class TextUploadChunkResolver extends ModelResolver implements SubjectResolver
 {
@@ -34,7 +48,7 @@ class TextUploadChunkResolver extends ModelResolver implements SubjectResolver
      *
      * @return TextUploadChunkResolver<string>
      */
-    public static function bodyOf(TextUpload $upload): self
+    protected static function scopeBodyOf(TextUpload $upload): self
     {
         return new self(static fn (JournalBuilder $query) => self::readBodyOf($query, $upload));
     }
@@ -52,7 +66,7 @@ class TextUploadChunkResolver extends ModelResolver implements SubjectResolver
      *
      * @return TextUploadChunkResolver<Option<string>>
      */
-    public static function storedTextAt(string $uploadId, int $position): self
+    protected static function scopeStoredTextAt(string $uploadId, int $position): self
     {
         return new self(static fn (JournalBuilder $query) => self::readStoredTextAt($query, $uploadId, $position));
     }

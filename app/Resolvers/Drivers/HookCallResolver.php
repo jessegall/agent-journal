@@ -13,6 +13,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -29,6 +30,11 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<HookCall>
  *
+ * @method static HookCallResolver<HookCall> & RecordResolver<HookCall> oneById(string $id)
+ * @method static HookCallResolver<Option<HookCall>> & OptionResolver<HookCall> optionalById(string $id)
+ * @method static HookCallResolver<Collection<int, HookCall>> & CollectionResolver<HookCall> manyById(string ...$ids)
+ * @method static HookCallResolver<LengthAwarePaginator<int, HookCall>> & PaginatorResolver<HookCall> pageById(RecordPage $page, string ...$ids)
+ * @method static HookCallResolver<CarbonImmutable|null> lastAtOf(string $sessionId)
  * @method static ScopedRecords<HookCall, HookCallResolver<HookCall> & RecordResolver<HookCall>, HookCallResolver<Option<HookCall>> & OptionResolver<HookCall>, HookCallResolver<Collection<int, HookCall>> & CollectionResolver<HookCall>, HookCallResolver<LengthAwarePaginator<int, HookCall>> & PaginatorResolver<HookCall>> forHookId(string $hookId)
  */
 class HookCallResolver extends ModelResolver implements SubjectResolver
@@ -43,7 +49,7 @@ class HookCallResolver extends ModelResolver implements SubjectResolver
      *
      * @return HookCallResolver<CarbonImmutable|null>
      */
-    public static function lastAtOf(string $sessionId): self
+    protected static function scopeLastAtOf(string $sessionId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLastAtOf($query, $sessionId));
     }

@@ -48,7 +48,7 @@ trait ProjectWorktreeResolverMakers
     /**
      * @return ProjectWorktreeResolver<ProjectWorktree> & RecordResolver<ProjectWorktree>
      */
-    public static function oneById(string $id): ProjectWorktreeResolver&RecordResolver
+    protected static function scopeOneById(string $id): ProjectWorktreeResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait ProjectWorktreeResolverMakers
     /**
      * @return ProjectWorktreeResolver<Option<ProjectWorktree>> & OptionResolver<ProjectWorktree>
      */
-    public static function optionalById(string $id): ProjectWorktreeResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): ProjectWorktreeResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait ProjectWorktreeResolverMakers
     /**
      * @return ProjectWorktreeResolver<Collection<int, ProjectWorktree>> & CollectionResolver<ProjectWorktree>
      */
-    public static function manyById(string ...$ids): ProjectWorktreeResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): ProjectWorktreeResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait ProjectWorktreeResolverMakers
     /**
      * @return ProjectWorktreeResolver<LengthAwarePaginator<int, ProjectWorktree>> & PaginatorResolver<ProjectWorktree>
      */
-    public static function pageById(RecordPage $page, string ...$ids): ProjectWorktreeResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): ProjectWorktreeResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait ProjectWorktreeResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(ProjectWorktree::query());
+        $query = $this->queryAsAsked(ProjectWorktree::query());
+
+        return ($this->read)($query);
     }
 }

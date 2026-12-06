@@ -16,6 +16,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -30,7 +31,14 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<ProfileRevision>
  *
+ * @method static ProfileRevisionResolver<ProfileRevision> & RecordResolver<ProfileRevision> oneById(string $id)
+ * @method static ProfileRevisionResolver<Option<ProfileRevision>> & OptionResolver<ProfileRevision> optionalById(string $id)
+ * @method static ProfileRevisionResolver<Collection<int, ProfileRevision>> & CollectionResolver<ProfileRevision> manyById(string ...$ids)
+ * @method static ProfileRevisionResolver<LengthAwarePaginator<int, ProfileRevision>> & PaginatorResolver<ProfileRevision> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<ProfileRevision, ProfileRevisionResolver<ProfileRevision> & RecordResolver<ProfileRevision>, ProfileRevisionResolver<Option<ProfileRevision>> & OptionResolver<ProfileRevision>, ProfileRevisionResolver<Collection<int, ProfileRevision>> & CollectionResolver<ProfileRevision>, ProfileRevisionResolver<LengthAwarePaginator<int, ProfileRevision>> & PaginatorResolver<ProfileRevision>> currentOf(Profile $profile)
+ * @method static ProfileRevisionResolver<ProfileRevision> numbered(Profile $profile, int $revision)
+ * @method static ProfileRevisionResolver<array<string, ScriptSource>> currentSources(list<string> $keys)
+ * @method static ProfileRevisionResolver<int> nextRevisionOf(Profile $profile)
  */
 class ProfileRevisionResolver extends ModelResolver implements SubjectResolver
 {
@@ -57,7 +65,7 @@ class ProfileRevisionResolver extends ModelResolver implements SubjectResolver
      *
      * @return ProfileRevisionResolver<ProfileRevision>
      */
-    public static function numbered(Profile $profile, int $revision): self
+    protected static function scopeNumbered(Profile $profile, int $revision): self
     {
         return new self(static fn (JournalBuilder $query) => self::readNumbered($query, $profile, $revision));
     }
@@ -76,7 +84,7 @@ class ProfileRevisionResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $keys
      * @return ProfileRevisionResolver<array<string, ScriptSource>>
      */
-    public static function currentSources(array $keys): self
+    protected static function scopeCurrentSources(array $keys): self
     {
         return new self(static fn (JournalBuilder $query) => self::readCurrentSources($query, $keys));
     }
@@ -112,7 +120,7 @@ class ProfileRevisionResolver extends ModelResolver implements SubjectResolver
      *
      * @return ProfileRevisionResolver<int>
      */
-    public static function nextRevisionOf(Profile $profile): self
+    protected static function scopeNextRevisionOf(Profile $profile): self
     {
         return new self(static fn (JournalBuilder $query) => self::readNextRevisionOf($query, $profile));
     }

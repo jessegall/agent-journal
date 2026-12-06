@@ -13,6 +13,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -28,6 +29,11 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<ProfileRun>
  *
+ * @method static ProfileRunResolver<ProfileRun> & RecordResolver<ProfileRun> oneById(string $id)
+ * @method static ProfileRunResolver<Option<ProfileRun>> & OptionResolver<ProfileRun> optionalById(string $id)
+ * @method static ProfileRunResolver<Collection<int, ProfileRun>> & CollectionResolver<ProfileRun> manyById(string ...$ids)
+ * @method static ProfileRunResolver<LengthAwarePaginator<int, ProfileRun>> & PaginatorResolver<ProfileRun> pageById(RecordPage $page, string ...$ids)
+ * @method static ProfileRunResolver<ProfileRun> lockedForStep(string $runId)
  * @method static ScopedRecords<ProfileRun, ProfileRunResolver<ProfileRun> & RecordResolver<ProfileRun>, ProfileRunResolver<Option<ProfileRun>> & OptionResolver<ProfileRun>, ProfileRunResolver<Collection<int, ProfileRun>> & CollectionResolver<ProfileRun>, ProfileRunResolver<LengthAwarePaginator<int, ProfileRun>> & PaginatorResolver<ProfileRun>> withResults(string $id)
  */
 class ProfileRunResolver extends ModelResolver implements SubjectResolver
@@ -42,7 +48,7 @@ class ProfileRunResolver extends ModelResolver implements SubjectResolver
      *
      * @return ProfileRunResolver<ProfileRun>
      */
-    public static function lockedForStep(string $runId): self
+    protected static function scopeLockedForStep(string $runId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLockedForStep($query, $runId));
     }

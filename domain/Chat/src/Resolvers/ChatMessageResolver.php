@@ -13,6 +13,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Models\ChatMessage;
@@ -32,17 +33,23 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<ChatMessage>
  *
+ * @method static ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage> oneById(string $id)
+ * @method static ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage> optionalById(string $id)
+ * @method static ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage> manyById(string ...$ids)
+ * @method static ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>> forSource(AuthoredModel $source)
  * @method static ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>> forSourceKey(string $sourceType, string $sourceId)
  * @method static ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>> forMessage(string $messageId)
  * @method static ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>> forQuestion(string $questionId)
  * @method static ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>> forEvent(AuthoredModel $record)
  * @method static ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>> newestInInbox(string $inboxId)
+ * @method static ChatMessageResolver<bool> isInInbox(string $inboxId, string $entryId)
  * @method static ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>> inInboxWithId(string $inboxId, string $entryId)
  * @method static ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>> inInboxWithSource(string $inboxId, string $entryId)
  * @method static ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>> pageAfterWithSource(ChatMessage $cursor, int $limit)
  * @method static ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>> pageBeforeWithSource(string $inboxId, ChatMessage|null $cursor, int $limit)
  * @method static ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>> entriesOrMessagesIn(string $inboxId, list<string> $entryIds, list<string> $messageIds)
+ * @method static ChatMessageResolver<list<string>> newestQuestionSourceIds(list<string> $inboxIds, int $limit)
  */
 class ChatMessageResolver extends ModelResolver implements SubjectResolver
 {
@@ -120,7 +127,7 @@ class ChatMessageResolver extends ModelResolver implements SubjectResolver
      *
      * @return ChatMessageResolver<bool>
      */
-    public static function isInInbox(string $inboxId, string $entryId): self
+    protected static function scopeIsInInbox(string $inboxId, string $entryId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readIsInInbox($query, $inboxId, $entryId));
     }
@@ -210,7 +217,7 @@ class ChatMessageResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $inboxIds
      * @return ChatMessageResolver<list<string>>
      */
-    public static function newestQuestionSourceIds(array $inboxIds, int $limit): self
+    protected static function scopeNewestQuestionSourceIds(array $inboxIds, int $limit): self
     {
         return new self(
             static fn (JournalBuilder $query) => self::readNewestQuestionSourceIds($query, $inboxIds, $limit),

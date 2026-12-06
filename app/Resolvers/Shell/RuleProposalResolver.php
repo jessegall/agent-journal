@@ -15,6 +15,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -30,6 +31,10 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<RuleProposal>
  *
+ * @method static RuleProposalResolver<RuleProposal> & RecordResolver<RuleProposal> oneById(string $id)
+ * @method static RuleProposalResolver<Option<RuleProposal>> & OptionResolver<RuleProposal> optionalById(string $id)
+ * @method static RuleProposalResolver<Collection<int, RuleProposal>> & CollectionResolver<RuleProposal> manyById(string ...$ids)
+ * @method static RuleProposalResolver<LengthAwarePaginator<int, RuleProposal>> & PaginatorResolver<RuleProposal> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<RuleProposal, RuleProposalResolver<RuleProposal> & RecordResolver<RuleProposal>, RuleProposalResolver<Option<RuleProposal>> & OptionResolver<RuleProposal>, RuleProposalResolver<Collection<int, RuleProposal>> & CollectionResolver<RuleProposal>, RuleProposalResolver<LengthAwarePaginator<int, RuleProposal>> & PaginatorResolver<RuleProposal>> requestedBy(Project $project, ActorReference $author, string $requestId)
  * @method static ScopedRecords<RuleProposal, RuleProposalResolver<RuleProposal> & RecordResolver<RuleProposal>, RuleProposalResolver<Option<RuleProposal>> & OptionResolver<RuleProposal>, RuleProposalResolver<Collection<int, RuleProposal>> & CollectionResolver<RuleProposal>, RuleProposalResolver<LengthAwarePaginator<int, RuleProposal>> & PaginatorResolver<RuleProposal>> ofShellRequest(string $requestId)
  * @method static ScopedRecords<RuleProposal, RuleProposalResolver<RuleProposal> & RecordResolver<RuleProposal>, RuleProposalResolver<Option<RuleProposal>> & OptionResolver<RuleProposal>, RuleProposalResolver<Collection<int, RuleProposal>> & CollectionResolver<RuleProposal>, RuleProposalResolver<LengthAwarePaginator<int, RuleProposal>> & PaginatorResolver<RuleProposal>> ofShellRequestUpTo(string $requestId, int $limit)

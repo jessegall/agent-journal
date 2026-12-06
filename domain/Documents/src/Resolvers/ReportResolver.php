@@ -11,6 +11,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Documents\Enums\AttentionStatus;
 use Domain\Documents\Exceptions\ReportMissing;
@@ -30,10 +31,20 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<Report>
  *
+ * @method static ReportResolver<Report> & RecordResolver<Report> oneById(string $id)
+ * @method static ReportResolver<Option<Report>> & OptionResolver<Report> optionalById(string $id)
+ * @method static ReportResolver<Collection<int, Report>> & CollectionResolver<Report> manyById(string ...$ids)
+ * @method static ReportResolver<LengthAwarePaginator<int, Report>> & PaginatorResolver<Report> pageById(RecordPage $page, string ...$ids)
+ * @method static ReportResolver<Report> published(int|string $reference)
+ * @method static ReportResolver<Report> lockedForClosing(int|string $reference)
+ * @method static ReportResolver<int> bodyBytesOf(string $id)
  * @method static ScopedRecords<Report, ReportResolver<Report> & RecordResolver<Report>, ReportResolver<Option<Report>> & OptionResolver<Report>, ReportResolver<Collection<int, Report>> & CollectionResolver<Report>, ReportResolver<LengthAwarePaginator<int, Report>> & PaginatorResolver<Report>> sharedPublished(string $id)
+ * @method static ReportResolver<bool> isSharedPublished(string $id)
  * @method static ScopedRecords<Report, ReportResolver<Report> & RecordResolver<Report>, ReportResolver<Option<Report>> & OptionResolver<Report>, ReportResolver<Collection<int, Report>> & CollectionResolver<Report>, ReportResolver<LengthAwarePaginator<int, Report>> & PaginatorResolver<Report>> sharedPublishedAmong(list<string> $ids)
  * @method static ScopedRecords<Report, ReportResolver<Report> & RecordResolver<Report>, ReportResolver<Option<Report>> & OptionResolver<Report>, ReportResolver<Collection<int, Report>> & CollectionResolver<Report>, ReportResolver<LengthAwarePaginator<int, Report>> & PaginatorResolver<Report>> sharedCardsAmong(list<string> $ids, list<string> $columns)
  * @method static ScopedRecords<Report, ReportResolver<Report> & RecordResolver<Report>, ReportResolver<Option<Report>> & OptionResolver<Report>, ReportResolver<Collection<int, Report>> & CollectionResolver<Report>, ReportResolver<LengthAwarePaginator<int, Report>> & PaginatorResolver<Report>> sharedPublishedNumbered(list<int> $numbers)
+ * @method static ReportResolver<string> bodyOf(string $id)
+ * @method static ReportResolver<int> countOpen()
  */
 class ReportResolver extends ModelResolver implements SubjectResolver
 {
@@ -49,7 +60,7 @@ class ReportResolver extends ModelResolver implements SubjectResolver
      *
      * @throws ReportMissing
      */
-    public static function published(int|string $reference): self
+    protected static function scopePublished(int|string $reference): self
     {
         return new self(static fn (JournalBuilder $query) => self::readPublished($query, $reference));
     }
@@ -75,7 +86,7 @@ class ReportResolver extends ModelResolver implements SubjectResolver
      *
      * @return ReportResolver<Report>
      */
-    public static function lockedForClosing(int|string $reference): self
+    protected static function scopeLockedForClosing(int|string $reference): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLockedForClosing($query, $reference));
     }
@@ -99,7 +110,7 @@ class ReportResolver extends ModelResolver implements SubjectResolver
      *
      * @return ReportResolver<int>
      */
-    public static function bodyBytesOf(string $id): self
+    protected static function scopeBodyBytesOf(string $id): self
     {
         return new self(static fn (JournalBuilder $query) => self::readBodyBytesOf($query, $id));
     }
@@ -127,7 +138,7 @@ class ReportResolver extends ModelResolver implements SubjectResolver
      *
      * @return ReportResolver<bool>
      */
-    public static function isSharedPublished(string $id): self
+    protected static function scopeIsSharedPublished(string $id): self
     {
         return new self(static fn (JournalBuilder $query) => self::readIsSharedPublished($query, $id));
     }
@@ -179,7 +190,7 @@ class ReportResolver extends ModelResolver implements SubjectResolver
      *
      * @return ReportResolver<string>
      */
-    public static function bodyOf(string $id): self
+    protected static function scopeBodyOf(string $id): self
     {
         return new self(static fn (JournalBuilder $query) => self::readBodyOf($query, $id));
     }
@@ -197,7 +208,7 @@ class ReportResolver extends ModelResolver implements SubjectResolver
      *
      * @return ReportResolver<int>
      */
-    public static function countOpen(): self
+    protected static function scopeCountOpen(): self
     {
         return new self(static fn (JournalBuilder $query) => self::readCountOpen($query));
     }

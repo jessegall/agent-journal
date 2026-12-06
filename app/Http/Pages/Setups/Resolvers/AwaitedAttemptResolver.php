@@ -29,7 +29,7 @@ final class AwaitedAttemptResolver extends PageDataResolver
             return null;
         }
 
-        $found = ProjectExportAttemptResolver::ofActor($run->wait_id)->optional()->resolve();
+        $found = ProjectExportAttemptResolver::optionalById($run->wait_id)->resolve();
 
         if ($found->isEmpty()) {
             return null;

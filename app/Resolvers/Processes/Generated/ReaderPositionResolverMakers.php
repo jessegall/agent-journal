@@ -48,7 +48,7 @@ trait ReaderPositionResolverMakers
     /**
      * @return ReaderPositionResolver<ReaderPosition> & RecordResolver<ReaderPosition>
      */
-    public static function oneById(string $id): ReaderPositionResolver&RecordResolver
+    protected static function scopeOneById(string $id): ReaderPositionResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait ReaderPositionResolverMakers
     /**
      * @return ReaderPositionResolver<Option<ReaderPosition>> & OptionResolver<ReaderPosition>
      */
-    public static function optionalById(string $id): ReaderPositionResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): ReaderPositionResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait ReaderPositionResolverMakers
     /**
      * @return ReaderPositionResolver<Collection<int, ReaderPosition>> & CollectionResolver<ReaderPosition>
      */
-    public static function manyById(string ...$ids): ReaderPositionResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): ReaderPositionResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait ReaderPositionResolverMakers
     /**
      * @return ReaderPositionResolver<LengthAwarePaginator<int, ReaderPosition>> & PaginatorResolver<ReaderPosition>
      */
-    public static function pageById(RecordPage $page, string ...$ids): ReaderPositionResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): ReaderPositionResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait ReaderPositionResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(ReaderPosition::query());
+        $query = $this->queryAsAsked(ReaderPosition::query());
+
+        return ($this->read)($query);
     }
 }

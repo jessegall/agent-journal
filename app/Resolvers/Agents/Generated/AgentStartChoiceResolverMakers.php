@@ -48,7 +48,7 @@ trait AgentStartChoiceResolverMakers
     /**
      * @return AgentStartChoiceResolver<AgentStartChoice> & RecordResolver<AgentStartChoice>
      */
-    public static function oneById(string $id): AgentStartChoiceResolver&RecordResolver
+    protected static function scopeOneById(string $id): AgentStartChoiceResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait AgentStartChoiceResolverMakers
     /**
      * @return AgentStartChoiceResolver<Option<AgentStartChoice>> & OptionResolver<AgentStartChoice>
      */
-    public static function optionalById(string $id): AgentStartChoiceResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): AgentStartChoiceResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait AgentStartChoiceResolverMakers
     /**
      * @return AgentStartChoiceResolver<Collection<int, AgentStartChoice>> & CollectionResolver<AgentStartChoice>
      */
-    public static function manyById(string ...$ids): AgentStartChoiceResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): AgentStartChoiceResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait AgentStartChoiceResolverMakers
     /**
      * @return AgentStartChoiceResolver<LengthAwarePaginator<int, AgentStartChoice>> & PaginatorResolver<AgentStartChoice>
      */
-    public static function pageById(RecordPage $page, string ...$ids): AgentStartChoiceResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): AgentStartChoiceResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait AgentStartChoiceResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(AgentStartChoice::query());
+        $query = $this->queryAsAsked(AgentStartChoice::query());
+
+        return ($this->read)($query);
     }
 }

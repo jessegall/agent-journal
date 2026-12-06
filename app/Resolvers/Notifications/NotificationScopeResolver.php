@@ -15,6 +15,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -31,7 +32,14 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<NotificationScope>
  *
+ * @method static NotificationScopeResolver<NotificationScope> & RecordResolver<NotificationScope> oneById(string $id)
+ * @method static NotificationScopeResolver<Option<NotificationScope>> & OptionResolver<NotificationScope> optionalById(string $id)
+ * @method static NotificationScopeResolver<Collection<int, NotificationScope>> & CollectionResolver<NotificationScope> manyById(string ...$ids)
+ * @method static NotificationScopeResolver<LengthAwarePaginator<int, NotificationScope>> & PaginatorResolver<NotificationScope> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<NotificationScope, NotificationScopeResolver<NotificationScope> & RecordResolver<NotificationScope>, NotificationScopeResolver<Option<NotificationScope>> & OptionResolver<NotificationScope>, NotificationScopeResolver<Collection<int, NotificationScope>> & CollectionResolver<NotificationScope>, NotificationScopeResolver<LengthAwarePaginator<int, NotificationScope>> & PaginatorResolver<NotificationScope>> for(string $key, ActorReference $recipient)
+ * @method static NotificationScopeResolver<Option<string>> userOf(string $id)
+ * @method static NotificationScopeResolver<list<string>> pendingMarkAllIds()
+ * @method static NotificationScopeResolver<NotificationScope> lockedFor(string $key, ActorReference $recipient)
  */
 class NotificationScopeResolver extends ModelResolver implements SubjectResolver
 {
@@ -57,7 +65,7 @@ class NotificationScopeResolver extends ModelResolver implements SubjectResolver
      *
      * @return NotificationScopeResolver<Option<string>>
      */
-    public static function userOf(string $id): self
+    protected static function scopeUserOf(string $id): self
     {
         return new self(static fn (JournalBuilder $query) => self::readUserOf($query, $id));
     }
@@ -78,7 +86,7 @@ class NotificationScopeResolver extends ModelResolver implements SubjectResolver
      *
      * @return NotificationScopeResolver<list<string>>
      */
-    public static function pendingMarkAllIds(): self
+    protected static function scopePendingMarkAllIds(): self
     {
         return new self(static fn (JournalBuilder $query) => self::readPendingMarkAllIds($query));
     }
@@ -101,7 +109,7 @@ class NotificationScopeResolver extends ModelResolver implements SubjectResolver
      *
      * @return NotificationScopeResolver<NotificationScope>
      */
-    public static function lockedFor(string $key, ActorReference $recipient): self
+    protected static function scopeLockedFor(string $key, ActorReference $recipient): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLockedFor($query, $key, $recipient));
     }

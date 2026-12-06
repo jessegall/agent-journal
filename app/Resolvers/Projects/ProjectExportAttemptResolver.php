@@ -14,6 +14,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -29,9 +30,15 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<ProjectExportAttempt>
  *
+ * @method static ProjectExportAttemptResolver<ProjectExportAttempt> & RecordResolver<ProjectExportAttempt> oneById(string $id)
+ * @method static ProjectExportAttemptResolver<Option<ProjectExportAttempt>> & OptionResolver<ProjectExportAttempt> optionalById(string $id)
+ * @method static ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>> & CollectionResolver<ProjectExportAttempt> manyById(string ...$ids)
+ * @method static ProjectExportAttemptResolver<LengthAwarePaginator<int, ProjectExportAttempt>> & PaginatorResolver<ProjectExportAttempt> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<ProjectExportAttempt, ProjectExportAttemptResolver<ProjectExportAttempt> & RecordResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Option<ProjectExportAttempt>> & OptionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>> & CollectionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<LengthAwarePaginator<int, ProjectExportAttempt>> & PaginatorResolver<ProjectExportAttempt>> openOfActor()
  * @method static ScopedRecords<ProjectExportAttempt, ProjectExportAttemptResolver<ProjectExportAttempt> & RecordResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Option<ProjectExportAttempt>> & OptionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>> & CollectionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<LengthAwarePaginator<int, ProjectExportAttempt>> & PaginatorResolver<ProjectExportAttempt>> waitingByDigest(string $codeDigest)
- * @method static ScopedRecords<ProjectExportAttempt, ProjectExportAttemptResolver<ProjectExportAttempt> & RecordResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Option<ProjectExportAttempt>> & OptionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>> & CollectionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<LengthAwarePaginator<int, ProjectExportAttempt>> & PaginatorResolver<ProjectExportAttempt>> ofActor(string $attemptId)
+ * @method static ProjectExportAttemptResolver<bool> isWaitingFor(string $codeDigest)
+ * @method static ProjectExportAttemptResolver<FolderReportStatus> folderReportStatus(string $codeDigest)
+ * @method static ProjectExportAttemptResolver<ProjectExportAttempt|null> liveOfActor()
  */
 class ProjectExportAttemptResolver extends ModelResolver implements SubjectResolver
 {
@@ -62,21 +69,11 @@ class ProjectExportAttemptResolver extends ModelResolver implements SubjectResol
     }
 
     /**
-     * The acting owner's request with this id, when it belongs to that owner.
-     *
-     * @return ScopedRecords<ProjectExportAttempt, ProjectExportAttemptResolver<ProjectExportAttempt> & RecordResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Option<ProjectExportAttempt>> & OptionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>> & CollectionResolver<ProjectExportAttempt>, ProjectExportAttemptResolver<LengthAwarePaginator<int, ProjectExportAttempt>> & PaginatorResolver<ProjectExportAttempt>>
-     */
-    protected static function scopeOfActor(string $attemptId): ScopedRecords
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($attemptId));
-    }
-
-    /**
      * Whether a live request waits on the code of this digest, so its folder script may be served.
      *
      * @return ProjectExportAttemptResolver<bool>
      */
-    public static function isWaitingFor(string $codeDigest): self
+    protected static function scopeIsWaitingFor(string $codeDigest): self
     {
         return new self(static fn (JournalBuilder $query) => self::readIsWaitingFor($query, $codeDigest));
     }
@@ -98,7 +95,7 @@ class ProjectExportAttemptResolver extends ModelResolver implements SubjectResol
      *
      * @return ProjectExportAttemptResolver<FolderReportStatus>
      */
-    public static function folderReportStatus(string $codeDigest): self
+    protected static function scopeFolderReportStatus(string $codeDigest): self
     {
         return new self(static fn (JournalBuilder $query) => self::readFolderReportStatus($query, $codeDigest));
     }
@@ -123,7 +120,7 @@ class ProjectExportAttemptResolver extends ModelResolver implements SubjectResol
      *
      * @return ProjectExportAttemptResolver<ProjectExportAttempt|null>
      */
-    public static function liveOfActor(): self
+    protected static function scopeLiveOfActor(): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLiveOfActor($query));
     }

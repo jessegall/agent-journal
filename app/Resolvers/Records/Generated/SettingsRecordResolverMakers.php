@@ -48,7 +48,7 @@ trait SettingsRecordResolverMakers
     /**
      * @return SettingsRecordResolver<SettingsRecord> & RecordResolver<SettingsRecord>
      */
-    public static function oneById(string $id): SettingsRecordResolver&RecordResolver
+    protected static function scopeOneById(string $id): SettingsRecordResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait SettingsRecordResolverMakers
     /**
      * @return SettingsRecordResolver<Option<SettingsRecord>> & OptionResolver<SettingsRecord>
      */
-    public static function optionalById(string $id): SettingsRecordResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): SettingsRecordResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait SettingsRecordResolverMakers
     /**
      * @return SettingsRecordResolver<Collection<int, SettingsRecord>> & CollectionResolver<SettingsRecord>
      */
-    public static function manyById(string ...$ids): SettingsRecordResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): SettingsRecordResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait SettingsRecordResolverMakers
     /**
      * @return SettingsRecordResolver<LengthAwarePaginator<int, SettingsRecord>> & PaginatorResolver<SettingsRecord>
      */
-    public static function pageById(RecordPage $page, string ...$ids): SettingsRecordResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): SettingsRecordResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait SettingsRecordResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(SettingsRecord::query());
+        $query = $this->queryAsAsked(SettingsRecord::query());
+
+        return ($this->read)($query);
     }
 }

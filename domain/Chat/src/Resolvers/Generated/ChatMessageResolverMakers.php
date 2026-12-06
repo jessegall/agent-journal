@@ -48,7 +48,7 @@ trait ChatMessageResolverMakers
     /**
      * @return ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>
      */
-    public static function oneById(string $id): ChatMessageResolver&RecordResolver
+    protected static function scopeOneById(string $id): ChatMessageResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait ChatMessageResolverMakers
     /**
      * @return ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>
      */
-    public static function optionalById(string $id): ChatMessageResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): ChatMessageResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait ChatMessageResolverMakers
     /**
      * @return ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>
      */
-    public static function manyById(string ...$ids): ChatMessageResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): ChatMessageResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait ChatMessageResolverMakers
     /**
      * @return ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>
      */
-    public static function pageById(RecordPage $page, string ...$ids): ChatMessageResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): ChatMessageResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait ChatMessageResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(ChatMessage::query());
+        $query = $this->queryAsAsked(ChatMessage::query());
+
+        return ($this->read)($query);
     }
 }

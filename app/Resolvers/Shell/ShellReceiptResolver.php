@@ -14,6 +14,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -30,7 +31,15 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<ShellReceipt>
  *
+ * @method static ShellReceiptResolver<ShellReceipt> & RecordResolver<ShellReceipt> oneById(string $id)
+ * @method static ShellReceiptResolver<Option<ShellReceipt>> & OptionResolver<ShellReceipt> optionalById(string $id)
+ * @method static ShellReceiptResolver<Collection<int, ShellReceipt>> & CollectionResolver<ShellReceipt> manyById(string ...$ids)
+ * @method static ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> & PaginatorResolver<ShellReceipt> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<ShellReceipt, ShellReceiptResolver<ShellReceipt> & RecordResolver<ShellReceipt>, ShellReceiptResolver<Option<ShellReceipt>> & OptionResolver<ShellReceipt>, ShellReceiptResolver<Collection<int, ShellReceipt>> & CollectionResolver<ShellReceipt>, ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> & PaginatorResolver<ShellReceipt>> pastRetention(CarbonImmutable $now, int $batch)
+ * @method static ShellReceiptResolver<array<string, string>> readableKeysOf(list<string> $ids)
+ * @method static ShellReceiptResolver<bool> hasCommandBySince(string $command, string $authorId, CarbonImmutable $since)
+ * @method static ShellReceiptResolver<ShellReceipt|null> readFor(ReceiptCaller $caller, string $command, string $requestKey)
+ * @method static ShellReceiptResolver<ShellReceipt|null> lockedFor(ReceiptCaller $caller, class-string $command, string $requestKey)
  * @method static ScopedRecords<ShellReceipt, ShellReceiptResolver<ShellReceipt> & RecordResolver<ShellReceipt>, ShellReceiptResolver<Option<ShellReceipt>> & OptionResolver<ShellReceipt>, ShellReceiptResolver<Collection<int, ShellReceipt>> & CollectionResolver<ShellReceipt>, ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> & PaginatorResolver<ShellReceipt>> withRequestKey(string $requestKey)
  * @method static ScopedRecords<ShellReceipt, ShellReceiptResolver<ShellReceipt> & RecordResolver<ShellReceipt>, ShellReceiptResolver<Option<ShellReceipt>> & OptionResolver<ShellReceipt>, ShellReceiptResolver<Collection<int, ShellReceipt>> & CollectionResolver<ShellReceipt>, ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> & PaginatorResolver<ShellReceipt>> operationOf(string $requestKey)
  */
@@ -61,7 +70,7 @@ class ShellReceiptResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return ShellReceiptResolver<array<string, string>>
      */
-    public static function readableKeysOf(array $ids): self
+    protected static function scopeReadableKeysOf(array $ids): self
     {
         return new self(static fn (JournalBuilder $query) => self::readReadableKeysOf($query, $ids));
     }
@@ -86,7 +95,7 @@ class ShellReceiptResolver extends ModelResolver implements SubjectResolver
      *
      * @return ShellReceiptResolver<bool>
      */
-    public static function hasCommandBySince(string $command, string $authorId, CarbonImmutable $since): self
+    protected static function scopeHasCommandBySince(string $command, string $authorId, CarbonImmutable $since): self
     {
         return new self(
             static fn (JournalBuilder $query) => self::readHasCommandBySince($query, $command, $authorId, $since),
@@ -111,7 +120,7 @@ class ShellReceiptResolver extends ModelResolver implements SubjectResolver
      *
      * @return ShellReceiptResolver<ShellReceipt|null>
      */
-    public static function readFor(ReceiptCaller $caller, string $command, string $requestKey): self
+    protected static function scopeReadFor(ReceiptCaller $caller, string $command, string $requestKey): self
     {
         return new self(static fn (JournalBuilder $query) => self::readReadFor($query, $caller, $command, $requestKey));
     }
@@ -137,7 +146,7 @@ class ShellReceiptResolver extends ModelResolver implements SubjectResolver
      * @param  class-string  $command
      * @return ShellReceiptResolver<ShellReceipt|null>
      */
-    public static function lockedFor(ReceiptCaller $caller, string $command, string $requestKey): self
+    protected static function scopeLockedFor(ReceiptCaller $caller, string $command, string $requestKey): self
     {
         return new self(
             static fn (JournalBuilder $query) => self::readLockedFor($query, $caller, $command, $requestKey),

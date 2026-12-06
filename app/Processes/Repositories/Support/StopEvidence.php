@@ -18,7 +18,7 @@ final readonly class StopEvidence implements StopEvidenceContract
     public function result(StopCheckReference $attempt): StopCheckResult
     {
         $missing = StopCheckMissing::for($attempt->attemptId);
-        $record = StopCheckResolver::withResults($attempt->attemptId)->refusing($missing)->one()->resolve();
+        $record = StopCheckResolver::withIdAndResults($attempt->attemptId)->refusing($missing)->one()->resolve();
 
         $statuses = [];
         $summaries = [];

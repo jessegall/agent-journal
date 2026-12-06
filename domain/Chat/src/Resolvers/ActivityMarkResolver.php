@@ -11,6 +11,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Chat\Dtos\MarkChange;
 use Domain\Chat\Models\ActivityMark;
@@ -29,6 +30,10 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<ActivityMark>
  *
+ * @method static ActivityMarkResolver<ActivityMark> & RecordResolver<ActivityMark> oneById(string $id)
+ * @method static ActivityMarkResolver<Option<ActivityMark>> & OptionResolver<ActivityMark> optionalById(string $id)
+ * @method static ActivityMarkResolver<Collection<int, ActivityMark>> & CollectionResolver<ActivityMark> manyById(string ...$ids)
+ * @method static ActivityMarkResolver<LengthAwarePaginator<int, ActivityMark>> & PaginatorResolver<ActivityMark> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<ActivityMark, ActivityMarkResolver<ActivityMark> & RecordResolver<ActivityMark>, ActivityMarkResolver<Option<ActivityMark>> & OptionResolver<ActivityMark>, ActivityMarkResolver<Collection<int, ActivityMark>> & CollectionResolver<ActivityMark>, ActivityMarkResolver<LengthAwarePaginator<int, ActivityMark>> & PaginatorResolver<ActivityMark>> forChange(MarkChange $change)
  */
 class ActivityMarkResolver extends ModelResolver implements SubjectResolver

@@ -48,7 +48,7 @@ trait AssignmentRecordResolverMakers
     /**
      * @return AssignmentRecordResolver<AssignmentRecord> & RecordResolver<AssignmentRecord>
      */
-    public static function oneById(string $id): AssignmentRecordResolver&RecordResolver
+    protected static function scopeOneById(string $id): AssignmentRecordResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait AssignmentRecordResolverMakers
     /**
      * @return AssignmentRecordResolver<Option<AssignmentRecord>> & OptionResolver<AssignmentRecord>
      */
-    public static function optionalById(string $id): AssignmentRecordResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): AssignmentRecordResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait AssignmentRecordResolverMakers
     /**
      * @return AssignmentRecordResolver<Collection<int, AssignmentRecord>> & CollectionResolver<AssignmentRecord>
      */
-    public static function manyById(string ...$ids): AssignmentRecordResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): AssignmentRecordResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait AssignmentRecordResolverMakers
     /**
      * @return AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>> & PaginatorResolver<AssignmentRecord>
      */
-    public static function pageById(RecordPage $page, string ...$ids): AssignmentRecordResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): AssignmentRecordResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait AssignmentRecordResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(AssignmentRecord::query());
+        $query = $this->queryAsAsked(AssignmentRecord::query());
+
+        return ($this->read)($query);
     }
 }

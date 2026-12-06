@@ -12,6 +12,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Chat\Models\MessagePin;
 use Domain\Chat\Resolvers\Generated\MessagePinResolverMakers;
@@ -29,6 +30,10 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<MessagePin>
  *
+ * @method static MessagePinResolver<MessagePin> & RecordResolver<MessagePin> oneById(string $id)
+ * @method static MessagePinResolver<Option<MessagePin>> & OptionResolver<MessagePin> optionalById(string $id)
+ * @method static MessagePinResolver<Collection<int, MessagePin>> & CollectionResolver<MessagePin> manyById(string ...$ids)
+ * @method static MessagePinResolver<LengthAwarePaginator<int, MessagePin>> & PaginatorResolver<MessagePin> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<MessagePin, MessagePinResolver<MessagePin> & RecordResolver<MessagePin>, MessagePinResolver<Option<MessagePin>> & OptionResolver<MessagePin>, MessagePinResolver<Collection<int, MessagePin>> & CollectionResolver<MessagePin>, MessagePinResolver<LengthAwarePaginator<int, MessagePin>> & PaginatorResolver<MessagePin>> ownedOfMessage(ActorReference $owner, string $inboxId, string $messageId)
  * @method static ScopedRecords<MessagePin, MessagePinResolver<MessagePin> & RecordResolver<MessagePin>, MessagePinResolver<Option<MessagePin>> & OptionResolver<MessagePin>, MessagePinResolver<Collection<int, MessagePin>> & CollectionResolver<MessagePin>, MessagePinResolver<LengthAwarePaginator<int, MessagePin>> & PaginatorResolver<MessagePin>> newestOwned(ActorReference $owner, int $limit)
  */

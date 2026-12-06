@@ -8,8 +8,16 @@ use App\Agents\Models\EngineFrameTime;
 use App\Resolvers\Agents\Generated\EngineFrameTimeResolverMakers;
 use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use Carbon\CarbonImmutable;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The EngineFrameTime records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -20,6 +28,12 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T>
  *
  * @implements SubjectResolver<EngineFrameTime>
+ *
+ * @method static EngineFrameTimeResolver<EngineFrameTime> & RecordResolver<EngineFrameTime> oneById(string $id)
+ * @method static EngineFrameTimeResolver<Option<EngineFrameTime>> & OptionResolver<EngineFrameTime> optionalById(string $id)
+ * @method static EngineFrameTimeResolver<Collection<int, EngineFrameTime>> & CollectionResolver<EngineFrameTime> manyById(string ...$ids)
+ * @method static EngineFrameTimeResolver<LengthAwarePaginator<int, EngineFrameTime>> & PaginatorResolver<EngineFrameTime> pageById(RecordPage $page, string ...$ids)
+ * @method static EngineFrameTimeResolver<array<string, CarbonImmutable>> settledAtFor(list<string> $ids)
  */
 class EngineFrameTimeResolver extends ModelResolver implements SubjectResolver
 {
@@ -34,7 +48,7 @@ class EngineFrameTimeResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return EngineFrameTimeResolver<array<string, CarbonImmutable>>
      */
-    public static function settledAtFor(array $ids): self
+    protected static function scopeSettledAtFor(array $ids): self
     {
         return new self(static fn (JournalBuilder $query) => self::readSettledAtFor($query, $ids));
     }

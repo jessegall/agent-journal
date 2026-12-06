@@ -48,7 +48,7 @@ trait ShareAuditResolverMakers
     /**
      * @return ShareAuditResolver<ShareAudit> & RecordResolver<ShareAudit>
      */
-    public static function oneById(string $id): ShareAuditResolver&RecordResolver
+    protected static function scopeOneById(string $id): ShareAuditResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait ShareAuditResolverMakers
     /**
      * @return ShareAuditResolver<Option<ShareAudit>> & OptionResolver<ShareAudit>
      */
-    public static function optionalById(string $id): ShareAuditResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): ShareAuditResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait ShareAuditResolverMakers
     /**
      * @return ShareAuditResolver<Collection<int, ShareAudit>> & CollectionResolver<ShareAudit>
      */
-    public static function manyById(string ...$ids): ShareAuditResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): ShareAuditResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait ShareAuditResolverMakers
     /**
      * @return ShareAuditResolver<LengthAwarePaginator<int, ShareAudit>> & PaginatorResolver<ShareAudit>
      */
-    public static function pageById(RecordPage $page, string ...$ids): ShareAuditResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): ShareAuditResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait ShareAuditResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(ShareAudit::query());
+        $query = $this->queryAsAsked(ShareAudit::query());
+
+        return ($this->read)($query);
     }
 }

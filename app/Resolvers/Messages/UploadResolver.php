@@ -13,6 +13,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -28,6 +29,10 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<Upload>
  *
+ * @method static UploadResolver<Upload> & RecordResolver<Upload> oneById(string $id)
+ * @method static UploadResolver<Option<Upload>> & OptionResolver<Upload> optionalById(string $id)
+ * @method static UploadResolver<Collection<int, Upload>> & CollectionResolver<Upload> manyById(string ...$ids)
+ * @method static UploadResolver<LengthAwarePaginator<int, Upload>> & PaginatorResolver<Upload> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<Upload, UploadResolver<Upload> & RecordResolver<Upload>, UploadResolver<Option<Upload>> & OptionResolver<Upload>, UploadResolver<Collection<int, Upload>> & CollectionResolver<Upload>, UploadResolver<LengthAwarePaginator<int, Upload>> & PaginatorResolver<Upload>> unsentOfActor(list<string> $ids)
  * @method static ScopedRecords<Upload, UploadResolver<Upload> & RecordResolver<Upload>, UploadResolver<Option<Upload>> & OptionResolver<Upload>, UploadResolver<Collection<int, Upload>> & CollectionResolver<Upload>, UploadResolver<LengthAwarePaginator<int, Upload>> & PaginatorResolver<Upload>> sent(string $uploadId)
  */

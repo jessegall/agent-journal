@@ -48,7 +48,7 @@ trait SkillGenerationResolverMakers
     /**
      * @return SkillGenerationResolver<SkillGeneration> & RecordResolver<SkillGeneration>
      */
-    public static function oneById(string $id): SkillGenerationResolver&RecordResolver
+    protected static function scopeOneById(string $id): SkillGenerationResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait SkillGenerationResolverMakers
     /**
      * @return SkillGenerationResolver<Option<SkillGeneration>> & OptionResolver<SkillGeneration>
      */
-    public static function optionalById(string $id): SkillGenerationResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): SkillGenerationResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait SkillGenerationResolverMakers
     /**
      * @return SkillGenerationResolver<Collection<int, SkillGeneration>> & CollectionResolver<SkillGeneration>
      */
-    public static function manyById(string ...$ids): SkillGenerationResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): SkillGenerationResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait SkillGenerationResolverMakers
     /**
      * @return SkillGenerationResolver<LengthAwarePaginator<int, SkillGeneration>> & PaginatorResolver<SkillGeneration>
      */
-    public static function pageById(RecordPage $page, string ...$ids): SkillGenerationResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): SkillGenerationResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait SkillGenerationResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(SkillGeneration::query());
+        $query = $this->queryAsAsked(SkillGeneration::query());
+
+        return ($this->read)($query);
     }
 }

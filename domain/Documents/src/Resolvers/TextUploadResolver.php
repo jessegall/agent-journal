@@ -12,6 +12,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Documents\Exceptions\UploadExpired;
 use Domain\Documents\Models\TextUpload;
@@ -30,8 +31,14 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<TextUpload>
  *
+ * @method static TextUploadResolver<TextUpload> & RecordResolver<TextUpload> oneById(string $id)
+ * @method static TextUploadResolver<Option<TextUpload>> & OptionResolver<TextUpload> optionalById(string $id)
+ * @method static TextUploadResolver<Collection<int, TextUpload>> & CollectionResolver<TextUpload> manyById(string ...$ids)
+ * @method static TextUploadResolver<LengthAwarePaginator<int, TextUpload>> & PaginatorResolver<TextUpload> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<TextUpload, TextUploadResolver<TextUpload> & RecordResolver<TextUpload>, TextUploadResolver<Option<TextUpload>> & OptionResolver<TextUpload>, TextUploadResolver<Collection<int, TextUpload>> & CollectionResolver<TextUpload>, TextUploadResolver<LengthAwarePaginator<int, TextUpload>> & PaginatorResolver<TextUpload>> all(string $id)
  * @method static ScopedRecords<TextUpload, TextUploadResolver<TextUpload> & RecordResolver<TextUpload>, TextUploadResolver<Option<TextUpload>> & OptionResolver<TextUpload>, TextUploadResolver<Collection<int, TextUpload>> & CollectionResolver<TextUpload>, TextUploadResolver<LengthAwarePaginator<int, TextUpload>> & PaginatorResolver<TextUpload>> sealed(string $id)
+ * @method static TextUploadResolver<TextUpload> sealedFor(SessionProvenance $sessions, string $sessionId, string $id)
+ * @method static TextUploadResolver<int> countActive()
  */
 class TextUploadResolver extends ModelResolver implements SubjectResolver
 {
@@ -71,7 +78,7 @@ class TextUploadResolver extends ModelResolver implements SubjectResolver
      *
      * @throws UploadExpired
      */
-    public static function sealedFor(SessionProvenance $sessions, string $sessionId, string $id): self
+    protected static function scopeSealedFor(SessionProvenance $sessions, string $sessionId, string $id): self
     {
         return new self(static fn (JournalBuilder $query) => self::readSealedFor($query, $sessions, $sessionId, $id));
     }
@@ -101,7 +108,7 @@ class TextUploadResolver extends ModelResolver implements SubjectResolver
      *
      * @return TextUploadResolver<int>
      */
-    public static function countActive(): self
+    protected static function scopeCountActive(): self
     {
         return new self(static fn (JournalBuilder $query) => self::readCountActive($query));
     }

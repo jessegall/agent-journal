@@ -48,7 +48,7 @@ trait PermissionRevocationResolverMakers
     /**
      * @return PermissionRevocationResolver<PermissionRevocation> & RecordResolver<PermissionRevocation>
      */
-    public static function oneById(string $id): PermissionRevocationResolver&RecordResolver
+    protected static function scopeOneById(string $id): PermissionRevocationResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait PermissionRevocationResolverMakers
     /**
      * @return PermissionRevocationResolver<Option<PermissionRevocation>> & OptionResolver<PermissionRevocation>
      */
-    public static function optionalById(string $id): PermissionRevocationResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): PermissionRevocationResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait PermissionRevocationResolverMakers
     /**
      * @return PermissionRevocationResolver<Collection<int, PermissionRevocation>> & CollectionResolver<PermissionRevocation>
      */
-    public static function manyById(string ...$ids): PermissionRevocationResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): PermissionRevocationResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait PermissionRevocationResolverMakers
     /**
      * @return PermissionRevocationResolver<LengthAwarePaginator<int, PermissionRevocation>> & PaginatorResolver<PermissionRevocation>
      */
-    public static function pageById(RecordPage $page, string ...$ids): PermissionRevocationResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): PermissionRevocationResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait PermissionRevocationResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(PermissionRevocation::query());
+        $query = $this->queryAsAsked(PermissionRevocation::query());
+
+        return ($this->read)($query);
     }
 }

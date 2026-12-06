@@ -48,7 +48,7 @@ trait ShellCommandClassificationResolverMakers
     /**
      * @return ShellCommandClassificationResolver<ShellCommandClassification> & RecordResolver<ShellCommandClassification>
      */
-    public static function oneById(string $id): ShellCommandClassificationResolver&RecordResolver
+    protected static function scopeOneById(string $id): ShellCommandClassificationResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait ShellCommandClassificationResolverMakers
     /**
      * @return ShellCommandClassificationResolver<Option<ShellCommandClassification>> & OptionResolver<ShellCommandClassification>
      */
-    public static function optionalById(string $id): ShellCommandClassificationResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): ShellCommandClassificationResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait ShellCommandClassificationResolverMakers
     /**
      * @return ShellCommandClassificationResolver<Collection<int, ShellCommandClassification>> & CollectionResolver<ShellCommandClassification>
      */
-    public static function manyById(string ...$ids): ShellCommandClassificationResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): ShellCommandClassificationResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,10 +72,8 @@ trait ShellCommandClassificationResolverMakers
     /**
      * @return ShellCommandClassificationResolver<LengthAwarePaginator<int, ShellCommandClassification>> & PaginatorResolver<ShellCommandClassification>
      */
-    public static function pageById(
-        RecordPage $page,
-        string ...$ids,
-    ): ShellCommandClassificationResolver&PaginatorResolver {
+    protected static function scopePageById(RecordPage $page, string ...$ids): ShellCommandClassificationResolver&PaginatorResolver
+    {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
 
@@ -92,9 +90,8 @@ trait ShellCommandClassificationResolverMakers
      * @param  (callable(JournalBuilder<ShellCommandClassification>): mixed) | RecordScope<ShellCommandClassification>  $scope
      * @return ShellCommandClassificationResolver<Option<ShellCommandClassification>> & OptionResolver<ShellCommandClassification>
      */
-    public static function optionalInScope(
-        callable|RecordScope $scope,
-    ): ShellCommandClassificationResolver&OptionResolver {
+    public static function optionalInScope(callable|RecordScope $scope): ShellCommandClassificationResolver&OptionResolver
+    {
         return self::makeOption(self::optionalInScopeReader($scope));
     }
 
@@ -102,9 +99,8 @@ trait ShellCommandClassificationResolverMakers
      * @param  (callable(JournalBuilder<ShellCommandClassification>): mixed) | RecordScope<ShellCommandClassification>  $scope
      * @return ShellCommandClassificationResolver<Collection<int, ShellCommandClassification>> & CollectionResolver<ShellCommandClassification>
      */
-    public static function manyInScope(
-        callable|RecordScope $scope,
-    ): ShellCommandClassificationResolver&CollectionResolver {
+    public static function manyInScope(callable|RecordScope $scope): ShellCommandClassificationResolver&CollectionResolver
+    {
         return self::makeCollection(self::manyInScopeReader($scope));
     }
 
@@ -241,6 +237,8 @@ trait ShellCommandClassificationResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(ShellCommandClassification::query());
+        $query = $this->queryAsAsked(ShellCommandClassification::query());
+
+        return ($this->read)($query);
     }
 }

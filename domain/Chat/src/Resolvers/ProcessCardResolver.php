@@ -11,6 +11,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Chat\Models\ProcessCard;
 use Domain\Chat\Resolvers\Generated\ProcessCardResolverMakers;
@@ -28,6 +29,10 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<ProcessCard>
  *
+ * @method static ProcessCardResolver<ProcessCard> & RecordResolver<ProcessCard> oneById(string $id)
+ * @method static ProcessCardResolver<Option<ProcessCard>> & OptionResolver<ProcessCard> optionalById(string $id)
+ * @method static ProcessCardResolver<Collection<int, ProcessCard>> & CollectionResolver<ProcessCard> manyById(string ...$ids)
+ * @method static ProcessCardResolver<LengthAwarePaginator<int, ProcessCard>> & PaginatorResolver<ProcessCard> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<ProcessCard, ProcessCardResolver<ProcessCard> & RecordResolver<ProcessCard>, ProcessCardResolver<Option<ProcessCard>> & OptionResolver<ProcessCard>, ProcessCardResolver<Collection<int, ProcessCard>> & CollectionResolver<ProcessCard>, ProcessCardResolver<LengthAwarePaginator<int, ProcessCard>> & PaginatorResolver<ProcessCard>> forRun(string $runId)
  */
 class ProcessCardResolver extends ModelResolver implements SubjectResolver

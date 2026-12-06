@@ -10,7 +10,15 @@ use App\Resolvers\Scripts\Generated\ScriptTestRunResolverMakers;
 use App\Scripts\Models\ScriptTestRun;
 use App\Scripts\Resources\ScriptTestRunResource;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The ScriptTestRun records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -21,6 +29,12 @@ use App\Support\Resolver\ModelResolver;
  * @extends ModelResolver<T>
  *
  * @implements SubjectResolver<ScriptTestRun>
+ *
+ * @method static ScriptTestRunResolver<ScriptTestRun> & RecordResolver<ScriptTestRun> oneById(string $id)
+ * @method static ScriptTestRunResolver<Option<ScriptTestRun>> & OptionResolver<ScriptTestRun> optionalById(string $id)
+ * @method static ScriptTestRunResolver<Collection<int, ScriptTestRun>> & CollectionResolver<ScriptTestRun> manyById(string ...$ids)
+ * @method static ScriptTestRunResolver<LengthAwarePaginator<int, ScriptTestRun>> & PaginatorResolver<ScriptTestRun> pageById(RecordPage $page, string ...$ids)
+ * @method static ScriptTestRunResolver<list<ScriptTestRunResource>> recentOf(ProfileKey $profile, int $limit)
  */
 class ScriptTestRunResolver extends ModelResolver implements SubjectResolver
 {
@@ -34,7 +48,7 @@ class ScriptTestRunResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScriptTestRunResolver<list<ScriptTestRunResource>>
      */
-    public static function recentOf(ProfileKey $profile, int $limit): self
+    protected static function scopeRecentOf(ProfileKey $profile, int $limit): self
     {
         return new self(static fn (JournalBuilder $query) => self::readRecentOf($query, $profile, $limit));
     }

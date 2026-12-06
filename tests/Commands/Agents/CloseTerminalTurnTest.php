@@ -29,7 +29,7 @@ final class CloseTerminalTurnTest extends TestCase
 
         $this->journal->asOwner(new CloseTerminalTurnCommand($session->agent_id, $session->id, $request->id));
 
-        $this->assertSame(SessionTurnStatus::Exited, SessionTurnResolver::ofRequest($request->id)->optional()->resolve()->getOrElse(null)?->status);
+        $this->assertSame(SessionTurnStatus::Exited, SessionTurnResolver::optionalById($request->id)->resolve()->getOrElse(null)?->status);
     }
 
     public function test_a_turn_of_another_session_is_left_alone(): void
@@ -41,6 +41,6 @@ final class CloseTerminalTurnTest extends TestCase
 
         $this->journal->asOwner(new CloseTerminalTurnCommand($other->agent_id, $other->id, $request->id));
 
-        $this->assertSame(SessionTurnStatus::Running, SessionTurnResolver::ofRequest($request->id)->optional()->resolve()->getOrElse(null)?->status);
+        $this->assertSame(SessionTurnStatus::Running, SessionTurnResolver::optionalById($request->id)->resolve()->getOrElse(null)?->status);
     }
 }

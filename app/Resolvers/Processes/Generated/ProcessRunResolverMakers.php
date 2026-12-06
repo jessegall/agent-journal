@@ -48,7 +48,7 @@ trait ProcessRunResolverMakers
     /**
      * @return ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>
      */
-    public static function oneById(string $id): ProcessRunResolver&RecordResolver
+    protected static function scopeOneById(string $id): ProcessRunResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait ProcessRunResolverMakers
     /**
      * @return ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>
      */
-    public static function optionalById(string $id): ProcessRunResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): ProcessRunResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait ProcessRunResolverMakers
     /**
      * @return ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>
      */
-    public static function manyById(string ...$ids): ProcessRunResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): ProcessRunResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait ProcessRunResolverMakers
     /**
      * @return ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>
      */
-    public static function pageById(RecordPage $page, string ...$ids): ProcessRunResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): ProcessRunResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait ProcessRunResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(ProcessRun::query());
+        $query = $this->queryAsAsked(ProcessRun::query());
+
+        return ($this->read)($query);
     }
 }

@@ -11,6 +11,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Exceptions\PlanUnderReview;
@@ -30,12 +31,22 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<Plan>
  *
+ * @method static PlanResolver<Plan> & RecordResolver<Plan> oneById(string $id)
+ * @method static PlanResolver<Option<Plan>> & OptionResolver<Plan> optionalById(string $id)
+ * @method static PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan> manyById(string ...$ids)
+ * @method static PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> structure(string $planId)
+ * @method static PlanResolver<Plan> lockedForChange(string $planId)
  * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> numbered(int $number)
+ * @method static PlanResolver<bool> existsWithId(string $id)
  * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> startedAmong(list<string> $ids)
  * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> listedPage(string|null $search, list<PlanStatus> $states, Option<string> $focused, int $page, int $size)
+ * @method static PlanResolver<int> countListed(string|null $search, list<PlanStatus> $states)
  * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> heldPage(list<string> $ids, string|null $search, list<PlanStatus> $states, Option<string> $focused, int $page, int $size)
+ * @method static PlanResolver<int> countHeld(list<string> $ids, string|null $search, list<PlanStatus> $states)
+ * @method static PlanResolver<bool> isListed(string $id, string|null $search)
  * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> keyShared(string $id)
+ * @method static PlanResolver<list<string>> existingIdsAmong(list<string> $ids)
  * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> shareCardsAmong(list<string> $ids, list<string> $columns)
  */
 class PlanResolver extends ModelResolver implements SubjectResolver
@@ -63,7 +74,7 @@ class PlanResolver extends ModelResolver implements SubjectResolver
      *
      * @throws PlanUnderReview
      */
-    public static function lockedForChange(string $planId): self
+    protected static function scopeLockedForChange(string $planId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLockedForChange($query, $planId));
     }
@@ -96,7 +107,7 @@ class PlanResolver extends ModelResolver implements SubjectResolver
      *
      * @return PlanResolver<bool>
      */
-    public static function existsWithId(string $id): self
+    protected static function scopeExistsWithId(string $id): self
     {
         return new self(static fn (JournalBuilder $query) => self::readExistsWithId($query, $id));
     }
@@ -150,7 +161,7 @@ class PlanResolver extends ModelResolver implements SubjectResolver
      * @param  list<PlanStatus>  $states
      * @return PlanResolver<int>
      */
-    public static function countListed(string|null $search, array $states): self
+    protected static function scopeCountListed(string|null $search, array $states): self
     {
         return new self(static fn (JournalBuilder $query) => self::readCountListed($query, $search, $states));
     }
@@ -195,7 +206,7 @@ class PlanResolver extends ModelResolver implements SubjectResolver
      * @param  list<PlanStatus>  $states
      * @return PlanResolver<int>
      */
-    public static function countHeld(array $ids, string|null $search, array $states): self
+    protected static function scopeCountHeld(array $ids, string|null $search, array $states): self
     {
         return new self(static fn (JournalBuilder $query) => self::readCountHeld($query, $ids, $search, $states));
     }
@@ -215,7 +226,7 @@ class PlanResolver extends ModelResolver implements SubjectResolver
      *
      * @return PlanResolver<bool>
      */
-    public static function isListed(string $id, string|null $search): self
+    protected static function scopeIsListed(string $id, string|null $search): self
     {
         return new self(static fn (JournalBuilder $query) => self::readIsListed($query, $id, $search));
     }
@@ -244,7 +255,7 @@ class PlanResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return PlanResolver<list<string>>
      */
-    public static function existingIdsAmong(array $ids): self
+    protected static function scopeExistingIdsAmong(array $ids): self
     {
         return new self(static fn (JournalBuilder $query) => self::readExistingIdsAmong($query, $ids));
     }

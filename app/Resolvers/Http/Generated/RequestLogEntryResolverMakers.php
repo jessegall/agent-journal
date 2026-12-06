@@ -48,7 +48,7 @@ trait RequestLogEntryResolverMakers
     /**
      * @return RequestLogEntryResolver<RequestLogEntry> & RecordResolver<RequestLogEntry>
      */
-    public static function oneById(string $id): RequestLogEntryResolver&RecordResolver
+    protected static function scopeOneById(string $id): RequestLogEntryResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait RequestLogEntryResolverMakers
     /**
      * @return RequestLogEntryResolver<Option<RequestLogEntry>> & OptionResolver<RequestLogEntry>
      */
-    public static function optionalById(string $id): RequestLogEntryResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): RequestLogEntryResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait RequestLogEntryResolverMakers
     /**
      * @return RequestLogEntryResolver<Collection<int, RequestLogEntry>> & CollectionResolver<RequestLogEntry>
      */
-    public static function manyById(string ...$ids): RequestLogEntryResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): RequestLogEntryResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait RequestLogEntryResolverMakers
     /**
      * @return RequestLogEntryResolver<LengthAwarePaginator<int, RequestLogEntry>> & PaginatorResolver<RequestLogEntry>
      */
-    public static function pageById(RecordPage $page, string ...$ids): RequestLogEntryResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): RequestLogEntryResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait RequestLogEntryResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(RequestLogEntry::query());
+        $query = $this->queryAsAsked(RequestLogEntry::query());
+
+        return ($this->read)($query);
     }
 }

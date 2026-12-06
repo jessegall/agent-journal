@@ -48,7 +48,7 @@ trait SkillResolverMakers
     /**
      * @return SkillResolver<Skill> & RecordResolver<Skill>
      */
-    public static function oneById(string $id): SkillResolver&RecordResolver
+    protected static function scopeOneById(string $id): SkillResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait SkillResolverMakers
     /**
      * @return SkillResolver<Option<Skill>> & OptionResolver<Skill>
      */
-    public static function optionalById(string $id): SkillResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): SkillResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait SkillResolverMakers
     /**
      * @return SkillResolver<Collection<int, Skill>> & CollectionResolver<Skill>
      */
-    public static function manyById(string ...$ids): SkillResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): SkillResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait SkillResolverMakers
     /**
      * @return SkillResolver<LengthAwarePaginator<int, Skill>> & PaginatorResolver<Skill>
      */
-    public static function pageById(RecordPage $page, string ...$ids): SkillResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): SkillResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait SkillResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(Skill::query());
+        $query = $this->queryAsAsked(Skill::query());
+
+        return ($this->read)($query);
     }
 }

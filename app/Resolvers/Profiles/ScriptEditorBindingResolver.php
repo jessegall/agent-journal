@@ -20,6 +20,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -36,10 +37,21 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<ScriptEditorBinding>
  *
+ * @method static ScriptEditorBindingResolver<ScriptEditorBinding> & RecordResolver<ScriptEditorBinding> oneById(string $id)
+ * @method static ScriptEditorBindingResolver<Option<ScriptEditorBinding>> & OptionResolver<ScriptEditorBinding> optionalById(string $id)
+ * @method static ScriptEditorBindingResolver<Collection<int, ScriptEditorBinding>> & CollectionResolver<ScriptEditorBinding> manyById(string ...$ids)
+ * @method static ScriptEditorBindingResolver<LengthAwarePaginator<int, ScriptEditorBinding>> & PaginatorResolver<ScriptEditorBinding> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<ScriptEditorBinding, ScriptEditorBindingResolver<ScriptEditorBinding> & RecordResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<Option<ScriptEditorBinding>> & OptionResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<Collection<int, ScriptEditorBinding>> & CollectionResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<LengthAwarePaginator<int, ScriptEditorBinding>> & PaginatorResolver<ScriptEditorBinding>> forAgent(ProfileKey $profile, ActorReference $actor)
  * @method static ScopedRecords<ScriptEditorBinding, ScriptEditorBindingResolver<ScriptEditorBinding> & RecordResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<Option<ScriptEditorBinding>> & OptionResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<Collection<int, ScriptEditorBinding>> & CollectionResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<LengthAwarePaginator<int, ScriptEditorBinding>> & PaginatorResolver<ScriptEditorBinding>> currentFor(ProfileKey $profile, string $owner)
  * @method static ScopedRecords<ScriptEditorBinding, ScriptEditorBindingResolver<ScriptEditorBinding> & RecordResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<Option<ScriptEditorBinding>> & OptionResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<Collection<int, ScriptEditorBinding>> & CollectionResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<LengthAwarePaginator<int, ScriptEditorBinding>> & PaginatorResolver<ScriptEditorBinding>> currentForAgent(string $agent)
  * @method static ScopedRecords<ScriptEditorBinding, ScriptEditorBindingResolver<ScriptEditorBinding> & RecordResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<Option<ScriptEditorBinding>> & OptionResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<Collection<int, ScriptEditorBinding>> & CollectionResolver<ScriptEditorBinding>, ScriptEditorBindingResolver<LengthAwarePaginator<int, ScriptEditorBinding>> & PaginatorResolver<ScriptEditorBinding>> forInbox(string $inbox)
+ * @method static ScriptEditorBindingResolver<bool> isEditorInbox(string $inbox)
+ * @method static ScriptEditorBindingResolver<bool> hasCurrentInbox(string $position, string $owner, string $inbox)
+ * @method static ScriptEditorBindingResolver<list<ScriptEditorBinding>> dueBefore(CarbonImmutable $now)
+ * @method static ScriptEditorBindingResolver<Builder<ScriptEditorBinding>> inboxIds()
+ * @method static ScriptEditorBindingResolver<Builder<ScriptEditorBinding>> agentIds()
+ * @method static ScriptEditorBindingResolver<bool> hasSaveMessageReached(ScriptEditorBinding $binding)
+ * @method static ScriptEditorBindingResolver<ScriptEditorBinding> boundEditorOf(ProfileKey $profile, ActorReference $actor)
  */
 class ScriptEditorBindingResolver extends ModelResolver implements SubjectResolver
 {
@@ -96,7 +108,7 @@ class ScriptEditorBindingResolver extends ModelResolver implements SubjectResolv
      *
      * @return ScriptEditorBindingResolver<bool>
      */
-    public static function isEditorInbox(string $inbox): self
+    protected static function scopeIsEditorInbox(string $inbox): self
     {
         return new self(static fn (JournalBuilder $query) => self::readIsEditorInbox($query, $inbox));
     }
@@ -114,7 +126,7 @@ class ScriptEditorBindingResolver extends ModelResolver implements SubjectResolv
      *
      * @return ScriptEditorBindingResolver<bool>
      */
-    public static function hasCurrentInbox(string $position, string $owner, string $inbox): self
+    protected static function scopeHasCurrentInbox(string $position, string $owner, string $inbox): self
     {
         return new self(
             static fn (JournalBuilder $query) => self::readHasCurrentInbox($query, $position, $owner, $inbox),
@@ -138,7 +150,7 @@ class ScriptEditorBindingResolver extends ModelResolver implements SubjectResolv
      *
      * @return ScriptEditorBindingResolver<list<ScriptEditorBinding>>
      */
-    public static function dueBefore(CarbonImmutable $now): self
+    protected static function scopeDueBefore(CarbonImmutable $now): self
     {
         return new self(static fn (JournalBuilder $query) => self::readDueBefore($query, $now));
     }
@@ -159,7 +171,7 @@ class ScriptEditorBindingResolver extends ModelResolver implements SubjectResolv
      *
      * @return ScriptEditorBindingResolver<Builder<ScriptEditorBinding>>
      */
-    public static function inboxIds(): self
+    protected static function scopeInboxIds(): self
     {
         return new self(static fn (JournalBuilder $query) => self::readInboxIds($query));
     }
@@ -178,7 +190,7 @@ class ScriptEditorBindingResolver extends ModelResolver implements SubjectResolv
      *
      * @return ScriptEditorBindingResolver<Builder<ScriptEditorBinding>>
      */
-    public static function agentIds(): self
+    protected static function scopeAgentIds(): self
     {
         return new self(static fn (JournalBuilder $query) => self::readAgentIds($query));
     }
@@ -198,7 +210,7 @@ class ScriptEditorBindingResolver extends ModelResolver implements SubjectResolv
      *
      * @return ScriptEditorBindingResolver<bool>
      */
-    public static function hasSaveMessageReached(ScriptEditorBinding $binding): self
+    protected static function scopeHasSaveMessageReached(ScriptEditorBinding $binding): self
     {
         return new self(static fn (JournalBuilder $query) => self::readHasSaveMessageReached($binding));
     }
@@ -235,7 +247,7 @@ class ScriptEditorBindingResolver extends ModelResolver implements SubjectResolv
      *
      * @return ScriptEditorBindingResolver<ScriptEditorBinding>
      */
-    public static function boundEditorOf(ProfileKey $profile, ActorReference $actor): self
+    protected static function scopeBoundEditorOf(ProfileKey $profile, ActorReference $actor): self
     {
         return new self(static fn (JournalBuilder $query) => self::readBoundEditorOf($query, $profile, $actor));
     }

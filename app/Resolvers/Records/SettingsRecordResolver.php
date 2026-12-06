@@ -13,6 +13,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -29,7 +30,14 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<SettingsRecord>
  *
+ * @method static SettingsRecordResolver<SettingsRecord> & RecordResolver<SettingsRecord> oneById(string $id)
+ * @method static SettingsRecordResolver<Option<SettingsRecord>> & OptionResolver<SettingsRecord> optionalById(string $id)
+ * @method static SettingsRecordResolver<Collection<int, SettingsRecord>> & CollectionResolver<SettingsRecord> manyById(string ...$ids)
+ * @method static SettingsRecordResolver<LengthAwarePaginator<int, SettingsRecord>> & PaginatorResolver<SettingsRecord> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<SettingsRecord, SettingsRecordResolver<SettingsRecord> & RecordResolver<SettingsRecord>, SettingsRecordResolver<Option<SettingsRecord>> & OptionResolver<SettingsRecord>, SettingsRecordResolver<Collection<int, SettingsRecord>> & CollectionResolver<SettingsRecord>, SettingsRecordResolver<LengthAwarePaginator<int, SettingsRecord>> & PaginatorResolver<SettingsRecord>> sharedRuntimeForOwner(string $owner)
+ * @method static SettingsRecordResolver<bool> isStorageReady()
+ * @method static SettingsRecordResolver<array<string, SettingsRecord>> sharedRuntimeForOwners(list<string> $owners)
+ * @method static SettingsRecordResolver<SettingsRecord> lockedForOwner(string $owner)
  */
 class SettingsRecordResolver extends ModelResolver implements SubjectResolver
 {
@@ -53,7 +61,7 @@ class SettingsRecordResolver extends ModelResolver implements SubjectResolver
      *
      * @return SettingsRecordResolver<bool>
      */
-    public static function isStorageReady(): self
+    protected static function scopeIsStorageReady(): self
     {
         return new self(static fn (JournalBuilder $query) => self::readIsStorageReady($query));
     }
@@ -74,7 +82,7 @@ class SettingsRecordResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $owners
      * @return SettingsRecordResolver<array<string, SettingsRecord>>
      */
-    public static function sharedRuntimeForOwners(array $owners): self
+    protected static function scopeSharedRuntimeForOwners(array $owners): self
     {
         return new self(static fn (JournalBuilder $query) => self::readSharedRuntimeForOwners($query, $owners));
     }
@@ -94,7 +102,7 @@ class SettingsRecordResolver extends ModelResolver implements SubjectResolver
      *
      * @return SettingsRecordResolver<SettingsRecord>
      */
-    public static function lockedForOwner(string $owner): self
+    protected static function scopeLockedForOwner(string $owner): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLockedForOwner($query, $owner));
     }

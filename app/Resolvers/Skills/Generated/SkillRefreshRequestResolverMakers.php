@@ -48,7 +48,7 @@ trait SkillRefreshRequestResolverMakers
     /**
      * @return SkillRefreshRequestResolver<SkillRefreshRequest> & RecordResolver<SkillRefreshRequest>
      */
-    public static function oneById(string $id): SkillRefreshRequestResolver&RecordResolver
+    protected static function scopeOneById(string $id): SkillRefreshRequestResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait SkillRefreshRequestResolverMakers
     /**
      * @return SkillRefreshRequestResolver<Option<SkillRefreshRequest>> & OptionResolver<SkillRefreshRequest>
      */
-    public static function optionalById(string $id): SkillRefreshRequestResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): SkillRefreshRequestResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait SkillRefreshRequestResolverMakers
     /**
      * @return SkillRefreshRequestResolver<Collection<int, SkillRefreshRequest>> & CollectionResolver<SkillRefreshRequest>
      */
-    public static function manyById(string ...$ids): SkillRefreshRequestResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): SkillRefreshRequestResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait SkillRefreshRequestResolverMakers
     /**
      * @return SkillRefreshRequestResolver<LengthAwarePaginator<int, SkillRefreshRequest>> & PaginatorResolver<SkillRefreshRequest>
      */
-    public static function pageById(RecordPage $page, string ...$ids): SkillRefreshRequestResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): SkillRefreshRequestResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait SkillRefreshRequestResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(SkillRefreshRequest::query());
+        $query = $this->queryAsAsked(SkillRefreshRequest::query());
+
+        return ($this->read)($query);
     }
 }

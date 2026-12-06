@@ -13,6 +13,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -28,7 +29,11 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<ReaderProof>
  *
- * @method static ScopedRecords<ReaderProof, ReaderProofResolver<ReaderProof> & RecordResolver<ReaderProof>, ReaderProofResolver<Option<ReaderProof>> & OptionResolver<ReaderProof>, ReaderProofResolver<Collection<int, ReaderProof>> & CollectionResolver<ReaderProof>, ReaderProofResolver<LengthAwarePaginator<int, ReaderProof>> & PaginatorResolver<ReaderProof>> ofReaderRevisionWithId(string $readerRevisionId, string $proofId)
+ * @method static ReaderProofResolver<ReaderProof> & RecordResolver<ReaderProof> oneById(string $id)
+ * @method static ReaderProofResolver<Option<ReaderProof>> & OptionResolver<ReaderProof> optionalById(string $id)
+ * @method static ReaderProofResolver<Collection<int, ReaderProof>> & CollectionResolver<ReaderProof> manyById(string ...$ids)
+ * @method static ReaderProofResolver<LengthAwarePaginator<int, ReaderProof>> & PaginatorResolver<ReaderProof> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecords<ReaderProof, ReaderProofResolver<ReaderProof> & RecordResolver<ReaderProof>, ReaderProofResolver<Option<ReaderProof>> & OptionResolver<ReaderProof>, ReaderProofResolver<Collection<int, ReaderProof>> & CollectionResolver<ReaderProof>, ReaderProofResolver<LengthAwarePaginator<int, ReaderProof>> & PaginatorResolver<ReaderProof>> ofReaderRevisionWithId(string $revisionId, string $proofId)
  */
 class ReaderProofResolver extends ModelResolver implements SubjectResolver
 {

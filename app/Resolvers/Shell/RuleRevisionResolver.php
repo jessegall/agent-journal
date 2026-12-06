@@ -16,6 +16,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -31,6 +32,11 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<RuleRevision>
  *
+ * @method static RuleRevisionResolver<RuleRevision> & RecordResolver<RuleRevision> oneById(string $id)
+ * @method static RuleRevisionResolver<Option<RuleRevision>> & OptionResolver<RuleRevision> optionalById(string $id)
+ * @method static RuleRevisionResolver<Collection<int, RuleRevision>> & CollectionResolver<RuleRevision> manyById(string ...$ids)
+ * @method static RuleRevisionResolver<LengthAwarePaginator<int, RuleRevision>> & PaginatorResolver<RuleRevision> pageById(RecordPage $page, string ...$ids)
+ * @method static RuleRevisionResolver<int> nextRevisionOf(Project $project, ShellRule $rule)
  * @method static ScopedRecords<RuleRevision, RuleRevisionResolver<RuleRevision> & RecordResolver<RuleRevision>, RuleRevisionResolver<Option<RuleRevision>> & OptionResolver<RuleRevision>, RuleRevisionResolver<Collection<int, RuleRevision>> & CollectionResolver<RuleRevision>, RuleRevisionResolver<LengthAwarePaginator<int, RuleRevision>> & PaginatorResolver<RuleRevision>> ofProposalRevision(string $revisionId)
  * @method static ScopedRecords<RuleRevision, RuleRevisionResolver<RuleRevision> & RecordResolver<RuleRevision>, RuleRevisionResolver<Option<RuleRevision>> & OptionResolver<RuleRevision>, RuleRevisionResolver<Collection<int, RuleRevision>> & CollectionResolver<RuleRevision>, RuleRevisionResolver<LengthAwarePaginator<int, RuleRevision>> & PaginatorResolver<RuleRevision>> revisionOfRule(ClassificationRule $rule, int $revision)
  */
@@ -46,7 +52,7 @@ class RuleRevisionResolver extends ModelResolver implements SubjectResolver
      *
      * @return RuleRevisionResolver<int>
      */
-    public static function nextRevisionOf(Project $project, ShellRule $rule): self
+    protected static function scopeNextRevisionOf(Project $project, ShellRule $rule): self
     {
         return new self(static fn (JournalBuilder $query) => self::readNextRevisionOf($query, $project, $rule));
     }

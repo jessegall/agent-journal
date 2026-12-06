@@ -15,6 +15,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -30,6 +31,10 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<EvidenceRead>
  *
+ * @method static EvidenceReadResolver<EvidenceRead> & RecordResolver<EvidenceRead> oneById(string $id)
+ * @method static EvidenceReadResolver<Option<EvidenceRead>> & OptionResolver<EvidenceRead> optionalById(string $id)
+ * @method static EvidenceReadResolver<Collection<int, EvidenceRead>> & CollectionResolver<EvidenceRead> manyById(string ...$ids)
+ * @method static EvidenceReadResolver<LengthAwarePaginator<int, EvidenceRead>> & PaginatorResolver<EvidenceRead> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<EvidenceRead, EvidenceReadResolver<EvidenceRead> & RecordResolver<EvidenceRead>, EvidenceReadResolver<Option<EvidenceRead>> & OptionResolver<EvidenceRead>, EvidenceReadResolver<Collection<int, EvidenceRead>> & CollectionResolver<EvidenceRead>, EvidenceReadResolver<LengthAwarePaginator<int, EvidenceRead>> & PaginatorResolver<EvidenceRead>> ofRunReadBy(ProcessRun $run, ActorReference $reader, int $limit)
  */
 class EvidenceReadResolver extends ModelResolver implements SubjectResolver

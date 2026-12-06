@@ -14,6 +14,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -29,8 +30,15 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<AgentRestart>
  *
+ * @method static AgentRestartResolver<AgentRestart> & RecordResolver<AgentRestart> oneById(string $id)
+ * @method static AgentRestartResolver<Option<AgentRestart>> & OptionResolver<AgentRestart> optionalById(string $id)
+ * @method static AgentRestartResolver<Collection<int, AgentRestart>> & CollectionResolver<AgentRestart> manyById(string ...$ids)
+ * @method static AgentRestartResolver<LengthAwarePaginator<int, AgentRestart>> & PaginatorResolver<AgentRestart> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<AgentRestart, AgentRestartResolver<AgentRestart> & RecordResolver<AgentRestart>, AgentRestartResolver<Option<AgentRestart>> & OptionResolver<AgentRestart>, AgentRestartResolver<Collection<int, AgentRestart>> & CollectionResolver<AgentRestart>, AgentRestartResolver<LengthAwarePaginator<int, AgentRestart>> & PaginatorResolver<AgentRestart>> all(string $id)
  * @method static ScopedRecords<AgentRestart, AgentRestartResolver<AgentRestart> & RecordResolver<AgentRestart>, AgentRestartResolver<Option<AgentRestart>> & OptionResolver<AgentRestart>, AgentRestartResolver<Collection<int, AgentRestart>> & CollectionResolver<AgentRestart>, AgentRestartResolver<LengthAwarePaginator<int, AgentRestart>> & PaginatorResolver<AgentRestart>> openOfAgent(string $agentId)
+ * @method static AgentRestartResolver<AgentRestart> lockedForSettlement(string $id)
+ * @method static AgentRestartResolver<array<string, AgentRestart>> openOfAgents(list<string> $ids)
+ * @method static AgentRestartResolver<bool> isKilledTurn(string $turnId)
  */
 class AgentRestartResolver extends ModelResolver implements SubjectResolver
 {
@@ -64,7 +72,7 @@ class AgentRestartResolver extends ModelResolver implements SubjectResolver
      *
      * @return AgentRestartResolver<AgentRestart>
      */
-    public static function lockedForSettlement(string $id): self
+    protected static function scopeLockedForSettlement(string $id): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLockedForSettlement($query, $id));
     }
@@ -86,7 +94,7 @@ class AgentRestartResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return AgentRestartResolver<array<string, AgentRestart>>
      */
-    public static function openOfAgents(array $ids): self
+    protected static function scopeOpenOfAgents(array $ids): self
     {
         return new self(static fn (JournalBuilder $query) => self::readOpenOfAgents($query, $ids));
     }
@@ -110,7 +118,7 @@ class AgentRestartResolver extends ModelResolver implements SubjectResolver
      *
      * @return AgentRestartResolver<bool>
      */
-    public static function isKilledTurn(string $turnId): self
+    protected static function scopeIsKilledTurn(string $turnId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readIsKilledTurn($query, $turnId));
     }

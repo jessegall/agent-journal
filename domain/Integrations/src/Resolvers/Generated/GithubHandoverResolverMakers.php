@@ -48,7 +48,7 @@ trait GithubHandoverResolverMakers
     /**
      * @return GithubHandoverResolver<GithubHandover> & RecordResolver<GithubHandover>
      */
-    public static function oneById(string $id): GithubHandoverResolver&RecordResolver
+    protected static function scopeOneById(string $id): GithubHandoverResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait GithubHandoverResolverMakers
     /**
      * @return GithubHandoverResolver<Option<GithubHandover>> & OptionResolver<GithubHandover>
      */
-    public static function optionalById(string $id): GithubHandoverResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): GithubHandoverResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait GithubHandoverResolverMakers
     /**
      * @return GithubHandoverResolver<Collection<int, GithubHandover>> & CollectionResolver<GithubHandover>
      */
-    public static function manyById(string ...$ids): GithubHandoverResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): GithubHandoverResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait GithubHandoverResolverMakers
     /**
      * @return GithubHandoverResolver<LengthAwarePaginator<int, GithubHandover>> & PaginatorResolver<GithubHandover>
      */
-    public static function pageById(RecordPage $page, string ...$ids): GithubHandoverResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): GithubHandoverResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait GithubHandoverResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(GithubHandover::query());
+        $query = $this->queryAsAsked(GithubHandover::query());
+
+        return ($this->read)($query);
     }
 }

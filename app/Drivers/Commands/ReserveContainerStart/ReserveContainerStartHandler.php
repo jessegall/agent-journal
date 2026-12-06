@@ -32,7 +32,7 @@ final readonly class ReserveContainerStartHandler implements CommandHandler
     public function handle(ReserveContainerStartCommand $command): void
     {
         $refusal = ModelMissing::for(SessionTurn::class, $command->turnId);
-        $turn = $this->sessionTurnResolver->ofRequest($command->turnId)->resolveOrThrow($refusal);
+        $turn = $this->sessionTurnResolver->byId($command->turnId)->resolveOrThrow($refusal);
 
         $session = $this->agentSessionResolver->forUpdate($turn->session_id)->one()->resolve();
         $turn = $this->sessionTurnResolver->ofId($turn->id)->locked()->one()->resolve();

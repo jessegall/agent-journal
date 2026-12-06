@@ -8,7 +8,15 @@ use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Sharing\Generated\ShareInstallationResolverMakers;
 use App\Sharing\Models\ShareInstallation;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The ShareInstallation records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -19,6 +27,12 @@ use App\Support\Resolver\ModelResolver;
  * @extends ModelResolver<T>
  *
  * @implements SubjectResolver<ShareInstallation>
+ *
+ * @method static ShareInstallationResolver<ShareInstallation> & RecordResolver<ShareInstallation> oneById(string $id)
+ * @method static ShareInstallationResolver<Option<ShareInstallation>> & OptionResolver<ShareInstallation> optionalById(string $id)
+ * @method static ShareInstallationResolver<Collection<int, ShareInstallation>> & CollectionResolver<ShareInstallation> manyById(string ...$ids)
+ * @method static ShareInstallationResolver<LengthAwarePaginator<int, ShareInstallation>> & PaginatorResolver<ShareInstallation> pageById(RecordPage $page, string ...$ids)
+ * @method static ShareInstallationResolver<bool> hasLiveRun()
  */
 class ShareInstallationResolver extends ModelResolver implements SubjectResolver
 {
@@ -32,7 +46,7 @@ class ShareInstallationResolver extends ModelResolver implements SubjectResolver
      *
      * @return ShareInstallationResolver<bool>
      */
-    public static function hasLiveRun(): self
+    protected static function scopeHasLiveRun(): self
     {
         return new self(static fn (JournalBuilder $query) => self::readHasLiveRun($query));
     }

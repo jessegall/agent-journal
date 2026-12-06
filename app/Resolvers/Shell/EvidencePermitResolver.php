@@ -14,6 +14,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -29,6 +30,10 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<EvidencePermit>
  *
+ * @method static EvidencePermitResolver<EvidencePermit> & RecordResolver<EvidencePermit> oneById(string $id)
+ * @method static EvidencePermitResolver<Option<EvidencePermit>> & OptionResolver<EvidencePermit> optionalById(string $id)
+ * @method static EvidencePermitResolver<Collection<int, EvidencePermit>> & CollectionResolver<EvidencePermit> manyById(string ...$ids)
+ * @method static EvidencePermitResolver<LengthAwarePaginator<int, EvidencePermit>> & PaginatorResolver<EvidencePermit> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<EvidencePermit, EvidencePermitResolver<EvidencePermit> & RecordResolver<EvidencePermit>, EvidencePermitResolver<Option<EvidencePermit>> & OptionResolver<EvidencePermit>, EvidencePermitResolver<Collection<int, EvidencePermit>> & CollectionResolver<EvidencePermit>, EvidencePermitResolver<LengthAwarePaginator<int, EvidencePermit>> & PaginatorResolver<EvidencePermit>> ofRequestWithId(string $permitId, string $requestId)
  * @method static ScopedRecords<EvidencePermit, EvidencePermitResolver<EvidencePermit> & RecordResolver<EvidencePermit>, EvidencePermitResolver<Option<EvidencePermit>> & OptionResolver<EvidencePermit>, EvidencePermitResolver<Collection<int, EvidencePermit>> & CollectionResolver<EvidencePermit>, EvidencePermitResolver<LengthAwarePaginator<int, EvidencePermit>> & PaginatorResolver<EvidencePermit>> newestConsumedSampling(ShellRequest $request)
  */

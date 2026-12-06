@@ -14,6 +14,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -29,7 +30,13 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<SessionPolicy>
  *
+ * @method static SessionPolicyResolver<SessionPolicy> & RecordResolver<SessionPolicy> oneById(string $id)
+ * @method static SessionPolicyResolver<Option<SessionPolicy>> & OptionResolver<SessionPolicy> optionalById(string $id)
+ * @method static SessionPolicyResolver<Collection<int, SessionPolicy>> & CollectionResolver<SessionPolicy> manyById(string ...$ids)
+ * @method static SessionPolicyResolver<LengthAwarePaginator<int, SessionPolicy>> & PaginatorResolver<SessionPolicy> pageById(RecordPage $page, string ...$ids)
+ * @method static SessionPolicyResolver<SessionPolicy> frozenOf(string $sessionId)
  * @method static ScopedRecords<SessionPolicy, SessionPolicyResolver<SessionPolicy> & RecordResolver<SessionPolicy>, SessionPolicyResolver<Option<SessionPolicy>> & OptionResolver<SessionPolicy>, SessionPolicyResolver<Collection<int, SessionPolicy>> & CollectionResolver<SessionPolicy>, SessionPolicyResolver<LengthAwarePaginator<int, SessionPolicy>> & PaginatorResolver<SessionPolicy>> ofSession(string $sessionId)
+ * @method static SessionPolicyResolver<bool> isFrozenFor(string $sessionId)
  */
 class SessionPolicyResolver extends ModelResolver implements SubjectResolver
 {
@@ -44,7 +51,7 @@ class SessionPolicyResolver extends ModelResolver implements SubjectResolver
      *
      * @return SessionPolicyResolver<SessionPolicy>
      */
-    public static function frozenOf(string $sessionId): self
+    protected static function scopeFrozenOf(string $sessionId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readFrozenOf($query, $sessionId));
     }
@@ -74,7 +81,7 @@ class SessionPolicyResolver extends ModelResolver implements SubjectResolver
      *
      * @return SessionPolicyResolver<bool>
      */
-    public static function isFrozenFor(string $sessionId): self
+    protected static function scopeIsFrozenFor(string $sessionId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readIsFrozenFor($query, $sessionId));
     }

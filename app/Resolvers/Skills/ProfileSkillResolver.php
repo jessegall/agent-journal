@@ -16,6 +16,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -30,7 +31,14 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<ProfileSkill>
  *
+ * @method static ProfileSkillResolver<ProfileSkill> & RecordResolver<ProfileSkill> oneById(string $id)
+ * @method static ProfileSkillResolver<Option<ProfileSkill>> & OptionResolver<ProfileSkill> optionalById(string $id)
+ * @method static ProfileSkillResolver<Collection<int, ProfileSkill>> & CollectionResolver<ProfileSkill> manyById(string ...$ids)
+ * @method static ProfileSkillResolver<LengthAwarePaginator<int, ProfileSkill>> & PaginatorResolver<ProfileSkill> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<ProfileSkill, ProfileSkillResolver<ProfileSkill> & RecordResolver<ProfileSkill>, ProfileSkillResolver<Option<ProfileSkill>> & OptionResolver<ProfileSkill>, ProfileSkillResolver<Collection<int, ProfileSkill>> & CollectionResolver<ProfileSkill>, ProfileSkillResolver<LengthAwarePaginator<int, ProfileSkill>> & PaginatorResolver<ProfileSkill>> of(Profile $profile, SkillKey $key)
+ * @method static ProfileSkillResolver<array<string, SkillAccess>> accessesOf(string $profileId)
+ * @method static ProfileSkillResolver<array<string, SkillAccess>> accessesTo(SkillKey $key)
+ * @method static ProfileSkillResolver<array<string, int>> noAccessCounts()
  */
 class ProfileSkillResolver extends ModelResolver implements SubjectResolver
 {
@@ -54,7 +62,7 @@ class ProfileSkillResolver extends ModelResolver implements SubjectResolver
      *
      * @return ProfileSkillResolver<array<string, SkillAccess>>
      */
-    public static function accessesOf(string $profileId): self
+    protected static function scopeAccessesOf(string $profileId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readAccessesOf($query, $profileId));
     }
@@ -75,7 +83,7 @@ class ProfileSkillResolver extends ModelResolver implements SubjectResolver
      *
      * @return ProfileSkillResolver<array<string, SkillAccess>>
      */
-    public static function accessesTo(SkillKey $key): self
+    protected static function scopeAccessesTo(SkillKey $key): self
     {
         return new self(static fn (JournalBuilder $query) => self::readAccessesTo($query, $key));
     }
@@ -96,7 +104,7 @@ class ProfileSkillResolver extends ModelResolver implements SubjectResolver
      *
      * @return ProfileSkillResolver<array<string, int>>
      */
-    public static function noAccessCounts(): self
+    protected static function scopeNoAccessCounts(): self
     {
         return new self(static fn (JournalBuilder $query) => self::readNoAccessCounts($query));
     }

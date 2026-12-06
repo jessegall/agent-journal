@@ -48,7 +48,7 @@ trait ProjectExportAttemptResolverMakers
     /**
      * @return ProjectExportAttemptResolver<ProjectExportAttempt> & RecordResolver<ProjectExportAttempt>
      */
-    public static function oneById(string $id): ProjectExportAttemptResolver&RecordResolver
+    protected static function scopeOneById(string $id): ProjectExportAttemptResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait ProjectExportAttemptResolverMakers
     /**
      * @return ProjectExportAttemptResolver<Option<ProjectExportAttempt>> & OptionResolver<ProjectExportAttempt>
      */
-    public static function optionalById(string $id): ProjectExportAttemptResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): ProjectExportAttemptResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait ProjectExportAttemptResolverMakers
     /**
      * @return ProjectExportAttemptResolver<Collection<int, ProjectExportAttempt>> & CollectionResolver<ProjectExportAttempt>
      */
-    public static function manyById(string ...$ids): ProjectExportAttemptResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): ProjectExportAttemptResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait ProjectExportAttemptResolverMakers
     /**
      * @return ProjectExportAttemptResolver<LengthAwarePaginator<int, ProjectExportAttempt>> & PaginatorResolver<ProjectExportAttempt>
      */
-    public static function pageById(RecordPage $page, string ...$ids): ProjectExportAttemptResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): ProjectExportAttemptResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait ProjectExportAttemptResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(ProjectExportAttempt::query());
+        $query = $this->queryAsAsked(ProjectExportAttempt::query());
+
+        return ($this->read)($query);
     }
 }

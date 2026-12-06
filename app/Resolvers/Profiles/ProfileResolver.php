@@ -18,6 +18,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -32,10 +33,16 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<Profile>
  *
+ * @method static ProfileResolver<Profile> & RecordResolver<Profile> oneById(string $id)
+ * @method static ProfileResolver<Option<Profile>> & OptionResolver<Profile> optionalById(string $id)
+ * @method static ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile> manyById(string ...$ids)
+ * @method static ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<Profile, ProfileResolver<Profile> & RecordResolver<Profile>, ProfileResolver<Option<Profile>> & OptionResolver<Profile>, ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile>, ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile>> byKey(ProfileKey $key)
  * @method static ScopedRecords<Profile, ProfileResolver<Profile> & RecordResolver<Profile>, ProfileResolver<Option<Profile>> & OptionResolver<Profile>, ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile>, ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile>> current()
  * @method static ScopedRecords<Profile, ProfileResolver<Profile> & RecordResolver<Profile>, ProfileResolver<Option<Profile>> & OptionResolver<Profile>, ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile>, ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile>> currentWithKeys(list<string> $keys)
  * @method static ScopedRecords<Profile, ProfileResolver<Profile> & RecordResolver<Profile>, ProfileResolver<Option<Profile>> & OptionResolver<Profile>, ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile>, ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile>> listed(int $limit)
+ * @method static ProfileResolver<bool> hasCurrent(ProfileKey $key)
+ * @method static ProfileResolver<Profile> lockedForScriptWork(ProfileKey $profile, ActorReference $actor)
  */
 class ProfileResolver extends ModelResolver implements SubjectResolver
 {
@@ -91,7 +98,7 @@ class ProfileResolver extends ModelResolver implements SubjectResolver
      *
      * @return ProfileResolver<bool>
      */
-    public static function hasCurrent(ProfileKey $key): self
+    protected static function scopeHasCurrent(ProfileKey $key): self
     {
         return new self(static fn (JournalBuilder $query) => self::readHasCurrent($query, $key));
     }
@@ -110,7 +117,7 @@ class ProfileResolver extends ModelResolver implements SubjectResolver
      *
      * @return ProfileResolver<Profile>
      */
-    public static function lockedForScriptWork(ProfileKey $profile, ActorReference $actor): self
+    protected static function scopeLockedForScriptWork(ProfileKey $profile, ActorReference $actor): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLockedForScriptWork($query, $profile, $actor));
     }

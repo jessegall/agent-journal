@@ -48,7 +48,7 @@ trait SkillReadEntryResolverMakers
     /**
      * @return SkillReadEntryResolver<SkillReadEntry> & RecordResolver<SkillReadEntry>
      */
-    public static function oneById(string $id): SkillReadEntryResolver&RecordResolver
+    protected static function scopeOneById(string $id): SkillReadEntryResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait SkillReadEntryResolverMakers
     /**
      * @return SkillReadEntryResolver<Option<SkillReadEntry>> & OptionResolver<SkillReadEntry>
      */
-    public static function optionalById(string $id): SkillReadEntryResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): SkillReadEntryResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait SkillReadEntryResolverMakers
     /**
      * @return SkillReadEntryResolver<Collection<int, SkillReadEntry>> & CollectionResolver<SkillReadEntry>
      */
-    public static function manyById(string ...$ids): SkillReadEntryResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): SkillReadEntryResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait SkillReadEntryResolverMakers
     /**
      * @return SkillReadEntryResolver<LengthAwarePaginator<int, SkillReadEntry>> & PaginatorResolver<SkillReadEntry>
      */
-    public static function pageById(RecordPage $page, string ...$ids): SkillReadEntryResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): SkillReadEntryResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait SkillReadEntryResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(SkillReadEntry::query());
+        $query = $this->queryAsAsked(SkillReadEntry::query());
+
+        return ($this->read)($query);
     }
 }

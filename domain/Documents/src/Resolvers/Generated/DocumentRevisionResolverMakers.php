@@ -48,7 +48,7 @@ trait DocumentRevisionResolverMakers
     /**
      * @return DocumentRevisionResolver<DocumentRevision> & RecordResolver<DocumentRevision>
      */
-    public static function oneById(string $id): DocumentRevisionResolver&RecordResolver
+    protected static function scopeOneById(string $id): DocumentRevisionResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait DocumentRevisionResolverMakers
     /**
      * @return DocumentRevisionResolver<Option<DocumentRevision>> & OptionResolver<DocumentRevision>
      */
-    public static function optionalById(string $id): DocumentRevisionResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): DocumentRevisionResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait DocumentRevisionResolverMakers
     /**
      * @return DocumentRevisionResolver<Collection<int, DocumentRevision>> & CollectionResolver<DocumentRevision>
      */
-    public static function manyById(string ...$ids): DocumentRevisionResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): DocumentRevisionResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait DocumentRevisionResolverMakers
     /**
      * @return DocumentRevisionResolver<LengthAwarePaginator<int, DocumentRevision>> & PaginatorResolver<DocumentRevision>
      */
-    public static function pageById(RecordPage $page, string ...$ids): DocumentRevisionResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): DocumentRevisionResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait DocumentRevisionResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(DocumentRevision::query());
+        $query = $this->queryAsAsked(DocumentRevision::query());
+
+        return ($this->read)($query);
     }
 }

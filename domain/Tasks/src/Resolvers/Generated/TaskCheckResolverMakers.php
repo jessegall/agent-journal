@@ -48,7 +48,7 @@ trait TaskCheckResolverMakers
     /**
      * @return TaskCheckResolver<TaskCheck> & RecordResolver<TaskCheck>
      */
-    public static function oneById(string $id): TaskCheckResolver&RecordResolver
+    protected static function scopeOneById(string $id): TaskCheckResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait TaskCheckResolverMakers
     /**
      * @return TaskCheckResolver<Option<TaskCheck>> & OptionResolver<TaskCheck>
      */
-    public static function optionalById(string $id): TaskCheckResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): TaskCheckResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait TaskCheckResolverMakers
     /**
      * @return TaskCheckResolver<Collection<int, TaskCheck>> & CollectionResolver<TaskCheck>
      */
-    public static function manyById(string ...$ids): TaskCheckResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): TaskCheckResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait TaskCheckResolverMakers
     /**
      * @return TaskCheckResolver<LengthAwarePaginator<int, TaskCheck>> & PaginatorResolver<TaskCheck>
      */
-    public static function pageById(RecordPage $page, string ...$ids): TaskCheckResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): TaskCheckResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait TaskCheckResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(TaskCheck::query());
+        $query = $this->queryAsAsked(TaskCheck::query());
+
+        return ($this->read)($query);
     }
 }

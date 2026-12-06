@@ -48,7 +48,7 @@ trait ShareGatewayOperationResolverMakers
     /**
      * @return ShareGatewayOperationResolver<ShareGatewayOperation> & RecordResolver<ShareGatewayOperation>
      */
-    public static function oneById(string $id): ShareGatewayOperationResolver&RecordResolver
+    protected static function scopeOneById(string $id): ShareGatewayOperationResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait ShareGatewayOperationResolverMakers
     /**
      * @return ShareGatewayOperationResolver<Option<ShareGatewayOperation>> & OptionResolver<ShareGatewayOperation>
      */
-    public static function optionalById(string $id): ShareGatewayOperationResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): ShareGatewayOperationResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait ShareGatewayOperationResolverMakers
     /**
      * @return ShareGatewayOperationResolver<Collection<int, ShareGatewayOperation>> & CollectionResolver<ShareGatewayOperation>
      */
-    public static function manyById(string ...$ids): ShareGatewayOperationResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): ShareGatewayOperationResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait ShareGatewayOperationResolverMakers
     /**
      * @return ShareGatewayOperationResolver<LengthAwarePaginator<int, ShareGatewayOperation>> & PaginatorResolver<ShareGatewayOperation>
      */
-    public static function pageById(RecordPage $page, string ...$ids): ShareGatewayOperationResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): ShareGatewayOperationResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait ShareGatewayOperationResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(ShareGatewayOperation::query());
+        $query = $this->queryAsAsked(ShareGatewayOperation::query());
+
+        return ($this->read)($query);
     }
 }

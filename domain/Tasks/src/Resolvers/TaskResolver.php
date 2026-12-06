@@ -13,6 +13,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Enums\TaskStatus;
@@ -35,15 +36,26 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<Task>
  *
+ * @method static TaskResolver<Task> & RecordResolver<Task> oneById(string $id)
+ * @method static TaskResolver<Option<Task>> & OptionResolver<Task> optionalById(string $id)
+ * @method static TaskResolver<Collection<int, Task>> & CollectionResolver<Task> manyById(string ...$ids)
+ * @method static TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> forId(string $id)
  * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> byId(string $id)
+ * @method static TaskResolver<list<Task>> madeByDuring(ActorReference $creator, CarbonImmutable $from, CarbonImmutable $until, int $limit)
+ * @method static TaskResolver<array<string, Task>> forIds(list<string> $ids)
+ * @method static TaskResolver<int> numberOf(string $id)
  * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> numbered(int $number)
+ * @method static TaskResolver<int> finishedCountSince(CarbonImmutable $since)
  * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> blockedLongestFirst(int $limit)
+ * @method static TaskResolver<array<string, string>> projectIdsOf(list<string> $ids)
  * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> listed(string|null $search, list<TaskStatus> $states)
  * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> listedAmong(QueryBuilder $ids, string|null $search, list<TaskStatus> $states)
  * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> listedOutside(QueryBuilder $ids, string|null $search, list<TaskStatus> $states)
  * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> listedHeld(list<string> $ids, string|null $search, list<TaskStatus> $states)
  * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> keyShared(string $id)
+ * @method static TaskResolver<array<string, TaskStatus>> statusesById(list<string> $ids)
+ * @method static TaskResolver<list<string>> existingIdsAmong(list<string> $ids)
  */
 class TaskResolver extends ModelResolver implements SubjectResolver
 {
@@ -84,7 +96,7 @@ class TaskResolver extends ModelResolver implements SubjectResolver
      *
      * @return TaskResolver<list<Task>>
      */
-    public static function madeByDuring(
+    protected static function scopeMadeByDuring(
         ActorReference $creator,
         CarbonImmutable $from,
         CarbonImmutable $until,
@@ -122,7 +134,7 @@ class TaskResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return TaskResolver<array<string, Task>>
      */
-    public static function forIds(array $ids): self
+    protected static function scopeForIds(array $ids): self
     {
         return new self(static fn (JournalBuilder $query) => self::readForIds($query, $ids));
     }
@@ -150,7 +162,7 @@ class TaskResolver extends ModelResolver implements SubjectResolver
      *
      * @return TaskResolver<int>
      */
-    public static function numberOf(string $id): self
+    protected static function scopeNumberOf(string $id): self
     {
         return new self(static fn (JournalBuilder $query) => self::readNumberOf($query, $id));
     }
@@ -178,7 +190,7 @@ class TaskResolver extends ModelResolver implements SubjectResolver
      *
      * @return TaskResolver<int>
      */
-    public static function finishedCountSince(CarbonImmutable $since): self
+    protected static function scopeFinishedCountSince(CarbonImmutable $since): self
     {
         return new self(static fn (JournalBuilder $query) => self::readFinishedCountSince($query, $since));
     }
@@ -207,7 +219,7 @@ class TaskResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return TaskResolver<array<string, string>>
      */
-    public static function projectIdsOf(array $ids): self
+    protected static function scopeProjectIdsOf(array $ids): self
     {
         return new self(static fn (JournalBuilder $query) => self::readProjectIdsOf($query, $ids));
     }
@@ -298,7 +310,7 @@ class TaskResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return TaskResolver<array<string, TaskStatus>>
      */
-    public static function statusesById(array $ids): self
+    protected static function scopeStatusesById(array $ids): self
     {
         return new self(static fn (JournalBuilder $query) => self::readStatusesById($query, $ids));
     }
@@ -319,7 +331,7 @@ class TaskResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return TaskResolver<list<string>>
      */
-    public static function existingIdsAmong(array $ids): self
+    protected static function scopeExistingIdsAmong(array $ids): self
     {
         return new self(static fn (JournalBuilder $query) => self::readExistingIdsAmong($query, $ids));
     }

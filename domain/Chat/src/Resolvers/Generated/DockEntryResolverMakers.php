@@ -48,7 +48,7 @@ trait DockEntryResolverMakers
     /**
      * @return DockEntryResolver<DockEntry> & RecordResolver<DockEntry>
      */
-    public static function oneById(string $id): DockEntryResolver&RecordResolver
+    protected static function scopeOneById(string $id): DockEntryResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait DockEntryResolverMakers
     /**
      * @return DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry>
      */
-    public static function optionalById(string $id): DockEntryResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): DockEntryResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait DockEntryResolverMakers
     /**
      * @return DockEntryResolver<Collection<int, DockEntry>> & CollectionResolver<DockEntry>
      */
-    public static function manyById(string ...$ids): DockEntryResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): DockEntryResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait DockEntryResolverMakers
     /**
      * @return DockEntryResolver<LengthAwarePaginator<int, DockEntry>> & PaginatorResolver<DockEntry>
      */
-    public static function pageById(RecordPage $page, string ...$ids): DockEntryResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): DockEntryResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait DockEntryResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(DockEntry::query());
+        $query = $this->queryAsAsked(DockEntry::query());
+
+        return ($this->read)($query);
     }
 }

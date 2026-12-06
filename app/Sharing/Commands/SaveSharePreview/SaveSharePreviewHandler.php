@@ -46,6 +46,6 @@ final readonly class SaveSharePreviewHandler extends SharingCommandHandler
             return $this->shareGatewayConfigurationResolver->usableDefault()->one()->resolve();
         }
 
-        return $this->shareGatewayConfigurationResolver->usable($command->gatewayConfigurationId)->one()->resolve();
+        return $this->shareGatewayConfigurationResolver->enabledWithId($command->gatewayConfigurationId)->one()->resolve();
     }
 }

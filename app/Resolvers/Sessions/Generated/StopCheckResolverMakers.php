@@ -48,7 +48,7 @@ trait StopCheckResolverMakers
     /**
      * @return StopCheckResolver<StopCheck> & RecordResolver<StopCheck>
      */
-    public static function oneById(string $id): StopCheckResolver&RecordResolver
+    protected static function scopeOneById(string $id): StopCheckResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait StopCheckResolverMakers
     /**
      * @return StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>
      */
-    public static function optionalById(string $id): StopCheckResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): StopCheckResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait StopCheckResolverMakers
     /**
      * @return StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>
      */
-    public static function manyById(string ...$ids): StopCheckResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): StopCheckResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait StopCheckResolverMakers
     /**
      * @return StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>
      */
-    public static function pageById(RecordPage $page, string ...$ids): StopCheckResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): StopCheckResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait StopCheckResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(StopCheck::query());
+        $query = $this->queryAsAsked(StopCheck::query());
+
+        return ($this->read)($query);
     }
 }

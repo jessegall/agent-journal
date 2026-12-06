@@ -28,7 +28,7 @@ final readonly class SettleTurnDispatchHandler implements CommandHandler
 
     public function handle(SettleTurnDispatchCommand $command): void
     {
-        $found = $this->turnDispatchResolver->heldLocked($command->id, $command->claim)->optional()->resolve();
+        $found = $this->turnDispatchResolver->withIdHeldBy($command->id, $command->claim)->optional()->resolve();
 
         if ($found->isEmpty()) {
             return;
@@ -36,7 +36,7 @@ final readonly class SettleTurnDispatchHandler implements CommandHandler
 
         $dispatch = $found->get();
 
-        $turn = $this->sessionTurnResolver->ofRequest($dispatch->id)->optional()->resolve();
+        $turn = $this->sessionTurnResolver->optionalById($dispatch->id)->resolve();
         $reserved = $turn->filter(static fn (SessionTurn $started) => $started->status === SessionTurnStatus::Reserved);
 
         if ($reserved->isDefined()) {

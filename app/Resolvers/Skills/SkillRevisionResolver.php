@@ -14,6 +14,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -28,7 +29,14 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<SkillRevision>
  *
+ * @method static SkillRevisionResolver<SkillRevision> & RecordResolver<SkillRevision> oneById(string $id)
+ * @method static SkillRevisionResolver<Option<SkillRevision>> & OptionResolver<SkillRevision> optionalById(string $id)
+ * @method static SkillRevisionResolver<Collection<int, SkillRevision>> & CollectionResolver<SkillRevision> manyById(string ...$ids)
+ * @method static SkillRevisionResolver<LengthAwarePaginator<int, SkillRevision>> & PaginatorResolver<SkillRevision> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<SkillRevision, SkillRevisionResolver<SkillRevision> & RecordResolver<SkillRevision>, SkillRevisionResolver<Option<SkillRevision>> & OptionResolver<SkillRevision>, SkillRevisionResolver<Collection<int, SkillRevision>> & CollectionResolver<SkillRevision>, SkillRevisionResolver<LengthAwarePaginator<int, SkillRevision>> & PaginatorResolver<SkillRevision>> historyOf(Skill $skill, int $limit)
+ * @method static SkillRevisionResolver<array<string, SkillRevision>> currentOfEach(list<Skill> $skills)
+ * @method static SkillRevisionResolver<SkillRevision> numbered(Skill $skill, int $revision)
+ * @method static SkillRevisionResolver<int> nextRevisionOf(Skill $skill)
  */
 class SkillRevisionResolver extends ModelResolver implements SubjectResolver
 {
@@ -53,7 +61,7 @@ class SkillRevisionResolver extends ModelResolver implements SubjectResolver
      * @param  list<Skill>  $skills
      * @return SkillRevisionResolver<array<string, SkillRevision>>
      */
-    public static function currentOfEach(array $skills): self
+    protected static function scopeCurrentOfEach(array $skills): self
     {
         return new self(static fn (JournalBuilder $query) => self::readCurrentOfEach($query, $skills));
     }
@@ -81,7 +89,7 @@ class SkillRevisionResolver extends ModelResolver implements SubjectResolver
      *
      * @return SkillRevisionResolver<SkillRevision>
      */
-    public static function numbered(Skill $skill, int $revision): self
+    protected static function scopeNumbered(Skill $skill, int $revision): self
     {
         return new self(static fn (JournalBuilder $query) => self::readNumbered($query, $skill, $revision));
     }
@@ -99,7 +107,7 @@ class SkillRevisionResolver extends ModelResolver implements SubjectResolver
      *
      * @return SkillRevisionResolver<int>
      */
-    public static function nextRevisionOf(Skill $skill): self
+    protected static function scopeNextRevisionOf(Skill $skill): self
     {
         return new self(static fn (JournalBuilder $query) => self::readNextRevisionOf($query, $skill));
     }

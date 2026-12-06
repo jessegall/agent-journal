@@ -48,7 +48,7 @@ trait ScriptEditorBindingResolverMakers
     /**
      * @return ScriptEditorBindingResolver<ScriptEditorBinding> & RecordResolver<ScriptEditorBinding>
      */
-    public static function oneById(string $id): ScriptEditorBindingResolver&RecordResolver
+    protected static function scopeOneById(string $id): ScriptEditorBindingResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait ScriptEditorBindingResolverMakers
     /**
      * @return ScriptEditorBindingResolver<Option<ScriptEditorBinding>> & OptionResolver<ScriptEditorBinding>
      */
-    public static function optionalById(string $id): ScriptEditorBindingResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): ScriptEditorBindingResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait ScriptEditorBindingResolverMakers
     /**
      * @return ScriptEditorBindingResolver<Collection<int, ScriptEditorBinding>> & CollectionResolver<ScriptEditorBinding>
      */
-    public static function manyById(string ...$ids): ScriptEditorBindingResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): ScriptEditorBindingResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait ScriptEditorBindingResolverMakers
     /**
      * @return ScriptEditorBindingResolver<LengthAwarePaginator<int, ScriptEditorBinding>> & PaginatorResolver<ScriptEditorBinding>
      */
-    public static function pageById(RecordPage $page, string ...$ids): ScriptEditorBindingResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): ScriptEditorBindingResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait ScriptEditorBindingResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(ScriptEditorBinding::query());
+        $query = $this->queryAsAsked(ScriptEditorBinding::query());
+
+        return ($this->read)($query);
     }
 }

@@ -48,7 +48,7 @@ trait MessagePinResolverMakers
     /**
      * @return MessagePinResolver<MessagePin> & RecordResolver<MessagePin>
      */
-    public static function oneById(string $id): MessagePinResolver&RecordResolver
+    protected static function scopeOneById(string $id): MessagePinResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait MessagePinResolverMakers
     /**
      * @return MessagePinResolver<Option<MessagePin>> & OptionResolver<MessagePin>
      */
-    public static function optionalById(string $id): MessagePinResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): MessagePinResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait MessagePinResolverMakers
     /**
      * @return MessagePinResolver<Collection<int, MessagePin>> & CollectionResolver<MessagePin>
      */
-    public static function manyById(string ...$ids): MessagePinResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): MessagePinResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait MessagePinResolverMakers
     /**
      * @return MessagePinResolver<LengthAwarePaginator<int, MessagePin>> & PaginatorResolver<MessagePin>
      */
-    public static function pageById(RecordPage $page, string ...$ids): MessagePinResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): MessagePinResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait MessagePinResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(MessagePin::query());
+        $query = $this->queryAsAsked(MessagePin::query());
+
+        return ($this->read)($query);
     }
 }

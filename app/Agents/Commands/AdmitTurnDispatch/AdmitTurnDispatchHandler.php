@@ -37,7 +37,7 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
      */
     public function handle(AdmitTurnDispatchCommand $command): Generator
     {
-        $found = $this->turnDispatchResolver->heldLocked($command->id, $command->claim)->optional()->resolve();
+        $found = $this->turnDispatchResolver->withIdHeldBy($command->id, $command->claim)->optional()->resolve();
 
         if ($found->isEmpty()) {
             return false;
@@ -54,7 +54,7 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
      */
     private function admit(TurnDispatch $dispatch): Generator
     {
-        $turn = $this->sessionTurnResolver->ofRequest($dispatch->id)->optional()->resolve();
+        $turn = $this->sessionTurnResolver->optionalById($dispatch->id)->resolve();
         $reserved = $turn->filter(static fn (SessionTurn $started) => $started->status === SessionTurnStatus::Reserved);
 
         if ($reserved->isDefined()) {

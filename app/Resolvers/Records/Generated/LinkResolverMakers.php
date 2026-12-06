@@ -48,7 +48,7 @@ trait LinkResolverMakers
     /**
      * @return LinkResolver<Link> & RecordResolver<Link>
      */
-    public static function oneById(string $id): LinkResolver&RecordResolver
+    protected static function scopeOneById(string $id): LinkResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait LinkResolverMakers
     /**
      * @return LinkResolver<Option<Link>> & OptionResolver<Link>
      */
-    public static function optionalById(string $id): LinkResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): LinkResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait LinkResolverMakers
     /**
      * @return LinkResolver<Collection<int, Link>> & CollectionResolver<Link>
      */
-    public static function manyById(string ...$ids): LinkResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): LinkResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait LinkResolverMakers
     /**
      * @return LinkResolver<LengthAwarePaginator<int, Link>> & PaginatorResolver<Link>
      */
-    public static function pageById(RecordPage $page, string ...$ids): LinkResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): LinkResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait LinkResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(Link::query());
+        $query = $this->queryAsAsked(Link::query());
+
+        return ($this->read)($query);
     }
 }

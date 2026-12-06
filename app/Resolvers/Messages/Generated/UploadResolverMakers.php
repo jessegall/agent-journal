@@ -48,7 +48,7 @@ trait UploadResolverMakers
     /**
      * @return UploadResolver<Upload> & RecordResolver<Upload>
      */
-    public static function oneById(string $id): UploadResolver&RecordResolver
+    protected static function scopeOneById(string $id): UploadResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait UploadResolverMakers
     /**
      * @return UploadResolver<Option<Upload>> & OptionResolver<Upload>
      */
-    public static function optionalById(string $id): UploadResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): UploadResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait UploadResolverMakers
     /**
      * @return UploadResolver<Collection<int, Upload>> & CollectionResolver<Upload>
      */
-    public static function manyById(string ...$ids): UploadResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): UploadResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait UploadResolverMakers
     /**
      * @return UploadResolver<LengthAwarePaginator<int, Upload>> & PaginatorResolver<Upload>
      */
-    public static function pageById(RecordPage $page, string ...$ids): UploadResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): UploadResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait UploadResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(Upload::query());
+        $query = $this->queryAsAsked(Upload::query());
+
+        return ($this->read)($query);
     }
 }

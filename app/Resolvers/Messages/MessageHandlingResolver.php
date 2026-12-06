@@ -14,6 +14,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -29,6 +30,10 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<MessageHandling>
  *
+ * @method static MessageHandlingResolver<MessageHandling> & RecordResolver<MessageHandling> oneById(string $id)
+ * @method static MessageHandlingResolver<Option<MessageHandling>> & OptionResolver<MessageHandling> optionalById(string $id)
+ * @method static MessageHandlingResolver<Collection<int, MessageHandling>> & CollectionResolver<MessageHandling> manyById(string ...$ids)
+ * @method static MessageHandlingResolver<LengthAwarePaginator<int, MessageHandling>> & PaginatorResolver<MessageHandling> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<MessageHandling, MessageHandlingResolver<MessageHandling> & RecordResolver<MessageHandling>, MessageHandlingResolver<Option<MessageHandling>> & OptionResolver<MessageHandling>, MessageHandlingResolver<Collection<int, MessageHandling>> & CollectionResolver<MessageHandling>, MessageHandlingResolver<LengthAwarePaginator<int, MessageHandling>> & PaginatorResolver<MessageHandling>> ofReader(string $messageId, ActorReference $reader)
  */
 class MessageHandlingResolver extends ModelResolver implements SubjectResolver

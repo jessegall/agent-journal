@@ -17,6 +17,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -33,8 +34,17 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<Account>
  *
+ * @method static AccountResolver<Account> & RecordResolver<Account> oneById(string $id)
+ * @method static AccountResolver<Option<Account>> & OptionResolver<Account> optionalById(string $id)
+ * @method static AccountResolver<Collection<int, Account>> & CollectionResolver<Account> manyById(string ...$ids)
+ * @method static AccountResolver<LengthAwarePaginator<int, Account>> & PaginatorResolver<Account> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<Account, AccountResolver<Account> & RecordResolver<Account>, AccountResolver<Option<Account>> & OptionResolver<Account>, AccountResolver<Collection<int, Account>> & CollectionResolver<Account>, AccountResolver<LengthAwarePaginator<int, Account>> & PaginatorResolver<Account>> defaultsOf(DriverKey $driver)
  * @method static ScopedRecords<Account, AccountResolver<Account> & RecordResolver<Account>, AccountResolver<Option<Account>> & OptionResolver<Account>, AccountResolver<Collection<int, Account>> & CollectionResolver<Account>, AccountResolver<LengthAwarePaginator<int, Account>> & PaginatorResolver<Account>> listed()
+ * @method static AccountResolver<LengthAwarePaginator<int, Account>> listedPage(int $page, int $size)
+ * @method static AccountResolver<bool> hasAnyOf(DriverKey $driver)
+ * @method static AccountResolver<bool> hasAny()
+ * @method static AccountResolver<bool> isKept(string $accountId)
+ * @method static AccountResolver<Account|null> terminal(TerminalDriver $driver, string $hostMachineName)
  */
 class AccountResolver extends ModelResolver implements SubjectResolver
 {
@@ -68,7 +78,7 @@ class AccountResolver extends ModelResolver implements SubjectResolver
      *
      * @return AccountResolver<LengthAwarePaginator<int, Account>>
      */
-    public static function listedPage(int $page, int $size): self
+    protected static function scopeListedPage(int $page, int $size): self
     {
         return new self(static fn (JournalBuilder $query) => self::readListedPage($query, $page, $size));
     }
@@ -87,7 +97,7 @@ class AccountResolver extends ModelResolver implements SubjectResolver
      *
      * @return AccountResolver<bool>
      */
-    public static function hasAnyOf(DriverKey $driver): self
+    protected static function scopeHasAnyOf(DriverKey $driver): self
     {
         return new self(static fn (JournalBuilder $query) => self::readHasAnyOf($query, $driver));
     }
@@ -105,7 +115,7 @@ class AccountResolver extends ModelResolver implements SubjectResolver
      *
      * @return AccountResolver<bool>
      */
-    public static function hasAny(): self
+    protected static function scopeHasAny(): self
     {
         return new self(static fn (JournalBuilder $query) => self::readHasAny($query));
     }
@@ -124,7 +134,7 @@ class AccountResolver extends ModelResolver implements SubjectResolver
      *
      * @return AccountResolver<bool>
      */
-    public static function isKept(string $accountId): self
+    protected static function scopeIsKept(string $accountId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readIsKept($query, $accountId));
     }
@@ -142,7 +152,7 @@ class AccountResolver extends ModelResolver implements SubjectResolver
      *
      * @return AccountResolver<Account|null>
      */
-    public static function terminal(TerminalDriver $driver, string $hostMachineName): self
+    protected static function scopeTerminal(TerminalDriver $driver, string $hostMachineName): self
     {
         return new self(static fn (JournalBuilder $query) => self::readTerminal($query, $driver, $hostMachineName));
     }

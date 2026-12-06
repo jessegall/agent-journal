@@ -24,7 +24,7 @@ final readonly class ConfirmTurnStartHandler implements CommandHandler
 
     public function handle(ConfirmTurnStartCommand $command): void
     {
-        $reserved = $this->sessionTurnResolver->ofRequest($command->turnId)->optional()->resolve();
+        $reserved = $this->sessionTurnResolver->optionalById($command->turnId)->resolve();
         $reserved->forAll(fn (SessionTurn $turn) => $this->confirm($turn, $command->containerId));
     }
 
@@ -34,7 +34,7 @@ final readonly class ConfirmTurnStartHandler implements CommandHandler
     private function confirm(SessionTurn $reserved, string $containerId): void
     {
         $session = $this->agentSessionResolver->forUpdate($reserved->session_id)->one()->resolve();
-        $locked = $this->sessionTurnResolver->reservation($reserved->id)->locked()->optional()->resolve();
+        $locked = $this->sessionTurnResolver->reservedWithId($reserved->id)->locked()->optional()->resolve();
 
         if ($locked->isEmpty() || ! $session->isTakingTurns()) {
             return;

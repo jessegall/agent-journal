@@ -48,7 +48,7 @@ trait HostMachineFolderResolverMakers
     /**
      * @return HostMachineFolderResolver<HostMachineFolder> & RecordResolver<HostMachineFolder>
      */
-    public static function oneById(string $id): HostMachineFolderResolver&RecordResolver
+    protected static function scopeOneById(string $id): HostMachineFolderResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait HostMachineFolderResolverMakers
     /**
      * @return HostMachineFolderResolver<Option<HostMachineFolder>> & OptionResolver<HostMachineFolder>
      */
-    public static function optionalById(string $id): HostMachineFolderResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): HostMachineFolderResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait HostMachineFolderResolverMakers
     /**
      * @return HostMachineFolderResolver<Collection<int, HostMachineFolder>> & CollectionResolver<HostMachineFolder>
      */
-    public static function manyById(string ...$ids): HostMachineFolderResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): HostMachineFolderResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait HostMachineFolderResolverMakers
     /**
      * @return HostMachineFolderResolver<LengthAwarePaginator<int, HostMachineFolder>> & PaginatorResolver<HostMachineFolder>
      */
-    public static function pageById(RecordPage $page, string ...$ids): HostMachineFolderResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): HostMachineFolderResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait HostMachineFolderResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(HostMachineFolder::query());
+        $query = $this->queryAsAsked(HostMachineFolder::query());
+
+        return ($this->read)($query);
     }
 }

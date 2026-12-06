@@ -43,7 +43,7 @@ final readonly class RetryShareHandler extends SharingCommandHandler
     private function queueOpen(Share $share): void
     {
         $configurationId = $share->gatewayConfigurationId();
-        $configuration = $this->shareGatewayConfigurationResolver->usable($configurationId)->one()->resolve();
+        $configuration = $this->shareGatewayConfigurationResolver->enabledWithId($configurationId)->one()->resolve();
 
         ShareGatewayOperation::create($configuration, GatewayOperationType::Open);
     }

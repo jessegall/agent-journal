@@ -13,6 +13,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -29,11 +30,19 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<SessionTurn>
  *
+ * @method static SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn> oneById(string $id)
+ * @method static SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn> optionalById(string $id)
+ * @method static SessionTurnResolver<Collection<int, SessionTurn>> & CollectionResolver<SessionTurn> manyById(string ...$ids)
+ * @method static SessionTurnResolver<LengthAwarePaginator<int, SessionTurn>> & PaginatorResolver<SessionTurn> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<SessionTurn, SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn>, SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>, SessionTurnResolver<Collection<int, SessionTurn>> & CollectionResolver<SessionTurn>, SessionTurnResolver<LengthAwarePaginator<int, SessionTurn>> & PaginatorResolver<SessionTurn>> ofSessions(list<string> $ids, int $limit)
- * @method static ScopedRecords<SessionTurn, SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn>, SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>, SessionTurnResolver<Collection<int, SessionTurn>> & CollectionResolver<SessionTurn>, SessionTurnResolver<LengthAwarePaginator<int, SessionTurn>> & PaginatorResolver<SessionTurn>> reservation(string $turnId)
- * @method static ScopedRecords<SessionTurn, SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn>, SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>, SessionTurnResolver<Collection<int, SessionTurn>> & CollectionResolver<SessionTurn>, SessionTurnResolver<LengthAwarePaginator<int, SessionTurn>> & PaginatorResolver<SessionTurn>> ofRequest(string $requestId)
- * @method static ScopedRecords<SessionTurn, SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn>, SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>, SessionTurnResolver<Collection<int, SessionTurn>> & CollectionResolver<SessionTurn>, SessionTurnResolver<LengthAwarePaginator<int, SessionTurn>> & PaginatorResolver<SessionTurn>> ofRequestIn(string $requestId, string $sessionId)
+ * @method static ScopedRecords<SessionTurn, SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn>, SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>, SessionTurnResolver<Collection<int, SessionTurn>> & CollectionResolver<SessionTurn>, SessionTurnResolver<LengthAwarePaginator<int, SessionTurn>> & PaginatorResolver<SessionTurn>> reservedWithId(string $turnId)
+ * @method static ScopedRecords<SessionTurn, SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn>, SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>, SessionTurnResolver<Collection<int, SessionTurn>> & CollectionResolver<SessionTurn>, SessionTurnResolver<LengthAwarePaginator<int, SessionTurn>> & PaginatorResolver<SessionTurn>> withIdInSession(string $requestId, string $sessionId)
  * @method static ScopedRecords<SessionTurn, SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn>, SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>, SessionTurnResolver<Collection<int, SessionTurn>> & CollectionResolver<SessionTurn>, SessionTurnResolver<LengthAwarePaginator<int, SessionTurn>> & PaginatorResolver<SessionTurn>> liveOf(string $sessionId)
+ * @method static SessionTurnResolver<SessionTurn> byId(string $turnId)
+ * @method static SessionTurnResolver<list<string>> unwatchedIds()
+ * @method static SessionTurnResolver<bool> hasAnyInSession(string $sessionId)
+ * @method static SessionTurnResolver<list<string>> admittedLiveSessionIds()
+ * @method static SessionTurnResolver<int> countCreatedSince(CarbonImmutable $since)
  */
 class SessionTurnResolver extends ModelResolver implements SubjectResolver
 {
@@ -58,19 +67,9 @@ class SessionTurnResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<SessionTurn, SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn>, SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>, SessionTurnResolver<Collection<int, SessionTurn>> & CollectionResolver<SessionTurn>, SessionTurnResolver<LengthAwarePaginator<int, SessionTurn>> & PaginatorResolver<SessionTurn>>
      */
-    protected static function scopeReservation(string $turnId): ScopedRecords
+    protected static function scopeReservedWithId(string $turnId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($turnId)->reserved());
-    }
-
-    /**
-     * The SessionTurn records named ofRequest.
-     *
-     * @return ScopedRecords<SessionTurn, SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn>, SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>, SessionTurnResolver<Collection<int, SessionTurn>> & CollectionResolver<SessionTurn>, SessionTurnResolver<LengthAwarePaginator<int, SessionTurn>> & PaginatorResolver<SessionTurn>>
-     */
-    protected static function scopeOfRequest(string $requestId): ScopedRecords
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($requestId));
     }
 
     /**
@@ -78,7 +77,7 @@ class SessionTurnResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<SessionTurn, SessionTurnResolver<SessionTurn> & RecordResolver<SessionTurn>, SessionTurnResolver<Option<SessionTurn>> & OptionResolver<SessionTurn>, SessionTurnResolver<Collection<int, SessionTurn>> & CollectionResolver<SessionTurn>, SessionTurnResolver<LengthAwarePaginator<int, SessionTurn>> & PaginatorResolver<SessionTurn>>
      */
-    protected static function scopeOfRequestIn(string $requestId, string $sessionId): ScopedRecords
+    protected static function scopeWithIdInSession(string $requestId, string $sessionId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($requestId)->ofSession($sessionId));
     }
@@ -98,7 +97,7 @@ class SessionTurnResolver extends ModelResolver implements SubjectResolver
      *
      * @return SessionTurnResolver<SessionTurn>
      */
-    public static function byId(string $turnId): self
+    protected static function scopeById(string $turnId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readById($query, $turnId));
     }
@@ -116,7 +115,7 @@ class SessionTurnResolver extends ModelResolver implements SubjectResolver
      *
      * @return SessionTurnResolver<list<string>>
      */
-    public static function unwatchedIds(): self
+    protected static function scopeUnwatchedIds(): self
     {
         return new self(static fn (JournalBuilder $query) => self::readUnwatchedIds($query));
     }
@@ -138,15 +137,15 @@ class SessionTurnResolver extends ModelResolver implements SubjectResolver
      *
      * @return SessionTurnResolver<bool>
      */
-    public static function hasTurnsOf(string $sessionId): self
+    protected static function scopeHasAnyInSession(string $sessionId): self
     {
-        return new self(static fn (JournalBuilder $query) => self::readHasTurnsOf($query, $sessionId));
+        return new self(static fn (JournalBuilder $query) => self::readHasAnyInSession($query, $sessionId));
     }
 
     /**
      * @param  JournalBuilder<SessionTurn>  $query
      */
-    private static function readHasTurnsOf(JournalBuilder $query, string $sessionId): bool
+    private static function readHasAnyInSession(JournalBuilder $query, string $sessionId): bool
     {
         return $query->ofSession($sessionId)->exists();
     }
@@ -156,7 +155,7 @@ class SessionTurnResolver extends ModelResolver implements SubjectResolver
      *
      * @return SessionTurnResolver<list<string>>
      */
-    public static function admittedLiveSessionIds(): self
+    protected static function scopeAdmittedLiveSessionIds(): self
     {
         return new self(static fn (JournalBuilder $query) => self::readAdmittedLiveSessionIds($query));
     }
@@ -179,7 +178,7 @@ class SessionTurnResolver extends ModelResolver implements SubjectResolver
      *
      * @return SessionTurnResolver<int>
      */
-    public static function countCreatedSince(CarbonImmutable $since): self
+    protected static function scopeCountCreatedSince(CarbonImmutable $since): self
     {
         return new self(static fn (JournalBuilder $query) => self::readCountCreatedSince($query, $since));
     }

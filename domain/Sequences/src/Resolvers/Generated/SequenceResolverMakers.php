@@ -48,7 +48,7 @@ trait SequenceResolverMakers
     /**
      * @return SequenceResolver<Sequence> & RecordResolver<Sequence>
      */
-    public static function oneById(string $id): SequenceResolver&RecordResolver
+    protected static function scopeOneById(string $id): SequenceResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait SequenceResolverMakers
     /**
      * @return SequenceResolver<Option<Sequence>> & OptionResolver<Sequence>
      */
-    public static function optionalById(string $id): SequenceResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): SequenceResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait SequenceResolverMakers
     /**
      * @return SequenceResolver<Collection<int, Sequence>> & CollectionResolver<Sequence>
      */
-    public static function manyById(string ...$ids): SequenceResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): SequenceResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait SequenceResolverMakers
     /**
      * @return SequenceResolver<LengthAwarePaginator<int, Sequence>> & PaginatorResolver<Sequence>
      */
-    public static function pageById(RecordPage $page, string ...$ids): SequenceResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): SequenceResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait SequenceResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(Sequence::query());
+        $query = $this->queryAsAsked(Sequence::query());
+
+        return ($this->read)($query);
     }
 }

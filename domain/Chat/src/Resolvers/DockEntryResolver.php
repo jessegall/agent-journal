@@ -12,6 +12,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Resolvers\Generated\DockEntryResolverMakers;
@@ -30,8 +31,14 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<DockEntry>
  *
+ * @method static DockEntryResolver<DockEntry> & RecordResolver<DockEntry> oneById(string $id)
+ * @method static DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry> optionalById(string $id)
+ * @method static DockEntryResolver<Collection<int, DockEntry>> & CollectionResolver<DockEntry> manyById(string ...$ids)
+ * @method static DockEntryResolver<LengthAwarePaginator<int, DockEntry>> & PaginatorResolver<DockEntry> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<DockEntry, DockEntryResolver<DockEntry> & RecordResolver<DockEntry>, DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry>, DockEntryResolver<Collection<int, DockEntry>> & CollectionResolver<DockEntry>, DockEntryResolver<LengthAwarePaginator<int, DockEntry>> & PaginatorResolver<DockEntry>> docked(Inbox $inbox, DockIdentity $source)
  * @method static ScopedRecords<DockEntry, DockEntryResolver<DockEntry> & RecordResolver<DockEntry>, DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry>, DockEntryResolver<Collection<int, DockEntry>> & CollectionResolver<DockEntry>, DockEntryResolver<LengthAwarePaginator<int, DockEntry>> & PaginatorResolver<DockEntry>> matching(Inbox $inbox, string $entryId, DockIdentity $source)
+ * @method static DockEntryResolver<bool> isSourceDocked(DockIdentity $source)
+ * @method static DockEntryResolver<list<string>> inboxIdsDocking(DockIdentity $source, int $limit)
  * @method static ScopedRecords<DockEntry, DockEntryResolver<DockEntry> & RecordResolver<DockEntry>, DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry>, DockEntryResolver<Collection<int, DockEntry>> & CollectionResolver<DockEntry>, DockEntryResolver<LengthAwarePaginator<int, DockEntry>> & PaginatorResolver<DockEntry>> ofSource(DockIdentity $source)
  * @method static ScopedRecords<DockEntry, DockEntryResolver<DockEntry> & RecordResolver<DockEntry>, DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry>, DockEntryResolver<Collection<int, DockEntry>> & CollectionResolver<DockEntry>, DockEntryResolver<LengthAwarePaginator<int, DockEntry>> & PaginatorResolver<DockEntry>> inInboxByAssignedAt(Inbox $inbox, int $limit)
  * @method static ScopedRecords<DockEntry, DockEntryResolver<DockEntry> & RecordResolver<DockEntry>, DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry>, DockEntryResolver<Collection<int, DockEntry>> & CollectionResolver<DockEntry>, DockEntryResolver<LengthAwarePaginator<int, DockEntry>> & PaginatorResolver<DockEntry>> inInboxOlderThan(Inbox $inbox, string|null $assignedAt, string|null $entryId, int $limit)
@@ -71,7 +78,7 @@ class DockEntryResolver extends ModelResolver implements SubjectResolver
      *
      * @return DockEntryResolver<bool>
      */
-    public static function isSourceDocked(DockIdentity $source): self
+    protected static function scopeIsSourceDocked(DockIdentity $source): self
     {
         return new self(static fn (JournalBuilder $query) => self::readIsSourceDocked($query, $source));
     }
@@ -89,7 +96,7 @@ class DockEntryResolver extends ModelResolver implements SubjectResolver
      *
      * @return DockEntryResolver<list<string>>
      */
-    public static function inboxIdsDocking(DockIdentity $source, int $limit): self
+    protected static function scopeInboxIdsDocking(DockIdentity $source, int $limit): self
     {
         return new self(static fn (JournalBuilder $query) => self::readInboxIdsDocking($query, $source, $limit));
     }

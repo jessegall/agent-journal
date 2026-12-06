@@ -48,7 +48,7 @@ trait SessionProjectResolverMakers
     /**
      * @return SessionProjectResolver<SessionProject> & RecordResolver<SessionProject>
      */
-    public static function oneById(string $id): SessionProjectResolver&RecordResolver
+    protected static function scopeOneById(string $id): SessionProjectResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait SessionProjectResolverMakers
     /**
      * @return SessionProjectResolver<Option<SessionProject>> & OptionResolver<SessionProject>
      */
-    public static function optionalById(string $id): SessionProjectResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): SessionProjectResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait SessionProjectResolverMakers
     /**
      * @return SessionProjectResolver<Collection<int, SessionProject>> & CollectionResolver<SessionProject>
      */
-    public static function manyById(string ...$ids): SessionProjectResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): SessionProjectResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait SessionProjectResolverMakers
     /**
      * @return SessionProjectResolver<LengthAwarePaginator<int, SessionProject>> & PaginatorResolver<SessionProject>
      */
-    public static function pageById(RecordPage $page, string ...$ids): SessionProjectResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): SessionProjectResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait SessionProjectResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(SessionProject::query());
+        $query = $this->queryAsAsked(SessionProject::query());
+
+        return ($this->read)($query);
     }
 }

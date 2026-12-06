@@ -9,7 +9,15 @@ use App\Agents\Models\PendingAgentMessage;
 use App\Resolvers\Agents\Generated\PendingAgentMessageResolverMakers;
 use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The PendingAgentMessage records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -20,6 +28,14 @@ use App\Support\Resolver\ModelResolver;
  * @extends ModelResolver<T>
  *
  * @implements SubjectResolver<PendingAgentMessage>
+ *
+ * @method static PendingAgentMessageResolver<PendingAgentMessage> & RecordResolver<PendingAgentMessage> oneById(string $id)
+ * @method static PendingAgentMessageResolver<Option<PendingAgentMessage>> & OptionResolver<PendingAgentMessage> optionalById(string $id)
+ * @method static PendingAgentMessageResolver<Collection<int, PendingAgentMessage>> & CollectionResolver<PendingAgentMessage> manyById(string ...$ids)
+ * @method static PendingAgentMessageResolver<LengthAwarePaginator<int, PendingAgentMessage>> & PaginatorResolver<PendingAgentMessage> pageById(RecordPage $page, string ...$ids)
+ * @method static PendingAgentMessageResolver<int> countFor(ActorReference $agent)
+ * @method static PendingAgentMessageResolver<list<PendingAgentMessage>> lockedWaitingFor(ActorReference $agent)
+ * @method static PendingAgentMessageResolver<PendingAgentMessage|null> lockedOfReceipt(string $receiptKey)
  */
 class PendingAgentMessageResolver extends ModelResolver implements SubjectResolver
 {
@@ -33,7 +49,7 @@ class PendingAgentMessageResolver extends ModelResolver implements SubjectResolv
      *
      * @return PendingAgentMessageResolver<int>
      */
-    public static function countFor(ActorReference $agent): self
+    protected static function scopeCountFor(ActorReference $agent): self
     {
         return new self(static fn (JournalBuilder $query) => self::readCountFor($query, $agent));
     }
@@ -51,7 +67,7 @@ class PendingAgentMessageResolver extends ModelResolver implements SubjectResolv
      *
      * @return PendingAgentMessageResolver<list<PendingAgentMessage>>
      */
-    public static function lockedWaitingFor(ActorReference $agent): self
+    protected static function scopeLockedWaitingFor(ActorReference $agent): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLockedWaitingFor($query, $agent));
     }
@@ -76,7 +92,7 @@ class PendingAgentMessageResolver extends ModelResolver implements SubjectResolv
      *
      * @return PendingAgentMessageResolver<PendingAgentMessage|null>
      */
-    public static function lockedOfReceipt(string $receiptKey): self
+    protected static function scopeLockedOfReceipt(string $receiptKey): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLockedOfReceipt($query, $receiptKey));
     }

@@ -48,7 +48,7 @@ trait AgentRunningToolResolverMakers
     /**
      * @return AgentRunningToolResolver<AgentRunningTool> & RecordResolver<AgentRunningTool>
      */
-    public static function oneById(string $id): AgentRunningToolResolver&RecordResolver
+    protected static function scopeOneById(string $id): AgentRunningToolResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait AgentRunningToolResolverMakers
     /**
      * @return AgentRunningToolResolver<Option<AgentRunningTool>> & OptionResolver<AgentRunningTool>
      */
-    public static function optionalById(string $id): AgentRunningToolResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): AgentRunningToolResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait AgentRunningToolResolverMakers
     /**
      * @return AgentRunningToolResolver<Collection<int, AgentRunningTool>> & CollectionResolver<AgentRunningTool>
      */
-    public static function manyById(string ...$ids): AgentRunningToolResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): AgentRunningToolResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait AgentRunningToolResolverMakers
     /**
      * @return AgentRunningToolResolver<LengthAwarePaginator<int, AgentRunningTool>> & PaginatorResolver<AgentRunningTool>
      */
-    public static function pageById(RecordPage $page, string ...$ids): AgentRunningToolResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): AgentRunningToolResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait AgentRunningToolResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(AgentRunningTool::query());
+        $query = $this->queryAsAsked(AgentRunningTool::query());
+
+        return ($this->read)($query);
     }
 }

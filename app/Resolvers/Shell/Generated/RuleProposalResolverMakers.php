@@ -48,7 +48,7 @@ trait RuleProposalResolverMakers
     /**
      * @return RuleProposalResolver<RuleProposal> & RecordResolver<RuleProposal>
      */
-    public static function oneById(string $id): RuleProposalResolver&RecordResolver
+    protected static function scopeOneById(string $id): RuleProposalResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait RuleProposalResolverMakers
     /**
      * @return RuleProposalResolver<Option<RuleProposal>> & OptionResolver<RuleProposal>
      */
-    public static function optionalById(string $id): RuleProposalResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): RuleProposalResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait RuleProposalResolverMakers
     /**
      * @return RuleProposalResolver<Collection<int, RuleProposal>> & CollectionResolver<RuleProposal>
      */
-    public static function manyById(string ...$ids): RuleProposalResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): RuleProposalResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait RuleProposalResolverMakers
     /**
      * @return RuleProposalResolver<LengthAwarePaginator<int, RuleProposal>> & PaginatorResolver<RuleProposal>
      */
-    public static function pageById(RecordPage $page, string ...$ids): RuleProposalResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): RuleProposalResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait RuleProposalResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(RuleProposal::query());
+        $query = $this->queryAsAsked(RuleProposal::query());
+
+        return ($this->read)($query);
     }
 }

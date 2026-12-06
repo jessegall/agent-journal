@@ -13,6 +13,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -28,8 +29,12 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<ResultReceipt>
  *
+ * @method static ResultReceiptResolver<ResultReceipt> & RecordResolver<ResultReceipt> oneById(string $id)
+ * @method static ResultReceiptResolver<Option<ResultReceipt>> & OptionResolver<ResultReceipt> optionalById(string $id)
+ * @method static ResultReceiptResolver<Collection<int, ResultReceipt>> & CollectionResolver<ResultReceipt> manyById(string ...$ids)
+ * @method static ResultReceiptResolver<LengthAwarePaginator<int, ResultReceipt>> & PaginatorResolver<ResultReceipt> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<ResultReceipt, ResultReceiptResolver<ResultReceipt> & RecordResolver<ResultReceipt>, ResultReceiptResolver<Option<ResultReceipt>> & OptionResolver<ResultReceipt>, ResultReceiptResolver<Collection<int, ResultReceipt>> & CollectionResolver<ResultReceipt>, ResultReceiptResolver<LengthAwarePaginator<int, ResultReceipt>> & PaginatorResolver<ResultReceipt>> current(string $receiptId)
- * @method static ScopedRecords<ResultReceipt, ResultReceiptResolver<ResultReceipt> & RecordResolver<ResultReceipt>, ResultReceiptResolver<Option<ResultReceipt>> & OptionResolver<ResultReceipt>, ResultReceiptResolver<Collection<int, ResultReceipt>> & CollectionResolver<ResultReceipt>, ResultReceiptResolver<LengthAwarePaginator<int, ResultReceipt>> & PaginatorResolver<ResultReceipt>> currentOfSegment(string $segmentRunId)
+ * @method static ScopedRecords<ResultReceipt, ResultReceiptResolver<ResultReceipt> & RecordResolver<ResultReceipt>, ResultReceiptResolver<Option<ResultReceipt>> & OptionResolver<ResultReceipt>, ResultReceiptResolver<Collection<int, ResultReceipt>> & CollectionResolver<ResultReceipt>, ResultReceiptResolver<LengthAwarePaginator<int, ResultReceipt>> & PaginatorResolver<ResultReceipt>> currentOfSegment(string $runId)
  */
 class ResultReceiptResolver extends ModelResolver implements SubjectResolver
 {

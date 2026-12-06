@@ -14,6 +14,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -30,17 +31,25 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<ProcessRun>
  *
+ * @method static ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun> oneById(string $id)
+ * @method static ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun> optionalById(string $id)
+ * @method static ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun> manyById(string ...$ids)
+ * @method static ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> acrossActors(string $runId)
  * @method static ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> forAnyActor(string $id)
  * @method static ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> newestOfActor(string $actorId, int $limit)
+ * @method static ProcessRunResolver<bool> hasUnfinishedOfActor(string $actorId)
+ * @method static ProcessRunResolver<ProcessRun> lockedForAnyActor(string $id)
  * @method static ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> unfinishedInProject(string $projectId, int $limit)
  * @method static ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> silentSince(CarbonImmutable $moment, int $limit)
  * @method static ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> silentSinceWithId(CarbonImmutable $moment, string $runId)
- * @method static ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> ownedAmong(ActorReference $actor, list<string> $runIds, int $limit)
+ * @method static ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> ownedAmong(ActorReference $actor, list<string> $ids, int $limit)
  * @method static ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> ofAdmission(ActorReference $actor, string $requestKey)
  * @method static ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> withAllSegmentsAmong(list<string> $ids)
+ * @method static ProcessRunResolver<list<string>> callerIdsAmong(list<string> $ids)
  * @method static ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> ownedWithId(ActorReference $actor, string $id)
  * @method static ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> anyActorWithId(string $runId)
+ * @method static ProcessRunResolver<bool> isFullyReadable(string $runId)
  * @method static ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> anyActorAmong(list<string> $ids, int $limit)
  * @method static ScopedRecords<ProcessRun, ProcessRunResolver<ProcessRun> & RecordResolver<ProcessRun>, ProcessRunResolver<Option<ProcessRun>> & OptionResolver<ProcessRun>, ProcessRunResolver<Collection<int, ProcessRun>> & CollectionResolver<ProcessRun>, ProcessRunResolver<LengthAwarePaginator<int, ProcessRun>> & PaginatorResolver<ProcessRun>> withAllSegmentsById(list<string> $ids)
  */
@@ -97,7 +106,7 @@ class ProcessRunResolver extends ModelResolver implements SubjectResolver
      *
      * @return ProcessRunResolver<bool>
      */
-    public static function hasUnfinishedOfActor(string $actorId): self
+    protected static function scopeHasUnfinishedOfActor(string $actorId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readHasUnfinishedOfActor($query, $actorId));
     }
@@ -115,7 +124,7 @@ class ProcessRunResolver extends ModelResolver implements SubjectResolver
      *
      * @return ProcessRunResolver<ProcessRun>
      */
-    public static function lockedForAnyActor(string $id): self
+    protected static function scopeLockedForAnyActor(string $id): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLockedForAnyActor($query, $id));
     }
@@ -213,7 +222,7 @@ class ProcessRunResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return ProcessRunResolver<list<string>>
      */
-    public static function callerIdsAmong(array $ids): self
+    protected static function scopeCallerIdsAmong(array $ids): self
     {
         return new self(static fn (JournalBuilder $query) => self::readCallerIdsAmong($query, $ids));
     }
@@ -255,7 +264,7 @@ class ProcessRunResolver extends ModelResolver implements SubjectResolver
      *
      * @return ProcessRunResolver<bool>
      */
-    public static function isFullyReadable(string $runId): self
+    protected static function scopeIsFullyReadable(string $runId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readIsFullyReadable($query, $runId));
     }

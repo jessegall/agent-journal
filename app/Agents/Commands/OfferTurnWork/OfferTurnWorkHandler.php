@@ -19,7 +19,7 @@ final readonly class OfferTurnWorkHandler implements CommandHandler
      */
     public function handle(OfferTurnWorkCommand $command): void
     {
-        $found = $this->sessionTurnResolver->ofRequestIn($command->turnId, $command->sessionId)->optional()->resolve();
+        $found = $this->sessionTurnResolver->withIdInSession($command->turnId, $command->sessionId)->optional()->resolve();
 
         if ($found->isEmpty()) {
             return;

@@ -11,6 +11,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseCheck;
@@ -29,6 +30,10 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<PhaseCheck>
  *
+ * @method static PhaseCheckResolver<PhaseCheck> & RecordResolver<PhaseCheck> oneById(string $id)
+ * @method static PhaseCheckResolver<Option<PhaseCheck>> & OptionResolver<PhaseCheck> optionalById(string $id)
+ * @method static PhaseCheckResolver<Collection<int, PhaseCheck>> & CollectionResolver<PhaseCheck> manyById(string ...$ids)
+ * @method static PhaseCheckResolver<LengthAwarePaginator<int, PhaseCheck>> & PaginatorResolver<PhaseCheck> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<PhaseCheck, PhaseCheckResolver<PhaseCheck> & RecordResolver<PhaseCheck>, PhaseCheckResolver<Option<PhaseCheck>> & OptionResolver<PhaseCheck>, PhaseCheckResolver<Collection<int, PhaseCheck>> & CollectionResolver<PhaseCheck>, PhaseCheckResolver<LengthAwarePaginator<int, PhaseCheck>> & PaginatorResolver<PhaseCheck>> ofReceipt(Phase $phase, string $receiptId)
  */
 class PhaseCheckResolver extends ModelResolver implements SubjectResolver

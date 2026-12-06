@@ -48,7 +48,7 @@ trait ShareInstallationResolverMakers
     /**
      * @return ShareInstallationResolver<ShareInstallation> & RecordResolver<ShareInstallation>
      */
-    public static function oneById(string $id): ShareInstallationResolver&RecordResolver
+    protected static function scopeOneById(string $id): ShareInstallationResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait ShareInstallationResolverMakers
     /**
      * @return ShareInstallationResolver<Option<ShareInstallation>> & OptionResolver<ShareInstallation>
      */
-    public static function optionalById(string $id): ShareInstallationResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): ShareInstallationResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait ShareInstallationResolverMakers
     /**
      * @return ShareInstallationResolver<Collection<int, ShareInstallation>> & CollectionResolver<ShareInstallation>
      */
-    public static function manyById(string ...$ids): ShareInstallationResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): ShareInstallationResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait ShareInstallationResolverMakers
     /**
      * @return ShareInstallationResolver<LengthAwarePaginator<int, ShareInstallation>> & PaginatorResolver<ShareInstallation>
      */
-    public static function pageById(RecordPage $page, string ...$ids): ShareInstallationResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): ShareInstallationResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait ShareInstallationResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(ShareInstallation::query());
+        $query = $this->queryAsAsked(ShareInstallation::query());
+
+        return ($this->read)($query);
     }
 }

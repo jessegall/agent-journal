@@ -144,7 +144,7 @@ final readonly class ProjectService
     {
         $workspaces = $this->agentProjectResolver->desiredWorkspacesOf($session->agent_id)->resolve();
         $records = $this->sessionProjectsByProject($session);
-        $hasTaken = $this->sessionTurnResolver->hasTurnsOf($session->id)->resolve();
+        $hasTaken = $this->sessionTurnResolver->hasAnyInSession($session->id)->resolve();
 
         foreach ($workspaces as $index => $workspace) {
             $record = $this->followedRecord($session, $records[$workspace->projectId] ?? null, $workspace, $index === 0);
@@ -166,7 +166,7 @@ final readonly class ProjectService
     public function release(AgentSession $session): void
     {
         // A session that never had a turn admitted never took its projects.
-        if (! $this->sessionTurnResolver->hasTurnsOf($session->id)->resolve()) {
+        if (! $this->sessionTurnResolver->hasAnyInSession($session->id)->resolve()) {
             return;
         }
 

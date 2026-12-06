@@ -13,6 +13,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -28,9 +29,16 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<Project>
  *
+ * @method static ProjectResolver<Project> & RecordResolver<Project> oneById(string $id)
+ * @method static ProjectResolver<Option<Project>> & OptionResolver<Project> optionalById(string $id)
+ * @method static ProjectResolver<Collection<int, Project>> & CollectionResolver<Project> manyById(string ...$ids)
+ * @method static ProjectResolver<LengthAwarePaginator<int, Project>> & PaginatorResolver<Project> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<Project, ProjectResolver<Project> & RecordResolver<Project>, ProjectResolver<Option<Project>> & OptionResolver<Project>, ProjectResolver<Collection<int, Project>> & CollectionResolver<Project>, ProjectResolver<LengthAwarePaginator<int, Project>> & PaginatorResolver<Project>> listed()
  * @method static ScopedRecords<Project, ProjectResolver<Project> & RecordResolver<Project>, ProjectResolver<Option<Project>> & OptionResolver<Project>, ProjectResolver<Collection<int, Project>> & CollectionResolver<Project>, ProjectResolver<LengthAwarePaginator<int, Project>> & PaginatorResolver<Project>> cataloguePage(string|null $afterId, int $limit)
  * @method static ScopedRecords<Project, ProjectResolver<Project> & RecordResolver<Project>, ProjectResolver<Option<Project>> & OptionResolver<Project>, ProjectResolver<Collection<int, Project>> & CollectionResolver<Project>, ProjectResolver<LengthAwarePaginator<int, Project>> & PaginatorResolver<Project>> withKey(string $key)
+ * @method static ProjectResolver<Option<Project>> localWhenMade()
+ * @method static ProjectResolver<array<string, string>> labelsOf(list<string> $ids)
+ * @method static ProjectResolver<bool> existsWithKey(string $key)
  */
 class ProjectResolver extends ModelResolver implements SubjectResolver
 {
@@ -74,7 +82,7 @@ class ProjectResolver extends ModelResolver implements SubjectResolver
      *
      * @return ProjectResolver<Option<Project>>
      */
-    public static function localWhenMade(): self
+    protected static function scopeLocalWhenMade(): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLocalWhenMade($query));
     }
@@ -94,7 +102,7 @@ class ProjectResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return ProjectResolver<array<string, string>>
      */
-    public static function labelsOf(array $ids): self
+    protected static function scopeLabelsOf(array $ids): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLabelsOf($query, $ids));
     }
@@ -114,7 +122,7 @@ class ProjectResolver extends ModelResolver implements SubjectResolver
      *
      * @return ProjectResolver<bool>
      */
-    public static function existsWithKey(string $key): self
+    protected static function scopeExistsWithKey(string $key): self
     {
         return new self(static fn (JournalBuilder $query) => self::readExistsWithKey($query, $key));
     }

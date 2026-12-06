@@ -34,6 +34,8 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
 {
     private ResolverOptions $options;
 
+    private bool $isReadLocked = false;
+
     /**
      * A maker called by its name: the subject's scope<Name> method, such as usable() for scopeUsable().
      *
@@ -55,11 +57,15 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     {
         $made = static::__callStatic($scopeName, $arguments);
 
-        if (! $made instanceof ScopedRecords) {
-            return $made;
+        if ($made instanceof ScopedRecords) {
+            return $made->withOptions($this->options);
         }
 
-        return $made->withOptions($this->options);
+        if ($made instanceof self && $this->options->isLocked) {
+            return clone ($made, ['isReadLocked' => true]);
+        }
+
+        return $made;
     }
 
     /**
@@ -73,6 +79,23 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
         $resolver = Reflector::of(static::class)->newInstanceWithoutConstructor();
 
         return clone ($resolver, ['options' => $options]);
+    }
+
+    /**
+     * The query a made resolver reads: under a lock when an injected locked resolver made it.
+     *
+     * @template M of Model
+     *
+     * @param  JournalBuilder<M>  $query
+     * @return JournalBuilder<M>
+     */
+    final protected function queryAsAsked(JournalBuilder $query): JournalBuilder
+    {
+        if (! $this->isReadLocked) {
+            return $query;
+        }
+
+        return $query->locked();
     }
 
     final public function holds(string $id): bool

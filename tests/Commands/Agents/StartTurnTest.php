@@ -38,7 +38,7 @@ final class StartTurnTest extends TestCase
         $first = $this->admit($request);
         $again = $this->admit($request);
 
-        $turn = SessionTurnResolver::ofRequest($request->id)->optional()->resolve()->getOrElse(null) ?? $this->fail('No turn was reserved.');
+        $turn = SessionTurnResolver::optionalById($request->id)->resolve()->getOrElse(null) ?? $this->fail('No turn was reserved.');
         $this->assertSame([TurnAdmission::Admitted, TurnAdmission::Admitted], [$first, $again]);
         $this->assertSame(['message:1'], TurnOriginReceipt::query()->where('turn_id', $turn->id)->orderBy('id')->pluck('origin_key')->all());
         $this->assertSame(TurnStatus::Starting, $session->refresh()->turn_status);

@@ -48,7 +48,7 @@ trait ShareGatewayConfigurationResolverMakers
     /**
      * @return ShareGatewayConfigurationResolver<ShareGatewayConfiguration> & RecordResolver<ShareGatewayConfiguration>
      */
-    public static function oneById(string $id): ShareGatewayConfigurationResolver&RecordResolver
+    protected static function scopeOneById(string $id): ShareGatewayConfigurationResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait ShareGatewayConfigurationResolverMakers
     /**
      * @return ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>> & OptionResolver<ShareGatewayConfiguration>
      */
-    public static function optionalById(string $id): ShareGatewayConfigurationResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): ShareGatewayConfigurationResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait ShareGatewayConfigurationResolverMakers
     /**
      * @return ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>> & CollectionResolver<ShareGatewayConfiguration>
      */
-    public static function manyById(string ...$ids): ShareGatewayConfigurationResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): ShareGatewayConfigurationResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,10 +72,8 @@ trait ShareGatewayConfigurationResolverMakers
     /**
      * @return ShareGatewayConfigurationResolver<LengthAwarePaginator<int, ShareGatewayConfiguration>> & PaginatorResolver<ShareGatewayConfiguration>
      */
-    public static function pageById(
-        RecordPage $page,
-        string ...$ids,
-    ): ShareGatewayConfigurationResolver&PaginatorResolver {
+    protected static function scopePageById(RecordPage $page, string ...$ids): ShareGatewayConfigurationResolver&PaginatorResolver
+    {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
 
@@ -92,9 +90,8 @@ trait ShareGatewayConfigurationResolverMakers
      * @param  (callable(JournalBuilder<ShareGatewayConfiguration>): mixed) | RecordScope<ShareGatewayConfiguration>  $scope
      * @return ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>> & OptionResolver<ShareGatewayConfiguration>
      */
-    public static function optionalInScope(
-        callable|RecordScope $scope,
-    ): ShareGatewayConfigurationResolver&OptionResolver {
+    public static function optionalInScope(callable|RecordScope $scope): ShareGatewayConfigurationResolver&OptionResolver
+    {
         return self::makeOption(self::optionalInScopeReader($scope));
     }
 
@@ -102,9 +99,8 @@ trait ShareGatewayConfigurationResolverMakers
      * @param  (callable(JournalBuilder<ShareGatewayConfiguration>): mixed) | RecordScope<ShareGatewayConfiguration>  $scope
      * @return ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>> & CollectionResolver<ShareGatewayConfiguration>
      */
-    public static function manyInScope(
-        callable|RecordScope $scope,
-    ): ShareGatewayConfigurationResolver&CollectionResolver {
+    public static function manyInScope(callable|RecordScope $scope): ShareGatewayConfigurationResolver&CollectionResolver
+    {
         return self::makeCollection(self::manyInScopeReader($scope));
     }
 
@@ -241,6 +237,8 @@ trait ShareGatewayConfigurationResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(ShareGatewayConfiguration::query());
+        $query = $this->queryAsAsked(ShareGatewayConfiguration::query());
+
+        return ($this->read)($query);
     }
 }

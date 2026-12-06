@@ -48,7 +48,7 @@ trait MemoryResolverMakers
     /**
      * @return MemoryResolver<Memory> & RecordResolver<Memory>
      */
-    public static function oneById(string $id): MemoryResolver&RecordResolver
+    protected static function scopeOneById(string $id): MemoryResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait MemoryResolverMakers
     /**
      * @return MemoryResolver<Option<Memory>> & OptionResolver<Memory>
      */
-    public static function optionalById(string $id): MemoryResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): MemoryResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait MemoryResolverMakers
     /**
      * @return MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>
      */
-    public static function manyById(string ...$ids): MemoryResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): MemoryResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait MemoryResolverMakers
     /**
      * @return MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>
      */
-    public static function pageById(RecordPage $page, string ...$ids): MemoryResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): MemoryResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait MemoryResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(Memory::query());
+        $query = $this->queryAsAsked(Memory::query());
+
+        return ($this->read)($query);
     }
 }

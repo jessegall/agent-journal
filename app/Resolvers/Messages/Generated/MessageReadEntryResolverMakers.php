@@ -48,7 +48,7 @@ trait MessageReadEntryResolverMakers
     /**
      * @return MessageReadEntryResolver<MessageReadEntry> & RecordResolver<MessageReadEntry>
      */
-    public static function oneById(string $id): MessageReadEntryResolver&RecordResolver
+    protected static function scopeOneById(string $id): MessageReadEntryResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait MessageReadEntryResolverMakers
     /**
      * @return MessageReadEntryResolver<Option<MessageReadEntry>> & OptionResolver<MessageReadEntry>
      */
-    public static function optionalById(string $id): MessageReadEntryResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): MessageReadEntryResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait MessageReadEntryResolverMakers
     /**
      * @return MessageReadEntryResolver<Collection<int, MessageReadEntry>> & CollectionResolver<MessageReadEntry>
      */
-    public static function manyById(string ...$ids): MessageReadEntryResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): MessageReadEntryResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait MessageReadEntryResolverMakers
     /**
      * @return MessageReadEntryResolver<LengthAwarePaginator<int, MessageReadEntry>> & PaginatorResolver<MessageReadEntry>
      */
-    public static function pageById(RecordPage $page, string ...$ids): MessageReadEntryResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): MessageReadEntryResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait MessageReadEntryResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(MessageReadEntry::query());
+        $query = $this->queryAsAsked(MessageReadEntry::query());
+
+        return ($this->read)($query);
     }
 }

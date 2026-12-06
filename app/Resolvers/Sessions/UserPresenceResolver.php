@@ -14,6 +14,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -30,7 +31,12 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<UserPresence>
  *
+ * @method static UserPresenceResolver<UserPresence> & RecordResolver<UserPresence> oneById(string $id)
+ * @method static UserPresenceResolver<Option<UserPresence>> & OptionResolver<UserPresence> optionalById(string $id)
+ * @method static UserPresenceResolver<Collection<int, UserPresence>> & CollectionResolver<UserPresence> manyById(string ...$ids)
+ * @method static UserPresenceResolver<LengthAwarePaginator<int, UserPresence>> & PaginatorResolver<UserPresence> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<UserPresence, UserPresenceResolver<UserPresence> & RecordResolver<UserPresence>, UserPresenceResolver<Option<UserPresence>> & OptionResolver<UserPresence>, UserPresenceResolver<Collection<int, UserPresence>> & CollectionResolver<UserPresence>, UserPresenceResolver<LengthAwarePaginator<int, UserPresence>> & PaginatorResolver<UserPresence>> ofUser(string $userId)
+ * @method static UserPresenceResolver<int> countFreshAmong(CarbonImmutable $observedAt, PresenceWindow $window, list<string> $ids)
  */
 class UserPresenceResolver extends ModelResolver implements SubjectResolver
 {
@@ -55,7 +61,7 @@ class UserPresenceResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return UserPresenceResolver<int>
      */
-    public static function countFreshAmong(CarbonImmutable $observedAt, PresenceWindow $window, array $ids): self
+    protected static function scopeCountFreshAmong(CarbonImmutable $observedAt, PresenceWindow $window, array $ids): self
     {
         return new self(
             static fn (JournalBuilder $query) => self::readCountFreshAmong($query, $observedAt, $window, $ids),

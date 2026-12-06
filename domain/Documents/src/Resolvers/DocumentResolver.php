@@ -11,6 +11,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Documents\Exceptions\DocumentMissing;
 use Domain\Documents\Models\Document;
@@ -29,6 +30,14 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<Document>
  *
+ * @method static DocumentResolver<Document> & RecordResolver<Document> oneById(string $id)
+ * @method static DocumentResolver<Option<Document>> & OptionResolver<Document> optionalById(string $id)
+ * @method static DocumentResolver<Collection<int, Document>> & CollectionResolver<Document> manyById(string ...$ids)
+ * @method static DocumentResolver<LengthAwarePaginator<int, Document>> & PaginatorResolver<Document> pageById(RecordPage $page, string ...$ids)
+ * @method static DocumentResolver<Document> published(int|string $reference)
+ * @method static DocumentResolver<int> numberOf(string $id)
+ * @method static DocumentResolver<Document> lockedForEditing(int|string $number)
+ * @method static DocumentResolver<bool> isSharedPublished(string $id)
  * @method static ScopedRecords<Document, DocumentResolver<Document> & RecordResolver<Document>, DocumentResolver<Option<Document>> & OptionResolver<Document>, DocumentResolver<Collection<int, Document>> & CollectionResolver<Document>, DocumentResolver<LengthAwarePaginator<int, Document>> & PaginatorResolver<Document>> sharedWithCurrentRevision(string $id)
  * @method static ScopedRecords<Document, DocumentResolver<Document> & RecordResolver<Document>, DocumentResolver<Option<Document>> & OptionResolver<Document>, DocumentResolver<Collection<int, Document>> & CollectionResolver<Document>, DocumentResolver<LengthAwarePaginator<int, Document>> & PaginatorResolver<Document>> sharedAmongWithCurrentRevision(list<string> $ids)
  * @method static ScopedRecords<Document, DocumentResolver<Document> & RecordResolver<Document>, DocumentResolver<Option<Document>> & OptionResolver<Document>, DocumentResolver<Collection<int, Document>> & CollectionResolver<Document>, DocumentResolver<LengthAwarePaginator<int, Document>> & PaginatorResolver<Document>> cardsAmong(list<string> $ids)
@@ -49,7 +58,7 @@ class DocumentResolver extends ModelResolver implements SubjectResolver
      *
      * @throws DocumentMissing
      */
-    public static function published(int|string $reference): self
+    protected static function scopePublished(int|string $reference): self
     {
         return new self(static fn (JournalBuilder $query) => self::readPublished($query, $reference));
     }
@@ -77,7 +86,7 @@ class DocumentResolver extends ModelResolver implements SubjectResolver
      *
      * @throws DocumentMissing
      */
-    public static function numberOf(string $id): self
+    protected static function scopeNumberOf(string $id): self
     {
         return new self(static fn (JournalBuilder $query) => self::readNumberOf($query, $id));
     }
@@ -99,7 +108,7 @@ class DocumentResolver extends ModelResolver implements SubjectResolver
      *
      * @throws DocumentMissing
      */
-    public static function lockedForEditing(int|string $number): self
+    protected static function scopeLockedForEditing(int|string $number): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLockedForEditing($query, $number));
     }
@@ -125,7 +134,7 @@ class DocumentResolver extends ModelResolver implements SubjectResolver
      *
      * @return DocumentResolver<bool>
      */
-    public static function isSharedPublished(string $id): self
+    protected static function scopeIsSharedPublished(string $id): self
     {
         return new self(static fn (JournalBuilder $query) => self::readIsSharedPublished($query, $id));
     }

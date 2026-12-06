@@ -48,7 +48,7 @@ trait QuestionAnswerNoticeResolverMakers
     /**
      * @return QuestionAnswerNoticeResolver<QuestionAnswerNotice> & RecordResolver<QuestionAnswerNotice>
      */
-    public static function oneById(string $id): QuestionAnswerNoticeResolver&RecordResolver
+    protected static function scopeOneById(string $id): QuestionAnswerNoticeResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait QuestionAnswerNoticeResolverMakers
     /**
      * @return QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>> & OptionResolver<QuestionAnswerNotice>
      */
-    public static function optionalById(string $id): QuestionAnswerNoticeResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): QuestionAnswerNoticeResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait QuestionAnswerNoticeResolverMakers
     /**
      * @return QuestionAnswerNoticeResolver<Collection<int, QuestionAnswerNotice>> & CollectionResolver<QuestionAnswerNotice>
      */
-    public static function manyById(string ...$ids): QuestionAnswerNoticeResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): QuestionAnswerNoticeResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait QuestionAnswerNoticeResolverMakers
     /**
      * @return QuestionAnswerNoticeResolver<LengthAwarePaginator<int, QuestionAnswerNotice>> & PaginatorResolver<QuestionAnswerNotice>
      */
-    public static function pageById(RecordPage $page, string ...$ids): QuestionAnswerNoticeResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): QuestionAnswerNoticeResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait QuestionAnswerNoticeResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(QuestionAnswerNotice::query());
+        $query = $this->queryAsAsked(QuestionAnswerNotice::query());
+
+        return ($this->read)($query);
     }
 }

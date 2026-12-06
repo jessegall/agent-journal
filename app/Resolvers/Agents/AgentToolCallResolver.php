@@ -11,9 +11,16 @@ use App\Projects\Exceptions\ModelMissing;
 use App\Resolvers\Agents\Generated\AgentToolCallResolverMakers;
 use App\Resolvers\Contracts\SubjectResolver;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The AgentToolCall records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -24,6 +31,15 @@ use Illuminate\Database\Eloquent\Collection;
  * @extends ModelResolver<T>
  *
  * @implements SubjectResolver<AgentToolCall>
+ *
+ * @method static AgentToolCallResolver<AgentToolCall> & RecordResolver<AgentToolCall> oneById(string $id)
+ * @method static AgentToolCallResolver<Option<AgentToolCall>> & OptionResolver<AgentToolCall> optionalById(string $id)
+ * @method static AgentToolCallResolver<Collection<int, AgentToolCall>> & CollectionResolver<AgentToolCall> manyById(string ...$ids)
+ * @method static AgentToolCallResolver<LengthAwarePaginator<int, AgentToolCall>> & PaginatorResolver<AgentToolCall> pageById(RecordPage $page, string ...$ids)
+ * @method static AgentToolCallResolver<Collection<int, AgentToolCall>> newestOf(ActorReference $agent)
+ * @method static AgentToolCallResolver<list<AgentToolCall>> newestOfDuring(ActorReference $agent, CarbonImmutable $from, CarbonImmutable $until)
+ * @method static AgentToolCallResolver<Collection<int, AgentToolCall>> pastLimitOf(ActorReference $agent)
+ * @method static AgentToolCallResolver<AgentToolCall> requiredOf(string $agentId, string $id)
  */
 class AgentToolCallResolver extends ModelResolver implements SubjectResolver
 {
@@ -37,7 +53,7 @@ class AgentToolCallResolver extends ModelResolver implements SubjectResolver
      *
      * @return AgentToolCallResolver<Collection<int, AgentToolCall>>
      */
-    public static function newestOf(ActorReference $agent): self
+    protected static function scopeNewestOf(ActorReference $agent): self
     {
         return new self(static fn (JournalBuilder $query) => self::readNewestOf($query, $agent));
     }
@@ -56,7 +72,7 @@ class AgentToolCallResolver extends ModelResolver implements SubjectResolver
      *
      * @return AgentToolCallResolver<list<AgentToolCall>>
      */
-    public static function newestOfDuring(ActorReference $agent, CarbonImmutable $from, CarbonImmutable $until): self
+    protected static function scopeNewestOfDuring(ActorReference $agent, CarbonImmutable $from, CarbonImmutable $until): self
     {
         return new self(static fn (JournalBuilder $query) => self::readNewestOfDuring($query, $agent, $from, $until));
     }
@@ -82,7 +98,7 @@ class AgentToolCallResolver extends ModelResolver implements SubjectResolver
      *
      * @return AgentToolCallResolver<Collection<int, AgentToolCall>>
      */
-    public static function pastLimitOf(ActorReference $agent): self
+    protected static function scopePastLimitOf(ActorReference $agent): self
     {
         return new self(static fn (JournalBuilder $query) => self::readPastLimitOf($query, $agent));
     }
@@ -101,7 +117,7 @@ class AgentToolCallResolver extends ModelResolver implements SubjectResolver
      *
      * @return AgentToolCallResolver<AgentToolCall>
      */
-    public static function requiredOf(string $agentId, string $id): self
+    protected static function scopeRequiredOf(string $agentId, string $id): self
     {
         return new self(static fn (JournalBuilder $query) => self::readRequiredOf($query, $agentId, $id));
     }

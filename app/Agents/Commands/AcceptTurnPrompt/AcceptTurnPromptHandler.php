@@ -43,7 +43,7 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
      */
     public function handle(AcceptTurnPromptCommand $command): Generator
     {
-        $foundTurn = $this->sessionTurnResolver->ofRequest($command->turnId)->optional()->resolve();
+        $foundTurn = $this->sessionTurnResolver->optionalById($command->turnId)->resolve();
 
         if ($foundTurn->isEmpty()) {
             return null;

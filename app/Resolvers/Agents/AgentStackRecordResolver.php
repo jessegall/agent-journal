@@ -18,6 +18,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -35,6 +36,20 @@ use PhpOption\Some;
  *
  * @implements SubjectResolver<AgentStackRecord>
  *
+ * @method static AgentStackRecordResolver<AgentStackRecord> & RecordResolver<AgentStackRecord> oneById(string $id)
+ * @method static AgentStackRecordResolver<Option<AgentStackRecord>> & OptionResolver<AgentStackRecord> optionalById(string $id)
+ * @method static AgentStackRecordResolver<Collection<int, AgentStackRecord>> & CollectionResolver<AgentStackRecord> manyById(string ...$ids)
+ * @method static AgentStackRecordResolver<LengthAwarePaginator<int, AgentStackRecord>> & PaginatorResolver<AgentStackRecord> pageById(RecordPage $page, string ...$ids)
+ * @method static AgentStackRecordResolver<list<AgentStackRecord>> activeOfSessionsHolding(list<string> $ids, string $typeKey)
+ * @method static AgentStackRecordResolver<list<StackTarget>> targetsHolding(list<string> $typeKeys)
+ * @method static AgentStackRecordResolver<list<StackTarget>> targetsWithBottomOtherThan(string $typeKey)
+ * @method static AgentStackRecordResolver<AgentStackRecord> lockedFor(StackTarget $target)
+ * @method static AgentStackRecordResolver<AgentStackRecord> lockedAuthorizedFor(StackTarget $target)
+ * @method static AgentStackRecordResolver<list<AgentStackRecord>> lockedActiveOf(ActorReference $actor, list<string> $sessions)
+ * @method static AgentStackRecordResolver<Option<AgentStackRecord>> activeFor(StackTarget $target)
+ * @method static AgentStackRecordResolver<Option<AgentStackRecord>> lockedActiveAuthorizedFor(StackTarget $target)
+ * @method static AgentStackRecordResolver<AgentStackRecord> lockedForHold(StackTarget $target)
+ * @method static AgentStackRecordResolver<AgentStackRecord> lockedKeptAuthorizedFor(StackTarget $target)
  * @method static ScopedRecords<AgentStackRecord, AgentStackRecordResolver<AgentStackRecord> & RecordResolver<AgentStackRecord>, AgentStackRecordResolver<Option<AgentStackRecord>> & OptionResolver<AgentStackRecord>, AgentStackRecordResolver<Collection<int, AgentStackRecord>> & CollectionResolver<AgentStackRecord>, AgentStackRecordResolver<LengthAwarePaginator<int, AgentStackRecord>> & PaginatorResolver<AgentStackRecord>> authorizedFor(StackTarget $target)
  * @method static ScopedRecords<AgentStackRecord, AgentStackRecordResolver<AgentStackRecord> & RecordResolver<AgentStackRecord>, AgentStackRecordResolver<Option<AgentStackRecord>> & OptionResolver<AgentStackRecord>, AgentStackRecordResolver<Collection<int, AgentStackRecord>> & CollectionResolver<AgentStackRecord>, AgentStackRecordResolver<LengthAwarePaginator<int, AgentStackRecord>> & PaginatorResolver<AgentStackRecord>> tickingOpenFrom(string $stackId, int $limit)
  */
@@ -52,7 +67,7 @@ class AgentStackRecordResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return AgentStackRecordResolver<list<AgentStackRecord>>
      */
-    public static function activeOfSessionsHolding(array $ids, string $typeKey): self
+    protected static function scopeActiveOfSessionsHolding(array $ids, string $typeKey): self
     {
         return new self(static fn (JournalBuilder $query) => self::readActiveOfSessionsHolding($query, $ids, $typeKey));
     }
@@ -81,7 +96,7 @@ class AgentStackRecordResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $typeKeys
      * @return AgentStackRecordResolver<list<StackTarget>>
      */
-    public static function targetsHolding(array $typeKeys): self
+    protected static function scopeTargetsHolding(array $typeKeys): self
     {
         return new self(static fn (JournalBuilder $query) => self::readTargetsHolding($query, $typeKeys));
     }
@@ -112,7 +127,7 @@ class AgentStackRecordResolver extends ModelResolver implements SubjectResolver
      *
      * @return AgentStackRecordResolver<list<StackTarget>>
      */
-    public static function targetsWithBottomOtherThan(string $typeKey): self
+    protected static function scopeTargetsWithBottomOtherThan(string $typeKey): self
     {
         return new self(static fn (JournalBuilder $query) => self::readTargetsWithBottomOtherThan($query, $typeKey));
     }
@@ -141,7 +156,7 @@ class AgentStackRecordResolver extends ModelResolver implements SubjectResolver
      *
      * @return AgentStackRecordResolver<AgentStackRecord>
      */
-    public static function lockedFor(StackTarget $target): self
+    protected static function scopeLockedFor(StackTarget $target): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLockedFor($query, $target));
     }
@@ -166,7 +181,7 @@ class AgentStackRecordResolver extends ModelResolver implements SubjectResolver
      *
      * @return AgentStackRecordResolver<AgentStackRecord>
      */
-    public static function lockedAuthorizedFor(StackTarget $target): self
+    protected static function scopeLockedAuthorizedFor(StackTarget $target): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLockedAuthorizedFor($query, $target));
     }
@@ -191,7 +206,7 @@ class AgentStackRecordResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $sessions
      * @return AgentStackRecordResolver<list<AgentStackRecord>>
      */
-    public static function lockedActiveOf(ActorReference $actor, array $sessions): self
+    protected static function scopeLockedActiveOf(ActorReference $actor, array $sessions): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLockedActiveOf($query, $actor, $sessions));
     }
@@ -219,7 +234,7 @@ class AgentStackRecordResolver extends ModelResolver implements SubjectResolver
      *
      * @return AgentStackRecordResolver<Option<AgentStackRecord>>
      */
-    public static function activeFor(StackTarget $target): self
+    protected static function scopeActiveFor(StackTarget $target): self
     {
         return new self(static fn (JournalBuilder $query) => self::readActiveFor($query, $target));
     }
@@ -244,7 +259,7 @@ class AgentStackRecordResolver extends ModelResolver implements SubjectResolver
      *
      * @return AgentStackRecordResolver<Option<AgentStackRecord>>
      */
-    public static function lockedActiveAuthorizedFor(StackTarget $target): self
+    protected static function scopeLockedActiveAuthorizedFor(StackTarget $target): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLockedActiveAuthorizedFor($query, $target));
     }
@@ -269,7 +284,7 @@ class AgentStackRecordResolver extends ModelResolver implements SubjectResolver
      *
      * @return AgentStackRecordResolver<AgentStackRecord>
      */
-    public static function lockedForHold(StackTarget $target): self
+    protected static function scopeLockedForHold(StackTarget $target): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLockedForHold($query, $target));
     }
@@ -279,7 +294,7 @@ class AgentStackRecordResolver extends ModelResolver implements SubjectResolver
      *
      * @return AgentStackRecordResolver<AgentStackRecord>
      */
-    public static function lockedKeptAuthorizedFor(StackTarget $target): self
+    protected static function scopeLockedKeptAuthorizedFor(StackTarget $target): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLockedKeptAuthorizedFor($query, $target));
     }

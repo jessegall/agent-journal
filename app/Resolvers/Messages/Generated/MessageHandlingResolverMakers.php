@@ -48,7 +48,7 @@ trait MessageHandlingResolverMakers
     /**
      * @return MessageHandlingResolver<MessageHandling> & RecordResolver<MessageHandling>
      */
-    public static function oneById(string $id): MessageHandlingResolver&RecordResolver
+    protected static function scopeOneById(string $id): MessageHandlingResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait MessageHandlingResolverMakers
     /**
      * @return MessageHandlingResolver<Option<MessageHandling>> & OptionResolver<MessageHandling>
      */
-    public static function optionalById(string $id): MessageHandlingResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): MessageHandlingResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait MessageHandlingResolverMakers
     /**
      * @return MessageHandlingResolver<Collection<int, MessageHandling>> & CollectionResolver<MessageHandling>
      */
-    public static function manyById(string ...$ids): MessageHandlingResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): MessageHandlingResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait MessageHandlingResolverMakers
     /**
      * @return MessageHandlingResolver<LengthAwarePaginator<int, MessageHandling>> & PaginatorResolver<MessageHandling>
      */
-    public static function pageById(RecordPage $page, string ...$ids): MessageHandlingResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): MessageHandlingResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait MessageHandlingResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(MessageHandling::query());
+        $query = $this->queryAsAsked(MessageHandling::query());
+
+        return ($this->read)($query);
     }
 }

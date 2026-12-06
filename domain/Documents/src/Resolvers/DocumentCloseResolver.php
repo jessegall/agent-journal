@@ -11,6 +11,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Documents\Models\DocumentClose;
 use Domain\Documents\Resolvers\Generated\DocumentCloseResolverMakers;
@@ -28,6 +29,10 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<DocumentClose>
  *
+ * @method static DocumentCloseResolver<DocumentClose> & RecordResolver<DocumentClose> oneById(string $id)
+ * @method static DocumentCloseResolver<Option<DocumentClose>> & OptionResolver<DocumentClose> optionalById(string $id)
+ * @method static DocumentCloseResolver<Collection<int, DocumentClose>> & CollectionResolver<DocumentClose> manyById(string ...$ids)
+ * @method static DocumentCloseResolver<LengthAwarePaginator<int, DocumentClose>> & PaginatorResolver<DocumentClose> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<DocumentClose, DocumentCloseResolver<DocumentClose> & RecordResolver<DocumentClose>, DocumentCloseResolver<Option<DocumentClose>> & OptionResolver<DocumentClose>, DocumentCloseResolver<Collection<int, DocumentClose>> & CollectionResolver<DocumentClose>, DocumentCloseResolver<LengthAwarePaginator<int, DocumentClose>> & PaginatorResolver<DocumentClose>> lastClosedFirstOf(string $documentId)
  * @method static ScopedRecords<DocumentClose, DocumentCloseResolver<DocumentClose> & RecordResolver<DocumentClose>, DocumentCloseResolver<Option<DocumentClose>> & OptionResolver<DocumentClose>, DocumentCloseResolver<Collection<int, DocumentClose>> & CollectionResolver<DocumentClose>, DocumentCloseResolver<LengthAwarePaginator<int, DocumentClose>> & PaginatorResolver<DocumentClose>> withToken(string $documentId, string $token)
  */

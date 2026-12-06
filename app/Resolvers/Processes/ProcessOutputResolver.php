@@ -13,6 +13,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -28,9 +29,14 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<ProcessOutput>
  *
+ * @method static ProcessOutputResolver<ProcessOutput> & RecordResolver<ProcessOutput> oneById(string $id)
+ * @method static ProcessOutputResolver<Option<ProcessOutput>> & OptionResolver<ProcessOutput> optionalById(string $id)
+ * @method static ProcessOutputResolver<Collection<int, ProcessOutput>> & CollectionResolver<ProcessOutput> manyById(string ...$ids)
+ * @method static ProcessOutputResolver<LengthAwarePaginator<int, ProcessOutput>> & PaginatorResolver<ProcessOutput> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<ProcessOutput, ProcessOutputResolver<ProcessOutput> & RecordResolver<ProcessOutput>, ProcessOutputResolver<Option<ProcessOutput>> & OptionResolver<ProcessOutput>, ProcessOutputResolver<Collection<int, ProcessOutput>> & CollectionResolver<ProcessOutput>, ProcessOutputResolver<LengthAwarePaginator<int, ProcessOutput>> & PaginatorResolver<ProcessOutput>> ofRun(string $runId)
  * @method static ScopedRecords<ProcessOutput, ProcessOutputResolver<ProcessOutput> & RecordResolver<ProcessOutput>, ProcessOutputResolver<Option<ProcessOutput>> & OptionResolver<ProcessOutput>, ProcessOutputResolver<Collection<int, ProcessOutput>> & CollectionResolver<ProcessOutput>, ProcessOutputResolver<LengthAwarePaginator<int, ProcessOutput>> & PaginatorResolver<ProcessOutput>> newestOfActor(string $actorId)
  * @method static ScopedRecords<ProcessOutput, ProcessOutputResolver<ProcessOutput> & RecordResolver<ProcessOutput>, ProcessOutputResolver<Option<ProcessOutput>> & OptionResolver<ProcessOutput>, ProcessOutputResolver<Collection<int, ProcessOutput>> & CollectionResolver<ProcessOutput>, ProcessOutputResolver<LengthAwarePaginator<int, ProcessOutput>> & PaginatorResolver<ProcessOutput>> byNumber(int $number)
+ * @method static ProcessOutputResolver<bool> hasMovedOnFor(string $runId)
  */
 class ProcessOutputResolver extends ModelResolver implements SubjectResolver
 {
@@ -77,7 +83,7 @@ class ProcessOutputResolver extends ModelResolver implements SubjectResolver
      *
      * @return ProcessOutputResolver<bool>
      */
-    public static function hasMovedOnFor(string $runId): self
+    protected static function scopeHasMovedOnFor(string $runId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readHasMovedOnFor($query, $runId));
     }

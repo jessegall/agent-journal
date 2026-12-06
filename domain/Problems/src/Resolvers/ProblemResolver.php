@@ -12,6 +12,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Problems\Data\ProblemSubject;
 use Domain\Problems\Enums\ProblemStatus;
@@ -31,7 +32,15 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<Problem>
  *
+ * @method static ProblemResolver<Problem> & RecordResolver<Problem> oneById(string $id)
+ * @method static ProblemResolver<Option<Problem>> & OptionResolver<Problem> optionalById(string $id)
+ * @method static ProblemResolver<Collection<int, Problem>> & CollectionResolver<Problem> manyById(string ...$ids)
+ * @method static ProblemResolver<LengthAwarePaginator<int, Problem>> & PaginatorResolver<Problem> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<Problem, ProblemResolver<Problem> & RecordResolver<Problem>, ProblemResolver<Option<Problem>> & OptionResolver<Problem>, ProblemResolver<Collection<int, Problem>> & CollectionResolver<Problem>, ProblemResolver<LengthAwarePaginator<int, Problem>> & PaginatorResolver<Problem>> active(ProblemSubject $subject)
+ * @method static ProblemResolver<bool> isHandoffMessage(ActorReference $reader, string $messageId)
+ * @method static ProblemResolver<int> countClosedAs(ProblemStatus $status)
+ * @method static ProblemResolver<int> countHiddenFrom(ActorReference $owner)
+ * @method static ProblemResolver<list<string>> activeKeysAmong(list<string> $keys)
  */
 class ProblemResolver extends ModelResolver implements SubjectResolver
 {
@@ -55,7 +64,7 @@ class ProblemResolver extends ModelResolver implements SubjectResolver
      *
      * @return ProblemResolver<bool>
      */
-    public static function isHandoffMessage(ActorReference $reader, string $messageId): self
+    protected static function scopeIsHandoffMessage(ActorReference $reader, string $messageId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readIsHandoffMessage($query, $reader, $messageId));
     }
@@ -73,7 +82,7 @@ class ProblemResolver extends ModelResolver implements SubjectResolver
      *
      * @return ProblemResolver<int>
      */
-    public static function countClosedAs(ProblemStatus $status): self
+    protected static function scopeCountClosedAs(ProblemStatus $status): self
     {
         return new self(static fn (JournalBuilder $query) => self::readCountClosedAs($query, $status));
     }
@@ -91,7 +100,7 @@ class ProblemResolver extends ModelResolver implements SubjectResolver
      *
      * @return ProblemResolver<int>
      */
-    public static function countHiddenFrom(ActorReference $owner): self
+    protected static function scopeCountHiddenFrom(ActorReference $owner): self
     {
         return new self(static fn (JournalBuilder $query) => self::readCountHiddenFrom($query, $owner));
     }
@@ -110,7 +119,7 @@ class ProblemResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $keys
      * @return ProblemResolver<list<string>>
      */
-    public static function activeKeysAmong(array $keys): self
+    protected static function scopeActiveKeysAmong(array $keys): self
     {
         return new self(static fn (JournalBuilder $query) => self::readActiveKeysAmong($query, $keys));
     }

@@ -20,6 +20,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -35,10 +36,15 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<StopCheck>
  *
+ * @method static StopCheckResolver<StopCheck> & RecordResolver<StopCheck> oneById(string $id)
+ * @method static StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck> optionalById(string $id)
+ * @method static StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck> manyById(string ...$ids)
+ * @method static StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>> passedUncertified(int $limit)
  * @method static ScopedRecords<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>> openedFor(StopIdentity $stop)
  * @method static ScopedRecords<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>> ofStop(StopIdentity $stop)
- * @method static ScopedRecords<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>> withResults(string $attemptId)
+ * @method static StopCheckResolver<ActorReference> agentOf(StopCheckReference $attempt)
+ * @method static ScopedRecords<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>> withIdAndResults(string $attemptId)
  */
 class StopCheckResolver extends ModelResolver implements SubjectResolver
 {
@@ -91,7 +97,7 @@ class StopCheckResolver extends ModelResolver implements SubjectResolver
      *
      * @return StopCheckResolver<ActorReference>
      */
-    public static function agentOf(StopCheckReference $attempt): self
+    protected static function scopeAgentOf(StopCheckReference $attempt): self
     {
         return new self(static fn (JournalBuilder $query) => self::readAgentOf($query, $attempt));
     }
@@ -112,7 +118,7 @@ class StopCheckResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>>
      */
-    protected static function scopeWithResults(string $attemptId): ScopedRecords
+    protected static function scopeWithIdAndResults(string $attemptId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withResults()->whereKey($attemptId));
     }

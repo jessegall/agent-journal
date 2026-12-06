@@ -48,7 +48,7 @@ trait RecordSettlementResolverMakers
     /**
      * @return RecordSettlementResolver<RecordSettlement> & RecordResolver<RecordSettlement>
      */
-    public static function oneById(string $id): RecordSettlementResolver&RecordResolver
+    protected static function scopeOneById(string $id): RecordSettlementResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait RecordSettlementResolverMakers
     /**
      * @return RecordSettlementResolver<Option<RecordSettlement>> & OptionResolver<RecordSettlement>
      */
-    public static function optionalById(string $id): RecordSettlementResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): RecordSettlementResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait RecordSettlementResolverMakers
     /**
      * @return RecordSettlementResolver<Collection<int, RecordSettlement>> & CollectionResolver<RecordSettlement>
      */
-    public static function manyById(string ...$ids): RecordSettlementResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): RecordSettlementResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait RecordSettlementResolverMakers
     /**
      * @return RecordSettlementResolver<LengthAwarePaginator<int, RecordSettlement>> & PaginatorResolver<RecordSettlement>
      */
-    public static function pageById(RecordPage $page, string ...$ids): RecordSettlementResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): RecordSettlementResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait RecordSettlementResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(RecordSettlement::query());
+        $query = $this->queryAsAsked(RecordSettlement::query());
+
+        return ($this->read)($query);
     }
 }

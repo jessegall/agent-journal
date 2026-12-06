@@ -11,6 +11,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Documents\Models\RecordSettlement;
 use Domain\Documents\Resolvers\Generated\RecordSettlementResolverMakers;
@@ -28,6 +29,10 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<RecordSettlement>
  *
+ * @method static RecordSettlementResolver<RecordSettlement> & RecordResolver<RecordSettlement> oneById(string $id)
+ * @method static RecordSettlementResolver<Option<RecordSettlement>> & OptionResolver<RecordSettlement> optionalById(string $id)
+ * @method static RecordSettlementResolver<Collection<int, RecordSettlement>> & CollectionResolver<RecordSettlement> manyById(string ...$ids)
+ * @method static RecordSettlementResolver<LengthAwarePaginator<int, RecordSettlement>> & PaginatorResolver<RecordSettlement> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<RecordSettlement, RecordSettlementResolver<RecordSettlement> & RecordResolver<RecordSettlement>, RecordSettlementResolver<Option<RecordSettlement>> & OptionResolver<RecordSettlement>, RecordSettlementResolver<Collection<int, RecordSettlement>> & CollectionResolver<RecordSettlement>, RecordSettlementResolver<LengthAwarePaginator<int, RecordSettlement>> & PaginatorResolver<RecordSettlement>> onRecord(string $type, string $id)
  */
 class RecordSettlementResolver extends ModelResolver implements SubjectResolver

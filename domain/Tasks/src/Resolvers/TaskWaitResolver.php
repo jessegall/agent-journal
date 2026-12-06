@@ -11,6 +11,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Tasks\Models\TaskWait;
 use Domain\Tasks\Resolvers\Generated\TaskWaitResolverMakers;
@@ -28,10 +29,17 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<TaskWait>
  *
+ * @method static TaskWaitResolver<TaskWait> & RecordResolver<TaskWait> oneById(string $id)
+ * @method static TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait> optionalById(string $id)
+ * @method static TaskWaitResolver<Collection<int, TaskWait>> & CollectionResolver<TaskWait> manyById(string ...$ids)
+ * @method static TaskWaitResolver<LengthAwarePaginator<int, TaskWait>> & PaginatorResolver<TaskWait> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<TaskWait, TaskWaitResolver<TaskWait> & RecordResolver<TaskWait>, TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait>, TaskWaitResolver<Collection<int, TaskWait>> & CollectionResolver<TaskWait>, TaskWaitResolver<LengthAwarePaginator<int, TaskWait>> & PaginatorResolver<TaskWait>> waitsOf(string $dependentId, int $limit)
  * @method static ScopedRecords<TaskWait, TaskWaitResolver<TaskWait> & RecordResolver<TaskWait>, TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait>, TaskWaitResolver<Collection<int, TaskWait>> & CollectionResolver<TaskWait>, TaskWaitResolver<LengthAwarePaginator<int, TaskWait>> & PaginatorResolver<TaskWait>> holdersOf(string $prerequisiteId, int $limit)
  * @method static ScopedRecords<TaskWait, TaskWaitResolver<TaskWait> & RecordResolver<TaskWait>, TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait>, TaskWaitResolver<Collection<int, TaskWait>> & CollectionResolver<TaskWait>, TaskWaitResolver<LengthAwarePaginator<int, TaskWait>> & PaginatorResolver<TaskWait>> waitsOfTasks(list<string> $dependentIds)
  * @method static ScopedRecords<TaskWait, TaskWaitResolver<TaskWait> & RecordResolver<TaskWait>, TaskWaitResolver<Option<TaskWait>> & OptionResolver<TaskWait>, TaskWaitResolver<Collection<int, TaskWait>> & CollectionResolver<TaskWait>, TaskWaitResolver<LengthAwarePaginator<int, TaskWait>> & PaginatorResolver<TaskWait>> between(string $dependentId, string $prerequisiteId)
+ * @method static TaskWaitResolver<list<string>> prerequisiteIdsOf(list<string> $dependentIds, int $limit)
+ * @method static TaskWaitResolver<list<string>> dependentIdsAmong(list<string> $ids)
+ * @method static TaskWaitResolver<list<TaskWait>> within(list<string> $ids)
  */
 class TaskWaitResolver extends ModelResolver implements SubjectResolver
 {
@@ -95,7 +103,7 @@ class TaskWaitResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $dependentIds
      * @return TaskWaitResolver<list<string>>
      */
-    public static function prerequisiteIdsOf(array $dependentIds, int $limit): self
+    protected static function scopePrerequisiteIdsOf(array $dependentIds, int $limit): self
     {
         return new self(
             static fn (JournalBuilder $query) => self::readPrerequisiteIdsOf($query, $dependentIds, $limit),
@@ -126,7 +134,7 @@ class TaskWaitResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return TaskWaitResolver<list<string>>
      */
-    public static function dependentIdsAmong(array $ids): self
+    protected static function scopeDependentIdsAmong(array $ids): self
     {
         return new self(static fn (JournalBuilder $query) => self::readDependentIdsAmong($query, $ids));
     }
@@ -154,7 +162,7 @@ class TaskWaitResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return TaskWaitResolver<list<TaskWait>>
      */
-    public static function within(array $ids): self
+    protected static function scopeWithin(array $ids): self
     {
         return new self(static fn (JournalBuilder $query) => self::readWithin($query, $ids));
     }

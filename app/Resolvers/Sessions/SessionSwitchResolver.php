@@ -14,6 +14,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -29,6 +30,10 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<SessionSwitch>
  *
+ * @method static SessionSwitchResolver<SessionSwitch> & RecordResolver<SessionSwitch> oneById(string $id)
+ * @method static SessionSwitchResolver<Option<SessionSwitch>> & OptionResolver<SessionSwitch> optionalById(string $id)
+ * @method static SessionSwitchResolver<Collection<int, SessionSwitch>> & CollectionResolver<SessionSwitch> manyById(string ...$ids)
+ * @method static SessionSwitchResolver<LengthAwarePaginator<int, SessionSwitch>> & PaginatorResolver<SessionSwitch> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<SessionSwitch, SessionSwitchResolver<SessionSwitch> & RecordResolver<SessionSwitch>, SessionSwitchResolver<Option<SessionSwitch>> & OptionResolver<SessionSwitch>, SessionSwitchResolver<Collection<int, SessionSwitch>> & CollectionResolver<SessionSwitch>, SessionSwitchResolver<LengthAwarePaginator<int, SessionSwitch>> & PaginatorResolver<SessionSwitch>> for(AgentSession $session)
  */
 class SessionSwitchResolver extends ModelResolver implements SubjectResolver

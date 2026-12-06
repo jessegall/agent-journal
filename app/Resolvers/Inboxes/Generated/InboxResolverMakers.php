@@ -48,7 +48,7 @@ trait InboxResolverMakers
     /**
      * @return InboxResolver<Inbox> & RecordResolver<Inbox>
      */
-    public static function oneById(string $id): InboxResolver&RecordResolver
+    protected static function scopeOneById(string $id): InboxResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait InboxResolverMakers
     /**
      * @return InboxResolver<Option<Inbox>> & OptionResolver<Inbox>
      */
-    public static function optionalById(string $id): InboxResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): InboxResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait InboxResolverMakers
     /**
      * @return InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>
      */
-    public static function manyById(string ...$ids): InboxResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): InboxResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait InboxResolverMakers
     /**
      * @return InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>
      */
-    public static function pageById(RecordPage $page, string ...$ids): InboxResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): InboxResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait InboxResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(Inbox::query());
+        $query = $this->queryAsAsked(Inbox::query());
+
+        return ($this->read)($query);
     }
 }

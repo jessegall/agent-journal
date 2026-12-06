@@ -14,6 +14,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -29,6 +30,10 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<OutputAssessment>
  *
+ * @method static OutputAssessmentResolver<OutputAssessment> & RecordResolver<OutputAssessment> oneById(string $id)
+ * @method static OutputAssessmentResolver<Option<OutputAssessment>> & OptionResolver<OutputAssessment> optionalById(string $id)
+ * @method static OutputAssessmentResolver<Collection<int, OutputAssessment>> & CollectionResolver<OutputAssessment> manyById(string ...$ids)
+ * @method static OutputAssessmentResolver<LengthAwarePaginator<int, OutputAssessment>> & PaginatorResolver<OutputAssessment> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<OutputAssessment, OutputAssessmentResolver<OutputAssessment> & RecordResolver<OutputAssessment>, OutputAssessmentResolver<Option<OutputAssessment>> & OptionResolver<OutputAssessment>, OutputAssessmentResolver<Collection<int, OutputAssessment>> & CollectionResolver<OutputAssessment>, OutputAssessmentResolver<LengthAwarePaginator<int, OutputAssessment>> & PaginatorResolver<OutputAssessment>> latestOf(SegmentRun $segment)
  */
 class OutputAssessmentResolver extends ModelResolver implements SubjectResolver

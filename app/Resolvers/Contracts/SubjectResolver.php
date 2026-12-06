@@ -14,41 +14,13 @@ use App\Support\Resolver\RecordPage;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * A model's subject resolver, which offers every way of reading its records: one, optional, many and page, each by id
- * and in a scope.
+ * A model's subject resolver, which reads its records in a scope: one, optional, many and page. Its makers, by id
+ * included, are called by name and read the records a scope picks out.
  *
  * @template M of Model
  */
 interface SubjectResolver
 {
-    /**
-     * The record of the id; a missing one is refused by name.
-     *
-     * @return RecordResolver<M>
-     */
-    public static function oneById(string $id): RecordResolver;
-
-    /**
-     * The record of the id, or none.
-     *
-     * @return OptionResolver<M>
-     */
-    public static function optionalById(string $id): OptionResolver;
-
-    /**
-     * Every record of the ids, in key order; a missing one is refused by name.
-     *
-     * @return CollectionResolver<M>
-     */
-    public static function manyById(string ...$ids): CollectionResolver;
-
-    /**
-     * One page of the records of the ids; a missing one is refused by name.
-     *
-     * @return PaginatorResolver<M>
-     */
-    public static function pageById(RecordPage $page, string ...$ids): PaginatorResolver;
-
     /**
      * The first record of the scope; an empty scope is refused by name.
      *

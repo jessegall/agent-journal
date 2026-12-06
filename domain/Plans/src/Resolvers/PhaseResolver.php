@@ -13,6 +13,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Resolvers\Generated\PhaseResolverMakers;
@@ -31,11 +32,18 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<Phase>
  *
+ * @method static PhaseResolver<Phase> & RecordResolver<Phase> oneById(string $id)
+ * @method static PhaseResolver<Option<Phase>> & OptionResolver<Phase> optionalById(string $id)
+ * @method static PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase> manyById(string ...$ids)
+ * @method static PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>> numberedInPlanId(string $planId, int $number)
+ * @method static PhaseResolver<array<string, int>> currentNumbersOf(list<string> $planIds)
+ * @method static PhaseResolver<EloquentCollection<int, Phase>> headingsIn(string $planId, int $after, int $limit)
  * @method static ScopedRecords<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>> holdingTask(string $taskId)
  * @method static ScopedRecords<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>> ofPlanByNumber(string $planId)
  * @method static ScopedRecords<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>> keyShared(string $id)
- * @method static ScopedRecords<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>> titlesOfPlans(list<string> $planIds)
+ * @method static PhaseResolver<list<string>> existingIdsAmong(list<string> $ids)
+ * @method static ScopedRecords<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>> titlesOfPlans(list<string> $ids)
  */
 class PhaseResolver extends ModelResolver implements SubjectResolver
 {
@@ -64,7 +72,7 @@ class PhaseResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $planIds
      * @return PhaseResolver<array<string, int>>
      */
-    public static function currentNumbersOf(array $planIds): self
+    protected static function scopeCurrentNumbersOf(array $planIds): self
     {
         return new self(static fn (JournalBuilder $query) => self::readCurrentNumbersOf($query, $planIds));
     }
@@ -91,7 +99,7 @@ class PhaseResolver extends ModelResolver implements SubjectResolver
      *
      * @return PhaseResolver<EloquentCollection<int, Phase>>
      */
-    public static function headingsIn(string $planId, int $after, int $limit): self
+    protected static function scopeHeadingsIn(string $planId, int $after, int $limit): self
     {
         return new self(static fn (JournalBuilder $query) => self::readHeadingsIn($query, $planId, $after, $limit));
     }
@@ -145,7 +153,7 @@ class PhaseResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return PhaseResolver<list<string>>
      */
-    public static function existingIdsAmong(array $ids): self
+    protected static function scopeExistingIdsAmong(array $ids): self
     {
         return new self(static fn (JournalBuilder $query) => self::readExistingIdsAmong($query, $ids));
     }

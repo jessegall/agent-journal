@@ -11,6 +11,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Sequences\Exceptions\SequenceMissing;
 use Domain\Sequences\Models\Sequence;
@@ -29,6 +30,10 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<Sequence>
  *
+ * @method static SequenceResolver<Sequence> & RecordResolver<Sequence> oneById(string $id)
+ * @method static SequenceResolver<Option<Sequence>> & OptionResolver<Sequence> optionalById(string $id)
+ * @method static SequenceResolver<Collection<int, Sequence>> & CollectionResolver<Sequence> manyById(string ...$ids)
+ * @method static SequenceResolver<LengthAwarePaginator<int, Sequence>> & PaginatorResolver<Sequence> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<Sequence, SequenceResolver<Sequence> & RecordResolver<Sequence>, SequenceResolver<Option<Sequence>> & OptionResolver<Sequence>, SequenceResolver<Collection<int, Sequence>> & CollectionResolver<Sequence>, SequenceResolver<LengthAwarePaginator<int, Sequence>> & PaginatorResolver<Sequence>> byId(string $id)
  */
 class SequenceResolver extends ModelResolver implements SubjectResolver

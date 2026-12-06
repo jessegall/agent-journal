@@ -16,6 +16,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -31,8 +32,13 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<ReaderPosition>
  *
- * @method static ScopedRecords<ReaderPosition, ReaderPositionResolver<ReaderPosition> & RecordResolver<ReaderPosition>, ReaderPositionResolver<Option<ReaderPosition>> & OptionResolver<ReaderPosition>, ReaderPositionResolver<Collection<int, ReaderPosition>> & CollectionResolver<ReaderPosition>, ReaderPositionResolver<LengthAwarePaginator<int, ReaderPosition>> & PaginatorResolver<ReaderPosition>> newestOfSegment(string $segmentRunId)
- * @method static ScopedRecords<ReaderPosition, ReaderPositionResolver<ReaderPosition> & RecordResolver<ReaderPosition>, ReaderPositionResolver<Option<ReaderPosition>> & OptionResolver<ReaderPosition>, ReaderPositionResolver<Collection<int, ReaderPosition>> & CollectionResolver<ReaderPosition>, ReaderPositionResolver<LengthAwarePaginator<int, ReaderPosition>> & PaginatorResolver<ReaderPosition>> liveOfSegment(string $segmentRunId)
+ * @method static ReaderPositionResolver<ReaderPosition> & RecordResolver<ReaderPosition> oneById(string $id)
+ * @method static ReaderPositionResolver<Option<ReaderPosition>> & OptionResolver<ReaderPosition> optionalById(string $id)
+ * @method static ReaderPositionResolver<Collection<int, ReaderPosition>> & CollectionResolver<ReaderPosition> manyById(string ...$ids)
+ * @method static ReaderPositionResolver<LengthAwarePaginator<int, ReaderPosition>> & PaginatorResolver<ReaderPosition> pageById(RecordPage $page, string ...$ids)
+ * @method static ReaderPositionResolver<ReaderPosition> forPurpose(SegmentRun $segment, ReaderRevision $revision, PositionPurpose $purpose)
+ * @method static ScopedRecords<ReaderPosition, ReaderPositionResolver<ReaderPosition> & RecordResolver<ReaderPosition>, ReaderPositionResolver<Option<ReaderPosition>> & OptionResolver<ReaderPosition>, ReaderPositionResolver<Collection<int, ReaderPosition>> & CollectionResolver<ReaderPosition>, ReaderPositionResolver<LengthAwarePaginator<int, ReaderPosition>> & PaginatorResolver<ReaderPosition>> newestOfSegment(string $runId)
+ * @method static ScopedRecords<ReaderPosition, ReaderPositionResolver<ReaderPosition> & RecordResolver<ReaderPosition>, ReaderPositionResolver<Option<ReaderPosition>> & OptionResolver<ReaderPosition>, ReaderPositionResolver<Collection<int, ReaderPosition>> & CollectionResolver<ReaderPosition>, ReaderPositionResolver<LengthAwarePaginator<int, ReaderPosition>> & PaginatorResolver<ReaderPosition>> liveOfSegment(string $runId)
  */
 class ReaderPositionResolver extends ModelResolver implements SubjectResolver
 {
@@ -46,7 +52,7 @@ class ReaderPositionResolver extends ModelResolver implements SubjectResolver
      *
      * @return ReaderPositionResolver<ReaderPosition>
      */
-    public static function forPurpose(SegmentRun $segment, ReaderRevision $revision, PositionPurpose $purpose): self
+    protected static function scopeForPurpose(SegmentRun $segment, ReaderRevision $revision, PositionPurpose $purpose): self
     {
         return new self(static fn (JournalBuilder $query) => $query->forPurpose($segment, $revision, $purpose)->sole());
     }

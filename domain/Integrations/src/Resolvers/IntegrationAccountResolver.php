@@ -12,6 +12,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -30,6 +31,10 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<IntegrationAccount>
  *
+ * @method static IntegrationAccountResolver<IntegrationAccount> & RecordResolver<IntegrationAccount> oneById(string $id)
+ * @method static IntegrationAccountResolver<Option<IntegrationAccount>> & OptionResolver<IntegrationAccount> optionalById(string $id)
+ * @method static IntegrationAccountResolver<Collection<int, IntegrationAccount>> & CollectionResolver<IntegrationAccount> manyById(string ...$ids)
+ * @method static IntegrationAccountResolver<LengthAwarePaginator<int, IntegrationAccount>> & PaginatorResolver<IntegrationAccount> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<IntegrationAccount, IntegrationAccountResolver<IntegrationAccount> & RecordResolver<IntegrationAccount>, IntegrationAccountResolver<Option<IntegrationAccount>> & OptionResolver<IntegrationAccount>, IntegrationAccountResolver<Collection<int, IntegrationAccount>> & CollectionResolver<IntegrationAccount>, IntegrationAccountResolver<LengthAwarePaginator<int, IntegrationAccount>> & PaginatorResolver<IntegrationAccount>> githubOf(ActorReference $owner)
  */
 class IntegrationAccountResolver extends ModelResolver implements SubjectResolver

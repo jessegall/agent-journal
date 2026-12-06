@@ -29,7 +29,7 @@ final readonly class SetDefaultShareGatewayHandler extends SharingCommandHandler
     {
         $this->policy->assertEditor($command->dispatchedBy());
         ShareInstallation::create();
-        $configuration = $this->shareGatewayConfigurationResolver->usable($command->configurationId)->one()->resolve();
+        $configuration = $this->shareGatewayConfigurationResolver->enabledWithId($command->configurationId)->one()->resolve();
         $setupCheck = $this->gateways->setupCheckOf($configuration);
 
         if (! $setupCheck->isComplete()) {

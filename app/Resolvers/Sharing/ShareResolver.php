@@ -18,6 +18,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -34,12 +35,28 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<Share>
  *
+ * @method static ShareResolver<Share> & RecordResolver<Share> oneById(string $id)
+ * @method static ShareResolver<Option<Share>> & OptionResolver<Share> optionalById(string $id)
+ * @method static ShareResolver<Collection<int, Share>> & CollectionResolver<Share> manyById(string ...$ids)
+ * @method static ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>> pastDeadline(int $most)
  * @method static ScopedRecords<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>> proposal(string $id)
  * @method static ScopedRecords<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>> liveFor(RecordIdentity $root)
  * @method static ScopedRecords<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>> listPage(ShareListFilters $filters, int $records)
  * @method static ScopedRecords<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>> byId(string $id)
  * @method static ScopedRecords<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>> grantedBy(string $ownerUserId, string $id)
+ * @method static ShareResolver<list<string>> reopenableConfigurations()
+ * @method static ShareResolver<bool> hasAnyLiveOn(string $configurationId)
+ * @method static ShareResolver<int> proposedCount()
+ * @method static ShareResolver<list<Share>> proposedBy(ActorReference $requester)
+ * @method static ShareResolver<int> liveCount()
+ * @method static ShareResolver<list<Share>> openProposalsFor(RecordIdentity $root)
+ * @method static ShareResolver<Option<Share>> forTokenDigest(string $digest)
+ * @method static ShareResolver<list<Share>> lockedAwaitingGatewayOf(string $configurationId)
+ * @method static ShareResolver<list<Share>> lockedOpenOf(string $configurationId)
+ * @method static ShareResolver<list<Share>> lockedPendingOf(string $configurationId)
+ * @method static ShareResolver<array<string, int>> liveScopeVersions(list<string> $ids)
+ * @method static ShareResolver<list<Share>> openOf(string $configurationId)
  */
 class ShareResolver extends ModelResolver implements SubjectResolver
 {
@@ -125,7 +142,7 @@ class ShareResolver extends ModelResolver implements SubjectResolver
      *
      * @return ShareResolver<list<string>>
      */
-    public static function reopenableConfigurations(): self
+    protected static function scopeReopenableConfigurations(): self
     {
         return new self(static fn (JournalBuilder $query) => self::readReopenableConfigurations($query));
     }
@@ -154,7 +171,7 @@ class ShareResolver extends ModelResolver implements SubjectResolver
      *
      * @return ShareResolver<bool>
      */
-    public static function hasAnyLiveOn(string $configurationId): self
+    protected static function scopeHasAnyLiveOn(string $configurationId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readHasAnyLiveOn($query, $configurationId));
     }
@@ -172,7 +189,7 @@ class ShareResolver extends ModelResolver implements SubjectResolver
      *
      * @return ShareResolver<int>
      */
-    public static function proposedCount(): self
+    protected static function scopeProposedCount(): self
     {
         return new self(static fn (JournalBuilder $query) => self::readProposedCount($query));
     }
@@ -190,7 +207,7 @@ class ShareResolver extends ModelResolver implements SubjectResolver
      *
      * @return ShareResolver<list<Share>>
      */
-    public static function proposedBy(ActorReference $requester): self
+    protected static function scopeProposedBy(ActorReference $requester): self
     {
         return new self(static fn (JournalBuilder $query) => self::readProposedBy($query, $requester));
     }
@@ -212,7 +229,7 @@ class ShareResolver extends ModelResolver implements SubjectResolver
      *
      * @return ShareResolver<int>
      */
-    public static function liveCount(): self
+    protected static function scopeLiveCount(): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLiveCount($query));
     }
@@ -230,7 +247,7 @@ class ShareResolver extends ModelResolver implements SubjectResolver
      *
      * @return ShareResolver<list<Share>>
      */
-    public static function openProposalsFor(RecordIdentity $root): self
+    protected static function scopeOpenProposalsFor(RecordIdentity $root): self
     {
         return new self(static fn (JournalBuilder $query) => self::readOpenProposalsFor($query, $root));
     }
@@ -252,7 +269,7 @@ class ShareResolver extends ModelResolver implements SubjectResolver
      *
      * @return ShareResolver<Option<Share>>
      */
-    public static function forTokenDigest(string $digest): self
+    protected static function scopeForTokenDigest(string $digest): self
     {
         return new self(static fn (JournalBuilder $query) => self::readForTokenDigest($query, $digest));
     }
@@ -280,7 +297,7 @@ class ShareResolver extends ModelResolver implements SubjectResolver
      *
      * @return ShareResolver<list<Share>>
      */
-    public static function lockedAwaitingGatewayOf(string $configurationId): self
+    protected static function scopeLockedAwaitingGatewayOf(string $configurationId): self
     {
         return new self(
             static fn (JournalBuilder $query) => self::readLockedAwaitingGatewayOf($query, $configurationId),
@@ -308,7 +325,7 @@ class ShareResolver extends ModelResolver implements SubjectResolver
      *
      * @return ShareResolver<list<Share>>
      */
-    public static function lockedOpenOf(string $configurationId): self
+    protected static function scopeLockedOpenOf(string $configurationId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLockedOpenOf($query, $configurationId));
     }
@@ -334,7 +351,7 @@ class ShareResolver extends ModelResolver implements SubjectResolver
      *
      * @return ShareResolver<list<Share>>
      */
-    public static function lockedPendingOf(string $configurationId): self
+    protected static function scopeLockedPendingOf(string $configurationId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLockedPendingOf($query, $configurationId));
     }
@@ -361,7 +378,7 @@ class ShareResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return ShareResolver<array<string, int>>
      */
-    public static function liveScopeVersions(array $ids): self
+    protected static function scopeLiveScopeVersions(array $ids): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLiveScopeVersions($query, $ids));
     }
@@ -384,7 +401,7 @@ class ShareResolver extends ModelResolver implements SubjectResolver
      *
      * @return ShareResolver<list<Share>>
      */
-    public static function openOf(string $configurationId): self
+    protected static function scopeOpenOf(string $configurationId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readOpenOf($query, $configurationId));
     }

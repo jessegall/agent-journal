@@ -48,7 +48,7 @@ trait EvidencePermitResolverMakers
     /**
      * @return EvidencePermitResolver<EvidencePermit> & RecordResolver<EvidencePermit>
      */
-    public static function oneById(string $id): EvidencePermitResolver&RecordResolver
+    protected static function scopeOneById(string $id): EvidencePermitResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait EvidencePermitResolverMakers
     /**
      * @return EvidencePermitResolver<Option<EvidencePermit>> & OptionResolver<EvidencePermit>
      */
-    public static function optionalById(string $id): EvidencePermitResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): EvidencePermitResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait EvidencePermitResolverMakers
     /**
      * @return EvidencePermitResolver<Collection<int, EvidencePermit>> & CollectionResolver<EvidencePermit>
      */
-    public static function manyById(string ...$ids): EvidencePermitResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): EvidencePermitResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait EvidencePermitResolverMakers
     /**
      * @return EvidencePermitResolver<LengthAwarePaginator<int, EvidencePermit>> & PaginatorResolver<EvidencePermit>
      */
-    public static function pageById(RecordPage $page, string ...$ids): EvidencePermitResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): EvidencePermitResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait EvidencePermitResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(EvidencePermit::query());
+        $query = $this->queryAsAsked(EvidencePermit::query());
+
+        return ($this->read)($query);
     }
 }

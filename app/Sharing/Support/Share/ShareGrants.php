@@ -134,7 +134,7 @@ final readonly class ShareGrants
         $configurationId = $this->sharePreviewResolver->of($previewId)->one()->resolve()->share_gateway_configuration_id;
 
         ShareInstallation::create();
-        $configuration = $this->shareGatewayConfigurationResolver->usable($configurationId)->one()->resolve();
+        $configuration = $this->shareGatewayConfigurationResolver->enabledWithId($configurationId)->one()->resolve();
         $preview = $this->sharePreviewResolver->for($previewId)->locked()->one()->resolve();
         $candidates = $this->scope->discover($preview->root, ShareBudget::forPreview($this->meter));
         $selection = $preview->consumeFor($owner->actorId(), $previewDigest, $candidates, $configuration);

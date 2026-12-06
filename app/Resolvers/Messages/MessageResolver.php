@@ -17,6 +17,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -35,13 +36,30 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<Message>
  *
+ * @method static MessageResolver<Message> & RecordResolver<Message> oneById(string $id)
+ * @method static MessageResolver<Option<Message>> & OptionResolver<Message> optionalById(string $id)
+ * @method static MessageResolver<Collection<int, Message>> & CollectionResolver<Message> manyById(string ...$ids)
+ * @method static MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>> sentBetween(CarbonImmutable $from, CarbonImmutable $until, int $limit)
  * @method static ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>> unreadIn(string $inboxId, MessageParticipant $reader, int $limit)
  * @method static ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>> unreadPage(string $inboxId, MessageParticipant $reader, list<string> $ids)
  * @method static ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>> grantedReply(MessageParticipant $reader, string $inboxId, string $messageId)
+ * @method static MessageResolver<Message> withId(string $id)
+ * @method static MessageResolver<bool> isInInboxQuery(string $id, Builder<*> $inboxes)
+ * @method static MessageResolver<bool> isRepliedBy(string $inboxId, int $number, MessageParticipant $sender)
+ * @method static MessageResolver<array<string, int>> unreadCountsIn(list<string> $inboxIds, MessageParticipant $reader)
+ * @method static MessageResolver<list<string>> unreadInboxIds(MessageParticipant $reader, string|null $after, int $limit)
+ * @method static MessageResolver<list<Message>> grantedReplyPage(MessageParticipant $reader, ReplyRecoveryCursor|null $after, int $limit)
+ * @method static MessageResolver<int> countUnreadIn(string $inboxId, MessageParticipant $reader)
+ * @method static MessageResolver<EloquentCollection<int, Message>> awaitingFor(MessageParticipant $reader, string $turnId, int $limit)
+ * @method static MessageResolver<EloquentCollection<int, Message>> lockedInIdOrder(EloquentCollection<int, Message> $messages)
  * @method static ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>> numberedIn(string $inboxId, int $number)
+ * @method static MessageResolver<bool> isUnreadBy(MessageParticipant $reader, string $messageId)
+ * @method static MessageResolver<int> unreadCountOf(MessageParticipant $reader)
  * @method static ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>> inInboxesOfAmong(ActorReference $actor, list<string> $ids)
  * @method static ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>> inInboxWithId(string $inboxId, string $id)
+ * @method static MessageResolver<EloquentCollection<int, Message>> unreadBy(MessageParticipant $reader, int $limit)
+ * @method static MessageResolver<list<string>> idsRepliedToByOthers(MessageParticipant $reader, list<string> $ids)
  */
 class MessageResolver extends ModelResolver implements SubjectResolver
 {
@@ -109,7 +127,7 @@ class MessageResolver extends ModelResolver implements SubjectResolver
      *
      * @return MessageResolver<Message>
      */
-    public static function withId(string $id): self
+    protected static function scopeWithId(string $id): self
     {
         return new self(static fn (JournalBuilder $query) => self::readWithId($query, $id));
     }
@@ -128,7 +146,7 @@ class MessageResolver extends ModelResolver implements SubjectResolver
      * @param Builder<*> $inboxes
      * @return MessageResolver<bool>
      */
-    public static function isInInboxQuery(string $id, Builder $inboxes): self
+    protected static function scopeIsInInboxQuery(string $id, Builder $inboxes): self
     {
         return new self(static fn (JournalBuilder $query) => self::readIsInInboxQuery($query, $id, $inboxes));
     }
@@ -147,7 +165,7 @@ class MessageResolver extends ModelResolver implements SubjectResolver
      *
      * @return MessageResolver<bool>
      */
-    public static function isRepliedBy(string $inboxId, int $number, MessageParticipant $sender): self
+    protected static function scopeIsRepliedBy(string $inboxId, int $number, MessageParticipant $sender): self
     {
         return new self(static fn (JournalBuilder $query) => self::readIsRepliedBy($query, $inboxId, $number, $sender));
     }
@@ -170,7 +188,7 @@ class MessageResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $inboxIds
      * @return MessageResolver<array<string, int>>
      */
-    public static function unreadCountsIn(array $inboxIds, MessageParticipant $reader): self
+    protected static function scopeUnreadCountsIn(array $inboxIds, MessageParticipant $reader): self
     {
         return new self(static fn (JournalBuilder $query) => self::readUnreadCountsIn($query, $inboxIds, $reader));
     }
@@ -198,7 +216,7 @@ class MessageResolver extends ModelResolver implements SubjectResolver
      *
      * @return MessageResolver<list<string>>
      */
-    public static function unreadInboxIds(MessageParticipant $reader, string|null $after, int $limit): self
+    protected static function scopeUnreadInboxIds(MessageParticipant $reader, string|null $after, int $limit): self
     {
         return new self(static fn (JournalBuilder $query) => self::readUnreadInboxIds($query, $reader, $after, $limit));
     }
@@ -224,7 +242,7 @@ class MessageResolver extends ModelResolver implements SubjectResolver
      *
      * @return MessageResolver<list<Message>>
      */
-    public static function grantedReplyPage(
+    protected static function scopeGrantedReplyPage(
         MessageParticipant $reader,
         ReplyRecoveryCursor|null $after,
         int $limit,
@@ -252,7 +270,7 @@ class MessageResolver extends ModelResolver implements SubjectResolver
      *
      * @return MessageResolver<int>
      */
-    public static function countUnreadIn(string $inboxId, MessageParticipant $reader): self
+    protected static function scopeCountUnreadIn(string $inboxId, MessageParticipant $reader): self
     {
         return new self(static fn (JournalBuilder $query) => self::readCountUnreadIn($query, $inboxId, $reader));
     }
@@ -270,7 +288,7 @@ class MessageResolver extends ModelResolver implements SubjectResolver
      *
      * @return MessageResolver<EloquentCollection<int, Message>>
      */
-    public static function awaitingFor(MessageParticipant $reader, string $turnId, int $limit): self
+    protected static function scopeAwaitingFor(MessageParticipant $reader, string $turnId, int $limit): self
     {
         return new self(static fn (JournalBuilder $query) => self::readAwaitingFor($query, $reader, $turnId, $limit));
     }
@@ -295,7 +313,7 @@ class MessageResolver extends ModelResolver implements SubjectResolver
      * @param  EloquentCollection<int, Message>  $messages
      * @return MessageResolver<EloquentCollection<int, Message>>
      */
-    public static function lockedInIdOrder(EloquentCollection $messages): self
+    protected static function scopeLockedInIdOrder(EloquentCollection $messages): self
     {
         return new self(
             static fn (JournalBuilder $query) => $query->locked()->whereKey($messages->modelKeys())->inIdOrder()->get(['id']),
@@ -317,7 +335,7 @@ class MessageResolver extends ModelResolver implements SubjectResolver
      *
      * @return MessageResolver<bool>
      */
-    public static function isUnreadBy(MessageParticipant $reader, string $messageId): self
+    protected static function scopeIsUnreadBy(MessageParticipant $reader, string $messageId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readIsUnreadBy($query, $reader, $messageId));
     }
@@ -335,7 +353,7 @@ class MessageResolver extends ModelResolver implements SubjectResolver
      *
      * @return MessageResolver<int>
      */
-    public static function unreadCountOf(MessageParticipant $reader): self
+    protected static function scopeUnreadCountOf(MessageParticipant $reader): self
     {
         return new self(static fn (JournalBuilder $query) => self::readUnreadCountOf($query, $reader));
     }
@@ -374,7 +392,7 @@ class MessageResolver extends ModelResolver implements SubjectResolver
      *
      * @return MessageResolver<EloquentCollection<int, Message>>
      */
-    public static function unreadBy(MessageParticipant $reader, int $limit): self
+    protected static function scopeUnreadBy(MessageParticipant $reader, int $limit): self
     {
         return new self(static fn (JournalBuilder $query) => self::readUnreadBy($query, $reader, $limit));
     }
@@ -397,7 +415,7 @@ class MessageResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return MessageResolver<list<string>>
      */
-    public static function idsRepliedToByOthers(MessageParticipant $reader, array $ids): self
+    protected static function scopeIdsRepliedToByOthers(MessageParticipant $reader, array $ids): self
     {
         return new self(
             static fn (JournalBuilder $query) => self::readIdsRepliedToByOthers($query, $reader, $ids),

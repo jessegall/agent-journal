@@ -15,6 +15,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -31,8 +32,14 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<RunOutcome>
  *
+ * @method static RunOutcomeResolver<RunOutcome> & RecordResolver<RunOutcome> oneById(string $id)
+ * @method static RunOutcomeResolver<Option<RunOutcome>> & OptionResolver<RunOutcome> optionalById(string $id)
+ * @method static RunOutcomeResolver<Collection<int, RunOutcome>> & CollectionResolver<RunOutcome> manyById(string ...$ids)
+ * @method static RunOutcomeResolver<LengthAwarePaginator<int, RunOutcome>> & PaginatorResolver<RunOutcome> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<RunOutcome, RunOutcomeResolver<RunOutcome> & RecordResolver<RunOutcome>, RunOutcomeResolver<Option<RunOutcome>> & OptionResolver<RunOutcome>, RunOutcomeResolver<Collection<int, RunOutcome>> & CollectionResolver<RunOutcome>, RunOutcomeResolver<LengthAwarePaginator<int, RunOutcome>> & PaginatorResolver<RunOutcome>> forRun(ProcessRun $run)
  * @method static ScopedRecords<RunOutcome, RunOutcomeResolver<RunOutcome> & RecordResolver<RunOutcome>, RunOutcomeResolver<Option<RunOutcome>> & OptionResolver<RunOutcome>, RunOutcomeResolver<Collection<int, RunOutcome>> & CollectionResolver<RunOutcome>, RunOutcomeResolver<LengthAwarePaginator<int, RunOutcome>> & PaginatorResolver<RunOutcome>> forAttempt(string $attemptId)
+ * @method static RunOutcomeResolver<int> versionOf(string $runId)
+ * @method static RunOutcomeResolver<CarbonImmutable|null> newestNumberedOfActor(string $actorId)
  */
 class RunOutcomeResolver extends ModelResolver implements SubjectResolver
 {
@@ -66,7 +73,7 @@ class RunOutcomeResolver extends ModelResolver implements SubjectResolver
      *
      * @return RunOutcomeResolver<int>
      */
-    public static function versionOf(string $runId): self
+    protected static function scopeVersionOf(string $runId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readVersionOf($query, $runId));
     }
@@ -84,7 +91,7 @@ class RunOutcomeResolver extends ModelResolver implements SubjectResolver
      *
      * @return RunOutcomeResolver<CarbonImmutable|null>
      */
-    public static function newestNumberedOfActor(string $actorId): self
+    protected static function scopeNewestNumberedOfActor(string $actorId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readNewestNumberedOfActor($query, $actorId));
     }

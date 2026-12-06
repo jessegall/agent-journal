@@ -13,6 +13,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -28,7 +29,12 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<AgentStartChoice>
  *
+ * @method static AgentStartChoiceResolver<AgentStartChoice> & RecordResolver<AgentStartChoice> oneById(string $id)
+ * @method static AgentStartChoiceResolver<Option<AgentStartChoice>> & OptionResolver<AgentStartChoice> optionalById(string $id)
+ * @method static AgentStartChoiceResolver<Collection<int, AgentStartChoice>> & CollectionResolver<AgentStartChoice> manyById(string ...$ids)
+ * @method static AgentStartChoiceResolver<LengthAwarePaginator<int, AgentStartChoice>> & PaginatorResolver<AgentStartChoice> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<AgentStartChoice, AgentStartChoiceResolver<AgentStartChoice> & RecordResolver<AgentStartChoice>, AgentStartChoiceResolver<Option<AgentStartChoice>> & OptionResolver<AgentStartChoice>, AgentStartChoiceResolver<Collection<int, AgentStartChoice>> & CollectionResolver<AgentStartChoice>, AgentStartChoiceResolver<LengthAwarePaginator<int, AgentStartChoice>> & PaginatorResolver<AgentStartChoice>> for(string $agentId)
+ * @method static AgentStartChoiceResolver<array<string, AgentStartChoice>> forAgents(array<int, int|string> $ids)
  */
 class AgentStartChoiceResolver extends ModelResolver implements SubjectResolver
 {
@@ -53,7 +59,7 @@ class AgentStartChoiceResolver extends ModelResolver implements SubjectResolver
      * @param  array<int, int|string>  $ids
      * @return AgentStartChoiceResolver<array<string, AgentStartChoice>>
      */
-    public static function forAgents(array $ids): self
+    protected static function scopeForAgents(array $ids): self
     {
         return new self(static fn (JournalBuilder $query) => self::readForAgents($query, $ids));
     }

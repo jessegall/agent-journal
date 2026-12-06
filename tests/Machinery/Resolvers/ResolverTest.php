@@ -7,8 +7,10 @@ namespace Tests\Machinery\Resolvers;
 use App\Access\Models\User;
 use App\Projects\Exceptions\ModelMissing;
 use App\Support\Resolver\Attributes\Resolver;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
+use Tests\Fixtures\Resolvers\LockedUserReader;
 use Tests\Fixtures\Resolvers\SignedInUserGreeting;
 use Tests\Fixtures\Resolvers\UserOfRoute;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -47,6 +49,24 @@ final class ResolverTest extends TestCase
         $this->withoutExceptionHandling();
         $this->expectException(ModelMissing::class);
         $this->get("/resolver-fixture/users/{$missingId}");
+    }
+
+    public function test_a_locked_parameter_reads_by_id_and_by_scope_under_a_lock(): void
+    {
+        $owner = User::factory()->create();
+        $reader = $this->app->make(LockedUserReader::class);
+        DB::enableQueryLog();
+
+        $reader->userWithId($owner->id);
+        $reader->userWithEmail($owner->email);
+
+        $reads = array_column(DB::getQueryLog(), 'query');
+        $this->assertCount(2, array_filter($reads, self::isLockedRead(...)));
+    }
+
+    private static function isLockedRead(string $query): bool
+    {
+        return str_contains($query, 'for update');
     }
 
     private static function nameOfRouteUser(UserOfRoute $reader): string

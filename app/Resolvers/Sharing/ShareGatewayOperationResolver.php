@@ -15,6 +15,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -30,9 +31,15 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<ShareGatewayOperation>
  *
+ * @method static ShareGatewayOperationResolver<ShareGatewayOperation> & RecordResolver<ShareGatewayOperation> oneById(string $id)
+ * @method static ShareGatewayOperationResolver<Option<ShareGatewayOperation>> & OptionResolver<ShareGatewayOperation> optionalById(string $id)
+ * @method static ShareGatewayOperationResolver<Collection<int, ShareGatewayOperation>> & CollectionResolver<ShareGatewayOperation> manyById(string ...$ids)
+ * @method static ShareGatewayOperationResolver<LengthAwarePaginator<int, ShareGatewayOperation>> & PaginatorResolver<ShareGatewayOperation> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<ShareGatewayOperation, ShareGatewayOperationResolver<ShareGatewayOperation> & RecordResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<Option<ShareGatewayOperation>> & OptionResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<Collection<int, ShareGatewayOperation>> & CollectionResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<LengthAwarePaginator<int, ShareGatewayOperation>> & PaginatorResolver<ShareGatewayOperation>> unfinishedOpensOf(string $configurationId)
  * @method static ScopedRecords<ShareGatewayOperation, ShareGatewayOperationResolver<ShareGatewayOperation> & RecordResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<Option<ShareGatewayOperation>> & OptionResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<Collection<int, ShareGatewayOperation>> & CollectionResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<LengthAwarePaginator<int, ShareGatewayOperation>> & PaginatorResolver<ShareGatewayOperation>> unfinishedClaimedByOtherThan(string $runId)
  * @method static ScopedRecords<ShareGatewayOperation, ShareGatewayOperationResolver<ShareGatewayOperation> & RecordResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<Option<ShareGatewayOperation>> & OptionResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<Collection<int, ShareGatewayOperation>> & CollectionResolver<ShareGatewayOperation>, ShareGatewayOperationResolver<LengthAwarePaginator<int, ShareGatewayOperation>> & PaginatorResolver<ShareGatewayOperation>> of(string $id)
+ * @method static ShareGatewayOperationResolver<Option<string>> nextClaimable()
+ * @method static ShareGatewayOperationResolver<list<string>> configurationsWaitingToOpen(list<string> $ids)
  */
 class ShareGatewayOperationResolver extends ModelResolver implements SubjectResolver
 {
@@ -81,7 +88,7 @@ class ShareGatewayOperationResolver extends ModelResolver implements SubjectReso
      *
      * @return ShareGatewayOperationResolver<Option<string>>
      */
-    public static function nextClaimable(): self
+    protected static function scopeNextClaimable(): self
     {
         return new self(static fn (JournalBuilder $query) => self::readNextClaimable($query));
     }
@@ -103,7 +110,7 @@ class ShareGatewayOperationResolver extends ModelResolver implements SubjectReso
      * @param  list<string>  $ids
      * @return ShareGatewayOperationResolver<list<string>>
      */
-    public static function configurationsWaitingToOpen(array $ids): self
+    protected static function scopeConfigurationsWaitingToOpen(array $ids): self
     {
         return new self(static fn (JournalBuilder $query) => self::readConfigurationsWaitingToOpen($query, $ids));
     }

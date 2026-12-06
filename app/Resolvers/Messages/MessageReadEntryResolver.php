@@ -17,6 +17,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -32,8 +33,14 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<MessageReadEntry>
  *
+ * @method static MessageReadEntryResolver<MessageReadEntry> & RecordResolver<MessageReadEntry> oneById(string $id)
+ * @method static MessageReadEntryResolver<Option<MessageReadEntry>> & OptionResolver<MessageReadEntry> optionalById(string $id)
+ * @method static MessageReadEntryResolver<Collection<int, MessageReadEntry>> & CollectionResolver<MessageReadEntry> manyById(string ...$ids)
+ * @method static MessageReadEntryResolver<LengthAwarePaginator<int, MessageReadEntry>> & PaginatorResolver<MessageReadEntry> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<MessageReadEntry, MessageReadEntryResolver<MessageReadEntry> & RecordResolver<MessageReadEntry>, MessageReadEntryResolver<Option<MessageReadEntry>> & OptionResolver<MessageReadEntry>, MessageReadEntryResolver<Collection<int, MessageReadEntry>> & CollectionResolver<MessageReadEntry>, MessageReadEntryResolver<LengthAwarePaginator<int, MessageReadEntry>> & PaginatorResolver<MessageReadEntry>> ofReader(Message $message, MessageSender&MessageReceiver $reader)
- * @method static ScopedRecords<MessageReadEntry, MessageReadEntryResolver<MessageReadEntry> & RecordResolver<MessageReadEntry>, MessageReadEntryResolver<Option<MessageReadEntry>> & OptionResolver<MessageReadEntry>, MessageReadEntryResolver<Collection<int, MessageReadEntry>> & CollectionResolver<MessageReadEntry>, MessageReadEntryResolver<LengthAwarePaginator<int, MessageReadEntry>> & PaginatorResolver<MessageReadEntry>> readersOfMessages(list<string> $messageIds)
+ * @method static MessageReadEntryResolver<list<string>> messageIdsReadBy(MessageParticipant $reader, list<string> $ids)
+ * @method static MessageReadEntryResolver<list<string>> messageIdsReadByOthers(MessageParticipant $reader, list<string> $ids)
+ * @method static ScopedRecords<MessageReadEntry, MessageReadEntryResolver<MessageReadEntry> & RecordResolver<MessageReadEntry>, MessageReadEntryResolver<Option<MessageReadEntry>> & OptionResolver<MessageReadEntry>, MessageReadEntryResolver<Collection<int, MessageReadEntry>> & CollectionResolver<MessageReadEntry>, MessageReadEntryResolver<LengthAwarePaginator<int, MessageReadEntry>> & PaginatorResolver<MessageReadEntry>> readersOfMessages(list<string> $ids)
  */
 class MessageReadEntryResolver extends ModelResolver implements SubjectResolver
 {
@@ -60,7 +67,7 @@ class MessageReadEntryResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return MessageReadEntryResolver<list<string>>
      */
-    public static function messageIdsReadBy(MessageParticipant $reader, array $ids): self
+    protected static function scopeMessageIdsReadBy(MessageParticipant $reader, array $ids): self
     {
         return new self(static fn (JournalBuilder $query) => self::readMessageIdsReadBy($query, $reader, $ids));
     }
@@ -86,7 +93,7 @@ class MessageReadEntryResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return MessageReadEntryResolver<list<string>>
      */
-    public static function messageIdsReadByOthers(MessageParticipant $reader, array $ids): self
+    protected static function scopeMessageIdsReadByOthers(MessageParticipant $reader, array $ids): self
     {
         return new self(
             static fn (JournalBuilder $query) => self::readMessageIdsReadByOthers($query, $reader, $ids),

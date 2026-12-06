@@ -11,6 +11,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Tasks\Models\TaskCheck;
 use Domain\Tasks\Resolvers\Generated\TaskCheckResolverMakers;
@@ -28,6 +29,10 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<TaskCheck>
  *
+ * @method static TaskCheckResolver<TaskCheck> & RecordResolver<TaskCheck> oneById(string $id)
+ * @method static TaskCheckResolver<Option<TaskCheck>> & OptionResolver<TaskCheck> optionalById(string $id)
+ * @method static TaskCheckResolver<Collection<int, TaskCheck>> & CollectionResolver<TaskCheck> manyById(string ...$ids)
+ * @method static TaskCheckResolver<LengthAwarePaginator<int, TaskCheck>> & PaginatorResolver<TaskCheck> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<TaskCheck, TaskCheckResolver<TaskCheck> & RecordResolver<TaskCheck>, TaskCheckResolver<Option<TaskCheck>> & OptionResolver<TaskCheck>, TaskCheckResolver<Collection<int, TaskCheck>> & CollectionResolver<TaskCheck>, TaskCheckResolver<LengthAwarePaginator<int, TaskCheck>> & PaginatorResolver<TaskCheck>> pageOf(string $taskId, string|null $afterId, int $limit)
  * @method static ScopedRecords<TaskCheck, TaskCheckResolver<TaskCheck> & RecordResolver<TaskCheck>, TaskCheckResolver<Option<TaskCheck>> & OptionResolver<TaskCheck>, TaskCheckResolver<Collection<int, TaskCheck>> & CollectionResolver<TaskCheck>, TaskCheckResolver<LengthAwarePaginator<int, TaskCheck>> & PaginatorResolver<TaskCheck>> forProcessRun(string $runId)
  */

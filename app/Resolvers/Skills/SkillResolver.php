@@ -15,6 +15,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -29,7 +30,13 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<Skill>
  *
+ * @method static SkillResolver<Skill> & RecordResolver<Skill> oneById(string $id)
+ * @method static SkillResolver<Option<Skill>> & OptionResolver<Skill> optionalById(string $id)
+ * @method static SkillResolver<Collection<int, Skill>> & CollectionResolver<Skill> manyById(string ...$ids)
+ * @method static SkillResolver<LengthAwarePaginator<int, Skill>> & PaginatorResolver<Skill> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<Skill, SkillResolver<Skill> & RecordResolver<Skill>, SkillResolver<Option<Skill>> & OptionResolver<Skill>, SkillResolver<Collection<int, Skill>> & CollectionResolver<Skill>, SkillResolver<LengthAwarePaginator<int, Skill>> & PaginatorResolver<Skill>> activeIn(string $environment, int $limit)
+ * @method static SkillResolver<bool> isKeyTaken(SkillKey $key)
+ * @method static SkillResolver<Skill> lockedVisible(string $skillId)
  * @method static ScopedRecords<Skill, SkillResolver<Skill> & RecordResolver<Skill>, SkillResolver<Option<Skill>> & OptionResolver<Skill>, SkillResolver<Collection<int, Skill>> & CollectionResolver<Skill>, SkillResolver<LengthAwarePaginator<int, Skill>> & PaginatorResolver<Skill>> numbered(int $number)
  */
 class SkillResolver extends ModelResolver implements SubjectResolver
@@ -58,7 +65,7 @@ class SkillResolver extends ModelResolver implements SubjectResolver
      *
      * @return SkillResolver<bool>
      */
-    public static function isKeyTaken(SkillKey $key): self
+    protected static function scopeIsKeyTaken(SkillKey $key): self
     {
         return new self(static fn (JournalBuilder $query) => self::readIsKeyTaken($query, $key));
     }
@@ -76,7 +83,7 @@ class SkillResolver extends ModelResolver implements SubjectResolver
      *
      * @return SkillResolver<Skill>
      */
-    public static function lockedVisible(string $skillId): self
+    protected static function scopeLockedVisible(string $skillId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLockedVisible($query, $skillId));
     }

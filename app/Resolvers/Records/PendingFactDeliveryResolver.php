@@ -8,8 +8,16 @@ use App\Records\Models\PendingFactDelivery;
 use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Records\Generated\PendingFactDeliveryResolverMakers;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use Carbon\CarbonImmutable;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The PendingFactDelivery records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -20,6 +28,12 @@ use Carbon\CarbonImmutable;
  * @extends ModelResolver<T>
  *
  * @implements SubjectResolver<PendingFactDelivery>
+ *
+ * @method static PendingFactDeliveryResolver<PendingFactDelivery> & RecordResolver<PendingFactDelivery> oneById(string $id)
+ * @method static PendingFactDeliveryResolver<Option<PendingFactDelivery>> & OptionResolver<PendingFactDelivery> optionalById(string $id)
+ * @method static PendingFactDeliveryResolver<Collection<int, PendingFactDelivery>> & CollectionResolver<PendingFactDelivery> manyById(string ...$ids)
+ * @method static PendingFactDeliveryResolver<LengthAwarePaginator<int, PendingFactDelivery>> & PaginatorResolver<PendingFactDelivery> pageById(RecordPage $page, string ...$ids)
+ * @method static PendingFactDeliveryResolver<list<PendingFactDelivery>> lockedDue(list<string>|null $ids, int $limit)
  */
 class PendingFactDeliveryResolver extends ModelResolver implements SubjectResolver
 {
@@ -34,7 +48,7 @@ class PendingFactDeliveryResolver extends ModelResolver implements SubjectResolv
      * @param  list<string>|null  $ids
      * @return PendingFactDeliveryResolver<list<PendingFactDelivery>>
      */
-    public static function lockedDue(array|null $ids, int $limit): self
+    protected static function scopeLockedDue(array|null $ids, int $limit): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLockedDue($query, $ids, $limit));
     }

@@ -13,6 +13,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -28,8 +29,13 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<InboxMemberSet>
  *
+ * @method static InboxMemberSetResolver<InboxMemberSet> & RecordResolver<InboxMemberSet> oneById(string $id)
+ * @method static InboxMemberSetResolver<Option<InboxMemberSet>> & OptionResolver<InboxMemberSet> optionalById(string $id)
+ * @method static InboxMemberSetResolver<Collection<int, InboxMemberSet>> & CollectionResolver<InboxMemberSet> manyById(string ...$ids)
+ * @method static InboxMemberSetResolver<LengthAwarePaginator<int, InboxMemberSet>> & PaginatorResolver<InboxMemberSet> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<InboxMemberSet, InboxMemberSetResolver<InboxMemberSet> & RecordResolver<InboxMemberSet>, InboxMemberSetResolver<Option<InboxMemberSet>> & OptionResolver<InboxMemberSet>, InboxMemberSetResolver<Collection<int, InboxMemberSet>> & CollectionResolver<InboxMemberSet>, InboxMemberSetResolver<LengthAwarePaginator<int, InboxMemberSet>> & PaginatorResolver<InboxMemberSet>> forInbox(string $inboxId)
  * @method static ScopedRecords<InboxMemberSet, InboxMemberSetResolver<InboxMemberSet> & RecordResolver<InboxMemberSet>, InboxMemberSetResolver<Option<InboxMemberSet>> & OptionResolver<InboxMemberSet>, InboxMemberSetResolver<Collection<int, InboxMemberSet>> & CollectionResolver<InboxMemberSet>, InboxMemberSetResolver<LengthAwarePaginator<int, InboxMemberSet>> & PaginatorResolver<InboxMemberSet>> all(string $memberKey)
+ * @method static InboxMemberSetResolver<bool> isHeld(string $memberKey)
  */
 class InboxMemberSetResolver extends ModelResolver implements SubjectResolver
 {
@@ -63,7 +69,7 @@ class InboxMemberSetResolver extends ModelResolver implements SubjectResolver
      *
      * @return InboxMemberSetResolver<bool>
      */
-    public static function isHeld(string $memberKey): self
+    protected static function scopeIsHeld(string $memberKey): self
     {
         return new self(static fn (JournalBuilder $query) => self::readIsHeld($query, $memberKey));
     }

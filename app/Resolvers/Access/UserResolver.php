@@ -13,6 +13,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -27,7 +28,15 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<User>
  *
+ * @method static UserResolver<User> & RecordResolver<User> oneById(string $id)
+ * @method static UserResolver<Option<User>> & OptionResolver<User> optionalById(string $id)
+ * @method static UserResolver<Collection<int, User>> & CollectionResolver<User> manyById(string ...$ids)
+ * @method static UserResolver<LengthAwarePaginator<int, User>> & PaginatorResolver<User> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<User, UserResolver<User> & RecordResolver<User>, UserResolver<Option<User>> & OptionResolver<User>, UserResolver<Collection<int, User>> & CollectionResolver<User>, UserResolver<LengthAwarePaginator<int, User>> & PaginatorResolver<User>> withEmail(string $email)
+ * @method static UserResolver<string|null> ownerIdFor(string $email)
+ * @method static UserResolver<list<string>> personalValues()
+ * @method static UserResolver<list<string>> enabledIds(int $limit)
+ * @method static UserResolver<bool> isEnabledUser(string $id)
  * @method static ScopedRecords<User, UserResolver<User> & RecordResolver<User>, UserResolver<Option<User>> & OptionResolver<User>, UserResolver<Collection<int, User>> & CollectionResolver<User>, UserResolver<LengthAwarePaginator<int, User>> & PaginatorResolver<User>> byIdAmong(list<string> $ids)
  */
 class UserResolver extends ModelResolver implements SubjectResolver
@@ -52,7 +61,7 @@ class UserResolver extends ModelResolver implements SubjectResolver
      *
      * @return UserResolver<string|null>
      */
-    public static function ownerIdFor(string $email): self
+    protected static function scopeOwnerIdFor(string $email): self
     {
         return new self(static fn (JournalBuilder $query) => self::readOwnerIdFor($query, $email));
     }
@@ -76,7 +85,7 @@ class UserResolver extends ModelResolver implements SubjectResolver
      *
      * @return UserResolver<list<string>>
      */
-    public static function personalValues(): self
+    protected static function scopePersonalValues(): self
     {
         return new self(static fn (JournalBuilder $query) => self::readPersonalValues($query));
     }
@@ -102,7 +111,7 @@ class UserResolver extends ModelResolver implements SubjectResolver
      *
      * @return UserResolver<list<string>>
      */
-    public static function enabledIds(int $limit): self
+    protected static function scopeEnabledIds(int $limit): self
     {
         return new self(static fn (JournalBuilder $query) => self::readEnabledIds($query, $limit));
     }
@@ -130,7 +139,7 @@ class UserResolver extends ModelResolver implements SubjectResolver
      *
      * @return UserResolver<bool>
      */
-    public static function isEnabledUser(string $id): self
+    protected static function scopeIsEnabledUser(string $id): self
     {
         return new self(static fn (JournalBuilder $query) => self::readIsEnabledUser($query, $id));
     }

@@ -48,7 +48,7 @@ trait NotificationScopeResolverMakers
     /**
      * @return NotificationScopeResolver<NotificationScope> & RecordResolver<NotificationScope>
      */
-    public static function oneById(string $id): NotificationScopeResolver&RecordResolver
+    protected static function scopeOneById(string $id): NotificationScopeResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait NotificationScopeResolverMakers
     /**
      * @return NotificationScopeResolver<Option<NotificationScope>> & OptionResolver<NotificationScope>
      */
-    public static function optionalById(string $id): NotificationScopeResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): NotificationScopeResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait NotificationScopeResolverMakers
     /**
      * @return NotificationScopeResolver<Collection<int, NotificationScope>> & CollectionResolver<NotificationScope>
      */
-    public static function manyById(string ...$ids): NotificationScopeResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): NotificationScopeResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait NotificationScopeResolverMakers
     /**
      * @return NotificationScopeResolver<LengthAwarePaginator<int, NotificationScope>> & PaginatorResolver<NotificationScope>
      */
-    public static function pageById(RecordPage $page, string ...$ids): NotificationScopeResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): NotificationScopeResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait NotificationScopeResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(NotificationScope::query());
+        $query = $this->queryAsAsked(NotificationScope::query());
+
+        return ($this->read)($query);
     }
 }

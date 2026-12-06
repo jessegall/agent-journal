@@ -9,9 +9,18 @@ use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\Permissions;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\ScopedRecords;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use PhpOption\Option;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\ClassMethod;
@@ -31,6 +40,21 @@ final class MakeResolverCommand extends Command
     private const string MAKERS_STUB = 'stubs/resolver-makers.stub';
 
     private const string DOMAIN_PREFIX = 'Domain\\';
+
+    /**
+     * The classes a scope maker's method line names.
+     */
+    private const array DOC_IMPORTS = [
+        ScopedRecords::class,
+        RecordResolver::class,
+        OptionResolver::class,
+        CollectionResolver::class,
+        PaginatorResolver::class,
+        Option::class,
+        Collection::class,
+        LengthAwarePaginator::class,
+        RecordPage::class,
+    ];
 
     protected $signature = 'make:resolver {model : The model class, such as App\Access\Models\User}';
 
@@ -82,7 +106,8 @@ final class MakeResolverCommand extends Command
             return;
         }
 
-        $files->write($path, $this->fromStub($files, self::STUB, $model));
+        $resolver = $this->fromStub($files, self::STUB, $model);
+        $files->write($path, $this->withMakerDocs($resolver, $model));
         $this->info("Wrote {$this->pathOf($model)}.");
     }
 
@@ -177,16 +202,31 @@ final class MakeResolverCommand extends Command
         $class = class_basename($model).'Resolver';
         $docStart = (int) strrpos(Str::before($resolver, "class {$class} "), '/**');
         $docEnd = (int) strpos($resolver, " */\n", $docStart);
-        $kept = (string) preg_replace('/^ \* @method (?:static )?ScopedRecords<[^\n]*\n/m', '', substr($resolver, 0, $docEnd));
-        $lines = array_map(fn (array $maker) => self::makerDocOf($model, $maker), $this->scopeMakersIn($resolver));
+        $kept = (string) preg_replace('/^ \* @method static [^\n]*\n/m', '', substr($resolver, 0, $docEnd));
+        $makers = [...self::idMakersOf($model), ...$this->scopeMakersIn($resolver)];
+        $lines = array_map(fn (array $maker) => self::makerDocOf($model, $maker), $makers);
+        $documented = $kept.implode('', $lines).substr($resolver, $docEnd);
 
-        return $kept.implode('', $lines).substr($resolver, $docEnd);
+        return self::withImports($documented, self::DOC_IMPORTS);
+    }
+
+    /**
+     * The resolver with a use line for each class it does not import yet.
+     *
+     * @param  list<class-string>  $classes
+     */
+    private static function withImports(string $resolver, array $classes): string
+    {
+        $missing = array_filter($classes, fn (string $class) => ! str_contains($resolver, "\nuse {$class};\n"));
+        $lines = array_map(fn (string $class) => "use {$class};\n", $missing);
+
+        return Str::replaceFirst("\nuse ", "\n".implode('', $lines).'use ', $resolver);
     }
 
     /**
      * Each scope maker the resolver declares: its name as called, and its parameters as written.
      *
-     * @return list<array{name: string, parameters: string}>
+     * @return list<array{name: string, parameters: string, answers: string}>
      */
     private function scopeMakersIn(string $resolver): array
     {
@@ -203,15 +243,40 @@ final class MakeResolverCommand extends Command
     }
 
     /**
-     * @return array{name: string, parameters: string}
+     * The generated makers of one record, an option, a collection and a page by id, with what each answers.
+     *
+     * @param  class-string  $model
+     * @return list<array{name: string, parameters: string, answers: string}>
+     */
+    private static function idMakersOf(string $model): array
+    {
+        $subject = class_basename($model);
+        $resolver = $subject.'Resolver';
+
+        return [
+            ['name' => 'oneById', 'parameters' => 'string $id', 'answers' => "{$resolver}<{$subject}> & RecordResolver<{$subject}>"],
+            ['name' => 'optionalById', 'parameters' => 'string $id', 'answers' => "{$resolver}<Option<{$subject}>> & OptionResolver<{$subject}>"],
+            ['name' => 'manyById', 'parameters' => 'string ...$ids', 'answers' => "{$resolver}<Collection<int, {$subject}>> & CollectionResolver<{$subject}>"],
+            ['name' => 'pageById', 'parameters' => 'RecordPage $page, string ...$ids', 'answers' => "{$resolver}<LengthAwarePaginator<int, {$subject}>> & PaginatorResolver<{$subject}>"],
+        ];
+    }
+
+    /**
+     * A maker as its method line names it: its name as called, its parameters as written, and what it answers: the
+     * type its doc comment returns, or none for a maker of scoped records.
+     *
+     * @return array{name: string, parameters: string, answers: string}
      */
     private static function makerOf(ClassMethod $method): array
     {
         $documented = self::documentedTypesOf($method);
         $parameters = array_map(fn (Param $parameter) => self::parameterOf($parameter, $documented), $method->params);
         $name = lcfirst(Str::after($method->name->toString(), 'scope'));
+        $comment = (string) $method->getDocComment()?->getText();
+        $answers = preg_match('/@return\s+(.+?)\s*$/m', $comment, $found) === 1 ? $found[1] : '';
+        $scoped = str_starts_with($answers, 'ScopedRecords<') ? '' : $answers;
 
-        return ['name' => $name, 'parameters' => implode(', ', $parameters)];
+        return ['name' => $name, 'parameters' => implode(', ', $parameters), 'answers' => $scoped];
     }
 
     /**
@@ -248,10 +313,14 @@ final class MakeResolverCommand extends Command
 
     /**
      * @param  class-string  $model
-     * @param  array{name: string, parameters: string}  $maker
+     * @param  array{name: string, parameters: string, answers: string}  $maker
      */
     private static function makerDocOf(string $model, array $maker): string
     {
+        if ($maker['answers'] !== '') {
+            return " * @method static {$maker['answers']} {$maker['name']}({$maker['parameters']})\n";
+        }
+
         $subject = class_basename($model);
         $resolver = $subject.'Resolver';
         $answers = implode(', ', [

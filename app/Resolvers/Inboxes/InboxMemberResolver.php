@@ -16,6 +16,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -31,8 +32,20 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<InboxMember>
  *
+ * @method static InboxMemberResolver<InboxMember> & RecordResolver<InboxMember> oneById(string $id)
+ * @method static InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember> optionalById(string $id)
+ * @method static InboxMemberResolver<Collection<int, InboxMember>> & CollectionResolver<InboxMember> manyById(string ...$ids)
+ * @method static InboxMemberResolver<LengthAwarePaginator<int, InboxMember>> & PaginatorResolver<InboxMember> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<InboxMember, InboxMemberResolver<InboxMember> & RecordResolver<InboxMember>, InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember>, InboxMemberResolver<Collection<int, InboxMember>> & CollectionResolver<InboxMember>, InboxMemberResolver<LengthAwarePaginator<int, InboxMember>> & PaginatorResolver<InboxMember>> activeOf(string $inboxId, ActorReference $actor)
  * @method static ScopedRecords<InboxMember, InboxMemberResolver<InboxMember> & RecordResolver<InboxMember>, InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember>, InboxMemberResolver<Collection<int, InboxMember>> & CollectionResolver<InboxMember>, InboxMemberResolver<LengthAwarePaginator<int, InboxMember>> & PaginatorResolver<InboxMember>> active(string $inboxId, ActorReference $actor)
+ * @method static InboxMemberResolver<list<string>> activeIdsAmong(list<string> $ids)
+ * @method static InboxMemberResolver<list<string>> attachedInboxIdsAmong(ActorReference $actor, list<string> $ids)
+ * @method static InboxMemberResolver<list<ActorReference>> activeActorsOf(string $inboxId)
+ * @method static InboxMemberResolver<list<ActorReference>> attachedTo(list<string> $ids, class-string<StoredActor> $actorClass)
+ * @method static InboxMemberResolver<bool> isAttached(string $inboxId, ActorReference $actor)
+ * @method static InboxMemberResolver<bool> hasActiveUserIn(string $inboxId)
+ * @method static InboxMemberResolver<list<string>> activeInboxIdsOf(ActorReference $actor)
+ * @method static InboxMemberResolver<list<string>> activeInboxIdsAmong(ActorReference $actor, list<string> $ids)
  */
 class InboxMemberResolver extends ModelResolver implements SubjectResolver
 {
@@ -67,7 +80,7 @@ class InboxMemberResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return InboxMemberResolver<list<string>>
      */
-    public static function activeIdsAmong(array $ids): self
+    protected static function scopeActiveIdsAmong(array $ids): self
     {
         return new self(static fn (JournalBuilder $query) => self::readActiveIdsAmong($query, $ids));
     }
@@ -92,7 +105,7 @@ class InboxMemberResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return InboxMemberResolver<list<string>>
      */
-    public static function attachedInboxIdsAmong(ActorReference $actor, array $ids): self
+    protected static function scopeAttachedInboxIdsAmong(ActorReference $actor, array $ids): self
     {
         return new self(static fn (JournalBuilder $query) => self::readAttachedInboxIdsAmong($query, $actor, $ids));
     }
@@ -116,7 +129,7 @@ class InboxMemberResolver extends ModelResolver implements SubjectResolver
      *
      * @return InboxMemberResolver<list<ActorReference>>
      */
-    public static function activeActorsOf(string $inboxId): self
+    protected static function scopeActiveActorsOf(string $inboxId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readActiveActorsOf($query, $inboxId));
     }
@@ -143,7 +156,7 @@ class InboxMemberResolver extends ModelResolver implements SubjectResolver
      * @param  class-string<StoredActor>  $actorClass
      * @return InboxMemberResolver<list<ActorReference>>
      */
-    public static function attachedTo(array $ids, string $actorClass): self
+    protected static function scopeAttachedTo(array $ids, string $actorClass): self
     {
         return new self(static fn (JournalBuilder $query) => self::readAttachedTo($query, $ids, $actorClass));
     }
@@ -177,7 +190,7 @@ class InboxMemberResolver extends ModelResolver implements SubjectResolver
      *
      * @return InboxMemberResolver<bool>
      */
-    public static function isAttached(string $inboxId, ActorReference $actor): self
+    protected static function scopeIsAttached(string $inboxId, ActorReference $actor): self
     {
         return new self(static fn (JournalBuilder $query) => self::readIsAttached($query, $inboxId, $actor));
     }
@@ -195,7 +208,7 @@ class InboxMemberResolver extends ModelResolver implements SubjectResolver
      *
      * @return InboxMemberResolver<bool>
      */
-    public static function hasActiveUserIn(string $inboxId): self
+    protected static function scopeHasActiveUserIn(string $inboxId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readHasActiveUserIn($query, $inboxId));
     }
@@ -213,7 +226,7 @@ class InboxMemberResolver extends ModelResolver implements SubjectResolver
      *
      * @return InboxMemberResolver<list<string>>
      */
-    public static function activeInboxIdsOf(ActorReference $actor): self
+    protected static function scopeActiveInboxIdsOf(ActorReference $actor): self
     {
         return new self(static fn (JournalBuilder $query) => self::readActiveInboxIdsOf($query, $actor));
     }
@@ -235,7 +248,7 @@ class InboxMemberResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return InboxMemberResolver<list<string>>
      */
-    public static function activeInboxIdsAmong(ActorReference $actor, array $ids): self
+    protected static function scopeActiveInboxIdsAmong(ActorReference $actor, array $ids): self
     {
         return new self(static fn (JournalBuilder $query) => self::readActiveInboxIdsAmong($query, $actor, $ids));
     }

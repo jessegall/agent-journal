@@ -16,6 +16,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -32,7 +33,15 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<ShareMember>
  *
+ * @method static ShareMemberResolver<ShareMember> & RecordResolver<ShareMember> oneById(string $id)
+ * @method static ShareMemberResolver<Option<ShareMember>> & OptionResolver<ShareMember> optionalById(string $id)
+ * @method static ShareMemberResolver<Collection<int, ShareMember>> & CollectionResolver<ShareMember> manyById(string ...$ids)
+ * @method static ShareMemberResolver<LengthAwarePaginator<int, ShareMember>> & PaginatorResolver<ShareMember> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<ShareMember, ShareMemberResolver<ShareMember> & RecordResolver<ShareMember>, ShareMemberResolver<Option<ShareMember>> & OptionResolver<ShareMember>, ShareMemberResolver<Collection<int, ShareMember>> & CollectionResolver<ShareMember>, ShareMemberResolver<LengthAwarePaginator<int, ShareMember>> & PaginatorResolver<ShareMember>> currentOf(Share $share)
+ * @method static ShareMemberResolver<list<string>> approvedLinkIdsOf(Share $share)
+ * @method static ShareMemberResolver<bool> isApprovedInLiveShare(RecordIdentity $record)
+ * @method static ShareMemberResolver<bool> isApprovedOverLiveLink(Share $share, RecordIdentity $source, RecordIdentity $target)
+ * @method static ShareMemberResolver<array<string, list<RecordIdentity>>> approvedTargetsFrom(Share $share, RecordIdentity $source)
  */
 class ShareMemberResolver extends ModelResolver implements SubjectResolver
 {
@@ -56,7 +65,7 @@ class ShareMemberResolver extends ModelResolver implements SubjectResolver
      *
      * @return ShareMemberResolver<list<string>>
      */
-    public static function approvedLinkIdsOf(Share $share): self
+    protected static function scopeApprovedLinkIdsOf(Share $share): self
     {
         return new self(static fn (JournalBuilder $query) => self::readApprovedLinkIdsOf($query, $share));
     }
@@ -79,7 +88,7 @@ class ShareMemberResolver extends ModelResolver implements SubjectResolver
      *
      * @return ShareMemberResolver<bool>
      */
-    public static function isApprovedInLiveShare(RecordIdentity $record): self
+    protected static function scopeIsApprovedInLiveShare(RecordIdentity $record): self
     {
         return new self(static fn (JournalBuilder $query) => self::readIsApprovedInLiveShare($query, $record));
     }
@@ -108,7 +117,7 @@ class ShareMemberResolver extends ModelResolver implements SubjectResolver
      *
      * @return ShareMemberResolver<bool>
      */
-    public static function isApprovedOverLiveLink(Share $share, RecordIdentity $source, RecordIdentity $target): self
+    protected static function scopeIsApprovedOverLiveLink(Share $share, RecordIdentity $source, RecordIdentity $target): self
     {
         return new self(
             static fn (JournalBuilder $query) => self::readIsApprovedOverLiveLink($query, $share, $source, $target),
@@ -140,7 +149,7 @@ class ShareMemberResolver extends ModelResolver implements SubjectResolver
      *
      * @return ShareMemberResolver<array<string, list<RecordIdentity>>>
      */
-    public static function approvedTargetsFrom(Share $share, RecordIdentity $source): self
+    protected static function scopeApprovedTargetsFrom(Share $share, RecordIdentity $source): self
     {
         return new self(static fn (JournalBuilder $query) => self::readApprovedTargetsFrom($query, $share, $source));
     }

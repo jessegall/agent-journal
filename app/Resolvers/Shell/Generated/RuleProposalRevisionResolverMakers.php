@@ -48,7 +48,7 @@ trait RuleProposalRevisionResolverMakers
     /**
      * @return RuleProposalRevisionResolver<RuleProposalRevision> & RecordResolver<RuleProposalRevision>
      */
-    public static function oneById(string $id): RuleProposalRevisionResolver&RecordResolver
+    protected static function scopeOneById(string $id): RuleProposalRevisionResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait RuleProposalRevisionResolverMakers
     /**
      * @return RuleProposalRevisionResolver<Option<RuleProposalRevision>> & OptionResolver<RuleProposalRevision>
      */
-    public static function optionalById(string $id): RuleProposalRevisionResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): RuleProposalRevisionResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait RuleProposalRevisionResolverMakers
     /**
      * @return RuleProposalRevisionResolver<Collection<int, RuleProposalRevision>> & CollectionResolver<RuleProposalRevision>
      */
-    public static function manyById(string ...$ids): RuleProposalRevisionResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): RuleProposalRevisionResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait RuleProposalRevisionResolverMakers
     /**
      * @return RuleProposalRevisionResolver<LengthAwarePaginator<int, RuleProposalRevision>> & PaginatorResolver<RuleProposalRevision>
      */
-    public static function pageById(RecordPage $page, string ...$ids): RuleProposalRevisionResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): RuleProposalRevisionResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait RuleProposalRevisionResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(RuleProposalRevision::query());
+        $query = $this->queryAsAsked(RuleProposalRevision::query());
+
+        return ($this->read)($query);
     }
 }

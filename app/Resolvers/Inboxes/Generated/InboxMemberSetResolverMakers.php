@@ -48,7 +48,7 @@ trait InboxMemberSetResolverMakers
     /**
      * @return InboxMemberSetResolver<InboxMemberSet> & RecordResolver<InboxMemberSet>
      */
-    public static function oneById(string $id): InboxMemberSetResolver&RecordResolver
+    protected static function scopeOneById(string $id): InboxMemberSetResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait InboxMemberSetResolverMakers
     /**
      * @return InboxMemberSetResolver<Option<InboxMemberSet>> & OptionResolver<InboxMemberSet>
      */
-    public static function optionalById(string $id): InboxMemberSetResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): InboxMemberSetResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait InboxMemberSetResolverMakers
     /**
      * @return InboxMemberSetResolver<Collection<int, InboxMemberSet>> & CollectionResolver<InboxMemberSet>
      */
-    public static function manyById(string ...$ids): InboxMemberSetResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): InboxMemberSetResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait InboxMemberSetResolverMakers
     /**
      * @return InboxMemberSetResolver<LengthAwarePaginator<int, InboxMemberSet>> & PaginatorResolver<InboxMemberSet>
      */
-    public static function pageById(RecordPage $page, string ...$ids): InboxMemberSetResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): InboxMemberSetResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait InboxMemberSetResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(InboxMemberSet::query());
+        $query = $this->queryAsAsked(InboxMemberSet::query());
+
+        return ($this->read)($query);
     }
 }

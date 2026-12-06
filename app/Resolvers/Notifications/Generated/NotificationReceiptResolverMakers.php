@@ -48,7 +48,7 @@ trait NotificationReceiptResolverMakers
     /**
      * @return NotificationReceiptResolver<NotificationReceipt> & RecordResolver<NotificationReceipt>
      */
-    public static function oneById(string $id): NotificationReceiptResolver&RecordResolver
+    protected static function scopeOneById(string $id): NotificationReceiptResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait NotificationReceiptResolverMakers
     /**
      * @return NotificationReceiptResolver<Option<NotificationReceipt>> & OptionResolver<NotificationReceipt>
      */
-    public static function optionalById(string $id): NotificationReceiptResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): NotificationReceiptResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait NotificationReceiptResolverMakers
     /**
      * @return NotificationReceiptResolver<Collection<int, NotificationReceipt>> & CollectionResolver<NotificationReceipt>
      */
-    public static function manyById(string ...$ids): NotificationReceiptResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): NotificationReceiptResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait NotificationReceiptResolverMakers
     /**
      * @return NotificationReceiptResolver<LengthAwarePaginator<int, NotificationReceipt>> & PaginatorResolver<NotificationReceipt>
      */
-    public static function pageById(RecordPage $page, string ...$ids): NotificationReceiptResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): NotificationReceiptResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait NotificationReceiptResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(NotificationReceipt::query());
+        $query = $this->queryAsAsked(NotificationReceipt::query());
+
+        return ($this->read)($query);
     }
 }

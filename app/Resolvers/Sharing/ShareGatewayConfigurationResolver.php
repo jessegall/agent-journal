@@ -14,6 +14,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -29,10 +30,18 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<ShareGatewayConfiguration>
  *
- * @method static ScopedRecords<ShareGatewayConfiguration, ShareGatewayConfigurationResolver<ShareGatewayConfiguration> & RecordResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>> & OptionResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>> & CollectionResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<LengthAwarePaginator<int, ShareGatewayConfiguration>> & PaginatorResolver<ShareGatewayConfiguration>> usable(string $configurationId)
+ * @method static ShareGatewayConfigurationResolver<ShareGatewayConfiguration> & RecordResolver<ShareGatewayConfiguration> oneById(string $id)
+ * @method static ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>> & OptionResolver<ShareGatewayConfiguration> optionalById(string $id)
+ * @method static ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>> & CollectionResolver<ShareGatewayConfiguration> manyById(string ...$ids)
+ * @method static ShareGatewayConfigurationResolver<LengthAwarePaginator<int, ShareGatewayConfiguration>> & PaginatorResolver<ShareGatewayConfiguration> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecords<ShareGatewayConfiguration, ShareGatewayConfigurationResolver<ShareGatewayConfiguration> & RecordResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>> & OptionResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>> & CollectionResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<LengthAwarePaginator<int, ShareGatewayConfiguration>> & PaginatorResolver<ShareGatewayConfiguration>> enabledWithId(string $configurationId)
  * @method static ScopedRecords<ShareGatewayConfiguration, ShareGatewayConfigurationResolver<ShareGatewayConfiguration> & RecordResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>> & OptionResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>> & CollectionResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<LengthAwarePaginator<int, ShareGatewayConfiguration>> & PaginatorResolver<ShareGatewayConfiguration>> defaultsOtherThan(string $configurationId)
  * @method static ScopedRecords<ShareGatewayConfiguration, ShareGatewayConfigurationResolver<ShareGatewayConfiguration> & RecordResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>> & OptionResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>> & CollectionResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<LengthAwarePaginator<int, ShareGatewayConfiguration>> & PaginatorResolver<ShareGatewayConfiguration>> allById(list<string> $ids)
  * @method static ScopedRecords<ShareGatewayConfiguration, ShareGatewayConfigurationResolver<ShareGatewayConfiguration> & RecordResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>> & OptionResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>> & CollectionResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<LengthAwarePaginator<int, ShareGatewayConfiguration>> & PaginatorResolver<ShareGatewayConfiguration>> usableDefault()
+ * @method static ShareGatewayConfigurationResolver<list<ShareGatewayConfiguration>> allRevisions()
+ * @method static ShareGatewayConfigurationResolver<array<string, string>> gatewayKeysOf(list<string> $ids)
+ * @method static ShareGatewayConfigurationResolver<int> nextVersionOf(string $gatewayKey)
+ * @method static ShareGatewayConfigurationResolver<string> gatewayKeyOf(string $configurationId)
  */
 class ShareGatewayConfigurationResolver extends ModelResolver implements SubjectResolver
 {
@@ -46,7 +55,7 @@ class ShareGatewayConfigurationResolver extends ModelResolver implements Subject
      *
      * @return ScopedRecords<ShareGatewayConfiguration, ShareGatewayConfigurationResolver<ShareGatewayConfiguration> & RecordResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<Option<ShareGatewayConfiguration>> & OptionResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<Collection<int, ShareGatewayConfiguration>> & CollectionResolver<ShareGatewayConfiguration>, ShareGatewayConfigurationResolver<LengthAwarePaginator<int, ShareGatewayConfiguration>> & PaginatorResolver<ShareGatewayConfiguration>>
      */
-    protected static function scopeUsable(string $configurationId): ScopedRecords
+    protected static function scopeEnabledWithId(string $configurationId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->enabled()
@@ -93,7 +102,7 @@ class ShareGatewayConfigurationResolver extends ModelResolver implements Subject
      *
      * @return ShareGatewayConfigurationResolver<list<ShareGatewayConfiguration>>
      */
-    public static function allRevisions(): self
+    protected static function scopeAllRevisions(): self
     {
         return new self(static fn (JournalBuilder $query) => self::readAllRevisions($query));
     }
@@ -115,7 +124,7 @@ class ShareGatewayConfigurationResolver extends ModelResolver implements Subject
      * @param  list<string>  $ids
      * @return ShareGatewayConfigurationResolver<array<string, string>>
      */
-    public static function gatewayKeysOf(array $ids): self
+    protected static function scopeGatewayKeysOf(array $ids): self
     {
         return new self(static fn (JournalBuilder $query) => self::readGatewayKeysOf($query, $ids));
     }
@@ -137,7 +146,7 @@ class ShareGatewayConfigurationResolver extends ModelResolver implements Subject
      *
      * @return ShareGatewayConfigurationResolver<int>
      */
-    public static function nextVersionOf(string $gatewayKey): self
+    protected static function scopeNextVersionOf(string $gatewayKey): self
     {
         return new self(static fn (JournalBuilder $query) => self::readNextVersionOf($query, $gatewayKey));
     }
@@ -155,7 +164,7 @@ class ShareGatewayConfigurationResolver extends ModelResolver implements Subject
      *
      * @return ShareGatewayConfigurationResolver<string>
      */
-    public static function gatewayKeyOf(string $configurationId): self
+    protected static function scopeGatewayKeyOf(string $configurationId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readGatewayKeyOf($query, $configurationId));
     }

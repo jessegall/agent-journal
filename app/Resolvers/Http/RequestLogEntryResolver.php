@@ -14,6 +14,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -29,7 +30,14 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<RequestLogEntry>
  *
+ * @method static RequestLogEntryResolver<RequestLogEntry> & RecordResolver<RequestLogEntry> oneById(string $id)
+ * @method static RequestLogEntryResolver<Option<RequestLogEntry>> & OptionResolver<RequestLogEntry> optionalById(string $id)
+ * @method static RequestLogEntryResolver<Collection<int, RequestLogEntry>> & CollectionResolver<RequestLogEntry> manyById(string ...$ids)
+ * @method static RequestLogEntryResolver<LengthAwarePaginator<int, RequestLogEntry>> & PaginatorResolver<RequestLogEntry> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<RequestLogEntry, RequestLogEntryResolver<RequestLogEntry> & RecordResolver<RequestLogEntry>, RequestLogEntryResolver<Option<RequestLogEntry>> & OptionResolver<RequestLogEntry>, RequestLogEntryResolver<Collection<int, RequestLogEntry>> & CollectionResolver<RequestLogEntry>, RequestLogEntryResolver<LengthAwarePaginator<int, RequestLogEntry>> & PaginatorResolver<RequestLogEntry>> page(RequestLogFilter $filter, string|null $beforeId, int $limit)
+ * @method static RequestLogEntryResolver<RequestLogEntry> withId(string $id)
+ * @method static RequestLogEntryResolver<int> countMatching(RequestLogFilter $filter)
+ * @method static RequestLogEntryResolver<int> countAll()
  */
 class RequestLogEntryResolver extends ModelResolver implements SubjectResolver
 {
@@ -57,7 +65,7 @@ class RequestLogEntryResolver extends ModelResolver implements SubjectResolver
      *
      * @return RequestLogEntryResolver<RequestLogEntry>
      */
-    public static function withId(string $id): self
+    protected static function scopeWithId(string $id): self
     {
         return new self(static fn (JournalBuilder $query) => self::readWithId($query, $id));
     }
@@ -75,7 +83,7 @@ class RequestLogEntryResolver extends ModelResolver implements SubjectResolver
      *
      * @return RequestLogEntryResolver<int>
      */
-    public static function countMatching(RequestLogFilter $filter): self
+    protected static function scopeCountMatching(RequestLogFilter $filter): self
     {
         return new self(static fn (JournalBuilder $query) => self::readCountMatching($query, $filter));
     }
@@ -93,7 +101,7 @@ class RequestLogEntryResolver extends ModelResolver implements SubjectResolver
      *
      * @return RequestLogEntryResolver<int>
      */
-    public static function countAll(): self
+    protected static function scopeCountAll(): self
     {
         return new self(static fn (JournalBuilder $query) => self::readCountAll($query));
     }

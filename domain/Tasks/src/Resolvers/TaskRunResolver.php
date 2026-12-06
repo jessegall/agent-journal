@@ -11,6 +11,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Tasks\Exceptions\TaskRunMissing;
 use Domain\Tasks\Models\Task;
@@ -31,8 +32,14 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<TaskRun>
  *
+ * @method static TaskRunResolver<TaskRun> & RecordResolver<TaskRun> oneById(string $id)
+ * @method static TaskRunResolver<Option<TaskRun>> & OptionResolver<TaskRun> optionalById(string $id)
+ * @method static TaskRunResolver<Collection<int, TaskRun>> & CollectionResolver<TaskRun> manyById(string ...$ids)
+ * @method static TaskRunResolver<LengthAwarePaginator<int, TaskRun>> & PaginatorResolver<TaskRun> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<TaskRun, TaskRunResolver<TaskRun> & RecordResolver<TaskRun>, TaskRunResolver<Option<TaskRun>> & OptionResolver<TaskRun>, TaskRunResolver<Collection<int, TaskRun>> & CollectionResolver<TaskRun>, TaskRunResolver<LengthAwarePaginator<int, TaskRun>> & PaginatorResolver<TaskRun>> numberedOf(Task $task, int $number)
  * @method static ScopedRecords<TaskRun, TaskRunResolver<TaskRun> & RecordResolver<TaskRun>, TaskRunResolver<Option<TaskRun>> & OptionResolver<TaskRun>, TaskRunResolver<Collection<int, TaskRun>> & CollectionResolver<TaskRun>, TaskRunResolver<LengthAwarePaginator<int, TaskRun>> & PaginatorResolver<TaskRun>> forTask(Task $task, int $number)
+ * @method static TaskRunResolver<\Illuminate\Database\Eloquent\Collection<int, TaskRun>> forPairs(list<array{0: string, 1: int}> $pairs)
+ * @method static TaskRunResolver<Option<TaskRun>> currentOf(Task $task)
  */
 class TaskRunResolver extends ModelResolver implements SubjectResolver
 {
@@ -68,7 +75,7 @@ class TaskRunResolver extends ModelResolver implements SubjectResolver
      * @param  list<array{0: string, 1: int}>  $pairs
      * @return TaskRunResolver<\Illuminate\Database\Eloquent\Collection<int, TaskRun>>
      */
-    public static function forPairs(array $pairs): self
+    protected static function scopeForPairs(array $pairs): self
     {
         return new self(static fn (JournalBuilder $query) => self::readForPairs($query, $pairs));
     }
@@ -95,7 +102,7 @@ class TaskRunResolver extends ModelResolver implements SubjectResolver
      *
      * @return TaskRunResolver<Option<TaskRun>>
      */
-    public static function currentOf(Task $task): self
+    protected static function scopeCurrentOf(Task $task): self
     {
         return new self(static fn (JournalBuilder $query) => self::readCurrentOf($query, $task));
     }

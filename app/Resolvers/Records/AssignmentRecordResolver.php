@@ -17,6 +17,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -33,9 +34,16 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<AssignmentRecord>
  *
+ * @method static AssignmentRecordResolver<AssignmentRecord> & RecordResolver<AssignmentRecord> oneById(string $id)
+ * @method static AssignmentRecordResolver<Option<AssignmentRecord>> & OptionResolver<AssignmentRecord> optionalById(string $id)
+ * @method static AssignmentRecordResolver<Collection<int, AssignmentRecord>> & CollectionResolver<AssignmentRecord> manyById(string ...$ids)
+ * @method static AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>> & PaginatorResolver<AssignmentRecord> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<AssignmentRecord, AssignmentRecordResolver<AssignmentRecord> & RecordResolver<AssignmentRecord>, AssignmentRecordResolver<Option<AssignmentRecord>> & OptionResolver<AssignmentRecord>, AssignmentRecordResolver<Collection<int, AssignmentRecord>> & CollectionResolver<AssignmentRecord>, AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>> & PaginatorResolver<AssignmentRecord>> forRecords(string $type, list<string> $ids)
+ * @method static AssignmentRecordResolver<array<string, AssigneeIdentity>> holdersOf(list<string> $ids)
+ * @method static AssignmentRecordResolver<array<string, Assignment>> assignmentsOf(list<string> $ids)
  * @method static ScopedRecords<AssignmentRecord, AssignmentRecordResolver<AssignmentRecord> & RecordResolver<AssignmentRecord>, AssignmentRecordResolver<Option<AssignmentRecord>> & OptionResolver<AssignmentRecord>, AssignmentRecordResolver<Collection<int, AssignmentRecord>> & CollectionResolver<AssignmentRecord>, AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>> & PaginatorResolver<AssignmentRecord>> forRecord(RecordIdentity $record)
  * @method static ScopedRecords<AssignmentRecord, AssignmentRecordResolver<AssignmentRecord> & RecordResolver<AssignmentRecord>, AssignmentRecordResolver<Option<AssignmentRecord>> & OptionResolver<AssignmentRecord>, AssignmentRecordResolver<Collection<int, AssignmentRecord>> & CollectionResolver<AssignmentRecord>, AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>> & PaginatorResolver<AssignmentRecord>> ofAnyRecordsOldest(array<string, list<string>> $idsByType, int $limit)
+ * @method static AssignmentRecordResolver<list<string>> heldOrSharedRecordIds(AssigneeIdentity $holder, array<string, Builder<*>> $shared, string $type, string|null $after, int $limit)
  * @method static ScopedRecords<AssignmentRecord, AssignmentRecordResolver<AssignmentRecord> & RecordResolver<AssignmentRecord>, AssignmentRecordResolver<Option<AssignmentRecord>> & OptionResolver<AssignmentRecord>, AssignmentRecordResolver<Collection<int, AssignmentRecord>> & CollectionResolver<AssignmentRecord>, AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>> & PaginatorResolver<AssignmentRecord>> heldForRetirement(AssigneeIdentity $holder)
  */
 class AssignmentRecordResolver extends ModelResolver implements SubjectResolver
@@ -64,7 +72,7 @@ class AssignmentRecordResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return AssignmentRecordResolver<array<string, AssigneeIdentity>>
      */
-    public static function holdersOf(array $ids): self
+    protected static function scopeHoldersOf(array $ids): self
     {
         return new self(static fn (JournalBuilder $query) => self::readHoldersOf($query, $ids));
     }
@@ -90,7 +98,7 @@ class AssignmentRecordResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return AssignmentRecordResolver<array<string, Assignment>>
      */
-    public static function assignmentsOf(array $ids): self
+    protected static function scopeAssignmentsOf(array $ids): self
     {
         return new self(static fn (JournalBuilder $query) => self::readAssignmentsOf($query, $ids));
     }
@@ -137,7 +145,7 @@ class AssignmentRecordResolver extends ModelResolver implements SubjectResolver
      * @param  array<string, Builder<*>>  $shared
      * @return AssignmentRecordResolver<list<string>>
      */
-    public static function heldOrSharedRecordIds(
+    protected static function scopeHeldOrSharedRecordIds(
         AssigneeIdentity $holder,
         array $shared,
         string $type,

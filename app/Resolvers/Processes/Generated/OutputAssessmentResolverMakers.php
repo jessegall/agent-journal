@@ -48,7 +48,7 @@ trait OutputAssessmentResolverMakers
     /**
      * @return OutputAssessmentResolver<OutputAssessment> & RecordResolver<OutputAssessment>
      */
-    public static function oneById(string $id): OutputAssessmentResolver&RecordResolver
+    protected static function scopeOneById(string $id): OutputAssessmentResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait OutputAssessmentResolverMakers
     /**
      * @return OutputAssessmentResolver<Option<OutputAssessment>> & OptionResolver<OutputAssessment>
      */
-    public static function optionalById(string $id): OutputAssessmentResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): OutputAssessmentResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait OutputAssessmentResolverMakers
     /**
      * @return OutputAssessmentResolver<Collection<int, OutputAssessment>> & CollectionResolver<OutputAssessment>
      */
-    public static function manyById(string ...$ids): OutputAssessmentResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): OutputAssessmentResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait OutputAssessmentResolverMakers
     /**
      * @return OutputAssessmentResolver<LengthAwarePaginator<int, OutputAssessment>> & PaginatorResolver<OutputAssessment>
      */
-    public static function pageById(RecordPage $page, string ...$ids): OutputAssessmentResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): OutputAssessmentResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait OutputAssessmentResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(OutputAssessment::query());
+        $query = $this->queryAsAsked(OutputAssessment::query());
+
+        return ($this->read)($query);
     }
 }

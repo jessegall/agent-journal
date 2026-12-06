@@ -13,6 +13,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -28,9 +29,13 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<TurnDispatch>
  *
- * @method static ScopedRecords<TurnDispatch, TurnDispatchResolver<TurnDispatch> & RecordResolver<TurnDispatch>, TurnDispatchResolver<Option<TurnDispatch>> & OptionResolver<TurnDispatch>, TurnDispatchResolver<Collection<int, TurnDispatch>> & CollectionResolver<TurnDispatch>, TurnDispatchResolver<LengthAwarePaginator<int, TurnDispatch>> & PaginatorResolver<TurnDispatch>> claimedLocked(int $limit)
+ * @method static TurnDispatchResolver<TurnDispatch> & RecordResolver<TurnDispatch> oneById(string $id)
+ * @method static TurnDispatchResolver<Option<TurnDispatch>> & OptionResolver<TurnDispatch> optionalById(string $id)
+ * @method static TurnDispatchResolver<Collection<int, TurnDispatch>> & CollectionResolver<TurnDispatch> manyById(string ...$ids)
+ * @method static TurnDispatchResolver<LengthAwarePaginator<int, TurnDispatch>> & PaginatorResolver<TurnDispatch> pageById(RecordPage $page, string ...$ids)
+ * @method static ScopedRecords<TurnDispatch, TurnDispatchResolver<TurnDispatch> & RecordResolver<TurnDispatch>, TurnDispatchResolver<Option<TurnDispatch>> & OptionResolver<TurnDispatch>, TurnDispatchResolver<Collection<int, TurnDispatch>> & CollectionResolver<TurnDispatch>, TurnDispatchResolver<LengthAwarePaginator<int, TurnDispatch>> & PaginatorResolver<TurnDispatch>> claimed(int $limit)
  * @method static ScopedRecords<TurnDispatch, TurnDispatchResolver<TurnDispatch> & RecordResolver<TurnDispatch>, TurnDispatchResolver<Option<TurnDispatch>> & OptionResolver<TurnDispatch>, TurnDispatchResolver<Collection<int, TurnDispatch>> & CollectionResolver<TurnDispatch>, TurnDispatchResolver<LengthAwarePaginator<int, TurnDispatch>> & PaginatorResolver<TurnDispatch>> nextDueLocked()
- * @method static ScopedRecords<TurnDispatch, TurnDispatchResolver<TurnDispatch> & RecordResolver<TurnDispatch>, TurnDispatchResolver<Option<TurnDispatch>> & OptionResolver<TurnDispatch>, TurnDispatchResolver<Collection<int, TurnDispatch>> & CollectionResolver<TurnDispatch>, TurnDispatchResolver<LengthAwarePaginator<int, TurnDispatch>> & PaginatorResolver<TurnDispatch>> heldLocked(string $id, string $claim)
+ * @method static ScopedRecords<TurnDispatch, TurnDispatchResolver<TurnDispatch> & RecordResolver<TurnDispatch>, TurnDispatchResolver<Option<TurnDispatch>> & OptionResolver<TurnDispatch>, TurnDispatchResolver<Collection<int, TurnDispatch>> & CollectionResolver<TurnDispatch>, TurnDispatchResolver<LengthAwarePaginator<int, TurnDispatch>> & PaginatorResolver<TurnDispatch>> withIdHeldBy(string $id, string $claim)
  */
 class TurnDispatchResolver extends ModelResolver implements SubjectResolver
 {
@@ -44,7 +49,7 @@ class TurnDispatchResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<TurnDispatch, TurnDispatchResolver<TurnDispatch> & RecordResolver<TurnDispatch>, TurnDispatchResolver<Option<TurnDispatch>> & OptionResolver<TurnDispatch>, TurnDispatchResolver<Collection<int, TurnDispatch>> & CollectionResolver<TurnDispatch>, TurnDispatchResolver<LengthAwarePaginator<int, TurnDispatch>> & PaginatorResolver<TurnDispatch>>
      */
-    protected static function scopeClaimedLocked(int $limit): ScopedRecords
+    protected static function scopeClaimed(int $limit): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->claimed()->limit($limit));
     }
@@ -64,7 +69,7 @@ class TurnDispatchResolver extends ModelResolver implements SubjectResolver
      *
      * @return ScopedRecords<TurnDispatch, TurnDispatchResolver<TurnDispatch> & RecordResolver<TurnDispatch>, TurnDispatchResolver<Option<TurnDispatch>> & OptionResolver<TurnDispatch>, TurnDispatchResolver<Collection<int, TurnDispatch>> & CollectionResolver<TurnDispatch>, TurnDispatchResolver<LengthAwarePaginator<int, TurnDispatch>> & PaginatorResolver<TurnDispatch>>
      */
-    protected static function scopeHeldLocked(string $id, string $claim): ScopedRecords
+    protected static function scopeWithIdHeldBy(string $id, string $claim): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id)->heldBy($claim));
     }

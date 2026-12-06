@@ -48,7 +48,7 @@ trait TurnOriginReceiptResolverMakers
     /**
      * @return TurnOriginReceiptResolver<TurnOriginReceipt> & RecordResolver<TurnOriginReceipt>
      */
-    public static function oneById(string $id): TurnOriginReceiptResolver&RecordResolver
+    protected static function scopeOneById(string $id): TurnOriginReceiptResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait TurnOriginReceiptResolverMakers
     /**
      * @return TurnOriginReceiptResolver<Option<TurnOriginReceipt>> & OptionResolver<TurnOriginReceipt>
      */
-    public static function optionalById(string $id): TurnOriginReceiptResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): TurnOriginReceiptResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait TurnOriginReceiptResolverMakers
     /**
      * @return TurnOriginReceiptResolver<Collection<int, TurnOriginReceipt>> & CollectionResolver<TurnOriginReceipt>
      */
-    public static function manyById(string ...$ids): TurnOriginReceiptResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): TurnOriginReceiptResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait TurnOriginReceiptResolverMakers
     /**
      * @return TurnOriginReceiptResolver<LengthAwarePaginator<int, TurnOriginReceipt>> & PaginatorResolver<TurnOriginReceipt>
      */
-    public static function pageById(RecordPage $page, string ...$ids): TurnOriginReceiptResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): TurnOriginReceiptResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait TurnOriginReceiptResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(TurnOriginReceipt::query());
+        $query = $this->queryAsAsked(TurnOriginReceipt::query());
+
+        return ($this->read)($query);
     }
 }

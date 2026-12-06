@@ -17,7 +17,7 @@ final readonly class CancelProjectExportAttemptHandler implements CommandHandler
 
     public function handle(CancelProjectExportAttemptCommand $command): void
     {
-        $found = $this->projectExportAttemptResolver->ofActor($command->attemptId)->optional()->resolve();
+        $found = $this->projectExportAttemptResolver->optionalById($command->attemptId)->resolve();
 
         if ($found->isDefined()) {
             $attempt = $found->get();

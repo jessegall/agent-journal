@@ -48,7 +48,7 @@ trait PendingFactDeliveryResolverMakers
     /**
      * @return PendingFactDeliveryResolver<PendingFactDelivery> & RecordResolver<PendingFactDelivery>
      */
-    public static function oneById(string $id): PendingFactDeliveryResolver&RecordResolver
+    protected static function scopeOneById(string $id): PendingFactDeliveryResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait PendingFactDeliveryResolverMakers
     /**
      * @return PendingFactDeliveryResolver<Option<PendingFactDelivery>> & OptionResolver<PendingFactDelivery>
      */
-    public static function optionalById(string $id): PendingFactDeliveryResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): PendingFactDeliveryResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait PendingFactDeliveryResolverMakers
     /**
      * @return PendingFactDeliveryResolver<Collection<int, PendingFactDelivery>> & CollectionResolver<PendingFactDelivery>
      */
-    public static function manyById(string ...$ids): PendingFactDeliveryResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): PendingFactDeliveryResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait PendingFactDeliveryResolverMakers
     /**
      * @return PendingFactDeliveryResolver<LengthAwarePaginator<int, PendingFactDelivery>> & PaginatorResolver<PendingFactDelivery>
      */
-    public static function pageById(RecordPage $page, string ...$ids): PendingFactDeliveryResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): PendingFactDeliveryResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait PendingFactDeliveryResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(PendingFactDelivery::query());
+        $query = $this->queryAsAsked(PendingFactDelivery::query());
+
+        return ($this->read)($query);
     }
 }

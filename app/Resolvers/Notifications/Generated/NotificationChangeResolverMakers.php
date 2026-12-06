@@ -48,7 +48,7 @@ trait NotificationChangeResolverMakers
     /**
      * @return NotificationChangeResolver<NotificationChange> & RecordResolver<NotificationChange>
      */
-    public static function oneById(string $id): NotificationChangeResolver&RecordResolver
+    protected static function scopeOneById(string $id): NotificationChangeResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait NotificationChangeResolverMakers
     /**
      * @return NotificationChangeResolver<Option<NotificationChange>> & OptionResolver<NotificationChange>
      */
-    public static function optionalById(string $id): NotificationChangeResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): NotificationChangeResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait NotificationChangeResolverMakers
     /**
      * @return NotificationChangeResolver<Collection<int, NotificationChange>> & CollectionResolver<NotificationChange>
      */
-    public static function manyById(string ...$ids): NotificationChangeResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): NotificationChangeResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait NotificationChangeResolverMakers
     /**
      * @return NotificationChangeResolver<LengthAwarePaginator<int, NotificationChange>> & PaginatorResolver<NotificationChange>
      */
-    public static function pageById(RecordPage $page, string ...$ids): NotificationChangeResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): NotificationChangeResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait NotificationChangeResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(NotificationChange::query());
+        $query = $this->queryAsAsked(NotificationChange::query());
+
+        return ($this->read)($query);
     }
 }

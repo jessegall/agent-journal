@@ -33,7 +33,7 @@ final class FailTurnTest extends TestCase
 
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($request->id));
 
-        $this->assertSame(SessionTurnStatus::Failed, SessionTurnResolver::ofRequest($request->id)->optional()->resolve()->getOrElse(null)?->status);
+        $this->assertSame(SessionTurnStatus::Failed, SessionTurnResolver::optionalById($request->id)->resolve()->getOrElse(null)?->status);
         $this->assertSame(TurnStatus::Failed, $session->refresh()->turn_status);
         $this->assertNull(SessionTurnResolver::liveOf($session->id)->optional()->resolve()->getOrElse(null));
     }

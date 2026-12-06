@@ -15,6 +15,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -30,8 +31,13 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<SharePreview>
  *
+ * @method static SharePreviewResolver<SharePreview> & RecordResolver<SharePreview> oneById(string $id)
+ * @method static SharePreviewResolver<Option<SharePreview>> & OptionResolver<SharePreview> optionalById(string $id)
+ * @method static SharePreviewResolver<Collection<int, SharePreview>> & CollectionResolver<SharePreview> manyById(string ...$ids)
+ * @method static SharePreviewResolver<LengthAwarePaginator<int, SharePreview>> & PaginatorResolver<SharePreview> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<SharePreview, SharePreviewResolver<SharePreview> & RecordResolver<SharePreview>, SharePreviewResolver<Option<SharePreview>> & OptionResolver<SharePreview>, SharePreviewResolver<Collection<int, SharePreview>> & CollectionResolver<SharePreview>, SharePreviewResolver<LengthAwarePaginator<int, SharePreview>> & PaginatorResolver<SharePreview>> of(string $previewId)
  * @method static ScopedRecords<SharePreview, SharePreviewResolver<SharePreview> & RecordResolver<SharePreview>, SharePreviewResolver<Option<SharePreview>> & OptionResolver<SharePreview>, SharePreviewResolver<Collection<int, SharePreview>> & CollectionResolver<SharePreview>, SharePreviewResolver<LengthAwarePaginator<int, SharePreview>> & PaginatorResolver<SharePreview>> for(string $previewId)
+ * @method static SharePreviewResolver<Option<SharePreview>> openFor(string $ownerUserId, RecordIdentity $root)
  */
 class SharePreviewResolver extends ModelResolver implements SubjectResolver
 {
@@ -68,7 +74,7 @@ class SharePreviewResolver extends ModelResolver implements SubjectResolver
      *
      * @return SharePreviewResolver<Option<SharePreview>>
      */
-    public static function openFor(string $ownerUserId, RecordIdentity $root): self
+    protected static function scopeOpenFor(string $ownerUserId, RecordIdentity $root): self
     {
         return new self(static fn (JournalBuilder $query) => self::readOpenFor($query, $ownerUserId, $root));
     }

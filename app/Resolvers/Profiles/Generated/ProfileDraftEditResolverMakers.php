@@ -48,7 +48,7 @@ trait ProfileDraftEditResolverMakers
     /**
      * @return ProfileDraftEditResolver<ProfileDraftEdit> & RecordResolver<ProfileDraftEdit>
      */
-    public static function oneById(string $id): ProfileDraftEditResolver&RecordResolver
+    protected static function scopeOneById(string $id): ProfileDraftEditResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait ProfileDraftEditResolverMakers
     /**
      * @return ProfileDraftEditResolver<Option<ProfileDraftEdit>> & OptionResolver<ProfileDraftEdit>
      */
-    public static function optionalById(string $id): ProfileDraftEditResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): ProfileDraftEditResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait ProfileDraftEditResolverMakers
     /**
      * @return ProfileDraftEditResolver<Collection<int, ProfileDraftEdit>> & CollectionResolver<ProfileDraftEdit>
      */
-    public static function manyById(string ...$ids): ProfileDraftEditResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): ProfileDraftEditResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait ProfileDraftEditResolverMakers
     /**
      * @return ProfileDraftEditResolver<LengthAwarePaginator<int, ProfileDraftEdit>> & PaginatorResolver<ProfileDraftEdit>
      */
-    public static function pageById(RecordPage $page, string ...$ids): ProfileDraftEditResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): ProfileDraftEditResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait ProfileDraftEditResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(ProfileDraftEdit::query());
+        $query = $this->queryAsAsked(ProfileDraftEdit::query());
+
+        return ($this->read)($query);
     }
 }

@@ -13,6 +13,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Sequences\Exceptions\SequenceRunMissing;
 use Domain\Sequences\Models\SequenceRun;
@@ -32,6 +33,13 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<SequenceRun>
  *
+ * @method static SequenceRunResolver<SequenceRun> & RecordResolver<SequenceRun> oneById(string $id)
+ * @method static SequenceRunResolver<Option<SequenceRun>> & OptionResolver<SequenceRun> optionalById(string $id)
+ * @method static SequenceRunResolver<Collection<int, SequenceRun>> & CollectionResolver<SequenceRun> manyById(string ...$ids)
+ * @method static SequenceRunResolver<LengthAwarePaginator<int, SequenceRun>> & PaginatorResolver<SequenceRun> pageById(RecordPage $page, string ...$ids)
+ * @method static SequenceRunResolver<SequenceRun> & RecordResolver<SequenceRun> numbered(int $number)
+ * @method static SequenceRunResolver<SequenceRun> & RecordResolver<SequenceRun> followedBy(ActorReference $follower, string $runId)
+ * @method static SequenceRunResolver<SequenceRun> lockedById(string $id)
  * @method static ScopedRecords<SequenceRun, SequenceRunResolver<SequenceRun> & RecordResolver<SequenceRun>, SequenceRunResolver<Option<SequenceRun>> & OptionResolver<SequenceRun>, SequenceRunResolver<Collection<int, SequenceRun>> & CollectionResolver<SequenceRun>, SequenceRunResolver<LengthAwarePaginator<int, SequenceRun>> & PaginatorResolver<SequenceRun>> forAnyActor(string $id)
  * @method static ScopedRecords<SequenceRun, SequenceRunResolver<SequenceRun> & RecordResolver<SequenceRun>, SequenceRunResolver<Option<SequenceRun>> & OptionResolver<SequenceRun>, SequenceRunResolver<Collection<int, SequenceRun>> & CollectionResolver<SequenceRun>, SequenceRunResolver<LengthAwarePaginator<int, SequenceRun>> & PaginatorResolver<SequenceRun>> amongForAnyActor(list<string> $ids)
  */
@@ -47,7 +55,7 @@ class SequenceRunResolver extends ModelResolver implements SubjectResolver
      *
      * @return SequenceRunResolver<SequenceRun> & RecordResolver<SequenceRun>
      */
-    public static function numbered(int $number): SequenceRunResolver&RecordResolver
+    protected static function scopeNumbered(int $number): SequenceRunResolver&RecordResolver
     {
         return self::makeRecord(static fn (JournalBuilder $query) => $query->forActor()->numberedInJournal($number)
             ->firstOr(SequenceRunMissing::throwing()->forNumber($number)));
@@ -58,7 +66,7 @@ class SequenceRunResolver extends ModelResolver implements SubjectResolver
      *
      * @return SequenceRunResolver<SequenceRun> & RecordResolver<SequenceRun>
      */
-    public static function followedBy(ActorReference $follower, string $runId): SequenceRunResolver&RecordResolver
+    protected static function scopeFollowedBy(ActorReference $follower, string $runId): SequenceRunResolver&RecordResolver
     {
         return self::makeRecord(static fn (JournalBuilder $query) => $query->ownedBy($follower)
             ->findOr($runId, SequenceRunMissing::throwing()->forId($runId)));
@@ -75,7 +83,7 @@ class SequenceRunResolver extends ModelResolver implements SubjectResolver
      *
      * @return SequenceRunResolver<SequenceRun>
      */
-    public static function lockedById(string $id): self
+    protected static function scopeLockedById(string $id): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLockedById($query, $id));
     }

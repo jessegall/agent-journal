@@ -11,6 +11,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Plans\Models\PhaseTask;
 use Domain\Plans\Resolvers\Generated\PhaseTaskResolverMakers;
@@ -28,8 +29,19 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<PhaseTask>
  *
- * @method static ScopedRecords<PhaseTask, PhaseTaskResolver<PhaseTask> & RecordResolver<PhaseTask>, PhaseTaskResolver<Option<PhaseTask>> & OptionResolver<PhaseTask>, PhaseTaskResolver<Collection<int, PhaseTask>> & CollectionResolver<PhaseTask>, PhaseTaskResolver<LengthAwarePaginator<int, PhaseTask>> & PaginatorResolver<PhaseTask>> ofTasks(list<string> $taskIds)
- * @method static ScopedRecords<PhaseTask, PhaseTaskResolver<PhaseTask> & RecordResolver<PhaseTask>, PhaseTaskResolver<Option<PhaseTask>> & OptionResolver<PhaseTask>, PhaseTaskResolver<Collection<int, PhaseTask>> & CollectionResolver<PhaseTask>, PhaseTaskResolver<LengthAwarePaginator<int, PhaseTask>> & PaginatorResolver<PhaseTask>> ofPhasesByPosition(list<string> $phaseIds)
+ * @method static PhaseTaskResolver<PhaseTask> & RecordResolver<PhaseTask> oneById(string $id)
+ * @method static PhaseTaskResolver<Option<PhaseTask>> & OptionResolver<PhaseTask> optionalById(string $id)
+ * @method static PhaseTaskResolver<Collection<int, PhaseTask>> & CollectionResolver<PhaseTask> manyById(string ...$ids)
+ * @method static PhaseTaskResolver<LengthAwarePaginator<int, PhaseTask>> & PaginatorResolver<PhaseTask> pageById(RecordPage $page, string ...$ids)
+ * @method static PhaseTaskResolver<array<string, int>> phaseNumbersInPlan(string $planId)
+ * @method static PhaseTaskResolver<array<string, list<string>>> taskIdsByPhase(list<string> $ids)
+ * @method static PhaseTaskResolver<array<int, string>> pageOf(string $phaseId, int $afterPosition, int $limit)
+ * @method static PhaseTaskResolver<int> countInPhase(string $phaseId)
+ * @method static ScopedRecords<PhaseTask, PhaseTaskResolver<PhaseTask> & RecordResolver<PhaseTask>, PhaseTaskResolver<Option<PhaseTask>> & OptionResolver<PhaseTask>, PhaseTaskResolver<Collection<int, PhaseTask>> & CollectionResolver<PhaseTask>, PhaseTaskResolver<LengthAwarePaginator<int, PhaseTask>> & PaginatorResolver<PhaseTask>> ofTasks(list<string> $ids)
+ * @method static PhaseTaskResolver<list<string>> taskIdsOfPhases(list<string> $ids)
+ * @method static PhaseTaskResolver<list<string>> taskIdsOfPlan(string $planId)
+ * @method static PhaseTaskResolver<list<string>> taskIdsOfPhase(string $phaseId)
+ * @method static ScopedRecords<PhaseTask, PhaseTaskResolver<PhaseTask> & RecordResolver<PhaseTask>, PhaseTaskResolver<Option<PhaseTask>> & OptionResolver<PhaseTask>, PhaseTaskResolver<Collection<int, PhaseTask>> & CollectionResolver<PhaseTask>, PhaseTaskResolver<LengthAwarePaginator<int, PhaseTask>> & PaginatorResolver<PhaseTask>> ofPhasesByPosition(list<string> $ids)
  */
 class PhaseTaskResolver extends ModelResolver implements SubjectResolver
 {
@@ -43,7 +55,7 @@ class PhaseTaskResolver extends ModelResolver implements SubjectResolver
      *
      * @return PhaseTaskResolver<array<string, int>>
      */
-    public static function phaseNumbersInPlan(string $planId): self
+    protected static function scopePhaseNumbersInPlan(string $planId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readPhaseNumbersInPlan($query, $planId));
     }
@@ -65,7 +77,7 @@ class PhaseTaskResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return PhaseTaskResolver<array<string, list<string>>>
      */
-    public static function taskIdsByPhase(array $ids): self
+    protected static function scopeTaskIdsByPhase(array $ids): self
     {
         return new self(static fn (JournalBuilder $query) => self::readTaskIdsByPhase($query, $ids));
     }
@@ -97,7 +109,7 @@ class PhaseTaskResolver extends ModelResolver implements SubjectResolver
      *
      * @return PhaseTaskResolver<array<int, string>>
      */
-    public static function pageOf(string $phaseId, int $afterPosition, int $limit): self
+    protected static function scopePageOf(string $phaseId, int $afterPosition, int $limit): self
     {
         return new self(
             static fn (JournalBuilder $query) => self::readPageOf($query, $phaseId, $afterPosition, $limit),
@@ -121,7 +133,7 @@ class PhaseTaskResolver extends ModelResolver implements SubjectResolver
      *
      * @return PhaseTaskResolver<int>
      */
-    public static function countInPhase(string $phaseId): self
+    protected static function scopeCountInPhase(string $phaseId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readCountInPhase($query, $phaseId));
     }
@@ -151,7 +163,7 @@ class PhaseTaskResolver extends ModelResolver implements SubjectResolver
      * @param  list<string>  $ids
      * @return PhaseTaskResolver<list<string>>
      */
-    public static function taskIdsOfPhases(array $ids): self
+    protected static function scopeTaskIdsOfPhases(array $ids): self
     {
         return new self(static fn (JournalBuilder $query) => self::readTaskIdsOfPhases($query, $ids));
     }
@@ -173,7 +185,7 @@ class PhaseTaskResolver extends ModelResolver implements SubjectResolver
      *
      * @return PhaseTaskResolver<list<string>>
      */
-    public static function taskIdsOfPlan(string $planId): self
+    protected static function scopeTaskIdsOfPlan(string $planId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readTaskIdsOfPlan($query, $planId));
     }
@@ -194,7 +206,7 @@ class PhaseTaskResolver extends ModelResolver implements SubjectResolver
      *
      * @return PhaseTaskResolver<list<string>>
      */
-    public static function taskIdsOfPhase(string $phaseId): self
+    protected static function scopeTaskIdsOfPhase(string $phaseId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readTaskIdsOfPhase($query, $phaseId));
     }

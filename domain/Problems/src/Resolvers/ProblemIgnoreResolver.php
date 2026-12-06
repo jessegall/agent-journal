@@ -12,6 +12,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Models\ProblemIgnore;
@@ -30,7 +31,12 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<ProblemIgnore>
  *
+ * @method static ProblemIgnoreResolver<ProblemIgnore> & RecordResolver<ProblemIgnore> oneById(string $id)
+ * @method static ProblemIgnoreResolver<Option<ProblemIgnore>> & OptionResolver<ProblemIgnore> optionalById(string $id)
+ * @method static ProblemIgnoreResolver<Collection<int, ProblemIgnore>> & CollectionResolver<ProblemIgnore> manyById(string ...$ids)
+ * @method static ProblemIgnoreResolver<LengthAwarePaginator<int, ProblemIgnore>> & PaginatorResolver<ProblemIgnore> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<ProblemIgnore, ProblemIgnoreResolver<ProblemIgnore> & RecordResolver<ProblemIgnore>, ProblemIgnoreResolver<Option<ProblemIgnore>> & OptionResolver<ProblemIgnore>, ProblemIgnoreResolver<Collection<int, ProblemIgnore>> & CollectionResolver<ProblemIgnore>, ProblemIgnoreResolver<LengthAwarePaginator<int, ProblemIgnore>> & PaginatorResolver<ProblemIgnore>> ofOwnerForProblem(ActorReference $owner, Problem $problem)
+ * @method static ProblemIgnoreResolver<bool> isIgnoredBy(Problem $problem, ActorReference $owner)
  */
 class ProblemIgnoreResolver extends ModelResolver implements SubjectResolver
 {
@@ -54,7 +60,7 @@ class ProblemIgnoreResolver extends ModelResolver implements SubjectResolver
      *
      * @return ProblemIgnoreResolver<bool>
      */
-    public static function isIgnoredBy(Problem $problem, ActorReference $owner): self
+    protected static function scopeIsIgnoredBy(Problem $problem, ActorReference $owner): self
     {
         return new self(static fn (JournalBuilder $query) => self::readIsIgnoredBy($query, $problem, $owner));
     }

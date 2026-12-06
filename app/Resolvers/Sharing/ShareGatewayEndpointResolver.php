@@ -16,6 +16,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -31,10 +32,16 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<ShareGatewayEndpoint>
  *
+ * @method static ShareGatewayEndpointResolver<ShareGatewayEndpoint> & RecordResolver<ShareGatewayEndpoint> oneById(string $id)
+ * @method static ShareGatewayEndpointResolver<Option<ShareGatewayEndpoint>> & OptionResolver<ShareGatewayEndpoint> optionalById(string $id)
+ * @method static ShareGatewayEndpointResolver<Collection<int, ShareGatewayEndpoint>> & CollectionResolver<ShareGatewayEndpoint> manyById(string ...$ids)
+ * @method static ShareGatewayEndpointResolver<LengthAwarePaginator<int, ShareGatewayEndpoint>> & PaginatorResolver<ShareGatewayEndpoint> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<ShareGatewayEndpoint, ShareGatewayEndpointResolver<ShareGatewayEndpoint> & RecordResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Option<ShareGatewayEndpoint>> & OptionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Collection<int, ShareGatewayEndpoint>> & CollectionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<LengthAwarePaginator<int, ShareGatewayEndpoint>> & PaginatorResolver<ShareGatewayEndpoint>> runningOf(ShareGatewayConfiguration $configuration, string $runId)
  * @method static ScopedRecords<ShareGatewayEndpoint, ShareGatewayEndpointResolver<ShareGatewayEndpoint> & RecordResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Option<ShareGatewayEndpoint>> & OptionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Collection<int, ShareGatewayEndpoint>> & CollectionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<LengthAwarePaginator<int, ShareGatewayEndpoint>> & PaginatorResolver<ShareGatewayEndpoint>> runningOfOtherRuns(string $runId)
  * @method static ScopedRecords<ShareGatewayEndpoint, ShareGatewayEndpointResolver<ShareGatewayEndpoint> & RecordResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Option<ShareGatewayEndpoint>> & OptionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Collection<int, ShareGatewayEndpoint>> & CollectionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<LengthAwarePaginator<int, ShareGatewayEndpoint>> & PaginatorResolver<ShareGatewayEndpoint>> openOfRun(string $runId)
  * @method static ScopedRecords<ShareGatewayEndpoint, ShareGatewayEndpointResolver<ShareGatewayEndpoint> & RecordResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Option<ShareGatewayEndpoint>> & OptionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Collection<int, ShareGatewayEndpoint>> & CollectionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<LengthAwarePaginator<int, ShareGatewayEndpoint>> & PaginatorResolver<ShareGatewayEndpoint>> heldBy(string $configurationId, int $version, string $runId)
+ * @method static ShareGatewayEndpointResolver<bool> hasAnyRunningOf(ShareGatewayConfiguration $configuration)
+ * @method static ShareGatewayEndpointResolver<int> nextVersionOf(ShareGatewayConfiguration $configuration)
  * @method static ScopedRecords<ShareGatewayEndpoint, ShareGatewayEndpointResolver<ShareGatewayEndpoint> & RecordResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Option<ShareGatewayEndpoint>> & OptionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<Collection<int, ShareGatewayEndpoint>> & CollectionResolver<ShareGatewayEndpoint>, ShareGatewayEndpointResolver<LengthAwarePaginator<int, ShareGatewayEndpoint>> & PaginatorResolver<ShareGatewayEndpoint>> newestRunningOf(string $configurationId)
  */
 class ShareGatewayEndpointResolver extends ModelResolver implements SubjectResolver
@@ -98,7 +105,7 @@ class ShareGatewayEndpointResolver extends ModelResolver implements SubjectResol
      *
      * @return ShareGatewayEndpointResolver<bool>
      */
-    public static function hasAnyRunningOf(ShareGatewayConfiguration $configuration): self
+    protected static function scopeHasAnyRunningOf(ShareGatewayConfiguration $configuration): self
     {
         return new self(static fn (JournalBuilder $query) => self::readHasAnyRunningOf($query, $configuration));
     }
@@ -116,7 +123,7 @@ class ShareGatewayEndpointResolver extends ModelResolver implements SubjectResol
      *
      * @return ShareGatewayEndpointResolver<int>
      */
-    public static function nextVersionOf(ShareGatewayConfiguration $configuration): self
+    protected static function scopeNextVersionOf(ShareGatewayConfiguration $configuration): self
     {
         return new self(static fn (JournalBuilder $query) => self::readNextVersionOf($query, $configuration));
     }

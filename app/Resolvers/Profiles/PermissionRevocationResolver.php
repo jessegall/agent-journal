@@ -9,8 +9,15 @@ use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Profiles\Generated\PermissionRevocationResolverMakers;
 use App\Shell\Dtos\ShellPermissions;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The PermissionRevocation records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -21,6 +28,12 @@ use Illuminate\Support\Collection;
  * @extends ModelResolver<T>
  *
  * @implements SubjectResolver<PermissionRevocation>
+ *
+ * @method static PermissionRevocationResolver<PermissionRevocation> & RecordResolver<PermissionRevocation> oneById(string $id)
+ * @method static PermissionRevocationResolver<Option<PermissionRevocation>> & OptionResolver<PermissionRevocation> optionalById(string $id)
+ * @method static PermissionRevocationResolver<Collection<int, PermissionRevocation>> & CollectionResolver<PermissionRevocation> manyById(string ...$ids)
+ * @method static PermissionRevocationResolver<LengthAwarePaginator<int, PermissionRevocation>> & PaginatorResolver<PermissionRevocation> pageById(RecordPage $page, string ...$ids)
+ * @method static PermissionRevocationResolver<ShellPermissions> afterRevocations(ShellPermissions $permissions)
  */
 class PermissionRevocationResolver extends ModelResolver implements SubjectResolver
 {
@@ -34,7 +47,7 @@ class PermissionRevocationResolver extends ModelResolver implements SubjectResol
      *
      * @return PermissionRevocationResolver<ShellPermissions>
      */
-    public static function afterRevocations(ShellPermissions $permissions): self
+    protected static function scopeAfterRevocations(ShellPermissions $permissions): self
     {
         return new self(static fn (JournalBuilder $query) => self::readAfterRevocations($query, $permissions));
     }

@@ -11,6 +11,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Exceptions\RuleMissing;
@@ -30,10 +31,19 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<Rule>
  *
+ * @method static RuleResolver<Rule> & RecordResolver<Rule> oneById(string $id)
+ * @method static RuleResolver<Option<Rule>> & OptionResolver<Rule> optionalById(string $id)
+ * @method static RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule> manyById(string ...$ids)
+ * @method static RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>> byId(string $ruleId)
+ * @method static RuleResolver<string> ownerKeyOf(string $id)
+ * @method static RuleResolver<list<Rule>> activeOldestFirst()
  * @method static ScopedRecords<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>> numbered(int $number)
  * @method static ScopedRecords<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>> newestFirst()
  * @method static ScopedRecords<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>> listedPage(string $search, list<RuleStatus> $statuses, int $page, int $size)
+ * @method static RuleResolver<int> countListed(string $search, list<RuleStatus> $statuses)
+ * @method static RuleResolver<bool> isAnyAwaitingReview()
+ * @method static RuleResolver<int> countActive()
  */
 class RuleResolver extends ModelResolver implements SubjectResolver
 {
@@ -58,7 +68,7 @@ class RuleResolver extends ModelResolver implements SubjectResolver
      *
      * @return RuleResolver<string>
      */
-    public static function ownerKeyOf(string $id): self
+    protected static function scopeOwnerKeyOf(string $id): self
     {
         return new self(static fn (JournalBuilder $query) => self::readOwnerKeyOf($query, $id));
     }
@@ -78,7 +88,7 @@ class RuleResolver extends ModelResolver implements SubjectResolver
      *
      * @return RuleResolver<list<Rule>>
      */
-    public static function activeOldestFirst(): self
+    protected static function scopeActiveOldestFirst(): self
     {
         return new self(static fn (JournalBuilder $query) => self::readActiveOldestFirst($query));
     }
@@ -133,7 +143,7 @@ class RuleResolver extends ModelResolver implements SubjectResolver
      * @param  list<RuleStatus>  $statuses
      * @return RuleResolver<int>
      */
-    public static function countListed(string $search, array $statuses): self
+    protected static function scopeCountListed(string $search, array $statuses): self
     {
         return new self(static fn (JournalBuilder $query) => self::readCountListed($query, $search, $statuses));
     }
@@ -152,7 +162,7 @@ class RuleResolver extends ModelResolver implements SubjectResolver
      *
      * @return RuleResolver<bool>
      */
-    public static function isAnyAwaitingReview(): self
+    protected static function scopeIsAnyAwaitingReview(): self
     {
         return new self(static fn (JournalBuilder $query) => self::readIsAnyAwaitingReview($query));
     }
@@ -170,7 +180,7 @@ class RuleResolver extends ModelResolver implements SubjectResolver
      *
      * @return RuleResolver<int>
      */
-    public static function countActive(): self
+    protected static function scopeCountActive(): self
     {
         return new self(static fn (JournalBuilder $query) => self::readCountActive($query));
     }

@@ -48,7 +48,7 @@ trait EngineFrameTimeResolverMakers
     /**
      * @return EngineFrameTimeResolver<EngineFrameTime> & RecordResolver<EngineFrameTime>
      */
-    public static function oneById(string $id): EngineFrameTimeResolver&RecordResolver
+    protected static function scopeOneById(string $id): EngineFrameTimeResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait EngineFrameTimeResolverMakers
     /**
      * @return EngineFrameTimeResolver<Option<EngineFrameTime>> & OptionResolver<EngineFrameTime>
      */
-    public static function optionalById(string $id): EngineFrameTimeResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): EngineFrameTimeResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait EngineFrameTimeResolverMakers
     /**
      * @return EngineFrameTimeResolver<Collection<int, EngineFrameTime>> & CollectionResolver<EngineFrameTime>
      */
-    public static function manyById(string ...$ids): EngineFrameTimeResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): EngineFrameTimeResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait EngineFrameTimeResolverMakers
     /**
      * @return EngineFrameTimeResolver<LengthAwarePaginator<int, EngineFrameTime>> & PaginatorResolver<EngineFrameTime>
      */
-    public static function pageById(RecordPage $page, string ...$ids): EngineFrameTimeResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): EngineFrameTimeResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait EngineFrameTimeResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(EngineFrameTime::query());
+        $query = $this->queryAsAsked(EngineFrameTime::query());
+
+        return ($this->read)($query);
     }
 }

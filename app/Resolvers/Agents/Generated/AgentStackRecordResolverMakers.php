@@ -48,7 +48,7 @@ trait AgentStackRecordResolverMakers
     /**
      * @return AgentStackRecordResolver<AgentStackRecord> & RecordResolver<AgentStackRecord>
      */
-    public static function oneById(string $id): AgentStackRecordResolver&RecordResolver
+    protected static function scopeOneById(string $id): AgentStackRecordResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait AgentStackRecordResolverMakers
     /**
      * @return AgentStackRecordResolver<Option<AgentStackRecord>> & OptionResolver<AgentStackRecord>
      */
-    public static function optionalById(string $id): AgentStackRecordResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): AgentStackRecordResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait AgentStackRecordResolverMakers
     /**
      * @return AgentStackRecordResolver<Collection<int, AgentStackRecord>> & CollectionResolver<AgentStackRecord>
      */
-    public static function manyById(string ...$ids): AgentStackRecordResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): AgentStackRecordResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait AgentStackRecordResolverMakers
     /**
      * @return AgentStackRecordResolver<LengthAwarePaginator<int, AgentStackRecord>> & PaginatorResolver<AgentStackRecord>
      */
-    public static function pageById(RecordPage $page, string ...$ids): AgentStackRecordResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): AgentStackRecordResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait AgentStackRecordResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(AgentStackRecord::query());
+        $query = $this->queryAsAsked(AgentStackRecord::query());
+
+        return ($this->read)($query);
     }
 }

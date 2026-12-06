@@ -15,6 +15,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -31,9 +32,18 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<SignInAttempt>
  *
+ * @method static SignInAttemptResolver<SignInAttempt> & RecordResolver<SignInAttempt> oneById(string $id)
+ * @method static SignInAttemptResolver<Option<SignInAttempt>> & OptionResolver<SignInAttempt> optionalById(string $id)
+ * @method static SignInAttemptResolver<Collection<int, SignInAttempt>> & CollectionResolver<SignInAttempt> manyById(string ...$ids)
+ * @method static SignInAttemptResolver<LengthAwarePaginator<int, SignInAttempt>> & PaginatorResolver<SignInAttempt> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<SignInAttempt, SignInAttemptResolver<SignInAttempt> & RecordResolver<SignInAttempt>, SignInAttemptResolver<Option<SignInAttempt>> & OptionResolver<SignInAttempt>, SignInAttemptResolver<Collection<int, SignInAttempt>> & CollectionResolver<SignInAttempt>, SignInAttemptResolver<LengthAwarePaginator<int, SignInAttempt>> & PaginatorResolver<SignInAttempt>> shown()
  * @method static ScopedRecords<SignInAttempt, SignInAttemptResolver<SignInAttempt> & RecordResolver<SignInAttempt>, SignInAttemptResolver<Option<SignInAttempt>> & OptionResolver<SignInAttempt>, SignInAttemptResolver<Collection<int, SignInAttempt>> & CollectionResolver<SignInAttempt>, SignInAttemptResolver<LengthAwarePaginator<int, SignInAttempt>> & PaginatorResolver<SignInAttempt>> liveFor(DriverKey $driver, SignInMethod $method, string|null $accountId)
  * @method static ScopedRecords<SignInAttempt, SignInAttemptResolver<SignInAttempt> & RecordResolver<SignInAttempt>, SignInAttemptResolver<Option<SignInAttempt>> & OptionResolver<SignInAttempt>, SignInAttemptResolver<Collection<int, SignInAttempt>> & CollectionResolver<SignInAttempt>, SignInAttemptResolver<LengthAwarePaginator<int, SignInAttempt>> & PaginatorResolver<SignInAttempt>> liveOfAccount(string $accountId)
+ * @method static SignInAttemptResolver<SignInAttempt> byId(string $attemptId)
+ * @method static SignInAttemptResolver<list<string>> watchIds()
+ * @method static SignInAttemptResolver<list<string>> cleanupIds()
+ * @method static SignInAttemptResolver<list<string>> orphanedGenerationIds()
+ * @method static SignInAttemptResolver<SignInAttempt> lockedById(string $attemptId)
  */
 class SignInAttemptResolver extends ModelResolver implements SubjectResolver
 {
@@ -89,7 +99,7 @@ class SignInAttemptResolver extends ModelResolver implements SubjectResolver
      *
      * @return SignInAttemptResolver<SignInAttempt>
      */
-    public static function byId(string $attemptId): self
+    protected static function scopeById(string $attemptId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readById($query, $attemptId));
     }
@@ -107,7 +117,7 @@ class SignInAttemptResolver extends ModelResolver implements SubjectResolver
      *
      * @return SignInAttemptResolver<list<string>>
      */
-    public static function watchIds(): self
+    protected static function scopeWatchIds(): self
     {
         return new self(static fn (JournalBuilder $query) => self::readWatchIds($query));
     }
@@ -129,7 +139,7 @@ class SignInAttemptResolver extends ModelResolver implements SubjectResolver
      *
      * @return SignInAttemptResolver<list<string>>
      */
-    public static function cleanupIds(): self
+    protected static function scopeCleanupIds(): self
     {
         return new self(static fn (JournalBuilder $query) => self::readCleanupIds($query));
     }
@@ -150,7 +160,7 @@ class SignInAttemptResolver extends ModelResolver implements SubjectResolver
      *
      * @return SignInAttemptResolver<list<string>>
      */
-    public static function orphanedGenerationIds(): self
+    protected static function scopeOrphanedGenerationIds(): self
     {
         return new self(static fn (JournalBuilder $query) => self::readOrphanedGenerationIds($query));
     }
@@ -171,7 +181,7 @@ class SignInAttemptResolver extends ModelResolver implements SubjectResolver
      *
      * @return SignInAttemptResolver<SignInAttempt>
      */
-    public static function lockedById(string $attemptId): self
+    protected static function scopeLockedById(string $attemptId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLockedById($query, $attemptId));
     }

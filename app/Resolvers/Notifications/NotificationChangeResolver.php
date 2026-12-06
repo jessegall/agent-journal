@@ -13,6 +13,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -29,7 +30,12 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<NotificationChange>
  *
+ * @method static NotificationChangeResolver<NotificationChange> & RecordResolver<NotificationChange> oneById(string $id)
+ * @method static NotificationChangeResolver<Option<NotificationChange>> & OptionResolver<NotificationChange> optionalById(string $id)
+ * @method static NotificationChangeResolver<Collection<int, NotificationChange>> & CollectionResolver<NotificationChange> manyById(string ...$ids)
+ * @method static NotificationChangeResolver<LengthAwarePaginator<int, NotificationChange>> & PaginatorResolver<NotificationChange> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<NotificationChange, NotificationChangeResolver<NotificationChange> & RecordResolver<NotificationChange>, NotificationChangeResolver<Option<NotificationChange>> & OptionResolver<NotificationChange>, NotificationChangeResolver<Collection<int, NotificationChange>> & CollectionResolver<NotificationChange>, NotificationChangeResolver<LengthAwarePaginator<int, NotificationChange>> & PaginatorResolver<NotificationChange>> between(string $scopeId, int $afterVersion, int $throughVersion, int $limit)
+ * @method static NotificationChangeResolver<Option<int>> oldestVersionOf(string $scopeId)
  */
 class NotificationChangeResolver extends ModelResolver implements SubjectResolver
 {
@@ -61,7 +67,7 @@ class NotificationChangeResolver extends ModelResolver implements SubjectResolve
      *
      * @return NotificationChangeResolver<Option<int>>
      */
-    public static function oldestVersionOf(string $scopeId): self
+    protected static function scopeOldestVersionOf(string $scopeId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readOldestVersionOf($query, $scopeId));
     }

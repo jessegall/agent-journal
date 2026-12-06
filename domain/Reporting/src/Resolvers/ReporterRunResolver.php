@@ -12,6 +12,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Carbon\CarbonImmutable;
 use Domain\Reporting\Models\ReporterRun;
@@ -30,8 +31,14 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<ReporterRun>
  *
+ * @method static ReporterRunResolver<ReporterRun> & RecordResolver<ReporterRun> oneById(string $id)
+ * @method static ReporterRunResolver<Option<ReporterRun>> & OptionResolver<ReporterRun> optionalById(string $id)
+ * @method static ReporterRunResolver<Collection<int, ReporterRun>> & CollectionResolver<ReporterRun> manyById(string ...$ids)
+ * @method static ReporterRunResolver<LengthAwarePaginator<int, ReporterRun>> & PaginatorResolver<ReporterRun> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<ReporterRun, ReporterRunResolver<ReporterRun> & RecordResolver<ReporterRun>, ReporterRunResolver<Option<ReporterRun>> & OptionResolver<ReporterRun>, ReporterRunResolver<Collection<int, ReporterRun>> & CollectionResolver<ReporterRun>, ReporterRunResolver<LengthAwarePaginator<int, ReporterRun>> & PaginatorResolver<ReporterRun>> runningOf(ActorReference $reporter)
  * @method static ScopedRecords<ReporterRun, ReporterRunResolver<ReporterRun> & RecordResolver<ReporterRun>, ReporterRunResolver<Option<ReporterRun>> & OptionResolver<ReporterRun>, ReporterRunResolver<Collection<int, ReporterRun>> & CollectionResolver<ReporterRun>, ReporterRunResolver<LengthAwarePaginator<int, ReporterRun>> & PaginatorResolver<ReporterRun>> newestFiled()
+ * @method static ReporterRunResolver<bool> hasStartedSince(CarbonImmutable $moment)
+ * @method static ReporterRunResolver<CarbonImmutable> nextWindowStart(CarbonImmutable $firstStart)
  */
 class ReporterRunResolver extends ModelResolver implements SubjectResolver
 {
@@ -65,7 +72,7 @@ class ReporterRunResolver extends ModelResolver implements SubjectResolver
      *
      * @return ReporterRunResolver<bool>
      */
-    public static function hasStartedSince(CarbonImmutable $moment): self
+    protected static function scopeHasStartedSince(CarbonImmutable $moment): self
     {
         return new self(static fn (JournalBuilder $query) => self::readHasStartedSince($query, $moment));
     }
@@ -83,7 +90,7 @@ class ReporterRunResolver extends ModelResolver implements SubjectResolver
      *
      * @return ReporterRunResolver<CarbonImmutable>
      */
-    public static function nextWindowStart(CarbonImmutable $firstStart): self
+    protected static function scopeNextWindowStart(CarbonImmutable $firstStart): self
     {
         return new self(static fn (JournalBuilder $query) => self::readNextWindowStart($query, $firstStart));
     }

@@ -48,7 +48,7 @@ trait IntegrationAccountResolverMakers
     /**
      * @return IntegrationAccountResolver<IntegrationAccount> & RecordResolver<IntegrationAccount>
      */
-    public static function oneById(string $id): IntegrationAccountResolver&RecordResolver
+    protected static function scopeOneById(string $id): IntegrationAccountResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait IntegrationAccountResolverMakers
     /**
      * @return IntegrationAccountResolver<Option<IntegrationAccount>> & OptionResolver<IntegrationAccount>
      */
-    public static function optionalById(string $id): IntegrationAccountResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): IntegrationAccountResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait IntegrationAccountResolverMakers
     /**
      * @return IntegrationAccountResolver<Collection<int, IntegrationAccount>> & CollectionResolver<IntegrationAccount>
      */
-    public static function manyById(string ...$ids): IntegrationAccountResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): IntegrationAccountResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait IntegrationAccountResolverMakers
     /**
      * @return IntegrationAccountResolver<LengthAwarePaginator<int, IntegrationAccount>> & PaginatorResolver<IntegrationAccount>
      */
-    public static function pageById(RecordPage $page, string ...$ids): IntegrationAccountResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): IntegrationAccountResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait IntegrationAccountResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(IntegrationAccount::query());
+        $query = $this->queryAsAsked(IntegrationAccount::query());
+
+        return ($this->read)($query);
     }
 }

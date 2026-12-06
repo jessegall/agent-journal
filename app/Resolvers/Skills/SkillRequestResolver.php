@@ -14,6 +14,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -29,6 +30,10 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<SkillRequest>
  *
+ * @method static SkillRequestResolver<SkillRequest> & RecordResolver<SkillRequest> oneById(string $id)
+ * @method static SkillRequestResolver<Option<SkillRequest>> & OptionResolver<SkillRequest> optionalById(string $id)
+ * @method static SkillRequestResolver<Collection<int, SkillRequest>> & CollectionResolver<SkillRequest> manyById(string ...$ids)
+ * @method static SkillRequestResolver<LengthAwarePaginator<int, SkillRequest>> & PaginatorResolver<SkillRequest> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<SkillRequest, SkillRequestResolver<SkillRequest> & RecordResolver<SkillRequest>, SkillRequestResolver<Option<SkillRequest>> & OptionResolver<SkillRequest>, SkillRequestResolver<Collection<int, SkillRequest>> & CollectionResolver<SkillRequest>, SkillRequestResolver<LengthAwarePaginator<int, SkillRequest>> & PaginatorResolver<SkillRequest>> earlier(ActorReference $actor, string $requestId)
  */
 class SkillRequestResolver extends ModelResolver implements SubjectResolver

@@ -48,7 +48,7 @@ trait PendingAgentMessageResolverMakers
     /**
      * @return PendingAgentMessageResolver<PendingAgentMessage> & RecordResolver<PendingAgentMessage>
      */
-    public static function oneById(string $id): PendingAgentMessageResolver&RecordResolver
+    protected static function scopeOneById(string $id): PendingAgentMessageResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait PendingAgentMessageResolverMakers
     /**
      * @return PendingAgentMessageResolver<Option<PendingAgentMessage>> & OptionResolver<PendingAgentMessage>
      */
-    public static function optionalById(string $id): PendingAgentMessageResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): PendingAgentMessageResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait PendingAgentMessageResolverMakers
     /**
      * @return PendingAgentMessageResolver<Collection<int, PendingAgentMessage>> & CollectionResolver<PendingAgentMessage>
      */
-    public static function manyById(string ...$ids): PendingAgentMessageResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): PendingAgentMessageResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait PendingAgentMessageResolverMakers
     /**
      * @return PendingAgentMessageResolver<LengthAwarePaginator<int, PendingAgentMessage>> & PaginatorResolver<PendingAgentMessage>
      */
-    public static function pageById(RecordPage $page, string ...$ids): PendingAgentMessageResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): PendingAgentMessageResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait PendingAgentMessageResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(PendingAgentMessage::query());
+        $query = $this->queryAsAsked(PendingAgentMessage::query());
+
+        return ($this->read)($query);
     }
 }

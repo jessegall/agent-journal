@@ -48,7 +48,7 @@ trait ScriptTemplateResolverMakers
     /**
      * @return ScriptTemplateResolver<ScriptTemplate> & RecordResolver<ScriptTemplate>
      */
-    public static function oneById(string $id): ScriptTemplateResolver&RecordResolver
+    protected static function scopeOneById(string $id): ScriptTemplateResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait ScriptTemplateResolverMakers
     /**
      * @return ScriptTemplateResolver<Option<ScriptTemplate>> & OptionResolver<ScriptTemplate>
      */
-    public static function optionalById(string $id): ScriptTemplateResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): ScriptTemplateResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait ScriptTemplateResolverMakers
     /**
      * @return ScriptTemplateResolver<Collection<int, ScriptTemplate>> & CollectionResolver<ScriptTemplate>
      */
-    public static function manyById(string ...$ids): ScriptTemplateResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): ScriptTemplateResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait ScriptTemplateResolverMakers
     /**
      * @return ScriptTemplateResolver<LengthAwarePaginator<int, ScriptTemplate>> & PaginatorResolver<ScriptTemplate>
      */
-    public static function pageById(RecordPage $page, string ...$ids): ScriptTemplateResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): ScriptTemplateResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait ScriptTemplateResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(ScriptTemplate::query());
+        $query = $this->queryAsAsked(ScriptTemplate::query());
+
+        return ($this->read)($query);
     }
 }

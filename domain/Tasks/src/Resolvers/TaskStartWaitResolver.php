@@ -12,6 +12,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Tasks\Models\TaskStartWait;
 use Domain\Tasks\Resolvers\Generated\TaskStartWaitResolverMakers;
@@ -29,6 +30,11 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<TaskStartWait>
  *
+ * @method static TaskStartWaitResolver<TaskStartWait> & RecordResolver<TaskStartWait> oneById(string $id)
+ * @method static TaskStartWaitResolver<Option<TaskStartWait>> & OptionResolver<TaskStartWait> optionalById(string $id)
+ * @method static TaskStartWaitResolver<Collection<int, TaskStartWait>> & CollectionResolver<TaskStartWait> manyById(string ...$ids)
+ * @method static TaskStartWaitResolver<LengthAwarePaginator<int, TaskStartWait>> & PaginatorResolver<TaskStartWait> pageById(RecordPage $page, string ...$ids)
+ * @method static TaskStartWaitResolver<TaskStartWait> lockedForReview(string $id)
  * @method static ScopedRecords<TaskStartWait, TaskStartWaitResolver<TaskStartWait> & RecordResolver<TaskStartWait>, TaskStartWaitResolver<Option<TaskStartWait>> & OptionResolver<TaskStartWait>, TaskStartWaitResolver<Collection<int, TaskStartWait>> & CollectionResolver<TaskStartWait>, TaskStartWaitResolver<LengthAwarePaginator<int, TaskStartWait>> & PaginatorResolver<TaskStartWait>> openFor(string $taskId)
  */
 class TaskStartWaitResolver extends ModelResolver implements SubjectResolver
@@ -44,7 +50,7 @@ class TaskStartWaitResolver extends ModelResolver implements SubjectResolver
      *
      * @return TaskStartWaitResolver<TaskStartWait>
      */
-    public static function lockedForReview(string $id): self
+    protected static function scopeLockedForReview(string $id): self
     {
         return new self(static fn (JournalBuilder $query) => self::readLockedForReview($query, $id));
     }

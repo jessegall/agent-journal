@@ -48,7 +48,7 @@ trait TaskRunResolverMakers
     /**
      * @return TaskRunResolver<TaskRun> & RecordResolver<TaskRun>
      */
-    public static function oneById(string $id): TaskRunResolver&RecordResolver
+    protected static function scopeOneById(string $id): TaskRunResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait TaskRunResolverMakers
     /**
      * @return TaskRunResolver<Option<TaskRun>> & OptionResolver<TaskRun>
      */
-    public static function optionalById(string $id): TaskRunResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): TaskRunResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait TaskRunResolverMakers
     /**
      * @return TaskRunResolver<Collection<int, TaskRun>> & CollectionResolver<TaskRun>
      */
-    public static function manyById(string ...$ids): TaskRunResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): TaskRunResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait TaskRunResolverMakers
     /**
      * @return TaskRunResolver<LengthAwarePaginator<int, TaskRun>> & PaginatorResolver<TaskRun>
      */
-    public static function pageById(RecordPage $page, string ...$ids): TaskRunResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): TaskRunResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait TaskRunResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(TaskRun::query());
+        $query = $this->queryAsAsked(TaskRun::query());
+
+        return ($this->read)($query);
     }
 }

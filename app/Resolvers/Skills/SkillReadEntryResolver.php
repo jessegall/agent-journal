@@ -10,7 +10,15 @@ use App\Resolvers\Skills\Generated\SkillReadEntryResolverMakers;
 use App\Skills\Models\SkillReadEntry;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The SkillReadEntry records a caller may read: every method reads within them.
@@ -20,6 +28,12 @@ use App\Support\Resolver\ModelResolver;
  * @extends ModelResolver<T>
  *
  * @implements SubjectResolver<SkillReadEntry>
+ *
+ * @method static SkillReadEntryResolver<SkillReadEntry> & RecordResolver<SkillReadEntry> oneById(string $id)
+ * @method static SkillReadEntryResolver<Option<SkillReadEntry>> & OptionResolver<SkillReadEntry> optionalById(string $id)
+ * @method static SkillReadEntryResolver<Collection<int, SkillReadEntry>> & CollectionResolver<SkillReadEntry> manyById(string ...$ids)
+ * @method static SkillReadEntryResolver<LengthAwarePaginator<int, SkillReadEntry>> & PaginatorResolver<SkillReadEntry> pageById(RecordPage $page, string ...$ids)
+ * @method static SkillReadEntryResolver<bool> isOwnedByRecipient(RecordIdentity $entry, ActorReference $recipient)
  */
 class SkillReadEntryResolver extends ModelResolver implements SubjectResolver
 {
@@ -34,7 +48,7 @@ class SkillReadEntryResolver extends ModelResolver implements SubjectResolver
      *
      * @return SkillReadEntryResolver<bool>
      */
-    public static function isOwnedByRecipient(RecordIdentity $entry, ActorReference $recipient): self
+    protected static function scopeIsOwnedByRecipient(RecordIdentity $entry, ActorReference $recipient): self
     {
         return new self(static fn (JournalBuilder $query) => self::readIsOwnedByRecipient($query, $entry, $recipient));
     }

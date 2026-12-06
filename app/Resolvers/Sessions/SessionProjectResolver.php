@@ -15,6 +15,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -30,7 +31,14 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<SessionProject>
  *
+ * @method static SessionProjectResolver<SessionProject> & RecordResolver<SessionProject> oneById(string $id)
+ * @method static SessionProjectResolver<Option<SessionProject>> & OptionResolver<SessionProject> optionalById(string $id)
+ * @method static SessionProjectResolver<Collection<int, SessionProject>> & CollectionResolver<SessionProject> manyById(string ...$ids)
+ * @method static SessionProjectResolver<LengthAwarePaginator<int, SessionProject>> & PaginatorResolver<SessionProject> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<SessionProject, SessionProjectResolver<SessionProject> & RecordResolver<SessionProject>, SessionProjectResolver<Option<SessionProject>> & OptionResolver<SessionProject>, SessionProjectResolver<Collection<int, SessionProject>> & CollectionResolver<SessionProject>, SessionProjectResolver<LengthAwarePaginator<int, SessionProject>> & PaginatorResolver<SessionProject>> ofSession(string $sessionId)
+ * @method static SessionProjectResolver<list<string>> holderSessionIds(string $projectId)
+ * @method static SessionProjectResolver<bool> hasVersion(SessionProjectVersion $version)
+ * @method static SessionProjectResolver<bool> hasProject(string $sessionId, string $projectId)
  */
 class SessionProjectResolver extends ModelResolver implements SubjectResolver
 {
@@ -54,7 +62,7 @@ class SessionProjectResolver extends ModelResolver implements SubjectResolver
      *
      * @return SessionProjectResolver<list<string>>
      */
-    public static function holderSessionIds(string $projectId): self
+    protected static function scopeHolderSessionIds(string $projectId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readHolderSessionIds($query, $projectId));
     }
@@ -73,7 +81,7 @@ class SessionProjectResolver extends ModelResolver implements SubjectResolver
      *
      * @return SessionProjectResolver<bool>
      */
-    public static function hasVersion(SessionProjectVersion $version): self
+    protected static function scopeHasVersion(SessionProjectVersion $version): self
     {
         return new self(static fn (JournalBuilder $query) => self::readHasVersion($query, $version));
     }
@@ -92,7 +100,7 @@ class SessionProjectResolver extends ModelResolver implements SubjectResolver
      *
      * @return SessionProjectResolver<bool>
      */
-    public static function hasProject(string $sessionId, string $projectId): self
+    protected static function scopeHasProject(string $sessionId, string $projectId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readHasProject($query, $sessionId, $projectId));
     }

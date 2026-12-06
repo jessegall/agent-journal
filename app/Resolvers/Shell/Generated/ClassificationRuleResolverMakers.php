@@ -48,7 +48,7 @@ trait ClassificationRuleResolverMakers
     /**
      * @return ClassificationRuleResolver<ClassificationRule> & RecordResolver<ClassificationRule>
      */
-    public static function oneById(string $id): ClassificationRuleResolver&RecordResolver
+    protected static function scopeOneById(string $id): ClassificationRuleResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait ClassificationRuleResolverMakers
     /**
      * @return ClassificationRuleResolver<Option<ClassificationRule>> & OptionResolver<ClassificationRule>
      */
-    public static function optionalById(string $id): ClassificationRuleResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): ClassificationRuleResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait ClassificationRuleResolverMakers
     /**
      * @return ClassificationRuleResolver<Collection<int, ClassificationRule>> & CollectionResolver<ClassificationRule>
      */
-    public static function manyById(string ...$ids): ClassificationRuleResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): ClassificationRuleResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait ClassificationRuleResolverMakers
     /**
      * @return ClassificationRuleResolver<LengthAwarePaginator<int, ClassificationRule>> & PaginatorResolver<ClassificationRule>
      */
-    public static function pageById(RecordPage $page, string ...$ids): ClassificationRuleResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): ClassificationRuleResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait ClassificationRuleResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(ClassificationRule::query());
+        $query = $this->queryAsAsked(ClassificationRule::query());
+
+        return ($this->read)($query);
     }
 }

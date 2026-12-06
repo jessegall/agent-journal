@@ -48,7 +48,7 @@ trait ProfileRevisionResolverMakers
     /**
      * @return ProfileRevisionResolver<ProfileRevision> & RecordResolver<ProfileRevision>
      */
-    public static function oneById(string $id): ProfileRevisionResolver&RecordResolver
+    protected static function scopeOneById(string $id): ProfileRevisionResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait ProfileRevisionResolverMakers
     /**
      * @return ProfileRevisionResolver<Option<ProfileRevision>> & OptionResolver<ProfileRevision>
      */
-    public static function optionalById(string $id): ProfileRevisionResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): ProfileRevisionResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait ProfileRevisionResolverMakers
     /**
      * @return ProfileRevisionResolver<Collection<int, ProfileRevision>> & CollectionResolver<ProfileRevision>
      */
-    public static function manyById(string ...$ids): ProfileRevisionResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): ProfileRevisionResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait ProfileRevisionResolverMakers
     /**
      * @return ProfileRevisionResolver<LengthAwarePaginator<int, ProfileRevision>> & PaginatorResolver<ProfileRevision>
      */
-    public static function pageById(RecordPage $page, string ...$ids): ProfileRevisionResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): ProfileRevisionResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait ProfileRevisionResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(ProfileRevision::query());
+        $query = $this->queryAsAsked(ProfileRevision::query());
+
+        return ($this->read)($query);
     }
 }

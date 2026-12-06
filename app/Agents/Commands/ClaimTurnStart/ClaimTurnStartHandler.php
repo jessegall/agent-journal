@@ -33,7 +33,7 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
 
     public function handle(ClaimTurnStartCommand $command): bool
     {
-        $turn = $this->sessionTurnResolver->ofRequest($command->turnId)->optional()->resolve();
+        $turn = $this->sessionTurnResolver->optionalById($command->turnId)->resolve();
 
         return $turn->map($this->isClaimedFor(...))->getOrElse(false);
     }
@@ -44,7 +44,7 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
     private function isClaimedFor(SessionTurn $turn): bool
     {
         $session = $this->agentSessionResolver->forUpdate($turn->session_id)->one()->resolve();
-        $locked = $this->sessionTurnResolver->reservation($turn->id)->locked()->optional()->resolve();
+        $locked = $this->sessionTurnResolver->reservedWithId($turn->id)->locked()->optional()->resolve();
 
         if ($locked->isEmpty() || ! $session->isTakingTurns()) {
             return false;

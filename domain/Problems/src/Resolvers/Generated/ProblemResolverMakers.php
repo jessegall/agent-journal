@@ -48,7 +48,7 @@ trait ProblemResolverMakers
     /**
      * @return ProblemResolver<Problem> & RecordResolver<Problem>
      */
-    public static function oneById(string $id): ProblemResolver&RecordResolver
+    protected static function scopeOneById(string $id): ProblemResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait ProblemResolverMakers
     /**
      * @return ProblemResolver<Option<Problem>> & OptionResolver<Problem>
      */
-    public static function optionalById(string $id): ProblemResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): ProblemResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait ProblemResolverMakers
     /**
      * @return ProblemResolver<Collection<int, Problem>> & CollectionResolver<Problem>
      */
-    public static function manyById(string ...$ids): ProblemResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): ProblemResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait ProblemResolverMakers
     /**
      * @return ProblemResolver<LengthAwarePaginator<int, Problem>> & PaginatorResolver<Problem>
      */
-    public static function pageById(RecordPage $page, string ...$ids): ProblemResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): ProblemResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait ProblemResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(Problem::query());
+        $query = $this->queryAsAsked(Problem::query());
+
+        return ($this->read)($query);
     }
 }

@@ -48,7 +48,7 @@ trait ShareGatewayEndpointResolverMakers
     /**
      * @return ShareGatewayEndpointResolver<ShareGatewayEndpoint> & RecordResolver<ShareGatewayEndpoint>
      */
-    public static function oneById(string $id): ShareGatewayEndpointResolver&RecordResolver
+    protected static function scopeOneById(string $id): ShareGatewayEndpointResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait ShareGatewayEndpointResolverMakers
     /**
      * @return ShareGatewayEndpointResolver<Option<ShareGatewayEndpoint>> & OptionResolver<ShareGatewayEndpoint>
      */
-    public static function optionalById(string $id): ShareGatewayEndpointResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): ShareGatewayEndpointResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait ShareGatewayEndpointResolverMakers
     /**
      * @return ShareGatewayEndpointResolver<Collection<int, ShareGatewayEndpoint>> & CollectionResolver<ShareGatewayEndpoint>
      */
-    public static function manyById(string ...$ids): ShareGatewayEndpointResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): ShareGatewayEndpointResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait ShareGatewayEndpointResolverMakers
     /**
      * @return ShareGatewayEndpointResolver<LengthAwarePaginator<int, ShareGatewayEndpoint>> & PaginatorResolver<ShareGatewayEndpoint>
      */
-    public static function pageById(RecordPage $page, string ...$ids): ShareGatewayEndpointResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): ShareGatewayEndpointResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait ShareGatewayEndpointResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(ShareGatewayEndpoint::query());
+        $query = $this->queryAsAsked(ShareGatewayEndpoint::query());
+
+        return ($this->read)($query);
     }
 }

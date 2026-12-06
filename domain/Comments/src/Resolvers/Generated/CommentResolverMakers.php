@@ -48,7 +48,7 @@ trait CommentResolverMakers
     /**
      * @return CommentResolver<Comment> & RecordResolver<Comment>
      */
-    public static function oneById(string $id): CommentResolver&RecordResolver
+    protected static function scopeOneById(string $id): CommentResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait CommentResolverMakers
     /**
      * @return CommentResolver<Option<Comment>> & OptionResolver<Comment>
      */
-    public static function optionalById(string $id): CommentResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): CommentResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait CommentResolverMakers
     /**
      * @return CommentResolver<Collection<int, Comment>> & CollectionResolver<Comment>
      */
-    public static function manyById(string ...$ids): CommentResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): CommentResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait CommentResolverMakers
     /**
      * @return CommentResolver<LengthAwarePaginator<int, Comment>> & PaginatorResolver<Comment>
      */
-    public static function pageById(RecordPage $page, string ...$ids): CommentResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): CommentResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait CommentResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(Comment::query());
+        $query = $this->queryAsAsked(Comment::query());
+
+        return ($this->read)($query);
     }
 }

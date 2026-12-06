@@ -48,7 +48,7 @@ trait TextUploadChunkResolverMakers
     /**
      * @return TextUploadChunkResolver<TextUploadChunk> & RecordResolver<TextUploadChunk>
      */
-    public static function oneById(string $id): TextUploadChunkResolver&RecordResolver
+    protected static function scopeOneById(string $id): TextUploadChunkResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait TextUploadChunkResolverMakers
     /**
      * @return TextUploadChunkResolver<Option<TextUploadChunk>> & OptionResolver<TextUploadChunk>
      */
-    public static function optionalById(string $id): TextUploadChunkResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): TextUploadChunkResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait TextUploadChunkResolverMakers
     /**
      * @return TextUploadChunkResolver<Collection<int, TextUploadChunk>> & CollectionResolver<TextUploadChunk>
      */
-    public static function manyById(string ...$ids): TextUploadChunkResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): TextUploadChunkResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait TextUploadChunkResolverMakers
     /**
      * @return TextUploadChunkResolver<LengthAwarePaginator<int, TextUploadChunk>> & PaginatorResolver<TextUploadChunk>
      */
-    public static function pageById(RecordPage $page, string ...$ids): TextUploadChunkResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): TextUploadChunkResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait TextUploadChunkResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(TextUploadChunk::query());
+        $query = $this->queryAsAsked(TextUploadChunk::query());
+
+        return ($this->read)($query);
     }
 }

@@ -48,7 +48,7 @@ trait PhaseResolverMakers
     /**
      * @return PhaseResolver<Phase> & RecordResolver<Phase>
      */
-    public static function oneById(string $id): PhaseResolver&RecordResolver
+    protected static function scopeOneById(string $id): PhaseResolver&RecordResolver
     {
         return self::makeRecord(self::oneByIdReader($id));
     }
@@ -56,7 +56,7 @@ trait PhaseResolverMakers
     /**
      * @return PhaseResolver<Option<Phase>> & OptionResolver<Phase>
      */
-    public static function optionalById(string $id): PhaseResolver&OptionResolver
+    protected static function scopeOptionalById(string $id): PhaseResolver&OptionResolver
     {
         return self::makeOption(self::optionalByIdReader($id));
     }
@@ -64,7 +64,7 @@ trait PhaseResolverMakers
     /**
      * @return PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>
      */
-    public static function manyById(string ...$ids): PhaseResolver&CollectionResolver
+    protected static function scopeManyById(string ...$ids): PhaseResolver&CollectionResolver
     {
         return self::makeCollection(self::manyByIdReader(array_values($ids)));
     }
@@ -72,7 +72,7 @@ trait PhaseResolverMakers
     /**
      * @return PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>
      */
-    public static function pageById(RecordPage $page, string ...$ids): PhaseResolver&PaginatorResolver
+    protected static function scopePageById(RecordPage $page, string ...$ids): PhaseResolver&PaginatorResolver
     {
         return self::makePaginator(self::pageByIdReader($page, array_values($ids)));
     }
@@ -237,6 +237,8 @@ trait PhaseResolverMakers
      */
     private function readVisible(): mixed
     {
-        return ($this->read)(Phase::query());
+        $query = $this->queryAsAsked(Phase::query());
+
+        return ($this->read)($query);
     }
 }

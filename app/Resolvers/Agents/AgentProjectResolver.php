@@ -17,6 +17,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -32,7 +33,12 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<AgentProject>
  *
+ * @method static AgentProjectResolver<AgentProject> & RecordResolver<AgentProject> oneById(string $id)
+ * @method static AgentProjectResolver<Option<AgentProject>> & OptionResolver<AgentProject> optionalById(string $id)
+ * @method static AgentProjectResolver<Collection<int, AgentProject>> & CollectionResolver<AgentProject> manyById(string ...$ids)
+ * @method static AgentProjectResolver<LengthAwarePaginator<int, AgentProject>> & PaginatorResolver<AgentProject> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<AgentProject, AgentProjectResolver<AgentProject> & RecordResolver<AgentProject>, AgentProjectResolver<Option<AgentProject>> & OptionResolver<AgentProject>, AgentProjectResolver<Collection<int, AgentProject>> & CollectionResolver<AgentProject>, AgentProjectResolver<LengthAwarePaginator<int, AgentProject>> & PaginatorResolver<AgentProject>> ofAgent(string $agentId)
+ * @method static AgentProjectResolver<list<ProjectWorkspace>> desiredWorkspacesOf(string $agentId)
  */
 class AgentProjectResolver extends ModelResolver implements SubjectResolver
 {
@@ -57,7 +63,7 @@ class AgentProjectResolver extends ModelResolver implements SubjectResolver
      *
      * @return AgentProjectResolver<list<ProjectWorkspace>>
      */
-    public static function desiredWorkspacesOf(string $agentId): self
+    protected static function scopeDesiredWorkspacesOf(string $agentId): self
     {
         return new self(static fn (JournalBuilder $query) => self::readDesiredWorkspacesOf($query, $agentId));
     }

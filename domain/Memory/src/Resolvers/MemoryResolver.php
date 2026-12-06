@@ -12,6 +12,7 @@ use App\Support\Resolver\Contracts\OptionResolver;
 use App\Support\Resolver\Contracts\PaginatorResolver;
 use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecords;
 use Domain\Memory\Models\Memory;
 use Domain\Memory\Resolvers\Generated\MemoryResolverMakers;
@@ -29,8 +30,15 @@ use PhpOption\Option;
  *
  * @implements SubjectResolver<Memory>
  *
+ * @method static MemoryResolver<Memory> & RecordResolver<Memory> oneById(string $id)
+ * @method static MemoryResolver<Option<Memory>> & OptionResolver<Memory> optionalById(string $id)
+ * @method static MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory> manyById(string ...$ids)
+ * @method static MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecords<Memory, MemoryResolver<Memory> & RecordResolver<Memory>, MemoryResolver<Option<Memory>> & OptionResolver<Memory>, MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>, MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>> ownedForUpdate()
+ * @method static MemoryResolver<list<string>> textsOf(ActorReference $owner)
+ * @method static MemoryResolver<bool> hasAnyOf(ActorReference $owner)
  * @method static ScopedRecords<Memory, MemoryResolver<Memory> & RecordResolver<Memory>, MemoryResolver<Option<Memory>> & OptionResolver<Memory>, MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>, MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>> ownedPage(ActorReference $owner, int $page, int $size)
+ * @method static MemoryResolver<int> countOwned(ActorReference $owner)
  * @method static ScopedRecords<Memory, MemoryResolver<Memory> & RecordResolver<Memory>, MemoryResolver<Option<Memory>> & OptionResolver<Memory>, MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>, MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>> ownedWithId(ActorReference $owner, string $id)
  */
 class MemoryResolver extends ModelResolver implements SubjectResolver
@@ -55,7 +63,7 @@ class MemoryResolver extends ModelResolver implements SubjectResolver
      *
      * @return MemoryResolver<list<string>>
      */
-    public static function textsOf(ActorReference $owner): self
+    protected static function scopeTextsOf(ActorReference $owner): self
     {
         return new self(static fn (JournalBuilder $query) => self::readTextsOf($query, $owner));
     }
@@ -74,7 +82,7 @@ class MemoryResolver extends ModelResolver implements SubjectResolver
      *
      * @return MemoryResolver<bool>
      */
-    public static function hasAnyOf(ActorReference $owner): self
+    protected static function scopeHasAnyOf(ActorReference $owner): self
     {
         return new self(static fn (JournalBuilder $query) => self::readHasAnyOf($query, $owner));
     }
@@ -106,7 +114,7 @@ class MemoryResolver extends ModelResolver implements SubjectResolver
      *
      * @return MemoryResolver<int>
      */
-    public static function countOwned(ActorReference $owner): self
+    protected static function scopeCountOwned(ActorReference $owner): self
     {
         return new self(static fn (JournalBuilder $query) => self::readCountOwned($query, $owner));
     }

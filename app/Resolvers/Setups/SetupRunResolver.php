@@ -8,7 +8,15 @@ use App\Resolvers\Contracts\SubjectResolver;
 use App\Resolvers\Setups\Generated\SetupRunResolverMakers;
 use App\Setups\Models\SetupRun;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Contracts\CollectionResolver;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Contracts\PaginatorResolver;
+use App\Support\Resolver\Contracts\RecordResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The SetupRun records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -19,6 +27,15 @@ use App\Support\Resolver\ModelResolver;
  * @extends ModelResolver<T>
  *
  * @implements SubjectResolver<SetupRun>
+ *
+ * @method static SetupRunResolver<SetupRun> & RecordResolver<SetupRun> oneById(string $id)
+ * @method static SetupRunResolver<Option<SetupRun>> & OptionResolver<SetupRun> optionalById(string $id)
+ * @method static SetupRunResolver<Collection<int, SetupRun>> & CollectionResolver<SetupRun> manyById(string ...$ids)
+ * @method static SetupRunResolver<LengthAwarePaginator<int, SetupRun>> & PaginatorResolver<SetupRun> pageById(RecordPage $page, string ...$ids)
+ * @method static SetupRunResolver<SetupRun> ofOwner(string $id)
+ * @method static SetupRunResolver<list<string>> setupKeysOfOwner()
+ * @method static SetupRunResolver<list<string>> openRunIdsOfOwner()
+ * @method static SetupRunResolver<SetupRun> ofOwnerLocked(string $id)
  */
 class SetupRunResolver extends ModelResolver implements SubjectResolver
 {
@@ -32,7 +49,7 @@ class SetupRunResolver extends ModelResolver implements SubjectResolver
      *
      * @return SetupRunResolver<SetupRun>
      */
-    public static function ofOwner(string $id): self
+    protected static function scopeOfOwner(string $id): self
     {
         return new self(static fn (JournalBuilder $query) => self::readOfOwner($query, $id));
     }
@@ -50,7 +67,7 @@ class SetupRunResolver extends ModelResolver implements SubjectResolver
      *
      * @return SetupRunResolver<list<string>>
      */
-    public static function setupKeysOfOwner(): self
+    protected static function scopeSetupKeysOfOwner(): self
     {
         return new self(static fn (JournalBuilder $query) => self::readSetupKeysOfOwner($query));
     }
@@ -69,7 +86,7 @@ class SetupRunResolver extends ModelResolver implements SubjectResolver
      *
      * @return SetupRunResolver<list<string>>
      */
-    public static function openRunIdsOfOwner(): self
+    protected static function scopeOpenRunIdsOfOwner(): self
     {
         return new self(static fn (JournalBuilder $query) => self::readOpenRunIdsOfOwner($query));
     }
@@ -90,7 +107,7 @@ class SetupRunResolver extends ModelResolver implements SubjectResolver
      *
      * @return SetupRunResolver<SetupRun>
      */
-    public static function ofOwnerLocked(string $id): self
+    protected static function scopeOfOwnerLocked(string $id): self
     {
         return new self(static fn (JournalBuilder $query) => self::readOfOwnerLocked($query, $id));
     }
