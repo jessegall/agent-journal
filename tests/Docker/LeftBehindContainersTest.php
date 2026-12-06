@@ -6,7 +6,7 @@ namespace Tests\Docker;
 
 use App\Docker\Contracts\DockerApi;
 use App\Docker\Dtos\ContainerStart;
-use App\Drivers\AgentContainerLabels;
+use App\Drivers\AgentContainerLabel;
 use App\Drivers\Enums\PruneTrigger;
 use App\Drivers\OrphanedContainerPruner;
 use Carbon\CarbonImmutable;
@@ -74,7 +74,7 @@ final class LeftBehindContainersTest extends TestCase
     private function containerOfSession(string $sessionId): string
     {
         $name = 'journal-docker-test-'.Str::lower(Str::random(8));
-        $labels = [AgentContainerLabels::SESSION_LABEL => $sessionId];
+        $labels = [AgentContainerLabel::SESSION_LABEL => $sessionId];
         $docker = $this->app->make(DockerApi::class);
         $start = new ContainerStart(self::IMAGE, $name, ['sleep', '300'], labels: $labels);
         $docker->startContainer($docker->createContainer($start));

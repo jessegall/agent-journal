@@ -7,7 +7,7 @@ namespace App\Drivers;
 use App\Docker\Dtos\ContainerInspection;
 use App\Sessions\Models\SessionTurn;
 
-final readonly class AgentContainerLabels
+final readonly class AgentContainerLabel
 {
     public const string TURN_LABEL = 'journal.turn';
 

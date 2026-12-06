@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Projects\Project\Routines\Actions;
 
-use App\Projects\Project\Routines\Data\RunningProjectCommand;
-use App\Projects\Project\Routines\Data\ProjectProgress;
 use App\Bus\Routines\RoutineData;
+use App\Projects\Project\Routines\Data\ProjectProgress;
+use App\Projects\Project\Routines\Data\RunningProjectCommand;
 use Spatie\LaravelData\Data;
 
 final class RecordProjectProgress extends Data implements RoutineData

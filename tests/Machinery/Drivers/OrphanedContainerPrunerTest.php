@@ -19,7 +19,7 @@ use App\Bus\Routines\RoutineRecord;
 use App\Bus\Routines\RoutineType;
 use App\Docker\ContainerOwnership;
 use App\Docker\Dtos\ContainerStart;
-use App\Drivers\AgentContainerLabels;
+use App\Drivers\AgentContainerLabel;
 use App\Drivers\Enums\PruneTrigger;
 use App\Drivers\OrphanedContainerPruner;
 use App\Drivers\Routines\RoutineContainerOwnership;
@@ -152,8 +152,8 @@ final class OrphanedContainerPrunerTest extends TestCase
     private function localStart(string $sessionId): ContainerStart
     {
         return new ContainerStart('php:8.4-cli', 'recorded-container', ['sleep', '30'], labels: [
-            AgentContainerLabels::SESSION_LABEL => $sessionId,
-            AgentContainerLabels::TURN_LABEL => (string) Str::ulid(),
+            AgentContainerLabel::SESSION_LABEL => $sessionId,
+            AgentContainerLabel::TURN_LABEL => (string) Str::ulid(),
             ContainerOwnership::INSTALLATION => AgentContainerRecording::INSTALLATION,
             ContainerOwnership::DAEMON => AgentContainerRecording::DAEMON,
             ContainerOwnership::OPERATION => (string) Str::uuid(),
@@ -171,8 +171,8 @@ final class OrphanedContainerPrunerTest extends TestCase
         $recording->install();
 
         $labels = [
-            AgentContainerLabels::SESSION_LABEL => $sessionId,
-            AgentContainerLabels::TURN_LABEL => (string) Str::ulid(),
+            AgentContainerLabel::SESSION_LABEL => $sessionId,
+            AgentContainerLabel::TURN_LABEL => (string) Str::ulid(),
             ContainerOwnership::INSTALLATION => $owner,
             ContainerOwnership::DAEMON => AgentContainerRecording::DAEMON,
             ContainerOwnership::OPERATION => (string) Str::uuid(),

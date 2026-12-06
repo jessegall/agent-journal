@@ -6,7 +6,7 @@ namespace App\Http;
 
 use App\Docker\Contracts\DockerApi;
 use App\Docker\Dtos\ContainerSummary;
-use App\Drivers\AgentContainerLabels;
+use App\Drivers\AgentContainerLabel;
 use App\Http\Requests\Services\Data\ServiceListItemData;
 use App\Http\Requests\Services\Data\ServicesPageData;
 use App\Http\Requests\Services\Enums\ServiceGroup;
@@ -108,7 +108,7 @@ final readonly class ServiceReport
      */
     private function purposeOf(ContainerSummary $container): string|null
     {
-        if (isset($container->labels[AgentContainerLabels::TURN_LABEL])) {
+        if (isset($container->labels[AgentContainerLabel::TURN_LABEL])) {
             return self::TURN_PURPOSE;
         }
 

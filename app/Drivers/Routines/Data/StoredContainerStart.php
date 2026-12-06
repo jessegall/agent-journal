@@ -10,7 +10,7 @@ use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Bus\Routines\RoutineData;
 use App\Data\Attributes\Rules\TextList;
 use App\Docker\Dtos\ContainerStart;
-use App\Drivers\AgentContainerLabels;
+use App\Drivers\AgentContainerLabel;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Present;
 use Spatie\LaravelData\Data;
@@ -65,12 +65,12 @@ final class StoredContainerStart extends Data implements RoutineData
 
     public function isBoundToSession(): bool
     {
-        return isset($this->labels[AgentContainerLabels::SESSION_LABEL]);
+        return isset($this->labels[AgentContainerLabel::SESSION_LABEL]);
     }
 
     public function session(): SessionInput
     {
-        $id = $this->labels[AgentContainerLabels::SESSION_LABEL] ?? null;
+        $id = $this->labels[AgentContainerLabel::SESSION_LABEL] ?? null;
 
         if ($id === null) {
             throw RoutineActionFailed::withCode('session_unavailable');

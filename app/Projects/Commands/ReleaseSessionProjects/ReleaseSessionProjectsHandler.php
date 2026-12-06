@@ -19,8 +19,6 @@ use Illuminate\Support\Collection;
 
 #[Scoped(SessionRecord::class, new SessionScope())]
 
-// ----------[ Class ]----------
-
 /**
  * Takes each project's state off a session that took its projects.
  */

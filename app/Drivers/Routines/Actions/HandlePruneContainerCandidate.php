@@ -10,7 +10,7 @@ use App\Docker\ContainerOwnership;
 use App\Docker\Contracts\DockerApi;
 use App\Docker\Dtos\ContainerInspection;
 use App\Docker\Dtos\ContainerSummary;
-use App\Drivers\AgentContainerLabels;
+use App\Drivers\AgentContainerLabel;
 use App\Drivers\Enums\PruneTrigger;
 use App\Drivers\Routines\PruneOwner;
 use App\Drivers\Routines\PruneSessionOwnership;
@@ -35,7 +35,7 @@ final readonly class HandlePruneContainerCandidate
     public function run(PruneContainerCandidate $request): void
     {
         $candidate = $request->container;
-        $sessionId = $candidate->labels[AgentContainerLabels::SESSION_LABEL] ?? null;
+        $sessionId = $candidate->labels[AgentContainerLabel::SESSION_LABEL] ?? null;
 
         if ($sessionId === null || $candidate->created > $request->cutoff) {
             return;
@@ -96,7 +96,7 @@ final readonly class HandlePruneContainerCandidate
 
     private function checkOwned(ContainerSummary $candidate, string $sessionId): void
     {
-        $turnId = $candidate->labels[AgentContainerLabels::TURN_LABEL] ?? null;
+        $turnId = $candidate->labels[AgentContainerLabel::TURN_LABEL] ?? null;
 
         if ($turnId === null) {
             $this->removeOwned($candidate, $sessionId, null);
@@ -162,7 +162,7 @@ final readonly class HandlePruneContainerCandidate
 
         $reader = $this->reader($found, $sessionId);
 
-        if ($found->hasLabel(AgentContainerLabels::WORK_LABEL, $sessionId)) {
+        if ($found->hasLabel(AgentContainerLabel::WORK_LABEL, $sessionId)) {
             return ! $reader->hasLiveSession();
         }
 
@@ -173,7 +173,7 @@ final readonly class HandlePruneContainerCandidate
         $owner = $reader->turn()->getOrElse(null);
 
         if ($owner === null) {
-            return isset($labels[AgentContainerLabels::TURN_LABEL]);
+            return isset($labels[AgentContainerLabel::TURN_LABEL]);
         }
 
         return $owner->canReleaseUnclaimedContainerOf($sessionId);
@@ -181,7 +181,7 @@ final readonly class HandlePruneContainerCandidate
 
     private function reader(ContainerInspection $found, string $sessionId): PruneSessionOwnership
     {
-        $turnId = $found->config->labels[AgentContainerLabels::TURN_LABEL] ?? null;
+        $turnId = $found->config->labels[AgentContainerLabel::TURN_LABEL] ?? null;
         $owner = new PruneOwner($sessionId, $found->id, $turnId);
         $context = ResolverContext::of(['command' => $owner]);
 

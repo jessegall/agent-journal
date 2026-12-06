@@ -6,7 +6,7 @@ namespace App\Inboxes\Commands\LeaveInbox;
 
 use App\Bus\Attributes\AtomicChildren;
 use App\Bus\Contracts\CommandHandler;
-use App\Inboxes\Commands\MoveInboxAddress\MoveInboxAddressCommand;
+use App\Inboxes\Commands\RecordInboxMemberSet\RecordInboxMemberSetCommand;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Resolvers\Inboxes\InboxMemberResolver;
@@ -18,10 +18,10 @@ use App\Support\Time\Contracts\ServerClock;
 use Generator;
 
 /**
- * Detaches each of the actors from the inbox and moves the inbox's address to the members left; an actor that is no
+ * Detaches each of the actors from the inbox and records the set of members left; an actor that is no
  * member is passed over.
  */
-#[AtomicChildren('The inbox\'s address moves with its members.')]
+#[AtomicChildren('The set an inbox is found by changes with its members.')]
 final readonly class LeaveInboxHandler implements CommandHandler
 {
     /**
@@ -44,7 +44,7 @@ final readonly class LeaveInboxHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, MoveInboxAddressCommand, mixed, void>
+     * @return Generator<int, RecordInboxMemberSetCommand, mixed, void>
      */
     public function handle(LeaveInboxCommand $command): Generator
     {
@@ -55,6 +55,6 @@ final readonly class LeaveInboxHandler implements CommandHandler
             $found->forAll(fn (InboxMember $member) => $member->leave($this->clock->now()));
         }
 
-        yield new MoveInboxAddressCommand($command->inboxId);
+        yield new RecordInboxMemberSetCommand($command->inboxId);
     }
 }

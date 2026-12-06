@@ -13,7 +13,7 @@ use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\Option;
 
@@ -30,7 +30,7 @@ final readonly class WatchTurnHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::OPTIONAL), Bind]
+        #[Optional, Bind]
         private SessionTurnResolver $turn,
 
         #[Resolver]

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Routines;
 
 use App\Docker\Dtos\ContainerInspection;
-use App\Drivers\AgentContainerLabels;
+use App\Drivers\AgentContainerLabel;
 
 final readonly class WorkContainerOwnership
 {
@@ -13,8 +13,8 @@ final readonly class WorkContainerOwnership
 
     public function owns(ContainerInspection $found, string $sessionId): bool
     {
-        return $found->hasLabel(AgentContainerLabels::SESSION_LABEL, $sessionId)
-            && $found->hasLabel(AgentContainerLabels::WORK_LABEL, $sessionId)
+        return $found->hasLabel(AgentContainerLabel::SESSION_LABEL, $sessionId)
+            && $found->hasLabel(AgentContainerLabel::WORK_LABEL, $sessionId)
             && $this->routines->ownsRecordedStart($found);
     }
 

@@ -17,7 +17,7 @@ return [
     'Agent::adoptRuntime',
     'Agent::retireAt',
     'Agent::deleteAt',
-    'SessionToken::issueFor',
+    'SessionToken::issue',
     'SessionToken::rotateTo',
     'SessionToken::revokeAt',
     'AgentSession::endAt',

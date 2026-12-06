@@ -10,7 +10,7 @@ use App\Bus\Attributes\AtomicChildren;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Resolvers\Inboxes\InboxMemberResolver;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\ActorScope;
 use App\Support\Resolver\Scopes\AuthenticatedActor;
@@ -26,8 +26,6 @@ use PhpOption\Option;
 // ----------[ Resolver Scopes ]----------
 
 #[Scoped(InboxMember::class, [AuthenticatedActor::class, new InboxScope()])]
-
-// ----------[ Class ]----------
 
 /**
  * The sender and the target are both attached to the inbox, the target can answer questions, and the options fit the
@@ -45,10 +43,10 @@ final readonly class PostQuestionHandler extends QuestionCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::OPTIONAL)]
+        #[Optional]
         private InboxMemberResolver $senderMembership,
 
-        #[Resolve(Resolve::OPTIONAL), Scoped([new ActorScope('target'), new InboxScope()])]
+        #[Optional, Scoped([new ActorScope('target'), new InboxScope()])]
         private InboxMemberResolver $targetMembership,
 
         // ----------[ Dependencies ]----------

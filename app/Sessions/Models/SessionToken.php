@@ -57,7 +57,7 @@ final class SessionToken extends JournalModel
     }
 
     /**
-     * Computes the digest compared with the credential stored for a session.
+     * The digest a token is kept and looked up by.
      */
     public static function digestOf(#[SensitiveParameter] string $token): string
     {

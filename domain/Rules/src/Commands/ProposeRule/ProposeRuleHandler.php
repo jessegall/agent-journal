@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Rules\Commands\ProposeRule;
 
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Optional;
 use Domain\Rules\Commands\Support\RuleCommandHandler;
 use Domain\Rules\Exceptions\RuleMissing;
 use Domain\Rules\Models\Rule;
@@ -21,7 +21,7 @@ final readonly class ProposeRuleHandler extends RuleCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Resolve(Resolve::OPTIONAL), Bind('replacedRuleId')]
+        #[Optional, Bind('replacedRuleId')]
         private RuleResolver $rule,
 
     ) {}

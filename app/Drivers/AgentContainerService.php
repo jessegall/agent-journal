@@ -151,7 +151,7 @@ final readonly class AgentContainerService
     {
         $found = $this->docker->findContainer($turn->container_id ?? $turn->container_name);
 
-        if ($found === null || ! AgentContainerLabels::belongsToTurn($found, $turn)) {
+        if ($found === null || ! AgentContainerLabel::belongsToTurn($found, $turn)) {
             return null;
         }
 
@@ -184,8 +184,8 @@ final readonly class AgentContainerService
         $workingFolder = $this->workingFolderOf($projects);
 
         $labels = [
-            AgentContainerLabels::TURN_LABEL => $turnId,
-            AgentContainerLabels::SESSION_LABEL => $run->session,
+            AgentContainerLabel::TURN_LABEL => $turnId,
+            AgentContainerLabel::SESSION_LABEL => $run->session,
         ];
 
         if ($projects !== []) {
@@ -339,8 +339,8 @@ final readonly class AgentContainerService
         $workingFolder = $this->workingFolderOf($projects);
 
         $labels = [
-            AgentContainerLabels::SESSION_LABEL => $session->id,
-            AgentContainerLabels::WORK_LABEL => $session->id,
+            AgentContainerLabel::SESSION_LABEL => $session->id,
+            AgentContainerLabel::WORK_LABEL => $session->id,
         ];
 
         return new ContainerStart(

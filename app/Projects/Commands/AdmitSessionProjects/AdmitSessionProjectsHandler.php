@@ -18,8 +18,6 @@ use Illuminate\Support\Collection;
 
 #[Scoped(SessionRecord::class, new SessionScope())]
 
-// ----------[ Class ]----------
-
 /**
  * Puts each of the session's projects on its stack, with the folder the project has in the container.
  */

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Projects\Project\Routines\Actions;
 
-use App\Projects\Project\Routines\Data\RunningProjectCommand;
 use App\Bus\Routines\RoutineData;
+use App\Projects\Project\Routines\Data\RunningProjectCommand;
 use Spatie\LaravelData\Data;
 
 final class ReadProjectReceipt extends Data implements RoutineData

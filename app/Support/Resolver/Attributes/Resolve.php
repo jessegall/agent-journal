@@ -13,10 +13,10 @@ use Attribute;
 
 /**
  * Says what a resolver parameter resolves as: an option, a collection or a page. Without it the parameter resolves
- * as one record.
+ * as one record. #[Optional] is the short form of the option.
  */
 #[Attribute(Attribute::TARGET_PARAMETER | Attribute::TARGET_PROPERTY)]
-final readonly class Resolve
+readonly class Resolve
 {
     public const string ONE = OneResolver::class;
 
