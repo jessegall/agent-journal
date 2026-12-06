@@ -11,6 +11,7 @@ use App\Records\Dtos\RecordSummary;
 use App\Records\Dtos\SummaryLine;
 use App\Records\Dtos\SummaryPage;
 use App\Records\Exceptions\RecordUnavailable;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Resolvers\ReportResolver;
 
@@ -20,6 +21,8 @@ use Domain\Documents\Resolvers\ReportResolver;
  */
 final readonly class ReportSummaries implements SummaryProvider
 {
+    public function __construct(#[Resolver] private ReportResolver $reportResolver) {}
+
     public function icon(): Icon
     {
         return Icon::Report;
@@ -32,24 +35,22 @@ final readonly class ReportSummaries implements SummaryProvider
 
     public function requireReadable(string $id): RecordSummary
     {
-        $report = Report::query()
-            ->sharedPublished()
-            ->whereKey($id)
-            ->firstOr(RecordUnavailable::throwing()->forModel(Report::class, $id));
+        $unavailable = RecordUnavailable::forModel(Report::class, $id);
+        $report = $this->reportResolver->sharedPublished($id)->refusing($unavailable)->one()->resolve();
 
         return self::summary($report);
     }
 
     public function ownerOf(string $id): ProjectOwner
     {
-        $report = ReportResolver::ofId($id)->refusing(RecordUnavailable::forModel(Report::class, $id))->one()->resolve();
+        $report = $this->reportResolver->ofId($id)->refusing(RecordUnavailable::forModel(Report::class, $id))->one()->resolve();
 
         return $report->projectOwner();
     }
 
     public function visibleSummaries(array $ids): array
     {
-        $reports = Report::query()->sharedPublished()->whereKey($ids)->get();
+        $reports = $this->reportResolver->sharedPublishedAmong($ids)->many()->resolve();
 
         return array_values($reports->map(self::summary(...))->all());
     }

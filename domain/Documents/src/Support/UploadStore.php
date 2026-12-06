@@ -32,7 +32,7 @@ final readonly class UploadStore
 
     public function begin(UploadType $type, int $bytes, string $digest, ProjectOwner $owner): string
     {
-        if (TextUpload::query()->unexpired()->unconsumed()->count() >= self::ACTIVE_UPLOADS) {
+        if ($this->textUploadResolver->countActive()->resolve() >= self::ACTIVE_UPLOADS) {
             throw UploadLimitReached::forSession();
         }
 

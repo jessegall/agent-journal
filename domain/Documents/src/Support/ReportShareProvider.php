@@ -42,9 +42,7 @@ final readonly class ReportShareProvider implements ShareRecordProvider
 
     public function canDisclose(RecordIdentity $record): bool
     {
-        return $record->type === Report::linkType() && Report::query()->sharedPublished()->whereKey(
-            $record->id,
-        )->exists();
+        return $record->type === Report::linkType() && $this->reportResolver->isSharedPublished($record->id)->resolve();
     }
 
     /**
@@ -52,7 +50,7 @@ final readonly class ReportShareProvider implements ShareRecordProvider
      */
     public function ownerOf(RecordIdentity $record): ProjectOwner
     {
-        $report = ReportResolver::ofId($record->id)->refusing(RecordUnavailable::forActor($record))->one()->resolve();
+        $report = $this->reportResolver->ofId($record->id)->refusing(RecordUnavailable::forActor($record))->one()->resolve();
 
         return $report->projectOwner();
     }
@@ -63,9 +61,8 @@ final readonly class ReportShareProvider implements ShareRecordProvider
      */
     public function content(ShareContentRequest $read, ShareBudget $budget): SharedContent
     {
-        $report = Report::query()->sharedPublished()->whereKey($read->record->id)->firstOr(
-            RecordUnavailable::throwing()->forActor($read->record),
-        );
+        $unavailable = RecordUnavailable::forActor($read->record);
+        $report = $this->reportResolver->sharedPublished($read->record->id)->refusing($unavailable)->one()->resolve();
 
         $bytes = $this->reportResolver->bodyBytesOf($report->id)->resolve();
 
@@ -75,7 +72,9 @@ final readonly class ReportShareProvider implements ShareRecordProvider
 
         $budget->chargeText($bytes);
 
-        return new SharedContent($report->shareCard, (string) Report::query()->whereKey($report->id)->value('body'));
+        $body = $this->reportResolver->bodyOf($report->id)->resolve();
+
+        return new SharedContent($report->shareCard, $body);
     }
 
     private function linkType(): string
@@ -85,7 +84,7 @@ final readonly class ReportShareProvider implements ShareRecordProvider
 
     private function cardsOf(array $ids): array
     {
-        $reports = Report::query()->sharedPublished()->whereKey($ids)->get(self::CARD_COLUMNS);
+        $reports = $this->reportResolver->sharedCardsAmong($ids, self::CARD_COLUMNS)->many()->resolve();
 
         return array_values($reports->map(fn (Report $report) => $report->share_card)->all());
     }

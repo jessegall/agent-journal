@@ -9,7 +9,9 @@ use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\Http\Navigation\Contracts\DeclaredPages;
 use App\Notifications\Contracts\NotificationTargetQuery;
 use App\Notifications\Dtos\NotificationLink;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Models\Report;
+use Domain\Documents\Resolvers\ReportResolver;
 
 /**
  * A report-ready notification leads to the report's own page while the reader may read the report: its title as
@@ -24,12 +26,14 @@ final readonly class ReportNotificationTargetQuery implements NotificationTarget
     public function __construct(
         private DeclaredPages $pages,
         private ActorBatchLabelProvider $labels,
+        #[Resolver]
+        private ReportResolver $reportResolver,
     ) {}
 
     public function linksFor(array $ids): array
     {
         $numbers = self::reportNumbers($ids);
-        $reports = Report::query()->sharedPublished()->withAnyNumber($numbers)->get();
+        $reports = $this->reportResolver->sharedPublishedNumbered($numbers)->many()->resolve();
 
         $creators = $reports->map(
             fn (Report $report) => ActorReference::fromStored($report->creator_type, $report->creator_id),

@@ -91,4 +91,22 @@ class TextUploadResolver extends ModelResolver implements ResolvesRecordsContrac
             ->alreadySealed()
             ->findOr($id, UploadExpired::throwing()->forUpload());
     }
+
+    /**
+     * How many uploads are open: not expired and not yet used.
+     *
+     * @return TextUploadResolver<int>
+     */
+    public static function countActive(): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readCountActive($query));
+    }
+
+    /**
+     * @param  JournalBuilder<TextUpload>  $query
+     */
+    private static function readCountActive(JournalBuilder $query): int
+    {
+        return $query->unexpired()->unconsumed()->count();
+    }
 }
