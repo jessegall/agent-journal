@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shell\Commands\RestoreShellRule;
 
 use App\Bus\Contracts\CommandHandler;
+use App\Resolvers\Shell\ClassificationRuleResolver;
 use App\Resolvers\Shell\RuleProposalRevisionResolver;
 use App\Resolvers\Shell\RuleRevisionResolver;
 use App\Shell\Data\ProposalReceipt;
@@ -27,6 +28,8 @@ final readonly class RestoreShellRuleHandler implements CommandHandler
         private RuleRevisionResolver $ruleRevisionResolver,
         #[Resolver]
         private RuleProposalRevisionResolver $ruleProposalRevisionResolver,
+        #[Resolver]
+        private ClassificationRuleResolver $classificationRuleResolver,
     ) {}
 
     /**
@@ -35,10 +38,7 @@ final readonly class RestoreShellRuleHandler implements CommandHandler
      */
     public function handle(RestoreShellRuleCommand $command): ProposalReceipt
     {
-        $rule = ClassificationRule::locked()
-            ->withProject()
-            ->whereKey($command->classificationRuleId)
-            ->sole();
+        $rule = $this->classificationRuleResolver->withProjectById($command->classificationRuleId)->locked()->one()->resolve();
 
         if ($rule->active_revision !== $command->expectedRevision) {
             throw ClassificationRuleRefused::stale($rule->rule_id, $command->expectedRevision, $rule->active_revision);

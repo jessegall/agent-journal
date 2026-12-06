@@ -6,12 +6,12 @@ namespace App\Shell\Commands\StartSample;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\EvidenceRuns;
+use App\Resolvers\Shell\EvidencePermitResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Enums\RequestStatus;
 use App\Shell\Exceptions\EvidencePermitRefused;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\SampleRefused;
-use App\Shell\Models\EvidencePermit;
 use App\Support\Resolver\Attributes\Resolver;
 
 /**
@@ -24,6 +24,8 @@ final readonly class StartSampleHandler implements CommandHandler
         private EvidenceRuns $evidence,
         #[Resolver(lock: true)]
         private ShellRequestResolver $shellRequestResolver,
+        #[Resolver]
+        private EvidencePermitResolver $evidencePermitResolver,
     ) {}
 
     /**
@@ -35,18 +37,18 @@ final readonly class StartSampleHandler implements CommandHandler
     {
         $request = $this->shellRequestResolver->forChange($command->shellRequestId)->one()->resolve();
 
-        $permit = EvidencePermit::locked()
-            ->whereKey($command->permitId)
-            ->ofShellRequest($request->id)
-            ->first();
+        $requestPermit = $this->evidencePermitResolver->ofRequestWithId($command->permitId, $request->id);
+        $found = $requestPermit->locked()->optional()->resolve();
 
-        if ($permit !== null && $permit->wasStartedBy($command->requestKey)) {
-            return (string) $permit->process_run_id;
+        if ($found->isDefined() && $found->get()->wasStartedBy($command->requestKey)) {
+            return (string) $found->get()->process_run_id;
         }
 
-        if ($permit === null || $request->status !== RequestStatus::ReadyForSample) {
+        if ($found->isEmpty() || $request->status !== RequestStatus::ReadyForSample) {
             throw SampleRefused::notReady($request->nextStep->command);
         }
+
+        $permit = $found->get();
 
         $run = $this->evidence->start($permit, $command->dispatchedBy(), $command->requestKey);
         $request->startSample();

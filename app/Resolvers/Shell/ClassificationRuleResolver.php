@@ -31,6 +31,7 @@ use PhpOption\Option;
  * @implements ResolvesRecordsContract<ClassificationRule>
  *
  * @method static ScopedRecords<ClassificationRule, ClassificationRuleResolver<ClassificationRule> & RecordResolver<ClassificationRule>, ClassificationRuleResolver<Option<ClassificationRule>> & OptionResolver<ClassificationRule>, ClassificationRuleResolver<Collection<int, ClassificationRule>> & CollectionResolver<ClassificationRule>, ClassificationRuleResolver<LengthAwarePaginator<int, ClassificationRule>> & PaginatorResolver<ClassificationRule>> forRule(Project $project, ShellRule $rule)
+ * @method static ScopedRecords<ClassificationRule, ClassificationRuleResolver<ClassificationRule> & RecordResolver<ClassificationRule>, ClassificationRuleResolver<Option<ClassificationRule>> & OptionResolver<ClassificationRule>, ClassificationRuleResolver<Collection<int, ClassificationRule>> & CollectionResolver<ClassificationRule>, ClassificationRuleResolver<LengthAwarePaginator<int, ClassificationRule>> & PaginatorResolver<ClassificationRule>> withProjectById(string $id)
  */
 class ClassificationRuleResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -47,5 +48,15 @@ class ClassificationRuleResolver extends ModelResolver implements ResolvesRecord
     protected static function scopeForRule(Project $project, ShellRule $rule): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->inProject($project->id)->ofRule($rule->scope, $rule->id));
+    }
+
+    /**
+     * The classification rule with this id, with its project.
+     *
+     * @return ScopedRecords<ClassificationRule, ClassificationRuleResolver<ClassificationRule> & RecordResolver<ClassificationRule>, ClassificationRuleResolver<Option<ClassificationRule>> & OptionResolver<ClassificationRule>, ClassificationRuleResolver<Collection<int, ClassificationRule>> & CollectionResolver<ClassificationRule>, ClassificationRuleResolver<LengthAwarePaginator<int, ClassificationRule>> & PaginatorResolver<ClassificationRule>>
+     */
+    protected static function scopeWithProjectById(string $id): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->withProject()->whereKey($id));
     }
 }

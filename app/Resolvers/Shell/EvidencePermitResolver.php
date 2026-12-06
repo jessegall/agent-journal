@@ -1,0 +1,61 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Shell;
+
+use App\Resolvers\Contracts\ResolvesRecords as ResolvesRecordsContract;
+use App\Resolvers\Shell\Generated\EvidencePermitResolverMakers;
+use App\Shell\Models\EvidencePermit;
+use App\Shell\Models\ShellRequest;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\CollectionResolver;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\PaginatorResolver;
+use App\Support\Resolver\RecordResolver;
+use App\Support\Resolver\ScopedRecords;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The EvidencePermit records a caller may read: every method reads within them. Its own makers go here; the standard
+ * ones are in EvidencePermitResolverMakers, which make:resolver rewrites.
+ *
+ * @template T = mixed
+ *
+ * @extends ModelResolver<T>
+ *
+ * @implements ResolvesRecordsContract<EvidencePermit>
+ *
+ * @method static ScopedRecords<EvidencePermit, EvidencePermitResolver<EvidencePermit> & RecordResolver<EvidencePermit>, EvidencePermitResolver<Option<EvidencePermit>> & OptionResolver<EvidencePermit>, EvidencePermitResolver<Collection<int, EvidencePermit>> & CollectionResolver<EvidencePermit>, EvidencePermitResolver<LengthAwarePaginator<int, EvidencePermit>> & PaginatorResolver<EvidencePermit>> ofRequestWithId(string $permitId, string $requestId)
+ * @method static ScopedRecords<EvidencePermit, EvidencePermitResolver<EvidencePermit> & RecordResolver<EvidencePermit>, EvidencePermitResolver<Option<EvidencePermit>> & OptionResolver<EvidencePermit>, EvidencePermitResolver<Collection<int, EvidencePermit>> & CollectionResolver<EvidencePermit>, EvidencePermitResolver<LengthAwarePaginator<int, EvidencePermit>> & PaginatorResolver<EvidencePermit>> newestConsumedSampling(ShellRequest $request)
+ */
+class EvidencePermitResolver extends ModelResolver implements ResolvesRecordsContract
+{
+    /**
+     * @use EvidencePermitResolverMakers<T>
+     */
+    use EvidencePermitResolverMakers;
+
+    /**
+     * The request's permit with this id.
+     *
+     * @return ScopedRecords<EvidencePermit, EvidencePermitResolver<EvidencePermit> & RecordResolver<EvidencePermit>, EvidencePermitResolver<Option<EvidencePermit>> & OptionResolver<EvidencePermit>, EvidencePermitResolver<Collection<int, EvidencePermit>> & CollectionResolver<EvidencePermit>, EvidencePermitResolver<LengthAwarePaginator<int, EvidencePermit>> & PaginatorResolver<EvidencePermit>>
+     */
+    protected static function scopeOfRequestWithId(string $permitId, string $requestId): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($permitId)->ofShellRequest($requestId));
+    }
+
+    /**
+     * The request's sampling permits, the newest consumed first.
+     *
+     * @return ScopedRecords<EvidencePermit, EvidencePermitResolver<EvidencePermit> & RecordResolver<EvidencePermit>, EvidencePermitResolver<Option<EvidencePermit>> & OptionResolver<EvidencePermit>, EvidencePermitResolver<Collection<int, EvidencePermit>> & CollectionResolver<EvidencePermit>, EvidencePermitResolver<LengthAwarePaginator<int, EvidencePermit>> & PaginatorResolver<EvidencePermit>>
+     */
+    protected static function scopeNewestConsumedSampling(ShellRequest $request): ScopedRecords
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->sampling($request)->newestConsumedFirst());
+    }
+}

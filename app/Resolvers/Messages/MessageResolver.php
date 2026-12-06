@@ -330,4 +330,23 @@ class MessageResolver extends ModelResolver implements ResolvesRecordsContract
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->inInbox($inboxId)->whereKey($id));
     }
+
+    /**
+     * The messages the reader has not read yet, at most this many.
+     *
+     * @return MessageResolver<EloquentCollection<int, Message>>
+     */
+    public static function unreadBy(MessageParticipant $reader, int $limit): self
+    {
+        return new self(static fn (JournalBuilder $query) => self::readUnreadBy($query, $reader, $limit));
+    }
+
+    /**
+     * @param  JournalBuilder<Message>  $query
+     * @return EloquentCollection<int, Message>
+     */
+    private static function readUnreadBy(JournalBuilder $query, MessageParticipant $reader, int $limit): EloquentCollection
+    {
+        return $query->unreadBy($reader)->limit($limit)->get();
+    }
 }

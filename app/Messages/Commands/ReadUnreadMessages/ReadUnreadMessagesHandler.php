@@ -42,7 +42,7 @@ final readonly class ReadUnreadMessagesHandler implements CommandHandler
     public function handle(ReadUnreadMessagesCommand $command): Generator
     {
         $reader = $this->participants->reader($command->dispatchedBy());
-        $unread = Message::query()->unreadBy($reader)->limit(ReadUnreadMessagesCommand::LIMIT)->get();
+        $unread = $this->messageResolver->unreadBy($reader, ReadUnreadMessagesCommand::LIMIT)->resolve();
         $this->messageResolver->lockedInIdOrder($unread)->resolve();
 
         $actor = ActorReference::of($reader);
