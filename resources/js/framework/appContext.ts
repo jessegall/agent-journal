@@ -9,7 +9,7 @@ import type {
     NavigationCountsData,
     NavigationData,
     ViewerData,
-} from "@/types/generated";
+} from "@/generated/types/all";
 
 /**
  * The app context every page receives, read from the page props as AppContextData types it: the installation, the

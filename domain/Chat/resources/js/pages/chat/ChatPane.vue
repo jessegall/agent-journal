@@ -433,7 +433,7 @@ watch(() => conversation.value?.inboxId, () => (replyingTo.value = null));
                                 :render-key="owner?.renderKey"
                                 :key="timeline.scope.value.history"
                                 :scroll-data="timeline.scope.value.history"
-                                :scroll-params="timeline.params.value"
+                                :scroll-params="timeline.scrollParameters.value"
                                 :anchored="timeline.anchored.value"
                                 :restore="timeline.restore.value"
                                 :showing-newer="timeline.showingNewer.value"

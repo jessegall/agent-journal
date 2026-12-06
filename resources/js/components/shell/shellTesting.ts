@@ -1,4 +1,4 @@
-import type { ShellData } from "@/types/generated";
+import type { ShellData } from "@/generated/types/all";
 
 export const shell: ShellData = {
     breadcrumbLabel: "Breadcrumb",

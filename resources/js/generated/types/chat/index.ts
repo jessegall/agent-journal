@@ -1,5 +1,5 @@
 import { AgentToolCallsData, AgentToolCallDetailData } from '../web';
-import { ScrollReadFailureData, ChatScrollScopesData, AgentSheetData, AgentRunFacts, AgentPageTargetData, PageComponentData, ListPageLayoutData, ProfileResource, ProjectChoiceData, ScrollReadStatus, SessionActivityStatus, DispatchSetting, StatusActionType, AgentPresence, AgentAction, RestartSetting, AgentProjectResource, UploadResource, RunningCommandData } from '../core';
+import { ScrollReadFailureData, InboxScrollScopesData, AgentSheetData, AgentRunFacts, AgentPageTargetData, PageComponentData, ListPageLayoutData, ProfileResource, ProjectChoiceData, ScrollReadStatus, SessionActivityStatus, DispatchSetting, StatusActionType, AgentPresence, AgentAction, RestartSetting, AgentProjectResource, UploadResource, RunningCommandData } from '../core';
 import { AgentRecordListData, AgentItemPageData } from '../agents';
 import { AccountListData, SignInReceiptData } from '../accounts';
 import { OutputStream } from '../processes';
@@ -126,7 +126,7 @@ export type AgentTerminalSheetPage = {
 terminal: AgentTerminalData,
 agentChoices?: AgentPageData | ScrollReadFailureData,
 chatTabAgents?: AgentOptionData[],
-chatScrollScopes: ChatScrollScopesData,
+inboxScrollScopes: InboxScrollScopesData,
 tab: string,
 sheet: AgentSheetData | null,
 facts: AgentRunFacts,
@@ -147,7 +147,7 @@ readonly chat: ChatWindowData,
 readonly subagents: SubagentsData,
 agentChoices?: AgentPageData | ScrollReadFailureData,
 chatTabAgents?: AgentOptionData[],
-chatScrollScopes: ChatScrollScopesData,
+inboxScrollScopes: InboxScrollScopesData,
 title?: string | null,
 };
 export type ChatCandidatesData = {
@@ -212,7 +212,7 @@ readonly chat: ChatWindowData,
 readonly subagents: SubagentsData,
 agentChoices?: AgentPageData | ScrollReadFailureData,
 chatTabAgents?: AgentOptionData[],
-chatScrollScopes: ChatScrollScopesData,
+inboxScrollScopes: InboxScrollScopesData,
 title?: string | null,
 };
 export type ChatPageTargetData = {
@@ -239,7 +239,7 @@ readonly chat: ChatWindowData,
 readonly subagents: SubagentsData,
 agentChoices?: AgentPageData | ScrollReadFailureData,
 chatTabAgents?: AgentOptionData[],
-chatScrollScopes: ChatScrollScopesData,
+inboxScrollScopes: InboxScrollScopesData,
 title?: string | null,
 };
 export type ChatWindowData = {
@@ -358,7 +358,7 @@ readonly addAccountForm?: AccountListData,
 readonly signInReceipt: SignInReceiptData | null,
 agentChoices?: AgentPageData | ScrollReadFailureData,
 chatTabAgents?: AgentOptionData[],
-chatScrollScopes: ChatScrollScopesData,
+inboxScrollScopes: InboxScrollScopesData,
 title?: string | null,
 };
 export type OutputBlockData = {

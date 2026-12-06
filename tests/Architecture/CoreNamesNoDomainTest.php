@@ -24,7 +24,7 @@ final class CoreNamesNoDomainTest extends TestCase
         $this->assertNoResults(trim($output), self::HOW_TO_FIX.$output);
     }
 
-    public function test_a_domain_named_in_a_string_config_import_or_test_support_is_listed_and_composition_not(): void
+    public function test_a_domain_name_is_reported_in_core_and_skipped_in_composition_and_generated_files(): void
     {
         preg_match_all('/^(\S+):(\d+)\t/m', $this->checkOutput(base_path(self::FIXTURE)), $found, PREG_SET_ORDER);
 

@@ -76,11 +76,11 @@ describe("protected views", () => {
 
     it("reveals every prop of the page a child page visit opens, which the server answers whole or as what differs", () => {
         visit([]);
-        page.url = "/chats/2";
+        page.url = "/agents/2";
 
-        visit([`${CHILD_PAGE_PROPERTIES}:/chats/1`]);
+        visit([`${CHILD_PAGE_PROPERTIES}:/agents/1`]);
 
-        expect(isRevealed("chat")).toBe(true);
+        expect(isRevealed("agent")).toBe(true);
     });
 
     it("hides protected props after a reconnect until a read that includes them succeeds", () => {

@@ -1,4 +1,4 @@
-import type { DriverLookData } from "@/types/generated";
+import type { DriverLookData } from "@/generated/types/all";
 
 // The looks the server declares for the two families every journal ships, as a test's page props carry them.
 export const declaredStyles: DriverLookData[] = [

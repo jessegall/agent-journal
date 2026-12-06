@@ -34,7 +34,7 @@ vi.mock("@generated/routes/chat", () => ({
 }));
 
 const { useConversationIntents } = await import("./useConversationIntents");
-const { notifyChatAccessEnded } = await import("@shared/chatAccess");
+const { notifyInboxAccessEnded } = await import("@shared/inboxAccess");
 const { useMessageDrafts } = await import("./useMessageDrafts");
 
 let scope = 0;
@@ -90,7 +90,7 @@ describe("useConversationIntents", () => {
         const intent = owner.beginSend(draft("Hello"));
         owner.submit(intent, "window_chat_conversation");
 
-        notifyChatAccessEnded("inbox-chat");
+        notifyInboxAccessEnded("inbox-chat");
         posts[0].options.onError({ body: "Refused" });
         useMessageDrafts().write(`user-${scope}/inbox-chat`, "Typed after");
 

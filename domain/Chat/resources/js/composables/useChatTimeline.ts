@@ -2,7 +2,7 @@ import { router, usePage } from "@inertiajs/vue3";
 import type { InfiniteScrollRef, ReloadOptions } from "@inertiajs/core";
 import type { ChatItemsPageData, ConversationData } from "@generated/types/chat";
 import type { ScrollReadFailureData } from "@generated/types/core";
-import { onChatAccessEnded } from "@shared/chatAccess";
+import { onInboxAccessEnded } from "@shared/inboxAccess";
 import { computed, nextTick, onScopeDispose, ref, watch } from "vue";
 import type { Ref } from "vue";
 import { useChatScrollScope } from "./useChatScrollScopes";
@@ -28,7 +28,7 @@ export function useChatTimeline(
     let dirty = false;
     let bridgePages = 0;
     let pendingStep: (() => void) | undefined;
-    let denied = false;
+    let accessRefused = false;
     const anchored = ref(false);
     const restore = ref<ChatReadingPosition>();
     const position = ref<ChatReadingPosition>();
@@ -45,16 +45,16 @@ export function useChatTimeline(
     });
     const ready = computed(() => {
         const scope = registration.scope.value;
-        const answer = history.value;
-        return scope !== undefined && answer?.status === "ready" && "entries" in answer && answer.scope === scope.history
+        const response = history.value;
+        return scope !== undefined && response?.status === "ready" && "entries" in response && response.scope === scope.history
             && page.scrollProps?.[scope.history] !== undefined;
     });
     const entries = computed(() => {
-        const answer = history.value;
-        return ready.value && answer !== undefined && "entries" in answer ? answer.entries : [];
+        const response = history.value;
+        return ready.value && response !== undefined && "entries" in response ? response.entries : [];
     });
 
-    const params = computed<ReloadOptions>(() => {
+    const scrollParameters = computed<ReloadOptions>(() => {
         const scope = registration.scope.value;
         return {
             data: { occurrence: scope?.token },
@@ -87,7 +87,7 @@ export function useChatTimeline(
         if (scope === undefined || reading.value) return;
 
         router.reload({
-            ...params.value,
+            ...scrollParameters.value,
             only: [scope.history],
             reset: [scope.history],
             preserveUrl: true,
@@ -156,8 +156,8 @@ export function useChatTimeline(
                 const current = entries.value;
                 const overlap = current.findIndex((entry) => entry.id === newest);
                 if (overlap >= 0) onArrivals(current.slice(overlap + 1));
-                const answer = history.value;
-                pendingStep = "hasNewer" in answer && answer.hasNewer && current.length > count ? forward : review;
+                const response = history.value;
+                pendingStep = "hasNewer" in response && response.hasNewer && current.length > count ? forward : review;
             },
         });
     }
@@ -170,13 +170,13 @@ export function useChatTimeline(
         if (scope === undefined || shown === undefined || !("entries" in shown)) return;
 
         router.reload({
-            ...params.value,
+            ...scrollParameters.value,
             only: [scope.review],
             preserveUrl: true,
             data: { occurrence: scope.token, entryIds: ids, messageIds: receiptIds.value.slice(0, 20) },
-            onSuccess: (answer) => {
+            onSuccess: (response) => {
                 if (accessEnded.value || registration.scope.value?.history !== scope.history) return;
-                const fresh = answer.props[scope.review] as History | undefined;
+                const fresh = response.props[scope.review] as History | undefined;
                 if (fresh?.status === "denied") {
                     deny();
                     return;
@@ -211,8 +211,8 @@ export function useChatTimeline(
     }
 
     function deny(): void {
-        if (denied) return;
-        denied = true;
+        if (accessRefused) return;
+        accessRefused = true;
         router.remember(undefined, rememberKey.value);
         accessEnded.value = true;
         cancel?.();
@@ -233,7 +233,7 @@ export function useChatTimeline(
         }
     }, { flush: "sync" });
     watch(() => conversation.value?.inboxId, () => {
-        denied = false;
+        accessRefused = false;
         accessEnded.value = false;
     });
     watch(conversation, refresh);
@@ -243,7 +243,7 @@ export function useChatTimeline(
     const stopLive = router.on("live", (event) => {
         if (event.detail.props.includes("chat") || event.detail.props.includes("scriptEditorChat")) refresh();
     });
-    const stopAccess = onChatAccessEnded((lost) => {
+    const stopAccess = onInboxAccessEnded((lost) => {
         if (lost === conversation.value?.inboxId) deny();
     });
     onScopeDispose(() => {
@@ -253,7 +253,7 @@ export function useChatTimeline(
     });
 
     return {
-        entries, accessEnded, scope: registration.scope, ready, params, failed, retry, deny, scroller,
+        entries, accessEnded, scope: registration.scope, ready, scrollParameters, failed, retry, deny, scroller,
         receiptIds, refresh, retire: registration.retire, anchored, restore, showingNewer, keepPosition, older, latest,
     };
 }

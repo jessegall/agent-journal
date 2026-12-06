@@ -2,7 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { defineComponent, h, reactive } from "vue";
 import { describe, expect, it, vi } from "vitest";
-import type { NavigationItemData } from "@/types/generated";
+import type { NavigationItemData } from "@/generated/types/all";
 
 const page = reactive({
     url: "/plans?state=open",

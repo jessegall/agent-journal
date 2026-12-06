@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Chat;
 
-use App\Http\Data\ChatScrollScopesData;
+use App\Http\Data\InboxScrollScopesData;
 use App\Http\Data\ScrollReadFailureData;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\AgentPageData;
@@ -41,7 +41,7 @@ trait HasChatScroll
     }
 
     #[Computed]
-    public ClosureLazy|ChatScrollScopesData $chatScrollScopes {
+    public ClosureLazy|InboxScrollScopesData $inboxScrollScopes {
         get => Lazy::closure($this->scroll->scopes(...));
     }
 }

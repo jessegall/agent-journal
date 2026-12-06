@@ -7,7 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * A message an agent writes keeps the driver its session ran on then, so a chat shows each reply with the mark of the
+ * A message an agent writes keeps the driver its session ran on then, so each reply appears with the mark of the
  * driver that wrote it after the agent switches; a user's message has none.
  */
 return new class extends Migration

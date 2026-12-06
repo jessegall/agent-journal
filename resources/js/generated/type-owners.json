@@ -510,15 +510,15 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\Data\\ChatScrollScopeData",
+        "class": "App\\Http\\Data\\InboxScrollScopeData",
         "owner": "core",
-        "symbol": "ChatScrollScopeData",
+        "symbol": "InboxScrollScopeData",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\Data\\ChatScrollScopesData",
+        "class": "App\\Http\\Data\\InboxScrollScopesData",
         "owner": "core",
-        "symbol": "ChatScrollScopesData",
+        "symbol": "InboxScrollScopesData",
         "module": "generated/types/core/index.ts"
     },
     {

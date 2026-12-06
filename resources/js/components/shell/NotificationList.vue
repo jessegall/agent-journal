@@ -2,7 +2,7 @@
 import ListSkeleton from "@components/list/ListSkeleton.vue";
 import RetryNotice from "@components/feedback/RetryNotice.vue";
 import type { NotificationItem } from "@/generated/types/core";
-import type { NotificationPage } from "@/types/generated";
+import type { NotificationPage } from "@/generated/types/all";
 import { nextTick, onMounted, ref } from "vue";
 import Button from "@components/button/Button.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";

@@ -23,7 +23,7 @@ function headerIn(place: SidePanelPosition) {
     return mount(host, { attachTo: document.body });
 }
 
-function placeBesideTheChat(): SidePanelPosition {
+function placeBesidePage(): SidePanelPosition {
     return {
         backLabel: null,
         back: vi.fn(),
@@ -38,7 +38,7 @@ afterEach(() => {
 
 describe("SidePanelHeader", () => {
     it("shows the title and its line, and moves the panel with an icon button named by the move's label", async () => {
-        const place = placeBesideTheChat();
+        const place = placeBesidePage();
         const view = headerIn(place);
         const move = view.get("[data-panel-move]");
 
@@ -53,7 +53,7 @@ describe("SidePanelHeader", () => {
     });
 
     it("closes through its place and shows Back only when a panel lies under it", async () => {
-        const place = { ...placeBesideTheChat(), backLabel: "Tasks" };
+        const place = { ...placeBesidePage(), backLabel: "Tasks" };
         const view = headerIn(place);
 
         await view.get('[aria-label="Back to Tasks"]').trigger("click");
@@ -61,6 +61,6 @@ describe("SidePanelHeader", () => {
 
         expect(place.back).toHaveBeenCalledOnce();
         expect(place.close).toHaveBeenCalledOnce();
-        expect(headerIn(placeBesideTheChat()).find('[aria-label^="Back to"]').exists()).toBe(false);
+        expect(headerIn(placeBesidePage()).find('[aria-label^="Back to"]').exists()).toBe(false);
     });
 });

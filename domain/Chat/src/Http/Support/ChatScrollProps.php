@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Support;
 
 use App\Actors\Contracts\CurrentActor;
-use App\Http\Data\ChatScrollScopeData;
-use App\Http\Data\ChatScrollScopesData;
+use App\Http\Data\InboxScrollScopeData;
+use App\Http\Data\InboxScrollScopesData;
 use App\Http\Data\ScrollReadFailureData;
 use App\Http\Data\TerminalScrollScopeData;
 use App\Http\Enums\ScrollReadStatus;
@@ -46,34 +46,35 @@ final readonly class ChatScrollProps
         private TerminalScrollProps $terminals,
     ) {}
 
-    public function scopes(): ChatScrollScopesData
+    public function scopes(): InboxScrollScopesData
     {
         $slots = $this->request->slots();
 
         if ($slots === []) {
-            return ChatScrollScopesData::from(['registration' => $this->request->registration(), 'scopes' => []]);
+            return InboxScrollScopesData::from(['registration' => $this->request->registration(), 'scopes' => []]);
         }
 
         $subject = $this->subject();
         $scopes = [];
 
-        foreach ($slots as $placement) {
-            if (isset($placement['runId'])) {
+        foreach ($slots as $position) {
+            if (isset($position['runId'])) {
                 continue;
             }
 
-            $record = $placement['record'] ?? null;
-            $admitted = $this->placementSubject($subject, $record);
+            $record = $position['record'] ?? null;
+            $admitted = $this->subjectAt($subject, $record);
 
-            if ($admitted === null || $admitted->binding !== ($placement['binding'] ?? null)) {
+            if ($admitted === null || $admitted->binding !== ($position['binding'] ?? null)) {
                 continue;
             }
 
-            $current = $this->occurrence($admitted, $placement['slot'], $record);
-            $previous = $this->tokens->read($placement['token'] ?? '');
+            $current = $this->occurrence($admitted, $position['slot'], $record);
+            $token = $position['token'] ?? '';
+            $previous = $this->tokens->read($token);
 
             if ($previous !== null && $previous->matches($current)) {
-                $scopes[] = $previous->descriptor($placement['token']);
+                $scopes[] = $previous->descriptor($token);
 
                 continue;
             }
@@ -81,7 +82,7 @@ final readonly class ChatScrollProps
             $scopes[] = $current->descriptor($this->tokens->issue($current));
         }
 
-        return ChatScrollScopesData::from([
+        return InboxScrollScopesData::from([
             'registration' => $this->request->registration(),
             'scopes' => $scopes,
             'terminals' => $this->terminalScopes($subject),
@@ -118,7 +119,7 @@ final readonly class ChatScrollProps
 
     /**
      * @return ChatItemsPageData|ScrollReadFailureData|TerminalStatusData
-     *     |ScrollProp<ChatItemsPageData>|ScrollProp<DockPageData>|ScrollProp<TerminalLinesPageData>
+     *                                                                    |ScrollProp<ChatItemsPageData>|ScrollProp<DockPageData>|ScrollProp<TerminalLinesPageData>
      */
     private function read(string $property): ChatItemsPageData|ScrollReadFailureData|TerminalStatusData|ScrollProp
     {
@@ -137,7 +138,7 @@ final readonly class ChatScrollProps
     }
 
     /** @return ScrollReadFailureData|ScrollProp<ChatItemsPageData> */
-    private function history(ChatScrollScopeData $descriptor): ScrollReadFailureData|ScrollProp
+    private function history(InboxScrollScopeData $descriptor): ScrollReadFailureData|ScrollProp
     {
         $before = $this->request->cursor($descriptor->before);
 
@@ -148,7 +149,7 @@ final readonly class ChatScrollProps
         }
 
         $anchor = $this->request->cursor('chatAnchor');
-        $boundary = $position?->entryId ?? $anchor;
+        $boundary = $position === null ? $anchor : $position->entryId;
 
         if ($boundary !== null
             && ! ChatMessage::query()->ofInbox($descriptor->inboxId)->whereKey($boundary)->exists()) {
@@ -167,7 +168,7 @@ final readonly class ChatScrollProps
         ), 'id');
     }
 
-    private function review(ChatScrollScopeData $scope): ChatItemsPageData
+    private function review(InboxScrollScopeData $scope): ChatItemsPageData
     {
         $reviewed = $this->reader->reviewEntries(
             $scope->inboxId,
@@ -185,7 +186,7 @@ final readonly class ChatScrollProps
     }
 
     /** @return ScrollReadFailureData|ScrollProp<DockPageData> */
-    private function dockCards(ChatScrollScopeData $scope): ScrollReadFailureData|ScrollProp
+    private function dockCards(InboxScrollScopeData $scope): ScrollReadFailureData|ScrollProp
     {
         $inbox = Inbox::findById($scope->inboxId);
         $token = $this->request->cursor($scope->dockAfter);
@@ -203,7 +204,7 @@ final readonly class ChatScrollProps
         ), 'entryId');
     }
 
-    private function authorizedScope(): ChatScrollScopeData|null
+    private function authorizedScope(): InboxScrollScopeData|null
     {
         $token = $this->request->occurrence();
         $occurrence = $this->tokens->read($token);
@@ -212,7 +213,7 @@ final readonly class ChatScrollProps
             return null;
         }
 
-        $subject = $this->placementSubject($this->subject(), $occurrence->record);
+        $subject = $this->subjectAt($this->subject(), $occurrence->record);
 
         if ($subject === null) {
             return null;
@@ -261,7 +262,7 @@ final readonly class ChatScrollProps
         }
     }
 
-    private function placementSubject(ChatScrollSubject|null $host, string|null $record): ChatScrollSubject|null
+    private function subjectAt(ChatScrollSubject|null $host, string|null $record): ChatScrollSubject|null
     {
         if ($host === null || $record === null) {
             return $host;

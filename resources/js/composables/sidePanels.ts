@@ -8,7 +8,7 @@ import type { ComputedRef } from "vue";
 export type SidePanel = { id: string; recordType: string; recordKey: string; label: string; opener: HTMLElement | null };
 
 /**
- * A page that can show a record beside its own content, such as the chat page beside the chat, under the label of
+ * A page that can show a record beside its own content, under the label of
  * the button that moves a panel there.
  */
 export type BesideHost = { label: string; show(recordType: string, recordKey: string, label: string): void };

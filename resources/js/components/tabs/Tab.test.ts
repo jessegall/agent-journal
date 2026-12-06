@@ -8,7 +8,7 @@ import Tabs from "@components/tabs/Tabs.vue";
 describe("Tab in a strip", () => {
     it("fills its strip, so a click anywhere its hover shows reaches the tab", async () => {
         const view = mount(Tabs, {
-            props: { variant: "bare", label: "Open chats", modelValue: "one" },
+            props: { variant: "bare", label: "Open items", modelValue: "one" },
             slots: {
                 tabs: () => [
                     h(Tab, { bare: true, strip: true, closable: true, value: "one", label: "One" }),

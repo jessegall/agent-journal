@@ -3,7 +3,7 @@ import { computed, defineAsyncComponent } from "vue";
 import { panelContentOf } from "@components/display/panelContents";
 
 /**
- * The content a side panel, or the split beside the chat, shows for a record; its Close asks the owner, through close.
+ * The content a side panel, or the split beside the page, shows for a record; its Close asks the owner, through close.
  */
 const props = defineProps<{ recordType: string; recordKey: string }>();
 const emit = defineEmits<{ close: [] }>();

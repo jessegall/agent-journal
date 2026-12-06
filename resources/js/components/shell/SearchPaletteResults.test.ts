@@ -2,7 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
-import type { PaletteHitData, PaletteSearchData, PaletteSourceData } from "@/types/generated";
+import type { PaletteHitData, PaletteSearchData, PaletteSourceData } from "@/generated/types/all";
 import SearchPaletteResults from "./SearchPaletteResults.vue";
 import type { useSearchPalette } from "./useSearchPalette";
 

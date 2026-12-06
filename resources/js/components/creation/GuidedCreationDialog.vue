@@ -7,7 +7,7 @@ import ChipButton from "@components/button/ChipButton.vue";
 import Dialog from "@components/dialog/Dialog.vue";
 import Textarea from "@components/form/Textarea.vue";
 import type { DraftQuestionData } from "@/generated/types/core";
-import type { DraftedRecordData } from "@/types/generated";
+import type { DraftedRecordData } from "@/generated/types/all";
 import { draftFrom, readQuestions } from "./draftRequests";
 import { useGuidedCreation } from "./guidedCreation";
 import HintText from "@components/Text/HintText.vue";

@@ -16,7 +16,7 @@ vi.mock("@inertiajs/vue3", () => ({
 
 const { load, loadAfter, LoaderCancelled, LoaderFailed } = await import("./loaders");
 
-const rows = { key: "chat.rows", replyKey: "load_chat_rows" } as const;
+const items = { key: "inbox.items", replyKey: "load_inbox_items" } as const;
 
 function answer(options: VisitOptions, props: Record<string, unknown>): void {
     options.onSuccess?.({ props } as never);
@@ -29,35 +29,35 @@ describe("a loader call", () => {
     });
 
     it("reloads only its prop and the failure, keeping the page, and sends its key and input", () => {
-        void load(rows, { inboxId: "i-1", note: "crème" });
+        void load(items, { inboxId: "i-1", note: "crème" });
 
         expect(visits[0]).toMatchObject({
-            only: ["load_chat_rows", "loaderFailure"],
+            only: ["load_inbox_items", "loaderFailure"],
             async: true,
             preserveState: true,
             preserveScroll: true,
             preserveUrl: true,
             preserveErrors: true,
         });
-        expect((visits[0].headers as Record<string, string>)["X-Journal-Loader"]).toBe("chat.rows");
+        expect((visits[0].headers as Record<string, string>)["X-Journal-Loader"]).toBe("inbox.items");
         expect(loaderTokenOf(visits[0])).toMatch(/^[A-Za-z0-9_-]{1,64}$/);
     });
 
     it("settles each call with its own answer when answers come out of order, and drops both keys", async () => {
-        const first = load(rows, { inboxId: "i-1" });
-        const second = load(rows, { inboxId: "i-2" });
+        const first = load(items, { inboxId: "i-1" });
+        const second = load(items, { inboxId: "i-2" });
 
-        answer(visits[1], { load_chat_rows: { token: loaderTokenOf(visits[1]), status: "ok", value: "second" } });
-        answer(visits[0], { load_chat_rows: { token: loaderTokenOf(visits[0]), status: "ok", value: "first" } });
+        answer(visits[1], { load_inbox_items: { token: loaderTokenOf(visits[1]), status: "ok", value: "second" } });
+        answer(visits[0], { load_inbox_items: { token: loaderTokenOf(visits[0]), status: "ok", value: "first" } });
 
         expect(await first).toEqual({ status: "ok", value: "first" });
         expect(await second).toEqual({ status: "ok", value: "second" });
-        expect(replaced).toEqual(["load_chat_rows", "loaderFailure", "load_chat_rows", "loaderFailure"]);
+        expect(replaced).toEqual(["load_inbox_items", "loaderFailure", "load_inbox_items", "loaderFailure"]);
     });
 
     it("settles invalid with its field errors and unavailable alike for every reason", async () => {
-        const invalid = load(rows, { inboxId: "" });
-        const unavailable = load(rows, { inboxId: "gone" });
+        const invalid = load(items, { inboxId: "" });
+        const unavailable = load(items, { inboxId: "gone" });
 
         answer(visits[0], {
             loaderFailure: { token: loaderTokenOf(visits[0]), status: "invalid", errors: { inboxId: "Required." } },
@@ -69,10 +69,10 @@ describe("a loader call", () => {
     });
 
     it("still reads its answer when the page keeps form errors", async () => {
-        const call = load(rows, { inboxId: "i-1" });
+        const call = load(items, { inboxId: "i-1" });
         shown.props = {
             errors: { body: "Too long." },
-            load_chat_rows: { token: loaderTokenOf(visits[0]), status: "ok", value: 1 },
+            load_inbox_items: { token: loaderTokenOf(visits[0]), status: "ok", value: 1 },
         };
 
         visits[0].onError?.({ body: "Too long." });
@@ -81,11 +81,11 @@ describe("a loader call", () => {
     });
 
     it("rejects with LoaderCancelled when its visit finishes with its answer dropped, and once only after an answer", async () => {
-        const dropped = load(rows, { inboxId: "i-1" });
-        const answered = load(rows, { inboxId: "i-2" });
+        const dropped = load(items, { inboxId: "i-1" });
+        const answered = load(items, { inboxId: "i-2" });
 
         visits[0].onFinish?.({} as never);
-        answer(visits[1], { load_chat_rows: { token: loaderTokenOf(visits[1]), status: "ok", value: 2 } });
+        answer(visits[1], { load_inbox_items: { token: loaderTokenOf(visits[1]), status: "ok", value: 2 } });
         visits[1].onFinish?.({} as never);
 
         await expect(dropped).rejects.toBeInstanceOf(LoaderCancelled);
@@ -93,9 +93,9 @@ describe("a loader call", () => {
     });
 
     it("rejects with LoaderFailed on a server error or no answer, and with LoaderCancelled on leaving", async () => {
-        const broken = load(rows, { inboxId: "i-1" });
-        const lost = load(rows, { inboxId: "i-2" });
-        const left = load(rows, { inboxId: "i-3" });
+        const broken = load(items, { inboxId: "i-1" });
+        const lost = load(items, { inboxId: "i-2" });
+        const left = load(items, { inboxId: "i-3" });
 
         visits[0].onHttpException?.({ status: 500 } as never);
         visits[1].onNetworkError?.({} as never);
@@ -108,9 +108,9 @@ describe("a loader call", () => {
 
     it("rides on a write and settles from the page its redirect lands on", async () => {
         const posted: VisitOptions[] = [];
-        const call = loadAfter(rows, { inboxId: "i-1" }, (options) => posted.push(options));
+        const call = loadAfter(items, { inboxId: "i-1" }, (options) => posted.push(options));
 
-        answer(posted[0], { load_chat_rows: { token: loaderTokenOf(posted[0]), status: "ok", value: "head" } });
+        answer(posted[0], { load_inbox_items: { token: loaderTokenOf(posted[0]), status: "ok", value: "head" } });
 
         expect(await call).toEqual({ status: "ok", value: "head" });
         expect(visits).toEqual([]);

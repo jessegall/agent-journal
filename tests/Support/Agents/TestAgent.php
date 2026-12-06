@@ -18,7 +18,7 @@ final class TestAgent
     public function __construct(private readonly TestJournal $journal, private readonly string $name) {}
 
     /**
-     * The agent keeps the driver, model and effort for its next start, as a new chat keeps them.
+     * The agent keeps the driver, model and effort for its next start.
      */
     public function keepStartChoice(string $driver, string $model, string $effort): self
     {

@@ -65,10 +65,10 @@ final class ChatControllerAgentTerminalGetTest extends GuardedRouteEntryTestCase
                 ['slot' => 'second', 'runId' => $second->id],
             ],
         ]));
-        $response->assertInertia(fn (AssertableInertia $page) => $page->has('chatScrollScopes.terminals', 2)->etc());
+        $response->assertInertia(fn (AssertableInertia $page) => $page->has('inboxScrollScopes.terminals', 2)->etc());
 
-        $one = $response->inertiaProps('chatScrollScopes.terminals.0');
-        $two = $response->inertiaProps('chatScrollScopes.terminals.1');
+        $one = $response->inertiaProps('inboxScrollScopes.terminals.0');
+        $two = $response->inertiaProps('inboxScrollScopes.terminals.1');
         $this->assertNotSame($one['position'], $two['position']);
 
         $read = route('chat.agent-terminal', [...$host, 'occurrence' => $one['token']]);

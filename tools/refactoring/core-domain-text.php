@@ -17,6 +17,8 @@ use PhpParser\Node;
 /** The folders written by generators, which name whatever they are given. */
 const GENERATED_FOLDERS = '#^(bootstrap/cache|resources/js/(generated|routes|actions|wayfinder))/#';
 
+const GENERATED_TYPE_MANIFEST = 'resources/js/typescript-transformer-manifest.json';
+
 /**
  * The lines of one core file that name a domain, as "line<TAB>fault".
  *
@@ -64,7 +66,7 @@ function runCoreDomainText(string $root): void
  */
 function installedDomains(string $root): array
 {
-    return array_values(array_map(basename(...), glob("{$root}/domain/*", GLOB_ONLYDIR) ?: []));
+    return array_map(basename(...), glob("{$root}/domain/*", GLOB_ONLYDIR) ?: []);
 }
 
 /**
@@ -105,7 +107,8 @@ function coreFiles(string $root): array
         foreach ($entries as $entry) {
             $relative = substr($entry->getPathname(), strlen($root) + 1);
 
-            if (preg_match(GENERATED_FOLDERS, $relative) === 1 || in_array($relative, $composition, true)
+            if ($relative === GENERATED_TYPE_MANIFEST || preg_match(GENERATED_FOLDERS, $relative) === 1
+                || in_array($relative, $composition, true)
                 || preg_match('/\.(php|ts|vue|js|json|md)$/', $relative) !== 1) {
                 continue;
             }

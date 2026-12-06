@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers\CredentialService;
 
-use Domain\Integrations\Data\HeldCredentialData;
 use Domain\Integrations\Enums\CredentialServiceOperation;
 use Domain\Integrations\Enums\CredentialServiceRefusal;
 use Domain\Integrations\Exceptions\CredentialUnreadable;
 use Domain\Integrations\Exceptions\GithubTokenRefused;
 use Domain\Integrations\Http\Requests\CredentialServiceRequest;
-use Domain\Integrations\Support\CredentialService\GithubCredentialOperations;
+use Domain\Integrations\Http\Resolvers\CredentialService\CredentialAdvertisementResolver;
+use Domain\Integrations\Http\Resolvers\CredentialService\CredentialRepositoriesResolver;
+use Domain\Integrations\Http\Resolvers\CredentialService\CredentialUploadPackResolver;
+use Domain\Integrations\Http\Resolvers\CredentialService\EraseCredentialResolver;
+use Domain\Integrations\Http\Resolvers\CredentialService\SealCredentialResolver;
+use Domain\Integrations\Http\Resolvers\CredentialService\VerifyCredentialRepositoryResolver;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -20,49 +24,30 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final readonly class CredentialServiceController
 {
-    public function __invoke(CredentialServiceRequest $request, GithubCredentialOperations $operations): Response
-    {
+    public function __invoke(
+        CredentialServiceRequest $request,
+        SealCredentialResolver $seal,
+        EraseCredentialResolver $erase,
+        CredentialRepositoriesResolver $repositories,
+        VerifyCredentialRepositoryResolver $verifyRepository,
+        CredentialAdvertisementResolver $advertisement,
+        CredentialUploadPackResolver $uploadPack,
+    ): Response {
+        $resolver = match ($request->operation()) {
+            CredentialServiceOperation::Seal => $seal,
+            CredentialServiceOperation::Erase => $erase,
+            CredentialServiceOperation::Repositories => $repositories,
+            CredentialServiceOperation::VerifyRepository => $verifyRepository,
+            CredentialServiceOperation::Advertisement => $advertisement,
+            CredentialServiceOperation::UploadPack => $uploadPack,
+        };
+
         try {
-            return $this->responseTo($request, $operations);
+            return $resolver->resolve();
         } catch (GithubTokenRefused|CredentialUnreadable $refused) {
             $code = CredentialServiceRefusal::of($refused);
 
             return new JsonResponse(null, 422, [CredentialServiceRefusal::HEADER => $code->value]);
         }
-    }
-
-    private function responseTo(CredentialServiceRequest $request, GithubCredentialOperations $operations): Response
-    {
-        $held = $this->heldOf($request);
-
-        return match ($request->operation()) {
-            CredentialServiceOperation::Seal => new JsonResponse($operations->seal($request->token(), $request->owner())),
-            CredentialServiceOperation::Erase => $this->erased($operations, $request),
-            CredentialServiceOperation::Repositories => new JsonResponse(
-                $operations->repositories($held, $request->page(), $request->perPage()),
-            ),
-            CredentialServiceOperation::VerifyRepository => new JsonResponse(
-                $operations->verifyRepository($held, $request->fullName()),
-            ),
-            CredentialServiceOperation::Advertisement => $operations->advertisement($held, $request->fullName()),
-            CredentialServiceOperation::UploadPack => $operations->uploadPack(
-                $held,
-                $request->fullName(),
-                $request->body(),
-                $request->encoding(),
-            ),
-        };
-    }
-
-    private function erased(GithubCredentialOperations $operations, CredentialServiceRequest $request): JsonResponse
-    {
-        $operations->erase($this->heldOf($request));
-
-        return new JsonResponse(null, 204);
-    }
-
-    private function heldOf(CredentialServiceRequest $request): HeldCredentialData
-    {
-        return new HeldCredentialData($request->heldReference(), $request->heldOwner());
     }
 }

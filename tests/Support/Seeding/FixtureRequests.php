@@ -33,7 +33,7 @@ use Tests\Support\TestStartAuthority;
 use Throwable;
 
 /**
- * Who the request a test's journal acts in acts as: one agent, user or chat member, bound the way the authenticating
+ * Who the request a test's journal acts in acts as: one agent, user or inbox member, bound the way the authenticating
  * middleware binds them, and a selection that fails puts the one before it back.
  */
 final class FixtureRequests
@@ -114,7 +114,7 @@ final class FixtureRequests
     }
 
     /**
-     * An admitted user who is not the owner, signed in under the chat-only authority its sign-in gives it.
+     * An admitted user who is not the owner, signed in under the inbox-only authority its sign-in gives it.
      */
     public function asInboxMember(User $user): void
     {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import type { ShellData } from "@/types/generated";
+import type { ShellData } from "@/generated/types/all";
 import Icon from "@components/icon/Icon.vue";
 import MenuGroup from "@components/menu/MenuGroup.vue";
 import MenuItem from "@components/menu/MenuItem.vue";

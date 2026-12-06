@@ -1,0 +1,11 @@
+{
+    "Id": "recorded-work-container",
+    "State": {
+        "Running": true,
+        "ExitCode": 0,
+        "Status": "running"
+    },
+    "Config": {
+        "Image": "recorded-image"
+    }
+}

@@ -3,11 +3,11 @@ import { mount } from "@vue/test-utils";
 import type { ReloadOptions } from "@inertiajs/core";
 import { describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, reactive, ref } from "vue";
-import type { ChatScrollScopeData, ChatScrollScopesData } from "@generated/types/core";
+import type { InboxScrollScopeData, InboxScrollScopesData } from "@generated/types/core";
 import { provideChatScrollScopes, useChatScrollScope } from "./useChatScrollScopes";
 
 const requests: ReloadOptions[] = vi.hoisted(() => []);
-const page = reactive({ url: "/chat/host", props: { chatScrollScopes: undefined as ChatScrollScopesData | undefined } });
+const page = reactive({ url: "/chat/host", props: { inboxScrollScopes: undefined as InboxScrollScopesData | undefined } });
 
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => page,
@@ -15,7 +15,7 @@ vi.mock("@inertiajs/vue3", () => ({
 }));
 vi.mock("@shared/protectedView", () => ({ protectedViewGeneration: ref(0) }));
 
-function scope(slot: string, key: string): ChatScrollScopeData {
+function scope(slot: string, key: string): InboxScrollScopeData {
     return {
         slot, inboxId: "inbox", binding: null, record: null, token: "token-" + key,
         history: "chatHistory_" + key, review: "chatReview_" + key,
@@ -23,8 +23,8 @@ function scope(slot: string, key: string): ChatScrollScopeData {
     };
 }
 
-function answer(request: ReloadOptions, scopes: ChatScrollScopeData[]): void {
-    page.props.chatScrollScopes = { registration: Number((request.data as Record<string, unknown> | undefined)?.registration), scopes, terminals: [] };
+function answer(request: ReloadOptions, scopes: InboxScrollScopeData[]): void {
+    page.props.inboxScrollScopes = { registration: Number((request.data as Record<string, unknown> | undefined)?.registration), scopes, terminals: [] };
     request.onSuccess?.(page as never);
     request.onFinish?.({} as never);
 }

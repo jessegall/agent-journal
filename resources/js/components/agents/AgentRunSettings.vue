@@ -9,7 +9,7 @@ import type { AgentRunFacts, RestartSetting } from "@/generated/types/core";
 import { computed, ref } from "vue";
 
 /**
- * The Model and Effort of the agent's session, in its chat menu and on its page: only the models and efforts its driver
+ * The Model and Effort of the agent's session, in its menu and on its page: only the models and efforts its driver
  * offers, and a change says only what changed.
  */
 type RunningAgent = Pick<AgentRunFacts, "id" | "name" | "sessionId" | "sessionDriver" | "sessionModel" | "sessionEffort">;

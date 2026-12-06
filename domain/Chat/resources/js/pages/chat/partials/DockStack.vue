@@ -3,7 +3,7 @@ import TextLink from "@components/Text/TextLink.vue";
 import { InfiniteScroll, router, usePage, useProp } from "@inertiajs/vue3";
 import { computed, onMounted, onScopeDispose, ref, watch } from "vue";
 import { undock as undockRoute } from "@generated/routes/chat";
-import type { ChatScrollScopeData, ScrollReadFailureData } from "@generated/types/core";
+import type { InboxScrollScopeData, ScrollReadFailureData } from "@generated/types/core";
 import type { DockPageData } from "@generated/types/chat";
 import { keepStoredJson, readStoredJson } from "@shared/browserStorage";
 import type { DockCardEnvelope } from "@shared/dockCards";
@@ -18,7 +18,7 @@ import { provideDockFolds } from "../../../dock/dockFolds";
  * folds to the newest, and Show all fans it out. Folds are kept by entry and part, so a refresh keeps them; a dock
  * whose grant may be gone empties at once.
  */
-const props = defineProps<{ scope: ChatScrollScopeData; refreshOn: object; hostProp: string }>();
+const props = defineProps<{ scope: InboxScrollScopeData; refreshOn: object; hostProp: string }>();
 const emit = defineEmits<{ denied: []; expired: [] }>();
 const page = usePage();
 const { value: dock } = useProp<DockPageData | ScrollReadFailureData>(props.scope.dock);
@@ -33,15 +33,15 @@ let dirty = false;
 let cancel: (() => void) | undefined;
 
 const current = computed(() => {
-    const answer = dock.value;
-    if (answer?.status === "ready" && "cards" in answer && answer.scope === props.scope.dock
-        && page.scrollProps?.[props.scope.dock] !== undefined) return answer;
+    const dockPage = dock.value;
+    if (dockPage?.status === "ready" && "cards" in dockPage && dockPage.scope === props.scope.dock
+        && page.scrollProps?.[props.scope.dock] !== undefined) return dockPage;
     return undefined;
 });
 const loaded = computed(() => current.value?.cards ?? []);
 const isOpen = computed(() => folds.value[STACK] ?? false);
 const shown = computed(() => isOpen.value ? loaded.value : loaded.value.slice(0, 1));
-const params = {
+const scrollParameters = {
     data: { occurrence: props.scope.token },
     onStart: () => {
         reading = true;
@@ -68,7 +68,7 @@ function refresh(): void {
 
     dirty = false;
     router.reload({
-        ...params,
+        ...scrollParameters,
         only: [props.scope.dock],
         reset: [props.scope.dock],
         preserveUrl: true,
@@ -124,7 +124,7 @@ function undock(card: DockCardEnvelope): void {
 </script>
 
 <template>
-    <InfiniteScroll v-if="current" :data="scope.dock" :params="params" manual only-next preserve-url>
+    <InfiniteScroll v-if="current" :data="scope.dock" :params="scrollParameters" manual only-next preserve-url>
         <section v-if="loaded.length > 0" class="mb-2 flex max-h-[40%] min-h-0 flex-none flex-col gap-1.5" aria-label="Docked to this chat">
             <header class="flex items-center gap-2 text-small text-text-3">
                 <Icon name="pin" :size="14" />

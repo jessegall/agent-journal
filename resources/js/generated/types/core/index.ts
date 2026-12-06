@@ -303,23 +303,6 @@ export type AutoAssignmentStatus = 'off' | 'inactive' | 'domain_unavailable' | '
 export type BuiltinCommand = 'cd' | 'pwd' | 'true' | ':' | 'false' | 'export' | 'unset' | 'echo' | 'printf';
 export type CandidatesInputType = 'none' | 'target' | 'record_ids';
 export type CandidatesMembersType = 'all' | 'ordered';
-export type ChatScrollScopeData = {
-readonly slot: string,
-readonly inboxId: string,
-readonly binding: string | null,
-readonly record: string | null,
-readonly token: string,
-readonly history: string,
-readonly review: string,
-readonly before: string,
-readonly dock: string,
-readonly dockAfter: string,
-};
-export type ChatScrollScopesData = {
-readonly registration: number,
-readonly scopes: ChatScrollScopeData[],
-readonly terminals: TerminalScrollScopeData[],
-};
 export type ChildPageTabData = {
 readonly key: string,
 readonly label: string,
@@ -524,6 +507,23 @@ readonly forwardsMembers: boolean,
 readonly lastMessageNumber: number,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+};
+export type InboxScrollScopeData = {
+readonly slot: string,
+readonly inboxId: string,
+readonly binding: string | null,
+readonly record: string | null,
+readonly token: string,
+readonly history: string,
+readonly review: string,
+readonly before: string,
+readonly dock: string,
+readonly dockAfter: string,
+};
+export type InboxScrollScopesData = {
+readonly registration: number,
+readonly scopes: InboxScrollScopeData[],
+readonly terminals: TerminalScrollScopeData[],
 };
 export type InstallationFaultCode = 'missing' | 'stopped' | 'unhealthy' | 'failed-step';
 export type InstallationServiceType = 'service' | 'step';
@@ -1007,7 +1007,7 @@ testForm: FormData,
 saveTemplateForm: FormData,
 loadTemplateForm: FormData,
 texts: Record<string, string>,
-chatScrollScopes?: ChatScrollScopesData,
+inboxScrollScopes?: InboxScrollScopesData,
 editorPanels: PagePanelData[],
 readonly profile: string,
 readonly script?: ProfileScriptData,

@@ -6,7 +6,7 @@ import HeaderBar from "@components/layout/HeaderBar.vue";
 import { useSidePanel } from "@components/shell/sidePanelContext";
 
 /**
- * The head of every panel shown beside the chat or in the side panels: Back, the panel's header bar, the content's
+ * The head of every panel shown beside the page or in the side panels: Back, the panel's header bar, the content's
  * own actions, an icon button that moves it to the other place, and Close.
  */
 defineProps<{ icon: IconName; title: string; subline?: string }>();

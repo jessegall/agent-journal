@@ -1,4 +1,4 @@
-import { notifyChatAccessEnded } from "@shared/chatAccess";
+import { notifyInboxAccessEnded } from "@shared/inboxAccess";
 import { notifyRunningCommand } from "@shared/runningCommands";
 import { useAppContext } from "@/framework/appContext";
 import { router, usePage } from "@inertiajs/vue3";
@@ -119,7 +119,7 @@ export function useLiveConnection(): void {
                 router.reload();
             }),
             onNotificationsChanged: whileCurrent(followNotificationsSignal),
-            onChatAccessEnded: whileCurrent(notifyChatAccessEnded),
+            onInboxAccessEnded: whileCurrent(notifyInboxAccessEnded),
             onRunningCommand: whileCurrent(notifyRunningCommand),
             onSubscribed: whileCurrent(() => {
                 const isReconnect = state.subscribed();

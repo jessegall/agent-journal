@@ -12,7 +12,7 @@ import { useFocusMode } from "@/composables/useFocusMode";
 import { useShellOverlays } from "@/composables/useShellOverlays";
 import { useSidebar } from "@/composables/useSidebar";
 import { useAppContext } from "@/framework/appContext";
-import type { ShellData } from "@/types/generated";
+import type { ShellData } from "@/generated/types/all";
 import { projectLabel, useProject } from "@/composables/useProject";
 import NotificationBell from "./NotificationBell.vue";
 import ProjectMenu from "./ProjectMenu.vue";

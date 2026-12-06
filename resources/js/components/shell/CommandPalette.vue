@@ -14,7 +14,7 @@ import { useAppearance } from "@/composables/useAppearance";
 import { useShellOverlays } from "@/composables/useShellOverlays";
 import { useSidebar } from "@/composables/useSidebar";
 import { useAppContext } from "@/framework/appContext";
-import type { NavigationItemData, PaletteHitData } from "@/types/generated";
+import type { NavigationItemData, PaletteHitData } from "@/generated/types/all";
 import { MINIMUM_CHARACTERS, useSearchPalette } from "./useSearchPalette";
 
 /**

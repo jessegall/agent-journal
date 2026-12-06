@@ -9,15 +9,15 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 #[TypeScript]
-final class ChatScrollScopesData extends Data
+final class InboxScrollScopesData extends Data
 {
     /**
-     * @param  list<ChatScrollScopeData>  $scopes
+     * @param  list<InboxScrollScopeData>  $scopes
      * @param  list<TerminalScrollScopeData>  $terminals
      */
     public function __construct(
         public readonly int $registration,
-        #[DataCollectionOf(ChatScrollScopeData::class)]
+        #[DataCollectionOf(InboxScrollScopeData::class)]
         public readonly array $scopes,
         #[DataCollectionOf(TerminalScrollScopeData::class)]
         public readonly array $terminals = [],

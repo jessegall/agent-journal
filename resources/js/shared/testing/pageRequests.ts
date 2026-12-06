@@ -22,7 +22,7 @@ export const RECORDED = {
 
 export const CONTRACTS = "tests/Contracts/page-requests";
 
-// as names who sends it when it is not the owner, such as a member leaving a chat.
+// as names who sends it when it is not the owner, such as a member leaving an inbox.
 export type SentRequest = {
     method: string;
     url: string;

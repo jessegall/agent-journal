@@ -38,7 +38,7 @@ final readonly class ScriptEditorChatPanel implements PagePanel
         return [
             'scriptEditorChat' => $this->live->markOn($editor, LiveEvents::PAGE_CHANGES),
             'agentChoices' => $this->choices->choices(),
-            'chatScrollScopes' => $this->scroll->scopes(...),
+            'inboxScrollScopes' => $this->scroll->scopes(...),
             ...$this->scroll->properties(),
         ];
     }

@@ -12,7 +12,7 @@ declare module "vite/client" {
 }
 
 import type { LiveTraceEntry } from "@/composables/liveTrace";
-import type { AppContextData, DriverLookData, InstallationData, ViewerData } from "./generated";
+import type { AppContextData, DriverLookData, InstallationData, ViewerData } from "@/generated/types/all";
 
 declare module "@inertiajs/core" {
     export interface InertiaConfig {

@@ -1,5 +1,5 @@
 import type { NotificationItem } from "@/generated/types/core";
-import type { NotificationPage } from "@/types/generated";
+import type { NotificationPage } from "@/generated/types/all";
 import type { Page } from "@inertiajs/core";
 import { router, usePage } from "@inertiajs/vue3";
 import { onBeforeUnmount, onMounted } from "vue";

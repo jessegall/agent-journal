@@ -1,5 +1,5 @@
 import type { NotificationItem } from "@/generated/types/core";
-import type { NotificationChangePage, NotificationPage } from "@/types/generated";
+import type { NotificationChangePage, NotificationPage } from "@/generated/types/all";
 import { computed, ref, shallowRef } from "vue";
 import type { ComputedRef, Ref } from "vue";
 
