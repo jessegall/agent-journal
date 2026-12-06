@@ -8,10 +8,10 @@ use App\Domains\DependedDomains;
 use Domain\Questions\Tests\Fixtures\DependedDomains\MailListener;
 use Domain\Questions\Tests\Fixtures\DependedDomains\PlainListener;
 use Domain\Questions\Tests\Fixtures\DependedDomains\QuestionsListener;
+use Domain\Questions\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Settings\SwitchesDomainsOff;
-use Domain\Questions\Tests\TestCase;
 
 /**
  * A handler or listener marked #[DependsOn] runs only while every domain it names is installed and on.
