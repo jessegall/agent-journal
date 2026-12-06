@@ -24,11 +24,13 @@ final readonly class AgentNoticeSender implements AgentNoticesContract
 
     public function notify(string $agentId, string $text, string $key): bool
     {
-        $session = $this->agentSessionResolver->liveOf($agentId)->optional()->resolve()->getOrElse(null);
+        $found = $this->agentSessionResolver->liveOf($agentId)->optional()->resolve();
 
-        if ($session === null) {
+        if ($found->isEmpty()) {
             return false;
         }
+
+        $session = $found->get();
 
         $this->events->dispatch(new TurnWorkArrived($agentId, $session->id, "notice:{$key}", $text));
 

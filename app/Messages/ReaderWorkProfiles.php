@@ -45,11 +45,17 @@ final class ReaderWorkProfiles
             return ReaderAction::Observe;
         }
 
-        $session = $this->agentSessionResolver->liveOf($reader->id)->optional()->resolve()->getOrElse(null) ?? $this->agentSessionResolver->latestOf($reader->id)->optional()->resolve()->getOrElse(null);
+        $found = $this->agentSessionResolver->liveOf($reader->id)->optional()->resolve();
 
-        if ($session === null) {
+        if ($found->isEmpty()) {
+            $found = $this->agentSessionResolver->latestOf($reader->id)->optional()->resolve();
+        }
+
+        if ($found->isEmpty()) {
             return ReaderAction::Participate;
         }
+
+        $session = $found->get();
 
         $profile = $this->profileResolver->byKey($session->profile_key)->one()->resolve();
 

@@ -18,11 +18,13 @@ final readonly class OfferTurnWorkHandler implements CommandHandler
      */
     public function handle(OfferTurnWorkCommand $command): void
     {
-        $turn = $this->sessionTurnResolver->ofRequestIn($command->turnId, $command->sessionId)->optional()->resolve()->getOrElse(null);
+        $found = $this->sessionTurnResolver->ofRequestIn($command->turnId, $command->sessionId)->optional()->resolve();
 
-        if ($turn === null) {
+        if ($found->isEmpty()) {
             return;
         }
+
+        $turn = $found->get();
 
         foreach ($command->originKeys as $originKey) {
             TurnOriginReceipt::create($turn, $originKey);

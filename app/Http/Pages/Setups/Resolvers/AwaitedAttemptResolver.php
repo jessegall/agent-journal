@@ -29,11 +29,13 @@ final class AwaitedAttemptResolver extends PageDataResolver
             return null;
         }
 
-        $attempt = ProjectExportAttemptResolver::ofActor($run->wait_id)->optional()->resolve()->getOrElse(null);
+        $found = ProjectExportAttemptResolver::ofActor($run->wait_id)->optional()->resolve();
 
-        if ($attempt === null) {
+        if ($found->isEmpty()) {
             return null;
         }
+
+        $attempt = $found->get();
 
         return ProjectExportAttemptData::from($attempt);
     }

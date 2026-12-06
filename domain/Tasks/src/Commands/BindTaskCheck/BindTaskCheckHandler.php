@@ -26,11 +26,13 @@ final readonly class BindTaskCheckHandler extends TaskCommandHandler
             return;
         }
 
-        $check = $this->taskCheckResolver->forProcessRun($result->runId)->optional()->resolve()->getOrElse(null);
+        $found = $this->taskCheckResolver->forProcessRun($result->runId)->optional()->resolve();
 
-        if ($check === null) {
+        if ($found->isEmpty()) {
             return;
         }
+
+        $check = $found->get();
 
         $check->bind($result);
     }

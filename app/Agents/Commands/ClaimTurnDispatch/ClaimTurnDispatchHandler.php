@@ -15,11 +15,13 @@ final readonly class ClaimTurnDispatchHandler implements CommandHandler
 
     public function handle(ClaimTurnDispatchCommand $command): TurnDispatchClaim|null
     {
-        $dispatch = $this->turnDispatchResolver->nextDueLocked()->optional()->resolve()->getOrElse(null);
+        $found = $this->turnDispatchResolver->nextDueLocked()->optional()->resolve();
 
-        if ($dispatch === null) {
+        if ($found->isEmpty()) {
             return null;
         }
+
+        $dispatch = $found->get();
 
         $dispatch->claim();
 

@@ -51,11 +51,13 @@ final readonly class PlanReviewChecks
      */
     public function retireCurrentOf(Plan $plan): void
     {
-        $approval = $this->planReviewEditionResolver->currentApprovalOf($plan->id)->optional()->resolve()->getOrElse(null);
+        $found = $this->planReviewEditionResolver->currentApprovalOf($plan->id)->optional()->resolve();
 
-        if ($approval === null) {
+        if ($found->isEmpty()) {
             return;
         }
+
+        $approval = $found->get();
 
         $approval->markHistorical();
     }

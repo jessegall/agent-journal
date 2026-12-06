@@ -60,11 +60,13 @@ final readonly class ReplayResultHandler implements CommandHandler
      */
     private function assertSameContract(SegmentRun $segment, ApprovedPair $pair): void
     {
-        $previous = $this->outputAssessmentResolver->latestOf($segment)->optional()->resolve()->getOrElse(null);
+        $found = $this->outputAssessmentResolver->latestOf($segment)->optional()->resolve();
 
-        if ($previous === null) {
+        if ($found->isEmpty()) {
             return;
         }
+
+        $previous = $found->get();
 
         $assessedUnder = $this->ruleRevisionResolver->oneById($previous->rule_revision_id)->resolve()->payload->contracts;
 

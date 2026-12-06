@@ -66,11 +66,13 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
 
     private function editorBindingOf(PostChatMessageCommand $command): ScriptEditorBinding|null
     {
-        $binding = $this->scriptEditorBindingResolver->forInbox($command->inboxId)->optional()->resolve()->getOrElse(null);
+        $found = $this->scriptEditorBindingResolver->forInbox($command->inboxId)->optional()->resolve();
 
-        if ($binding === null) {
+        if ($found->isEmpty()) {
             return null;
         }
+
+        $binding = $found->get();
 
         $actor = $command->dispatchedBy();
         $owner = ActorReference::forUser($binding->owner_id);

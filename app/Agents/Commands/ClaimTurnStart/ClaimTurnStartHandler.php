@@ -33,11 +33,13 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
 
     public function handle(ClaimTurnStartCommand $command): bool
     {
-        $turn = $this->sessionTurnResolver->ofRequest($command->turnId)->optional()->resolve()->getOrElse(null);
+        $found = $this->sessionTurnResolver->ofRequest($command->turnId)->optional()->resolve();
 
-        if ($turn === null) {
+        if ($found->isEmpty()) {
             return false;
         }
+
+        $turn = $found->get();
 
         $session = $this->agentSessionResolver->forUpdate($turn->session_id)->one()->resolve();
 

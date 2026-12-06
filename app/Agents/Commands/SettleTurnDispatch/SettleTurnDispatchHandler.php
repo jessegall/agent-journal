@@ -27,11 +27,13 @@ final readonly class SettleTurnDispatchHandler implements CommandHandler
 
     public function handle(SettleTurnDispatchCommand $command): void
     {
-        $dispatch = $this->turnDispatchResolver->heldLocked($command->id, $command->claim)->optional()->resolve()->getOrElse(null);
+        $found = $this->turnDispatchResolver->heldLocked($command->id, $command->claim)->optional()->resolve();
 
-        if ($dispatch === null) {
+        if ($found->isEmpty()) {
             return;
         }
+
+        $dispatch = $found->get();
 
         $turn = $this->sessionTurnResolver->ofRequest($dispatch->id)->optional()->resolve()->getOrElse(null);
 

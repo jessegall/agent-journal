@@ -21,11 +21,13 @@ final readonly class FinishUpdateReportHandler extends ReportingCommandHandler
      */
     public function handle(FinishUpdateReportCommand $command): Generator
     {
-        $run = $this->reporterRunResolver->runningOf($command->author)->optional()->resolve()->getOrElse(null);
+        $found = $this->reporterRunResolver->runningOf($command->author)->optional()->resolve();
 
-        if ($run === null) {
+        if ($found->isEmpty()) {
             return null;
         }
+
+        $run = $found->get();
 
         $run->fileReport($command->reportId);
 

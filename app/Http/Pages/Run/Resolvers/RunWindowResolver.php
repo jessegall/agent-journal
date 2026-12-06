@@ -96,11 +96,13 @@ final class RunWindowResolver extends PageDataResolver
      */
     private function problemsOf(SegmentRun $segment): array
     {
-        $result = OutputAssessmentResolver::latestOf($segment)->optional()->resolve()->getOrElse(null);
+        $found = OutputAssessmentResolver::latestOf($segment)->optional()->resolve();
 
-        if ($result === null) {
+        if ($found->isEmpty()) {
             return [];
         }
+
+        $result = $found->get();
 
         return array_map(ProblemData::fromProblem(...), $result->problems->items());
     }

@@ -40,11 +40,17 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
     {
         $this->runs->hold($command->runId);
 
-        $operationId = $command->operationId ?? $this->shareGatewayOperationResolver->nextClaimable()->resolve()->getOrElse(null);
+        $found = Option::fromValue($command->operationId);
 
-        if ($operationId === null) {
+        if ($found->isEmpty()) {
+            $found = $this->shareGatewayOperationResolver->nextClaimable()->resolve();
+        }
+
+        if ($found->isEmpty()) {
             return null;
         }
+
+        $operationId = $found->get();
 
         $configuration = $this->shareGatewayConfigurationResolver->ofId($this->shareGatewayOperationResolver->of($operationId)->one()->resolve()->share_gateway_configuration_id)->locked()->one()->resolve();
 

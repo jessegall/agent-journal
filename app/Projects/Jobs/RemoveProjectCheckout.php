@@ -32,11 +32,13 @@ final class RemoveProjectCheckout implements ShouldQueueAfterCommit
 
     public function handle(ProjectWorktreeService $worktrees, JournalCommands $commands): void
     {
-        $tree = ProjectWorktreeResolver::removal($this->treeId, $this->operationId)->optional()->resolve()->getOrElse(null);
+        $found = ProjectWorktreeResolver::removal($this->treeId, $this->operationId)->optional()->resolve();
 
-        if ($tree === null) {
+        if ($found->isEmpty()) {
             return;
         }
+
+        $tree = $found->get();
 
         $receipt = $worktrees->removalReceipt($tree);
 

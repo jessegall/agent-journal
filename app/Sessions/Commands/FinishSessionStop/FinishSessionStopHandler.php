@@ -61,11 +61,13 @@ final readonly class FinishSessionStopHandler implements CommandHandler
 
     private function startReplacement(Agent $agent, AgentSession $session): void
     {
-        $switch = $this->sessionSwitchResolver->for($session)->optional()->resolve()->getOrElse(null);
+        $found = $this->sessionSwitchResolver->for($session)->optional()->resolve();
 
-        if ($switch === null) {
+        if ($found->isEmpty()) {
             return;
         }
+
+        $switch = $found->get();
 
         $switch->delete();
 

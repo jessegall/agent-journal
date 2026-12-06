@@ -28,11 +28,13 @@ final readonly class UndockSourceHandler extends ChatCommandHandler
         $inbox = $this->requests->lockedInbox($command->chat);
         $source = $command->source;
         $this->requests->assertReadable($source);
-        $entry = $this->dockEntryResolver->matching($inbox, $command->entryId, $source)->optional()->resolve()->getOrElse(null);
+        $found = $this->dockEntryResolver->matching($inbox, $command->entryId, $source)->optional()->resolve();
 
-        if ($entry === null) {
+        if ($found->isEmpty()) {
             return DockResult::unavailable();
         }
+
+        $entry = $found->get();
 
         $entry->remove();
 

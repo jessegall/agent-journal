@@ -33,11 +33,13 @@ final readonly class UpdateReportHomeSource implements HomeSource
 
     public function needs(): array
     {
-        $run = $this->reporterRunResolver->newestFiled()->optional()->resolve()->getOrElse(null);
+        $found = $this->reporterRunResolver->newestFiled()->optional()->resolve();
 
-        if ($run === null) {
+        if ($found->isEmpty()) {
             return [];
         }
+
+        $run = $found->get();
 
         $cards = $this->reports->cardsOf([$run->report_id], '');
         $card = $cards[$run->report_id] ?? null;

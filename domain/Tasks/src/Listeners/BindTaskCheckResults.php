@@ -45,11 +45,13 @@ final readonly class BindTaskCheckResults implements Listener
 
     private function bindSegment(SegmentProjection $segment): void
     {
-        $result = $this->receipts->forSegment($segment->segmentRunId)->getOrElse(null);
+        $found = $this->receipts->forSegment($segment->segmentRunId);
 
-        if ($result === null) {
+        if ($found->isEmpty()) {
             return;
         }
+
+        $result = $found->get();
 
         $this->journal->runAsJournal(
             CommandEntry::Application,

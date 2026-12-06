@@ -27,11 +27,13 @@ final readonly class FailTurnHandler implements CommandHandler
      */
     public function handle(FailTurnCommand $command): Generator
     {
-        $turn = $this->sessionTurnResolver->ofRequest($command->turnId)->optional()->resolve()->getOrElse(null);
+        $found = $this->sessionTurnResolver->ofRequest($command->turnId)->optional()->resolve();
 
-        if ($turn === null) {
+        if ($found->isEmpty()) {
             return;
         }
+
+        $turn = $found->get();
 
         $session = $this->agentSessionResolver->forUpdate($turn->session_id)->one()->resolve();
         $locked = $this->sessionTurnResolver->reservation($turn->id)->locked()->optional()->resolve()->getOrElse(null);

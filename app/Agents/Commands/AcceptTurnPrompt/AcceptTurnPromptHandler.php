@@ -64,11 +64,13 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
      */
     private function acknowledgeEditorMessages(SessionTurn $turn, ActorReference $actor): Generator
     {
-        $binding = $this->scriptEditorBindingResolver->currentForAgent($actor->id)->optional()->resolve()->getOrElse(null);
+        $found = $this->scriptEditorBindingResolver->currentForAgent($actor->id)->optional()->resolve();
 
-        if ($binding === null) {
+        if ($found->isEmpty()) {
             return;
         }
+
+        $binding = $found->get();
 
         $reader = $this->agentResolver->oneById($actor->id)->resolve();
         $messages = $this->messageResolver->unreadIn($binding->inbox_id, $reader, self::EDITOR_MESSAGE_LIMIT)->many()->resolve();
