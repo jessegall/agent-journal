@@ -30,7 +30,7 @@ vi.mock("@inertiajs/vue3", () => ({
     },
 }));
 
-import { shell } from "./shellTesting";
+import { shell } from "@shared/testing/shellTesting";
 
 const { default: ProjectMenu } = await import("./ProjectMenu.vue");
 

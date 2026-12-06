@@ -26,7 +26,7 @@ defineProps<{
         </ToolbarRegion>
         <div class="flex min-h-0 flex-1 overflow-y-auto px-4 py-6">
             <NewChatForm
-                :agent-name="suggestedName"
+                :chat-name="suggestedName"
                 :profiles="profiles"
                 :default-profile-key="defaultProfileKey"
                 :project-choices="projectChoices"

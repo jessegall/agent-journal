@@ -6,7 +6,6 @@ namespace Tests\Unit\Search;
 
 use App\Domains\DomainRegistry;
 use App\Http\Navigation\Enums\Icon;
-use App\Http\Palette\Data\PaletteSourceData;
 use App\Search\Dtos\RefreshCandidateQuery;
 use App\Search\Dtos\SearchBatch;
 use App\Search\Dtos\SearchQuery;
@@ -42,7 +41,7 @@ final class SearchSourceRegistryTest extends TestCase
 
         $registry = SearchSourceRegistry::publishing($domains->searchableDeclarations());
 
-        $this->assertSame(Icon::Tasks, PaletteSourceData::fromDeclared($registry->get('tasks.task'))->icon);
+        $this->assertSame(Icon::Tasks, $registry->get('tasks.task')->searchable->icon);
     }
 
     public function test_a_domain_without_search_sources_contributes_nothing(): void

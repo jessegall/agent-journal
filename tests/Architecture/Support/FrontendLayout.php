@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use Symfony\Component\Finder\Finder;
+use Tests\Support\ScanCache\ScanCache;
 
 /**
  * Where each Vue file of a script root (the shell's resources/js or an owner's script folder) sits and who imports it:
@@ -195,6 +196,86 @@ final readonly class FrontendLayout
     }
 
     /**
+     * @return array<string, string> core file to its single importing domain
+     */
+    public function coreFilesImportedByOneDomain(): array
+    {
+        $findings = [];
+
+        foreach ($this->importersOf($this->files()) as $target => $importers) {
+            if (! str_starts_with($target, $this->shell.'/')) {
+                continue;
+            }
+
+            $domains = [];
+
+            foreach ($importers as $file) {
+                if (! self::isProductionSource($file)) {
+                    continue;
+                }
+
+                if (! str_starts_with($file, 'domain/')) {
+                    continue 2;
+                }
+
+                $domains[explode('/', $file)[1]] = true;
+            }
+
+            if (count($domains) === 1) {
+                $findings[$target] = array_key_first($domains);
+            }
+        }
+
+        ksort($findings);
+
+        return $findings;
+    }
+
+    /**
+     * @param  list<string>  $registered
+     * @return list<string>
+     */
+    public function unimportedFiles(array $registered): array
+    {
+        $sources = array_values(array_filter($this->files(), self::isProductionSource(...)));
+        $imports = $this->importersOf($sources);
+        $paths = array_map(fn (string $file) => "{$this->project}/{$file}", $sources);
+        $globs = [];
+        $findings = [];
+
+        foreach (ScanCache::findingsByFile(new FrontendGlobScan(), $paths) as $path => $patterns) {
+            $from = dirname(substr($path, strlen($this->project) + 1));
+
+            foreach ($patterns as $pattern) {
+                $globs[] = self::joined($from, $pattern);
+            }
+        }
+
+        foreach ($sources as $path) {
+            $location = $this->locationOf($path);
+            $page = str_starts_with($location, 'pages/') && str_ends_with($location, '.vue')
+                && ! str_contains($location, '/partials/');
+            $entry = $page || in_array($path, [$this->shell.'/app.ts', $this->shell.'/ssr.ts'], true);
+
+            if (! $entry && ! isset($imports[$path]) && ! in_array($path, $registered, true)
+                && ! array_any($globs, fn (string $pattern) => fnmatch($pattern, $path, FNM_PATHNAME))) {
+                $findings[] = $path;
+            }
+        }
+
+        sort($findings);
+
+        return $findings;
+    }
+
+    private static function isProductionSource(string $path): bool
+    {
+        return ! str_ends_with($path, '.test.ts') && ! str_ends_with($path, '.spec.ts')
+            && ! str_ends_with($path, '.d.ts') && ! str_ends_with($path, '.fixture.ts')
+            && ! str_contains($path, '/testing/');
+    }
+
+    /**
      * Each imported file with the files that import it.
      *
      * @param  list<string>  $files
@@ -204,10 +285,12 @@ final readonly class FrontendLayout
     {
         $importers = [];
 
-        foreach ($files as $file) {
-            preg_match_all(self::IMPORT, (string) file_get_contents($this->project.'/'.$file), $found);
+        $paths = array_map(fn (string $file) => $this->project.'/'.$file, $files);
 
-            foreach ($found[2] as $specifier) {
+        foreach (ScanCache::findingsByFile(new FrontendImportScan(), $paths) as $path => $specifiers) {
+            $file = substr($path, strlen($this->project) + 1);
+
+            foreach ($specifiers as $specifier) {
                 $target = $this->resolved($file, $specifier);
 
                 if ($target !== null) {

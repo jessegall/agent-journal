@@ -74,17 +74,6 @@ final class FileService implements FilesContract
         return Some::create(trim($this->read($file)));
     }
 
-    public function readNamed(string $path): string
-    {
-        try {
-            $file = $this->roots->filePathOf($path);
-        } catch (FileOutsideRootFolder) {
-            return $this->readOutsideRootFolders($path, null);
-        }
-
-        return $this->read($file);
-    }
-
     public function readNamedAtMost(string $path, int $bytes): string
     {
         try {
@@ -131,24 +120,6 @@ final class FileService implements FilesContract
     public function isLink(FilePath $path): bool
     {
         return is_link($this->confinement->entryPath($path));
-    }
-
-    public function linkTarget(FilePath $link): FilePath
-    {
-        $path = $this->confinement->entryPath($link);
-        $target = $this->target($path);
-
-        if ($target === null) {
-            throw FileMissing::at($link->label());
-        }
-
-        try {
-            $absolute = $this->absolute($target, $path);
-
-            return $this->roots->pathIn($link->rootFolder, $absolute);
-        } catch (FileOutsideRootFolder $outside) {
-            throw LinkLeavesRootFolder::from($link->label(), $outside);
-        }
     }
 
     public function isFolder(FilePath $folder): bool
@@ -341,13 +312,13 @@ final class FileService implements FilesContract
      * A file the user named that lies outside every root folder, read as named: the exemption the user settled for a
      * command's own file argument.
      */
-    private function readOutsideRootFolders(string $path, int|null $limit): string
+    private function readOutsideRootFolders(string $path, int $limit): string
     {
         if (! is_file($path)) {
             throw FileMissing::at($path);
         }
 
-        $bytes = @file_get_contents($path, length: $this->length($limit));
+        $bytes = @file_get_contents($path, length: max(0, $limit));
 
         if ($bytes === false) {
             throw FileUnreadable::at($path);
@@ -452,42 +423,6 @@ final class FileService implements FilesContract
         $real = $this->writablePath($file);
         $write($real);
         $this->contents->drop($real);
-    }
-
-    private function target(string $path): string|null
-    {
-        if (! is_link($path)) {
-            return null;
-        }
-
-        $target = readlink($path);
-
-        if ($target === false) {
-            return null;
-        }
-
-        return $target;
-    }
-
-    private function absolute(string $target, string $path): string
-    {
-        if (str_starts_with($target, '/')) {
-            return $target;
-        }
-
-        return dirname($path)."/{$target}";
-    }
-
-    /**
-     * @return int<0, max>|null
-     */
-    private function length(int|null $limit): int|null
-    {
-        if ($limit === null) {
-            return null;
-        }
-
-        return max(0, $limit);
     }
 
     /**

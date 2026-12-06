@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Commands\Sessions;
+
+use App\Records\Exceptions\RecordUnavailable;
+use App\Resolvers\Agents\AgentSessionResolver;
+use App\Sessions\Commands\ReplaceSessionToken\ReplaceSessionTokenCommand;
+use App\Sessions\Commands\ReserveSession\ReserveSessionCommand;
+use App\Sessions\Dtos\SessionOptions;
+use App\Sessions\Models\SessionToken;
+use Illuminate\Support\Str;
+use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\RefreshHookDatabase;
+use Tests\TestCase;
+
+#[TestsCommand(ReplaceSessionTokenCommand::class)]
+final class ReplaceSessionTokenTest extends TestCase
+{
+    use RefreshHookDatabase;
+
+    public function test_it_issues_then_rotates_the_same_credential(): void
+    {
+        $this->journal->owner()->idleAgent('Writer');
+        $account = $this->journal->createAccount('Start');
+        $id = $this->journal->asSystem(new ReserveSessionCommand(
+            $this->journal->agentCalled('Writer')->id,
+            new SessionOptions($account->driver, $account->id, 'haiku', 'low'),
+        ))->get();
+        $session = AgentSessionResolver::one($id)->resolve();
+        $firstDigest = SessionToken::digestOf('first-token');
+        $nextDigest = SessionToken::digestOf('next-token');
+
+        $this->assertNull($session->sessionToken);
+        $this->journal->asSystem(new ReplaceSessionTokenCommand($id, $firstDigest));
+        $issued = $session->refresh()->sessionToken;
+        $this->assertInstanceOf(SessionToken::class, $issued);
+        $this->assertSame($firstDigest, $issued->token_hash);
+
+        $this->journal->asSystem(new ReplaceSessionTokenCommand($id, $nextDigest));
+        $current = $session->refresh()->sessionToken;
+        $this->assertInstanceOf(SessionToken::class, $current);
+        $this->assertSame($issued->id, $current->id);
+        $this->assertSame($nextDigest, $current->token_hash);
+    }
+
+    public function test_it_refuses_a_missing_session(): void
+    {
+        $this->expectException(RecordUnavailable::class);
+
+        $this->journal->asSystem(new ReplaceSessionTokenCommand(strtolower((string) Str::ulid()), SessionToken::digestOf('token')));
+    }
+}

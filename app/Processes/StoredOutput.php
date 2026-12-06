@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes;
 
-use App\Processes\Contracts\StoredOutput as StoredOutputContract;
 use App\Processes\Dtos\OutputFrame;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Models\OutputChunk;
@@ -17,7 +16,7 @@ use Illuminate\Support\Collection;
  * the raw bytes of a stream, its last lines, the offsets of a search, and a bounded preview that escapes control and
  * invalid bytes.
  */
-final readonly class StoredOutput implements StoredOutputContract
+final readonly class StoredOutput
 {
     public const int PREVIEW_CHARACTER_LIMIT = 4_000;
 
@@ -128,43 +127,6 @@ final readonly class StoredOutput implements StoredOutputContract
     }
 
     /**
-     * The text of a stream from a byte to its committed end, at most a window of it cut after its last whole line,
-     * whether its last line still waits for its newline, and where the next read starts: that line's start while it
-     * waits, else where this read stopped.
-     *
-     * @return array{text: string, isLastLineOpen: bool, next: int}
-     */
-    public function linesFrom(SegmentRun $segment, OutputStream $stream, int $startByte): array
-    {
-        $committedEnd = $segment->committedLengthOf($stream);
-        $windowEnd = min($committedEnd, $startByte + self::TAIL_BYTE_LIMIT);
-        $window = $this->range($segment, $stream, $startByte, max(0, $windowEnd - $startByte));
-        $text = $this->wholeLinesOf($window, $windowEnd < $committedEnd);
-        $isLastLineOpen = $text !== '' && ! str_ends_with($text, "\n");
-
-        return [
-            'text' => $this->escapedLines(rtrim($text, "\n")),
-            'isLastLineOpen' => $isLastLineOpen,
-            'next' => $startByte + $this->nextStartIn($text, $isLastLineOpen),
-        ];
-    }
-
-    /**
-     * Where the last line of a stream starts while it has no newline yet, else the stream's end: the place a later read
-     * of the stream starts, so that line is read again whole.
-     */
-    public function openLineStart(SegmentRun $segment, OutputStream $stream): int
-    {
-        $end = $segment->committedLengthOf($stream);
-
-        if ($end === 0 || $this->range($segment, $stream, $end - 1, 1) === "\n") {
-            return $end;
-        }
-
-        return $this->linesBefore($segment, $stream, $end, 1)['before'];
-    }
-
-    /**
      * The byte offsets where a text occurs in a stream, at most a thousand.
      *
      * @return list<int>
@@ -231,39 +193,6 @@ final readonly class StoredOutput implements StoredOutputContract
         }
 
         return substr($text, $firstLineLength - self::PREVIEW_CHARACTER_LIMIT);
-    }
-
-    /**
-     * Where in a read text the next read starts: the start of its last line while that line waits for its newline,
-     * else the text's end.
-     */
-    private function nextStartIn(string $text, bool $isLastLineOpen): int
-    {
-        if (! $isLastLineOpen) {
-            return strlen($text);
-        }
-
-        $lastNewline = strrpos($text, "\n");
-
-        if ($lastNewline === false) {
-            return 0;
-        }
-
-        return $lastNewline + 1;
-    }
-
-    /**
-     * A window cut after its last newline when more of the stream follows it, so a read never ends inside a line.
-     */
-    private function wholeLinesOf(string $window, bool $isFollowed): string
-    {
-        $lastNewline = strrpos($window, "\n");
-
-        if (! $isFollowed || $lastNewline === false) {
-            return $window;
-        }
-
-        return substr($window, 0, $lastNewline + 1);
     }
 
     /**

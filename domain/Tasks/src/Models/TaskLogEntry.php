@@ -12,6 +12,7 @@ use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Dtos\TaskLogLine;
 use Domain\Tasks\Events\TaskLogged;
+use Domain\Tasks\Models\Concerns\HasTaskActivity;
 use Domain\Tasks\Models\Concerns\TaskSequence;
 use Domain\Tasks\Resources\TaskLogEntryResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -34,6 +35,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  */
 final class TaskLogEntry extends JournalModel
 {
+    use HasTaskActivity;
     use Linkable;
     use OrdersById;
     use TaskSequence;
@@ -94,16 +96,10 @@ final class TaskLogEntry extends JournalModel
 
     private function taskLogLine(): TaskLogLine
     {
-        $createdAt = CarbonImmutable::parse($this->created_at);
-
         return new TaskLogLine(
-            $this->id,
+            $this->taskActivity(),
             $this->run_number,
-            $this->actor_type,
-            $this->actor_id,
             $this->text,
-            $this->sequence,
-            $createdAt,
         );
     }
 

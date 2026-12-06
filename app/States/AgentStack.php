@@ -328,20 +328,6 @@ final readonly class AgentStack implements HookResponder
     }
 
     /**
-     * The frames of this stack, ready excepted, that the other stack does not hold, bottom first.
-     *
-     * @return list<Frame>
-     */
-    public function framesMissingFrom(self $other): array
-    {
-        $held = array_flip($other->frameIds());
-
-        $missing = array_filter($this->frames, fn (Frame $frame) => ! $frame->isBottom() && ! isset($held[$frame->id]));
-
-        return array_values($missing);
-    }
-
-    /**
      * The live top of this stack when a live frame covered it in the earlier stack and this change removed that frame,
      * so it comes back on top; none for ready, a new frame, a top that did not change, or a top only finished or
      * switched-off frames covered, since it already answered first.

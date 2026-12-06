@@ -12,13 +12,13 @@ use Domain\Problems\Enums\ProblemCheckType;
 use Domain\Problems\Enums\ProblemStatus;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Resolvers\ProblemResolver;
-use Domain\Problems\Resolvers\Scopes\ProblemSubjectScope;
+use Domain\Problems\Resolvers\Scopes\ProblemTargetScope;
 use Domain\Problems\Support\InstallationProblemScanner;
 use PhpOption\Option;
 
 // ----------[ Resolver Scopes ]----------
 
-#[Scoped(Problem::class, [new ProblemSubjectScope()])]
+#[Scoped(Problem::class, [new ProblemTargetScope()])]
 
 /**
  * Locks the subject at its source, then its active occurrence: a repair no fact settled is settled, evidence that

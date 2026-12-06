@@ -8,6 +8,7 @@ use App\Settings\Commands\ResetSettingGroup\ResetSettingGroupCommand;
 use App\Settings\Contracts\EnabledSettingsGroup;
 use App\Settings\Contracts\SettingsRepository;
 use App\Settings\Data\SettingsChange;
+use App\Settings\Dtos\GroupReference;
 use App\Settings\Enums\SettingsOutcome;
 use App\Settings\Exceptions\SettingStorageInvalid;
 use App\Settings\Storage\EncodedEntry;
@@ -57,13 +58,13 @@ final class ResetSettingGroupTest extends TestCase
         $this->assertChange(
             SettingsOutcome::Changed,
             2,
-            $this->runCommand($this->commands->resetGroup($this->reviews->review, 1)),
+            $this->runCommand(new ResetSettingGroupCommand(new GroupReference('Reviews', 'review'), 1)),
         );
 
         $this->assertChange(
             SettingsOutcome::Unchanged,
             2,
-            $this->runCommand($this->commands->resetGroup($this->reviews->review, 2)),
+            $this->runCommand(new ResetSettingGroupCommand(new GroupReference('Reviews', 'review'), 2)),
         );
 
         $this->assertSame(6, $this->reviewGroup()->integer($this->reviews->retryLimit));

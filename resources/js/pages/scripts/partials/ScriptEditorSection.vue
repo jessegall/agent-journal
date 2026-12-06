@@ -8,7 +8,7 @@ import { EditorView, basicSetup } from "codemirror";
 import type { ProfileDraftData, ProfileScriptData } from "@generated/types/scripts";
 import type {
     ScriptExample,
-    ScriptTemplateChoices,
+    ScriptTemplateChoiceList,
     ScriptTestPanelData,
     TemplateInsertion,
 } from "@generated/types/core";
@@ -44,7 +44,7 @@ const props = defineProps<{
     testForm: FormData;
     tests: ScriptTestPanelData;
     examples?: ScriptExample[];
-    templates?: ScriptTemplateChoices;
+    templates?: ScriptTemplateChoiceList;
     loadTemplateForm: FormData;
     saveTemplateForm: FormData;
     saveForm: FormData;

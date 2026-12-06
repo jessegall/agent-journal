@@ -9,7 +9,6 @@ use App\Bus\Contracts\CommandBus;
 use App\Records\Contracts\RecordRepository;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Data\RecordIdentity;
-use App\Support\Exceptions\SubmissionKeyConflict;
 use App\Support\IdListPage;
 use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\CommentsDomain;
@@ -17,10 +16,11 @@ use Domain\Comments\Contracts\CommentRepository;
 use Domain\Comments\Data\RecordCommentLocation;
 use Domain\Comments\Data\RecordCommentView;
 use Domain\Comments\Models\Comment;
+use Domain\Comments\Support\Exceptions\SubmissionKeyConflict;
 use Domain\Comments\Tests\TestCase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\Fixtures\Modules\Cards\CardsDomain;
+use Tests\Fixtures\Modules\DispatchFixture\DispatchFixtureDomain;
 use Tests\Fixtures\Modules\Notes\Models\Note;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Support\CommitsHookRecords;
@@ -67,7 +67,7 @@ final class PostCommentTest extends TestCase
     protected static function bootedDomains(): array
     {
         return [
-            ...DomainBoot::withRequirements(CommentsDomain::class, CardsDomain::class),
+            ...DomainBoot::withRequirements(CommentsDomain::class, DispatchFixtureDomain::class),
             ...DomainBoot::requiredBy(NotesDomain::class),
         ];
     }

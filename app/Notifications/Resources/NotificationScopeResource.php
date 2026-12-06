@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Notifications\Resources;
 
-use Carbon\CarbonImmutable;
+use App\Records\Concerns\IncludesRecordMetadata;
+use App\Records\RecordMetadata;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -15,9 +17,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class NotificationScopeResource extends Resource
 {
+    use IncludesRecordMetadata;
+
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
         public readonly string $scopeKey,
         public readonly string $recipientType,
         #[Ulid]
@@ -27,7 +29,7 @@ final class NotificationScopeResource extends Resource
         public readonly int $unreadCount,
         public readonly int|null $markAllThrough,
         public readonly int $markAllAfter,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        #[Hidden]
+        public readonly RecordMetadata $recordMetadata,
     ) {}
 }

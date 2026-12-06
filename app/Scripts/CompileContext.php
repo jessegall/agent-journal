@@ -151,13 +151,6 @@ final readonly class CompileContext
         return $this->textInstruction($statement, ['returned' => $this->policy->returnToActor]);
     }
 
-    public function textAction(ParsedStatement $statement): Instruction
-    {
-        $this->assertStopStatement($statement);
-
-        return $this->textInstruction($statement, ['passed' => $this->next, 'failure' => $this->policy->failure]);
-    }
-
     /**
      * @param  array<string, string>  $successors
      */

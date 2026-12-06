@@ -110,7 +110,7 @@ final class StartProcessTest extends TestCase
         $started = $this->journal->runAs('Builder', new StartProcessCommand("{$read} | wc -l", 'read the composer file', ShellCommandGroup::Tool))->get();
         $run = $this->journal->runOfOutput($started->output);
 
-        $this->assertSame(['bash', '-c', $read], $run->plan->watchedArguments());
+        $this->assertSame(['bash', '-c', $read], $run->plan->watchedCommand()->literalArguments());
         $this->assertSame($this->app->make(AgentTextRenderer::class)->render('core.processes.pipe_dropped'), $started->notice);
     }
 
@@ -122,7 +122,7 @@ final class StartProcessTest extends TestCase
         $started = $this->journal->runAs('Builder', new StartProcessCommand($line, 'shout the home folder', ShellCommandGroup::Script))->get();
         $run = $this->journal->runOfOutput($started->output);
 
-        $this->assertSame(['bash', '-c', $line], $run->plan->watchedArguments());
+        $this->assertSame(['bash', '-c', $line], $run->plan->watchedCommand()->literalArguments());
         $this->assertNull($started->notice);
     }
 

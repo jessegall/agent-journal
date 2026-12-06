@@ -28,6 +28,6 @@ final class DocumentLinksResolver extends PageDataResolver
         $number = $this->request->targetNumber();
         $links = $this->documents->links($number);
 
-        return new RecordLinksSectionData("doc {$number}", $links);
+        return RecordLinksSectionData::from(['source' => "doc {$number}", 'links' => $links]);
     }
 }

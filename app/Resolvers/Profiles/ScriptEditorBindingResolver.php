@@ -40,7 +40,6 @@ use PhpOption\Option;
  * @method ScriptEditorBindingResolver hasCurrentInbox(string $position, string $owner, string $inbox)
  * @method ScriptEditorBindingResolver dueBefore(CarbonImmutable $now)
  * @method ScriptEditorBindingResolver inboxIds()
- * @method ScriptEditorBindingResolver agentIds()
  * @method ScriptEditorBindingResolver hasSaveMessageReached(ScriptEditorBinding $binding)
  * @method ScriptEditorBindingResolver boundEditorFor(ProfileKey $profile, ActorReference $actor)
  */
@@ -177,25 +176,6 @@ class ScriptEditorBindingResolver extends ModelResolver
     private static function readInboxIds(JournalBuilder $query): Builder
     {
         return $query->select('inbox_id');
-    }
-
-    /**
-     * The agents of every script editor binding, as a query to filter by.
-     *
-     * @return ScriptEditorBindingResolver<Builder<ScriptEditorBinding>>
-     */
-    protected static function scopeAgentIds(): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readAgentIds($query));
-    }
-
-    /**
-     * @param  JournalBuilder<ScriptEditorBinding>  $query
-     * @return Builder<ScriptEditorBinding>
-     */
-    private static function readAgentIds(JournalBuilder $query): Builder
-    {
-        return $query->select('agent_id');
     }
 
     /**

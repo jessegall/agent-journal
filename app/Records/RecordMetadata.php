@@ -1,0 +1,16 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Records;
+
+use Carbon\CarbonImmutable;
+
+final readonly class RecordMetadata
+{
+    public function __construct(
+        public string $id,
+        public CarbonImmutable|null $createdAt,
+        public CarbonImmutable|null $updatedAt,
+    ) {}
+}

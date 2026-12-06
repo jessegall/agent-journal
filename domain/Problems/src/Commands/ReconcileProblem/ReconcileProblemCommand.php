@@ -6,7 +6,7 @@ namespace Domain\Problems\Commands\ReconcileProblem;
 
 use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Enums\CommandEntry;
-use Domain\Problems\Data\ProblemSubject;
+use Domain\Problems\Data\ProblemTarget;
 use Domain\Problems\ProblemCommand;
 use Domain\Problems\Support\ProblemScanContext;
 
@@ -20,7 +20,7 @@ use Domain\Problems\Support\ProblemScanContext;
 final readonly class ReconcileProblemCommand extends ProblemCommand
 {
     public function __construct(
-        public ProblemSubject $subject,
+        public ProblemTarget $subject,
         public ProblemScanContext $scan,
     ) {}
 }

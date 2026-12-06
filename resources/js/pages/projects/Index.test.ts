@@ -1,15 +1,16 @@
 // @vitest-environment happy-dom
+import { projectConnection } from "@components/projects/projectConnection.fixture";
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Projects from "./Index.vue";
-import { listPageLayout } from "@shared/listPageTesting";
+import { listPageLayout } from "@layouts/listPage.fixture";
 import type { ProjectExportListItemData, ProjectPageTargetData } from "@shared/CoreTypes";
 import ProjectReader from "./partials/ProjectReader.vue";
 
 const pageState = vi.hoisted(() => ({
     props: {
         errors: {} as Record<string, string>,
-        installation: { name: "Journal", version: "6", host: "journal.example.com", isHosted: true, isDevelopment: false },
+        installation: { name: "Journal", version: "6", host: "journal.example.com", isHosted: true, isDevelopment: false, projectConnection: undefined as typeof projectConnection | undefined },
     },
 }));
 const visits = vi.hoisted(() => ({ visit: vi.fn(), post: vi.fn() }));
@@ -137,6 +138,8 @@ function mountReader(target: ProjectPageTargetData, exportItems: ProjectExportLi
     return mount(ProjectReader, { props: { target, exportItems } });
 }
 
+pageState.props.installation.projectConnection = projectConnection;
+
 describe("the Projects page", () => {
     afterEach(() => {
         vi.unstubAllGlobals();
@@ -248,11 +251,13 @@ describe("the Projects page", () => {
         });
 
         await view.get("[data-page-primary]").trigger("click");
+        await view.get("[data-way='folder']").trigger("click");
         const listed = view.findAll("[data-listed-folders] button");
         expect(listed.map((button) => button.text())).toEqual(["notes"]);
         await listed[0]?.trigger("click");
 
         expect(visits.visit).toHaveBeenLastCalledWith("/connections/projects/connect", expect.objectContaining({ method: "post" }));
+        expect(view.get("[data-connecting-folder]").text()).toBe(projectConnection.connectingFolder);
     });
 
     it("opens GitHub on its own screen: the way to connect it, or the connected login", async () => {

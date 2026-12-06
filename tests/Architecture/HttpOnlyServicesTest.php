@@ -47,7 +47,12 @@ final class HttpOnlyServicesTest extends TestCase
      */
     private function projectFaults(): array
     {
-        $folders = [base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []];
+        $folders = [
+            base_path('app'),
+            base_path('database'),
+            ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: [],
+            ...glob(base_path('domain/*/database'), GLOB_ONLYDIR) ?: [],
+        ];
 
         return $this->faultsIn($folders);
     }

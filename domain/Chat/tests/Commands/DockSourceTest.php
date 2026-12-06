@@ -19,13 +19,12 @@ use Domain\Chat\Enums\DockOutcome;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Support\Docking\DockPageReader;
-use Domain\Chat\Support\DockRequestCheck;
 use Domain\Chat\Support\Wire\EncodedCard;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Agents\TestStart;
-use Tests\Fixtures\Modules\Cards\CardsDomain;
+use Tests\Fixtures\Modules\DispatchFixture\DispatchFixtureDomain;
 use Tests\Fixtures\Modules\Notes\Models\Note;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Support\CommitsHookRecords;
@@ -88,7 +87,7 @@ final class DockSourceTest extends TestCase
     protected static function bootedDomains(): array
     {
         return [
-            ...DomainBoot::withRequirements(ChatDomain::class, CardsDomain::class),
+            ...DomainBoot::withRequirements(ChatDomain::class, DispatchFixtureDomain::class),
             ...DomainBoot::requiredBy(NotesDomain::class),
         ];
     }
@@ -112,7 +111,7 @@ final class DockSourceTest extends TestCase
             ->startSession('Builder', 'Builder')
             ->sessionCalled('Builder')->agent_id;
 
-        $this->journal->fixtures(ChatFixtureBuilder::class)->pairChat(
+        $inbox = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChat(
             ActorReference::of($this->owner),
             ActorReference::ofClass(Agent::class, $this->agentId),
         );
@@ -121,7 +120,7 @@ final class DockSourceTest extends TestCase
         $this->note->belongTo(ActorReference::of($this->owner));
         $this->note->save();
         $this->journal->actAsUserId($this->owner->id);
-        $this->conversationId = $this->app->make(DockRequestCheck::class)->inboxWith($this->agentId)->id;
+        $this->conversationId = $inbox->id;
     }
 
     public function test_a_second_dock_of_one_source_replies_its_one_entry(): void
@@ -134,18 +133,6 @@ final class DockSourceTest extends TestCase
         $this->assertSame($added->entryId, $present->entryId);
         $dockEntry = DockEntry::query()->count();
         $this->assertSame(1, $dockEntry);
-    }
-
-    public function test_an_agent_out_of_sight_is_refused_before_anything_is_docked(): void
-    {
-        $this->expectException(ChatUnavailable::class);
-
-        try {
-            $this->app->make(DockRequestCheck::class)->inboxWith(strtolower((string) Str::ulid()));
-        } finally {
-            $dockEntry = DockEntry::query()->count();
-            $this->assertSame(0, $dockEntry);
-        }
     }
 
     public function test_a_conversation_the_user_is_not_in_is_refused(): void

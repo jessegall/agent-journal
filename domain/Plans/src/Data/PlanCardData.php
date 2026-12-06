@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace Domain\Plans\Data;
 
 use App\Support\Assign\Data\AssignmentData;
+use Domain\Plans\Data\Concerns\IncludesTaskCounts;
 use Domain\Plans\Dtos\PlanCard;
+use Domain\Plans\Dtos\PlanProgress;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Enums\PlanType;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
@@ -24,17 +28,46 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class PlanCardData extends Data
 {
+    use IncludesTaskCounts;
+
+    #[Computed, Ulid]
+    public string $id {
+        get => $this->card->id;
+    }
+
+    #[Computed]
+    public string $number {
+        get => (string) $this->card->number;
+    }
+
+    #[Computed]
+    public string $title {
+        get => $this->card->title;
+    }
+
+    #[Computed]
+    public PlanType $type {
+        get => $this->card->type;
+    }
+
+    #[Computed]
+    public PlanStatus $status {
+        get => $this->card->status;
+    }
+
+    #[Computed]
+    public bool $isFocused {
+        get => $this->card->isFocused;
+    }
+
+    #[Computed, Hidden]
+    public PlanProgress $progress {
+        get => $this->card->progress;
+    }
+
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
-        public readonly string $number,
-        public readonly string $title,
-        public readonly PlanType $type,
-        public readonly PlanStatus $status,
-        public readonly bool $isFocused,
-        public readonly int $finishedTasks,
-        public readonly int $cancelledTasks,
-        public readonly int $totalTasks,
+        #[Hidden]
+        public readonly PlanCard $card,
         public readonly bool $isReadyToFinish,
         public readonly string|Optional $phase = new Optional(),
         public readonly AssignmentData|Optional $holder = new Optional(),
@@ -48,15 +81,7 @@ final class PlanCardData extends Data
     public static function fromPlanCard(PlanCard $card): self
     {
         $payloads = array_filter([
-            'id' => (string) $card->id,
-            'number' => (string) $card->number,
-            'title' => $card->title,
-            'type' => $card->type,
-            'status' => $card->status,
-            'isFocused' => $card->isFocused,
-            'finishedTasks' => $card->progress->finished,
-            'cancelledTasks' => $card->progress->cancelled,
-            'totalTasks' => $card->progress->total,
+            'card' => $card,
             'isReadyToFinish' => $card->status === PlanStatus::Started && $card->progress->unfinished() === 0,
             'phase' => $card->currentPhase === null ? null : (string) $card->currentPhase,
             'holder' => $card->holder->map(AssignmentData::ofHolder(...))->getOrElse(null),

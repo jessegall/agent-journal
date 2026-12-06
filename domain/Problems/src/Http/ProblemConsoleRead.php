@@ -281,15 +281,10 @@ final readonly class ProblemConsoleRead
 
         return ProblemListItemData::from([
             'id' => $problemResource->id,
+            'observation' => $observation,
             'version' => $problemResource->version,
-            'severity' => $observation->severity,
             'status' => $problemResource->status,
-            'source' => $observation->source,
             'since' => $problemResource->since->utc()->toIso8601ZuluString(),
-            'title' => $observation->title,
-            'reason' => $observation->reason,
-            'advice' => $observation->advice,
-            'command' => $observation->command,
             'closedAt' => $problemResource->closedAt?->utc()->toIso8601ZuluString(),
             'closedReason' => $problemResource->closedReason,
             'recipient' => $this->recipient($recipient, $names),

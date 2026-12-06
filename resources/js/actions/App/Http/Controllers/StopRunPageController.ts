@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\StopRunPageController::__invoke
-* @see Http/Controllers/StopRunPageController.php:19
+* @see app/Http/Controllers/StopRunPageController.php:19
 * @route '/processes/runs/{run}/stop'
 */
 const StopRunPageController = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ StopRunPageController.definition = {
 
 /**
 * @see \App\Http\Controllers\StopRunPageController::__invoke
-* @see Http/Controllers/StopRunPageController.php:19
+* @see app/Http/Controllers/StopRunPageController.php:19
 * @route '/processes/runs/{run}/stop'
 */
 StopRunPageController.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ StopRunPageController.url = (args: { run: string | number } | [run: string | num
 
 /**
 * @see \App\Http\Controllers\StopRunPageController::__invoke
-* @see Http/Controllers/StopRunPageController.php:19
+* @see app/Http/Controllers/StopRunPageController.php:19
 * @route '/processes/runs/{run}/stop'
 */
 StopRunPageController.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ StopRunPageController.post = (args: { run: string | number } | [run: string | nu
 
 /**
 * @see \App\Http\Controllers\StopRunPageController::__invoke
-* @see Http/Controllers/StopRunPageController.php:19
+* @see app/Http/Controllers/StopRunPageController.php:19
 * @route '/processes/runs/{run}/stop'
 */
 const StopRunPageControllerForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const StopRunPageControllerForm = (args: { run: string | number } | [run: string
 
 /**
 * @see \App\Http\Controllers\StopRunPageController::__invoke
-* @see Http/Controllers/StopRunPageController.php:19
+* @see app/Http/Controllers/StopRunPageController.php:19
 * @route '/processes/runs/{run}/stop'
 */
 StopRunPageControllerForm.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

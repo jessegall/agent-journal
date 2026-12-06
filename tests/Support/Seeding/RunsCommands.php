@@ -12,7 +12,6 @@ use App\Bus\Contracts\CommittedListenerFailureReporter;
 use App\Bus\Contracts\JournalCommandDispatcher as JournalCommandsContract;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommandDispatcher;
-use App\Bus\OutsideCommandAllowance;
 use App\Bus\RequestKey;
 use App\Support\CommandRegistry;
 use Closure;
@@ -20,6 +19,7 @@ use Illuminate\Support\Str;
 use PhpOption\Option;
 use PHPUnit\Framework\Assert;
 use Tests\Fixtures\Agents\TestStart;
+use Tests\Support\Bus\CommandAllowance;
 use Tests\Support\Bus\RecordedListenerFailureSink;
 
 /**
@@ -230,6 +230,6 @@ trait RunsCommands
      */
     private function refusingOutsideWrites(Closure $work): mixed
     {
-        return $this->app->make(OutsideCommandAllowance::class)->forbidDuring($work);
+        return $this->app->make(CommandAllowance::class)->forbidDuring($work);
     }
 }

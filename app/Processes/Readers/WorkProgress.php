@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Readers;
 
 use App\Actors\ActorReference;
+use App\Actors\Enums\ActorAbility;
 use App\Agents\Models\AgentStackRecord;
 use App\Processes\Readers\Contracts\Work\WorkProgress as WorkProgressContract;
 use App\States\Dtos\WorkReference;
@@ -14,7 +15,7 @@ final readonly class WorkProgress implements WorkProgressContract
 {
     public function enteredAt(ActorReference $actor, WorkReference $work): CarbonImmutable|null
     {
-        if (! $actor->isAgent()) {
+        if (! ActorAbility::WorksInSessions->isHeldBy($actor)) {
             return null;
         }
 

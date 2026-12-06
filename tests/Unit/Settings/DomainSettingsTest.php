@@ -10,10 +10,10 @@ use App\Settings\CoreSettingCatalogue;
 use App\Settings\Exceptions\SettingDeclarationInvalid;
 use App\Settings\Setting\SettingRegistry;
 use Tests\Fixtures\Domains\BadSettings\BadSettingsDomain;
-use Tests\Fixtures\Domains\Library\LibraryDomain;
-use Tests\Fixtures\Domains\Library\LibrarySetting;
 use Tests\Fixtures\Domains\Reviews\ReviewsDomain;
 use Tests\Fixtures\Domains\Reviews\Settings\ReviewSetting;
+use Tests\Fixtures\Domains\SettingDeclaration\GreetingDefinition;
+use Tests\Fixtures\Domains\SettingDeclaration\SettingDeclarationDomain;
 use Tests\TestCase;
 
 /**
@@ -24,12 +24,12 @@ final class DomainSettingsTest extends TestCase
 {
     public function test_a_domain_declaring_settings_is_registered_under_its_name_built_once(): void
     {
-        LibrarySetting::$built = 0;
-        $registry = DomainRegistry::from([LibraryDomain::class])->settingDeclarations(new CoreSettingCatalogue());
+        GreetingDefinition::$built = 0;
+        $registry = DomainRegistry::from([SettingDeclarationDomain::class])->settingDeclarations(new CoreSettingCatalogue());
 
-        $this->assertSame(['Core', 'Library'], array_keys($registry->definitions()));
-        $this->assertInstanceOf(LibrarySetting::class, $registry->definition('Library'));
-        $this->assertSame(1, LibrarySetting::$built);
+        $this->assertSame(['Core', 'SettingDeclaration'], array_keys($registry->definitions()));
+        $this->assertInstanceOf(GreetingDefinition::class, $registry->definition('SettingDeclaration'));
+        $this->assertSame(1, GreetingDefinition::$built);
     }
 
     public function test_a_domain_declaring_every_type_registers_both_types_of_group(): void

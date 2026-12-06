@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Resources;
 
+use App\Records\Concerns\IncludesRecordMetadata;
+use App\Records\RecordMetadata;
 use Carbon\CarbonImmutable;
 use Domain\Problems\Enums\ProblemStatus;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
@@ -17,9 +20,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ProblemResource extends Resource
 {
+    use IncludesRecordMetadata;
+
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
         public readonly string|null $activeKey,
         public readonly string $fingerprint,
         public readonly CarbonImmutable $since,
@@ -35,7 +38,7 @@ final class ProblemResource extends Resource
         #[Ulid, MapInputName('handoff_message')]
         public readonly string|null $messageId,
         public readonly int|null $handoffVersion,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        #[Hidden]
+        public readonly RecordMetadata $recordMetadata,
     ) {}
 }

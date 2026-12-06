@@ -15,7 +15,9 @@ final class ShellScriptsTest extends TestCase
 {
     public function test_every_tracked_shell_script_follows_the_standard(): void
     {
-        $scripts = new Process(['git', 'ls-files', '*.sh'], base_path());
+        require_once base_path('tools/refactoring/project-names.php');
+
+        $scripts = new Process([...projectGit(), 'ls-files', '*.sh'], base_path());
         $scripts->mustRun();
         $files = array_values(array_filter(explode("\n", $scripts->getOutput())));
 

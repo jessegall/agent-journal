@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Resources;
 
-use Carbon\CarbonImmutable;
+use App\Records\Concerns\IncludesNumberFields;
+use App\Records\Concerns\IncludesRecordMetadata;
+use App\Records\RecordMetadata;
+use App\Records\RecordNumber;
 use Domain\Sequences\Enums\SequenceRunStatus;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -16,12 +20,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class SequenceRunResource extends Resource
 {
+    use IncludesNumberFields;
+    use IncludesRecordMetadata;
+
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
-        #[Ulid]
-        public readonly string $numberGroupId,
-        public readonly int $number,
+        #[Hidden]
+        public readonly RecordNumber $recordNumber,
         #[Ulid]
         public readonly string|null $sequenceId,
         public readonly string $name,
@@ -30,7 +34,7 @@ final class SequenceRunResource extends Resource
         public readonly string|null $actorType,
         #[Ulid]
         public readonly string|null $actorId,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        #[Hidden]
+        public readonly RecordMetadata $recordMetadata,
     ) {}
 }

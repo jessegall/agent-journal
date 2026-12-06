@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import type { AgentState } from "@components/display/agentState";
 import DriverMark from "@components/icon/DriverMark.vue";
-import type { Participant } from "@components/display/participant";
+import type { Participant } from "@domain/chat/components/display/participant";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 
 /**

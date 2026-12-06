@@ -29,7 +29,7 @@ trait ArrangesSkills
 
     public function skillRevisionOf(string $key): SkillRevision
     {
-        return Skill::query()->withoutGlobalScopes()->withKey(SkillKey::fromString($key))->sole()->currentRevisionOrFail();
+        return Skill::query()->withoutGlobalScopes()->withKey(SkillKey::fromString($key))->sole()->currentRevision()->firstOrFail();
     }
 
     /**

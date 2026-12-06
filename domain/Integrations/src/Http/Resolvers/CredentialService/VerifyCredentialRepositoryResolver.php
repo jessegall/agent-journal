@@ -6,7 +6,7 @@ namespace Domain\Integrations\Http\Resolvers\CredentialService;
 
 use App\Support\Resolver\AbstractResolver;
 use Domain\Integrations\Http\Requests\CredentialServiceRequest;
-use Domain\Integrations\Support\CredentialService\GithubCredentialOperator;
+use Domain\Integrations\Http\Support\CredentialService\GithubCredentialOperator;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\JsonResponse;
 

@@ -4,7 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resources;
 
+use App\Records\Concerns\IncludesNumberFields;
+use App\Records\Concerns\IncludesRecordMetadata;
+use App\Records\RecordMetadata;
+use App\Records\RecordNumber;
 use Carbon\CarbonImmutable;
+use Domain\Documents\Data\Concerns\IncludesPublicationText;
+use Domain\Documents\Data\PublicationText;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -15,22 +22,22 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class DocumentRevisionResource extends Resource
 {
+    use IncludesNumberFields;
+    use IncludesPublicationText;
+    use IncludesRecordMetadata;
+
     public function __construct(
         #[Ulid]
-        public readonly string $id,
-        #[Ulid]
         public readonly string $documentId,
-        #[Ulid]
-        public readonly string $numberGroupId,
-        public readonly int $number,
-        public readonly string $title,
-        public readonly string $abstract,
-        public readonly string $body,
+        #[Hidden]
+        public readonly RecordNumber $recordNumber,
+        #[Hidden]
+        public readonly PublicationText $publicationText,
         public readonly string $authorType,
         #[Ulid]
         public readonly string $authorId,
         public readonly CarbonImmutable|null $closedAt,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        #[Hidden]
+        public readonly RecordMetadata $recordMetadata,
     ) {}
 }

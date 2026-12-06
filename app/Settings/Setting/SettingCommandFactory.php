@@ -8,7 +8,6 @@ use App\Http\Navigation\Contracts\GroupDeclaration;
 use App\Settings\Commands\DisableSettingGroup\DisableSettingGroupCommand;
 use App\Settings\Commands\EnableSettingGroup\EnableSettingGroupCommand;
 use App\Settings\Commands\ResetSetting\ResetSettingCommand;
-use App\Settings\Commands\ResetSettingGroup\ResetSettingGroupCommand;
 use App\Settings\Commands\SetBooleanSetting\SetBooleanSettingCommand;
 use App\Settings\Commands\SetDecimalSetting\SetDecimalSettingCommand;
 use App\Settings\Commands\SetIntegerChoice\SetIntegerChoiceCommand;
@@ -20,18 +19,13 @@ use App\Settings\Contracts\SettingCommandFactory as SettingCommandsContract;
 use App\Settings\Declarations\BooleanSetting;
 use App\Settings\Declarations\ChoiceSetting;
 use App\Settings\Declarations\DecimalSetting;
-use App\Settings\Declarations\EnumSetting;
 use App\Settings\Declarations\IntegerSetting;
-use App\Settings\Declarations\SettingGroup;
 use App\Settings\Declarations\StringSetting;
 use App\Settings\Declarations\ToggleGroup;
 use App\Settings\Dtos\Decimal;
 use App\Settings\Dtos\GroupReference;
 use App\Settings\Dtos\SettingReference;
 use App\Settings\Exceptions\SettingHandleUnknown;
-use App\Settings\Exceptions\SettingValueInvalid;
-use App\Support\Reflection\Contracts\ReflectorFactory;
-use BackedEnum;
 
 /**
  * Builds the settings commands from the registered declarations, addressing each by its registered owner and key.
@@ -39,7 +33,7 @@ use BackedEnum;
  */
 final readonly class SettingCommandFactory implements SettingCommandsContract
 {
-    public function __construct(private SettingRegistry $registry, private ReflectorFactory $reflectors) {}
+    public function __construct(private SettingRegistry $registry) {}
 
     /**
      * @throws SettingHandleUnknown
@@ -94,52 +88,6 @@ final readonly class SettingCommandFactory implements SettingCommandsContract
     }
 
     /**
-     * Chooses a case of a string-backed enum setting; the command carries the case's backing text, never the case.
-     *
-     * @template TEnum of BackedEnum
-     *
-     * @param  EnumSetting<TEnum>  $setting
-     * @param  TEnum  $input
-     *
-     * @throws SettingHandleUnknown
-     * @throws SettingValueInvalid
-     */
-    public function enumString(EnumSetting $setting, BackedEnum $input, int $expectedRevision): SetStringChoiceCommand
-    {
-        $reference = $this->settingReference($setting);
-        $backing = $input->value;
-
-        if ($this->reflectors->make($setting->enum)->asInstance($input)->isEmpty() || ! is_string($backing)) {
-            throw SettingValueInvalid::for($reference->owner, $reference->key, $setting->type());
-        }
-
-        return new SetStringChoiceCommand($reference, $backing, $expectedRevision);
-    }
-
-    /**
-     * Chooses a case of an int-backed enum setting; the command carries the case's backing number, never the case.
-     *
-     * @template TEnum of BackedEnum
-     *
-     * @param  EnumSetting<TEnum>  $setting
-     * @param  TEnum  $input
-     *
-     * @throws SettingHandleUnknown
-     * @throws SettingValueInvalid
-     */
-    public function enumInteger(EnumSetting $setting, BackedEnum $input, int $expectedRevision): SetIntegerChoiceCommand
-    {
-        $reference = $this->settingReference($setting);
-        $backing = $input->value;
-
-        if ($this->reflectors->make($setting->enum)->asInstance($input)->isEmpty() || ! is_int($backing)) {
-            throw SettingValueInvalid::for($reference->owner, $reference->key, $setting->type());
-        }
-
-        return new SetIntegerChoiceCommand($reference, $backing, $expectedRevision);
-    }
-
-    /**
      * @throws SettingHandleUnknown
      */
     public function reset(Setting $setting, int $expectedRevision): ResetSettingCommand
@@ -161,14 +109,6 @@ final readonly class SettingCommandFactory implements SettingCommandsContract
     public function disable(ToggleGroup $group, int $expectedRevision): DisableSettingGroupCommand
     {
         return new DisableSettingGroupCommand($this->groupReference($group), $expectedRevision);
-    }
-
-    /**
-     * @throws SettingHandleUnknown
-     */
-    public function resetGroup(ToggleGroup|SettingGroup $group, int $expectedRevision): ResetSettingGroupCommand
-    {
-        return new ResetSettingGroupCommand($this->groupReference($group), $expectedRevision);
     }
 
     /**

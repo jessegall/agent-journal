@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Sessions\Models;
 
 use App\Agents\Models\AgentSession;
+use App\Agents\Models\Concerns\HasProjectChoice;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Data\GitObservationReceiptData;
 use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Enums\WorkspaceMode;
-use App\Projects\Models\Project;
 use App\Sessions\Concerns\BelongsToSession;
 use App\Sessions\Contracts\SessionRecord;
 use App\Sessions\Data\SessionProjectVersion;
@@ -51,6 +51,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 final class SessionProject extends JournalModel implements SessionRecord
 {
     use BelongsToSession;
+    use HasProjectChoice;
     use Linkable;
 
     public const ?string UPDATED_AT = null;

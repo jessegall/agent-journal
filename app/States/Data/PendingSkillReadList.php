@@ -35,10 +35,7 @@ final class PendingSkillReadList extends Data
      */
     public function withoutRepliedBy(string $skillKey, int $atMicroseconds): self
     {
-        $reads = array_filter(
-            $this->reads,
-            fn (PendingSkillRead $read) => ! $read->isRepliedBy($skillKey, $atMicroseconds),
-        );
+        $reads = collect($this->reads)->reject(fn (PendingSkillRead $read) => $read->isRepliedBy($skillKey, $atMicroseconds))->all();
 
         return new self(array_values($reads));
     }

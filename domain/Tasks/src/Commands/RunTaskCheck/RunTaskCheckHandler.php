@@ -6,7 +6,6 @@ namespace Domain\Tasks\Commands\RunTaskCheck;
 
 use App\Actors\ActorReference;
 use App\Processes\Contracts\ProcessRunRepository;
-use App\Support\Exceptions\ProcessRunOfAnotherActor;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Exceptions\TaskCheckRefused;
@@ -16,6 +15,7 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskCheck;
 use Domain\Tasks\Resolvers\TaskCheckResolver;
 use Domain\Tasks\Resolvers\TaskRunResolver;
+use Domain\Tasks\Support\Exceptions\ProcessRunOfAnotherActor;
 
 final readonly class RunTaskCheckHandler extends TaskCommandHandler
 {

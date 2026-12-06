@@ -4,13 +4,44 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Commands\DefineSequence;
 
+use App\Resolvers\Scripts\ScriptTemplateResolver;
+use App\Scripts\Models\ScriptTemplate;
+use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\AuthenticatedActor;
 use Domain\Sequences\Commands\Support\SequenceCommandHandler;
 use Domain\Sequences\Models\Sequence;
+use Domain\Sequences\Support\SequenceScriptSnapshot;
+use Illuminate\Support\Collection;
+
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(ScriptTemplate::class, [
+    AuthenticatedActor::class,
+])]
 
 final readonly class DefineSequenceHandler extends SequenceCommandHandler
 {
+    /**
+     * @param  ScriptTemplateResolver<Collection<int, ScriptTemplate>>  $templates
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolve(Resolve::COLLECTION)]
+        private ScriptTemplateResolver $templates,
+
+        // ----------[ Dependencies ]----------
+
+        private SequenceScriptSnapshot $scripts,
+
+    ) {}
+
     public function handle(DefineSequenceCommand $command): string
     {
-        return Sequence::create($command->name, '', $command->steps, $command->owner())->getKey();
+        $scripts = $this->scripts->capture($command->steps, $this->templates->resolve());
+
+        return Sequence::create($command->name, '', $command->steps, $command->owner(), $scripts)->getKey();
     }
 }

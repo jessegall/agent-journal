@@ -15,9 +15,9 @@ use App\Support\Files\Contracts\FileService;
 use App\Support\Reflection\CatalogueReflectorFactory;
 use Tests\Fixtures\Domains\Reviews\ReviewsDomain;
 use Tests\Fixtures\Domains\Reviews\Settings\ReviewSetting;
-use Tests\Fixtures\Modules\Cards\CardsDomain;
-use Tests\Fixtures\Modules\Ledger\LedgerDomain;
+use Tests\Fixtures\Modules\DispatchFixture\DispatchFixtureDomain;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
+use Tests\Fixtures\Modules\NumberAllocation\NumberAllocationDomain;
 use Tests\Support\TestId;
 
 /**
@@ -48,8 +48,8 @@ trait UsesReviewsSettings
         $domains = DomainRegistry::from([
             ...DomainRegistry::installedClasses(base_path()),
             ReviewsDomain::class,
-            CardsDomain::class,
-            LedgerDomain::class,
+            DispatchFixtureDomain::class,
+            NumberAllocationDomain::class,
             NotesDomain::class,
         ]);
         $switches = $domains->domainSwitches($this->app->make(FileService::class));

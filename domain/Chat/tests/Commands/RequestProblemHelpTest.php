@@ -11,7 +11,7 @@ use Domain\Chat\ChatDomain;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Problems\Commands\RequestProblemHelp\RequestProblemHelpCommand;
 use Domain\Problems\Data\ProblemObservation;
-use Domain\Problems\Data\ProblemSubject;
+use Domain\Problems\Data\ProblemTarget;
 use Domain\Problems\Dtos\ProblemHelpRecipient;
 use Domain\Problems\Dtos\ProblemVersion;
 use Domain\Problems\Enums\ProblemReason;
@@ -134,7 +134,7 @@ final class RequestProblemHelpTest extends TestCase
     private function problem(): Problem
     {
         return Problem::create(new ProblemObservation(
-            new ProblemSubject(ProblemType::InstallationService, '01JHOST0000000000000000001'),
+            new ProblemTarget(ProblemType::InstallationService, '01JHOST0000000000000000001'),
             ProblemSeverity::Error,
             'Host mac-1.home',
             CarbonImmutable::parse('2026-11-28 15:13:00'),

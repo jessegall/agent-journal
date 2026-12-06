@@ -10,8 +10,6 @@ use Spatie\LaravelData\Data;
 
 /**
  * Who works on a task's run, as an agent's list gives it.
- *
- * @method static static from(TaskExecution|array<string, mixed> $payload)
  */
 final class TaskExecutionData extends Data
 {
@@ -31,19 +29,5 @@ final class TaskExecutionData extends Data
     {
         return "run {$this->runNumber} by ".($this->actorLabel
             ?? "{$this->actorType} {$this->actorId}").", {$this->status->value}";
-    }
-
-    /**
-     * The execution as the fields an MCP answer carries; none while the task runs nowhere.
-     *
-     * @return array<string, mixed>|null
-     */
-    public static function fieldsOf(TaskExecution|null $execution): array|null
-    {
-        if ($execution === null) {
-            return null;
-        }
-
-        return self::from($execution)->toArray();
     }
 }

@@ -65,7 +65,7 @@ final readonly class TaskActivityRepository implements TaskActivityResolverContr
         $size = self::sizeOf($limit);
         $lines = $this->entry->pageAfter($taskId, $sequence, $size)->many()->resolve();
 
-        $logLines = array_values($lines->map(fn (TaskLogEntry $entry) => $entry->line)->all());
+        $logLines = [...$lines->map(fn (TaskLogEntry $entry) => $entry->line)];
 
         return new TaskLogPage(
             $logLines,
@@ -81,7 +81,7 @@ final readonly class TaskActivityRepository implements TaskActivityResolverContr
         $entries = $this->history->pageFor($taskId, $beforeSequence, $size + 1)->many()->resolve();
         $shown = $entries->take($size);
 
-        $transitions = array_values($shown->map(fn (TaskHistoryEntry $entry) => $entry->transition)->all());
+        $transitions = [...$shown->map(fn (TaskHistoryEntry $entry) => $entry->transition)];
 
         return new TaskHistoryPage($transitions, $entries->count() > $size ? $entries[$size - 1]->sequence : null);
     }
@@ -93,7 +93,7 @@ final readonly class TaskActivityRepository implements TaskActivityResolverContr
         $checks = $this->check->pageFor($taskId, $afterId, $size + 1)->many()->resolve();
         $shown = $checks->take($size);
 
-        $proofs = array_values($shown->map(fn (TaskCheck $check) => $check->proof)->all());
+        $proofs = [...$shown->map(fn (TaskCheck $check) => $check->proof)];
 
         return new TaskProofPage(
             $proofs,

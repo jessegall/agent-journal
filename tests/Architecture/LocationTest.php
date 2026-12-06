@@ -58,8 +58,8 @@ final class LocationTest extends TestCase
 
         $this->assertSame(
             array_map(
-                fn (string $class) => "Domain\\Library\\Support\\{$class} "
-                    ."Domain\\Library\\Support\\Reflection\\{$class} # related loose classes",
+                fn (string $class) => "Domain\\LooseSupport\\Support\\{$class} "
+                    ."Domain\\LooseSupport\\Support\\Reflection\\{$class} # related loose classes",
                 ['ReflectedProperty', 'ReflectionCatalogue', 'Reflector', 'ReflectorNegation'],
             ),
             explode("\n", $moves),

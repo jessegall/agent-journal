@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import TreeExpander from "@components/list/TreeExpander.vue";
+import TreeExpander from "@domain/chat/components/list/TreeExpander.vue";
 import Button from "@components/button/Button.vue";
 import Dot from "@components/feedback/Dot.vue";
 import { load } from "@shared/loaders";

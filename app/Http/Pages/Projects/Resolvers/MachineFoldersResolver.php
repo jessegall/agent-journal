@@ -24,6 +24,7 @@ final class MachineFoldersResolver extends PageDataResolver
      */
     protected function resolveValue(): array
     {
-        return array_map(fn (HostMachineFolder $folder) => $folder->asResource(), array_values(HostMachineFolderResolver::linked()->many()->resolve()->all()));
+        return [...HostMachineFolderResolver::linked()->many()->resolve()
+            ->map(fn (HostMachineFolder $folder) => $folder->asResource())];
     }
 }

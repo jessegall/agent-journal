@@ -16,6 +16,8 @@ return [
     |
     */
 
+    'github' => ['client_id' => env('GITHUB_OAUTH_CLIENT_ID', '')],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

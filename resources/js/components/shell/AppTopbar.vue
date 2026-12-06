@@ -3,7 +3,7 @@ import { computed } from "vue";
 import Button from "@components/button/Button.vue";
 import IconButton from "@components/button/IconButton.vue";
 import Icon from "@components/icon/Icon.vue";
-import { useFocusMode } from "@/composables/useFocusMode";
+import { useFocusMode } from "@shared/focusMode";
 import { useShellOverlays } from "@/composables/useShellOverlays";
 import { useSidebar } from "@/composables/useSidebar";
 import { useAppContext } from "@/framework/appContext";

@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace App\Shell\Resources;
 
+use App\Records\Concerns\IncludesRecordMetadata;
+use App\Records\RecordMetadata;
+use App\Shell\Data\RuleScope;
 use App\Shell\Enums\ClassificationStatus;
-use Carbon\CarbonImmutable;
+use App\Shell\Resources\Concerns\IncludesRuleScope;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -16,14 +20,14 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ClassificationRuleResource extends Resource
 {
+    use IncludesRecordMetadata;
+    use IncludesRuleScope;
+
     public function __construct(
         #[Ulid]
-        public readonly string $id,
-        #[Ulid]
         public readonly string $projectId,
-        public readonly string $scopeType,
-        public readonly string $scopeOwner,
-        public readonly string $scopeVersion,
+        #[Hidden]
+        public readonly RuleScope $scope,
         #[Ulid]
         public readonly string $ruleId,
         #[Ulid]
@@ -31,7 +35,7 @@ final class ClassificationRuleResource extends Resource
         public readonly int $activeRevision,
         public readonly ClassificationStatus $status,
         public readonly string $stateReason,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        #[Hidden]
+        public readonly RecordMetadata $recordMetadata,
     ) {}
 }

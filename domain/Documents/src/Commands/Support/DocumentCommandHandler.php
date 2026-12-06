@@ -7,6 +7,7 @@ namespace Domain\Documents\Commands\Support;
 use App\Bus\Contracts\CommandHandler;
 use Domain\Documents\Exceptions\StaleRead;
 use Domain\Documents\Models\Document;
+use Domain\Documents\Support\DocumentRevisionReader;
 
 /**
  * The base of every Documents handler, with the revision check opening and settling a document share.
@@ -20,7 +21,7 @@ abstract readonly class DocumentCommandHandler implements CommandHandler
      */
     final protected function assertDocumentRevision(Document $document, int $expectedRevision): void
     {
-        $current = $document->currentRevisionOrFail()->number;
+        $current = DocumentRevisionReader::current($document)->number;
 
         if ($current !== $expectedRevision) {
             throw StaleRead::revision($expectedRevision, $current);

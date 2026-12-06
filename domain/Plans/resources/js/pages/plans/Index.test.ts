@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import { listPageLayout } from "@shared/listPageTesting";
+import { listPageLayout } from "@layouts/listPage.fixture";
 import Index from "./Index.vue";
 import PlanShow from "./partials/PlanShow.vue";
 import type { PlanPageTargetData } from "@generated/types/plans";

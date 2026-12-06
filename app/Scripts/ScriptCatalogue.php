@@ -177,7 +177,7 @@ final readonly class ScriptCatalogue
 
         $handler = $this->reflectors->make(HookHandler::class);
 
-        foreach ($handler->methods() as $method) {
+        foreach ($handler->declaredPublicInstanceMethods() as $method) {
             foreach ($method->firstParameterClass() as $class) {
                 if ($this->reflectors->is($class, HookInput::class)) {
                     $hooks[substr($method->name(), 2)] = $class;

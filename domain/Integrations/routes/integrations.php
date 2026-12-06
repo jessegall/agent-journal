@@ -7,7 +7,9 @@ use App\Http\Handover\OneTimeCode;
 use App\Http\Navigation\DeclaredPageCatalogue;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Http\Controllers\CancelGithubCloneController;
+use Domain\Integrations\Http\Controllers\CheckGithubDeviceLoginController;
 use Domain\Integrations\Http\Controllers\ConnectGithubTokenController;
+use Domain\Integrations\Http\Controllers\ConnectLocalGithubController;
 use Domain\Integrations\Http\Controllers\DisconnectGithubController;
 use Domain\Integrations\Http\Controllers\GithubCloneRelayController;
 use Domain\Integrations\Http\Controllers\GithubHandoverScriptController;
@@ -15,6 +17,7 @@ use Domain\Integrations\Http\Controllers\HandOverGithubLoginController;
 use Domain\Integrations\Http\Controllers\ImportGithubRepositoryController;
 use Domain\Integrations\Http\Controllers\IntegrationsController;
 use Domain\Integrations\Http\Controllers\IssueGithubHandoverController;
+use Domain\Integrations\Http\Controllers\StartGithubDeviceLoginController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Integrations'])->group(function (): void {
@@ -31,6 +34,18 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Integrations']
     Route::post('integrations/github/token', ConnectGithubTokenController::class)
         ->name('integrations.github-token')
         ->middleware(['journal.check:'.AccountOwnerCheck::class, 'throttle:6,1']);
+
+    Route::post('integrations/github/local-cli', ConnectLocalGithubController::class)
+        ->name('integrations.github-local-cli')
+        ->middleware(['journal.check:'.AccountOwnerCheck::class, 'throttle:6,1']);
+
+    Route::post('integrations/github/sign-in', StartGithubDeviceLoginController::class)
+        ->name('integrations.github-sign-in')
+        ->middleware(['journal.check:'.AccountOwnerCheck::class, 'throttle:6,1'])->block();
+
+    Route::post('integrations/github/sign-in/check', CheckGithubDeviceLoginController::class)
+        ->name('integrations.github-sign-in-check')
+        ->middleware(['journal.check:'.AccountOwnerCheck::class, 'throttle:30,1'])->block();
 
     Route::post('integrations/github/handovers', IssueGithubHandoverController::class)
         ->name('integrations.github-handovers')

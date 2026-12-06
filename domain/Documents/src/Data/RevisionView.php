@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Documents\Data;
 
 use Carbon\CarbonImmutable;
+use Domain\Documents\Data\Concerns\IncludesPublicationText;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -15,12 +17,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class RevisionView extends Data
 {
+    use IncludesPublicationText;
+
     public function __construct(
         public readonly string $documentNumber,
         public readonly string $number,
-        public readonly string $title,
-        public readonly string $abstract,
-        public readonly string $body,
+        #[Hidden]
+        public readonly PublicationText $publicationText,
         public readonly string $authorType,
         #[Ulid]
         public readonly string $authorId,

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Cards;
 
-use App\Http\Enums\Alignment;
 use Domain\Chat\Contracts\Docking\DockElement;
+use Domain\Chat\Enums\Alignment;
 use Domain\Chat\Enums\ElementType;
 
 /**

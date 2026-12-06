@@ -6,7 +6,7 @@ namespace Domain\Sequences\Tests\Routes;
 
 use App\Http\Middleware\Web\SelectProject;
 use Domain\Sequences\Commands\DefineSequence\DefineSequenceCommand;
-use Domain\Sequences\Dtos\SequenceStep;
+use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\Http\Requests\SaveSequenceRequest;
 use Domain\Sequences\SequencesDomain;
 use Illuminate\Support\Str;
@@ -59,7 +59,7 @@ final class DefineSequenceControllerDefineSequencePostTest extends GuardedRouteE
             ->reply(DefineSequenceCommand::class, Str::ulid())
             ->expects(DefineSequenceCommand::class, [
                 'name' => 'Release',
-                'steps' => [new SequenceStep(id: 'build', title: 'Build', runsWhen: 'held', doneWhen: 'green')],
+                'steps' => [SequenceStepData::from(['id' => 'build', 'title' => 'Build', 'runsWhen' => 'held', 'doneWhen' => 'green'])],
             ]);
     }
 }

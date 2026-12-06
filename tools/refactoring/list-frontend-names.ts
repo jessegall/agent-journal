@@ -6,16 +6,23 @@
  */
 import { lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { readFrontendSources } from './frontendSources.ts';
 import { frontendNamesOf, nameLine, type DeclaredName } from './frontendNames.ts';
 
 type Placed = DeclaredName & { file: string };
 
 const SKIPPED_FOLDERS = new Set(['node_modules', 'vendor', 'generated', 'actions', 'routes', 'wayfinder', 'testdata']);
 
-process.argv
-    .slice(2)
-    .flatMap(namesUnder)
-    .forEach((declared) => console.log(`${nameLine(declared)}\t${declared.file}:${declared.line}`));
+if (process.argv[2] === '--stdin') {
+    await readFrontendSources((file, code) => frontendNamesOf(file, code).map((declared) =>
+        [declared.type, declared.name, `${file}:${declared.line}`],
+    ));
+} else {
+    process.argv
+        .slice(2)
+        .flatMap(namesUnder)
+        .forEach((declared) => console.log(`${nameLine(declared)}\t${declared.file}:${declared.line}`));
+}
 
 function namesUnder(folder: string): Placed[] {
     return sourceFiles(folder).flatMap((file) =>

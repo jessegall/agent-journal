@@ -34,16 +34,6 @@ final class EngineAccess implements CleanupAdmission, EngineTargetAccess
         $this->grant = new NoEngineGrant();
     }
 
-    public function grantFrame(StackTarget $target, string $frameId): void
-    {
-        $this->grant = new FrameGrant($target, $frameId);
-    }
-
-    public function grantCleanup(string $capability): void
-    {
-        $this->grant = new CleanupGrant($capability);
-    }
-
     public function frameGrantFor(Actor $actor): Option
     {
         if (! $this->grant instanceof FrameGrant) {
@@ -143,7 +133,7 @@ final class EngineAccess implements CleanupAdmission, EngineTargetAccess
      * @param  Closure(): TResult  $work
      * @return TResult
      */
-    private function withinGrant(EngineGrant|FrameGrant $grant, Closure $work): mixed
+    public function withinGrant(EngineGrant|FrameGrant $grant, Closure $work): mixed
     {
         $before = $this->grant;
         $this->grant = $grant;

@@ -6,7 +6,7 @@ namespace Domain\Problems\Tests\Unit;
 
 use Carbon\CarbonImmutable;
 use Domain\Problems\Data\ProblemObservation;
-use Domain\Problems\Data\ProblemSubject;
+use Domain\Problems\Data\ProblemTarget;
 use Domain\Problems\Enums\ProblemReason;
 use Domain\Problems\Enums\ProblemSeverity;
 use Domain\Problems\Enums\ProblemType;
@@ -52,12 +52,12 @@ final class ProblemObservationTest extends TestCase
     {
         $this->assertNotSame(
             $this->observation()->digest(),
-            $this->observation(subject: new ProblemSubject(ProblemType::InstallationService, 'host-2'))->digest(),
+            $this->observation(subject: new ProblemTarget(ProblemType::InstallationService, 'host-2'))->digest(),
         );
     }
 
     private function observation(
-        ProblemSubject|null $subject = null,
+        ProblemTarget|null $subject = null,
         ProblemSeverity $severity = ProblemSeverity::Error,
         string $source = 'Host mac-1.home',
         string $since = '2026-11-28 15:13:00',
@@ -69,7 +69,7 @@ final class ProblemObservationTest extends TestCase
         string|null $targetRelease = null,
     ): ProblemObservation {
         return new ProblemObservation(
-            $subject ?? new ProblemSubject(ProblemType::InstallationService, 'host-1'),
+            $subject ?? new ProblemTarget(ProblemType::InstallationService, 'host-1'),
             $severity,
             $source,
             CarbonImmutable::parse($since),

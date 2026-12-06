@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Pages\RemoveScriptTemplateController::__invoke
-* @see Http/Controllers/Pages/RemoveScriptTemplateController.php:18
+* @see app/Http/Controllers/Pages/RemoveScriptTemplateController.php:18
 * @route '/scripts/templates/{template}'
 */
 const RemoveScriptTemplateController = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -16,7 +16,7 @@ RemoveScriptTemplateController.definition = {
 
 /**
 * @see \App\Http\Controllers\Pages\RemoveScriptTemplateController::__invoke
-* @see Http/Controllers/Pages/RemoveScriptTemplateController.php:18
+* @see app/Http/Controllers/Pages/RemoveScriptTemplateController.php:18
 * @route '/scripts/templates/{template}'
 */
 RemoveScriptTemplateController.url = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ RemoveScriptTemplateController.url = (args: { template: string | number } | [tem
 
 /**
 * @see \App\Http\Controllers\Pages\RemoveScriptTemplateController::__invoke
-* @see Http/Controllers/Pages/RemoveScriptTemplateController.php:18
+* @see app/Http/Controllers/Pages/RemoveScriptTemplateController.php:18
 * @route '/scripts/templates/{template}'
 */
 RemoveScriptTemplateController.delete = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -53,7 +53,7 @@ RemoveScriptTemplateController.delete = (args: { template: string | number } | [
 
 /**
 * @see \App\Http\Controllers\Pages\RemoveScriptTemplateController::__invoke
-* @see Http/Controllers/Pages/RemoveScriptTemplateController.php:18
+* @see app/Http/Controllers/Pages/RemoveScriptTemplateController.php:18
 * @route '/scripts/templates/{template}'
 */
 const RemoveScriptTemplateControllerForm = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -68,7 +68,7 @@ const RemoveScriptTemplateControllerForm = (args: { template: string | number } 
 
 /**
 * @see \App\Http\Controllers\Pages\RemoveScriptTemplateController::__invoke
-* @see Http/Controllers/Pages/RemoveScriptTemplateController.php:18
+* @see app/Http/Controllers/Pages/RemoveScriptTemplateController.php:18
 * @route '/scripts/templates/{template}'
 */
 RemoveScriptTemplateControllerForm.delete = (args: { template: string | number } | [template: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

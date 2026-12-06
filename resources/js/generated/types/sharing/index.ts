@@ -5,14 +5,14 @@ export type GatewayEndpointStatus = 'opening' | 'open' | 'closing' | 'closed';
 export type GatewayOperationType = 'open' | 'close';
 export type GatewayOutcome = 'succeeded' | 'failed';
 export type GatewayRevisionData = {
+gatewayKey: string,
+executableVersion: string,
+providerHost: string,
+publicOrigin: string,
+listenerPort: number,
+secretReferences: string[],
 readonly id: string,
-readonly gatewayKey: string,
 readonly version: number,
-readonly executableVersion: string,
-readonly providerHost: string,
-readonly publicOrigin: string,
-readonly listenerPort: number,
-readonly secretReferences: string[],
 readonly isDefault: boolean,
 readonly isDisabled: boolean,
 readonly setupProblems: string[],

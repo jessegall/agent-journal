@@ -1,0 +1,28 @@
+{
+  "cpu_stats": {
+    "cpu_usage": {
+      "total_usage": 1251921730000,
+      "usage_in_kernelmode": 623246611000,
+      "usage_in_usermode": 628675119000
+    },
+    "system_cpu_usage": 1283369420000000,
+    "online_cpus": 8
+  },
+  "precpu_stats": {
+    "cpu_usage": {
+      "total_usage": 1251917274000,
+      "usage_in_kernelmode": 623243293000,
+      "usage_in_usermode": 628673980000
+    },
+    "system_cpu_usage": 1283361490000000,
+    "online_cpus": 8
+  },
+  "memory_stats": {
+    "usage": 14614528,
+    "limit": 14709592064,
+    "stats": {
+      "total_inactive_file": null,
+      "inactive_file": 8728576
+    }
+  }
+}

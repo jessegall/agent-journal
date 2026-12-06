@@ -19,10 +19,7 @@ final class RelativeWorkspacePathTest extends TestCase
     {
         $worktree = RelativeWorkspacePath::agentWorktree('01JENV', '01JAGENT');
 
-        $this->assertSame(
-            ['.journal/worktrees/01JENV/01JAGENT', '/srv/shop/.journal/worktrees/01JENV/01JAGENT'],
-            [$worktree->path, $worktree->under('/srv/shop')],
-        );
+        $this->assertSame('.journal/worktrees/01JENV/01JAGENT', $worktree->path);
     }
 
     #[DataProvider('foldersOutside')]

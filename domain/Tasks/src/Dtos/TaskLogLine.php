@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Dtos;
 
-use Carbon\CarbonImmutable;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Domain\Tasks\Data\Concerns\IncludesTaskActivity;
+use Domain\Tasks\Dtos\Support\TaskActivity;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -14,15 +15,12 @@ use Spatie\LaravelData\Dto;
  */
 final class TaskLogLine extends Dto
 {
+    use IncludesTaskActivity;
+
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
+        #[Hidden]
+        public readonly TaskActivity $activity,
         public readonly int $runNumber,
-        public readonly string $actorType,
-        #[Ulid]
-        public readonly string $actorId,
         public readonly string $text,
-        public readonly int $sequence,
-        public readonly CarbonImmutable $at,
     ) {}
 }

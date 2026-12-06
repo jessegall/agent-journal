@@ -10,7 +10,7 @@ use Carbon\CarbonImmutable;
 use Domain\Problems\Commands\ChangeProblem\ChangeProblemCommand;
 use Domain\Problems\Commands\ReconcileProblem\ReconcileProblemCommand;
 use Domain\Problems\Data\ProblemObservation;
-use Domain\Problems\Data\ProblemSubject;
+use Domain\Problems\Data\ProblemTarget;
 use Domain\Problems\Dtos\ProblemItemAction;
 use Domain\Problems\Dtos\ProblemVersion;
 use Domain\Problems\Enums\ProblemBulkAction;
@@ -149,7 +149,7 @@ final class ChangeProblemTest extends TestCase
         string $release = '6.2.0',
     ): ProblemObservation {
         return new ProblemObservation(
-            new ProblemSubject(ProblemType::InstallationService, $host),
+            new ProblemTarget(ProblemType::InstallationService, $host),
             ProblemSeverity::Warning,
             'Host mac-1.home',
             CarbonImmutable::parse($since),
@@ -167,14 +167,14 @@ final class ChangeProblemTest extends TestCase
         $scan = ProblemScanContext::at(CarbonImmutable::parse('2026-11-28T15:01:00Z'), $snapshot);
 
         $this->journal->asSystem(new ReconcileProblemCommand(
-            new ProblemSubject(ProblemType::InstallationService, self::SERVICE),
+            new ProblemTarget(ProblemType::InstallationService, self::SERVICE),
             $scan,
         ));
     }
 
     private function active(): Problem
     {
-        return Problem::query()->activeFor(new ProblemSubject(ProblemType::InstallationService, self::SERVICE))
+        return Problem::query()->activeFor(new ProblemTarget(ProblemType::InstallationService, self::SERVICE))
             ->firstOrFail();
     }
 

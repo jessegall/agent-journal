@@ -8,6 +8,8 @@ use App\Http\Models\RequestLogEntry;
 use App\Http\Pages\ListPage\Contracts\Filter;
 use App\Http\Requests\Log\Data\RequestLogPageInput;
 use Illuminate\Database\Eloquent\Builder;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -23,12 +25,34 @@ final class RequestLogFilter extends Dto implements Filter
      */
     public const int SLOW_MS = 1000;
 
+    #[Computed]
+    public int|null $statusClass {
+        get => $this->input->statusClass;
+    }
+
+    #[Computed]
+    public string|null $method {
+        get => self::method($this->input);
+    }
+
+    #[Computed]
+    public string|null $search {
+        get => self::search($this->input);
+    }
+
+    #[Computed]
+    public string|null $actorType {
+        get => $this->input->actorType;
+    }
+
+    #[Computed]
+    public bool $isSlowOnly {
+        get => $this->input->isSlowOnly;
+    }
+
     public function __construct(
-        public readonly int|null $statusClass,
-        public readonly string|null $method,
-        public readonly string|null $search,
-        public readonly string|null $actorType,
-        public readonly bool $isSlowOnly,
+        #[Hidden]
+        public readonly RequestLogPageInput $input,
     ) {}
 
     /**
@@ -41,16 +65,7 @@ final class RequestLogFilter extends Dto implements Filter
 
     public static function of(RequestLogPageInput $input): self
     {
-        $method = self::method($input);
-        $search = self::search($input);
-
-        return new self(
-            $input->statusClass,
-            $method,
-            $search,
-            $input->actorType,
-            $input->isSlowOnly,
-        );
+        return new self($input);
     }
 
     private static function method(RequestLogPageInput $input): string|null

@@ -26,13 +26,6 @@ interface DriverAdapter
     public static function hookProtocol(): string;
 
     /**
-     * The native hook events this adapter maps, which a driver's isolated settings register.
-     *
-     * @return list<string>
-     */
-    public static function nativeEvents(): array;
-
-    /**
      * The driver's own tools that start or reach another agent; they are always denied, since only the journal's
      * subagents and workers are ever started.
      *

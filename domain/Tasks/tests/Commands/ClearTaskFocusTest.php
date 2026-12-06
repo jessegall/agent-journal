@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands;
 
-use App\States\Contracts\Work\AgentFocusStore;
 use Domain\Tasks\Commands\ClearTaskFocus\ClearTaskFocusCommand;
 use Domain\Tasks\Commands\FocusTask\FocusTaskCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
@@ -35,13 +34,12 @@ final class ClearTaskFocusTest extends TestCase
         $this->journal->actAs('First')->run(new StartTaskCommand($first->id));
         $this->journal->run(new StartTaskCommand($second->id));
         $this->journal->run(new FocusTaskCommand($first->id));
-        $focuses = $this->app->make(AgentFocusStore::class);
 
         $this->journal->run(new ClearTaskFocusCommand($second->id));
-        $this->assertSame($first->id, $focuses->focusOf($this->journal->actorCalled('First'))->get()->id);
+        $this->assertSame($first->id, $this->tasks()->focusOf('First')->get()->id);
 
         $this->journal->run(new ClearTaskFocusCommand($first->id));
-        $this->assertTrue($focuses->focusOf($this->journal->actorCalled('First'))->isEmpty());
+        $this->assertTrue($this->tasks()->focusOf('First')->isEmpty());
     }
 
     private function tasks(): TaskFixtureBuilder

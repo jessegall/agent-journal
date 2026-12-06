@@ -15,7 +15,7 @@ use App\Http\Pages\PageObject;
 use App\Http\Pages\Profiles\Script\Resolvers\ProfileScriptResolver;
 use App\Http\Pages\Profiles\Script\Resolvers\ScriptExamplesResolver;
 use App\Http\Pages\Profiles\Script\Resolvers\ScriptProfileResolver;
-use App\Http\Pages\Profiles\Script\Resolvers\ScriptTemplateChoicesResolver;
+use App\Http\Pages\Profiles\Script\Resolvers\ScriptTemplateChoiceListResolver;
 use App\Http\Pages\Profiles\Script\Resolvers\ScriptTestPanelResolver;
 use App\Profiles\Data\ProfileScriptData;
 use App\Scripts\Data\ScriptExample;
@@ -100,7 +100,7 @@ final class ProfileScriptPage extends PageObject
         #[Resolver(ScriptExamplesResolver::class)]
         #[LiteralTypeScriptType('import("@generated/types/core").ScriptExample[]')]
         public readonly InertiaDeferred|array $examples,
-        #[Resolver(ScriptTemplateChoicesResolver::class)]
+        #[Resolver(ScriptTemplateChoiceListResolver::class)]
         public readonly InertiaLazy|ScriptTemplateChoiceList $templates,
         #[Resolver(ScriptTestPanelResolver::class)]
         public readonly ClosureLazy|ScriptTestPanelData $tests,

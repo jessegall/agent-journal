@@ -71,9 +71,13 @@ final readonly class ProblemPillReader implements SharedPageDataProvider
 
     private function scrollMetadata(ProblemConsoleData $page, string $pageName): ScrollMetadata
     {
-        $current = $this->request->string($pageName)->toString();
+        $current = 1;
 
-        return new ScrollMetadata($pageName, $page->previous, $page->next, $current === '' ? 1 : $current);
+        if ($this->request->filled($pageName)) {
+            $current = $this->request->string($pageName)->toString();
+        }
+
+        return new ScrollMetadata($pageName, $page->previous, $page->next, $current);
     }
 
     private function summary(ActorReference $owner): ProblemSummaryData

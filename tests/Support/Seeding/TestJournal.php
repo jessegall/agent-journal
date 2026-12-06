@@ -17,7 +17,6 @@ use App\Agents\Models\AgentSession;
 use App\Bus\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\Enums\EffectOutcome;
-use App\Bus\OuterTransactionOwner;
 use App\Domains\DomainRegistry;
 use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
@@ -73,6 +72,7 @@ use Tests\Fixtures\Projects\LocalAgentProjectSource;
 use Tests\Support\Agents\TestAgent;
 use Tests\Support\Assertions\Assert;
 use Tests\Support\Assertions\Facts\JournalFact;
+use Tests\Support\Bus\RegisteredOuterTransaction;
 use Tests\Support\FakeServerClock;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 use Tests\Support\Storage\TestStorage;
@@ -215,7 +215,7 @@ final class TestJournal
     /** @param Closure(): void $work */
     public function withEffectOutcome(EffectOutcome $outcome, Closure $work): self
     {
-        $this->app->make(OuterTransactionOwner::class)->withEffectOutcome($outcome, $work);
+        $this->app->make(RegisteredOuterTransaction::class)->withEffectOutcome($outcome, $work);
 
         return $this;
     }

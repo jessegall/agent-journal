@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Processes\Dtos;
 
-use App\Data\Attributes\Rules\ExternalId;
-use App\Processes\Data\ExecutionPlan;
-use App\Processes\Enums\RunMode;
+use App\Processes\Concerns\IncludesAdmittedRunPlan;
+use App\Processes\Dtos\Support\AdmittedRunPlan;
 use App\Processes\Enums\RunRequestIntent;
 use App\Processes\Enums\ShellDialect;
 use App\States\Data\FactAddress;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
@@ -20,21 +20,17 @@ use Spatie\LaravelData\Dto;
  */
 final class RunAdmission extends Dto
 {
+    use IncludesAdmittedRunPlan;
+
     /**
      * @param  list<string>  $unclassifiedPrograms
      */
     public function __construct(
-        #[ExternalId('the caller')]
-        public readonly string $admissionId,
-        public readonly RunMode $mode,
+        #[Hidden]
+        public readonly AdmittedRunPlan $admission,
         #[Ulid]
         public readonly string|null $projectId,
-        public readonly string $sourceDigest,
         public readonly ShellDialect $dialect,
-        public readonly string $registryRevision,
-        public readonly string $policyRevision,
-        public readonly string $workingFolder,
-        public readonly ExecutionPlan $plan,
         // Whether the run may go on past the foreground deadline, and the deadline in seconds admitted with it.
         public readonly WaitDecision $wait,
         public readonly int $foregroundSeconds,

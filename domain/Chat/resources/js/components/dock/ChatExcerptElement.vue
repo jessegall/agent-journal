@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { timeOfDay } from "@shared/format";
 import { Link } from "@inertiajs/vue3";
-import type { MessagesExcerptNode } from "@shared/dockCards";
+import type { MessagesExcerptNode } from "@generated/types/chat";
 
 /**
  * A few messages as plain text, with who wrote each and when, and the conversation's page when it may be opened.

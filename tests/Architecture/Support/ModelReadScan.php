@@ -18,13 +18,13 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ModelReadScan implements FileScan
 {
-    private const string QUERIES = '/(self|static)::(query|where\w*|find\w*|first\w*|count|exists)\(|->newQuery\(/';
+    private const string QUERIES = '/::(query|where\w*|find\w*|first\w*|count|exists)\(|->(newQuery|where\w*|first|get|exists|count|pluck|value|max|min|sum)\(/';
 
     private const string MAKES = '/(self|static)::(create|forceCreate|firstOrCreate|updateOrCreate|insert\w*)\(|->(save\w*|create)\(|new (self|static)\b/';
 
     public function key(): string
     {
-        return 'model-reads-2';
+        return 'model-reads-3';
     }
 
     public function resultsIn(ParsedFile $file): array

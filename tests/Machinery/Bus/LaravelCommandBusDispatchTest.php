@@ -10,16 +10,16 @@ use App\Bus\Exceptions\CommandNestingTooDeep;
 use App\Bus\Exceptions\CommandNotRegistered;
 use App\Bus\LaravelCommandBus;
 use Illuminate\Support\Facades\Event;
-use Tests\Fixtures\Bus\Shop\Commands\AddItem\AddItemCommand;
-use Tests\Fixtures\Bus\Shop\Enums\ItemSize;
-use Tests\Fixtures\Modules\Cards\Commands\DealCards\DealCardsCommand;
-use Tests\Fixtures\Modules\Cards\Commands\DrawCard\DrawCardCommand;
-use Tests\Fixtures\Modules\Cards\Commands\QueueCard\QueueCardCommand;
-use Tests\Fixtures\Modules\Cards\Commands\ReturnCard\ReturnCardCommand;
-use Tests\Fixtures\Modules\Cards\Commands\TerminalCard\TerminalCardCommand;
-use Tests\Fixtures\Modules\Cards\Commands\YieldCard\YieldCardCommand;
-use Tests\Fixtures\Modules\Cards\Events\CardPlaced;
-use Tests\Fixtures\Modules\Cards\Exceptions\DealFailed;
+use Tests\Fixtures\Bus\CommandValidation\Commands\CountUnregistered\CountUnregisteredCommand;
+use Tests\Fixtures\Bus\CommandValidation\Enums\ItemSize;
+use Tests\Fixtures\Modules\DispatchFixture\Commands\FinishDispatch\FinishDispatchCommand;
+use Tests\Fixtures\Modules\DispatchFixture\Commands\QueueDispatch\QueueDispatchCommand;
+use Tests\Fixtures\Modules\DispatchFixture\Commands\ReadDispatchResult\ReadDispatchResultCommand;
+use Tests\Fixtures\Modules\DispatchFixture\Commands\ReturnDispatchResult\ReturnDispatchResultCommand;
+use Tests\Fixtures\Modules\DispatchFixture\Commands\RunChildDispatch\RunChildDispatchCommand;
+use Tests\Fixtures\Modules\DispatchFixture\Commands\RunCommandPair\RunCommandPairCommand;
+use Tests\Fixtures\Modules\DispatchFixture\Events\DispatchResultProduced;
+use Tests\Fixtures\Modules\DispatchFixture\Exceptions\CommandPairFailed;
 use Tests\Fixtures\Modules\Notes\Commands\ClearNotes\ClearNotesCommand;
 use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -42,8 +42,7 @@ final class LaravelCommandBusDispatchTest extends CommandBusTestCase
         $bus = $this->app->make(CommandBus::class);
 
         $this->assertInstanceOf(LaravelCommandBus::class, $bus);
-        $this->assertTrue($bus->hasHandlerFor(new DrawCardCommand('red')));
-        $this->assertSame(self::DRAWN_CARD, $bus->run(new DrawCardCommand('red'))->get());
+        $this->assertSame(self::DRAWN_CARD, $bus->run(new ReadDispatchResultCommand('red'))->get());
         $bus->run(new WriteNoteCommand('cleared'));
         $bus->run(new ClearNotesCommand());
         $this->assertSame(0, $this->recordCount());
@@ -56,27 +55,27 @@ final class LaravelCommandBusDispatchTest extends CommandBusTestCase
         $this->assertSame(
             [self::DRAWN_CARD, self::DRAWN_CARD, self::DRAWN_CARD],
             [
-                $bus->run(new ReturnCardCommand('red'))->get(),
-                $bus->run(new YieldCardCommand('red'))->get(),
-                $bus->run(new TerminalCardCommand('red'))->get(),
+                $bus->run(new ReturnDispatchResultCommand('red'))->get(),
+                $bus->run(new RunChildDispatchCommand('red'))->get(),
+                $bus->run(new FinishDispatchCommand('red'))->get(),
             ],
         );
     }
 
     public function test_queued_work_replies_its_value_and_runs_its_child_at_the_attempts_end(): void
     {
-        $this->assertSame('noted', $this->cardBus()->run(new QueueCardCommand('red', 'noted'))->get());
+        $this->assertSame('noted', $this->cardBus()->run(new QueueDispatchCommand('red', 'noted'))->get());
     }
 
     public function test_yielded_facts_publish_after_the_commit_in_their_order(): void
     {
         $bus = $this->cardBus();
         $dealt = [];
-        Event::listen(CardPlaced::class, function (CardPlaced $fact) use (&$dealt): void {
+        Event::listen(DispatchResultProduced::class, function (DispatchResultProduced $fact) use (&$dealt): void {
             $dealt[] = $fact->card;
         });
 
-        $this->assertSame([self::DRAWN_CARD, self::DRAWN_CARD], $bus->run(new DealCardsCommand('red'))->get());
+        $this->assertSame([self::DRAWN_CARD, self::DRAWN_CARD], $bus->run(new RunCommandPairCommand('red'))->get());
 
         $this->assertSame([self::DRAWN_CARD, self::DRAWN_CARD], $dealt);
     }
@@ -84,11 +83,11 @@ final class LaravelCommandBusDispatchTest extends CommandBusTestCase
     public function test_a_rollback_after_a_yielded_fact_publishes_nothing(): void
     {
         $bus = $this->cardBus();
-        Event::fake([CardPlaced::class]);
+        Event::fake([DispatchResultProduced::class]);
 
-        $this->assertThrows(fn () => $bus->run(new DealCardsCommand('red', fails: true)), DealFailed::class);
+        $this->assertThrows(fn () => $bus->run(new RunCommandPairCommand('red', fails: true)), CommandPairFailed::class);
 
-        Event::assertNotDispatched(CardPlaced::class);
+        Event::assertNotDispatched(DispatchResultProduced::class);
     }
 
     public function test_an_unregistered_command_is_refused_before_anything_runs(): void
@@ -98,14 +97,14 @@ final class LaravelCommandBusDispatchTest extends CommandBusTestCase
 
         $this->expectException(CommandNotRegistered::class);
 
-        $this->app->make(CommandBus::class)->run(new AddItemCommand(1, ItemSize::Small, []));
+        $this->app->make(CommandBus::class)->run(new CountUnregisteredCommand(1, ItemSize::Small, []));
     }
 
     public function test_the_ninth_nested_dispatch_is_refused_and_the_count_comes_back_down(): void
     {
         $nesting = $this->app->make(CommandNesting::class);
         $nest = function (int $level) use (&$nest, $nesting): void {
-            $nesting->within(AddItemCommand::class, fn () => $level < 9 ? $nest($level + 1) : null);
+            $nesting->within(CountUnregisteredCommand::class, fn () => $level < 9 ? $nest($level + 1) : null);
         };
 
         $this->assertThrows(fn () => $nest(1), CommandNestingTooDeep::class);

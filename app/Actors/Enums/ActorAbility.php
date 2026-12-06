@@ -27,12 +27,15 @@ enum ActorAbility
      */
     case WorksInSessions;
 
+    case UsesInboxInBrowser;
+
     public function isHeldBy(ActorReference $actor): bool
     {
         return match ($this) {
             self::EditsScriptsThroughBinding => $actor->isAgent(),
             self::ReadsEveryMessage => ! $actor->isAgent(),
             self::WorksInSessions => $actor->isAgent(),
+            self::UsesInboxInBrowser => $actor->isUser(),
         };
     }
 }

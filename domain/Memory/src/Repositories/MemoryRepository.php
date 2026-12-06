@@ -36,9 +36,9 @@ final readonly class MemoryRepository implements MemoryResolverContract
         $owner = $this->actors->actor();
         $total = $this->memory->countOwned($owner)->resolve();
         $memories = $this->memory->ownedPage($owner, $page, self::PER_PAGE)->many()->resolve();
-        $cards = $memories->map(self::cardOf(...))->all();
+        $cards = [...$memories->map(self::cardOf(...))->values()];
 
-        return new MemoryPage(array_values($cards), $page, self::PER_PAGE, $total);
+        return new MemoryPage($cards, $page, self::PER_PAGE, $total);
     }
 
     public function memory(string $memoryId): MemoryCard
@@ -52,6 +52,6 @@ final readonly class MemoryRepository implements MemoryResolverContract
 
     private static function cardOf(Memory $memory): MemoryCard
     {
-        return new MemoryCard($memory->id, $memory->number, $memory->text, $memory->weight, $memory->revision);
+        return new MemoryCard($memory->asResource());
     }
 }

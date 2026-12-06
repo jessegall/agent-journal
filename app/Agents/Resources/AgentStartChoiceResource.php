@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Agents\Resources;
 
 use App\Drivers\DriverKey;
-use Carbon\CarbonImmutable;
+use App\Records\Concerns\IncludesRecordMetadata;
+use App\Records\RecordMetadata;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -16,9 +18,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class AgentStartChoiceResource extends Resource
 {
+    use IncludesRecordMetadata;
+
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
         #[Ulid]
         public readonly string $agentId,
         public readonly DriverKey $driver,
@@ -27,7 +29,7 @@ final class AgentStartChoiceResource extends Resource
         public readonly string|null $accountId,
         public readonly int|null $accountRevision,
         public readonly string|null $effort,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        #[Hidden]
+        public readonly RecordMetadata $recordMetadata,
     ) {}
 }

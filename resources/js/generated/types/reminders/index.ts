@@ -15,13 +15,13 @@ readonly contextMenu?: RecordMenuTargetData,
 };
 export type ReminderResource = {
 readonly id: string,
-readonly actorType: string,
-readonly actorId: string,
 readonly title: string,
 readonly dueAt: string,
 readonly status: ReminderStatus,
 readonly createdAt: string | null,
 readonly updatedAt: string | null,
+actorType: string,
+actorId: string,
 };
 export type ReminderStatus = 'open' | 'done' | 'cancelled';
 export type RemindersPage = {

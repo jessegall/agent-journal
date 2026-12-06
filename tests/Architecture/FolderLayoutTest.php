@@ -11,7 +11,7 @@ use App\Support\Reflection\Reflector;
 use Tests\Architecture\Support\FolderType;
 use Tests\Architecture\Support\LayoutRootList;
 use Tests\Architecture\Support\TypesDeclared;
-use Tests\Fixtures\Bus\Layouts\Commands\Plant\PlantCommand;
+use Tests\Fixtures\Bus\Layouts\Commands\CheckLayout\CheckLayoutCommand;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -46,7 +46,7 @@ final class FolderLayoutTest extends TestCase
     {
         $roots = LayoutRootList::core();
 
-        $this->assertSame(['Gardening'], $roots->misplaced(['Models', 'Gardening'], [], []));
+        $this->assertSame(['UnexpectedFolder'], $roots->misplaced(['Models', 'UnexpectedFolder'], [], []));
         $this->assertNoResults($roots->misplaced(['Models'], [], []));
         $this->assertSame(['Loose.php'], $roots->misplaced([], ['CoreCommandCatalogue.php', 'Loose.php'], LayoutRootList::coreRootFiles()));
     }
@@ -77,14 +77,14 @@ final class FolderLayoutTest extends TestCase
     public function test_an_actions_folder_in_a_domain_is_named(): void
     {
         $sample = sys_get_temp_dir().'/domain-with-actions';
-        @mkdir("{$sample}/Shop/src/Actions", 0777, true);
+        @mkdir("{$sample}/DomainFixture/src/Actions", 0777, true);
 
         try {
-            $this->assertSame(['Shop/src/Actions'], self::actionsFoldersIn($sample));
+            $this->assertSame(['DomainFixture/src/Actions'], self::actionsFoldersIn($sample));
         } finally {
-            @rmdir("{$sample}/Shop/src/Actions");
-            @rmdir("{$sample}/Shop/src");
-            @rmdir("{$sample}/Shop");
+            @rmdir("{$sample}/DomainFixture/src/Actions");
+            @rmdir("{$sample}/DomainFixture/src");
+            @rmdir("{$sample}/DomainFixture");
             @rmdir($sample);
         }
     }
@@ -127,14 +127,14 @@ final class FolderLayoutTest extends TestCase
 
     public function test_a_bus_pair_and_an_artisan_adapter_are_each_refused_in_the_others_folder(): void
     {
-        $adapterFolder = FolderType::ofFile(app_path('Console/Commands/PlantCommand.php'));
-        $pairFolder = FolderType::ofFile(app_path('Commands/Plant/PlantCommand.php'));
+        $adapterFolder = FolderType::ofFile(app_path('Console/Commands/CheckLayoutCommand.php'));
+        $pairFolder = FolderType::ofFile(app_path('Commands/CheckLayout/CheckLayoutCommand.php'));
 
         $this->assertSame(FolderType::ArtisanCommands, $adapterFolder);
         $this->assertSame(FolderType::Commands, $pairFolder);
         $this->assertNull($adapterFolder->requirementNotMetBy(Reflector::of(CheckPipelinesCommand::class)));
-        $this->assertNull($pairFolder->requirementNotMetBy(Reflector::of(PlantCommand::class)));
-        $this->assertNotNull($adapterFolder->requirementNotMetBy(Reflector::of(PlantCommand::class)));
+        $this->assertNull($pairFolder->requirementNotMetBy(Reflector::of(CheckLayoutCommand::class)));
+        $this->assertNotNull($adapterFolder->requirementNotMetBy(Reflector::of(CheckLayoutCommand::class)));
         $this->assertNotNull($pairFolder->requirementNotMetBy(Reflector::of(CheckPipelinesCommand::class)));
     }
 

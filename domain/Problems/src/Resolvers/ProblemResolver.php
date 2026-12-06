@@ -9,7 +9,7 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Domain\Problems\Data\ProblemSubject;
+use Domain\Problems\Data\ProblemTarget;
 use Domain\Problems\Enums\ProblemStatus;
 use Domain\Problems\Models\Problem;
 use Illuminate\Support\Collection;
@@ -27,7 +27,7 @@ use PhpOption\Option;
  * @method ProblemResolver option(string $id)
  * @method ProblemResolver collection(string ...$ids)
  * @method ProblemResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection active(ProblemSubject $subject)
+ * @method ScopedRecordSelection active(ProblemTarget $subject)
  * @method ProblemResolver isHandoffMessage(ActorReference $reader, string $messageId)
  * @method ProblemResolver countClosedAs(ProblemStatus $status)
  * @method ProblemResolver countHiddenFrom(ActorReference $owner)
@@ -48,7 +48,7 @@ class ProblemResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Problem>
      */
-    protected static function scopeActive(ProblemSubject $subject): ScopedRecordSelection
+    protected static function scopeActive(ProblemTarget $subject): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->activeFor($subject));
     }

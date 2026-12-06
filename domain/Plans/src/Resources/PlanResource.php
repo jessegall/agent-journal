@@ -4,10 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Resources;
 
-use Carbon\CarbonImmutable;
+use App\Actors\ActorReference;
+use App\Actors\Concerns\IncludesCreator;
+use App\Records\Concerns\IncludesProjectRecord;
+use App\Records\Concerns\IncludesRecordDescription;
+use App\Records\ProjectRecordMetadata;
+use App\Records\RecordDescription;
+use Domain\Plans\Data\Concerns\IncludesActiveTaskCounts;
+use Domain\Plans\Data\Concerns\IncludesTaskCounts;
+use Domain\Plans\Dtos\PlanProgress;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Enums\PlanType;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -17,30 +26,24 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class PlanResource extends Resource
 {
+    use IncludesActiveTaskCounts;
+    use IncludesCreator;
+    use IncludesProjectRecord;
+    use IncludesRecordDescription;
+    use IncludesTaskCounts;
+
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
-        #[Ulid]
-        public readonly string $numberGroupId,
-        public readonly int $number,
-        #[Ulid]
-        public readonly string $projectId,
-        public readonly string $title,
-        public readonly string $brief,
-        public readonly string $creatorType,
-        #[Ulid]
-        public readonly string $creatorId,
-        public readonly int $revision,
+        #[Hidden]
+        public readonly ProjectRecordMetadata $projectRecord,
+        #[Hidden, MapInputName('recordDescription')]
+        public readonly RecordDescription $description,
+        #[Hidden]
+        public readonly ActorReference $creator,
         public readonly PlanType $type,
         public readonly PlanStatus $status,
         public readonly string|null $finishNote,
         public readonly string|null $cancelReason,
-        public readonly int $totalTasks,
-        public readonly int $finishedTasks,
-        public readonly int $cancelledTasks,
-        public readonly int $blockedTasks,
-        public readonly int $startedTasks,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        #[Hidden]
+        public readonly PlanProgress $progress,
     ) {}
 }

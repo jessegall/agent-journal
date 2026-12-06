@@ -7,15 +7,11 @@ namespace App\Profiles\Data;
 use App\Access\Data\AccessPolicy;
 use App\Access\Dtos\AccessDecision;
 use App\Access\Dtos\AccessOperationDeclaration;
-use App\Agents\Enums\ExecutionModeType;
 use App\Drivers\DriverKey;
-use App\Processes\Data\ExecutionBudget;
-use App\Profiles\Enums\PolicyOriginType;
 use App\Profiles\ProfileKey;
 use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Data\StopConditionList;
 use App\Sessions\Dtos\StartPolicy;
-use App\Support\AgentImage;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -30,13 +26,6 @@ final class ProfileStartPolicy extends Data
 {
     public const string DEFAULT_IMAGE = 'journal-agent';
 
-    public const array FIELDS = [
-        'preferredDriver',
-        'access',
-        'stopConditions',
-        'execution',
-    ];
-
     /**
      * @param  DriverKey|null  $preferredDriver  the driver family a start preselects; any start may choose another
      */
@@ -47,48 +36,6 @@ final class ProfileStartPolicy extends Data
         public readonly ExecutionPolicy $execution,
         public readonly ProfileProvenance $provenance,
     ) {}
-
-    /**
-     * The global defaults of the type for a preferred driver: every policy field from the defaults, a required
-     * container running the journal's agent image.
-     */
-    public static function defaultsFor(
-        ProfileBase $type,
-        DriverKey|null $preferredDriver,
-        string $configurationDigest,
-        AgentImage $image,
-    ): self {
-        $access = $type->defaultAccess();
-        $stopConditions = StopConditionList::of($type->defaultStopConditions());
-        $execution = self::defaultExecution($type, $image);
-
-        $provenance = ProfileProvenance::from([
-            'configuration_digest' => $configurationDigest,
-            'origins' => array_map(fn (string $field) => FieldOrigin::from([
-                'field' => $field,
-                'origin' => PolicyOriginType::GlobalDefault,
-            ]), self::FIELDS),
-        ]);
-
-        return new self(
-            $preferredDriver,
-            $access,
-            $stopConditions,
-            $execution,
-            $provenance,
-        );
-    }
-
-    /**
-     * Where a type runs by default: on the protected host, or in a required container of the journal's agent image.
-     */
-    private static function defaultExecution(ProfileBase $type, AgentImage $image): ExecutionPolicy
-    {
-        $mode = $type->defaultExecutionMode();
-        $reference = $mode === ExecutionModeType::RequiredContainer ? $image->reference : null;
-
-        return new ExecutionPolicy($mode, $reference, ExecutionBudget::defaults(), []);
-    }
 
     public function withPreferredDriver(DriverKey|null $driver): self
     {

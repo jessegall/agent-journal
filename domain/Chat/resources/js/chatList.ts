@@ -42,7 +42,7 @@ export function matchPieces(text: string, search: string): MatchPieces {
 export function matchesSearch(agent: AgentOptionData, search: string): boolean {
     const query = search.trim().toLowerCase();
 
-    return `${agent.name} ${agent.status.label}`.toLowerCase().includes(query);
+    return `${agent.chatName ?? ""} ${agent.name} ${agent.status.label}`.toLowerCase().includes(query);
 }
 
 /**

@@ -12,7 +12,6 @@ use App\Inboxes\Models\InboxMember;
 use App\Resolvers\Accounts\AccountResolver;
 use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\States\Exceptions\StackTargetRefused;
-use App\Support\Exceptions\PrivateRecordMissing;
 use Domain\Chat\Data\ChatData;
 use Domain\Chat\Dtos\Support\ChatAgent;
 use Domain\Chat\Http\Requests\ChatRequest;
@@ -20,6 +19,7 @@ use Domain\Chat\Http\Support\AgentList;
 use Domain\Chat\Http\Support\ChatWindowReader;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\ChatCatalogue;
+use Domain\Chat\Support\Exceptions\PrivateRecordMissing;
 use Illuminate\Container\Attributes\Scoped;
 use Spatie\LaravelData\Optional;
 

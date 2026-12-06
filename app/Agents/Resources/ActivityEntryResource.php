@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Agents\Resources;
 
+use App\Actors\ActorReference;
+use App\Actors\Concerns\IncludesActorFields;
 use App\Agents\Enums\ActivityLevel;
 use App\Agents\Enums\ActivityType;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -17,12 +20,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ActivityEntryResource extends Resource
 {
+    use IncludesActorFields;
+
     public function __construct(
         #[Ulid]
         public readonly string $id,
-        public readonly string $actorType,
-        #[Ulid]
-        public readonly string $actorId,
+        #[Hidden]
+        public readonly ActorReference $actor,
         #[Ulid]
         public readonly string|null $projectId,
         public readonly ActivityLevel $level,

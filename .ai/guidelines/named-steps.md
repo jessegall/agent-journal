@@ -11,3 +11,5 @@ A call reads as a sentence of named values. Work done inside its arguments, or a
 - A closure that builds an object from several computed values is a private method too (`typedSecretAt(int $index): TypedSecret`).
 
 `tests/Architecture/InlineArgumentsTest.php` and `tests/Architecture/NestedClosuresTest.php` check this. `php tools/refactoring/hoist-arguments.php [--apply] [--names=<file>] <paths>` moves inline arguments into named variables, and lists those it cannot name or move safely. In the names file, each line is `<file>:<line> <name>`.
+- A filter with a wholly negated predicate uses `filterNot` on an option or `reject` on a collection.
+- Wrap a nullable value with `Option::fromValue` and use `filter` or `filterNot` for the other conditions. Pass a method as a first-class callable when it takes no arguments.

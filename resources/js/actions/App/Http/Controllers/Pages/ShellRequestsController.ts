@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Pages\ShellRequestsController::index
-* @see Http/Controllers/Pages/ShellRequestsController.php:17
+* @see app/Http/Controllers/Pages/ShellRequestsController.php:17
 * @route '/processes'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Pages\ShellRequestsController::index
-* @see Http/Controllers/Pages/ShellRequestsController.php:17
+* @see app/Http/Controllers/Pages/ShellRequestsController.php:17
 * @route '/processes'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Pages\ShellRequestsController::index
-* @see Http/Controllers/Pages/ShellRequestsController.php:17
+* @see app/Http/Controllers/Pages/ShellRequestsController.php:17
 * @route '/processes'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Pages\ShellRequestsController::index
-* @see Http/Controllers/Pages/ShellRequestsController.php:17
+* @see app/Http/Controllers/Pages/ShellRequestsController.php:17
 * @route '/processes'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Pages\ShellRequestsController::index
-* @see Http/Controllers/Pages/ShellRequestsController.php:17
+* @see app/Http/Controllers/Pages/ShellRequestsController.php:17
 * @route '/processes'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\Pages\ShellRequestsController::index
-* @see Http/Controllers/Pages/ShellRequestsController.php:17
+* @see app/Http/Controllers/Pages/ShellRequestsController.php:17
 * @route '/processes'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Pages\ShellRequestsController::index
-* @see Http/Controllers/Pages/ShellRequestsController.php:17
+* @see app/Http/Controllers/Pages/ShellRequestsController.php:17
 * @route '/processes'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ index.form = indexForm
 
 /**
 * @see \App\Http\Controllers\Pages\ShellRequestsController::show
-* @see Http/Controllers/Pages/ShellRequestsController.php:22
+* @see app/Http/Controllers/Pages/ShellRequestsController.php:22
 * @route '/processes/requests/{request}'
 */
 export const show = (args: { request: string | number } | [request: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +97,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\Pages\ShellRequestsController::show
-* @see Http/Controllers/Pages/ShellRequestsController.php:22
+* @see app/Http/Controllers/Pages/ShellRequestsController.php:22
 * @route '/processes/requests/{request}'
 */
 show.url = (args: { request: string | number } | [request: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -124,7 +124,7 @@ show.url = (args: { request: string | number } | [request: string | number ] | s
 
 /**
 * @see \App\Http\Controllers\Pages\ShellRequestsController::show
-* @see Http/Controllers/Pages/ShellRequestsController.php:22
+* @see app/Http/Controllers/Pages/ShellRequestsController.php:22
 * @route '/processes/requests/{request}'
 */
 show.get = (args: { request: string | number } | [request: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -134,7 +134,7 @@ show.get = (args: { request: string | number } | [request: string | number ] | s
 
 /**
 * @see \App\Http\Controllers\Pages\ShellRequestsController::show
-* @see Http/Controllers/Pages/ShellRequestsController.php:22
+* @see app/Http/Controllers/Pages/ShellRequestsController.php:22
 * @route '/processes/requests/{request}'
 */
 show.head = (args: { request: string | number } | [request: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -144,7 +144,7 @@ show.head = (args: { request: string | number } | [request: string | number ] | 
 
 /**
 * @see \App\Http\Controllers\Pages\ShellRequestsController::show
-* @see Http/Controllers/Pages/ShellRequestsController.php:22
+* @see app/Http/Controllers/Pages/ShellRequestsController.php:22
 * @route '/processes/requests/{request}'
 */
 const showForm = (args: { request: string | number } | [request: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -154,7 +154,7 @@ const showForm = (args: { request: string | number } | [request: string | number
 
 /**
 * @see \App\Http\Controllers\Pages\ShellRequestsController::show
-* @see Http/Controllers/Pages/ShellRequestsController.php:22
+* @see app/Http/Controllers/Pages/ShellRequestsController.php:22
 * @route '/processes/requests/{request}'
 */
 showForm.get = (args: { request: string | number } | [request: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -164,7 +164,7 @@ showForm.get = (args: { request: string | number } | [request: string | number ]
 
 /**
 * @see \App\Http\Controllers\Pages\ShellRequestsController::show
-* @see Http/Controllers/Pages/ShellRequestsController.php:22
+* @see app/Http/Controllers/Pages/ShellRequestsController.php:22
 * @route '/processes/requests/{request}'
 */
 showForm.head = (args: { request: string | number } | [request: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

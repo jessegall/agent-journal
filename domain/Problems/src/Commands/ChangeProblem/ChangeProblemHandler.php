@@ -7,31 +7,40 @@ namespace Domain\Problems\Commands\ChangeProblem;
 use App\Actors\ActorReference;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Problems\Commands\Support\ProblemCommandHandler;
 use Domain\Problems\Dtos\ProblemItemAction;
 use Domain\Problems\Enums\ProblemItemActionType;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Models\ProblemIgnore;
 use Domain\Problems\Resolvers\ProblemResolver;
-use Illuminate\Database\Eloquent\Collection;
+use Domain\Problems\Resolvers\Scopes\ProblemIgnoreActorScope;
+use Illuminate\Support\Collection;
 use PhpOption\Option;
+
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(Problem::class, [new ProblemIgnoreActorScope('dispatchedBy')])]
 
 /**
  * Hides or shows a problem at the version the owner saw, or shows all problems they hid.
  */
 final readonly class ChangeProblemHandler extends ProblemCommandHandler
 {
-    private const int CHUNK_LIMIT = 100;
-
     /**
      * @param  ProblemResolver<Problem>  $problem
+     * @param  ProblemResolver<Collection<int, Problem>>  $problems
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Bind('change.problemId'), Lock]
+        #[Bind('change.problemId'), Lock, Scoped]
         private ProblemResolver $problem,
+
+        #[Resolve(Resolve::COLLECTION), Lock]
+        private ProblemResolver $problems,
 
     ) {}
 
@@ -41,7 +50,7 @@ final readonly class ChangeProblemHandler extends ProblemCommandHandler
         $owner = $command->dispatchedBy();
 
         if (! $change instanceof ProblemItemAction) {
-            $this->showAll($owner);
+            $this->showAll();
 
             return;
         }
@@ -75,16 +84,12 @@ final readonly class ChangeProblemHandler extends ProblemCommandHandler
         ProblemIgnore::create($problem, $owner);
     }
 
-    private function showAll(ActorReference $owner): void
+    private function showAll(): void
     {
-        ProblemIgnore::query()->byActor($owner)->chunkById(self::CHUNK_LIMIT, $this->showEach(...));
-    }
-
-    /**
-     * @param  Collection<int, ProblemIgnore>  $ignores
-     */
-    private function showEach(Collection $ignores): void
-    {
-        $ignores->each(static fn (ProblemIgnore $ignore) => $ignore->show());
+        foreach ($this->problems->resolve() as $problem) {
+            foreach ($problem->ignores as $ignore) {
+                $ignore->show();
+            }
+        }
     }
 }

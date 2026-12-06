@@ -6,7 +6,7 @@ import { nextTick, ref } from "vue";
 const stage = ref<"connecting" | "subscribed" | "refused">("subscribed");
 const retry = vi.fn();
 
-vi.mock("@/composables/useLiveConnection", () => ({ liveStage: stage, retryLiveConnection: retry }));
+vi.mock("@shared/liveConnection", () => ({ liveStage: stage, retryLiveConnection: retry }));
 vi.mock("@inertiajs/vue3", () => ({
     Link: { template: "<a><slot /></a>" },
     usePage: () => ({ props: { shell: { reconnecting: "Reconnecting", retry: "Try again" } } }),

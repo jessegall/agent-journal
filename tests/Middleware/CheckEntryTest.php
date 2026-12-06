@@ -85,9 +85,10 @@ final class CheckEntryTest extends TestCase
      */
     private function asTick(Closure $work): mixed
     {
-        $this->app->make(EngineAccess::class)->grantCleanup('test-tick');
-
-        return $this->app->make(CommandEntrance::class)->through(CommandEntry::Application, $work);
+        return $this->app->make(EngineAccess::class)->withinCleanup(
+            'test-tick',
+            fn () => $this->app->make(CommandEntrance::class)->through(CommandEntry::Application, $work),
+        );
     }
 
     private function actAsEngine(): void

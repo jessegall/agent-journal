@@ -16,10 +16,5 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call(OutsideCommandsSeeder::class);
-        $this->call(InboxesSeeder::class);
-        $this->call(ProfilesSeeder::class);
-        $this->call(OwnerSeeder::class);
-        $this->call(LocalProjectSeeder::class);
-        $this->call(ScenarioAccountSeeder::class);
     }
 }

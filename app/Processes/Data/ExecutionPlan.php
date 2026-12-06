@@ -105,18 +105,6 @@ final class ExecutionPlan extends Data
     }
 
     /**
-     * The words of the plan's one simple command.
-     *
-     * @return list<string>
-     *
-     * @throws StartProcessRefused
-     */
-    public function watchedArguments(): array
-    {
-        return $this->watchedCommand()->literalArguments();
-    }
-
-    /**
      * The steps the plan runs at its top, looking through one sequence or group around them.
      *
      * @return list<PlanStep>

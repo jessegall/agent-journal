@@ -119,10 +119,9 @@ final class StateEventScopeTest extends TestCase
         $target = TestActorFactory::stack(1, 10);
         $dispatch = fn () => $dispatcher->dispatch(new NoteWritten());
 
-        $access->grantFrame($target, 'frame-id');
-        $admission->admitCaller(new StackOperationDeadline(), $dispatch);
-        $access->grantCleanup('test');
-        $admission->admitCaller(new StackOperationDeadline(), $dispatch);
+        $deliver = fn () => $admission->admitCaller(new StackOperationDeadline(), $dispatch);
+        $access->withinGrant(new FrameGrant($target, 'frame-id'), $deliver);
+        $access->withinCleanup('test', $deliver);
 
         $this->assertCount(2, $seen);
         $this->assertSame([$target], $seen[0]->audience->get()->targets);

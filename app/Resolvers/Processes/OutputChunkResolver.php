@@ -9,7 +9,6 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
-use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
@@ -24,7 +23,6 @@ use PhpOption\Option;
  * @method OutputChunkResolver option(string $id)
  * @method OutputChunkResolver collection(string ...$ids)
  * @method OutputChunkResolver paginator(RecordPage $page, string ...$ids)
- * @method OutputChunkResolver pageAfter(string $id)
  * @method ScopedRecordSelection newestForSegment(string $runId)
  * @method ScopedRecordSelection forSegmentRunsAtMost(list $ids, int $limit)
  */
@@ -36,30 +34,6 @@ class OutputChunkResolver extends ModelResolver
     public static function modelClass(): string
     {
         return OutputChunk::class;
-    }
-
-    /**
-     * The most chunks one page of a pass over every chunk holds.
-     */
-    private const int PAGE_SIZE_LIMIT = 500;
-
-    /**
-     * The next page of every recorded chunk after the id, in the order of their ids, for a pass over all of them.
-     *
-     * @return OutputChunkResolver<Collection<int, OutputChunk>>
-     */
-    protected static function scopePageAfter(string $id): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readPageAfter($query, $id));
-    }
-
-    /**
-     * @param  JournalBuilder<OutputChunk>  $query
-     * @return Collection<int, OutputChunk>
-     */
-    private static function readPageAfter(JournalBuilder $query, string $id): Collection
-    {
-        return $query->afterId($id)->limit(self::PAGE_SIZE_LIMIT)->get();
     }
 
     /**

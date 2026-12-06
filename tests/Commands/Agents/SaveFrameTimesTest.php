@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
+use App\Access\Dtos\FrameGrant;
 use App\Agents\Commands\SaveFrameTimes\SaveFrameTimesCommand;
 use App\Agents\Dtos\FrameSettlement;
 use App\Agents\Models\AgentStackRecord;
@@ -79,8 +80,10 @@ final class SaveFrameTimesTest extends TestCase
         $settlements = $this->settlements(CarbonImmutable::parse('2026-11-18 12:00:00'));
 
         $this->pass(function () use ($settlements): void {
-            $this->app->make(EngineAccess::class)->grantFrame($this->target, 'frame-1');
-            $this->app->make(CommandBus::class)->run(new SaveFrameTimesCommand($settlements));
+            $this->app->make(EngineAccess::class)->withinGrant(
+                new FrameGrant($this->target, 'frame-1'),
+                fn () => $this->app->make(CommandBus::class)->run(new SaveFrameTimesCommand($settlements)),
+            );
         });
         $this->assertCount(3, EngineFrameTimeResolver::settledAtFor(['frame-1', 'frame-2', 'frame-3'])->resolve());
 
@@ -110,8 +113,11 @@ final class SaveFrameTimesTest extends TestCase
     private function settleUnderTiming(CarbonImmutable $settledAt): void
     {
         $this->pass(function () use ($settledAt): void {
-            $this->app->make(EngineAccess::class)->grantCleanup(SaveFrameTimesCommand::CLEANUP_SCOPE);
-            $this->app->make(CommandBus::class)->run(new SaveFrameTimesCommand($this->settlements($settledAt)));
+            $settlements = $this->settlements($settledAt);
+            $this->app->make(EngineAccess::class)->withinCleanup(
+                SaveFrameTimesCommand::CLEANUP_SCOPE,
+                fn () => $this->app->make(CommandBus::class)->run(new SaveFrameTimesCommand($settlements)),
+            );
         });
     }
 

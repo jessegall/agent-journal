@@ -9,7 +9,7 @@ use App\Bus\Attributes\Authorize;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
 use App\Projects\ReadsProjectTarget;
-use Domain\Sequences\Dtos\SequenceStep;
+use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\Policies\SequencePolicy;
 use Domain\Sequences\SequenceCommand;
 
@@ -24,7 +24,7 @@ final readonly class DefineSequenceCommand extends SequenceCommand implements Pr
     use ReadsProjectTarget;
 
     /**
-     * @param  list<SequenceStep>  $steps
+     * @param  list<SequenceStepData>  $steps
      */
     public function __construct(
         public string $name,

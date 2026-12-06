@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Shell\Data;
 
 use App\Shell\Enums\ProgressType;
-use App\Shell\Exceptions\VerificationContractInvalid;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -25,21 +24,6 @@ final class ProgressPolicy extends Data
         public readonly array $listing,
         public readonly string $selectionFingerprint,
     ) {}
-
-    /**
-     * @throws VerificationContractInvalid
-     */
-    public static function exactTotal(string $listingOperation, string $selectionFingerprint): self
-    {
-        if (trim($listingOperation) === '' || trim($selectionFingerprint) === '') {
-            throw VerificationContractInvalid::field(
-                'progress',
-                'an exact total names its listing operation and the selection it must match',
-            );
-        }
-
-        return new self(ProgressType::ExactTotal, [$listingOperation], $selectionFingerprint);
-    }
 
     /**
      * The policy as it was stored, read back without the checks of a new one.

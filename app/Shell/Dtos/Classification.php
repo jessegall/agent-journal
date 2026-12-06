@@ -55,18 +55,6 @@ final class Classification extends Dto
     }
 
     /**
-     * The facts that give one class.
-     *
-     * @return list<ClassFact>
-     */
-    public function factsFor(ShellClass $class): array
-    {
-        $matching = array_filter($this->facts(), fn (ClassFact $fact) => $fact->class === $class);
-
-        return array_values($matching);
-    }
-
-    /**
      * Timed only when every segment's rule is timed and no syntax, such as a redirect, holds the command; otherwise held
      * by the first segment or syntax in the tree that is not, so the order of the segments never changes the decision.
      */

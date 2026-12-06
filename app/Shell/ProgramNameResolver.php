@@ -43,22 +43,4 @@ final readonly class ProgramNameResolver
 
         return new ProgramIdentity($name, $original);
     }
-
-    /**
-     * The families an undeclared name looks like a spelling of, to suggest in a proposal.
-     *
-     * @param  list<ProgramSpelling>  $spellings
-     * @return list<string>
-     */
-    public function proposalHints(ProgramIdentity $program, array $spellings): array
-    {
-        $matchingFamilies = array_filter(
-            $spellings,
-            fn (ProgramSpelling $family) => $family->resembles($program->family),
-        );
-
-        $names = array_map(fn (ProgramSpelling $family) => $family->family, $matchingFamilies);
-
-        return array_values($names);
-    }
 }

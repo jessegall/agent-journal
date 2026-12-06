@@ -59,7 +59,7 @@ final readonly class SequenceRunSummaryProvider implements SummaryProvider
     {
         $runs = $this->run->forAnyoneAmong($ids)->many()->resolve();
 
-        return array_values($runs->map(self::summary(...))->all());
+        return [...$runs->map(self::summary(...))];
     }
 
     private static function summary(SequenceRun $run): RecordSummary

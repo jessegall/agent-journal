@@ -139,6 +139,19 @@ class User extends Authenticatable implements
         return new Some($owner);
     }
 
+    public static function createForFactoryReset(
+        string $id,
+        string $name,
+        string $email,
+        string $passwordHash,
+        CarbonImmutable|null $verifiedAt,
+    ): void {
+        $user = self::unsavedWith($name, $email, $passwordHash);
+        $user->id = $id;
+        $user->email_verified_at = $verifiedAt;
+        $user->insertIfAbsent();
+    }
+
     // ----------[ Mutations ]----------
 
     /**

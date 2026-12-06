@@ -6,47 +6,29 @@ namespace App\Profiles\Dtos;
 
 use App\Agents\Enums\AccessType;
 use App\Scripts\Data\StopCondition;
-use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Dto;
-use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
-/**
- * One stop condition of a proposed profile as the proposal writes it; a label left out is the key.
- */
-#[MapName(SnakeCaseMapper::class)]
 final class ProposedStopCondition extends Dto
 {
-    /**
-     * @param  list<string>  $arguments
-     * @param  list<string>  $access  the access type names
-     */
-    public function __construct(
-        public readonly string $key,
-        public readonly string $executable,
-        public readonly string|null $label = null,
-        public readonly array $arguments = [],
-        public readonly array $access = [
-            'read',
-            'execute',
-        ],
-        public readonly string $folder = 'workspace',
-        public readonly int $timeoutSeconds = StopCondition::DEFAULT_SECONDS,
-        public readonly int $outputBytes = StopCondition::OUTPUT_BYTES,
-        public readonly string $guidance = '',
-    ) {}
+    public function __construct(public readonly StopCondition $condition) {}
 
-    public function toStopCondition(): StopCondition
+    /** @param array<string, mixed> $proposal */
+    public static function fromArray(array $proposal): self
     {
-        return StopCondition::from([
-            'key' => $this->key,
-            'label' => $this->label ?? $this->key,
-            'executable' => $this->executable,
-            'arguments' => $this->arguments,
-            'access_types' => array_map(AccessType::from(...), $this->access),
-            'directory' => $this->folder,
-            'timeout_seconds' => $this->timeoutSeconds,
-            'output_bytes' => $this->outputBytes,
-            'guidance' => $this->guidance,
-        ]);
+        $definition = $proposal + [
+            'arguments' => [],
+            'access' => ['read', 'execute'],
+            'folder' => 'workspace',
+            'timeout_seconds' => StopCondition::DEFAULT_SECONDS,
+            'output_bytes' => StopCondition::OUTPUT_BYTES,
+            'guidance' => '',
+        ];
+
+        if (isset($definition['key'])) {
+            $definition['label'] ??= $definition['key'];
+        }
+        $definition['access_types'] = array_map(AccessType::from(...), $definition['access']);
+
+        return new self(StopCondition::from($definition));
     }
 }

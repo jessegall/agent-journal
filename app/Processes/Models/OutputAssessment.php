@@ -6,6 +6,7 @@ namespace App\Processes\Models;
 
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Data\OutputProblem;
+use App\Processes\Data\ResultSource;
 use App\Processes\Dtos\OutputValidation;
 use App\Processes\Dtos\ReplayedOutput;
 use App\Processes\Enums\InterpretationStatus;
@@ -15,11 +16,13 @@ use App\Processes\Exceptions\RevisionImmutable;
 use App\Processes\Resources\OutputAssessmentResource;
 use App\Projects\Contracts\ProjectOwned;
 use App\Shell\Models\RuleRevision;
+use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use PhpOption\Option;
 use Spatie\LaravelData\DataCollection;
 
@@ -107,6 +110,18 @@ final class OutputAssessment extends JournalModel implements ProjectOwned
     public function asResource(): OutputAssessmentResource
     {
         return OutputAssessmentResource::from($this);
+    }
+
+    // ----------[ Accessors ]----------
+
+    /** @return Attribute<ResultSource, never> */
+    protected function resultSource(): Attribute
+    {
+        return Accessor::get(fn () => new ResultSource(
+            $this->segment_run_id,
+            $this->reader_revision_id,
+            $this->rule_revision_id,
+        ));
     }
 
     // ----------[ Asserts ]----------

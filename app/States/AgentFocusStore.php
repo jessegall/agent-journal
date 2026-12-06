@@ -11,7 +11,6 @@ use App\Resolvers\Agents\AgentFocusResolver;
 use App\States\Contracts\Work\AgentFocusStore as AgentFocusStoreContract;
 use App\States\Contracts\Work\Focusable;
 use App\Support\Resolver\Attributes\Resolver;
-use PhpOption\Option;
 
 /**
  * Each agent's focus kept in its own row, so a focused record holds nothing of the agents that focus on it.
@@ -36,13 +35,6 @@ final readonly class AgentFocusStore implements AgentFocusStoreContract
     public function clearFocus(ActorReference $agent, Focusable $focusable): void
     {
         $this->lockedFocusOf($agent)->clear($focusable->focusIdentity());
-    }
-
-    public function focusOf(ActorReference $agent): Option
-    {
-        $focus = $this->focus->forAgent($agent->id)->optional()->resolve();
-
-        return $focus->map(static fn (AgentFocus $held) => $held->record);
     }
 
     public function focusingAgentsOf(array $records): array

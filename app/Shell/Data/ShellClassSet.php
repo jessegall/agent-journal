@@ -74,7 +74,7 @@ final class ShellClassSet extends Data
      */
     public function missingFrom(self $other): self
     {
-        return self::of(...array_filter($this->classes, fn (ShellClass $class) => ! $other->contains($class)));
+        return self::of(...collect($this->classes)->reject(fn (ShellClass $class) => $other->contains($class))->all());
     }
 
     public function isWithin(self $other): bool

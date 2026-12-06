@@ -115,13 +115,13 @@ final readonly class StartAgentHandler implements CommandHandler
     /**
      * @param  Option<Agent>  $parent
      */
-    private function agentStartedBy(Option $parent, string $name, ProfileKey $profileKey): Agent
+    private function agentStartedBy(Option $parent, AgentStart $start, ProfileKey $profileKey): Agent
     {
         if ($parent->isDefined()) {
-            return Agent::createForParent($parent->get(), $name, $profileKey);
+            return Agent::createForParent($parent->get(), $start->name, $profileKey, $start->number);
         }
 
-        return Agent::create($name, $profileKey);
+        return Agent::create($start->name, $profileKey, number: $start->number);
     }
 
     private function startableDriver(AgentStart $start): AgentDriver
@@ -149,7 +149,7 @@ final readonly class StartAgentHandler implements CommandHandler
     private function startInProjects(AgentStart $start, Option $parent, ProfileSnapshot $profile): Agent
     {
         $projects = $start->projectSet();
-        $agent = $this->agentStartedBy($parent, $start->name, $profile->key);
+        $agent = $this->agentStartedBy($parent, $start, $profile->key);
 
         if ($projects->projects !== []) {
             $this->projects->change($agent, $projects);

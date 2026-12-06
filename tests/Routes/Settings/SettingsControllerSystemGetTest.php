@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Routes\Settings;
 
 use App\Http\Pages\Settings\SettingsPage;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -18,6 +20,15 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'settings.system')]
 final class SettingsControllerSystemGetTest extends GuardedRouteEntryTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Http::fake([
+            'http://docker/info' => Http::response(File::get(base_path('tests/Fixtures/Docker/machine-capacity.json'))),
+        ]);
+    }
+
     public function test_the_address_opens_its_section(): void
     {
         $journal = $this->journal->owner();
@@ -25,6 +36,8 @@ final class SettingsControllerSystemGetTest extends GuardedRouteEntryTestCase
         $this->actingAs($journal->ownerUser())->get(route('settings.system'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(SettingsPage::COMPONENT)
                 ->where('section', 'system')
+                ->has('factoryReset', fn (AssertableInertia $labels) => $labels->hasAll(['question', 'warning', 'confirm', 'cancel'])->etc())
+                ->where('machineCapacity.cores', 8)
                 ->where('layout.selectedKey', 'system')
                 ->etc(),
         );

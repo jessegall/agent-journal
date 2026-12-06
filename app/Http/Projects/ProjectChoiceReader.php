@@ -45,7 +45,11 @@ final readonly class ProjectChoiceReader
      */
     public function listed(): array
     {
-        return array_values(ProjectData::collect(array_values($this->project->listed()->many()->resolve()->all())));
+        $projects = $this->project->listed()->many()->resolve()->values()->all();
+
+        $listed = ProjectData::collect($projects);
+
+        return array_values($listed);
     }
 
     public function scratchFolderDescription(): string

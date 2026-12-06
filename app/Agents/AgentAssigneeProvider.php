@@ -77,7 +77,7 @@ final readonly class AgentAssigneeProvider implements AssigneeProvider
 
         $agents = $this->agent->oldestFirstAmong($ids)->many()->resolve();
 
-        return array_values($agents->map(fn (Agent $agent) => self::nameOf($agent))->all());
+        return [...$agents->map(fn (Agent $agent) => self::nameOf($agent))];
     }
 
     /**
@@ -91,7 +91,7 @@ final readonly class AgentAssigneeProvider implements AssigneeProvider
 
         $shown = $agents->take($page->limit);
 
-        $names = array_values($shown->map(fn (Agent $agent) => self::nameOf($agent))->all());
+        $names = [...$shown->map(fn (Agent $agent) => self::nameOf($agent))];
 
         return new CursorPage($names, $agents->count() > $page->limit ? $shown->last()?->id : null);
     }

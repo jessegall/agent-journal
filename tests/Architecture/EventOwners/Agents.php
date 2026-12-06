@@ -10,6 +10,7 @@ use App\Agents\Events\AgentFocusMoved;
 use App\Agents\Events\AgentProjectKept;
 use App\Agents\Events\AgentProjectLeft;
 use App\Agents\Events\AgentProjectsChanged;
+use App\Agents\Events\AgentRenamed;
 use App\Agents\Events\AgentRestartApplied;
 use App\Agents\Events\AgentRestartFailed;
 use App\Agents\Events\AgentRestartRequested;
@@ -46,7 +47,6 @@ use App\Sessions\Events\SessionTurnPromptAccepted;
 use App\Sessions\Events\SessionTurnRecorded;
 use App\Sessions\Events\SessionTurnStartClaimed;
 use App\Sessions\Events\SessionTurnWatched;
-use App\Sessions\Events\StartSettingsRequested;
 use App\Sessions\Events\StopCheckCertified;
 use App\Sessions\Events\StopCheckOpened;
 use App\Sessions\Events\StopCheckSettled;
@@ -130,12 +130,6 @@ return [
         'builders' => [],
         'sample' => fn () => new SessionOpened('agent', 'session'),
     ],
-    StartSettingsRequested::class => [
-        'role' => EventRole::Request,
-        'migrated' => false,
-        'builders' => [
-        ],
-    ],
     AgentRuntimeAdopted::class => [
         'role' => EventRole::RecordFact,
         'owner' => 'Agent::adoptRuntime',
@@ -163,6 +157,13 @@ return [
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new AgentStopped('agent', 'parent', 'session', 'stop'),
+    ],
+    AgentRenamed::class => [
+        'role' => EventRole::RecordFact,
+        'owner' => 'Agent::rename',
+        'migrated' => true,
+        'builders' => [],
+        'sample' => fn () => new AgentRenamed('subject'),
     ],
     AgentRetired::class => [
         'role' => EventRole::RecordFact,

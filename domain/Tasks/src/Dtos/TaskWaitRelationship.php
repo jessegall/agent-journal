@@ -42,7 +42,7 @@ final class TaskWaitRelationship extends Dto
      */
     public function unmetTaskIds(): array
     {
-        $unmet = array_filter($this->waitsFor, static fn (TaskWaitLink $link) => ! $link->isSatisfied);
+        $unmet = collect($this->waitsFor)->reject(static fn (TaskWaitLink $link) => $link->isSatisfied)->all();
         $taskIds = array_map(static fn (TaskWaitLink $link) => $link->taskId, $unmet);
 
         return array_values($taskIds);

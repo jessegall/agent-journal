@@ -11,6 +11,7 @@ use App\Bus\Exceptions\CommittedFactListenerFailed;
 use App\Bus\Jobs\DeliverPendingFact;
 use App\States\Contracts\Events\Event;
 use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Throwable;
 
 /**
@@ -70,8 +71,8 @@ final class Publication
                     $this->deliver($occurrence->event, $occurrence->staged);
                 }
 
-                foreach ($unit->takeDeferredCommands() as $child) {
-                    $this->runChild($child);
+                foreach ($unit->takeDeferredWork() as $work) {
+                    $this->runDeferred($work);
                 }
 
                 $this->handOverDeliveries($unit);
@@ -146,10 +147,16 @@ final class Publication
         }
     }
 
-    private function runChild(ChildOperation $child): void
+    private function runDeferred(ChildOperation|ShouldQueue $work): void
     {
         try {
-            $child->execute();
+            if ($work instanceof ChildOperation) {
+                $work->execute();
+
+                return;
+            }
+
+            $this->jobs->dispatch($work);
         } catch (Throwable $failure) {
             report($failure);
         }

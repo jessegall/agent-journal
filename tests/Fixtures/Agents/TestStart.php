@@ -4,17 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Agents;
 
+use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActorSetter;
-use App\Agents\SignedCall;
+use App\Agents\AgentContext;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
+use App\Agents\SignedCall;
 use App\Profiles\StartProfilePin;
-use App\States\StackTransaction;
 use App\Sessions\Commands\OpenSessionStack\OpenSessionStackCommand;
 use App\Sessions\Commands\OpenSessionStack\OpenSessionStackHandler;
-use App\Actors\ActorReference;
-use App\Agents\AgentContext;
 use App\States\Data\StackTarget;
+use App\States\StackTransaction;
+use App\Support\StackOperationDeadline;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Application;
 use Tests\Support\TestStartAuthority;
@@ -54,7 +55,11 @@ final readonly class TestStart
         $target = new StackTarget($this->agent->id, $this->session->id);
         $handler = $app->make(OpenSessionStackHandler::class);
         $open = new OpenSessionStackCommand($target->sessionId);
-        $app->make(StackTransaction::class)->runForSession($target->sessionId, fn () => $handler->handle($open));
+        $app->make(StackTransaction::class)->runAdmittedForTarget(
+            $target,
+            new StackOperationDeadline(),
+            fn () => $handler->handle($open),
+        );
     }
 
     /**

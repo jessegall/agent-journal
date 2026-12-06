@@ -31,6 +31,8 @@ final class DocumentsControllerDocumentLinksGetTest extends GuardedRouteEntryTes
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where('tab', 'links')
                 ->where('links.source', "doc {$call->parameters['document']}")
+                ->where('links.linkUrl', route('links.add', absolute: false))
+                ->where('links.unlinkUrl', route('links.remove', absolute: false))
                 ->missing('text')
                 ->etc());
     }

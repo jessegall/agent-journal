@@ -9,11 +9,10 @@ use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
 use App\Http\Projects\ProjectChoiceReader;
 use App\Inboxes\Models\InboxMember;
-use App\Messages\Contracts\MessageParticipantSource;
+use App\Messages\Message\MessageParticipantSource;
 use App\Projects\ConnectionsOwnerAccess;
 use App\Resolvers\Agents\AgentRestartResolver;
 use App\Resolvers\Messages\MessageResolver;
-use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\AgentOptionData;
@@ -53,9 +52,6 @@ final readonly class AgentList
         // ----------[ Resolvers ]----------
 
         #[Resolver]
-        private ScriptEditorBindingResolver $binding,
-
-        #[Resolver]
         private AgentRestartResolver $restart,
 
         #[Resolver]
@@ -85,11 +81,12 @@ final readonly class AgentList
      */
     public function firstPageWith(array $targetAgentIds): AgentPageData
     {
-        $pairIds = $this->pairChatIds();
-        $read = $this->pageItems($this->ranked($pairIds));
+        $pairChats = $this->pairChats();
+        $ranked = $this->ranked(array_keys($pairChats));
+        $read = $this->pageItems($ranked, $pairChats);
         $missing = $this->missingAgents($read, $targetAgentIds);
 
-        $extra = $this->extra($missing, $pairIds);
+        $extra = $this->extra($missing, $pairChats);
 
         return $this->pageOf($read, $extra);
     }
@@ -99,7 +96,8 @@ final readonly class AgentList
      */
     public function pageAfter(AgentPageCursorData $cursor): AgentPageData
     {
-        $ranked = $this->ranked($this->pairChatIds());
+        $pairChats = $this->pairChats();
+        $ranked = $this->ranked(array_keys($pairChats));
         $lastActiveAt = $cursor->afterActiveAt;
 
         if ($lastActiveAt === null) {
@@ -108,7 +106,7 @@ final readonly class AgentList
             $ranked->where(fn (Builder $after) => $this->afterCursor($after, $lastActiveAt, $cursor));
         }
 
-        return $this->pageOf($this->pageItems($ranked), []);
+        return $this->pageOf($this->pageItems($ranked, $pairChats), []);
     }
 
     /**
@@ -121,16 +119,7 @@ final readonly class AgentList
             return [];
         }
 
-        return $this->optionsOf($this->extra($ids, $this->pairChatIds()));
-    }
-
-    public function suggestedName(): string
-    {
-        $count = $this->agents->visibleQuery()->notDeleted()
-            ->whereNotIn('agents.id', $this->binding->agentIds()->resolve())
-            ->count();
-
-        return 'Agent '.($count + 1);
+        return $this->optionsOf($this->extra($ids, $this->pairChats()));
     }
 
     /**
@@ -146,11 +135,12 @@ final readonly class AgentList
 
     /**
      * @param  Builder<Agent>  $ranked
+     * @param  array<string, string>  $pairChats
      * @return list<RankedAgent>
      */
-    private function pageItems(Builder $ranked): array
+    private function pageItems(Builder $ranked, array $pairChats): array
     {
-        return $this->itemsOf($ranked->limit(self::PAGE_SIZE + 1));
+        return $this->itemsOf($ranked->limit(self::PAGE_SIZE + 1), $pairChats);
     }
 
     /**
@@ -218,6 +208,7 @@ final readonly class AgentList
                 $unreadCount,
                 $lastActiveAt,
                 $waitsOnYou,
+                $record->chatName,
             );
 
             $settings = $restarts[$agent->agentId]->settings ?? null;
@@ -267,7 +258,7 @@ final readonly class AgentList
 
         return $this->agents->visibleQuery()
             ->notDeleted()
-            ->whereNotIn('agents.id', $this->binding->agentIds()->resolve())
+            ->withoutScriptEditorBinding()
             ->leftJoinSub($members, 'members', 'members.actor_id', '=', 'agents.id')
             ->leftJoinSub($activity, 'activity', 'activity.inbox_id', '=', 'members.inbox_id')
             ->select(['agents.id', 'members.inbox_id', 'activity.last_active_at'])
@@ -277,41 +268,37 @@ final readonly class AgentList
 
     /**
      * @param  Builder<Agent>  $ranked
+     * @param  array<string, string>  $pairChats
      * @return list<RankedAgent>
      */
-    private function itemsOf(Builder $ranked): array
+    private function itemsOf(Builder $ranked, array $pairChats): array
     {
-        $rankedAgents = $ranked->get()->map(function (Agent $agent): RankedAgent {
+        $rankedAgents = $ranked->get()->map(function (Agent $agent) use ($pairChats): RankedAgent {
             $inboxId = $agent->getRawOriginal('inbox_id');
             $activity = $agent->getRawOriginal('last_active_at');
 
             $knownInboxId = is_string($inboxId) ? $inboxId : null;
             $lastActivity = is_string($activity) ? $activity : null;
+            $chatName = $pairChats[$knownInboxId] ?? null;
 
-            return new RankedAgent(
-                $agent->id,
-                $knownInboxId,
-                $lastActivity,
-            );
+            return new RankedAgent($agent->id, $knownInboxId, $lastActivity, $chatName);
         });
 
         return array_values($rankedAgents->all());
     }
 
     /**
-     * The viewer's chats of two, each the chat with one agent.
+     * The viewer's chats of two, keyed by inbox ID.
      *
-     * @return list<string>
+     * @return array<string, string>
      */
-    private function pairChatIds(): array
+    private function pairChats(): array
     {
-        $chatIds = $this->chats->joined()
-            ->whereIn('id', InboxMember::query()->inboxIdsWithMemberCount(2))
+        return $this->chats->joined()
+            ->withMemberCount(2)
             ->limit(InboxMember::ATTACHED_LIMIT)
-            ->pluck('id')
+            ->pluck('label', 'id')
             ->all();
-
-        return array_values(array_map(strval(...), $chatIds));
     }
 
     /**
@@ -346,16 +333,18 @@ final readonly class AgentList
 
     /**
      * @param  list<string>  $missing
-     * @param  list<string>  $pairIds
+     * @param  array<string, string>  $pairChats
      * @return list<RankedAgent>
      */
-    private function extra(array $missing, array $pairIds): array
+    private function extra(array $missing, array $pairChats): array
     {
         if ($missing === []) {
             return [];
         }
 
-        return $this->itemsOf($this->ranked($pairIds)->whereKey($missing)->limit(count($missing)));
+        $ranked = $this->ranked(array_keys($pairChats))->whereKey($missing)->limit(count($missing));
+
+        return $this->itemsOf($ranked, $pairChats);
     }
 
     private function lastActiveAt(RankedAgent $record): CarbonImmutable|null

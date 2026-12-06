@@ -46,7 +46,7 @@ final class PipelineChain
         $carried = $this->follow([...$this->middleware, ...$this->definition->pipes()], [$this->definition->input]);
         $output = $this->definition->output;
 
-        foreach (array_filter($carried, fn (string $type) => ! self::accepts([$output], $type)) as $type) {
+        foreach (collect($carried)->reject(fn (string $type) => self::accepts([$output], $type))->all() as $type) {
             $this->faults[] = $this->definition::class.": it hands out {$type}, not its declared {$output}";
         }
 
@@ -119,7 +119,7 @@ final class PipelineChain
      */
     private function checkTaken(string $step, array $taken, array $carried): void
     {
-        foreach (array_filter($carried, fn (string $type) => ! self::accepts($taken, $type)) as $type) {
+        foreach (collect($carried)->reject(fn (string $type) => self::accepts($taken, $type))->all() as $type) {
             $this->faults[] = $this->definition::class.": {$step} takes ".implode('|', $taken).", not {$type}";
         }
     }

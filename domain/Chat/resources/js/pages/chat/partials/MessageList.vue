@@ -7,7 +7,7 @@ import type { InfiniteScrollRef, ReloadOptions } from "@inertiajs/core";
 import { computed, onMounted, onUnmounted, useTemplateRef, watch } from "vue";
 import { isSessionMark, turnLog, type ChatRun } from "../../../chatRuns";
 import DebugLines from "./DebugLines.vue";
-import type { DockCardEnvelope } from "@shared/dockCards";
+import type { DockCardEnvelope } from "@generated/types/chat";
 import { ACTING_AGENT, groupTurns } from "../../../chatTurns";
 import { entriesByMessage, reactionsByMessage, type ReactionCount } from "../../../chatEntries";
 import type { ChatEntryData, ChatItemsPageData, MessageEntryData } from "@generated/types/chat";

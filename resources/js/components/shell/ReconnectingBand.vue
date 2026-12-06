@@ -3,7 +3,7 @@ import { usePage } from "@inertiajs/vue3";
 import Icon from "@components/icon/Icon.vue";
 import TextLink from "@components/Text/TextLink.vue";
 import TopBand from "@components/shell/TopBand.vue";
-import { liveStage, retryLiveConnection } from "@/composables/useLiveConnection";
+import { liveStage, retryLiveConnection } from "@shared/liveConnection";
 
 /**
  * The band across the top of the app while the live connection is lost: it says pages no longer update by themselves

@@ -1316,6 +1316,80 @@ closeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => (
 close.form = closeForm
 
 /**
+* @see \Domain\Chat\Http\Controllers\RenameChatController::__invoke
+* @see domain/Chat/src/Http/Controllers/RenameChatController.php:17
+* @route '/chat/chats/{chat}/rename'
+*/
+export const rename = (args: { chat: string | number } | [chat: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: rename.url(args, options),
+    method: 'post',
+})
+
+rename.definition = {
+    methods: ["post"],
+    url: '/chat/chats/{chat}/rename',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Chat\Http\Controllers\RenameChatController::__invoke
+* @see domain/Chat/src/Http/Controllers/RenameChatController.php:17
+* @route '/chat/chats/{chat}/rename'
+*/
+rename.url = (args: { chat: string | number } | [chat: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { chat: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            chat: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        chat: args.chat,
+    }
+
+    return rename.definition.url
+            .replace('{chat}', parsedArgs.chat.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Chat\Http\Controllers\RenameChatController::__invoke
+* @see domain/Chat/src/Http/Controllers/RenameChatController.php:17
+* @route '/chat/chats/{chat}/rename'
+*/
+rename.post = (args: { chat: string | number } | [chat: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: rename.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\RenameChatController::__invoke
+* @see domain/Chat/src/Http/Controllers/RenameChatController.php:17
+* @route '/chat/chats/{chat}/rename'
+*/
+const renameForm = (args: { chat: string | number } | [chat: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: rename.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\RenameChatController::__invoke
+* @see domain/Chat/src/Http/Controllers/RenameChatController.php:17
+* @route '/chat/chats/{chat}/rename'
+*/
+renameForm.post = (args: { chat: string | number } | [chat: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: rename.url(args, options),
+    method: 'post',
+})
+
+rename.form = renameForm
+
+/**
 * @see \Domain\Chat\Http\Controllers\Membership\RemoveChatController::__invoke
 * @see domain/Chat/src/Http/Controllers/Membership/RemoveChatController.php:17
 * @route '/chat/chats/remove'
@@ -1392,6 +1466,7 @@ const chat = {
     transfer: Object.assign(transfer, transfer),
     leave: Object.assign(leave, leave),
     close: Object.assign(close, close),
+    rename: Object.assign(rename, rename),
     remove: Object.assign(remove, remove),
     scriptEditor: Object.assign(scriptEditor, scriptEditor),
 }

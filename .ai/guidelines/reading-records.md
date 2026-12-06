@@ -75,6 +75,14 @@ Then the class calls only three things on the property:
   inbox's members. A command may carry a child's id, such as `restartId`; the child is still read through its root,
   which the class already holds: `$session->switch`, `$session->liveTurn`,
   `$agent->restarts()->findOrFail($command->restartId)`.
+- Why a child has no resolver:
+  - A child is never looked for on its own. Whoever needs it already holds its root, so a second way to read it
+    only adds a second place to get the bounds wrong.
+  - The root is where the lock is taken. A child read through its root is locked with it; a child read by its own
+    resolver can be changed by two actions that each locked something else.
+  - The root's relationships say what belongs to it, in one place. A resolver for each child spreads that over many
+    classes, and each class has to repeat which root the child must belong to.
+  - It keeps handlers short: one resolver in the constructor, and everything else is `$root->something`.
 - A model has no static method that reads. What a model answers from its own row and its loaded relationships is a
   method of the model, and it gives an option, never null: `$inbox->activeMemberOf($actor)`.
 - `tests/Architecture/ModelReadTest.php` fails on a resolver for a model that is not marked a root and on a static

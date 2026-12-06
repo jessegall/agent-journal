@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Fixtures\Domains\OptionalCycle\OptionalCycleEnd;
+
+use App\Domains\Domain;
+use Tests\Fixtures\Domains\OptionalCycle\OptionalCycleStart\OptionalCycleStartDomain;
+
+final class OptionalCycleEndDomain extends Domain
+{
+    public function description(): string
+    {
+        return 'A fixture domain that requires Billing.';
+    }
+
+    public function requires(): array
+    {
+        return [OptionalCycleStartDomain::class];
+    }
+}

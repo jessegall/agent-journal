@@ -14,7 +14,6 @@ use App\Support\MarkdownText;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\ShareContentRequest;
 use App\Support\SharedContent;
-use Domain\Comments\Contracts\PublicCommentRepository;
 use Domain\Documents\Concerns\SharesPublishedRecords;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Resolvers\ReportResolver;
@@ -40,10 +39,6 @@ final readonly class ReportShareProvider implements ShareRecordProvider
 
         #[Resolver]
         private ReportResolver $report,
-
-        // ----------[ Dependencies ]----------
-
-        private PublicCommentRepository $comments,
 
     ) {}
 
@@ -93,6 +88,6 @@ final readonly class ReportShareProvider implements ShareRecordProvider
     {
         $reports = $this->report->sharedPublishedAmongWithColumns($ids, self::CARD_COLUMNS)->many()->resolve();
 
-        return array_values($reports->map(fn (Report $report) => $report->share_card)->all());
+        return [...$reports->map(fn (Report $report) => $report->share_card)];
     }
 }

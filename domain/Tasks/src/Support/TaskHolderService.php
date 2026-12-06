@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support;
 
 use App\Actors\ActorReference;
-use App\Assignments\AssignmentRelease;
+use App\Actors\Enums\ActorAbility;
 use App\Assignments\Contracts\AssignmentStorage;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Agents\AgentResolver;
@@ -74,7 +74,7 @@ final readonly class TaskHolderService
     public function holdersOf(array $tasks): array
     {
         $taskIds = array_map(fn (Task $task) => $task->id, $tasks);
-        $assignments = array_values($this->record->forRecords(Task::linkType(), $taskIds)->many()->resolve()->all());
+        $assignments = $this->record->forRecords(Task::linkType(), $taskIds)->many()->resolve();
         $holders = [];
 
         foreach ($assignments as $assignment) {
@@ -130,7 +130,7 @@ final readonly class TaskHolderService
 
     private function assertAgentCanJoin(ActorReference $actor, RecordIdentity $record): void
     {
-        if (! $actor->isAgent()) {
+        if (! ActorAbility::WorksInSessions->isHeldBy($actor)) {
             return;
         }
 

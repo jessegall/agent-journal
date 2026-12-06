@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { DockCardEnvelope } from "@shared/dockCards";
+import type { DockCardEnvelope } from "@generated/types/chat";
 import Stack from "@components/layout/Stack.vue";
 import TitleValue from "./TitleValue.vue";
 import QuietLine from "./QuietLine.vue";

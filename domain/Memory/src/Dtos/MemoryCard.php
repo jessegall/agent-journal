@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Dtos;
 
+use Domain\Memory\Resources\MemoryResource;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Dto;
 
@@ -12,12 +15,33 @@ use Spatie\LaravelData\Dto;
  */
 final class MemoryCard extends Dto
 {
+    #[Computed, Ulid]
+    public string $id {
+        get => $this->memory->id;
+    }
+
+    #[Computed]
+    public int $number {
+        get => $this->memory->number;
+    }
+
+    #[Computed]
+    public string $text {
+        get => $this->memory->text;
+    }
+
+    #[Computed]
+    public int $weight {
+        get => $this->memory->weight;
+    }
+
+    #[Computed]
+    public int $revision {
+        get => $this->memory->revision;
+    }
+
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
-        public readonly int $number,
-        public readonly string $text,
-        public readonly int $weight,
-        public readonly int $revision,
+        #[Hidden]
+        public readonly MemoryResource $memory,
     ) {}
 }

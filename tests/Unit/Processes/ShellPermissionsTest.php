@@ -7,6 +7,7 @@ namespace Tests\Unit\Processes;
 use App\Sessions\Data\ProcessGrant;
 use App\Shell\Data\ShellClassSet;
 use App\Shell\Data\ShellPattern;
+use App\Shell\Data\ShellPatternSet;
 use App\Shell\Dtos\ShellPermission;
 use App\Shell\Enums\ShellClass;
 use Tests\TestCase;
@@ -35,9 +36,8 @@ final class ShellPermissionsTest extends TestCase
 
     public function test_an_exact_allow_admits_only_that_invocation(): void
     {
-        $permissions = ShellPermission::granted('role:read-only', ProcessGrant::readingOnly())->allowing(
-            ShellPattern::exact('curl', '--head', 'https://example.org/'),
-        );
+        $grant = self::readingWith(ShellPattern::exact('curl', '--head', 'https://example.org/'));
+        $permissions = ShellPermission::granted('role:read-only', $grant);
         $network = ShellClassSet::of(ShellClass::Network);
 
         $this->assertTrue($permissions->admits($network, ['curl', '--head', 'https://example.org/']));
@@ -52,11 +52,22 @@ final class ShellPermissionsTest extends TestCase
 
     public function test_an_allow_never_lifts_the_read_only_ceiling(): void
     {
-        $permissions = ShellPermission::granted(
-            'role:read-only',
-            ProcessGrant::readingOnly(),
-        )->allowing(ShellPattern::exact('touch', 'notes.txt'));
+        $grant = self::readingWith(ShellPattern::exact('touch', 'notes.txt'));
+        $permissions = ShellPermission::granted('role:read-only', $grant);
 
         $this->assertFalse($permissions->admits(ShellClassSet::of(ShellClass::Write), ['touch', 'notes.txt']));
+    }
+
+    private static function readingWith(ShellPattern $pattern): ProcessGrant
+    {
+        $grant = ProcessGrant::readingOnly();
+
+        return new ProcessGrant(
+            $grant->allowed,
+            $grant->refused,
+            $grant->ceiling,
+            ShellPatternSet::of($pattern),
+            $grant->refusedPatterns,
+        );
     }
 }

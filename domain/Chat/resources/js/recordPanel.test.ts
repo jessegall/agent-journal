@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ConsoleOutputNode, DockCardEnvelope } from "@shared/dockCards";
+import type { ConsoleOutputNode, DockCardEnvelope } from "@generated/types/chat";
 import { bodyElements, hasContent, iconStatusOf, isFlush, openedRecordOf } from "./recordPanel";
 
 function card(id: string, finishedAt: string | null): DockCardEnvelope {

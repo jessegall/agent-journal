@@ -54,12 +54,12 @@ final readonly class DocumentSummaryReader implements SummaryProvider
     {
         $documents = $this->document->sharedAmongWithCurrentRevision($ids)->many()->resolve();
 
-        return array_values($documents->map(self::summary(...))->all());
+        return [...$documents->map(self::summary(...))];
     }
 
     private static function summary(Document $document): RecordSummary
     {
-        $revision = $document->currentRevisionOrFail();
+        $revision = DocumentRevisionReader::current($document);
 
         return new RecordSummary(
             $document->id,

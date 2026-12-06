@@ -84,6 +84,14 @@ final class ProcessGrant extends Data
         );
     }
 
+    public function without(ShellClassSet $classes, ShellPatternSet $patterns): self
+    {
+        return clone ($this, [
+            'refused' => $this->refused->union($classes),
+            'refusedPatterns' => $this->refusedPatterns->union($patterns),
+        ]);
+    }
+
     /**
      * Whether everything the other grants may run is within these grants: no class past this ceiling or allowed here,
      * every denial here kept, and no exact pattern this does not allow; anything it cannot prove is refused.

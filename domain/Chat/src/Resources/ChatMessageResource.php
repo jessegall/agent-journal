@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Resources;
 
-use Carbon\CarbonImmutable;
+use App\Actors\ActorReference;
+use App\Actors\Concerns\IncludesAuthorFields;
+use App\Records\Concerns\IncludesRecordMetadata;
+use App\Records\RecordMetadata;
 use Domain\Chat\Enums\ChatMessageType;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -16,9 +20,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ChatMessageResource extends Resource
 {
+    use IncludesAuthorFields;
+    use IncludesRecordMetadata;
+
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
         #[Ulid]
         public readonly string $inboxId,
         public readonly string $sourceType,
@@ -26,10 +31,9 @@ final class ChatMessageResource extends Resource
         public readonly string $sourceId,
         public readonly ChatMessageType $type,
         public readonly int $groupNumber,
-        public readonly string $authorType,
-        #[Ulid]
-        public readonly string $authorId,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        #[Hidden]
+        public readonly ActorReference $author,
+        #[Hidden]
+        public readonly RecordMetadata $recordMetadata,
     ) {}
 }

@@ -16,3 +16,10 @@ A Spatie value class takes its base only from where its values go. Choose it whe
 - A collection is typed `array` or `Collection` with `#[DataCollectionOf(X::class)]`, never `DataCollection`.
 
 `tests/Architecture/DataExitsTest.php` traces where each class's values go and fails on a wrong base or a Dto named Data. `php tools/refactoring/data-bases.php` lists the same faults, `--moves` prints the moves, and `--apply` switches the bases and moves the classes with every reference.
+
+
+A method returns the shape its callers use. An optional cursor returns `string | null` from its request getter,
+so each caller can pass it on directly. Put sentinel conversion and defaults that belong to the value in the method
+that produces it. `SourceShapedValuesTest` checks ternaries, matches and fallbacks that reshape method results.
+
+When two value classes declare five or more properties with the same names and types, embed a shared value class. A view named after a model embeds or uses the model's Resource when it repeats most of that Resource and shares at least four properties. A smaller view may declare the few fields it needs.

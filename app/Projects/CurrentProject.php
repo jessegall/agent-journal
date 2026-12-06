@@ -110,10 +110,7 @@ final class CurrentProject implements CurrentProjectContract
     {
         $targetAgentIds = array_map(fn (StackTarget $target) => $target->agentId, $targets);
 
-        $unreadAgentIds = array_filter(
-            $targetAgentIds,
-            fn (string $agentId) => ! array_key_exists($agentId, $this->agentProjects),
-        );
+        $unreadAgentIds = collect($targetAgentIds)->reject(fn (string $agentId) => array_key_exists($agentId, $this->agentProjects))->all();
 
         $agentIds = array_unique($unreadAgentIds);
 
@@ -145,11 +142,6 @@ final class CurrentProject implements CurrentProjectContract
         } finally {
             $this->pinned = $earlier;
         }
-    }
-
-    public function forgetAgentProject(string $agentId): void
-    {
-        unset($this->agentProjects[$agentId]);
     }
 
     private function selectionForAgent(string $agentId): ProjectSelection

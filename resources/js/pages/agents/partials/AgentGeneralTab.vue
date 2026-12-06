@@ -2,14 +2,14 @@
 import AgentRunSettings from "@components/agents/AgentRunSettings.vue";
 import SettingGroup from "@components/display/SettingGroup.vue";
 import SettingItem from "@components/display/SettingItem.vue";
-import type { AgentRunFacts } from "@/generated/types/core";
+import type { AgentRunFactList } from "@/generated/types/core";
 import { dateTime, timeAgo } from "@shared/format";
 
 /**
  * An agent's General tab: what it runs on, with its model and effort to change, and the facts about it.
  */
 defineOptions({ inheritAttrs: false });
-defineProps<{ facts: AgentRunFacts }>();
+defineProps<{ facts: AgentRunFactList }>();
 </script>
 
 <template>

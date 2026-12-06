@@ -2,9 +2,8 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import ProgressMeter from "@components/feedback/ProgressMeter.vue";
-import ToneLabel from "@components/display/ToneLabel.vue";
 
-describe("the shared progress meter and tone label", () => {
+describe("the shared progress meter", () => {
     it("names a counted bar with its value and shows only the label without a total", () => {
         const counted = mount(ProgressMeter, {
             props: { label: "3 of 8", completed: 3, total: 8 },
@@ -21,12 +20,4 @@ describe("the shared progress meter and tone label", () => {
         expect(unknown.text()).toBe("Reading");
     });
 
-    it("keeps the state word readable whatever its tone", () => {
-        const label = mount(ToneLabel, {
-            props: { text: "failed", tone: "danger" },
-        });
-
-        expect(label.text()).toBe("failed");
-        expect(label.classes()).toContain("text-danger");
-    });
 });

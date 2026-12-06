@@ -9,9 +9,11 @@ use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use App\Support\MarkdownText;
 use Carbon\CarbonImmutable;
+use Domain\Documents\Data\DraftBase;
 use Domain\Documents\Dtos\RetainedDraftView;
 use Domain\Documents\Events\DraftKept;
 use Domain\Documents\Exceptions\RecordImmutable;
+use Domain\Documents\Models\Concerns\HasPublicationText;
 use Domain\Documents\Resources\RetainedDraftResource;
 use Domain\Documents\Support\DraftText;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -37,6 +39,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  */
 final class RetainedDraft extends JournalModel
 {
+    use HasPublicationText;
     use Linkable;
 
     public const string DRAFT_SCOPE = 'private_draft';
@@ -98,6 +101,15 @@ final class RetainedDraft extends JournalModel
         return Accessor::get(
             fn () => new DraftText($this->title, $this->abstract, MarkdownText::workingBody($this->body)),
         );
+    }
+
+    /** @return Attribute<DraftBase, never> */
+    protected function draftBase(): Attribute
+    {
+        return Accessor::get(fn () => new DraftBase(
+            $this->document_id,
+            $this->base_revision_number,
+        ));
     }
 
     // ----------[ Asserts ]----------

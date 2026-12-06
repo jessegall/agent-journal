@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace App\Processes\Resources;
 
-use App\Processes\Enums\CaptureStatus;
-use App\Processes\Enums\LifecycleStatus;
+use App\Processes\Data\RunStatus;
 use App\Processes\Enums\RunMode;
 use App\Processes\Enums\RunOrigin;
 use App\Processes\Enums\RunRequestIntent;
 use App\Processes\Enums\ShellDialect;
+use App\Processes\Resources\Concerns\IncludesRunStatus;
+use App\Records\Concerns\IncludesRecordMetadata;
+use App\Records\RecordMetadata;
 use App\Shell\Enums\WaitPolicy;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -22,9 +25,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ProcessRunResource extends Resource
 {
+    use IncludesRecordMetadata;
+    use IncludesRunStatus;
+
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
+        #[Hidden]
+        public readonly RunStatus $runStatus,
         public readonly RunMode $mode,
         public readonly RunOrigin $origin,
         public readonly CarbonImmutable|null $watchedAcceptedAt,
@@ -36,8 +42,6 @@ final class ProcessRunResource extends Resource
         public readonly ShellDialect $dialect,
         public readonly string $registryRevision,
         public readonly string $policyRevision,
-        public readonly LifecycleStatus $lifecycle,
-        public readonly CaptureStatus $captureState,
         public readonly string|null $stopReason,
         public readonly string $staleReason,
         public readonly int $updateSequence,
@@ -50,14 +54,12 @@ final class ProcessRunResource extends Resource
         public readonly CarbonImmutable|null $consumedAt,
         public readonly CarbonImmutable|null $heartbeatAt,
         public readonly CarbonImmutable|null $shownAt,
-        public readonly CarbonImmutable|null $startedAt,
         public readonly CarbonImmutable|null $stopRequestedAt,
-        public readonly CarbonImmutable|null $endedAt,
         public readonly RunRequestIntent $requestIntent,
         public readonly string|null $responsibleType,
         #[Ulid]
         public readonly string|null $responsibleId,
-        public readonly CarbonImmutable|null $createdAt,
-        public readonly CarbonImmutable|null $updatedAt,
+        #[Hidden]
+        public readonly RecordMetadata $recordMetadata,
     ) {}
 }

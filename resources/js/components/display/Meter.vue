@@ -16,7 +16,7 @@ const props = withDefaults(
         label: string;
         valueText?: string;
         progress?: boolean;
-        tone?: "brand" | "progress";
+        tone?: "brand" | "progress" | "warn" | "danger";
     }>(),
     { max: 100, unit: undefined, size: "sm", width: 56, fluid: false },
 );
@@ -55,6 +55,6 @@ const fillTone = computed(() => props.tone ?? defaultTone.value);
         ]"
         :style="widthStyle"
     >
-        <span class="block h-full" :class="fillTone === 'progress' ? 'bg-progress' : 'bg-brand'" :style="{ width: `${share}%` }" />
+        <span class="block h-full" :class="{ brand: 'bg-brand', progress: 'bg-progress', warn: 'bg-tone-warn', danger: 'bg-danger' }[fillTone]" :style="{ width: `${share}%` }" />
     </span>
 </template>

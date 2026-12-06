@@ -9,11 +9,14 @@ use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\AuthoredModel;
 use App\Records\Contracts\Numbered;
 use App\States\Data\StackTarget;
+use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\Concerns\HasNumber;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
+use Domain\Sequences\Data\SequenceStepData;
+use Domain\Sequences\Data\SequenceStepScriptPair;
 use Domain\Sequences\Enums\SequenceRunStatus;
 use Domain\Sequences\Events\SequenceEnded;
 use Domain\Sequences\Events\SequenceStarted;
@@ -23,7 +26,9 @@ use Domain\Sequences\Exceptions\SequenceRunInvalid;
 use Domain\Sequences\Resources\SequenceRunResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Spatie\LaravelData\DataCollection;
 
 /**
  * @property string $id
@@ -32,6 +37,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $sequence_id
  * @property string $name
  * @property non-empty-list<string> $steps
+ * @property DataCollection<int, SequenceStepScriptPair> $step_scripts
+ * @property-read SequenceStepScriptPair $current_step_scripts
  * @property int $current_step
  * @property SequenceRunStatus $status
  * @property string|null $actor_type
@@ -59,6 +66,7 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
     protected $attributes = [
         'current_step' => 1,
         'status' => 'running',
+        'step_scripts' => '[]',
     ];
 
     /**
@@ -70,6 +78,7 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
     {
         return [
             'steps' => 'array',
+            'step_scripts' => DataCollection::class.':'.SequenceStepScriptPair::class,
             'current_step' => 'integer',
             'status' => SequenceRunStatus::class,
         ];
@@ -92,6 +101,29 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
         $run->save();
 
         return $run;
+    }
+
+    public static function createForDefinition(Sequence $sequence): self
+    {
+        $run = new self();
+        $run->copyDefinition($sequence);
+        $run->saveAndAssert();
+
+        return $run;
+    }
+
+    private function copyDefinition(Sequence $sequence): void
+    {
+        $steps = array_map(
+            fn (SequenceStepData $step) => "{$step->title}\nRuns when: {$step->runsWhen}\nDone when: {$step->doneWhen}",
+            $sequence->stepList(),
+        );
+        self::assertInstructions($steps);
+
+        $this->sequence_id = $sequence->id;
+        $this->name = $sequence->name;
+        $this->steps = $steps;
+        $this->step_scripts = $sequence->step_scripts;
     }
 
     // ----------[ Mutations ]----------
@@ -161,6 +193,14 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
     public function currentStep(): string
     {
         return self::resolveStepAt($this->steps, $this->current_step);
+    }
+
+    // ----------[ Accessors ]----------
+
+    /** @return Attribute<SequenceStepScriptPair, never> */
+    protected function currentStepScripts(): Attribute
+    {
+        return Accessor::get(fn () => $this->step_scripts[$this->current_step - 1] ?? SequenceStepScriptPair::none());
     }
 
     // ----------[ Relations ]----------

@@ -78,7 +78,7 @@ final readonly class PlanReviewView
         $planResource = $plan->asResource();
 
         $phaseCount = $plan->phases()->count();
-        $progress = $plan->progress;
+        $progress = $planResource->progress;
 
         return PlanWorkPreviewData::from([
             'canAssign' => $canEdit && ! $planResource->status->hasEnded(),

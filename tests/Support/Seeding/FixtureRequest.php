@@ -15,7 +15,6 @@ use App\Agents\AgentContext;
 use App\Agents\Contracts\HookInput;
 use App\Agents\Inputs\StopRequested;
 use App\Agents\SignedCall;
-use App\Bus\OutsideCommandAllowance;
 use App\Drivers\Hooks\DriverCapability;
 use App\Drivers\Hooks\DriverReplyShape;
 use App\Drivers\Hooks\Enums\ToolAllowance;
@@ -28,6 +27,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Contracts\Foundation\Application;
+use Tests\Support\Bus\CommandAllowance;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 use Tests\Support\TestStartAuthority;
 use Throwable;
@@ -70,7 +70,7 @@ final class FixtureRequest
 
         $this->during(
             fn () => $this->bindAgent($target, $callId),
-            fn () => $this->app->make(OutsideCommandAllowance::class)->forbidDuring(
+            fn () => $this->app->make(CommandAllowance::class)->forbidDuring(
                 fn () => $this->app->make(AgentStateMachine::class)->reply(
                     $input,
                     $capabilities,

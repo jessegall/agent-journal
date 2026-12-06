@@ -108,7 +108,7 @@ final readonly class RuleProposalApprover
     {
         $revisions = $this->projectRules->activeRevisions();
         $active = array_map(fn (RuleRevision $revision) => $revision->payload, $revisions);
-        $others = array_values(array_filter($active, fn (ShellRule $other) => ! $other->isSameRuleAs($rule)));
+        $others = collect($active)->reject(fn (ShellRule $other) => $other->isSameRuleAs($rule))->values()->all();
 
         try {
             $this->rules->withRules(...[...$others, $rule]);

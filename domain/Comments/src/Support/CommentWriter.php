@@ -10,15 +10,15 @@ use App\Records\Contracts\RecordRepository;
 use App\Records\Exceptions\TargetHasNoText;
 use App\Records\Reads\Contracts\TextContent;
 use App\Support\Data\RecordIdentity;
-use App\Support\Exceptions\SubmissionKeyConflict;
 use App\Support\MarkdownText;
 use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Text\Dtos\TextRange;
 use Domain\Comments\Enums\WholeRecord;
 use Domain\Comments\Exceptions\TargetNotCommentable;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Models\CommentAnchor;
 use Domain\Comments\Resolvers\CommentResolver;
+use Domain\Comments\Support\Exceptions\SubmissionKeyConflict;
+use Domain\Comments\Support\Text\Dtos\TextRange;
 use Illuminate\Database\Eloquent\Model;
 
 /**

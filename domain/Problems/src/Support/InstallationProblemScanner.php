@@ -9,7 +9,7 @@ use App\Installation\Dtos\InstallationService;
 use App\Installation\Enums\InstallationFaultCode;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Problems\Data\ProblemObservation;
-use Domain\Problems\Data\ProblemSubject;
+use Domain\Problems\Data\ProblemTarget;
 use Domain\Problems\Dtos\ProblemCheck;
 use Domain\Problems\Enums\ProblemReason;
 use Domain\Problems\Enums\ProblemSeverity;
@@ -44,16 +44,16 @@ final readonly class InstallationProblemScanner
     }
 
     /**
-     * @return iterable<ProblemSubject>
+     * @return iterable<ProblemTarget>
      */
     public function candidates(ProblemScanContext $scan): iterable
     {
         $subjects = array_map(
-            fn (InstallationService $service) => new ProblemSubject(ProblemType::InstallationService, $service->name),
+            fn (InstallationService $service) => new ProblemTarget(ProblemType::InstallationService, $service->name),
             $scan->installation->givenUp(),
         );
 
-        $keys = array_map(fn (ProblemSubject $subject) => $subject->key(), $subjects);
+        $keys = array_map(fn (ProblemTarget $subject) => $subject->key(), $subjects);
 
         $active = $this->active($keys);
 
@@ -64,12 +64,12 @@ final readonly class InstallationProblemScanner
         }
     }
 
-    public function lockSubject(ProblemSubject $subject, ProblemScanContext $scan): ProblemCheck
+    public function lockSubject(ProblemTarget $subject, ProblemScanContext $scan): ProblemCheck
     {
         return $this->check($subject, $scan);
     }
 
-    private function check(ProblemSubject $subject, ProblemScanContext $scan): ProblemCheck
+    private function check(ProblemTarget $subject, ProblemScanContext $scan): ProblemCheck
     {
         $snapshot = $scan->installation;
 
@@ -99,7 +99,7 @@ final readonly class InstallationProblemScanner
     }
 
     private function observation(
-        ProblemSubject $subject,
+        ProblemTarget $subject,
         string $name,
         InstallationFailure $failure,
     ): ProblemObservation {

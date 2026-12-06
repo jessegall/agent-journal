@@ -54,25 +54,12 @@ final class ShareAuditResolver extends PageDataResolver implements ScrollPageRes
 
     private function auditPage(Share $share, string|null $after): ShareAuditPage
     {
-        $found = array_values(ShareAuditSubject::pageFor($share, $after, self::ITEMS)->many()->resolve()->all());
-        $items = array_slice($found, 0, self::ITEMS);
+        $found = ShareAuditSubject::pageFor($share, $after, self::ITEMS)->many()->resolve()->values();
+        $items = $found->take(self::ITEMS);
 
-        $auditEntries = array_map(fn (ShareAudit $audit) => $audit->entry, $items);
-        $nextAfter = $this->nextAfter($found, $items);
+        $auditEntries = [...$items->map(fn (ShareAudit $audit) => $audit->entry)];
+        $nextAfter = count($found) > self::ITEMS ? $items->last()?->id : null;
 
         return ShareAuditPage::of($share, $auditEntries, $nextAfter);
-    }
-
-    /**
-     * @param  list<ShareAudit>  $found
-     * @param  list<ShareAudit>  $items
-     */
-    private function nextAfter(array $found, array $items): string|null
-    {
-        if (count($found) <= self::ITEMS) {
-            return null;
-        }
-
-        return array_last($items)?->id;
     }
 }

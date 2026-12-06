@@ -13,7 +13,7 @@ use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Problems\Data\ProblemObservation;
-use Domain\Problems\Data\ProblemSubject;
+use Domain\Problems\Data\ProblemTarget;
 use Domain\Problems\Enums\ProblemSeverity;
 use Domain\Problems\Enums\ProblemStatus;
 use Domain\Problems\Enums\ProblemTransitionType;
@@ -23,6 +23,7 @@ use Domain\Problems\Exceptions\ProblemRefused;
 use Domain\Problems\Resources\ProblemResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use PhpOption\Option;
 
@@ -43,6 +44,7 @@ use PhpOption\Option;
  * @property string|null $recipient_id
  * @property string|null $inbox_id
  * @property-read string|null $handoff_message
+ * @property-read Collection<int, ProblemIgnore> $ignores
  * @property string|null $handoff_request_id
  * @property int|null $handoff_version
  * @property CarbonImmutable|null $created_at
@@ -265,7 +267,7 @@ final class Problem extends JournalModel implements RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function activeFor(Builder $query, ProblemSubject $subject): void
+    protected function activeFor(Builder $query, ProblemTarget $subject): void
     {
         $query->where('active_key', $subject->key());
     }
@@ -334,6 +336,17 @@ final class Problem extends JournalModel implements RootModel
     protected function hiddenFrom(Builder $query, ActorReference $owner): void
     {
         $query->whereHas('ignores', fn (Builder $ignore) => $ignore->madeBy($owner)->onTheProblemsDigest());
+    }
+
+    /**
+     * Matches and loads the actor's ignores, including those on older fingerprints.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withIgnoresBy(Builder $query, ActorReference $owner): void
+    {
+        $query->withWhereHas('ignores', static fn (Builder|HasMany $ignore) => $ignore->byActor($owner));
     }
 
     /**

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import { listPageLayout } from "@shared/listPageTesting";
+import { listPageLayout } from "@layouts/listPage.fixture";
 import Accounts from "./Index.vue";
 import AccountReader from "./partials/AccountReader.vue";
 import type { AccountSummaryData } from "@generated/types/accounts";

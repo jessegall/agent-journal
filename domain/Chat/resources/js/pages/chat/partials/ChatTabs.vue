@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useChatReload } from "../../../composables/useChatReload";
 import TabCount from "@components/tabs/TabCount.vue";
 import Button from "@components/button/Button.vue";
 import DriverMark from "@components/icon/DriverMark.vue";
@@ -9,6 +10,7 @@ import IconButton from "@components/button/IconButton.vue";
 import Menu from "@components/menu/Menu.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import MenuSkeleton from "@components/menu/MenuSkeleton.vue";
+import RenameDialog from "@components/dialog/RenameDialog.vue";
 import Toast from "@components/feedback/Toast.vue";
 import { useAppContext } from "@shared/appContext";
 import { load } from "@shared/loaders";
@@ -21,7 +23,7 @@ import ConversationMenu from "./ConversationMenu.vue";
 import { onChatChoiceRequest, onNewChatRequest } from "../../../composables/useChatBarRequests";
 import { chooseChat } from "../../../chatChoice";
 import { router, useProp } from "@inertiajs/vue3";
-import { newChat } from "@generated/routes/chat";
+import { newChat, rename } from "@generated/routes/chat";
 
 /**
  * The open chats in Home's one chat bar, so the user moves between several agents: each tab shows the agent, its state
@@ -33,8 +35,10 @@ const props = defineProps<{
     // The chats that have a column side by side, which their tabs underline.
 }>();
 
+const reload = useChatReload();
 const { viewer } = useAppContext();
 const viewerId = viewer.value.id ?? "guest";
+const renaming = ref(false);
 const openChats = useOpenChats(viewerId);
 
 const { value: openSummaries } = useProp<AgentOptionData[]>("chatTabAgents");
@@ -44,12 +48,17 @@ const tabs = computed(() => openChats.chats.agentIds.flatMap((id) => {
     return agent === undefined ? [] : [agent];
 }));
 
+const selectedChat = computed(() => {
+    const agent = tabAgents.value.find(item => item.id === props.selectedAgentId);
+    return agent?.inboxId ? { id: agent.inboxId, name: agent.chatName ?? agent.name } : null;
+});
+
 function readTabs(): void {
-    router.reload({
+    reload({
         only: ["chatTabAgents"],
         data: { tabAgents: openChats.chats.agentIds.slice(0, 20) },
-        preserveUrl: true,
-        preserveErrors: true,
+
+
     });
 }
 
@@ -152,7 +161,7 @@ onChatChoiceRequest(chooseById);
 
 async function close(agent: AgentOptionData): Promise<void> {
     const position = tabs.value.indexOf(agent);
-    openChats.close(agent.id, agent.name);
+    openChats.close(agent.id, agent.chatName ?? agent.name);
     const neighbour = tabs.value[Math.min(position, tabs.value.length - 1)];
 
     if (agent.id === props.selectedAgentId) {
@@ -217,13 +226,13 @@ onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
                         strip
                         closable
                         :value="agent.id"
-                        :label="agent.name"
+                        :label="agent.chatName ?? agent.name"
                         :id="tabId(agent)"
                         :data-chat-tab="agent.id"
                         class="flex min-w-0 items-center gap-1.5 whitespace-nowrap"
                     >
                         <DriverMark :driver="driverOf(agent) ?? ''" :size="12" :state="agentStateOf(agent)" />
-                        <span class="min-w-0 truncate">{{ agent.name }}</span>
+                        <span class="min-w-0 truncate">{{ agent.chatName ?? agent.name }}</span>
                         <template v-if="agent.unreadCount > 0">
                             <TabCount :count="agent.unreadCount" :aria-label="`${agent.unreadCount} unread`" />
                         </template>
@@ -232,7 +241,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
                                 icon="close"
                                 size="xs"
                                 :tooltip="false"
-                                :label="`Close the tab of ${agent.name}`"
+                                :label="`Close the tab of ${agent.chatName ?? agent.name}`"
                                 class="opacity-0 group-hover/tab:opacity-100 focus-visible:opacity-100"
                                 :data-close-tab="agent.id"
                                 @click="closeCurrent()"
@@ -269,7 +278,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
                             <template #leading>
                                 <DriverMark :driver="driverOf(agent) ?? ''" :size="12" :state="agentStateOf(agent)" />
                             </template>
-                            {{ agent.name }}
+                            {{ agent.chatName ?? agent.name }}
                         </MenuItem>
                     </template>
                     <template v-if="isReadingFolded">
@@ -283,6 +292,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
                     </template>
                 </Menu>
             </template>
+            <IconButton v-if="selectedChat && viewer.type === 'owner'" icon="pencil" label="Rename chat"
+                @click="renaming = true" />
             <ConversationMenu
                 :agents="tabs"
                 :selected-agent-id="selectedAgentId"
@@ -290,6 +301,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", openOnShortcut));
                 @new-chat="openNewChat"
             />
         </span>
+        <RenameDialog v-if="renaming && selectedChat" :open="true" title="Rename chat" :name="selectedChat.name"
+            :url="rename.url(selectedChat.id)" :maximum="120" @close="renaming = false" />
         <!-- The bar is a size container, which would hold the toast above the page; it shows over the page instead. -->
         <Teleport to="body">
             <template v-if="openChats.closed.value">

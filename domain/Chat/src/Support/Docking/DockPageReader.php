@@ -131,7 +131,7 @@ final readonly class DockPageReader
 
         return DockListData::from([
             'inboxId' => $inbox->id,
-            'entries' => array_values($listed->all()),
+            'entries' => [...$listed],
             'hasMore' => $entries->count() > $limit,
         ]);
     }

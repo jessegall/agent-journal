@@ -6,6 +6,8 @@ namespace App\Docker;
 
 use App\Docker\Contracts\DockerApi;
 use App\Docker\Contracts\DockerImage;
+use App\Docker\Data\ContainerUsage;
+use App\Docker\Data\MachineCapacity;
 use App\Docker\Dtos\ContainerInspection;
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\ContainerSummary;
@@ -92,6 +94,16 @@ final readonly class LoggingDockerApi implements DockerApi
     public function removeStopped(string $containerId): void
     {
         $this->logged('remove stopped container', $containerId, fn () => $this->docker->removeStopped($containerId));
+    }
+
+    public function containerUsage(string $containerId): ContainerUsage
+    {
+        return $this->logged('read container usage', $containerId, fn () => $this->docker->containerUsage($containerId));
+    }
+
+    public function machineCapacity(): MachineCapacity
+    {
+        return $this->logged('read capacity', 'daemon', $this->docker->machineCapacity(...));
     }
 
     public function daemonId(): string

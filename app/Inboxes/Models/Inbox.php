@@ -13,6 +13,7 @@ use App\Inboxes\Events\InboxMessageNumberTaken;
 use App\Inboxes\Events\InboxNameBound;
 use App\Inboxes\Events\InboxOpened;
 use App\Inboxes\Events\InboxRemovalRequested;
+use App\Inboxes\Events\InboxRenamed;
 use App\Inboxes\Resources\InboxResource;
 use App\Mcp\Concerns\Linkable;
 use App\Support\Assign\AssigneeIdentity;
@@ -103,6 +104,14 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox, RootM
         $this->name = $name;
         $this->saveAndAssert();
         $this->raise(new InboxNameBound($this->id, $name));
+    }
+
+    /** Changes the displayed label of this inbox. */
+    public function rename(string $label): void
+    {
+        $this->label = $label;
+        $this->saveAndAssert();
+        $this->raise(new InboxRenamed($this->id));
     }
 
     /**
@@ -198,6 +207,15 @@ final class Inbox extends JournalModel implements Assignee, LabelledInbox, RootM
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withMemberCount(Builder $query, int $count): void
+    {
+        $query->whereHas('members', fn (Builder $members) => $members->active(), '=', $count);
+    }
 
     /**
      * @param  Builder<self>  $query

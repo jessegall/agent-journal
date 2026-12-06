@@ -50,7 +50,10 @@ final class ProblemChange extends JournalModel
      */
     public static function recordTransition(ProblemTransition $transition): self
     {
-        return self::create((int) self::query()->max('sequence') + 1, $transition);
+        $change = new self();
+        $sequence = (int) $change->newQuery()->max('sequence') + 1;
+
+        return $change->record($sequence, $transition);
     }
 
     /**
@@ -58,14 +61,18 @@ final class ProblemChange extends JournalModel
      */
     public static function create(int $sequence, ProblemTransition $transition): self
     {
-        $change = new self();
-        $change->sequence = $sequence;
-        $change->problem_id = $transition->problemId;
-        $change->transition = $transition->type;
-        $change->label = self::labelWithin($transition->label);
-        $change->save();
+        return new self()->record($sequence, $transition);
+    }
 
-        return $change;
+    private function record(int $sequence, ProblemTransition $transition): self
+    {
+        $this->sequence = $sequence;
+        $this->problem_id = $transition->problemId;
+        $this->transition = $transition->type;
+        $this->label = self::labelWithin($transition->label);
+        $this->save();
+
+        return $this;
     }
 
     // ----------[ Getters ]----------

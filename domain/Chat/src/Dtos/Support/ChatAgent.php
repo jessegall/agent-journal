@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Dtos\Support;
 
-use App\Agents\Enums\AgentAction;
+use App\Agents\Data\AgentSessionDisplay;
 use App\Agents\Enums\AgentPresence;
 use App\Drivers\DriverKey;
 use App\Profiles\ProfileKey;
-use App\Support\AgentStatus;
 use App\Support\Assign\AssigneeIdentity;
+use Domain\Chat\Enums\AgentAction;
+use Domain\Chat\Support\AgentStatus;
 
 /**
  * One agent as its views show it: whether it is retired or runs a session, the driver, model and effort that
@@ -27,13 +28,10 @@ final readonly class ChatAgent
         public AssigneeIdentity $assignee,
         public bool $isRetired,
         public AgentPresence $presence,
-        public string|null $sessionId,
+        public AgentSessionDisplay $sessionDetails,
         public array $actions,
         public AgentStatus $status,
         public DriverKey|null $sessionDriver = null,
-        public string|null $sessionDriverLabel = null,
-        public string|null $sessionModel = null,
-        public string|null $sessionEffort = null,
         public bool $canDispatch = false,
         public bool $canDispatchNative = false,
     ) {}

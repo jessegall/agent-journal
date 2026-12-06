@@ -89,7 +89,7 @@ final class ChatMarkRegistry
         $keys = $this->factories->keys();
         $matching = array_values(array_filter($keys, fn (string $key) => $this->reflectors->is($event, $key)));
 
-        return array_values(array_filter($matching, fn (string $key) => ! $this->hasNearerThan($key, $matching)));
+        return array_values(collect($matching)->reject(fn (string $key) => $this->hasNearerThan($key, $matching))->all());
     }
 
     /**

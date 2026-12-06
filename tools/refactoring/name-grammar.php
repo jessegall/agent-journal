@@ -157,16 +157,13 @@ function verbsOf(array $names, bool $shouldIncludeActionClasses): array
         $isActionClass = $shouldIncludeActionClasses && $declared->role === 'action' && $declared->declarationType === 'class';
 
         if (! $isTest && ($isCommand || $isActionClass)) {
-            $verbs[firstWordOf($declared->name)] = true;
+            $verbs[$declared->firstWord()] = true;
         }
     }
 
     unset($verbs['']);
 
-    return [
-        ...$verbs,
-        ...inflectedVerbsOf($names),
-    ];
+    return $verbs;
 }
 
 /**
@@ -181,7 +178,7 @@ function inflectedVerbsOf(array $names): array
     $verbs = [];
 
     foreach ($names as $declared) {
-        foreach (wordsOf($declared->name) as $word) {
+        foreach ($declared->words() as $word) {
             if (preg_match('/^(\w{2,}?)(e?d|ing)$/', $word, $match) === 1) {
                 $verbs[$match[1]] = true;
                 $verbs[$match[1].'e'] = true;
@@ -195,8 +192,8 @@ function inflectedVerbsOf(array $names): array
 }
 
 /**
- * The words the grammar learns from the whole code: its verbs, nouns, events and type names. A scan of the whole code
- * writes it to a file, and a scan of a few files (the staged ones) reads it from there, so they judge alike.
+ * The words the grammar learns from the whole code: its verbs, nouns, events and type names. The full scan
+ * also writes it to a file.
  */
 final readonly class NameVocabulary
 {
@@ -223,23 +220,16 @@ final readonly class NameVocabulary
     public static function of(array $names): self
     {
         $types = array_filter($names, fn (DeclaredName $declared) => $declared->declarationType === 'class');
+        $inflected = inflectedVerbsOf($names);
 
         return new self(
-            verbsOf($names, shouldIncludeActionClasses: true),
-            verbsOf($names, shouldIncludeActionClasses: false),
+            [...verbsOf($names, shouldIncludeActionClasses: true), ...$inflected],
+            [...verbsOf($names, shouldIncludeActionClasses: false), ...$inflected],
             nounsOf($names),
             sharedActionWordsOf($names),
             happeningsOf($names),
             array_fill_keys(array_map(fn (DeclaredName $declared) => $declared->name, $types), true),
         );
-    }
-
-    public static function fromFile(string $path): self
-    {
-        $words = json_decode((string) file_get_contents($path), true, 4, JSON_THROW_ON_ERROR);
-        $set = fn (string $key) => array_fill_keys($words[$key], true);
-
-        return new self($set('verbs'), $set('commandVerbs'), $set('nouns'), $set('sharedVerbs'), $set('happenings'), $set('typeNames'));
     }
 
     public function writeTo(string $path): void
@@ -310,7 +300,7 @@ function forbiddenWordFault(DeclaredName $declared, array $forbidden, array $all
         return null;
     }
 
-    $nameWords = wordsOf($declared->name);
+    $nameWords = $declared->words();
 
     if (! array_any($nameWords, fn (string $word) => isset($forbidden[$word]))) {
         return null;
@@ -350,7 +340,7 @@ function betterVerbFault(DeclaredName $declared, array $betterVerbs): string|nul
         return null;
     }
 
-    $first = firstWordOf($declared->name);
+    $first = $declared->firstWord();
 
     if (isset($betterVerbs[$first])) {
         return "its verb {$first}: {$betterVerbs[$first]}";
@@ -369,7 +359,7 @@ function betterVerbFault(DeclaredName $declared, array $betterVerbs): string|nul
  */
 function purposeFault(DeclaredName $declared, array $verbs, array $nouns): string|null
 {
-    $words = wordsOf($declared->name);
+    $words = $declared->words();
     $first = $words[0] ?? '';
     $isFunction = in_array($declared->declarationType, ['method', 'function'], true);
 
@@ -413,7 +403,7 @@ function purposeFault(DeclaredName $declared, array $verbs, array $nouns): strin
  */
 function actionClassFault(DeclaredName $declared, array $commandVerbs, array $nouns, array $sharedVerbs): string|null
 {
-    $first = firstWordOf($declared->name);
+    $first = $declared->firstWord();
     $isNoun = ! isset($commandVerbs[$first]) && ! isset($sharedVerbs[$first])
         && (isset($nouns[$first]) || isset($nouns[rtrim($first, 's')]));
 
@@ -439,7 +429,7 @@ function sharedActionWordsOf(array $names): array
         $isInActionFolder = preg_match(ACTION_FOLDERS, $declared->location) === 1 && ! str_ends_with($declared->name, 'Test');
 
         if ($declared->declarationType === 'class' && $isInActionFolder) {
-            $first = firstWordOf($declared->name);
+            $first = $declared->firstWord();
             $counts[$first] = ($counts[$first] ?? 0) + 1;
         }
     }
@@ -459,7 +449,7 @@ function nounsOf(array $names): array
 
     foreach ($names as $declared) {
         if (in_array($declared->declarationType, ['class', 'interface', 'enum', 'trait', 'type', 'component'], true)) {
-            $words = wordsOf($declared->name);
+            $words = $declared->words();
             $nouns[(string) end($words)] = true;
         }
     }
@@ -474,7 +464,7 @@ function nounsOf(array $names): array
 function eventFault(DeclaredName $declared): string|null
 {
     $isEvent = $declared->role === 'event';
-    $saysWhatHappened = array_any(array_slice(wordsOf($declared->name), 1), fn (string $word) => preg_match(PAST_FORM, $word) === 1);
+    $saysWhatHappened = array_any(array_slice($declared->words(), 1), fn (string $word) => preg_match(PAST_FORM, $word) === 1);
 
     if ($isEvent && ! $saysWhatHappened) {
         return 'an event says what happened, and no word of it is a past form';
@@ -491,8 +481,8 @@ function eventFault(DeclaredName $declared): string|null
  */
 function stateFault(DeclaredName $declared, array $happenings): string|null
 {
-    $first = firstWordOf($declared->name);
-    $subject = implode(' ', array_slice(wordsOf($declared->name), 0, -1));
+    $first = $declared->firstWord();
+    $subject = implode(' ', array_slice($declared->words(), 0, -1));
     $namesEventSubject = array_any(array_keys($happenings), fn (string $event) => str_starts_with($event, "{$subject} "));
 
     if ($declared->role === 'state' && str_ends_with($first, 'ing') && ! $namesEventSubject) {
@@ -516,7 +506,7 @@ function resolverFault(DeclaredName $declared): string|null
         return null;
     }
 
-    $first = firstWordOf($declared->name);
+    $first = $declared->firstWord();
     $stateWords = [
         'shown',
         'chosen',
@@ -548,7 +538,7 @@ function participleOrderFault(DeclaredName $declared, array $verbs, array $nouns
         return null;
     }
 
-    $words = wordsOf($declared->name);
+    $words = $declared->words();
     [$verb, $participle] = [
         $words[0] ?? '',
         $words[1] ?? '',
@@ -606,7 +596,7 @@ function happeningsOf(array $names): array
 {
     $events = array_filter($names, fn (DeclaredName $declared) => $declared->role === 'event');
 
-    return array_fill_keys(array_map(fn (DeclaredName $declared) => implode(' ', wordsOf($declared->name)), $events), true);
+    return array_fill_keys(array_map(fn (DeclaredName $declared) => implode(' ', $declared->words()), $events), true);
 }
 
 /**
@@ -623,7 +613,7 @@ function isParticiple(string $word, array $verbs): bool
         substr($word, 0, -3),
         preg_replace('/ied$/', 'y', $word),
     ];
-    $isRegular = str_ends_with($word, 'ed') && array_any($stems, fn (string $stem) => $stem !== '' && isset($verbs[$stem]));
+    $isRegular = str_ends_with($word, 'ed') && array_any($stems, fn (string|null $stem) => $stem !== null && $stem !== '' && isset($verbs[$stem]));
 
     return $isRegular || in_array($word, IRREGULAR_PARTICIPLES, true);
 }
@@ -639,7 +629,7 @@ function commandMoodFault(DeclaredName $declared, array $verbs): string|null
         return null;
     }
 
-    $first = firstWordOf($declared->name);
+    $first = $declared->firstWord();
     $stem = in_array($first, QUESTION_WORDS, true) ? null : stemOfThirdPerson($first, $verbs);
 
     if ($stem !== null) {
@@ -662,13 +652,13 @@ function questionFault(DeclaredName $declared, array $verbs): string|null
         return null;
     }
 
-    $first = firstWordOf($declared->name);
+    $first = $declared->firstWord();
 
     $isThirdPerson = stemOfThirdPerson($first, $verbs) !== null || preg_match('/[^s]s$/', $first) === 1;
     // A method that starts with a verb acts and answers whether it did (claim, insertIfMissing): a command, not a question.
     $isCommand = in_array($declared->declarationType, ['method', 'function'], true) && isset($verbs[$first]);
     // boolean() reads a value as a boolean, as string() and integer() read their own types: a typed accessor.
-    $isTypedAccessor = $declared->declarationType === 'method' && wordsOf($declared->name) === ['boolean'];
+    $isTypedAccessor = $declared->declarationType === 'method' && $declared->words() === ['boolean'];
 
     if (in_array($first, QUESTION_WORDS, true) || $isThirdPerson || $isCommand || $isTypedAccessor) {
         return null;
@@ -692,7 +682,7 @@ function pluralTypeFault(DeclaredName $declared): string|null
         return null;
     }
 
-    $words = wordsOf($declared->name);
+    $words = $declared->words();
     $last = strtolower((string) end($words));
     $endsSingular = preg_match('/(ss|us|is)$/', $last) === 1;
     $namesChoices = in_array($last, ['options', 'settings'], true);
@@ -736,7 +726,7 @@ function getterFault(DeclaredName $declared): string|null
         return null;
     }
 
-    $words = wordsOf($declared->name);
+    $words = $declared->words();
 
     if (count($words) > 1 && $words[0] === 'get') {
         return 'named for its answer, never get first';
@@ -760,7 +750,7 @@ function shellFunctionFault(DeclaredName $declared, array $verbs, array $nouns):
         return null;
     }
 
-    $first = firstWordOf($declared->name);
+    $first = $declared->firstWord();
     $isVerb = isset($verbs[$first]) || in_array($first, QUESTION_WORDS, true);
     $isNoun = isset($nouns[$first]) || isset($nouns[rtrim($first, 's')]) || preg_match('/(ed|ing)$/', $first) === 1;
 
@@ -791,11 +781,6 @@ function stemOfThirdPerson(string $word, array $verbs): string|null
     }
 
     return null;
-}
-
-function firstWordOf(string $name): string
-{
-    return wordsOf($name)[0] ?? '';
 }
 
 /**

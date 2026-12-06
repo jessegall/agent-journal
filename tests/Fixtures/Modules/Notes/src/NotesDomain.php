@@ -31,7 +31,7 @@ use App\Skills\Contracts\SkillConditionProvider;
 use App\Skills\Contracts\SkillProvider;
 use App\Skills\Dtos\SkillConditionDefinition;
 use Domain\Rules\RulesDomain;
-use Tests\Fixtures\Modules\Cards\CardsDomain;
+use Tests\Fixtures\Modules\DispatchFixture\DispatchFixtureDomain;
 use Tests\Fixtures\Modules\Notes\Middleware\AuditNote;
 use Tests\Fixtures\Modules\Notes\Middleware\AuditRule;
 use Tests\Fixtures\Modules\Notes\Middleware\RecordAll;
@@ -67,8 +67,8 @@ use Tests\Fixtures\Modules\Notes\Models\NoteSnapshot;
 use Tests\Fixtures\Modules\Notes\Policies\NotePolicy;
 use Tests\Fixtures\Modules\Notes\Policies\NoteWorkPolicy;
 use Tests\Fixtures\Modules\Notes\Resolvers\CollectionChildren;
-use Tests\Fixtures\Modules\Notes\Skills\HasNotesCondition;
 use Tests\Fixtures\Modules\Notes\Skills\HasNoteParameter;
+use Tests\Fixtures\Modules\Notes\Skills\HasNotesCondition;
 use Tests\Fixtures\Modules\Notes\Skills\NotesSkill;
 use Tests\Fixtures\Modules\Notes\Support\NoteAssignmentSource;
 
@@ -98,7 +98,7 @@ final class NotesDomain extends Domain implements
 
     public function requires(): array
     {
-        return [CardsDomain::class, RulesDomain::class];
+        return [DispatchFixtureDomain::class, RulesDomain::class];
     }
 
     public function linkRecords(): array

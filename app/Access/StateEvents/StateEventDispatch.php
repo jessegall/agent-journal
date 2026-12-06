@@ -51,7 +51,7 @@ final readonly class StateEventDispatch
      */
     public function withListening(array $listening): self
     {
-        $waiting = array_filter($listening, fn (StackTarget $target) => ! $this->admits($target));
+        $waiting = collect($listening)->reject(fn (StackTarget $target) => $this->admits($target))->all();
         $unadmitted = array_values($waiting);
 
         return clone ($this, ['listening' => $unadmitted]);

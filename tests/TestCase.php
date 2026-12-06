@@ -7,8 +7,8 @@ namespace Tests;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommittedListenerFailureReporter;
 use App\Bus\Contracts\GuardedCommandBus;
+use App\Bus\Contracts\OuterTransactionOwner;
 use App\Bus\LaravelCommandBus;
-use App\Bus\OuterTransactionOwner;
 use App\Bus\OutsideCommandAllowance;
 use App\Domains\Domain;
 use App\Domains\DomainRegistry;
@@ -42,8 +42,10 @@ use Laravel\Fortify\Features;
 use PDO;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
+use Tests\Support\Bus\CommandAllowance;
 use Tests\Support\Bus\RecordedListenerFailureSink;
 use Tests\Support\Bus\RefusingCommandBus;
+use Tests\Support\Bus\RegisteredOuterTransaction;
 use Tests\Support\Console\PendingAppCommand;
 use Tests\Support\DomainLoadGuard;
 use Tests\Support\Exceptions\BusUsedInUnitTest;
@@ -206,7 +208,8 @@ abstract class TestCase extends BaseTestCase
     protected function setUpTraits(): array
     {
         $this->allowSeedingOutsideCommands();
-        $this->app->make(OuterTransactionOwner::class)->register();
+        $this->app->singleton(RegisteredOuterTransaction::class);
+        $this->app->alias(RegisteredOuterTransaction::class, OuterTransactionOwner::class);
         // One recorder for the whole test, kept when a request of the test forgets the scoped instances.
         $this->listenerFailures = $this->app->make(RecordedListenerFailureSink::class);
         $this->app->bind(CommittedListenerFailureReporter::class, fn () => $this->listenerFailures);
@@ -363,7 +366,7 @@ abstract class TestCase extends BaseTestCase
         $this->app->forgetScopedInstances();
 
         try {
-            return $this->app->make(OutsideCommandAllowance::class)->forbidDuring(
+            return $this->app->make(CommandAllowance::class)->forbidDuring(
                 fn () => parent::call($method, $uri, $parameters, $cookies, $files, $server, $content),
             );
         } finally {
@@ -396,7 +399,7 @@ abstract class TestCase extends BaseTestCase
      */
     public function realArtisan($command, $parameters = []): int
     {
-        return $this->app->make(OutsideCommandAllowance::class)->forbidDuring(
+        return $this->app->make(CommandAllowance::class)->forbidDuring(
             fn () => parent::realArtisan($command, $parameters),
         );
     }

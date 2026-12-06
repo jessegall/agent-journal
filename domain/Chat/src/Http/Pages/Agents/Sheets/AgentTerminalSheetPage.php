@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Pages\Agents\Sheets;
 
 use App\Http\Attributes\Resolver;
-use App\Http\Layouts\Agents\AgentSheetPageLayout;
 use App\Http\Pages\ListPage\Data\PageComponentData;
 use Domain\Chat\Data\AgentTerminalData;
+use Domain\Chat\Http\Layouts\Agents\AgentSheetPageLayout;
 use Domain\Chat\Http\Pages\Chat\HasChatScroll;
 use Domain\Chat\Http\Pages\Chat\Resolvers\AgentTerminalResolver;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;

@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Agents\Resources;
 
+use App\Actors\ActorReference;
+use App\Actors\Concerns\IncludesActorFields;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
@@ -16,12 +19,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class AgentToolCallResource extends Resource
 {
+    use IncludesActorFields;
+
     public function __construct(
         #[Ulid]
         public readonly string $id,
-        public readonly string $actorType,
-        #[Ulid]
-        public readonly string $actorId,
+        #[Hidden]
+        public readonly ActorReference $actor,
         public readonly string $tool,
         public readonly string $arguments,
         #[MapInputName('answer')]

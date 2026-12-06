@@ -26,7 +26,7 @@ import NewChatProjectPicker from "./NewChatProjectPicker.vue";
  * on the chosen account with an optional name, and the start opens the new chat.
  */
 const props = defineProps<{
-    agentName: string;
+    chatName: string;
     profiles: NewChatPage["profiles"];
     defaultProfileKey: NewChatPage["defaultProfileKey"];
     projectChoices: NewChatPage["projectChoices"];
@@ -120,7 +120,7 @@ function start(): void {
     starting.send(
         startAgent.url(),
         {
-            name: title.value.trim() || props.agentName,
+            title: title.value.trim() || null,
             profileKey: profileKey.value,
             driver: chosen.family,
             accountId: chosen.accountId,
@@ -158,7 +158,7 @@ function startFromAnywhere(event: KeyboardEvent): void {
                         v-model="title"
                         class="flex-1 border-transparent hover:border-border"
                         :maxlength="TITLE_MAXIMUM"
-                        :placeholder="agentName"
+                        :placeholder="chatName"
                         :disabled="isStarting"
                         autofocus
                         data-new-chat-title

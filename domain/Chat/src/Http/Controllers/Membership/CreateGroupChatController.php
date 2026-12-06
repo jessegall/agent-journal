@@ -52,7 +52,7 @@ final readonly class CreateGroupChatController
             $userIds,
         );
 
-        $invited = array_filter($users, fn (ActorReference $user) => ! $user->isSameAs($viewer));
+        $invited = collect($users)->reject(fn (ActorReference $user) => $user->isSameAs($viewer))->all();
 
         return array_values($invited);
     }

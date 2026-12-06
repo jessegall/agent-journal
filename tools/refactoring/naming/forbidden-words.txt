@@ -116,10 +116,6 @@ allow:answered with:question
 allow:answered with:questions
 allow:answering with:question
 allow:answering with:questions
-allow:answer tests/Fixtures/Domains/QuestionReminders/
-allow:answers tests/Fixtures/Domains/QuestionReminders/
-allow:answered tests/Fixtures/Domains/QuestionReminders/
-allow:answering tests/Fixtures/Domains/QuestionReminders/
 name:ask	vague: say what is requested or read (a request, a query, a question)
 name:asked	vague: say what was requested
 name:this	vague: a name says which one it means (the current process, the open tab), never "this"

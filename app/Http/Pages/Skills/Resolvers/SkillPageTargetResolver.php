@@ -53,7 +53,7 @@ final class SkillPageTargetResolver extends PageDataResolver
     {
         $accesses = ProfileSkillResolver::accessesTo($key)->resolve();
 
-        return array_map(
+        return [...ProfileResolver::listed(SkillItemBuilder::PROFILES)->many()->resolve()->map(
             function (Profile $profile) use ($accesses) {
                 $resource = $profile->asResource();
 
@@ -61,7 +61,6 @@ final class SkillPageTargetResolver extends PageDataResolver
 
                 return new SkillProfileAccess($resource->key, $resource->label, $access);
             },
-            array_values(ProfileResolver::listed(SkillItemBuilder::PROFILES)->many()->resolve()->all()),
-        );
+        )];
     }
 }

@@ -327,7 +327,10 @@ final readonly class MockInstallation
     private function git(string ...$arguments): string
     {
         $identity = ['-c', 'user.name=Test', '-c', 'user.email=test@journal.test'];
-        $git = new Process(['git', ...$identity, ...$arguments], $this->repository());
+        $git = new Process(['git', ...$identity, ...$arguments], $this->repository(), [
+            'GIT_DIR' => false,
+            'GIT_WORK_TREE' => false,
+        ]);
         $git->mustRun();
 
         return $git->getOutput();

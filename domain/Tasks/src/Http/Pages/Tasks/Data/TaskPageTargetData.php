@@ -82,7 +82,7 @@ final class TaskPageTargetData extends Data
             'label' => "task {$details->number}",
             'planLabel' => $planLabel,
             'holder' => $details->holder->map(AssignmentData::ofHolder(...))->getOrElse(null),
-            'latestRun' => $execution?->runNumber,
+            'latestRun' => $execution?->run->runNumber,
             'runningNow' => self::runningNow($execution),
             'focusedBy' => $execution?->focusedBy->getOrElse(null),
             'blockReason' => $details->status === TaskStatus::Blocked && $details->text instanceof TaskText
@@ -114,6 +114,6 @@ final class TaskPageTargetData extends Data
             return null;
         }
 
-        return TaskRunnerData::from($execution);
+        return TaskRunnerData::from($execution->run);
     }
 }

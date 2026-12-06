@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Shell\Resources;
 
+use App\Actors\ActorReference;
+use App\Actors\Concerns\IncludesAuthorFields;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -15,6 +18,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class RuleProposalRevisionResource extends Resource
 {
+    use IncludesAuthorFields;
+
     public function __construct(
         #[Ulid]
         public readonly string $id,
@@ -22,9 +27,8 @@ final class RuleProposalRevisionResource extends Resource
         public readonly string $ruleProposalId,
         public readonly int $revision,
         public readonly string $evidence,
-        public readonly string $authorType,
-        #[Ulid]
-        public readonly string $authorId,
+        #[Hidden]
+        public readonly ActorReference $author,
         public readonly CarbonImmutable $createdAt,
     ) {}
 }

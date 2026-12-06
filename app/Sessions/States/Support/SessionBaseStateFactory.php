@@ -184,7 +184,7 @@ final readonly class SessionBaseStateFactory
             $bases[$key] = $base ?? $this->baseFrameOfClass($class, $start, $position === 0);
         }
 
-        $work = array_filter($stored, fn (FrameRecord $record) => ! isset($bases[$record->typeKey]));
+        $work = collect($stored)->reject(fn (FrameRecord $record) => isset($bases[$record->typeKey]))->all();
 
         $baseFrames = array_values($bases);
         $workFrames = array_values($work);

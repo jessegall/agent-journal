@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support\EntryPoints;
 
+use App\Drivers\Claude\ClaudeAdapter;
+use App\Drivers\Codex\CodexAdapter;
 use App\Drivers\Contracts\DriverAdapterRegistry as DriverAdapterRegistryContract;
 use App\Drivers\Hooks\Enums\HookEvent;
 use App\Http\Controllers\Hooks\NarrationController;
+use App\Support\Reflection\Reflector;
 use Tests\Support\Entries\JournalHook;
+use Tests\Support\ScanCache\ScanCache;
 
 /**
  * Every moment a driver's hooks reach the journal: each native event of each hook protocol that a HookEvent case
@@ -42,9 +46,23 @@ final readonly class HookEntryList
      */
     public function unknownEvents(): array
     {
-        $unknown = array_filter($this->nativeEvents(), fn (array $event) => HookEvent::tryFrom($event[1]) === null);
+        $settings = [
+            ClaudeAdapter::PROTOCOL => 'app/Drivers/Claude/resources/managed-settings.json',
+            CodexAdapter::PROTOCOL => 'app/Drivers/Codex/resources/hooks.json',
+        ];
+        $unknown = [];
 
-        return array_values(array_map(fn (array $event) => "{$event[0]} {$event[1]}", $unknown));
+        foreach ($settings as $protocol => $path) {
+            $configuration = json_decode((string) file_get_contents(base_path($path)), true, flags: JSON_THROW_ON_ERROR);
+
+            foreach (array_keys($configuration['hooks']) as $event) {
+                if (HookEvent::tryFrom($event) === null) {
+                    $unknown[] = "{$protocol} {$event}";
+                }
+            }
+        }
+
+        return $unknown;
     }
 
     /**
@@ -55,7 +73,9 @@ final readonly class HookEntryList
         $events = [];
 
         foreach ($this->adapters->all() as $adapter) {
-            foreach ($adapter->nativeEvents() as $event) {
+            $path = Reflector::of($adapter)->fileName()->get();
+
+            foreach (ScanCache::findings(new HookCasesScan(), [$path]) as $event) {
                 $events[] = [
                     $adapter->hookProtocol(),
                     $event,

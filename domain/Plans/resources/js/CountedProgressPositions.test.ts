@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { readerPage } from "@shared/listPageTesting";
+import { readerPage } from "@layouts/listPage.fixture";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { reactive } from "vue";

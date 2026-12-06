@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Sequences\Dtos;
 
 use App\Bus\Support\Validation\ValidationOnRead;
+use Domain\Sequences\Data\SequenceStepData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
@@ -21,17 +22,12 @@ use Spatie\LaravelData\Dto;
 final class SequenceEdit extends Dto
 {
     /**
-     * The most characters a sequence's name or a step's text holds.
-     */
-    public const int TEXT_CHARACTER_LIMIT = 255;
-
-    /**
-     * @param  list<SequenceStep>  $steps
+     * @param  list<SequenceStepData>  $steps
      */
     public function __construct(
-        #[Required, Max(self::TEXT_CHARACTER_LIMIT)]
+        #[Required, Max(SequenceStepData::TEXT_CHARACTER_LIMIT)]
         public readonly string $name,
-        #[Present, DataCollectionOf(SequenceStep::class)]
+        #[Present, DataCollectionOf(SequenceStepData::class)]
         public readonly array $steps,
         #[Nullable, Min(1)]
         public readonly int $version = 0,

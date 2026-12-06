@@ -7,7 +7,7 @@ namespace Domain\Problems\Tests\Machinery;
 use App\Actors\ActorReference;
 use Carbon\CarbonImmutable;
 use Domain\Problems\Data\ProblemObservation;
-use Domain\Problems\Data\ProblemSubject;
+use Domain\Problems\Data\ProblemTarget;
 use Domain\Problems\Dtos\ProblemTransition;
 use Domain\Problems\Enums\ProblemReason;
 use Domain\Problems\Enums\ProblemSeverity;
@@ -101,12 +101,12 @@ final class ProblemModelsTest extends TestCase
     public function test_the_finders_read_the_record_under_a_lock(): void
     {
         $problem = Problem::create($this->observation());
-        $subject = new ProblemSubject(ProblemType::InstallationService, self::HOST);
+        $subject = new ProblemTarget(ProblemType::InstallationService, self::HOST);
 
         [$byId, $active, $none] = DB::transaction(fn () => [
             Problem::locked()->findOrFail($problem->id),
             ProblemResolver::active($subject)->locked()->optional()->resolve()->getOrElse(null),
-            ProblemResolver::active(new ProblemSubject(ProblemType::InstallationService, '01JHOST0000000000000000002'))->locked()->optional()->resolve()->getOrElse(null),
+            ProblemResolver::active(new ProblemTarget(ProblemType::InstallationService, '01JHOST0000000000000000002'))->locked()->optional()->resolve()->getOrElse(null),
         ]);
 
         $this->assertSame([$problem->id, $problem->id, null], [$byId->id, $active?->id, $none]);
@@ -157,7 +157,7 @@ final class ProblemModelsTest extends TestCase
         string|null $release = null,
     ): ProblemObservation {
         return new ProblemObservation(
-            new ProblemSubject($type, self::HOST),
+            new ProblemTarget($type, self::HOST),
             ProblemSeverity::Error,
             'Host mac-1.home',
             CarbonImmutable::parse($since),

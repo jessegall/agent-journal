@@ -46,10 +46,7 @@ final readonly class ShareCandidateReader
      */
     public function notSharedYet(array $approvedLinkIds): array
     {
-        $linked = array_filter(
-            $this->linked,
-            fn (ShareLinkedCandidate $candidate) => ! $candidate->isApprovedAmong($approvedLinkIds),
-        );
+        $linked = collect($this->linked)->reject(fn (ShareLinkedCandidate $candidate) => $candidate->isApprovedAmong($approvedLinkIds))->all();
 
         return array_values($linked);
     }

@@ -11,7 +11,7 @@ import Spinner from "@components/feedback/Spinner.vue";
  */
 const props = withDefaults(
     defineProps<{
-        variant?: "ghost" | "bordered" | "primary" | "quiet-to-primary" | "danger" | "icon" | "word" | "bare";
+        variant?: "ghost" | "bordered" | "primary" | "quiet-to-primary" | "danger" | "danger-solid" | "icon" | "word" | "bare";
         size?: "sm" | "md" | "small" | "normal" | "large";
         type?: "button" | "submit";
         href?: string | UrlMethodPair;
@@ -51,6 +51,7 @@ const look = computed(() => {
         primary: "border-brand bg-brand text-on-brand hover:brightness-112",
         quiet: "border-border-2 text-text-3 hover:bg-hover hover:text-text",
         danger: "border-[color-mix(in_srgb,var(--danger)_55%,var(--border-2))] text-danger hover:bg-[color-mix(in_srgb,var(--danger)_12%,transparent)]",
+        "danger-solid": "border-danger bg-danger text-on-danger hover:brightness-112",
         icon: "size-6 justify-center border-transparent p-0 text-text-3 hover:bg-[color-mix(in_srgb,var(--border-3)_70%,transparent)] hover:text-text",
         word: "h-5 border-transparent px-1 text-badge text-text-3 hover:text-text",
         bare: "",

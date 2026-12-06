@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Access\Dtos;
 
 use App\Actors\ActorReference;
-use App\Data\Attributes\Rules\ExternalId;
+use App\Processes\Concerns\IncludesAdmittedRunPlan;
 use App\Processes\Data\ExecutionPlan;
+use App\Processes\Dtos\Support\AdmittedRunPlan;
 use App\Processes\Enums\RunMode;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -17,23 +19,19 @@ use Spatie\LaravelData\Dto;
  */
 final class AdmittedRun extends Dto
 {
+    use IncludesAdmittedRunPlan;
+
     /**
      * @param  list<string>  $bindings  the rule, contract and script references the admission relied on
      */
     private function __construct(
-        #[ExternalId('the caller')]
-        public readonly string $admissionId,
-        public readonly RunMode $mode,
-        public readonly ExecutionPlan $plan,
-        public readonly string $sourceDigest,
+        #[Hidden]
+        public readonly AdmittedRunPlan $admission,
         public readonly string $contextDigest,
-        public readonly string $registryRevision,
-        public readonly string $policyRevision,
         public readonly array $bindings,
         public readonly ActorReference $actor,
         public readonly string $eventKey,
         public readonly string $source,
-        public readonly string $workingFolder,
     ) {}
 
     /**
@@ -55,18 +53,20 @@ final class AdmittedRun extends Dto
         string $workingFolder,
     ): self {
         return new self(
-            $admissionId,
-            RunMode::Normal,
-            $plan,
-            $sourceDigest,
+            new AdmittedRunPlan(
+                $admissionId,
+                RunMode::Normal,
+                $plan,
+                $sourceDigest,
+                $registryRevision,
+                $policyRevision,
+                $workingFolder,
+            ),
             $contextDigest,
-            $registryRevision,
-            $policyRevision,
             $bindings,
             $actor,
             $eventKey,
             $source,
-            $workingFolder,
         );
     }
 
@@ -89,18 +89,20 @@ final class AdmittedRun extends Dto
         string $workingFolder,
     ): self {
         return new self(
-            $admissionId,
-            RunMode::Evidence,
-            $plan,
-            $sourceDigest,
+            new AdmittedRunPlan(
+                $admissionId,
+                RunMode::Evidence,
+                $plan,
+                $sourceDigest,
+                $registryRevision,
+                $policyRevision,
+                $workingFolder,
+            ),
             $contextDigest,
-            $registryRevision,
-            $policyRevision,
             $bindings,
             $actor,
             $eventKey,
             $source,
-            $workingFolder,
         );
     }
 }
