@@ -28,6 +28,9 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<RunOutcome>
+ *
+ * @method static ScopedRecords<RunOutcome, RunOutcomeResolver<RunOutcome> & RecordResolver<RunOutcome>, RunOutcomeResolver<Option<RunOutcome>> & OptionResolver<RunOutcome>, RunOutcomeResolver<Collection<int, RunOutcome>> & CollectionResolver<RunOutcome>, RunOutcomeResolver<LengthAwarePaginator<int, RunOutcome>> & PaginatorResolver<RunOutcome>> forRun(ProcessRun $run)
+ * @method static ScopedRecords<RunOutcome, RunOutcomeResolver<RunOutcome> & RecordResolver<RunOutcome>, RunOutcomeResolver<Option<RunOutcome>> & OptionResolver<RunOutcome>, RunOutcomeResolver<Collection<int, RunOutcome>> & CollectionResolver<RunOutcome>, RunOutcomeResolver<LengthAwarePaginator<int, RunOutcome>> & PaginatorResolver<RunOutcome>> forAttempt(string $attemptId)
  */
 class RunOutcomeResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -41,7 +44,7 @@ class RunOutcomeResolver extends ModelResolver implements ResolvesRecordsContrac
      *
      * @return ScopedRecords<RunOutcome, RunOutcomeResolver<RunOutcome> & RecordResolver<RunOutcome>, RunOutcomeResolver<Option<RunOutcome>> & OptionResolver<RunOutcome>, RunOutcomeResolver<Collection<int, RunOutcome>> & CollectionResolver<RunOutcome>, RunOutcomeResolver<LengthAwarePaginator<int, RunOutcome>> & PaginatorResolver<RunOutcome>>
      */
-    public static function forRun(ProcessRun $run): ScopedRecords
+    protected static function scopeForRun(ProcessRun $run): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofAttempt($run->attempt_id));
     }
@@ -51,7 +54,7 @@ class RunOutcomeResolver extends ModelResolver implements ResolvesRecordsContrac
      *
      * @return ScopedRecords<RunOutcome, RunOutcomeResolver<RunOutcome> & RecordResolver<RunOutcome>, RunOutcomeResolver<Option<RunOutcome>> & OptionResolver<RunOutcome>, RunOutcomeResolver<Collection<int, RunOutcome>> & CollectionResolver<RunOutcome>, RunOutcomeResolver<LengthAwarePaginator<int, RunOutcome>> & PaginatorResolver<RunOutcome>>
      */
-    public static function forAttempt(string $attemptId): ScopedRecords
+    protected static function scopeForAttempt(string $attemptId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofAttempt($attemptId));
     }

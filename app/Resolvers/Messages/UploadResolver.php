@@ -27,6 +27,9 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<Upload>
+ *
+ * @method static ScopedRecords<Upload, UploadResolver<Upload> & RecordResolver<Upload>, UploadResolver<Option<Upload>> & OptionResolver<Upload>, UploadResolver<Collection<int, Upload>> & CollectionResolver<Upload>, UploadResolver<LengthAwarePaginator<int, Upload>> & PaginatorResolver<Upload>> unsentOfActor(list<string> $ids)
+ * @method static ScopedRecords<Upload, UploadResolver<Upload> & RecordResolver<Upload>, UploadResolver<Option<Upload>> & OptionResolver<Upload>, UploadResolver<Collection<int, Upload>> & CollectionResolver<Upload>, UploadResolver<LengthAwarePaginator<int, Upload>> & PaginatorResolver<Upload>> sent(string $uploadId)
  */
 class UploadResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -41,7 +44,7 @@ class UploadResolver extends ModelResolver implements ResolvesRecordsContract
      * @param  list<string>  $ids
      * @return ScopedRecords<Upload, UploadResolver<Upload> & RecordResolver<Upload>, UploadResolver<Option<Upload>> & OptionResolver<Upload>, UploadResolver<Collection<int, Upload>> & CollectionResolver<Upload>, UploadResolver<LengthAwarePaginator<int, Upload>> & PaginatorResolver<Upload>>
      */
-    public static function unsentOfActor(array $ids): ScopedRecords
+    protected static function scopeUnsentOfActor(array $ids): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->unsent());
     }
@@ -51,7 +54,7 @@ class UploadResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Upload, UploadResolver<Upload> & RecordResolver<Upload>, UploadResolver<Option<Upload>> & OptionResolver<Upload>, UploadResolver<Collection<int, Upload>> & CollectionResolver<Upload>, UploadResolver<LengthAwarePaginator<int, Upload>> & PaginatorResolver<Upload>>
      */
-    public static function sent(string $uploadId): ScopedRecords
+    protected static function scopeSent(string $uploadId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->whereKey($uploadId)->sent()->with('message'));
     }

@@ -27,6 +27,7 @@ use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\RecordScope;
 use App\Support\Resolver\Resolver as ResolverContract;
 use App\Support\Resolver\ResolverFactory;
+use App\Support\Resolver\ResolverOptions;
 use Attribute;
 use Closure;
 use Illuminate\Container\Container;
@@ -116,6 +117,7 @@ class Resolver extends AbstractResolver implements ContextualAttribute
         public readonly string|null $route = null,
         public readonly string|null $scope = null,
         public readonly Closure|string|array|null $factory = null,
+        public readonly bool $lock = false,
     ) {}
 
     /**
@@ -157,6 +159,15 @@ class Resolver extends AbstractResolver implements ContextualAttribute
 
         $untyped = ResolverInjectionRefused::notSubjectAndShape($this->parameter->name());
         $type = $this->parameter->type()->getOrThrow($untyped);
+
+        if ($type->namesClass() && Reflector::extendsType($type->name(), ModelResolver::class)) {
+            /**
+             * @var class-string<ModelResolver<mixed>> $subject extendsType has just checked it
+             */
+            $subject = $type->name();
+
+            return $subject::injected(new ResolverOptions($this->lock));
+        }
 
         if ($type->namesClass() && Reflector::extendsType($type->name(), ResolverContract::class)) {
             /**

@@ -27,6 +27,8 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<Plan>
+ *
+ * @method static ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>> structure(string $planId)
  */
 class PlanResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -40,7 +42,7 @@ class PlanResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Plan, PlanResolver<Plan> & RecordResolver<Plan>, PlanResolver<Option<Plan>> & OptionResolver<Plan>, PlanResolver<Collection<int, Plan>> & CollectionResolver<Plan>, PlanResolver<LengthAwarePaginator<int, Plan>> & PaginatorResolver<Plan>>
      */
-    public static function structure(string $planId): ScopedRecords
+    protected static function scopeStructure(string $planId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($planId));
     }

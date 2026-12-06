@@ -28,6 +28,8 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<MessagePin>
+ *
+ * @method static ScopedRecords<MessagePin, MessagePinResolver<MessagePin> & RecordResolver<MessagePin>, MessagePinResolver<Option<MessagePin>> & OptionResolver<MessagePin>, MessagePinResolver<Collection<int, MessagePin>> & CollectionResolver<MessagePin>, MessagePinResolver<LengthAwarePaginator<int, MessagePin>> & PaginatorResolver<MessagePin>> ownedOfMessage(ActorReference $owner, string $inboxId, string $messageId)
  */
 class MessagePinResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -41,7 +43,7 @@ class MessagePinResolver extends ModelResolver implements ResolvesRecordsContrac
      *
      * @return ScopedRecords<MessagePin, MessagePinResolver<MessagePin> & RecordResolver<MessagePin>, MessagePinResolver<Option<MessagePin>> & OptionResolver<MessagePin>, MessagePinResolver<Collection<int, MessagePin>> & CollectionResolver<MessagePin>, MessagePinResolver<LengthAwarePaginator<int, MessagePin>> & PaginatorResolver<MessagePin>>
      */
-    public static function ownedOfMessage(ActorReference $owner, string $inboxId, string $messageId): ScopedRecords
+    protected static function scopeOwnedOfMessage(ActorReference $owner, string $inboxId, string $messageId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($owner)->ofMessage($inboxId, $messageId));
     }

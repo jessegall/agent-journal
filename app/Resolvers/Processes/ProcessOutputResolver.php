@@ -27,6 +27,10 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<ProcessOutput>
+ *
+ * @method static ScopedRecords<ProcessOutput, ProcessOutputResolver<ProcessOutput> & RecordResolver<ProcessOutput>, ProcessOutputResolver<Option<ProcessOutput>> & OptionResolver<ProcessOutput>, ProcessOutputResolver<Collection<int, ProcessOutput>> & CollectionResolver<ProcessOutput>, ProcessOutputResolver<LengthAwarePaginator<int, ProcessOutput>> & PaginatorResolver<ProcessOutput>> ofRun(string $runId)
+ * @method static ScopedRecords<ProcessOutput, ProcessOutputResolver<ProcessOutput> & RecordResolver<ProcessOutput>, ProcessOutputResolver<Option<ProcessOutput>> & OptionResolver<ProcessOutput>, ProcessOutputResolver<Collection<int, ProcessOutput>> & CollectionResolver<ProcessOutput>, ProcessOutputResolver<LengthAwarePaginator<int, ProcessOutput>> & PaginatorResolver<ProcessOutput>> newestOfActor(string $actorId)
+ * @method static ScopedRecords<ProcessOutput, ProcessOutputResolver<ProcessOutput> & RecordResolver<ProcessOutput>, ProcessOutputResolver<Option<ProcessOutput>> & OptionResolver<ProcessOutput>, ProcessOutputResolver<Collection<int, ProcessOutput>> & CollectionResolver<ProcessOutput>, ProcessOutputResolver<LengthAwarePaginator<int, ProcessOutput>> & PaginatorResolver<ProcessOutput>> byNumber(int $number)
  */
 class ProcessOutputResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -40,7 +44,7 @@ class ProcessOutputResolver extends ModelResolver implements ResolvesRecordsCont
      *
      * @return ScopedRecords<ProcessOutput, ProcessOutputResolver<ProcessOutput> & RecordResolver<ProcessOutput>, ProcessOutputResolver<Option<ProcessOutput>> & OptionResolver<ProcessOutput>, ProcessOutputResolver<Collection<int, ProcessOutput>> & CollectionResolver<ProcessOutput>, ProcessOutputResolver<LengthAwarePaginator<int, ProcessOutput>> & PaginatorResolver<ProcessOutput>>
      */
-    public static function ofRun(string $runId): ScopedRecords
+    protected static function scopeOfRun(string $runId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofRun($runId));
     }
@@ -50,7 +54,7 @@ class ProcessOutputResolver extends ModelResolver implements ResolvesRecordsCont
      *
      * @return ScopedRecords<ProcessOutput, ProcessOutputResolver<ProcessOutput> & RecordResolver<ProcessOutput>, ProcessOutputResolver<Option<ProcessOutput>> & OptionResolver<ProcessOutput>, ProcessOutputResolver<Collection<int, ProcessOutput>> & CollectionResolver<ProcessOutput>, ProcessOutputResolver<LengthAwarePaginator<int, ProcessOutput>> & PaginatorResolver<ProcessOutput>>
      */
-    public static function newestOfActor(string $actorId): ScopedRecords
+    protected static function scopeNewestOfActor(string $actorId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->acrossProjects()->ofActor($actorId)->newestNumberFirst());
     }
@@ -60,7 +64,7 @@ class ProcessOutputResolver extends ModelResolver implements ResolvesRecordsCont
      *
      * @return ScopedRecords<ProcessOutput, ProcessOutputResolver<ProcessOutput> & RecordResolver<ProcessOutput>, ProcessOutputResolver<Option<ProcessOutput>> & OptionResolver<ProcessOutput>, ProcessOutputResolver<Collection<int, ProcessOutput>> & CollectionResolver<ProcessOutput>, ProcessOutputResolver<LengthAwarePaginator<int, ProcessOutput>> & PaginatorResolver<ProcessOutput>>
      */
-    public static function byNumber(int $number): ScopedRecords
+    protected static function scopeByNumber(int $number): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->numbered($number));
     }

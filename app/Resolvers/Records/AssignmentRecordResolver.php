@@ -28,6 +28,8 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<AssignmentRecord>
+ *
+ * @method static ScopedRecords<AssignmentRecord, AssignmentRecordResolver<AssignmentRecord> & RecordResolver<AssignmentRecord>, AssignmentRecordResolver<Option<AssignmentRecord>> & OptionResolver<AssignmentRecord>, AssignmentRecordResolver<Collection<int, AssignmentRecord>> & CollectionResolver<AssignmentRecord>, AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>> & PaginatorResolver<AssignmentRecord>> forRecords(string $type, list<string> $ids)
  */
 class AssignmentRecordResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -42,7 +44,7 @@ class AssignmentRecordResolver extends ModelResolver implements ResolvesRecordsC
      * @param  list<string>  $ids
      * @return ScopedRecords<AssignmentRecord, AssignmentRecordResolver<AssignmentRecord> & RecordResolver<AssignmentRecord>, AssignmentRecordResolver<Option<AssignmentRecord>> & OptionResolver<AssignmentRecord>, AssignmentRecordResolver<Collection<int, AssignmentRecord>> & CollectionResolver<AssignmentRecord>, AssignmentRecordResolver<LengthAwarePaginator<int, AssignmentRecord>> & PaginatorResolver<AssignmentRecord>>
      */
-    public static function forRecords(string $type, array $ids): ScopedRecords
+    protected static function scopeForRecords(string $type, array $ids): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->withoutGlobalScope(SignedInScope::class)

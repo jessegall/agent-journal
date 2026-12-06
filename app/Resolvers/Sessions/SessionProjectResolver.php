@@ -27,6 +27,8 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<SessionProject>
+ *
+ * @method static ScopedRecords<SessionProject, SessionProjectResolver<SessionProject> & RecordResolver<SessionProject>, SessionProjectResolver<Option<SessionProject>> & OptionResolver<SessionProject>, SessionProjectResolver<Collection<int, SessionProject>> & CollectionResolver<SessionProject>, SessionProjectResolver<LengthAwarePaginator<int, SessionProject>> & PaginatorResolver<SessionProject>> ofSession(string $sessionId)
  */
 class SessionProjectResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -40,7 +42,7 @@ class SessionProjectResolver extends ModelResolver implements ResolvesRecordsCon
      *
      * @return ScopedRecords<SessionProject, SessionProjectResolver<SessionProject> & RecordResolver<SessionProject>, SessionProjectResolver<Option<SessionProject>> & OptionResolver<SessionProject>, SessionProjectResolver<Collection<int, SessionProject>> & CollectionResolver<SessionProject>, SessionProjectResolver<LengthAwarePaginator<int, SessionProject>> & PaginatorResolver<SessionProject>>
      */
-    public static function ofSession(string $sessionId): ScopedRecords
+    protected static function scopeOfSession(string $sessionId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofSession($sessionId)->mainFirst());
     }

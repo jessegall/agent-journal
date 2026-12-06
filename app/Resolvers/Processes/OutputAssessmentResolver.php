@@ -28,6 +28,8 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<OutputAssessment>
+ *
+ * @method static ScopedRecords<OutputAssessment, OutputAssessmentResolver<OutputAssessment> & RecordResolver<OutputAssessment>, OutputAssessmentResolver<Option<OutputAssessment>> & OptionResolver<OutputAssessment>, OutputAssessmentResolver<Collection<int, OutputAssessment>> & CollectionResolver<OutputAssessment>, OutputAssessmentResolver<LengthAwarePaginator<int, OutputAssessment>> & PaginatorResolver<OutputAssessment>> latestOf(SegmentRun $segment)
  */
 class OutputAssessmentResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -41,7 +43,7 @@ class OutputAssessmentResolver extends ModelResolver implements ResolvesRecordsC
      *
      * @return ScopedRecords<OutputAssessment, OutputAssessmentResolver<OutputAssessment> & RecordResolver<OutputAssessment>, OutputAssessmentResolver<Option<OutputAssessment>> & OptionResolver<OutputAssessment>, OutputAssessmentResolver<Collection<int, OutputAssessment>> & CollectionResolver<OutputAssessment>, OutputAssessmentResolver<LengthAwarePaginator<int, OutputAssessment>> & PaginatorResolver<OutputAssessment>>
      */
-    public static function latestOf(SegmentRun $segment): ScopedRecords
+    protected static function scopeLatestOf(SegmentRun $segment): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofSegment($segment));
     }

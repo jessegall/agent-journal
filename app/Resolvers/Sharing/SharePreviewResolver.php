@@ -28,6 +28,9 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<SharePreview>
+ *
+ * @method static ScopedRecords<SharePreview, SharePreviewResolver<SharePreview> & RecordResolver<SharePreview>, SharePreviewResolver<Option<SharePreview>> & OptionResolver<SharePreview>, SharePreviewResolver<Collection<int, SharePreview>> & CollectionResolver<SharePreview>, SharePreviewResolver<LengthAwarePaginator<int, SharePreview>> & PaginatorResolver<SharePreview>> of(string $previewId)
+ * @method static ScopedRecords<SharePreview, SharePreviewResolver<SharePreview> & RecordResolver<SharePreview>, SharePreviewResolver<Option<SharePreview>> & OptionResolver<SharePreview>, SharePreviewResolver<Collection<int, SharePreview>> & CollectionResolver<SharePreview>, SharePreviewResolver<LengthAwarePaginator<int, SharePreview>> & PaginatorResolver<SharePreview>> for(string $previewId)
  */
 class SharePreviewResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -41,7 +44,7 @@ class SharePreviewResolver extends ModelResolver implements ResolvesRecordsContr
      *
      * @return ScopedRecords<SharePreview, SharePreviewResolver<SharePreview> & RecordResolver<SharePreview>, SharePreviewResolver<Option<SharePreview>> & OptionResolver<SharePreview>, SharePreviewResolver<Collection<int, SharePreview>> & CollectionResolver<SharePreview>, SharePreviewResolver<LengthAwarePaginator<int, SharePreview>> & PaginatorResolver<SharePreview>>
      */
-    public static function of(string $previewId): ScopedRecords
+    protected static function scopeOf(string $previewId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($previewId))
             ->refusing(SharePreviewRefused::unknown($previewId));
@@ -52,7 +55,7 @@ class SharePreviewResolver extends ModelResolver implements ResolvesRecordsContr
      *
      * @return ScopedRecords<SharePreview, SharePreviewResolver<SharePreview> & RecordResolver<SharePreview>, SharePreviewResolver<Option<SharePreview>> & OptionResolver<SharePreview>, SharePreviewResolver<Collection<int, SharePreview>> & CollectionResolver<SharePreview>, SharePreviewResolver<LengthAwarePaginator<int, SharePreview>> & PaginatorResolver<SharePreview>>
      */
-    public static function for(string $previewId): ScopedRecords
+    protected static function scopeFor(string $previewId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->whereKey($previewId))

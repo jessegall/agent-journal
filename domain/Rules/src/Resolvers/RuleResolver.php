@@ -28,6 +28,8 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<Rule>
+ *
+ * @method static ScopedRecords<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>> byId(string $ruleId)
  */
 class RuleResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -41,7 +43,7 @@ class RuleResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Rule, RuleResolver<Rule> & RecordResolver<Rule>, RuleResolver<Option<Rule>> & OptionResolver<Rule>, RuleResolver<Collection<int, Rule>> & CollectionResolver<Rule>, RuleResolver<LengthAwarePaginator<int, Rule>> & PaginatorResolver<Rule>>
      */
-    public static function byId(string $ruleId): ScopedRecords
+    protected static function scopeById(string $ruleId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ruleId))
             ->refusing(RuleMissing::withId($ruleId));

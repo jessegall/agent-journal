@@ -28,6 +28,8 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<QuestionAnswerNotice>
+ *
+ * @method static ScopedRecords<QuestionAnswerNotice, QuestionAnswerNoticeResolver<QuestionAnswerNotice> & RecordResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>> & OptionResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<Collection<int, QuestionAnswerNotice>> & CollectionResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<LengthAwarePaginator<int, QuestionAnswerNotice>> & PaginatorResolver<QuestionAnswerNotice>> ofQuestion(Question $question)
  */
 class QuestionAnswerNoticeResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -41,7 +43,7 @@ class QuestionAnswerNoticeResolver extends ModelResolver implements ResolvesReco
      *
      * @return ScopedRecords<QuestionAnswerNotice, QuestionAnswerNoticeResolver<QuestionAnswerNotice> & RecordResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>> & OptionResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<Collection<int, QuestionAnswerNotice>> & CollectionResolver<QuestionAnswerNotice>, QuestionAnswerNoticeResolver<LengthAwarePaginator<int, QuestionAnswerNotice>> & PaginatorResolver<QuestionAnswerNotice>>
      */
-    public static function ofQuestion(Question $question): ScopedRecords
+    protected static function scopeOfQuestion(Question $question): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofQuestion($question->id));
     }

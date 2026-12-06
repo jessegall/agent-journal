@@ -28,6 +28,9 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<Link>
+ *
+ * @method static ScopedRecords<Link, LinkResolver<Link> & RecordResolver<Link>, LinkResolver<Option<Link>> & OptionResolver<Link>, LinkResolver<Collection<int, Link>> & CollectionResolver<Link>, LinkResolver<LengthAwarePaginator<int, Link>> & PaginatorResolver<Link>> between(Model $source, Model $target)
+ * @method static ScopedRecords<Link, LinkResolver<Link> & RecordResolver<Link>, LinkResolver<Option<Link>> & OptionResolver<Link>, LinkResolver<Collection<int, Link>> & CollectionResolver<Link>, LinkResolver<LengthAwarePaginator<int, Link>> & PaginatorResolver<Link>> touchingKey(Model $source, string $targetType, string $targetId)
  */
 class LinkResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -41,7 +44,7 @@ class LinkResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Link, LinkResolver<Link> & RecordResolver<Link>, LinkResolver<Option<Link>> & OptionResolver<Link>, LinkResolver<Collection<int, Link>> & CollectionResolver<Link>, LinkResolver<LengthAwarePaginator<int, Link>> & PaginatorResolver<Link>>
      */
-    public static function between(Model $source, Model $target): ScopedRecords
+    protected static function scopeBetween(Model $source, Model $target): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->between($source, $target));
     }
@@ -51,7 +54,7 @@ class LinkResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Link, LinkResolver<Link> & RecordResolver<Link>, LinkResolver<Option<Link>> & OptionResolver<Link>, LinkResolver<Collection<int, Link>> & CollectionResolver<Link>, LinkResolver<LengthAwarePaginator<int, Link>> & PaginatorResolver<Link>>
      */
-    public static function touchingKey(Model $source, string $targetType, string $targetId): ScopedRecords
+    protected static function scopeTouchingKey(Model $source, string $targetType, string $targetId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->touching($source)->touchingKey($targetType, $targetId));
     }

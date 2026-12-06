@@ -28,6 +28,8 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<Phase>
+ *
+ * @method static ScopedRecords<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>> numberedInPlanId(string $planId, int $number)
  */
 class PhaseResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -41,7 +43,7 @@ class PhaseResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Phase, PhaseResolver<Phase> & RecordResolver<Phase>, PhaseResolver<Option<Phase>> & OptionResolver<Phase>, PhaseResolver<Collection<int, Phase>> & CollectionResolver<Phase>, PhaseResolver<LengthAwarePaginator<int, Phase>> & PaginatorResolver<Phase>>
      */
-    public static function numberedInPlanId(string $planId, int $number): ScopedRecords
+    protected static function scopeNumberedInPlanId(string $planId, int $number): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->ofPlan($planId)

@@ -28,6 +28,9 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<ReporterRun>
+ *
+ * @method static ScopedRecords<ReporterRun, ReporterRunResolver<ReporterRun> & RecordResolver<ReporterRun>, ReporterRunResolver<Option<ReporterRun>> & OptionResolver<ReporterRun>, ReporterRunResolver<Collection<int, ReporterRun>> & CollectionResolver<ReporterRun>, ReporterRunResolver<LengthAwarePaginator<int, ReporterRun>> & PaginatorResolver<ReporterRun>> runningOf(ActorReference $reporter)
+ * @method static ScopedRecords<ReporterRun, ReporterRunResolver<ReporterRun> & RecordResolver<ReporterRun>, ReporterRunResolver<Option<ReporterRun>> & OptionResolver<ReporterRun>, ReporterRunResolver<Collection<int, ReporterRun>> & CollectionResolver<ReporterRun>, ReporterRunResolver<LengthAwarePaginator<int, ReporterRun>> & PaginatorResolver<ReporterRun>> newestFiled()
  */
 class ReporterRunResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -41,7 +44,7 @@ class ReporterRunResolver extends ModelResolver implements ResolvesRecordsContra
      *
      * @return ScopedRecords<ReporterRun, ReporterRunResolver<ReporterRun> & RecordResolver<ReporterRun>, ReporterRunResolver<Option<ReporterRun>> & OptionResolver<ReporterRun>, ReporterRunResolver<Collection<int, ReporterRun>> & CollectionResolver<ReporterRun>, ReporterRunResolver<LengthAwarePaginator<int, ReporterRun>> & PaginatorResolver<ReporterRun>>
      */
-    public static function runningOf(ActorReference $reporter): ScopedRecords
+    protected static function scopeRunningOf(ActorReference $reporter): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofReporter($reporter)->running());
     }
@@ -51,7 +54,7 @@ class ReporterRunResolver extends ModelResolver implements ResolvesRecordsContra
      *
      * @return ScopedRecords<ReporterRun, ReporterRunResolver<ReporterRun> & RecordResolver<ReporterRun>, ReporterRunResolver<Option<ReporterRun>> & OptionResolver<ReporterRun>, ReporterRunResolver<Collection<int, ReporterRun>> & CollectionResolver<ReporterRun>, ReporterRunResolver<LengthAwarePaginator<int, ReporterRun>> & PaginatorResolver<ReporterRun>>
      */
-    public static function newestFiled(): ScopedRecords
+    protected static function scopeNewestFiled(): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->filed()->newestWindowFirst());
     }

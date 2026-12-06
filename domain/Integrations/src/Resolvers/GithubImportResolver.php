@@ -28,6 +28,11 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<GithubImport>
+ *
+ * @method static ScopedRecords<GithubImport, GithubImportResolver<GithubImport> & RecordResolver<GithubImport>, GithubImportResolver<Option<GithubImport>> & OptionResolver<GithubImport>, GithubImportResolver<Collection<int, GithubImport>> & CollectionResolver<GithubImport>, GithubImportResolver<LengthAwarePaginator<int, GithubImport>> & PaginatorResolver<GithubImport>> latestOf(ActorReference $owner)
+ * @method static ScopedRecords<GithubImport, GithubImportResolver<GithubImport> & RecordResolver<GithubImport>, GithubImportResolver<Option<GithubImport>> & OptionResolver<GithubImport>, GithubImportResolver<Collection<int, GithubImport>> & CollectionResolver<GithubImport>, GithubImportResolver<LengthAwarePaginator<int, GithubImport>> & PaginatorResolver<GithubImport>> latestForRepository(ActorReference $owner, string $repositoryId)
+ * @method static ScopedRecords<GithubImport, GithubImportResolver<GithubImport> & RecordResolver<GithubImport>, GithubImportResolver<Option<GithubImport>> & OptionResolver<GithubImport>, GithubImportResolver<Collection<int, GithubImport>> & CollectionResolver<GithubImport>, GithubImportResolver<LengthAwarePaginator<int, GithubImport>> & PaginatorResolver<GithubImport>> ofAnyone(string $importId)
+ * @method static ScopedRecords<GithubImport, GithubImportResolver<GithubImport> & RecordResolver<GithubImport>, GithubImportResolver<Option<GithubImport>> & OptionResolver<GithubImport>, GithubImportResolver<Collection<int, GithubImport>> & CollectionResolver<GithubImport>, GithubImportResolver<LengthAwarePaginator<int, GithubImport>> & PaginatorResolver<GithubImport>> cloningByDigest(string $credentialDigest)
  */
 class GithubImportResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -41,7 +46,7 @@ class GithubImportResolver extends ModelResolver implements ResolvesRecordsContr
      *
      * @return ScopedRecords<GithubImport, GithubImportResolver<GithubImport> & RecordResolver<GithubImport>, GithubImportResolver<Option<GithubImport>> & OptionResolver<GithubImport>, GithubImportResolver<Collection<int, GithubImport>> & CollectionResolver<GithubImport>, GithubImportResolver<LengthAwarePaginator<int, GithubImport>> & PaginatorResolver<GithubImport>>
      */
-    public static function latestOf(ActorReference $owner): ScopedRecords
+    protected static function scopeLatestOf(ActorReference $owner): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($owner)->newestFirst());
     }
@@ -51,7 +56,7 @@ class GithubImportResolver extends ModelResolver implements ResolvesRecordsContr
      *
      * @return ScopedRecords<GithubImport, GithubImportResolver<GithubImport> & RecordResolver<GithubImport>, GithubImportResolver<Option<GithubImport>> & OptionResolver<GithubImport>, GithubImportResolver<Collection<int, GithubImport>> & CollectionResolver<GithubImport>, GithubImportResolver<LengthAwarePaginator<int, GithubImport>> & PaginatorResolver<GithubImport>>
      */
-    public static function latestForRepository(ActorReference $owner, string $repositoryId): ScopedRecords
+    protected static function scopeLatestForRepository(ActorReference $owner, string $repositoryId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($owner)->ofRepository($repositoryId)->newestFirst()->locked());
     }
@@ -61,7 +66,7 @@ class GithubImportResolver extends ModelResolver implements ResolvesRecordsContr
      *
      * @return ScopedRecords<GithubImport, GithubImportResolver<GithubImport> & RecordResolver<GithubImport>, GithubImportResolver<Option<GithubImport>> & OptionResolver<GithubImport>, GithubImportResolver<Collection<int, GithubImport>> & CollectionResolver<GithubImport>, GithubImportResolver<LengthAwarePaginator<int, GithubImport>> & PaginatorResolver<GithubImport>>
      */
-    public static function ofAnyone(string $importId): ScopedRecords
+    protected static function scopeOfAnyone(string $importId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->whereKey($importId)->locked());
     }
@@ -71,7 +76,7 @@ class GithubImportResolver extends ModelResolver implements ResolvesRecordsContr
      *
      * @return ScopedRecords<GithubImport, GithubImportResolver<GithubImport> & RecordResolver<GithubImport>, GithubImportResolver<Option<GithubImport>> & OptionResolver<GithubImport>, GithubImportResolver<Collection<int, GithubImport>> & CollectionResolver<GithubImport>, GithubImportResolver<LengthAwarePaginator<int, GithubImport>> & PaginatorResolver<GithubImport>>
      */
-    public static function cloningByDigest(string $credentialDigest): ScopedRecords
+    protected static function scopeCloningByDigest(string $credentialDigest): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->acrossActors()->cloningWith($credentialDigest));
     }

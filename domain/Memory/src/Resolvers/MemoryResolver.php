@@ -27,6 +27,8 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<Memory>
+ *
+ * @method static ScopedRecords<Memory, MemoryResolver<Memory> & RecordResolver<Memory>, MemoryResolver<Option<Memory>> & OptionResolver<Memory>, MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>, MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>> ownedForUpdate()
  */
 class MemoryResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -40,7 +42,7 @@ class MemoryResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Memory, MemoryResolver<Memory> & RecordResolver<Memory>, MemoryResolver<Option<Memory>> & OptionResolver<Memory>, MemoryResolver<Collection<int, Memory>> & CollectionResolver<Memory>, MemoryResolver<LengthAwarePaginator<int, Memory>> & PaginatorResolver<Memory>>
      */
-    public static function ownedForUpdate(): ScopedRecords
+    protected static function scopeOwnedForUpdate(): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query);
     }

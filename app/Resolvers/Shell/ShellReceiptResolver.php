@@ -28,6 +28,8 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<ShellReceipt>
+ *
+ * @method static ScopedRecords<ShellReceipt, ShellReceiptResolver<ShellReceipt> & RecordResolver<ShellReceipt>, ShellReceiptResolver<Option<ShellReceipt>> & OptionResolver<ShellReceipt>, ShellReceiptResolver<Collection<int, ShellReceipt>> & CollectionResolver<ShellReceipt>, ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> & PaginatorResolver<ShellReceipt>> pastRetention(CarbonImmutable $now, int $batch)
  */
 class ShellReceiptResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -41,7 +43,7 @@ class ShellReceiptResolver extends ModelResolver implements ResolvesRecordsContr
      *
      * @return ScopedRecords<ShellReceipt, ShellReceiptResolver<ShellReceipt> & RecordResolver<ShellReceipt>, ShellReceiptResolver<Option<ShellReceipt>> & OptionResolver<ShellReceipt>, ShellReceiptResolver<Collection<int, ShellReceipt>> & CollectionResolver<ShellReceipt>, ShellReceiptResolver<LengthAwarePaginator<int, ShellReceipt>> & PaginatorResolver<ShellReceipt>>
      */
-    public static function pastRetention(CarbonImmutable $now, int $batch): ScopedRecords
+    protected static function scopePastRetention(CarbonImmutable $now, int $batch): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->pastRetention($now)->oldestFirst()->limit($batch));
     }

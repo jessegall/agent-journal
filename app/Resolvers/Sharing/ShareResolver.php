@@ -30,6 +30,13 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<Share>
+ *
+ * @method static ScopedRecords<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>> pastDeadline(int $most)
+ * @method static ScopedRecords<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>> proposal(string $id)
+ * @method static ScopedRecords<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>> liveFor(RecordIdentity $root)
+ * @method static ScopedRecords<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>> listPage(ShareListFilters $filters, int $records)
+ * @method static ScopedRecords<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>> byId(string $id)
+ * @method static ScopedRecords<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>> grantedBy(string $ownerUserId, string $id)
  */
 class ShareResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -43,7 +50,7 @@ class ShareResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>>
      */
-    public static function pastDeadline(int $most): ScopedRecords
+    protected static function scopePastDeadline(int $most): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->pastDeadline()->oldestFirst()->limit($most));
     }
@@ -53,7 +60,7 @@ class ShareResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>>
      */
-    public static function proposal(string $id): ScopedRecords
+    protected static function scopeProposal(string $id): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->whereKey($id)
@@ -66,7 +73,7 @@ class ShareResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>>
      */
-    public static function liveFor(RecordIdentity $root): ScopedRecords
+    protected static function scopeLiveFor(RecordIdentity $root): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofRoot($root)->liveNow()->newestFirst());
     }
@@ -76,7 +83,7 @@ class ShareResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>>
      */
-    public static function listPage(ShareListFilters $filters, int $records): ScopedRecords
+    protected static function scopeListPage(ShareListFilters $filters, int $records): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->newestFirst()->filteredBy($filters)->limit($records + 1));
     }
@@ -86,7 +93,7 @@ class ShareResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>>
      */
-    public static function byId(string $id): ScopedRecords
+    protected static function scopeById(string $id): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id));
     }
@@ -96,7 +103,7 @@ class ShareResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Share, ShareResolver<Share> & RecordResolver<Share>, ShareResolver<Option<Share>> & OptionResolver<Share>, ShareResolver<Collection<int, Share>> & CollectionResolver<Share>, ShareResolver<LengthAwarePaginator<int, Share>> & PaginatorResolver<Share>>
      */
-    public static function grantedBy(string $ownerUserId, string $id): ScopedRecords
+    protected static function scopeGrantedBy(string $ownerUserId, string $id): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id)->grantedByOwner($ownerUserId));
     }

@@ -27,6 +27,8 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<AgentProject>
+ *
+ * @method static ScopedRecords<AgentProject, AgentProjectResolver<AgentProject> & RecordResolver<AgentProject>, AgentProjectResolver<Option<AgentProject>> & OptionResolver<AgentProject>, AgentProjectResolver<Collection<int, AgentProject>> & CollectionResolver<AgentProject>, AgentProjectResolver<LengthAwarePaginator<int, AgentProject>> & PaginatorResolver<AgentProject>> ofAgent(string $agentId)
  */
 class AgentProjectResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -40,7 +42,7 @@ class AgentProjectResolver extends ModelResolver implements ResolvesRecordsContr
      *
      * @return ScopedRecords<AgentProject, AgentProjectResolver<AgentProject> & RecordResolver<AgentProject>, AgentProjectResolver<Option<AgentProject>> & OptionResolver<AgentProject>, AgentProjectResolver<Collection<int, AgentProject>> & CollectionResolver<AgentProject>, AgentProjectResolver<LengthAwarePaginator<int, AgentProject>> & PaginatorResolver<AgentProject>>
      */
-    public static function ofAgent(string $agentId): ScopedRecords
+    protected static function scopeOfAgent(string $agentId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofAgent($agentId)->mainFirst());
     }

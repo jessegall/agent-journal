@@ -28,6 +28,8 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<RequestLogEntry>
+ *
+ * @method static ScopedRecords<RequestLogEntry, RequestLogEntryResolver<RequestLogEntry> & RecordResolver<RequestLogEntry>, RequestLogEntryResolver<Option<RequestLogEntry>> & OptionResolver<RequestLogEntry>, RequestLogEntryResolver<Collection<int, RequestLogEntry>> & CollectionResolver<RequestLogEntry>, RequestLogEntryResolver<LengthAwarePaginator<int, RequestLogEntry>> & PaginatorResolver<RequestLogEntry>> page(RequestLogFilter $filter, string|null $beforeId, int $limit)
  */
 class RequestLogEntryResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -41,7 +43,7 @@ class RequestLogEntryResolver extends ModelResolver implements ResolvesRecordsCo
      *
      * @return ScopedRecords<RequestLogEntry, RequestLogEntryResolver<RequestLogEntry> & RecordResolver<RequestLogEntry>, RequestLogEntryResolver<Option<RequestLogEntry>> & OptionResolver<RequestLogEntry>, RequestLogEntryResolver<Collection<int, RequestLogEntry>> & CollectionResolver<RequestLogEntry>, RequestLogEntryResolver<LengthAwarePaginator<int, RequestLogEntry>> & PaginatorResolver<RequestLogEntry>>
      */
-    public static function page(RequestLogFilter $filter, string|null $beforeId, int $limit): ScopedRecords
+    protected static function scopePage(RequestLogFilter $filter, string|null $beforeId, int $limit): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->tap($filter->filter(...))->olderThan($beforeId)->newestFirst()->limit($limit));
     }

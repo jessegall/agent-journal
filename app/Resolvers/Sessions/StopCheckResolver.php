@@ -30,6 +30,10 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<StopCheck>
+ *
+ * @method static ScopedRecords<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>> passedUncertified(int $limit)
+ * @method static ScopedRecords<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>> openedFor(StopIdentity $stop)
+ * @method static ScopedRecords<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>> ofStop(StopIdentity $stop)
  */
 class StopCheckResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -43,7 +47,7 @@ class StopCheckResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>>
      */
-    public static function passedUncertified(int $limit): ScopedRecords
+    protected static function scopePassedUncertified(int $limit): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->withoutGlobalScope(AgentSessionScope::class)
@@ -58,7 +62,7 @@ class StopCheckResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>>
      */
-    public static function openedFor(StopIdentity $stop): ScopedRecords
+    protected static function scopeOpenedFor(StopIdentity $stop): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withoutGlobalScope(AgentSessionScope::class)->ofStop($stop));
     }
@@ -68,7 +72,7 @@ class StopCheckResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<StopCheck, StopCheckResolver<StopCheck> & RecordResolver<StopCheck>, StopCheckResolver<Option<StopCheck>> & OptionResolver<StopCheck>, StopCheckResolver<Collection<int, StopCheck>> & CollectionResolver<StopCheck>, StopCheckResolver<LengthAwarePaginator<int, StopCheck>> & PaginatorResolver<StopCheck>>
      */
-    public static function ofStop(StopIdentity $stop): ScopedRecords
+    protected static function scopeOfStop(StopIdentity $stop): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withoutGlobalScope(AgentSessionScope::class)->ofStop($stop));
     }

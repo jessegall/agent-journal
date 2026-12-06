@@ -29,6 +29,8 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<ClassificationRule>
+ *
+ * @method static ScopedRecords<ClassificationRule, ClassificationRuleResolver<ClassificationRule> & RecordResolver<ClassificationRule>, ClassificationRuleResolver<Option<ClassificationRule>> & OptionResolver<ClassificationRule>, ClassificationRuleResolver<Collection<int, ClassificationRule>> & CollectionResolver<ClassificationRule>, ClassificationRuleResolver<LengthAwarePaginator<int, ClassificationRule>> & PaginatorResolver<ClassificationRule>> forRule(Project $project, ShellRule $rule)
  */
 class ClassificationRuleResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -42,7 +44,7 @@ class ClassificationRuleResolver extends ModelResolver implements ResolvesRecord
      *
      * @return ScopedRecords<ClassificationRule, ClassificationRuleResolver<ClassificationRule> & RecordResolver<ClassificationRule>, ClassificationRuleResolver<Option<ClassificationRule>> & OptionResolver<ClassificationRule>, ClassificationRuleResolver<Collection<int, ClassificationRule>> & CollectionResolver<ClassificationRule>, ClassificationRuleResolver<LengthAwarePaginator<int, ClassificationRule>> & PaginatorResolver<ClassificationRule>>
      */
-    public static function forRule(Project $project, ShellRule $rule): ScopedRecords
+    protected static function scopeForRule(Project $project, ShellRule $rule): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->inProject($project->id)->ofRule($rule->scope, $rule->id));
     }

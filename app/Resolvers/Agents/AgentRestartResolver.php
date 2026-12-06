@@ -27,6 +27,9 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<AgentRestart>
+ *
+ * @method static ScopedRecords<AgentRestart, AgentRestartResolver<AgentRestart> & RecordResolver<AgentRestart>, AgentRestartResolver<Option<AgentRestart>> & OptionResolver<AgentRestart>, AgentRestartResolver<Collection<int, AgentRestart>> & CollectionResolver<AgentRestart>, AgentRestartResolver<LengthAwarePaginator<int, AgentRestart>> & PaginatorResolver<AgentRestart>> all(string $id)
+ * @method static ScopedRecords<AgentRestart, AgentRestartResolver<AgentRestart> & RecordResolver<AgentRestart>, AgentRestartResolver<Option<AgentRestart>> & OptionResolver<AgentRestart>, AgentRestartResolver<Collection<int, AgentRestart>> & CollectionResolver<AgentRestart>, AgentRestartResolver<LengthAwarePaginator<int, AgentRestart>> & PaginatorResolver<AgentRestart>> openOfAgent(string $agentId)
  */
 class AgentRestartResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -40,7 +43,7 @@ class AgentRestartResolver extends ModelResolver implements ResolvesRecordsContr
      *
      * @return ScopedRecords<AgentRestart, AgentRestartResolver<AgentRestart> & RecordResolver<AgentRestart>, AgentRestartResolver<Option<AgentRestart>> & OptionResolver<AgentRestart>, AgentRestartResolver<Collection<int, AgentRestart>> & CollectionResolver<AgentRestart>, AgentRestartResolver<LengthAwarePaginator<int, AgentRestart>> & PaginatorResolver<AgentRestart>>
      */
-    public static function all(string $id): ScopedRecords
+    protected static function scopeAll(string $id): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id));
     }
@@ -50,7 +53,7 @@ class AgentRestartResolver extends ModelResolver implements ResolvesRecordsContr
      *
      * @return ScopedRecords<AgentRestart, AgentRestartResolver<AgentRestart> & RecordResolver<AgentRestart>, AgentRestartResolver<Option<AgentRestart>> & OptionResolver<AgentRestart>, AgentRestartResolver<Collection<int, AgentRestart>> & CollectionResolver<AgentRestart>, AgentRestartResolver<LengthAwarePaginator<int, AgentRestart>> & PaginatorResolver<AgentRestart>>
      */
-    public static function openOfAgent(string $agentId): ScopedRecords
+    protected static function scopeOpenOfAgent(string $agentId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofAgent($agentId)->open());
     }

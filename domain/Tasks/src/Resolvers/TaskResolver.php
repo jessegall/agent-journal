@@ -29,6 +29,9 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<Task>
+ *
+ * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> forId(string $id)
+ * @method static ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>> byId(string $id)
  */
 class TaskResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -47,7 +50,7 @@ class TaskResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
      */
-    public static function forId(string $id): ScopedRecords
+    protected static function scopeForId(string $id): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id))
             ->refusing(TaskMissing::forId($id));
@@ -58,7 +61,7 @@ class TaskResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Task, TaskResolver<Task> & RecordResolver<Task>, TaskResolver<Option<Task>> & OptionResolver<Task>, TaskResolver<Collection<int, Task>> & CollectionResolver<Task>, TaskResolver<LengthAwarePaginator<int, Task>> & PaginatorResolver<Task>>
      */
-    public static function byId(string $id): ScopedRecords
+    protected static function scopeById(string $id): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id))
             ->refusing(TaskMissing::forId($id));

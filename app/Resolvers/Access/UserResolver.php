@@ -29,6 +29,8 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<User>
+ *
+ * @method static ScopedRecords<User, UserResolver<User> & RecordResolver<User>, UserResolver<Option<User>> & OptionResolver<User>, UserResolver<Collection<int, User>> & CollectionResolver<User>, UserResolver<LengthAwarePaginator<int, User>> & PaginatorResolver<User>> withEmail(string $email)
  */
 class UserResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -84,7 +86,7 @@ class UserResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<User, UserResolver<User> & RecordResolver<User>, UserResolver<Option<User>> & OptionResolver<User>, UserResolver<Collection<int, User>> & CollectionResolver<User>, UserResolver<LengthAwarePaginator<int, User>> & PaginatorResolver<User>>
      */
-    public static function withEmail(string $email): ScopedRecords
+    protected static function scopeWithEmail(string $email): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withEmail($email));
     }

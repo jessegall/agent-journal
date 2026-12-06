@@ -28,6 +28,9 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<TextUpload>
+ *
+ * @method static ScopedRecords<TextUpload, TextUploadResolver<TextUpload> & RecordResolver<TextUpload>, TextUploadResolver<Option<TextUpload>> & OptionResolver<TextUpload>, TextUploadResolver<Collection<int, TextUpload>> & CollectionResolver<TextUpload>, TextUploadResolver<LengthAwarePaginator<int, TextUpload>> & PaginatorResolver<TextUpload>> all(string $id)
+ * @method static ScopedRecords<TextUpload, TextUploadResolver<TextUpload> & RecordResolver<TextUpload>, TextUploadResolver<Option<TextUpload>> & OptionResolver<TextUpload>, TextUploadResolver<Collection<int, TextUpload>> & CollectionResolver<TextUpload>, TextUploadResolver<LengthAwarePaginator<int, TextUpload>> & PaginatorResolver<TextUpload>> sealed(string $id)
  */
 class TextUploadResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -41,7 +44,7 @@ class TextUploadResolver extends ModelResolver implements ResolvesRecordsContrac
      *
      * @return ScopedRecords<TextUpload, TextUploadResolver<TextUpload> & RecordResolver<TextUpload>, TextUploadResolver<Option<TextUpload>> & OptionResolver<TextUpload>, TextUploadResolver<Collection<int, TextUpload>> & CollectionResolver<TextUpload>, TextUploadResolver<LengthAwarePaginator<int, TextUpload>> & PaginatorResolver<TextUpload>>
      */
-    public static function all(string $id): ScopedRecords
+    protected static function scopeAll(string $id): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->unexpired()
@@ -54,7 +57,7 @@ class TextUploadResolver extends ModelResolver implements ResolvesRecordsContrac
      *
      * @return ScopedRecords<TextUpload, TextUploadResolver<TextUpload> & RecordResolver<TextUpload>, TextUploadResolver<Option<TextUpload>> & OptionResolver<TextUpload>, TextUploadResolver<Collection<int, TextUpload>> & CollectionResolver<TextUpload>, TextUploadResolver<LengthAwarePaginator<int, TextUpload>> & PaginatorResolver<TextUpload>>
      */
-    public static function sealed(string $id): ScopedRecords
+    protected static function scopeSealed(string $id): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->unexpired()->alreadySealed()->whereKey($id))
             ->refusing(UploadExpired::forUpload());

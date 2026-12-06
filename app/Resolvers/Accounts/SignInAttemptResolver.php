@@ -30,6 +30,10 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<SignInAttempt>
+ *
+ * @method static ScopedRecords<SignInAttempt, SignInAttemptResolver<SignInAttempt> & RecordResolver<SignInAttempt>, SignInAttemptResolver<Option<SignInAttempt>> & OptionResolver<SignInAttempt>, SignInAttemptResolver<Collection<int, SignInAttempt>> & CollectionResolver<SignInAttempt>, SignInAttemptResolver<LengthAwarePaginator<int, SignInAttempt>> & PaginatorResolver<SignInAttempt>> shown()
+ * @method static ScopedRecords<SignInAttempt, SignInAttemptResolver<SignInAttempt> & RecordResolver<SignInAttempt>, SignInAttemptResolver<Option<SignInAttempt>> & OptionResolver<SignInAttempt>, SignInAttemptResolver<Collection<int, SignInAttempt>> & CollectionResolver<SignInAttempt>, SignInAttemptResolver<LengthAwarePaginator<int, SignInAttempt>> & PaginatorResolver<SignInAttempt>> liveFor(DriverKey $driver, SignInMethod $method, string|null $accountId)
+ * @method static ScopedRecords<SignInAttempt, SignInAttemptResolver<SignInAttempt> & RecordResolver<SignInAttempt>, SignInAttemptResolver<Option<SignInAttempt>> & OptionResolver<SignInAttempt>, SignInAttemptResolver<Collection<int, SignInAttempt>> & CollectionResolver<SignInAttempt>, SignInAttemptResolver<LengthAwarePaginator<int, SignInAttempt>> & PaginatorResolver<SignInAttempt>> liveOfAccount(string $accountId)
  */
 class SignInAttemptResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -43,7 +47,7 @@ class SignInAttemptResolver extends ModelResolver implements ResolvesRecordsCont
      *
      * @return ScopedRecords<SignInAttempt, SignInAttemptResolver<SignInAttempt> & RecordResolver<SignInAttempt>, SignInAttemptResolver<Option<SignInAttempt>> & OptionResolver<SignInAttempt>, SignInAttemptResolver<Collection<int, SignInAttempt>> & CollectionResolver<SignInAttempt>, SignInAttemptResolver<LengthAwarePaginator<int, SignInAttempt>> & PaginatorResolver<SignInAttempt>>
      */
-    public static function shown(): ScopedRecords
+    protected static function scopeShown(): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->shown(CarbonImmutable::now())->newestFirst()->limit(50));
     }
@@ -53,7 +57,7 @@ class SignInAttemptResolver extends ModelResolver implements ResolvesRecordsCont
      *
      * @return ScopedRecords<SignInAttempt, SignInAttemptResolver<SignInAttempt> & RecordResolver<SignInAttempt>, SignInAttemptResolver<Option<SignInAttempt>> & OptionResolver<SignInAttempt>, SignInAttemptResolver<Collection<int, SignInAttempt>> & CollectionResolver<SignInAttempt>, SignInAttemptResolver<LengthAwarePaginator<int, SignInAttempt>> & PaginatorResolver<SignInAttempt>>
      */
-    public static function liveFor(DriverKey $driver, SignInMethod $method, string|null $accountId): ScopedRecords
+    protected static function scopeLiveFor(DriverKey $driver, SignInMethod $method, string|null $accountId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->live()->ofSignIn($driver, $method, $accountId)->newestFirst());
     }
@@ -63,7 +67,7 @@ class SignInAttemptResolver extends ModelResolver implements ResolvesRecordsCont
      *
      * @return ScopedRecords<SignInAttempt, SignInAttemptResolver<SignInAttempt> & RecordResolver<SignInAttempt>, SignInAttemptResolver<Option<SignInAttempt>> & OptionResolver<SignInAttempt>, SignInAttemptResolver<Collection<int, SignInAttempt>> & CollectionResolver<SignInAttempt>, SignInAttemptResolver<LengthAwarePaginator<int, SignInAttempt>> & PaginatorResolver<SignInAttempt>>
      */
-    public static function liveOfAccount(string $accountId): ScopedRecords
+    protected static function scopeLiveOfAccount(string $accountId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->live()->ofAccount($accountId)->newestFirst());
     }

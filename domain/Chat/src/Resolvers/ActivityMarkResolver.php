@@ -28,6 +28,8 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<ActivityMark>
+ *
+ * @method static ScopedRecords<ActivityMark, ActivityMarkResolver<ActivityMark> & RecordResolver<ActivityMark>, ActivityMarkResolver<Option<ActivityMark>> & OptionResolver<ActivityMark>, ActivityMarkResolver<Collection<int, ActivityMark>> & CollectionResolver<ActivityMark>, ActivityMarkResolver<LengthAwarePaginator<int, ActivityMark>> & PaginatorResolver<ActivityMark>> forChange(MarkChange $change)
  */
 class ActivityMarkResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -41,7 +43,7 @@ class ActivityMarkResolver extends ModelResolver implements ResolvesRecordsContr
      *
      * @return ScopedRecords<ActivityMark, ActivityMarkResolver<ActivityMark> & RecordResolver<ActivityMark>, ActivityMarkResolver<Option<ActivityMark>> & OptionResolver<ActivityMark>, ActivityMarkResolver<Collection<int, ActivityMark>> & CollectionResolver<ActivityMark>, ActivityMarkResolver<LengthAwarePaginator<int, ActivityMark>> & PaginatorResolver<ActivityMark>>
      */
-    public static function forChange(MarkChange $change): ScopedRecords
+    protected static function scopeForChange(MarkChange $change): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->inChat($change->chatId())->forSource($change->source));
     }

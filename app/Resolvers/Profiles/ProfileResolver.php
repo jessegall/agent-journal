@@ -28,6 +28,11 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<Profile>
+ *
+ * @method static ScopedRecords<Profile, ProfileResolver<Profile> & RecordResolver<Profile>, ProfileResolver<Option<Profile>> & OptionResolver<Profile>, ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile>, ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile>> byKey(ProfileKey $key)
+ * @method static ScopedRecords<Profile, ProfileResolver<Profile> & RecordResolver<Profile>, ProfileResolver<Option<Profile>> & OptionResolver<Profile>, ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile>, ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile>> current()
+ * @method static ScopedRecords<Profile, ProfileResolver<Profile> & RecordResolver<Profile>, ProfileResolver<Option<Profile>> & OptionResolver<Profile>, ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile>, ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile>> currentWithKeys(list<string> $keys)
+ * @method static ScopedRecords<Profile, ProfileResolver<Profile> & RecordResolver<Profile>, ProfileResolver<Option<Profile>> & OptionResolver<Profile>, ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile>, ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile>> listed(int $limit)
  */
 class ProfileResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -41,7 +46,7 @@ class ProfileResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Profile, ProfileResolver<Profile> & RecordResolver<Profile>, ProfileResolver<Option<Profile>> & OptionResolver<Profile>, ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile>, ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile>>
      */
-    public static function byKey(ProfileKey $key): ScopedRecords
+    protected static function scopeByKey(ProfileKey $key): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withKey($key))
             ->refusing(ProfileMissing::for($key));
@@ -52,7 +57,7 @@ class ProfileResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Profile, ProfileResolver<Profile> & RecordResolver<Profile>, ProfileResolver<Option<Profile>> & OptionResolver<Profile>, ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile>, ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile>>
      */
-    public static function current(): ScopedRecords
+    protected static function scopeCurrent(): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->listed()->unretired()->inKeyOrder());
     }
@@ -63,7 +68,7 @@ class ProfileResolver extends ModelResolver implements ResolvesRecordsContract
      * @param  list<string>  $keys
      * @return ScopedRecords<Profile, ProfileResolver<Profile> & RecordResolver<Profile>, ProfileResolver<Option<Profile>> & OptionResolver<Profile>, ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile>, ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile>>
      */
-    public static function currentWithKeys(array $keys): ScopedRecords
+    protected static function scopeCurrentWithKeys(array $keys): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withKeys($keys)->unretired()->inKeyOrder());
     }
@@ -73,7 +78,7 @@ class ProfileResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Profile, ProfileResolver<Profile> & RecordResolver<Profile>, ProfileResolver<Option<Profile>> & OptionResolver<Profile>, ProfileResolver<Collection<int, Profile>> & CollectionResolver<Profile>, ProfileResolver<LengthAwarePaginator<int, Profile>> & PaginatorResolver<Profile>>
      */
-    public static function listed(int $limit): ScopedRecords
+    protected static function scopeListed(int $limit): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->listed()->inKeyOrder()->limit($limit));
     }

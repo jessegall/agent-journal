@@ -26,6 +26,8 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<Skill>
+ *
+ * @method static ScopedRecords<Skill, SkillResolver<Skill> & RecordResolver<Skill>, SkillResolver<Option<Skill>> & OptionResolver<Skill>, SkillResolver<Collection<int, Skill>> & CollectionResolver<Skill>, SkillResolver<LengthAwarePaginator<int, Skill>> & PaginatorResolver<Skill>> activeIn(string $environment, int $limit)
  */
 class SkillResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -39,7 +41,7 @@ class SkillResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Skill, SkillResolver<Skill> & RecordResolver<Skill>, SkillResolver<Option<Skill>> & OptionResolver<Skill>, SkillResolver<Collection<int, Skill>> & CollectionResolver<Skill>, SkillResolver<LengthAwarePaginator<int, Skill>> & PaginatorResolver<Skill>>
      */
-    public static function activeIn(string $environment, int $limit): ScopedRecords
+    protected static function scopeActiveIn(string $environment, int $limit): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->visibleIn($environment)->unretired()->inKeyOrder()->limit($limit));
     }

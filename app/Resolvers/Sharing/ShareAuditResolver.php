@@ -29,6 +29,9 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<ShareAudit>
+ *
+ * @method static ScopedRecords<ShareAudit, ShareAuditResolver<ShareAudit> & RecordResolver<ShareAudit>, ShareAuditResolver<Option<ShareAudit>> & OptionResolver<ShareAudit>, ShareAuditResolver<Collection<int, ShareAudit>> & CollectionResolver<ShareAudit>, ShareAuditResolver<LengthAwarePaginator<int, ShareAudit>> & PaginatorResolver<ShareAudit>> pageOf(Share $share, string|null $after, int $records)
+ * @method static ScopedRecords<ShareAudit, ShareAuditResolver<ShareAudit> & RecordResolver<ShareAudit>, ShareAuditResolver<Option<ShareAudit>> & OptionResolver<ShareAudit>, ShareAuditResolver<Collection<int, ShareAudit>> & CollectionResolver<ShareAudit>, ShareAuditResolver<LengthAwarePaginator<int, ShareAudit>> & PaginatorResolver<ShareAudit>> pastRetention(CarbonImmutable $now, int $most)
  */
 class ShareAuditResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -42,7 +45,7 @@ class ShareAuditResolver extends ModelResolver implements ResolvesRecordsContrac
      *
      * @return ScopedRecords<ShareAudit, ShareAuditResolver<ShareAudit> & RecordResolver<ShareAudit>, ShareAuditResolver<Option<ShareAudit>> & OptionResolver<ShareAudit>, ShareAuditResolver<Collection<int, ShareAudit>> & CollectionResolver<ShareAudit>, ShareAuditResolver<LengthAwarePaginator<int, ShareAudit>> & PaginatorResolver<ShareAudit>>
      */
-    public static function pageOf(Share $share, string|null $after, int $records): ScopedRecords
+    protected static function scopePageOf(Share $share, string|null $after, int $records): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofShare($share)->newestFirst()->olderThanWhenNamed($after)
             ->limit($records + 1));
@@ -53,7 +56,7 @@ class ShareAuditResolver extends ModelResolver implements ResolvesRecordsContrac
      *
      * @return ScopedRecords<ShareAudit, ShareAuditResolver<ShareAudit> & RecordResolver<ShareAudit>, ShareAuditResolver<Option<ShareAudit>> & OptionResolver<ShareAudit>, ShareAuditResolver<Collection<int, ShareAudit>> & CollectionResolver<ShareAudit>, ShareAuditResolver<LengthAwarePaginator<int, ShareAudit>> & PaginatorResolver<ShareAudit>>
      */
-    public static function pastRetention(CarbonImmutable $now, int $most): ScopedRecords
+    protected static function scopePastRetention(CarbonImmutable $now, int $most): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->pastRetentionAt($now)->oldestFirst()->limit($most));
     }

@@ -28,6 +28,8 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<Sequence>
+ *
+ * @method static ScopedRecords<Sequence, SequenceResolver<Sequence> & RecordResolver<Sequence>, SequenceResolver<Option<Sequence>> & OptionResolver<Sequence>, SequenceResolver<Collection<int, Sequence>> & CollectionResolver<Sequence>, SequenceResolver<LengthAwarePaginator<int, Sequence>> & PaginatorResolver<Sequence>> byId(string $id)
  */
 class SequenceResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -41,7 +43,7 @@ class SequenceResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Sequence, SequenceResolver<Sequence> & RecordResolver<Sequence>, SequenceResolver<Option<Sequence>> & OptionResolver<Sequence>, SequenceResolver<Collection<int, Sequence>> & CollectionResolver<Sequence>, SequenceResolver<LengthAwarePaginator<int, Sequence>> & PaginatorResolver<Sequence>>
      */
-    public static function byId(string $id): ScopedRecords
+    protected static function scopeById(string $id): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id))
             ->refusing(SequenceMissing::forId($id));

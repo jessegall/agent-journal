@@ -28,6 +28,8 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<SessionSwitch>
+ *
+ * @method static ScopedRecords<SessionSwitch, SessionSwitchResolver<SessionSwitch> & RecordResolver<SessionSwitch>, SessionSwitchResolver<Option<SessionSwitch>> & OptionResolver<SessionSwitch>, SessionSwitchResolver<Collection<int, SessionSwitch>> & CollectionResolver<SessionSwitch>, SessionSwitchResolver<LengthAwarePaginator<int, SessionSwitch>> & PaginatorResolver<SessionSwitch>> for(AgentSession $session)
  */
 class SessionSwitchResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -41,7 +43,7 @@ class SessionSwitchResolver extends ModelResolver implements ResolvesRecordsCont
      *
      * @return ScopedRecords<SessionSwitch, SessionSwitchResolver<SessionSwitch> & RecordResolver<SessionSwitch>, SessionSwitchResolver<Option<SessionSwitch>> & OptionResolver<SessionSwitch>, SessionSwitchResolver<Collection<int, SessionSwitch>> & CollectionResolver<SessionSwitch>, SessionSwitchResolver<LengthAwarePaginator<int, SessionSwitch>> & PaginatorResolver<SessionSwitch>>
      */
-    public static function for(AgentSession $session): ScopedRecords
+    protected static function scopeFor(AgentSession $session): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofSession($session->id));
     }

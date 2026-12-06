@@ -28,6 +28,8 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<ProcessEvent>
+ *
+ * @method static ScopedRecords<ProcessEvent, ProcessEventResolver<ProcessEvent> & RecordResolver<ProcessEvent>, ProcessEventResolver<Option<ProcessEvent>> & OptionResolver<ProcessEvent>, ProcessEventResolver<Collection<int, ProcessEvent>> & CollectionResolver<ProcessEvent>, ProcessEventResolver<LengthAwarePaginator<int, ProcessEvent>> & PaginatorResolver<ProcessEvent>> atSequence(ProcessRun $run, int $sequence)
  */
 class ProcessEventResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -41,7 +43,7 @@ class ProcessEventResolver extends ModelResolver implements ResolvesRecordsContr
      *
      * @return ScopedRecords<ProcessEvent, ProcessEventResolver<ProcessEvent> & RecordResolver<ProcessEvent>, ProcessEventResolver<Option<ProcessEvent>> & OptionResolver<ProcessEvent>, ProcessEventResolver<Collection<int, ProcessEvent>> & CollectionResolver<ProcessEvent>, ProcessEventResolver<LengthAwarePaginator<int, ProcessEvent>> & PaginatorResolver<ProcessEvent>>
      */
-    public static function atSequence(ProcessRun $run, int $sequence): ScopedRecords
+    protected static function scopeAtSequence(ProcessRun $run, int $sequence): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofRun($run)->atSequence($sequence));
     }

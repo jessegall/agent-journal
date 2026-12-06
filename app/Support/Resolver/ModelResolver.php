@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Resolver;
 
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Reflection\Reflector;
 use Closure;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
@@ -24,6 +25,49 @@ use PhpOption\Option;
  */
 abstract class ModelResolver extends DelegatingResolver implements RecordsResolver
 {
+    private ResolverOptions $options;
+
+    /**
+     * A maker called by its name: the subject's scope<Name> method, such as usable() for scopeUsable().
+     *
+     * @param  list<mixed>  $arguments
+     */
+    public static function __callStatic(string $maker, array $arguments): mixed
+    {
+        $method = 'scope'.ucfirst($maker);
+
+        return static::$method(...$arguments);
+    }
+
+    /**
+     * A maker called on an injected resolver: the same maker, with the records read as its attribute asks.
+     *
+     * @param  list<mixed>  $arguments
+     */
+    public function __call(string $maker, array $arguments): mixed
+    {
+        $made = static::__callStatic($maker, $arguments);
+
+        if (! $made instanceof ScopedRecords) {
+            return $made;
+        }
+
+        return $made->withOptions($this->options);
+    }
+
+    /**
+     * The subject as a #[Resolver] attribute injects it: a resolver whose makers carry the attribute's options.
+     */
+    public static function injected(ResolverOptions $options): static
+    {
+        /**
+         * @var static $resolver an injected subject is only called for its makers, never resolved itself
+         */
+        $resolver = Reflector::of(static::class)->newInstanceWithoutConstructor();
+
+        return clone ($resolver, ['options' => $options]);
+    }
+
     final public function holds(string $id): bool
     {
         $records = self::recordsIn($this->resolve());

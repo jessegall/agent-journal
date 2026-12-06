@@ -28,6 +28,8 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<SkillRequest>
+ *
+ * @method static ScopedRecords<SkillRequest, SkillRequestResolver<SkillRequest> & RecordResolver<SkillRequest>, SkillRequestResolver<Option<SkillRequest>> & OptionResolver<SkillRequest>, SkillRequestResolver<Collection<int, SkillRequest>> & CollectionResolver<SkillRequest>, SkillRequestResolver<LengthAwarePaginator<int, SkillRequest>> & PaginatorResolver<SkillRequest>> earlier(ActorReference $actor, string $requestId)
  */
 class SkillRequestResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -41,7 +43,7 @@ class SkillRequestResolver extends ModelResolver implements ResolvesRecordsContr
      *
      * @return ScopedRecords<SkillRequest, SkillRequestResolver<SkillRequest> & RecordResolver<SkillRequest>, SkillRequestResolver<Option<SkillRequest>> & OptionResolver<SkillRequest>, SkillRequestResolver<Collection<int, SkillRequest>> & CollectionResolver<SkillRequest>, SkillRequestResolver<LengthAwarePaginator<int, SkillRequest>> & PaginatorResolver<SkillRequest>>
      */
-    public static function earlier(ActorReference $actor, string $requestId): ScopedRecords
+    protected static function scopeEarlier(ActorReference $actor, string $requestId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->byActor($actor)->ofRequest($requestId));
     }

@@ -28,6 +28,8 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<ShareMember>
+ *
+ * @method static ScopedRecords<ShareMember, ShareMemberResolver<ShareMember> & RecordResolver<ShareMember>, ShareMemberResolver<Option<ShareMember>> & OptionResolver<ShareMember>, ShareMemberResolver<Collection<int, ShareMember>> & CollectionResolver<ShareMember>, ShareMemberResolver<LengthAwarePaginator<int, ShareMember>> & PaginatorResolver<ShareMember>> currentOf(Share $share)
  */
 class ShareMemberResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -41,7 +43,7 @@ class ShareMemberResolver extends ModelResolver implements ResolvesRecordsContra
      *
      * @return ScopedRecords<ShareMember, ShareMemberResolver<ShareMember> & RecordResolver<ShareMember>, ShareMemberResolver<Option<ShareMember>> & OptionResolver<ShareMember>, ShareMemberResolver<Collection<int, ShareMember>> & CollectionResolver<ShareMember>, ShareMemberResolver<LengthAwarePaginator<int, ShareMember>> & PaginatorResolver<ShareMember>>
      */
-    public static function currentOf(Share $share): ScopedRecords
+    protected static function scopeCurrentOf(Share $share): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofScope($share)->stillApproved()->oldestFirst());
     }

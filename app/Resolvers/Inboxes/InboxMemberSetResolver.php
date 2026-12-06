@@ -27,6 +27,9 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<InboxMemberSet>
+ *
+ * @method static ScopedRecords<InboxMemberSet, InboxMemberSetResolver<InboxMemberSet> & RecordResolver<InboxMemberSet>, InboxMemberSetResolver<Option<InboxMemberSet>> & OptionResolver<InboxMemberSet>, InboxMemberSetResolver<Collection<int, InboxMemberSet>> & CollectionResolver<InboxMemberSet>, InboxMemberSetResolver<LengthAwarePaginator<int, InboxMemberSet>> & PaginatorResolver<InboxMemberSet>> forInbox(string $inboxId)
+ * @method static ScopedRecords<InboxMemberSet, InboxMemberSetResolver<InboxMemberSet> & RecordResolver<InboxMemberSet>, InboxMemberSetResolver<Option<InboxMemberSet>> & OptionResolver<InboxMemberSet>, InboxMemberSetResolver<Collection<int, InboxMemberSet>> & CollectionResolver<InboxMemberSet>, InboxMemberSetResolver<LengthAwarePaginator<int, InboxMemberSet>> & PaginatorResolver<InboxMemberSet>> all(string $memberKey)
  */
 class InboxMemberSetResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -40,7 +43,7 @@ class InboxMemberSetResolver extends ModelResolver implements ResolvesRecordsCon
      *
      * @return ScopedRecords<InboxMemberSet, InboxMemberSetResolver<InboxMemberSet> & RecordResolver<InboxMemberSet>, InboxMemberSetResolver<Option<InboxMemberSet>> & OptionResolver<InboxMemberSet>, InboxMemberSetResolver<Collection<int, InboxMemberSet>> & CollectionResolver<InboxMemberSet>, InboxMemberSetResolver<LengthAwarePaginator<int, InboxMemberSet>> & PaginatorResolver<InboxMemberSet>>
      */
-    public static function forInbox(string $inboxId): ScopedRecords
+    protected static function scopeForInbox(string $inboxId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofInbox($inboxId));
     }
@@ -50,7 +53,7 @@ class InboxMemberSetResolver extends ModelResolver implements ResolvesRecordsCon
      *
      * @return ScopedRecords<InboxMemberSet, InboxMemberSetResolver<InboxMemberSet> & RecordResolver<InboxMemberSet>, InboxMemberSetResolver<Option<InboxMemberSet>> & OptionResolver<InboxMemberSet>, InboxMemberSetResolver<Collection<int, InboxMemberSet>> & CollectionResolver<InboxMemberSet>, InboxMemberSetResolver<LengthAwarePaginator<int, InboxMemberSet>> & PaginatorResolver<InboxMemberSet>>
      */
-    public static function all(string $memberKey): ScopedRecords
+    protected static function scopeAll(string $memberKey): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($memberKey));
     }

@@ -28,6 +28,9 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<Account>
+ *
+ * @method static ScopedRecords<Account, AccountResolver<Account> & RecordResolver<Account>, AccountResolver<Option<Account>> & OptionResolver<Account>, AccountResolver<Collection<int, Account>> & CollectionResolver<Account>, AccountResolver<LengthAwarePaginator<int, Account>> & PaginatorResolver<Account>> defaultsOf(DriverKey $driver)
+ * @method static ScopedRecords<Account, AccountResolver<Account> & RecordResolver<Account>, AccountResolver<Option<Account>> & OptionResolver<Account>, AccountResolver<Collection<int, Account>> & CollectionResolver<Account>, AccountResolver<LengthAwarePaginator<int, Account>> & PaginatorResolver<Account>> listed()
  */
 class AccountResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -41,7 +44,7 @@ class AccountResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Account, AccountResolver<Account> & RecordResolver<Account>, AccountResolver<Option<Account>> & OptionResolver<Account>, AccountResolver<Collection<int, Account>> & CollectionResolver<Account>, AccountResolver<LengthAwarePaginator<int, Account>> & PaginatorResolver<Account>>
      */
-    public static function defaultsOf(DriverKey $driver): ScopedRecords
+    protected static function scopeDefaultsOf(DriverKey $driver): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofDriver($driver)->startDefault()->limit(10));
     }
@@ -51,7 +54,7 @@ class AccountResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Account, AccountResolver<Account> & RecordResolver<Account>, AccountResolver<Option<Account>> & OptionResolver<Account>, AccountResolver<Collection<int, Account>> & CollectionResolver<Account>, AccountResolver<LengthAwarePaginator<int, Account>> & PaginatorResolver<Account>>
      */
-    public static function listed(): ScopedRecords
+    protected static function scopeListed(): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->byLabel());
     }

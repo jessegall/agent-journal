@@ -29,6 +29,8 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<ModuleRuleBundle>
+ *
+ * @method static ScopedRecords<ModuleRuleBundle, ModuleRuleBundleResolver<ModuleRuleBundle> & RecordResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<Option<ModuleRuleBundle>> & OptionResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<Collection<int, ModuleRuleBundle>> & CollectionResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<LengthAwarePaginator<int, ModuleRuleBundle>> & PaginatorResolver<ModuleRuleBundle>> ofBundle(Project $project, RuleBundle $bundle)
  */
 class ModuleRuleBundleResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -42,7 +44,7 @@ class ModuleRuleBundleResolver extends ModelResolver implements ResolvesRecordsC
      *
      * @return ScopedRecords<ModuleRuleBundle, ModuleRuleBundleResolver<ModuleRuleBundle> & RecordResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<Option<ModuleRuleBundle>> & OptionResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<Collection<int, ModuleRuleBundle>> & CollectionResolver<ModuleRuleBundle>, ModuleRuleBundleResolver<LengthAwarePaginator<int, ModuleRuleBundle>> & PaginatorResolver<ModuleRuleBundle>>
      */
-    public static function ofBundle(Project $project, RuleBundle $bundle): ScopedRecords
+    protected static function scopeOfBundle(Project $project, RuleBundle $bundle): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->inProject($project->id)->ofBundle($bundle));
     }

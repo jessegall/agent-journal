@@ -29,6 +29,11 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<Message>
+ *
+ * @method static ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>> sentBetween(CarbonImmutable $from, CarbonImmutable $until, int $limit)
+ * @method static ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>> unreadIn(string $inboxId, MessageParticipant $reader, int $limit)
+ * @method static ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>> unreadPage(string $inboxId, MessageParticipant $reader, list<string> $ids)
+ * @method static ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>> grantedReply(MessageParticipant $reader, string $inboxId, string $messageId)
  */
 class MessageResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -42,7 +47,7 @@ class MessageResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>>
      */
-    public static function sentBetween(CarbonImmutable $from, CarbonImmutable $until, int $limit): ScopedRecords
+    protected static function scopeSentBetween(CarbonImmutable $from, CarbonImmutable $until, int $limit): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->sentBetween($from, $until)->newestNumberFirst()->limit($limit));
     }
@@ -52,7 +57,7 @@ class MessageResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>>
      */
-    public static function unreadIn(string $inboxId, MessageParticipant $reader, int $limit): ScopedRecords
+    protected static function scopeUnreadIn(string $inboxId, MessageParticipant $reader, int $limit): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->inInbox($inboxId)->unreadBy($reader)->limit($limit));
     }
@@ -63,7 +68,7 @@ class MessageResolver extends ModelResolver implements ResolvesRecordsContract
      * @param  list<string>  $ids
      * @return ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>>
      */
-    public static function unreadPage(string $inboxId, MessageParticipant $reader, array $ids): ScopedRecords
+    protected static function scopeUnreadPage(string $inboxId, MessageParticipant $reader, array $ids): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->inInbox($inboxId)->unreadBy($reader)->whereKey($ids)
             ->reorder('id'));
@@ -74,7 +79,7 @@ class MessageResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Message, MessageResolver<Message> & RecordResolver<Message>, MessageResolver<Option<Message>> & OptionResolver<Message>, MessageResolver<Collection<int, Message>> & CollectionResolver<Message>, MessageResolver<LengthAwarePaginator<int, Message>> & PaginatorResolver<Message>>
      */
-    public static function grantedReply(MessageParticipant $reader, string $inboxId, string $messageId): ScopedRecords
+    protected static function scopeGrantedReply(MessageParticipant $reader, string $inboxId, string $messageId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->inInbox($inboxId)->grantedUnansweredBy($reader)->whereKey($messageId));
     }

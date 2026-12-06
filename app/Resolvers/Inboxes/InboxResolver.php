@@ -31,6 +31,12 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<Inbox>
+ *
+ * @method static ScopedRecords<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>> named(string $name)
+ * @method static ScopedRecords<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>> byId(string $id)
+ * @method static ScopedRecords<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>> assignee(AssigneeIdentity $assignee)
+ * @method static ScopedRecords<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>> addressedTo(InboxMembers $members)
+ * @method static ScopedRecords<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>> oldestLockedWithExactly(InboxMembers $members)
  */
 class InboxResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -44,7 +50,7 @@ class InboxResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>>
      */
-    public static function named(string $name): ScopedRecords
+    protected static function scopeNamed(string $name): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withName($name));
     }
@@ -54,7 +60,7 @@ class InboxResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>>
      */
-    public static function byId(string $id): ScopedRecords
+    protected static function scopeById(string $id): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id))
             ->refusing(InboxUnavailable::forId($id));
@@ -65,7 +71,7 @@ class InboxResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>>
      */
-    public static function assignee(AssigneeIdentity $assignee): ScopedRecords
+    protected static function scopeAssignee(AssigneeIdentity $assignee): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->named()->whereKey($assignee->id))
             ->refusing(AssigneeUnavailable::forActor($assignee));
@@ -76,7 +82,7 @@ class InboxResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>>
      */
-    public static function addressedTo(InboxMembers $members): ScopedRecords
+    protected static function scopeAddressedTo(InboxMembers $members): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->addressedTo($members));
     }
@@ -86,7 +92,7 @@ class InboxResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<Inbox, InboxResolver<Inbox> & RecordResolver<Inbox>, InboxResolver<Option<Inbox>> & OptionResolver<Inbox>, InboxResolver<Collection<int, Inbox>> & CollectionResolver<Inbox>, InboxResolver<LengthAwarePaginator<int, Inbox>> & PaginatorResolver<Inbox>>
      */
-    public static function oldestLockedWithExactly(InboxMembers $members): ScopedRecords
+    protected static function scopeOldestLockedWithExactly(InboxMembers $members): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->withExactly($members)

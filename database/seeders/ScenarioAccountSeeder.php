@@ -7,6 +7,7 @@ namespace Database\Seeders;
 use App\Accounts\Commands\EnsureScenarioAccount\EnsureScenarioAccountCommand;
 use App\Bus\Contracts\JournalCommands;
 use App\Bus\Enums\CommandEntry;
+use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
 use App\Drivers\Scenario\ScenarioDriver;
 use Illuminate\Database\Seeder;
@@ -19,7 +20,7 @@ final class ScenarioAccountSeeder extends Seeder
 {
     public function run(DriverService $drivers, JournalCommands $commands): void
     {
-        if (! $drivers->hasContainerDriver(ScenarioDriver::KEY)) {
+        if (! $drivers->hasContainerDriver(DriverKey::fromString(ScenarioDriver::KEY))) {
             return;
         }
 

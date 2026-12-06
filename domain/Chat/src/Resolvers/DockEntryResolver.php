@@ -29,6 +29,9 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<DockEntry>
+ *
+ * @method static ScopedRecords<DockEntry, DockEntryResolver<DockEntry> & RecordResolver<DockEntry>, DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry>, DockEntryResolver<Collection<int, DockEntry>> & CollectionResolver<DockEntry>, DockEntryResolver<LengthAwarePaginator<int, DockEntry>> & PaginatorResolver<DockEntry>> docked(Inbox $inbox, DockIdentity $source)
+ * @method static ScopedRecords<DockEntry, DockEntryResolver<DockEntry> & RecordResolver<DockEntry>, DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry>, DockEntryResolver<Collection<int, DockEntry>> & CollectionResolver<DockEntry>, DockEntryResolver<LengthAwarePaginator<int, DockEntry>> & PaginatorResolver<DockEntry>> matching(Inbox $inbox, string $entryId, DockIdentity $source)
  */
 class DockEntryResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -42,7 +45,7 @@ class DockEntryResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<DockEntry, DockEntryResolver<DockEntry> & RecordResolver<DockEntry>, DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry>, DockEntryResolver<Collection<int, DockEntry>> & CollectionResolver<DockEntry>, DockEntryResolver<LengthAwarePaginator<int, DockEntry>> & PaginatorResolver<DockEntry>>
      */
-    public static function docked(Inbox $inbox, DockIdentity $source): ScopedRecords
+    protected static function scopeDocked(Inbox $inbox, DockIdentity $source): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->inInbox($inbox)->ofSource($source));
     }
@@ -52,7 +55,7 @@ class DockEntryResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<DockEntry, DockEntryResolver<DockEntry> & RecordResolver<DockEntry>, DockEntryResolver<Option<DockEntry>> & OptionResolver<DockEntry>, DockEntryResolver<Collection<int, DockEntry>> & CollectionResolver<DockEntry>, DockEntryResolver<LengthAwarePaginator<int, DockEntry>> & PaginatorResolver<DockEntry>>
      */
-    public static function matching(Inbox $inbox, string $entryId, DockIdentity $source): ScopedRecords
+    protected static function scopeMatching(Inbox $inbox, string $entryId, DockIdentity $source): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->inInbox($inbox)

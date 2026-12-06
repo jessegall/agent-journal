@@ -27,6 +27,8 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<ProfileDraftEdit>
+ *
+ * @method static ScopedRecords<ProfileDraftEdit, ProfileDraftEditResolver<ProfileDraftEdit> & RecordResolver<ProfileDraftEdit>, ProfileDraftEditResolver<Option<ProfileDraftEdit>> & OptionResolver<ProfileDraftEdit>, ProfileDraftEditResolver<Collection<int, ProfileDraftEdit>> & CollectionResolver<ProfileDraftEdit>, ProfileDraftEditResolver<LengthAwarePaginator<int, ProfileDraftEdit>> & PaginatorResolver<ProfileDraftEdit>> after(ProfileDraft $draft, int $version, int $limit)
  */
 class ProfileDraftEditResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -40,7 +42,7 @@ class ProfileDraftEditResolver extends ModelResolver implements ResolvesRecordsC
      *
      * @return ScopedRecords<ProfileDraftEdit, ProfileDraftEditResolver<ProfileDraftEdit> & RecordResolver<ProfileDraftEdit>, ProfileDraftEditResolver<Option<ProfileDraftEdit>> & OptionResolver<ProfileDraftEdit>, ProfileDraftEditResolver<Collection<int, ProfileDraftEdit>> & CollectionResolver<ProfileDraftEdit>, ProfileDraftEditResolver<LengthAwarePaginator<int, ProfileDraftEdit>> & PaginatorResolver<ProfileDraftEdit>>
      */
-    public static function after(ProfileDraft $draft, int $version, int $limit): ScopedRecords
+    protected static function scopeAfter(ProfileDraft $draft, int $version, int $limit): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->afterVersion($draft, $version)->limit($limit));
     }

@@ -28,6 +28,8 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<ProfileDraft>
+ *
+ * @method static ScopedRecords<ProfileDraft, ProfileDraftResolver<ProfileDraft> & RecordResolver<ProfileDraft>, ProfileDraftResolver<Option<ProfileDraft>> & OptionResolver<ProfileDraft>, ProfileDraftResolver<Collection<int, ProfileDraft>> & CollectionResolver<ProfileDraft>, ProfileDraftResolver<LengthAwarePaginator<int, ProfileDraft>> & PaginatorResolver<ProfileDraft>> ofProfile(ProfileKey $profile)
  */
 class ProfileDraftResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -41,7 +43,7 @@ class ProfileDraftResolver extends ModelResolver implements ResolvesRecordsContr
      *
      * @return ScopedRecords<ProfileDraft, ProfileDraftResolver<ProfileDraft> & RecordResolver<ProfileDraft>, ProfileDraftResolver<Option<ProfileDraft>> & OptionResolver<ProfileDraft>, ProfileDraftResolver<Collection<int, ProfileDraft>> & CollectionResolver<ProfileDraft>, ProfileDraftResolver<LengthAwarePaginator<int, ProfileDraft>> & PaginatorResolver<ProfileDraft>>
      */
-    public static function ofProfile(ProfileKey $profile): ScopedRecords
+    protected static function scopeOfProfile(ProfileKey $profile): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->with('currentRevision')->ofProfile($profile));
     }

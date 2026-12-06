@@ -27,6 +27,10 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<TurnDispatch>
+ *
+ * @method static ScopedRecords<TurnDispatch, TurnDispatchResolver<TurnDispatch> & RecordResolver<TurnDispatch>, TurnDispatchResolver<Option<TurnDispatch>> & OptionResolver<TurnDispatch>, TurnDispatchResolver<Collection<int, TurnDispatch>> & CollectionResolver<TurnDispatch>, TurnDispatchResolver<LengthAwarePaginator<int, TurnDispatch>> & PaginatorResolver<TurnDispatch>> claimedLocked(int $limit)
+ * @method static ScopedRecords<TurnDispatch, TurnDispatchResolver<TurnDispatch> & RecordResolver<TurnDispatch>, TurnDispatchResolver<Option<TurnDispatch>> & OptionResolver<TurnDispatch>, TurnDispatchResolver<Collection<int, TurnDispatch>> & CollectionResolver<TurnDispatch>, TurnDispatchResolver<LengthAwarePaginator<int, TurnDispatch>> & PaginatorResolver<TurnDispatch>> nextDueLocked()
+ * @method static ScopedRecords<TurnDispatch, TurnDispatchResolver<TurnDispatch> & RecordResolver<TurnDispatch>, TurnDispatchResolver<Option<TurnDispatch>> & OptionResolver<TurnDispatch>, TurnDispatchResolver<Collection<int, TurnDispatch>> & CollectionResolver<TurnDispatch>, TurnDispatchResolver<LengthAwarePaginator<int, TurnDispatch>> & PaginatorResolver<TurnDispatch>> heldLocked(string $id, string $claim)
  */
 class TurnDispatchResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -40,7 +44,7 @@ class TurnDispatchResolver extends ModelResolver implements ResolvesRecordsContr
      *
      * @return ScopedRecords<TurnDispatch, TurnDispatchResolver<TurnDispatch> & RecordResolver<TurnDispatch>, TurnDispatchResolver<Option<TurnDispatch>> & OptionResolver<TurnDispatch>, TurnDispatchResolver<Collection<int, TurnDispatch>> & CollectionResolver<TurnDispatch>, TurnDispatchResolver<LengthAwarePaginator<int, TurnDispatch>> & PaginatorResolver<TurnDispatch>>
      */
-    public static function claimedLocked(int $limit): ScopedRecords
+    protected static function scopeClaimedLocked(int $limit): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->claimed()->limit($limit));
     }
@@ -50,7 +54,7 @@ class TurnDispatchResolver extends ModelResolver implements ResolvesRecordsContr
      *
      * @return ScopedRecords<TurnDispatch, TurnDispatchResolver<TurnDispatch> & RecordResolver<TurnDispatch>, TurnDispatchResolver<Option<TurnDispatch>> & OptionResolver<TurnDispatch>, TurnDispatchResolver<Collection<int, TurnDispatch>> & CollectionResolver<TurnDispatch>, TurnDispatchResolver<LengthAwarePaginator<int, TurnDispatch>> & PaginatorResolver<TurnDispatch>>
      */
-    public static function nextDueLocked(): ScopedRecords
+    protected static function scopeNextDueLocked(): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->due()->oldestDueFirst()->lock('for update skip locked'));
     }
@@ -60,7 +64,7 @@ class TurnDispatchResolver extends ModelResolver implements ResolvesRecordsContr
      *
      * @return ScopedRecords<TurnDispatch, TurnDispatchResolver<TurnDispatch> & RecordResolver<TurnDispatch>, TurnDispatchResolver<Option<TurnDispatch>> & OptionResolver<TurnDispatch>, TurnDispatchResolver<Collection<int, TurnDispatch>> & CollectionResolver<TurnDispatch>, TurnDispatchResolver<LengthAwarePaginator<int, TurnDispatch>> & PaginatorResolver<TurnDispatch>>
      */
-    public static function heldLocked(string $id, string $claim): ScopedRecords
+    protected static function scopeHeldLocked(string $id, string $claim): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id)->heldBy($claim));
     }

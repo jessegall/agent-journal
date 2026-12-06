@@ -80,6 +80,20 @@ final readonly class ScopedRecords
     }
 
     /**
+     * The same records as an injected resolver's attribute asks for them.
+     *
+     * @return self<M, RecordResult, OptionResult, CollectionResult, PaginatorResult>
+     */
+    public function withOptions(ResolverOptions $options): self
+    {
+        if ($options->lock) {
+            return $this->locked();
+        }
+
+        return $this;
+    }
+
+    /**
      * The same records read under a lock, for a change inside the command's transaction.
      *
      * @return self<M, RecordResult, OptionResult, CollectionResult, PaginatorResult>

@@ -29,6 +29,9 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<TaskRun>
+ *
+ * @method static ScopedRecords<TaskRun, TaskRunResolver<TaskRun> & RecordResolver<TaskRun>, TaskRunResolver<Option<TaskRun>> & OptionResolver<TaskRun>, TaskRunResolver<Collection<int, TaskRun>> & CollectionResolver<TaskRun>, TaskRunResolver<LengthAwarePaginator<int, TaskRun>> & PaginatorResolver<TaskRun>> numberedOf(Task $task, int $number)
+ * @method static ScopedRecords<TaskRun, TaskRunResolver<TaskRun> & RecordResolver<TaskRun>, TaskRunResolver<Option<TaskRun>> & OptionResolver<TaskRun>, TaskRunResolver<Collection<int, TaskRun>> & CollectionResolver<TaskRun>, TaskRunResolver<LengthAwarePaginator<int, TaskRun>> & PaginatorResolver<TaskRun>> forTask(Task $task, int $number)
  */
 class TaskRunResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -42,7 +45,7 @@ class TaskRunResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<TaskRun, TaskRunResolver<TaskRun> & RecordResolver<TaskRun>, TaskRunResolver<Option<TaskRun>> & OptionResolver<TaskRun>, TaskRunResolver<Collection<int, TaskRun>> & CollectionResolver<TaskRun>, TaskRunResolver<LengthAwarePaginator<int, TaskRun>> & PaginatorResolver<TaskRun>>
      */
-    public static function numberedOf(Task $task, int $number): ScopedRecords
+    protected static function scopeNumberedOf(Task $task, int $number): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofRun($task->id, $number))
             ->refusing(TaskRunMissing::forRun($task->number, $number));
@@ -53,7 +56,7 @@ class TaskRunResolver extends ModelResolver implements ResolvesRecordsContract
      *
      * @return ScopedRecords<TaskRun, TaskRunResolver<TaskRun> & RecordResolver<TaskRun>, TaskRunResolver<Option<TaskRun>> & OptionResolver<TaskRun>, TaskRunResolver<Collection<int, TaskRun>> & CollectionResolver<TaskRun>, TaskRunResolver<LengthAwarePaginator<int, TaskRun>> & PaginatorResolver<TaskRun>>
      */
-    public static function forTask(Task $task, int $number): ScopedRecords
+    protected static function scopeForTask(Task $task, int $number): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofRun($task->id, $number));
     }

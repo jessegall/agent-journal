@@ -30,6 +30,8 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<MessageReadEntry>
+ *
+ * @method static ScopedRecords<MessageReadEntry, MessageReadEntryResolver<MessageReadEntry> & RecordResolver<MessageReadEntry>, MessageReadEntryResolver<Option<MessageReadEntry>> & OptionResolver<MessageReadEntry>, MessageReadEntryResolver<Collection<int, MessageReadEntry>> & CollectionResolver<MessageReadEntry>, MessageReadEntryResolver<LengthAwarePaginator<int, MessageReadEntry>> & PaginatorResolver<MessageReadEntry>> ofReader(Message $message, MessageSender&MessageReceiver $reader)
  */
 class MessageReadEntryResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -43,7 +45,7 @@ class MessageReadEntryResolver extends ModelResolver implements ResolvesRecordsC
      *
      * @return ScopedRecords<MessageReadEntry, MessageReadEntryResolver<MessageReadEntry> & RecordResolver<MessageReadEntry>, MessageReadEntryResolver<Option<MessageReadEntry>> & OptionResolver<MessageReadEntry>, MessageReadEntryResolver<Collection<int, MessageReadEntry>> & CollectionResolver<MessageReadEntry>, MessageReadEntryResolver<LengthAwarePaginator<int, MessageReadEntry>> & PaginatorResolver<MessageReadEntry>>
      */
-    public static function ofReader(Message $message, MessageSender&MessageReceiver $reader): ScopedRecords
+    protected static function scopeOfReader(Message $message, MessageSender&MessageReceiver $reader): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofMessages([$message->id])->ofReader($reader));
     }

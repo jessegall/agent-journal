@@ -26,6 +26,8 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<SkillGeneration>
+ *
+ * @method static ScopedRecords<SkillGeneration, SkillGenerationResolver<SkillGeneration> & RecordResolver<SkillGeneration>, SkillGenerationResolver<Option<SkillGeneration>> & OptionResolver<SkillGeneration>, SkillGenerationResolver<Collection<int, SkillGeneration>> & CollectionResolver<SkillGeneration>, SkillGenerationResolver<LengthAwarePaginator<int, SkillGeneration>> & PaginatorResolver<SkillGeneration>> latest()
  */
 class SkillGenerationResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -39,7 +41,7 @@ class SkillGenerationResolver extends ModelResolver implements ResolvesRecordsCo
      *
      * @return ScopedRecords<SkillGeneration, SkillGenerationResolver<SkillGeneration> & RecordResolver<SkillGeneration>, SkillGenerationResolver<Option<SkillGeneration>> & OptionResolver<SkillGeneration>, SkillGenerationResolver<Collection<int, SkillGeneration>> & CollectionResolver<SkillGeneration>, SkillGenerationResolver<LengthAwarePaginator<int, SkillGeneration>> & PaginatorResolver<SkillGeneration>>
      */
-    public static function latest(): ScopedRecords
+    protected static function scopeLatest(): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->newestFirst());
     }

@@ -31,6 +31,13 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<ChatMessage>
+ *
+ * @method static ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>> forSource(AuthoredModel $source)
+ * @method static ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>> forSourceKey(string $sourceType, string $sourceId)
+ * @method static ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>> forMessage(string $messageId)
+ * @method static ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>> forQuestion(string $questionId)
+ * @method static ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>> forEvent(AuthoredModel $record)
+ * @method static ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>> newestInInbox(string $inboxId)
  */
 class ChatMessageResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -44,7 +51,7 @@ class ChatMessageResolver extends ModelResolver implements ResolvesRecordsContra
      *
      * @return ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>>
      */
-    public static function forSource(AuthoredModel $source): ScopedRecords
+    protected static function scopeForSource(AuthoredModel $source): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->forSource($source));
     }
@@ -54,7 +61,7 @@ class ChatMessageResolver extends ModelResolver implements ResolvesRecordsContra
      *
      * @return ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>>
      */
-    public static function forSourceKey(string $sourceType, string $sourceId): ScopedRecords
+    protected static function scopeForSourceKey(string $sourceType, string $sourceId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->forSourceKey($sourceType, $sourceId));
     }
@@ -64,7 +71,7 @@ class ChatMessageResolver extends ModelResolver implements ResolvesRecordsContra
      *
      * @return ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>>
      */
-    public static function forMessage(string $messageId): ScopedRecords
+    protected static function scopeForMessage(string $messageId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->forSourceKey(Message::linkType(), $messageId));
     }
@@ -74,7 +81,7 @@ class ChatMessageResolver extends ModelResolver implements ResolvesRecordsContra
      *
      * @return ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>>
      */
-    public static function forQuestion(string $questionId): ScopedRecords
+    protected static function scopeForQuestion(string $questionId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->forSourceKey(QuestionNotificationKeys::target(), $questionId));
     }
@@ -84,7 +91,7 @@ class ChatMessageResolver extends ModelResolver implements ResolvesRecordsContra
      *
      * @return ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>>
      */
-    public static function forEvent(AuthoredModel $record): ScopedRecords
+    protected static function scopeForEvent(AuthoredModel $record): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->forSource($record)->ofType(ChatMessageType::Event));
     }
@@ -94,7 +101,7 @@ class ChatMessageResolver extends ModelResolver implements ResolvesRecordsContra
      *
      * @return ScopedRecords<ChatMessage, ChatMessageResolver<ChatMessage> & RecordResolver<ChatMessage>, ChatMessageResolver<Option<ChatMessage>> & OptionResolver<ChatMessage>, ChatMessageResolver<Collection<int, ChatMessage>> & CollectionResolver<ChatMessage>, ChatMessageResolver<LengthAwarePaginator<int, ChatMessage>> & PaginatorResolver<ChatMessage>>
      */
-    public static function newestInInbox(string $inboxId): ScopedRecords
+    protected static function scopeNewestInInbox(string $inboxId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->newestInInbox($inboxId));
     }

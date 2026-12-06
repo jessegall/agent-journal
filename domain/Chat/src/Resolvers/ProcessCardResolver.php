@@ -27,6 +27,8 @@ use PhpOption\Option;
  * @extends ModelResolver<T>
  *
  * @implements ResolvesRecordsContract<ProcessCard>
+ *
+ * @method static ScopedRecords<ProcessCard, ProcessCardResolver<ProcessCard> & RecordResolver<ProcessCard>, ProcessCardResolver<Option<ProcessCard>> & OptionResolver<ProcessCard>, ProcessCardResolver<Collection<int, ProcessCard>> & CollectionResolver<ProcessCard>, ProcessCardResolver<LengthAwarePaginator<int, ProcessCard>> & PaginatorResolver<ProcessCard>> forRun(string $runId)
  */
 class ProcessCardResolver extends ModelResolver implements ResolvesRecordsContract
 {
@@ -40,7 +42,7 @@ class ProcessCardResolver extends ModelResolver implements ResolvesRecordsContra
      *
      * @return ScopedRecords<ProcessCard, ProcessCardResolver<ProcessCard> & RecordResolver<ProcessCard>, ProcessCardResolver<Option<ProcessCard>> & OptionResolver<ProcessCard>, ProcessCardResolver<Collection<int, ProcessCard>> & CollectionResolver<ProcessCard>, ProcessCardResolver<LengthAwarePaginator<int, ProcessCard>> & PaginatorResolver<ProcessCard>>
      */
-    public static function forRun(string $runId): ScopedRecords
+    protected static function scopeForRun(string $runId): ScopedRecords
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($runId));
     }
