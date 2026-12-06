@@ -15,6 +15,8 @@ use App\Processes\Enums\RunMode;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\OutputRecorder;
+use App\Resolvers\Processes\SegmentRunResolver;
+use App\Resolvers\Shell\EvidenceReadResolver;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
 use App\Shell\Commands\RecordEvidenceReads\RecordEvidenceReadsCommand;
@@ -69,14 +71,14 @@ final class RecordEvidenceReadsTest extends TestCase
     public function test_the_evidence_counts_as_read_only_after_the_message_and_every_written_stream(): void
     {
         $run = $this->sampleRun();
-        $this->assertFalse($this->request->hasReadEvidence($run));
+        $this->assertFalse($this->hasReadEvidence($run));
 
         $this->read($run, EvidenceRange::message($this->segmentOf($run)));
         $this->read($run, EvidenceRange::bytes($this->segmentOf($run), EvidenceSource::Stdout, 0, 5));
-        $this->assertFalse($this->request->hasReadEvidence($run));
+        $this->assertFalse($this->hasReadEvidence($run));
 
         $this->read($run, EvidenceRange::bytes($this->segmentOf($run), EvidenceSource::Stderr, 0, 5));
-        $this->assertTrue($this->request->hasReadEvidence($run));
+        $this->assertTrue($this->hasReadEvidence($run));
     }
 
     public function test_stream_reads_without_the_message_do_not_count(): void
@@ -86,7 +88,7 @@ final class RecordEvidenceReadsTest extends TestCase
         $this->read($run, EvidenceRange::bytes($this->segmentOf($run), EvidenceSource::Stdout, 0, 5));
         $this->read($run, EvidenceRange::bytes($this->segmentOf($run), EvidenceSource::Stderr, 0, 5));
 
-        $this->assertFalse($this->request->hasReadEvidence($run));
+        $this->assertFalse($this->hasReadEvidence($run));
     }
 
     /**
@@ -126,5 +128,13 @@ final class RecordEvidenceReadsTest extends TestCase
         $segment->finishDraining();
 
         return $run;
+    }
+
+    private function hasReadEvidence(ProcessRun $run): bool
+    {
+        $reads = EvidenceReadResolver::ofRunReadBy($run, $this->request->actor(), 1_000)->many()->resolve();
+        $segments = SegmentRunResolver::ofRunAtMost($run->id, ProcessRun::SEGMENT_LIMIT)->many()->resolve();
+
+        return $this->request->hasReadEvidence($reads, $segments);
     }
 }

@@ -14,8 +14,6 @@ use App\Support\Resolver\OptionResolver;
 use App\Support\Resolver\PaginatorResolver;
 use App\Support\Resolver\RecordResolver;
 use App\Support\Resolver\ScopedRecords;
-use Closure;
-use Illuminate\Contracts\Auth\Guard;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -39,48 +37,6 @@ class UserResolver extends ModelResolver implements ResolvesRecordsContract
      * @use UserResolverMakers<T>
      */
     use UserResolverMakers;
-
-    /**
-     * The read is given the users the signed-in user may read, and the signed-in user.
-     *
-     * @param  Closure(JournalBuilder<User>, User|null): T  $read
-     */
-    protected function __construct(private readonly Closure $read) {}
-
-    /**
-     * @param  Closure(JournalBuilder<User>, User|null): Option<User>  $read
-     * @return UserResolver<Option<User>>&OptionResolver<User>
-     */
-    protected static function makeOption(Closure $read): UserResolver&OptionResolver
-    {
-        return new
-            /**
-             * @extends UserResolver<Option<User>>
-             *
-             * @implements OptionResolver<User>
-             */
-            class($read) extends UserResolver implements OptionResolver
-            {
-                final public function resolve(): Option
-                {
-                    return parent::resolve();
-                }
-            };
-    }
-
-    /**
-     * @return T
-     */
-    private function readVisible(Guard $guard): mixed
-    {
-        $signedIn = $guard->user();
-
-        if (! $signedIn instanceof User) {
-            return ($this->read)(User::query()->whereKey([]), null);
-        }
-
-        return ($this->read)(User::query()->whereKey($signedIn->id), $signedIn);
-    }
 
     /**
      * The user with this email; a missing one fails the read.

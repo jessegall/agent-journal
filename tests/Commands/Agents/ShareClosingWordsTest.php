@@ -10,6 +10,7 @@ use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\Models\Message;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Inboxes\InboxResolver;
 use App\States\Data\StackTarget;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -41,7 +42,7 @@ final class ShareClosingWordsTest extends TestCase
         $this->journal->runAs('Reader', $this->sharing('Reader', $words));
 
         $reader = $this->journal->agentCalled('Reader');
-        $messages = $this->messagesIn($reader->findInboxSharedWithParent()->id);
+        $messages = $this->messagesIn(InboxResolver::sharedWithParentOf($reader)->resolve()->get()->id);
 
         $this->assertSame([self::BRIEF, $words], array_column($messages, 'body'));
         $this->assertTrue($messages[1]->sender->isSameAs(ActorReference::of($reader)));
@@ -58,7 +59,7 @@ final class ShareClosingWordsTest extends TestCase
 
     public function test_tagged_closing_words_reply_to_their_message_without_the_tag(): void
     {
-        $inboxId = $this->journal->agentCalled('Reader')->findInboxSharedWithParent()->id;
+        $inboxId = InboxResolver::sharedWithParentOf($this->journal->agentCalled('Reader'))->resolve()->get()->id;
 
         $words = 'The code reads well.';
         $this->journal->runAs('Lead', $this->sharing('Lead', "[reply:{$inboxId}:1] {$words}"));
@@ -73,7 +74,7 @@ final class ShareClosingWordsTest extends TestCase
 
     public function test_tagged_closing_words_are_left_out_when_the_agent_already_replied_through_the_tool(): void
     {
-        $inboxId = $this->journal->agentCalled('Reader')->findInboxSharedWithParent()->id;
+        $inboxId = InboxResolver::sharedWithParentOf($this->journal->agentCalled('Reader'))->resolve()->get()->id;
         $words = 'Reading it now.';
         $this->journal->runAs('Reader', new SendMessageCommand($inboxId, $words, 1));
 

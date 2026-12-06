@@ -48,7 +48,7 @@ final class DispatchSubagentTest extends TestCase
 
         $this->journal->owner()->installProfiles()->installInboxes()->agent('Lead');
         $lead = $this->journal->agentCalled('Lead');
-        $this->accountId = AgentSessionResolver::latestOf($lead->id)->optional()->resolve()->account_id;
+        $this->accountId = AgentSessionResolver::latestOf($lead->id)->one()->resolve()->account_id;
     }
 
     public function test_a_child_starts_under_its_parent_with_the_brief_in_their_shared_inbox(): void

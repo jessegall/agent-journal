@@ -160,9 +160,9 @@ class Resolver extends AbstractResolver implements ContextualAttribute
         $untyped = ResolverInjectionRefused::notSubjectAndShape($this->parameter->name());
         $type = $this->parameter->type()->getOrThrow($untyped);
 
-        if ($type->namesClass() && Reflector::extendsType($type->name(), ModelResolver::class)) {
+        if ($type->namesClass() && self::isSubjectResolver($type->name())) {
             /**
-             * @var class-string<ModelResolver<mixed>> $subject extendsType has just checked it
+             * @var class-string<ModelResolver<mixed>> $subject isSubjectResolver has just checked it
              */
             $subject = $type->name();
 
@@ -330,5 +330,16 @@ class Resolver extends AbstractResolver implements ContextualAttribute
     private function requestedPage(): RecordPage
     {
         return RecordPage::fromRequest($this->request);
+    }
+
+    /**
+     * Whether the class is a model's subject resolver, injected for its makers; a complete resolver that extends one,
+     * such as the signed-in user, is made whole instead.
+     */
+    private static function isSubjectResolver(string $class): bool
+    {
+        $parent = Reflector::find($class)->flatMap(static fn (Reflector $declaration) => $declaration->parent());
+
+        return $parent->isDefined() && $parent->get()->name() === ModelResolver::class;
     }
 }

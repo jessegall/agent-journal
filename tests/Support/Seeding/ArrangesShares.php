@@ -36,7 +36,7 @@ trait ArrangesShares
     {
         $version = ShareGatewayConfigurationResolver::nextVersionOf($settings->gatewayKey)->resolve();
 
-        return $this->journal->gatewayRevision($settings, $version);
+        return ShareGatewayConfiguration::create($settings, $version);
     }
 
     public function shareUntil(

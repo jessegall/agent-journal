@@ -9,6 +9,7 @@ use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PlanHasUnfinishedTasks;
 use Domain\Plans\Exceptions\PlanRevisionChanged;
 use Domain\Plans\Resolvers\PhaseTaskResolver;
+use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Tasks\Contracts\TaskProgressCounter;
 
 final readonly class FinishPlanHandler extends PlanCommandHandler
@@ -17,6 +18,8 @@ final readonly class FinishPlanHandler extends PlanCommandHandler
         private TaskProgressCounter $progress,
         #[Resolver]
         private PhaseTaskResolver $phaseTaskResolver,
+        #[Resolver]
+        private PlanResolver $planResolver,
     ) {}
 
     /**
@@ -25,7 +28,7 @@ final readonly class FinishPlanHandler extends PlanCommandHandler
      */
     public function handle(FinishPlanCommand $command): void
     {
-        $plan = $this->lockPlanAtRevision($command->planId, $command->expectedRevision);
+        $plan = $this->lockPlanAtRevision($this->planResolver, $command->planId, $command->expectedRevision);
 
         if (! $plan->isStarted()) {
             throw PlanHasUnfinishedTasks::notStarted($plan->number, $plan->status->value);

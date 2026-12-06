@@ -14,6 +14,7 @@ use App\Agents\Models\AgentStop;
 use App\Messages\Commands\ReadUnreadMessages\ReadUnreadMessagesCommand;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Models\Message;
+use App\Resolvers\Inboxes\InboxResolver;
 use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnStatus;
@@ -141,7 +142,7 @@ final class TurnStateTest extends TestCase
         $turnId = $this->lastRequestId();
         // A brief left unread or unanswered refuses the stop, and a refused stop never ends the turn.
         $this->journal->runAs('Scribe', new ReadUnreadMessagesCommand());
-        $inbox = $this->journal->agentCalled('Scribe')->findInboxSharedWithParent();
+        $inbox = InboxResolver::sharedWithParentOf($this->journal->agentCalled('Scribe'))->resolve()->get();
         $this->journal->runAs('Scribe', new SendMessageCommand($inbox->id, $reply, 1));
 
         $this->journal->stateOn('Scribe', $this->turnState('Scribe'), fn (StateHandle $turns) => $turns

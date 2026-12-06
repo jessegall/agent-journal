@@ -63,7 +63,7 @@ class TextUploadChunkResolver extends ModelResolver implements ResolvesRecordsCo
      */
     private static function readStoredTextAt(JournalBuilder $query, string $uploadId, int $position): Option
     {
-        return Option::fromValue($query->ofUpload($uploadId)->atPosition($position)->value('text'));
+        return $query->ofUpload($uploadId)->atPosition($position)->option()->map(self::textOf(...));
     }
 
     /**
@@ -79,5 +79,10 @@ class TextUploadChunkResolver extends ModelResolver implements ResolvesRecordsCo
         }
 
         return $body;
+    }
+
+    private static function textOf(TextUploadChunk $chunk): string
+    {
+        return $chunk->text;
     }
 }

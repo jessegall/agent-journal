@@ -31,8 +31,8 @@ final class RemoveChatTest extends TestCase
             ->agent('Lead')->subagent('Lead', 'Reader')->subagent('Reader', 'Scout')->idleAgent('Writer');
         $chat = $this->chatWith('Lead');
         $kept = $this->chatWith('Writer');
-        $childChat = $this->journal->agentCalled('Reader')->findInboxSharedWithParent();
-        $grandchildChat = $this->journal->agentCalled('Scout')->findInboxSharedWithParent();
+        $childChat = InboxResolver::sharedWithParentOf($this->journal->agentCalled('Reader'))->resolve()->get();
+        $grandchildChat = InboxResolver::sharedWithParentOf($this->journal->agentCalled('Scout'))->resolve()->get();
         $this->assertNotNull($childChat);
         $this->assertNotNull($grandchildChat);
 

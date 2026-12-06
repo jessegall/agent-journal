@@ -5,26 +5,21 @@ declare(strict_types=1);
 namespace App\Resolvers\Access;
 
 use App\Access\Models\User;
-use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\OptionResolver;
+use App\Support\Resolver\AbstractResolver;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Contracts\Auth\Guard;
 use PhpOption\None;
 use PhpOption\Option;
 
 /**
- * The signed-in user, read again so a user removed since signing in is none; a guest is none without a query.
+ * The signed-in user, read fresh from its row; none for a guest.
  *
- * @extends UserResolver<Option<User>>
- *
- * @implements OptionResolver<User>
+ * @extends AbstractResolver<Option<User>>
  */
 #[Scoped]
-final class AuthenticatedUserResolver extends UserResolver implements OptionResolver
+final class AuthenticatedUserResolver extends AbstractResolver
 {
-    private function __construct()
-    {
-        parent::__construct(self::signedIn(...));
-    }
+    private function __construct(private readonly Guard $guard) {}
 
     /**
      * @return Option<User>
@@ -35,15 +30,16 @@ final class AuthenticatedUserResolver extends UserResolver implements OptionReso
     }
 
     /**
-     * @param  JournalBuilder<User>  $visible
      * @return Option<User>
      */
-    private static function signedIn(JournalBuilder $visible, User|null $user): Option
+    protected function resolveValue(): Option
     {
-        if ($user === null) {
+        $signedIn = $this->guard->user();
+
+        if (! $signedIn instanceof User) {
             return None::create();
         }
 
-        return $visible->option();
+        return UserResolver::optionalById($signedIn->id)->resolve();
     }
 }
