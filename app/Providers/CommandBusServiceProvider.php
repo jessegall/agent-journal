@@ -31,6 +31,7 @@ use App\Bus\Effects\CurrentEffectStack;
 use App\Bus\EventUnitCapture;
 use App\Bus\EventUnitLifecycle;
 use App\Bus\FactCodecRegistry;
+use App\Bus\Routines\RoutineRegistry;
 use App\Bus\JournalCommandDispatcher;
 use App\Bus\LaravelCommandBus;
 use App\Bus\MiddlewareRunner;
@@ -75,6 +76,7 @@ final class CommandBusServiceProvider extends ServiceProvider
         $this->bindFactDelivery();
         $this->app->scoped(CommandTransactionContract::class, CommandTransaction::class);
 
+        $this->app->singleton(RoutineRegistry::class);
         $this->bindCommandBus();
         $this->app->extend('db.transactions', self::observeTransactions(...));
     }

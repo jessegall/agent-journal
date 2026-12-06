@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Tests\Docker;
 
 use App\Agents\Commands\StopAgent\StopAgentCommand;
+use App\Bus\Routines\Jobs\ResumeRoutine;
+use App\Bus\Routines\RoutineRunner;
 use App\Docker\Contracts\DockerApi;
 use App\Docker\Dtos\ContainerStart;
 use App\Docker\Dtos\Mount;
-use App\Drivers\AgentContainerService;
 use App\Drivers\AgentImageService;
+use App\Drivers\Routines\Data\SessionInput;
+use App\Drivers\Routines\SessionWorkHost;
 use App\Processes\Commands\StartProcess\StartProcessCommand;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\OutputStream;
@@ -23,7 +26,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Docker\Fixtures\TestDriver;
-use Tests\Support\RefreshHookDatabase;
+use Tests\Support\CommitsHookRecords;
 use Tests\Support\TimeLimits\TimeLimit;
 use Tests\TestCase;
 
@@ -35,7 +38,7 @@ use Tests\TestCase;
 #[TimeLimit(seconds: 600, reason: 'A first run builds the test driver image; later runs reuse its cache.')]
 final class WatchedProcessTest extends TestCase
 {
-    use RefreshHookDatabase;
+    use CommitsHookRecords;
 
     /**
      * A stop is seen within a heartbeat and terminate ends sleep at once, so the run ends well before this.
@@ -44,13 +47,29 @@ final class WatchedProcessTest extends TestCase
 
     private string|null $containerId = null;
 
+    protected const array TABLES = [
+        'workflows',
+        'workflow_history',
+        'routine_updates',
+        'routine_attempts',
+        'routine_command_receipts',
+    ];
+
+    private string|null $workRun = null;
+
     protected function setUp(): void
     {
         parent::setUp();
 
         // The command runs on the real agent daemon, which is reached over its socket.
         Http::allowStrayRequests(['http://docker/*']);
-        config(['journal.processes.runner' => true]);
+        config([
+            'journal.processes.runner' => true,
+            'routines.enabled' => true,
+            'journal.docker.installation_id' => '1c26762a-ca48-4225-a551-382bbe8918c8',
+            'journal.docker.daemon_id' => $this->app->make(DockerApi::class)->daemonId(),
+        ]);
+        Queue::fake([ResumeRoutine::class]);
         config(['journal.drivers' => [TestDriver::class, ...config('journal.drivers')]]);
     }
 
@@ -60,7 +79,11 @@ final class WatchedProcessTest extends TestCase
             $this->app->make(DockerApi::class)->removeContainer($this->containerId);
         }
 
-        $this->app->make(AgentContainerService::class)->endWork($this->journal->sessionOf('Builder'));
+        $work = $this->journal->sessionOf('Builder')->work_container_id;
+
+        if ($work !== null) {
+            $this->app->make(DockerApi::class)->removeContainer($work);
+        }
 
         parent::tearDown();
     }
@@ -71,6 +94,7 @@ final class WatchedProcessTest extends TestCase
         $this->journal->owner()->idleAgent('Builder')->startSession('Builder', 'Builder', TestDriver::KEY)
             ->holdSupervisorStarts();
         $this->journal->sessionOf('Builder')->runIn($this->startedContainer());
+        $this->prepareWorkHost();
 
         $number = $this->journal->runAs('Builder', new StartProcessCommand('ls / /journal-missing', 'list two folders', ShellCommandGroup::Tool))->get()->output;
         $run = $this->journal->superviseOutput($number)->runOfOutput($number);
@@ -90,6 +114,7 @@ final class WatchedProcessTest extends TestCase
         $this->journal->owner()->idleAgent('Builder')->startSession('Builder', 'Builder', TestDriver::KEY)
             ->holdSupervisorStarts();
         $this->journal->sessionOf('Builder')->runIn($this->startedContainer());
+        $this->prepareWorkHost();
         $number = $this->journal->runAs('Builder', new StartProcessCommand('sleep 300', 'wait five minutes', ShellCommandGroup::Tool))->get()->output;
         $startedAt = microtime(true);
 
@@ -108,6 +133,7 @@ final class WatchedProcessTest extends TestCase
             ->holdSupervisorStarts();
         $turnContainer = $this->startedContainer();
         $this->journal->sessionOf('Builder')->runIn($turnContainer);
+        $this->prepareWorkHost();
         $number = $this->journal->runAs('Builder', new StartProcessCommand('sleep 3', 'wait three seconds', ShellCommandGroup::Tool))->get()->output;
         $this->app->make(DockerApi::class)->removeContainer($turnContainer);
         $this->containerId = null;
@@ -122,11 +148,23 @@ final class WatchedProcessTest extends TestCase
         $temporary = new Mount("journal-tmp-{$run->initiating_session_id}", '/tmp', false);
         $this->assertTrue(array_any($work->mounts, $temporary->isReportedAs(...)));
 
-        Queue::fake([StopDepartingSession::class]);
+        Queue::fake([StopDepartingSession::class, ResumeRoutine::class]);
         $this->journal->asOwner(new StopAgentCommand($this->journal->sessionOf('Builder')->agent_id));
         $this->journal->asSystem(new EndAgentSessionCommand($run->watchingSessionId()));
+        $this->app->make(RoutineRunner::class)->resume($this->workRun);
 
         $this->assertNull($this->app->make(DockerApi::class)->findContainer("journal-work-{$run->initiating_session_id}"));
+    }
+
+    private function prepareWorkHost(): void
+    {
+        $session = $this->journal->sessionOf('Builder');
+        $input = SessionInput::from(['sessionId' => $session->id]);
+        $this->app->make(SessionWorkHost::class)->request($input);
+        $job = Queue::pushed(ResumeRoutine::class)->first();
+        $this->assertInstanceOf(ResumeRoutine::class, $job);
+        $this->workRun = $job->runId;
+        $this->app->make(RoutineRunner::class)->resume($job->runId);
     }
 
     private function startedContainer(): string

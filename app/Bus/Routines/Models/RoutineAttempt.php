@@ -1,0 +1,113 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Bus\Routines\Models;
+
+use App\Bus\Routines\ActionDirection;
+use App\Bus\Routines\AttemptSelection;
+use App\Bus\Routines\AttemptStatus;
+use App\Bus\Routines\SendStatus;
+use App\Mcp\Concerns\Linkable;
+use App\Support\Eloquent\Concerns\BuildsJournalQueries;
+use App\Support\Eloquent\Contracts\Identifiable;
+use App\Support\Eloquent\Contracts\LockingModel;
+use App\Support\Eloquent\Contracts\RootModel;
+use App\Support\Eloquent\HasUlidKey;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * @property string $id
+ * @property string $entry_id
+ * @property ActionDirection $direction
+ * @property int $generation
+ * @property string $resource_key
+ * @property AttemptStatus $dispatch_state
+ * @property SendStatus $send_state
+ * @property string|null $reconciliation_outcome
+ */
+final class RoutineAttempt extends Model implements Identifiable, LockingModel, RootModel
+{
+    use BuildsJournalQueries;
+    use HasUlidKey;
+    use Linkable;
+
+    public $timestamps = false;
+
+    protected $table = 'routine_attempts';
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'direction' => ActionDirection::class,
+            'generation' => 'integer',
+            'dispatch_state' => AttemptStatus::class,
+            'send_state' => SendStatus::class,
+        ];
+    }
+
+    public static function ready(AttemptSelection $selection, string $resourceKey): self
+    {
+        $attempt = new self();
+        $attempt->fillRequest($selection, $resourceKey);
+        $attempt->save();
+
+        return $attempt;
+    }
+
+    private function fillRequest(AttemptSelection $selection, string $resourceKey): void
+    {
+        $this->entry_id = $selection->identity->entryId;
+        $this->direction = $selection->identity->direction;
+        $this->generation = $selection->generation;
+        $this->resource_key = $resourceKey;
+        $this->dispatch_state = AttemptStatus::Ready;
+        $this->send_state = SendStatus::Unsent;
+    }
+
+    public function claim(): void
+    {
+        $this->dispatch_state = AttemptStatus::Claimed;
+        $this->send_state = SendStatus::Sending;
+        $this->save();
+    }
+
+    public function revoke(): void
+    {
+        $this->dispatch_state = AttemptStatus::Revoked;
+        $this->save();
+    }
+
+    public function reconcile(): void
+    {
+        $this->dispatch_state = AttemptStatus::Settled;
+        $this->send_state = SendStatus::Reconciled;
+        $this->reconciliation_outcome = 'confirmed';
+        $this->save();
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forAttempt(Builder $query, AttemptSelection $selection): void
+    {
+        $query->where('entry_id', $selection->identity->entryId)
+            ->where('direction', $selection->identity->direction)
+            ->where('generation', $selection->generation);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unresolvedFor(Builder $query, string $entryId): void
+    {
+        $query->where('entry_id', $entryId)->whereIn('dispatch_state', [AttemptStatus::Ready, AttemptStatus::Claimed]);
+    }
+}

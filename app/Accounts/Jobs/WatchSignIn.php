@@ -41,12 +41,12 @@ final class WatchSignIn implements ShouldQueueAfterCommit
 
     private function observe(AccountSignInService $accounts, JournalCommandDispatcher $commands): bool
     {
-        $started = $accounts->prepareContainer($this->attemptId);
+        $accounts->pollContainer($this->attemptId);
 
         return $commands->runAsJournal(
             CommandEntry::DriverWorker,
             'sign-in watch',
-            new WatchSignInCommand($this->attemptId, $started),
+            new WatchSignInCommand($this->attemptId),
         )->get();
     }
 }

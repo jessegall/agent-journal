@@ -29,7 +29,14 @@ final readonly class ContainerOwnership
 
     public function mark(ContainerStart $start): ContainerStart
     {
-        $labels = [self::OPERATION => (string) Str::uuid()];
+        $operation = (string) Str::uuid();
+
+        return $this->markForOperation($start, $operation);
+    }
+
+    public function markForOperation(ContainerStart $start, string $operation): ContainerStart
+    {
+        $labels = [self::OPERATION => $operation];
 
         if ($this->isVerified()) {
             $labels[self::INSTALLATION] = $this->installation;

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Support\Reflection\Contracts;
 
 use App\Support\Reflection\Exceptions\ClassMissing;
+use App\Support\Reflection\ReflectedClosure;
 use App\Support\Reflection\Reflector;
+use Closure;
 use PhpOption\Option;
 
 /**
@@ -25,6 +27,8 @@ interface ReflectorFactory
      * @throws ClassMissing
      */
     public function make(string|object $type): Reflector;
+
+    public function closureSignature(Closure $closure): ReflectedClosure;
 
     /**
      * The reflection of a named type if its autoloader can load it.

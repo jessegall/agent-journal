@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Bus\Routines;
+
+use App\Bus\Routines\Models\RoutineAttempt;
+use App\Resolvers\Bus\RoutineAttemptResolver;
+use App\Resolvers\Bus\Scopes\RoutineAttemptScope;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Scoped;
+use PhpOption\Option;
+
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(RoutineAttempt::class, [
+    new RoutineAttemptScope('selection'),
+])]
+
+final readonly class ReadRoutineAttempt
+{
+    /**
+     * @param  RoutineAttemptResolver<Option<RoutineAttempt>>  $attempt
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolve(Resolve::OPTIONAL), Lock]
+        private RoutineAttemptResolver $attempt,
+
+    ) {}
+
+    /**
+     * @return Option<RoutineAttempt>
+     */
+    public function read(): Option
+    {
+        return $this->attempt->resolve();
+    }
+}

@@ -4,30 +4,40 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\StartGithubClone;
 
-use App\Support\Resolver\Attributes\Resolver;
+use App\Projects\Contracts\ProjectCheckoutStore;
+use App\Projects\Dtos\ProjectCloneRequest;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Exceptions\GithubImportRefused;
-use Domain\Integrations\Resolvers\GithubImportResolver;
+use Domain\Integrations\Models\GithubImport;
+use Domain\Integrations\Support\ReadGithubClone;
 
 final readonly class StartGithubCloneHandler extends IntegrationCommandHandler
 {
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private GithubImportResolver $import,
-
-    ) {}
+    public function __construct(private ProjectCheckoutStore $checkouts) {}
 
     /**
      * @throws GithubImportRefused when the clone has ended
      */
     public function handle(StartGithubCloneCommand $command): void
     {
-        $refusal = GithubImportRefused::ended($command->importId);
-        $import = $this->import->forAnyoneWithId($command->importId)->resolveOrThrow($refusal);
+        $import = ReadGithubClone::forId($command->importId);
+
+        if ($import === null) {
+            throw GithubImportRefused::ended($command->importId);
+        }
 
         $import->startCloning($command->credentialDigest);
+        $generation = $command->generation;
+
+        if ($generation !== null) {
+            $this->queueClone($import, $generation);
+        }
+    }
+
+    private function queueClone(GithubImport $import, string $generation): void
+    {
+        $request = new ProjectCloneRequest($import->export_id, $import->id, $generation);
+        $runId = $this->checkouts->cloneInto($request);
+        $import->followClone($runId, $generation);
     }
 }

@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Projects\Project\Routines\Data;
+
+use App\Bus\Routines\RoutineData;
+use App\Projects\Dtos\ProjectCloneRequest;
+use App\Projects\Models\ProjectFolder;
+use Illuminate\Support\Str;
+use Spatie\LaravelData\Data;
+
+final class ProjectCommandInput extends Data implements RoutineData
+{
+    public function __construct(
+        public readonly string $operationId,
+        public readonly string $exportId,
+        public readonly string $relativePath,
+        public readonly string|null $credentialGeneration,
+    ) {}
+
+    public static function forClone(ProjectCloneRequest $request): self
+    {
+        return self::create($request->exportId, $request->operationId, $request->generation);
+    }
+
+    public static function forGit(ProjectFolder $folder): self
+    {
+        return self::create($folder->export_id, (string) Str::ulid(), null);
+    }
+
+    private static function create(string $exportId, string $operationId, string|null $generation): self
+    {
+        return self::from([
+            'exportId' => $exportId,
+            'operationId' => $operationId,
+            'relativePath' => '.',
+            'credentialGeneration' => $generation,
+        ]);
+    }
+
+    public function isClone(): bool
+    {
+        return $this->credentialGeneration !== null;
+    }
+}

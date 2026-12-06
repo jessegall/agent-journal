@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Bus\Routines;
+
+use App\Bus\Routines\Models\RoutineCommandReceipt;
+use App\Resolvers\Bus\RoutineCommandReceiptResolver;
+use App\Resolvers\Bus\Scopes\RoutineReceiptScope;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Scoped;
+use PhpOption\Option;
+
+// ----------[ Resolver Scopes ]----------
+
+#[Scoped(RoutineCommandReceipt::class, [
+    new RoutineReceiptScope('selection'),
+])]
+
+final readonly class ReadRoutineCommandReceipt
+{
+    /**
+     * @param  RoutineCommandReceiptResolver<Option<RoutineCommandReceipt>>  $receipt
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolve(Resolve::OPTIONAL), Lock]
+        private RoutineCommandReceiptResolver $receipt,
+
+    ) {}
+
+    /**
+     * @return Option<RoutineCommandReceipt>
+     */
+    public function read(): Option
+    {
+        return $this->receipt->resolve();
+    }
+}

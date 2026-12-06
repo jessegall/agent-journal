@@ -365,13 +365,17 @@ final class TestJournal
      * A child the parent agent dispatches as an agent dispatches one: started on the parent's own session account,
      * with the inbox they share and the brief in it. The child and its start are named in the test as in the journal.
      */
-    public function subagent(string $parent, string $name, string $brief = 'Read the code.'): self
-    {
+    public function subagent(
+        string $parent,
+        string $name,
+        string $brief = 'Read the code.',
+        string $profile = 'read-only-subagent',
+    ): self {
         $this->assertNameFree($name);
         $accountId = $this->sessionOf($parent)->account_id;
         $dispatch = AgentDispatch::from([
             'name' => $name,
-            'profile_key' => 'read-only-subagent',
+            'profile_key' => $profile,
             'driver' => self::TEST_DRIVER,
             'account_id' => $accountId,
             'model' => 'haiku',

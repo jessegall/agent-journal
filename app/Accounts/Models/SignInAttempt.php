@@ -35,6 +35,10 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property string|null $address
  * @property string|null $code
  * @property string|null $container_id
+ * @property string|null $uid_probe_run_id
+ * @property int|null $volume_uid
+ * @property string|null $container_run_id
+ * @property string|null $observation_digest
  * @property string|null $refusal
  * @property CarbonImmutable $expires_at
  * @property CarbonImmutable|null $cleaned_at
@@ -60,6 +64,7 @@ final class SignInAttempt extends JournalModel implements EventSource, RootModel
             'driver' => StringValueCast::class.':'.DriverKey::class,
             'method' => SignInMethod::class,
             'status' => SignInStatus::class,
+            'volume_uid' => 'integer',
             'expires_at' => 'immutable_datetime',
             'cleaned_at' => 'immutable_datetime',
             'credentials_pruned_at' => 'immutable_datetime',
@@ -69,13 +74,16 @@ final class SignInAttempt extends JournalModel implements EventSource, RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * A sign-in of the driver by the method, for the saved account or a new one; a pasted login waits for its secret at
-     * once, a login run in a container starts first.
+     * Opens a sign-in of the driver by the method, for the saved account or a new one.
      */
-    public static function create(DriverKey $driver, SignInMethod $method, string|null $accountId): self
-    {
+    public static function create(
+        DriverKey $driver,
+        SignInMethod $method,
+        string|null $accountId,
+        SignInStatus $initial,
+    ): self {
         $attempt = new self();
-        $attempt->prepare($driver, $method, $accountId);
+        $attempt->prepare($driver, $method, $accountId, $initial);
         $attempt->saveAndAssert();
         $attempt->raise(new SignInAttemptChanged($attempt->id, $attempt->driver, $attempt->status));
 
@@ -142,6 +150,14 @@ final class SignInAttempt extends JournalModel implements EventSource, RootModel
     }
 
     /**
+     * Records a permanent failure of the attempt's container.
+     */
+    public function failContainer(): void
+    {
+        $this->end(SignInStatus::Failed, 'The sign-in container could not finish.');
+    }
+
+    /**
      * Records that the attempt's container and temporary files are gone.
      */
     public function recordCleanup(): void
@@ -161,11 +177,77 @@ final class SignInAttempt extends JournalModel implements EventSource, RootModel
         $this->raise(new SignInAttemptChanged($this->id, $this->driver, $this->status));
     }
 
+    /**
+     * Records the probe this sign-in waits for before accepting a secret.
+     */
+    public function awaitVolumeOwner(string $runId): void
+    {
+        $this->uid_probe_run_id = $runId;
+        $this->saveAndAssert();
+    }
+
+    /**
+     * Opens a live pasted sign-in for input with the verified accounts-volume owner.
+     */
+    public function acceptVolumeOwner(int $ownerId): void
+    {
+        if ($this->status !== SignInStatus::Starting || $this->hasExpired(CarbonImmutable::now())) {
+            return;
+        }
+
+        $this->volume_uid = $ownerId;
+
+        if ($this->method->isSecret()) {
+            $this->status = SignInStatus::Waiting;
+        }
+
+        $this->saveAndAssert();
+        $this->raise(new SignInAttemptChanged($this->id, $this->driver, $this->status));
+    }
+
+    /**
+     * Records the durable routine that owns this attempt's authentication container.
+     */
+    public function followContainerRoutine(string $runId): void
+    {
+        $this->container_run_id = $runId;
+        $this->saveAndAssert();
+    }
+
+    /**
+     * Remembers the last published observation so the watcher only wakes on changes.
+     */
+    public function observeContainer(string $digest): void
+    {
+        $this->observation_digest = $digest;
+        $this->saveAndAssert();
+    }
+
+    /**
+     * Records that the provider exited before displaying a challenge and its login can be checked.
+     */
+    public function readyToCheck(): void
+    {
+        $this->status = SignInStatus::Checking;
+        $this->saveAndAssert();
+    }
+
     // ----------[ Predicates ]----------
 
     public function isLive(): bool
     {
         return $this->status->isLive();
+    }
+
+    public function isPreparingVolume(): bool
+    {
+        return $this->status === SignInStatus::Starting && $this->uid_probe_run_id !== null
+            && $this->volume_uid === null;
+    }
+
+    public function isPreparingSecret(): bool
+    {
+        return $this->method->isSecret() && $this->status === SignInStatus::Starting;
     }
 
     public function hasExpired(CarbonImmutable $now): bool
@@ -207,12 +289,16 @@ final class SignInAttempt extends JournalModel implements EventSource, RootModel
 
     // ----------[ Internals ]----------
 
-    private function prepare(DriverKey $driver, SignInMethod $method, string|null $accountId): void
-    {
+    private function prepare(
+        DriverKey $driver,
+        SignInMethod $method,
+        string|null $accountId,
+        SignInStatus $initial,
+    ): void {
         $this->driver = $driver;
         $this->method = $method;
         $this->account_id = $accountId;
-        $this->status = $method->isSecret() ? SignInStatus::Waiting : SignInStatus::Starting;
+        $this->status = $initial;
         $this->expires_at = CarbonImmutable::now()->addMinutes(self::MINUTE_LIMIT);
     }
 

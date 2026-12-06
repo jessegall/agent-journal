@@ -9,6 +9,7 @@ use App\Agents\Jobs\WatchTurn;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
+use App\Bus\Routines\RoutineCommandScope;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
 use Generator;
@@ -17,6 +18,7 @@ final readonly class ConfirmTurnStartHandler implements CommandHandler
 {
     public function __construct(
         private AgentContainerHandoff $handoff,
+        private RoutineCommandScope $routine,
     ) {}
 
     /** @return Generator<int, AfterCommit, mixed, bool> */
@@ -26,14 +28,14 @@ final readonly class ConfirmTurnStartHandler implements CommandHandler
             $command->turnId,
             fn (SessionTurn $turn, AgentSession $session) => $this->confirm($turn, $session, $command->containerId),
         );
+        $isAccepted = $confirmed !== false;
+        $this->routine->recordDecision($command, $isAccepted);
 
         if ($confirmed instanceof WatchTurn) {
             yield AfterCommit::job($confirmed);
-
-            return true;
         }
 
-        return $confirmed;
+        return $isAccepted;
     }
 
     private function confirm(SessionTurn $turn, AgentSession $session, string $containerId): bool|WatchTurn
