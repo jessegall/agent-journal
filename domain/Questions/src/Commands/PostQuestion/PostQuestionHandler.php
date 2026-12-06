@@ -73,7 +73,7 @@ final readonly class PostQuestionHandler extends QuestionCommandHandler
 
     private function assertParticipants(PostQuestionCommand $command): void
     {
-        if (! $this->senderMembership->attached()->exists()) {
+        if (! $this->senderMembership->active()->exists()) {
             throw InboxUnavailable::forActor($command->inboxId);
         }
 
@@ -81,7 +81,7 @@ final readonly class PostQuestionHandler extends QuestionCommandHandler
             throw QuestionRefused::targetCannotAnswer($command->target);
         }
 
-        if (! $this->targetMembership->attached()->exists()) {
+        if (! $this->targetMembership->active()->exists()) {
             throw QuestionRefused::targetNotInInbox($command->target);
         }
     }

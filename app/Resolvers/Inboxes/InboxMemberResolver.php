@@ -38,7 +38,6 @@ use PhpOption\Option;
  * @method static InboxMemberResolver<Collection<int, InboxMember>> & CollectionResolver<InboxMember> manyById(string ...$ids)
  * @method static InboxMemberResolver<LengthAwarePaginator<int, InboxMember>> & PaginatorResolver<InboxMember> pageById(RecordPage $page, string ...$ids)
  * @method static ScopedRecordSelection<InboxMember, InboxMemberResolver<InboxMember> & RecordResolver<InboxMember>, InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember>, InboxMemberResolver<Collection<int, InboxMember>> & CollectionResolver<InboxMember>, InboxMemberResolver<LengthAwarePaginator<int, InboxMember>> & PaginatorResolver<InboxMember>> activeFor(string $inboxId, ActorReference $actor)
- * @method static ScopedRecordSelection<InboxMember, InboxMemberResolver<InboxMember> & RecordResolver<InboxMember>, InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember>, InboxMemberResolver<Collection<int, InboxMember>> & CollectionResolver<InboxMember>, InboxMemberResolver<LengthAwarePaginator<int, InboxMember>> & PaginatorResolver<InboxMember>> active(string $inboxId, ActorReference $actor)
  * @method static InboxMemberResolver<list<string>> activeIdsAmong(list<string> $ids)
  * @method static InboxMemberResolver<list<string>> attachedInboxIdsAmong(ActorReference $actor, list<string> $ids)
  * @method static InboxMemberResolver<list<ActorReference>> activeActorsFor(string $inboxId)
@@ -56,9 +55,9 @@ class InboxMemberResolver extends ModelResolver implements TargetResolver
     use InboxMemberResolverMakers;
 
     /**
-     * The memberships still attached: those whose actor has not left the inbox.
+     * The active memberships: those whose actor has not left the inbox.
      */
-    public function attached(): static
+    public function active(): static
     {
         return $this->within(new PredicateScope('active'));
     }
@@ -71,16 +70,6 @@ class InboxMemberResolver extends ModelResolver implements TargetResolver
     protected static function scopeActiveFor(string $inboxId, ActorReference $actor): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->active()->ofInbox($inboxId)->ownedBy($actor));
-    }
-
-    /**
-     * The actor's active membership of the inbox; none when it is not attached.
-     *
-     * @return ScopedRecordSelection<InboxMember, InboxMemberResolver<InboxMember> & RecordResolver<InboxMember>, InboxMemberResolver<Option<InboxMember>> & OptionResolver<InboxMember>, InboxMemberResolver<Collection<int, InboxMember>> & CollectionResolver<InboxMember>, InboxMemberResolver<LengthAwarePaginator<int, InboxMember>> & PaginatorResolver<InboxMember>>
-     */
-    protected static function scopeActive(string $inboxId, ActorReference $actor): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->active()->ownedBy($actor)->ofInbox($inboxId));
     }
 
     /**

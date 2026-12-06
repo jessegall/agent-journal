@@ -8,7 +8,11 @@ use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\InboxMembershipService;
 use App\Inboxes\Models\InboxMember;
 use App\Resolvers\Inboxes\InboxMemberResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Contracts\OptionResolver;
+use App\Support\Resolver\Scopes\ActorScope;
+use App\Support\Resolver\Scopes\EntryValue;
+use App\Support\Resolver\Scopes\InboxScope;
 use App\Support\Time\Contracts\ServerClock;
 
 /**
@@ -16,11 +20,14 @@ use App\Support\Time\Contracts\ServerClock;
  */
 final readonly class JoinInboxHandler implements CommandHandler
 {
+    /**
+     * @param  InboxMemberResolver<mixed> & OptionResolver<InboxMember>  $membership
+     */
     public function __construct(
         private ServerClock $clock,
         private InboxMembershipService $addresses,
-        #[Resolver]
-        private InboxMemberResolver $inboxMemberResolver,
+        #[Scoped([new ActorScope(new EntryValue('command.actor')), new InboxScope(new EntryValue('command.inboxId'))])]
+        private InboxMemberResolver&OptionResolver $membership,
     ) {}
 
     public function handle(JoinInboxCommand $command): void
@@ -36,7 +43,7 @@ final readonly class JoinInboxHandler implements CommandHandler
      */
     private function attach(JoinInboxCommand $command): void
     {
-        if ($this->inboxMemberResolver->isAttached($command->inboxId, $command->actor)->resolve()) {
+        if ($this->membership->active()->exists()) {
             return;
         }
 
