@@ -9,6 +9,7 @@ use App\Http\Requests\Sharing\Concerns\ReadsShareId;
 use App\Resolvers\Exceptions\ShareUnavailable;
 use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Models\Share;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -16,6 +17,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * The share the owner's detail page or reveal action names, the tab the detail shows and the audit page it shows.
  */
+#[Scoped]
 final class ShareRequest extends FormRequest
 {
     use ReadsOptionalInput;

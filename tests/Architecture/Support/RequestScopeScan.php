@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\Attributes\Scoped as ResolverScoped;
 use App\Support\Resolver\Contracts\Resolver;
+use App\Support\Resolver\Delegates\ModelResolverDelegate;
 use App\Support\Resolver\ModelResolver;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
@@ -47,7 +49,7 @@ final class RequestScopeScan implements FileScan
 
             $attributes = $finder->findInstanceOf($class->attrGroups, Attribute::class);
 
-            if (array_any($attributes, self::isAttributeMark(...))) {
+            if (array_any($attributes, self::isAttributeMark(...)) || array_any($attributes, self::isResolverScope(...))) {
                 continue;
             }
 
@@ -60,12 +62,21 @@ final class RequestScopeScan implements FileScan
     }
 
     /**
-     * Whether the class is a model's target resolver: its makers build it, never the container, so a scope means
-     * nothing to it.
+     * Whether the class is a model's target resolver or one of its delegates: its makers build it, never the
+     * container, so a scope means nothing to it.
      */
     private static function isTargetResolver(string $class): bool
     {
-        return Reflector::extendsType($class, ModelResolver::class);
+        return Reflector::extendsType($class, ModelResolver::class) || Reflector::extendsType($class, ModelResolverDelegate::class);
+    }
+
+    /**
+     * Whether the mark declares the scopes of the class's resolvers: the resolver factory builds such a class in each
+     * entry, so one instance for the whole request would read in the wrong entry.
+     */
+    private static function isResolverScope(Attribute $attribute): bool
+    {
+        return $attribute->name->toString() === ResolverScoped::class;
     }
 
     /**
