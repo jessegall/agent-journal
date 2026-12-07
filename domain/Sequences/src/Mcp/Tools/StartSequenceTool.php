@@ -8,6 +8,7 @@ use App\Bus\Attributes\DispatchesCommand;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\JournalWriteTool;
+use App\Sessions\Contracts\CurrentSession;
 use Domain\Sequences\Commands\StartSequence\StartSequenceCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
