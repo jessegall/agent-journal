@@ -6,7 +6,7 @@ namespace App\Sessions\Commands\StopRevokedSessions;
 
 use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Enums\CommandEntry;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use App\Sessions\SessionCommand;
 
 /**
@@ -19,7 +19,7 @@ use App\Sessions\SessionCommand;
 final readonly class StopRevokedSessionsCommand extends SessionCommand
 {
     public function __construct(
-        public ProfileKey $profileKey,
+        public StartProfileKey $profileKey,
         public int $revision,
     ) {}
 }

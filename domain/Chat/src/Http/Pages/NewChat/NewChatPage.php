@@ -13,8 +13,8 @@ use App\Http\Pages\Accounts\Resolvers\AccountAddFormResolver;
 use App\Http\Pages\Accounts\Resolvers\SignInReceiptResolver;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Projects\Resolvers\ProjectChoicesResolver;
-use App\Profiles\ProfileKey;
-use App\Profiles\Resources\ProfileResource;
+use App\Sessions\Support\StartProfileKey;
+use App\Agents\Resources\ProfileResource;
 use App\Projects\Data\ProjectChoiceData;
 use Domain\Chat\Data\ChatData;
 use Domain\Chat\Http\Pages\Chat\HasChatScroll;
@@ -51,7 +51,7 @@ final class NewChatPage extends PageObject
         #[DataCollectionOf(ProfileResource::class), Resolver(ProfilesResolver::class)]
         public readonly ClosureLazy|Collection $profiles,
         #[Resolver(DefaultProfileKeyResolver::class)]
-        public readonly ClosureLazy|ProfileKey $defaultProfileKey,
+        public readonly ClosureLazy|StartProfileKey $defaultProfileKey,
         #[DataCollectionOf(ProjectChoiceData::class), Resolver(ProjectChoicesResolver::class, invalidatedBy: LiveEventList::PAGE_CHANGES)]
         public readonly LiveProp|array $projectChoices,
         #[Ulid, Resolver(StartProjectIdResolver::class)]

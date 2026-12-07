@@ -6,7 +6,7 @@ namespace Domain\Profiles\Http\Controllers;
 
 use Domain\Profiles\Http\Resolvers\ProfileRunResolver;
 use Domain\Profiles\Data\ProfileRunData;
-use App\Profiles\Dtos\ShowProfileRunPayload;
+use Domain\Profiles\Dtos\ShowProfileRunPayload;
 use App\Support\Resolver\Attributes\Resolver;
 
 /**

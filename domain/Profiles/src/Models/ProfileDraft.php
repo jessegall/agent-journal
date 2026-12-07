@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Profiles\Models;
 
 use App\Mcp\Concerns\Linkable;
-use App\Profiles\Data\ProfileSettingsData;
+use Domain\Profiles\Data\ProfileSettingsData;
 use Domain\Profiles\Dtos\DraftReplacement;
 use Domain\Profiles\Events\ProfileDraftChanged;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\Concerns\Api\ProfileDraftRelationApi;
-use App\Profiles\ProfileKey;
-use App\Profiles\Resources\ProfileDraftResource;
+use App\Sessions\Support\StartProfileKey;
+use Domain\Profiles\Resources\ProfileDraftResource;
 use Domain\Profiles\Support\DraftLineReader;
 use Domain\Scripts\Data\ScriptSource;
 use App\Support\Eloquent\Casts\StringValueCast;
@@ -29,7 +29,7 @@ use Domain\Profiles\Models\ProfileDraftEdit;
 
 /**
  * @property string $id
- * @property ProfileKey $profile_key
+ * @property StartProfileKey $profile_key
  * @property int $revision
  * @property int $working_version
  * @property int $settings_version
@@ -57,7 +57,7 @@ final class ProfileDraft extends JournalModel implements RootModel
     protected function casts(): array
     {
         return [
-            'profile_key' => StringValueCast::class.':'.ProfileKey::class,
+            'profile_key' => StringValueCast::class.':'.StartProfileKey::class,
             'revision' => 'integer',
             'working_version' => 'integer',
             'settings_version' => 'integer',
@@ -90,7 +90,7 @@ final class ProfileDraft extends JournalModel implements RootModel
     /**
      * An empty draft of the profile at revision 0, unsaved, for a profile nobody saved a draft of yet.
      */
-    public static function createForProfile(ProfileKey $profile): self
+    public static function createForProfile(StartProfileKey $profile): self
     {
         $draft = new self();
         $draft->setEmptyDraft($profile);
@@ -377,7 +377,7 @@ final class ProfileDraft extends JournalModel implements RootModel
         return $rebased;
     }
 
-    private function setEmptyDraft(ProfileKey $profile): void
+    private function setEmptyDraft(StartProfileKey $profile): void
     {
         $this->profile_key = $profile;
         $this->revision = 0;
@@ -406,7 +406,7 @@ final class ProfileDraft extends JournalModel implements RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofProfile(Builder $query, ProfileKey $profile): void
+    protected function ofProfile(Builder $query, StartProfileKey $profile): void
     {
         $query->where('profile_key', $profile->key);
     }

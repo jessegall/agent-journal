@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Profiles\Contracts;
 
 use Domain\Scripts\Data\CompiledSource;
-use App\Profiles\Exceptions\ProfileMissing;
-use App\Profiles\ProfileKey;
+use App\Sessions\Exceptions\ProfileMissing;
+use App\Sessions\Support\StartProfileKey;
 
 /**
  * Reads the script a profile revision runs, for the Core areas that run it.
@@ -18,5 +18,5 @@ interface ProfileScriptReader
      *
      * @throws ProfileMissing when no profile has this key
      */
-    public function scriptAt(ProfileKey $key, int $revision): CompiledSource;
+    public function scriptAt(StartProfileKey $key, int $revision): CompiledSource;
 }

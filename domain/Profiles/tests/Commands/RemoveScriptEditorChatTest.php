@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use App\Resolvers\Inboxes\InboxResolver;
 use Domain\Profiles\Commands\RemoveScriptEditorChat\RemoveScriptEditorChatCommand;
 use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
@@ -29,7 +29,7 @@ final class RemoveScriptEditorChatTest extends TestCase
     public function test_removing_a_dock_entry_detaches_the_editor(): void
     {
         $this->journal->owner()->installProfiles()->account('Editor account')->signInAccount('Editor account');
-        $profile = ProfileKey::fromString('agent');
+        $profile = StartProfileKey::fromString('agent');
         $first = $this->journal->asOwner(new StartScriptEditorChatCommand($profile))->get()->id;
 
         $this->journal->asOwner(new RemoveScriptEditorChatCommand($profile, $first));

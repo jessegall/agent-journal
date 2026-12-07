@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Resolvers;
 
-use App\Profiles\Exceptions\ProfileMissing;
+use App\Sessions\Exceptions\ProfileMissing;
 use Domain\Profiles\Models\Profile;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
@@ -68,7 +68,7 @@ class ProfileResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<Profile>
      */
-    public static function byKey(ProfileKey $key): ScopedRecordSelection
+    public static function byKey(StartProfileKey $key): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withKey($key))
             ->refusing(ProfileMissing::for($key));
@@ -114,7 +114,7 @@ class ProfileResolver extends ModelResolver
      *
      * @return ProfileResolver<bool>
      */
-    public static function hasCurrent(ProfileKey $key): self
+    public static function hasCurrent(StartProfileKey $key): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readHasCurrent($query, $key));
     }
@@ -122,7 +122,7 @@ class ProfileResolver extends ModelResolver
     /**
      * @param  JournalBuilder<Profile>  $query
      */
-    private static function readHasCurrent(JournalBuilder $query, ProfileKey $key): bool
+    private static function readHasCurrent(JournalBuilder $query, StartProfileKey $key): bool
     {
         return $query->withKey($key)->unretired()->exists();
     }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Routes;
 
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use App\Skills\Enums\SkillAccess;
 use Domain\Profiles\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use Domain\Profiles\Http\Layouts\Profiles\ProfilesPageLayout;
@@ -44,7 +44,7 @@ final class ProfilesControllerProfileGetTest extends GuardedRouteEntryTestCase
     {
         $journal = $this->journal->owner()->installProfiles();
         $journal->asOwner(
-            new SetProfileSkillAccessCommand(ProfileKey::fromString('agent'), skill: 'journal-shell', access: SkillAccess::None),
+            new SetProfileSkillAccessCommand(StartProfileKey::fromString('agent'), skill: 'journal-shell', access: SkillAccess::None),
         );
 
         $this->actingAs($journal->ownerUser())->get(route('accounts.profile', ['profile' => 'agent']))->assertInertia(

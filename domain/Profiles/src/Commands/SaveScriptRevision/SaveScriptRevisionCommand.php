@@ -9,7 +9,7 @@ use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use Domain\Profiles\Policies\ProfilePolicy;
 use Domain\Profiles\ProfileCommand;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 
 /**
  * @extends ProfileCommand<int>
@@ -18,5 +18,5 @@ use App\Profiles\ProfileKey;
 #[Authorize(ProfilePolicy::class, AccessType::Create)]
 final readonly class SaveScriptRevisionCommand extends ProfileCommand
 {
-    public function __construct(public ProfileKey $profile, public int $workingVersion, public int $savedRevision) {}
+    public function __construct(public StartProfileKey $profile, public int $workingVersion, public int $savedRevision) {}
 }

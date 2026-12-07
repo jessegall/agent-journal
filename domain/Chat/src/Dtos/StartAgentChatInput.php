@@ -11,7 +11,7 @@ use App\Data\Attributes\Rules\DistinctList;
 use App\Data\Attributes\Rules\SelectedFrom;
 use App\Data\Casts\LowercaseCast;
 use App\Drivers\DriverKey;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Chat\Enums\NumberedName;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -39,7 +39,7 @@ final class StartAgentChatInput extends Dto
         #[Required, Max(32)]
         public readonly string $effort,
         #[Required, Max(100)]
-        public readonly ProfileKey $profileKey,
+        public readonly StartProfileKey $profileKey,
         #[DataCollectionOf(AgentProjectChoiceData::class), Max(20), DistinctList('projectId')]
         public readonly array $projects = [],
         #[Ulid, WithCast(LowercaseCast::class), RequiredWith('projects'), SelectedFrom('projects', 'projectId')]

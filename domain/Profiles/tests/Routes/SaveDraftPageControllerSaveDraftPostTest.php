@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Routes;
 
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
 use Domain\Scripts\Data\ScriptSource;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
@@ -41,7 +41,7 @@ final class SaveDraftPageControllerSaveDraftPostTest extends GuardedRouteEntryTe
             ])
             ->reply(SaveProfileDraftCommand::class, 1)
             ->expects(SaveProfileDraftCommand::class, [
-                'profile' => ProfileKey::fromString('draft-test'),
+                'profile' => StartProfileKey::fromString('draft-test'),
                 'expectedRevision' => 0,
                 'source' => new ScriptSource('start'),
             ])

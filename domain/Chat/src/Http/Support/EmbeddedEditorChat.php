@@ -7,7 +7,7 @@ namespace Domain\Chat\Http\Support;
 use App\Accounts\Models\Account;
 use App\Agents\Support\EditorInbox;
 use App\Agents\Enums\AccessType;
-use App\Sessions\Contracts\ProfileRepository;
+use App\Sessions\Contracts\AgentProfileReader;
 use Domain\Chat\Data\ScriptEditorChatData;
 use Illuminate\Contracts\Auth\Access\Gate;
 
@@ -17,7 +17,7 @@ final readonly class EmbeddedEditorChat
 
         private Gate $gate,
         private ScriptEditorChat $editor,
-        private ProfileRepository $profiles,
+        private AgentProfileReader $profiles,
 
     ) {}
 

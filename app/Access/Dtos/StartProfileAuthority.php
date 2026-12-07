@@ -9,7 +9,7 @@ use App\Access\Contracts\GrantRegistry;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\Command;
-use App\Profiles\Data\ProfileSnapshot;
+use App\Sessions\Data\ProfileSnapshot;
 use App\Access\Enums\AuthorizationType;
 use Spatie\LaravelData\Dto;
 

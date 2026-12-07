@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use App\Profiles\Exceptions\ProfileMissing;
-use App\Profiles\ProfileKey;
+use App\Sessions\Exceptions\ProfileMissing;
+use App\Sessions\Support\StartProfileKey;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Exceptions\SkillAlwaysOn;
 use Domain\Profiles\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
@@ -37,15 +37,15 @@ final class SetProfileSkillAccessTest extends TestCase
         $this->journal->installProfiles();
 
         $this->journal->asOwner(
-            new SetProfileSkillAccessCommand(ProfileKey::fromString('agent'), skill: 'journal-shell', access: SkillAccess::Mandatory),
+            new SetProfileSkillAccessCommand(StartProfileKey::fromString('agent'), skill: 'journal-shell', access: SkillAccess::Mandatory),
         );
         $mandatory = $this->accessesOfMainAgent();
         $this->journal->asOwner(
-            new SetProfileSkillAccessCommand(ProfileKey::fromString('agent'), skill: 'journal-shell', access: SkillAccess::None),
+            new SetProfileSkillAccessCommand(StartProfileKey::fromString('agent'), skill: 'journal-shell', access: SkillAccess::None),
         );
         $none = $this->accessesOfMainAgent();
         $this->journal->asOwner(
-            new SetProfileSkillAccessCommand(ProfileKey::fromString('agent'), skill: 'journal-shell', access: SkillAccess::Access),
+            new SetProfileSkillAccessCommand(StartProfileKey::fromString('agent'), skill: 'journal-shell', access: SkillAccess::Access),
         );
 
         $this->assertSame(
@@ -59,7 +59,7 @@ final class SetProfileSkillAccessTest extends TestCase
         $this->journal->installProfiles();
 
         $this->journal->asOwner(
-            new SetProfileSkillAccessCommand(ProfileKey::fromString('agent'), skill: 'journal-shell', access: SkillAccess::Access),
+            new SetProfileSkillAccessCommand(StartProfileKey::fromString('agent'), skill: 'journal-shell', access: SkillAccess::Access),
         );
 
         $this->assertSame([], $this->accessesOfMainAgent());
@@ -71,7 +71,7 @@ final class SetProfileSkillAccessTest extends TestCase
         $this->expectException(SkillAlwaysOn::class);
 
         $this->journal->asOwner(
-            new SetProfileSkillAccessCommand(ProfileKey::fromString('agent'), skill: 'journal', access: SkillAccess::None),
+            new SetProfileSkillAccessCommand(StartProfileKey::fromString('agent'), skill: 'journal', access: SkillAccess::None),
         );
     }
 
@@ -80,7 +80,7 @@ final class SetProfileSkillAccessTest extends TestCase
         $this->expectException(ProfileMissing::class);
 
         $this->journal->asOwner(
-            new SetProfileSkillAccessCommand(ProfileKey::fromString('no-such-profile'), skill: 'journal-shell', access: SkillAccess::None),
+            new SetProfileSkillAccessCommand(StartProfileKey::fromString('no-such-profile'), skill: 'journal-shell', access: SkillAccess::None),
         );
     }
 
@@ -89,7 +89,7 @@ final class SetProfileSkillAccessTest extends TestCase
      */
     private function accessesOfMainAgent(): array
     {
-        return ProfileResolver::byKey(ProfileKey::fromString('agent'))->one()->resolve()->skillAccessByKey();
+        return ProfileResolver::byKey(StartProfileKey::fromString('agent'))->one()->resolve()->skillAccessByKey();
     }
 
     protected static function bootedDomains(): array

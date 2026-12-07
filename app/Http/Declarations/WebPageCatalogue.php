@@ -34,8 +34,8 @@ use App\Http\Pages\Data\DraftedRecordData;
 use App\Messages\Data\DraftQuestionsData;
 use App\Notifications\Data\ReadReceiptSectionData;
 use App\Processes\Data\RecoveryRefusalSectionData;
-use App\Profiles\Data\StartReceiptData;
-use App\Profiles\Data\StartReceiptInput;
+use App\Agents\Data\StartReceiptData;
+use App\Agents\Data\StartReceiptInput;
 use App\Records\Contracts\TypeProvider;
 
 /**

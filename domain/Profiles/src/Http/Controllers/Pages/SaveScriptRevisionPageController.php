@@ -9,7 +9,7 @@ use App\Bus\Contracts\CommandBus;
 use Domain\Profiles\Http\Requests\Scripts\SaveScriptRevisionRequest;
 use App\Http\Responses\PageActionResponder;
 use Domain\Profiles\Commands\SaveScriptRevision\SaveScriptRevisionCommand;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Illuminate\Http\RedirectResponse;
 
 final readonly class SaveScriptRevisionPageController
@@ -21,7 +21,7 @@ final readonly class SaveScriptRevisionPageController
         CommandBus $commands,
         PageActionResponder $responses,
     ): RedirectResponse {
-        $key = ProfileKey::fromString($profile);
+        $key = StartProfileKey::fromString($profile);
         $input = $request->toData();
         $revision = $commands->run(new SaveScriptRevisionCommand($key, $input->workingVersion, $input->savedRevision))->get();
 

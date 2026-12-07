@@ -15,7 +15,7 @@ use App\Bus\Contracts\CommandAdmission;
 use App\Bus\CreationAccessCheck;
 use App\Bus\Dtos\CommandDecision;
 use App\Bus\Dtos\EffectiveCommand;
-use App\Profiles\Enums\AccessRuleType;
+use App\Access\Enums\AccessRuleType;
 use App\Sessions\Contracts\CurrentSession;
 use App\States\Engine\Enums\RefusalCode;
 use App\Support\CommandRegistry;

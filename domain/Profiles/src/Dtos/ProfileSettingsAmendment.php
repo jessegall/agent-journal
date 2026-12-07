@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Dtos;
 
-use App\Profiles\Data\ProfileSettingsData;
-use App\Profiles\Data\ProfileSnapshot;
-use App\Profiles\Data\ProfileStartPolicy;
-use App\Profiles\ProfileKey;
+use Domain\Profiles\Data\ProfileSettingsData;
+use App\Sessions\Data\ProfileSnapshot;
+use App\Sessions\Data\ProfileStartPolicy;
+use App\Sessions\Support\StartProfileKey;
 use Spatie\LaravelData\Dto;
 
 final class ProfileSettingsAmendment extends Dto
 {
     public function __construct(
-        public readonly ProfileKey $profile,
+        public readonly StartProfileKey $profile,
         public readonly int $expectedRevision,
         public readonly ProfileSettingsData $settings,
     ) {}

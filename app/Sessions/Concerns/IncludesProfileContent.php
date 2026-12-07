@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Sessions\Concerns;
+
+use App\Access\Data\SessionAuthorization;
+use App\Sessions\Data\ProfileBase;
+use App\Sessions\Data\ProfileDriverDefaultSet;
+use App\Sessions\Data\ProfileStartPolicy;
+use App\Agents\Enums\ModelTier;
+use Spatie\LaravelData\Attributes\Computed;
+
+trait IncludesProfileContent
+{
+    #[Computed]
+    public ProfileBase $base {
+        get => $this->content->base;
+    }
+
+    #[Computed]
+    public string $instructions {
+        get => $this->content->instructions;
+    }
+
+    #[Computed]
+    public ModelTier $preferredTier {
+        get => $this->content->preferredTier;
+    }
+
+    #[Computed]
+    public ProfileStartPolicy $start {
+        get => $this->content->start;
+    }
+
+    #[Computed]
+    public SessionAuthorization $authorization {
+        get => $this->content->authorization;
+    }
+
+    #[Computed]
+    public ProfileDriverDefaultSet $driverDefaults {
+        get => $this->content->driverDefaults;
+    }
+}

@@ -5,24 +5,24 @@ declare(strict_types=1);
 namespace Domain\Profiles\Support;
 
 use App\Agents\Enums\ExecutionModeType;
-use App\Profiles\BaseOverride;
-use App\Profiles\Data\ProfileBase;
-use App\Profiles\Dtos\ProfileConfiguration;
+use Domain\Profiles\Support\BaseOverride;
+use App\Sessions\Data\ProfileBase;
+use Domain\Profiles\Dtos\ProfileConfiguration;
 use Domain\Profiles\Dtos\ProfileSettingsAmendment;
-use App\Profiles\Dtos\ProposedPolicyOverride;
-use App\Profiles\Dtos\ProposedProfileFieldSet;
-use App\Profiles\Dtos\ProposedRefusedGrant;
-use App\Profiles\Dtos\ProposedStopCondition;
-use App\Profiles\Enums\ModelTier;
-use App\Profiles\Exceptions\ProfileProposalRefused;
+use Domain\Profiles\Dtos\ProposedPolicyOverride;
+use Domain\Profiles\Dtos\ProposedProfileFieldSet;
+use Domain\Profiles\Dtos\ProposedRefusedGrant;
+use Domain\Profiles\Dtos\ProposedStopCondition;
+use App\Agents\Enums\ModelTier;
+use Domain\Profiles\Exceptions\ProfileProposalRefused;
 use Spatie\LaravelData\Exceptions\CannotCastEnum;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
 use TypeError;
 use ValueError;
-use App\Profiles\BuiltInProfileCatalogue;
-use App\Profiles\PolicyOverride;
-use App\Profiles\ProfileKey;
-use App\Profiles\ProposedProfile;
+use Domain\Profiles\Support\BuiltInProfileCatalogue;
+use Domain\Profiles\Support\PolicyOverride;
+use App\Sessions\Support\StartProfileKey;
+use Domain\Profiles\Support\ProposedProfile;
 
 /**
  * The validated, typed form of a proposed profile configuration such as config/journal.php (profiles): its revision, the
@@ -130,7 +130,7 @@ final readonly class ProfileProposal
         $fields = ProposedProfileFieldSet::from($profile);
         $base = ProfileBase::of($fields->base);
 
-        $profileKey = ProfileKey::fromString($key);
+        $profileKey = StartProfileKey::fromString($key);
 
         $label = $fields->label ?? $key;
         $tier = self::tier($key, $fields->tier, $base);

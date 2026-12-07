@@ -7,7 +7,7 @@ namespace App\Mcp\Support;
 use App\Mcp\Exceptions\ContinuationInvalid;
 use App\Mcp\Exceptions\ToolArgumentInvalid;
 use App\Mcp\Exceptions\ToolArgumentUnknown;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use App\Support\RecordReference;
 use BackedEnum;
 use Illuminate\Contracts\Support\Arrayable;
@@ -366,9 +366,9 @@ final readonly class ToolArgumentSet implements Arrayable
      *
      * @throws ToolArgumentInvalid
      */
-    public function profileKey(): ProfileKey
+    public function profileKey(): StartProfileKey
     {
-        return ProfileKey::fromString($this->text('profile'));
+        return StartProfileKey::fromString($this->text('profile'));
     }
 
     /**

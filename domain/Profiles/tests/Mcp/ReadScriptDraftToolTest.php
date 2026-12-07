@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Mcp;
 
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\ReadScriptDraft\ReadScriptDraftCommand;
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Profiles\Mcp\Tools\ReadScriptDraftTool;
@@ -30,7 +30,7 @@ final class ReadScriptDraftToolTest extends McpToolEntryTestCase
 
         return ToolCall::by($start)
             ->arguments(['profile' => 'agent', 'request_key' => 'script-one'])
-            ->reply(ReadScriptDraftCommand::class, ProfileDraftData::fromCheck(ProfileKey::fromString('agent'), 0, ScriptSource::none(), new ScriptCheck([], [], null, '', '')))
+            ->reply(ReadScriptDraftCommand::class, ProfileDraftData::fromCheck(StartProfileKey::fromString('agent'), 0, ScriptSource::none(), new ScriptCheck([], [], null, '', '')))
             ->expects(ReadScriptDraftCommand::class);
     }
 }

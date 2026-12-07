@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Resolvers\Scopes;
 
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\SourcedScope;
 use App\Support\Resolver\ResolverContext;
@@ -29,7 +29,7 @@ final readonly class ProfileDraftScope implements SourcedScope
 
     public function restrict(JournalBuilder $query, ResolverContext $context): void
     {
-        $this->restrictBySource($query, $context, ProfileKey::class);
+        $this->restrictBySource($query, $context, StartProfileKey::class);
     }
 
     protected static function conventionalPath(): string

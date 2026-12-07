@@ -9,7 +9,7 @@ use App\Bus\Contracts\CommandBus;
 use Domain\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
 use Domain\Profiles\Dtos\DraftExpectation;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Scripts\Data\ScriptSource;
 use App\Shell\Attributes\DecodesAnyJson;
 use App\Support\Files\Contracts\FileService;
@@ -67,7 +67,7 @@ final class ImportProfileDraftCommand extends Command
 
     private function importDraft(CommandBus $commands, FileService $files): int
     {
-        $profile = ProfileKey::fromString((string) $this->argument('profile'));
+        $profile = StartProfileKey::fromString((string) $this->argument('profile'));
         $expected = DraftExpectation::fromOptions([$profile->key.'='.(string) $this->argument('expected')]);
         $source = self::read($files, (string) $this->argument('source'));
         $definitions = self::readCommands($files, (string) $this->argument('commands'));

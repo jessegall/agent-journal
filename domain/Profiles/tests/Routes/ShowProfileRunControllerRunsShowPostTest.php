@@ -6,7 +6,7 @@ namespace Domain\Profiles\Tests\Routes;
 
 use App\Actors\ActorReference;
 use Domain\Profiles\Models\ProfileRun;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use App\States\Dtos\WorkReference;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -30,7 +30,7 @@ final class ShowProfileRunControllerRunsShowPostTest extends GuardedRouteEntryTe
         $run = ProfileRun::create(
             ActorReference::of($journal->owner()->ownerUser()),
             WorkReference::free('ask'),
-            ProfileKey::fromString('journal-worker'),
+            StartProfileKey::fromString('journal-worker'),
             1,
             str_repeat('a', 64),
             'trigger-1',

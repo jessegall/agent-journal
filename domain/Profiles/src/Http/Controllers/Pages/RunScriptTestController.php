@@ -8,7 +8,7 @@ use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use Domain\Profiles\Http\Requests\Scripts\RunScriptTestRequest;
 use App\Http\Responses\PageActionResponder;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\RunScriptTest\RunScriptTestCommand;
 use Illuminate\Http\RedirectResponse;
 
@@ -22,7 +22,7 @@ final readonly class RunScriptTestController
         PageActionResponder $responses,
     ): RedirectResponse {
         $input = $request->toData();
-        $key = ProfileKey::fromString($profile);
+        $key = StartProfileKey::fromString($profile);
         $command = new RunScriptTestCommand($key, workingVersion: $input->workingVersion, scenario: $input->scenario);
         $run = $commands->run($command)->get();
 

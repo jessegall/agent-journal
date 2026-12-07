@@ -7,8 +7,8 @@ namespace App\Skills\Conditions;
 use App\Agents\Enums\AccessType;
 use App\Assignments\Policies\AssignmentPolicy;
 use App\Drivers\DriverKey;
-use App\Profiles\Data\ProfileBase;
-use App\Profiles\ProfileKey;
+use App\Sessions\Data\ProfileBase;
+use App\Sessions\Support\StartProfileKey;
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Data\ProviderKey;
 use App\Skills\Dtos\AccessRequirement;
@@ -38,7 +38,7 @@ final class SkillConditionFactory
         return self::granted(new AccessRequirement(AssignmentPolicy::class, AccessType::Delegate));
     }
 
-    public static function profiles(ProfileKey ...$keys): SkillProfileCondition
+    public static function profiles(StartProfileKey ...$keys): SkillProfileCondition
     {
         return new SkillProfileCondition(array_values($keys));
     }

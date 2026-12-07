@@ -8,7 +8,7 @@ use App\Agents\AgentContext;
 use App\Agents\Exceptions\CredentialRefused;
 use App\Agents\Models\AgentSession;
 use App\Agents\SignedCall;
-use App\Profiles\StartProfilePin;
+use App\Sessions\Support\StartProfilePin;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;

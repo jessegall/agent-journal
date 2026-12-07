@@ -163,7 +163,7 @@ final class EventPayloadCatalogue
             ],
             ProfileRevisionRevoked::class => [
                 'fields' => [
-                    'key' => 'App\Profiles\ProfileKey',
+                    'key' => 'App\Sessions\Support\StartProfileKey',
                     'revision' => 'int',
                     'revisionReference' => 'string',
                 ],

@@ -8,11 +8,11 @@ use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Dtos\PolicyDefinition;
 use App\Access\Dtos\StartProfileAuthority;
 use App\Agents\Models\Agent;
-use App\Profiles\BuiltInAuthorizationCatalogue;
-use App\Profiles\Data\ProfileBase;
-use App\Profiles\Data\ProfileSnapshot;
-use App\Profiles\Enums\ModelTier;
-use App\Sessions\Contracts\ProfileRepository;
+use App\Access\BuiltInAuthorizationCatalogue;
+use App\Sessions\Data\ProfileBase;
+use App\Sessions\Data\ProfileSnapshot;
+use App\Agents\Enums\ModelTier;
+use App\Sessions\Contracts\AgentProfileReader;
 use Illuminate\Container\Container;
 use Tests\Fixtures\Profiles\TestStartPolicy;
 
@@ -41,7 +41,7 @@ final class TestStartAuthority
         }
 
         // A profile the test activated itself acts under its own active revision and grants, as a real start pins it.
-        $profiles = Container::getInstance()->make(ProfileRepository::class);
+        $profiles = Container::getInstance()->make(AgentProfileReader::class);
 
         if (! $profiles->has($key)) {
             return self::of(ProfileBase::agent());

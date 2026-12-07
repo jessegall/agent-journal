@@ -11,7 +11,7 @@ use Domain\Profiles\Events\ProfileRunFinished;
 use Domain\Profiles\Events\ProfileRunStarted;
 use Domain\Profiles\Events\ProfileRunSuspended;
 use Domain\Profiles\Models\Concerns\Api\ProfileRunRelationApi;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Resources\ProfileRunResource;
 use App\States\Dtos\WorkReference;
 use App\States\Engine\Dtos\StepOutcome;
@@ -35,7 +35,7 @@ use PhpOption\Some;
  * @property string $actor_type
  * @property string $actor_id
  * @property string $work
- * @property ProfileKey $profile_key
+ * @property StartProfileKey $profile_key
  * @property int $profile_revision
  * @property string $definition_digest
  * @property string $trigger_reference
@@ -66,7 +66,7 @@ final class ProfileRun extends JournalModel implements RootModel
     protected function casts(): array
     {
         return [
-            'profile_key' => StringValueCast::class.':'.ProfileKey::class,
+            'profile_key' => StringValueCast::class.':'.StartProfileKey::class,
             'profile_revision' => 'integer',
             'generation' => 'integer',
             'unchanged_returns' => 'integer',
@@ -85,7 +85,7 @@ final class ProfileRun extends JournalModel implements RootModel
     public static function create(
         ActorReference $actor,
         WorkReference $work,
-        ProfileKey $profileKey,
+        StartProfileKey $profileKey,
         int $revision,
         string $definitionDigest,
         string $reference,
@@ -220,7 +220,7 @@ final class ProfileRun extends JournalModel implements RootModel
     private function prepareRun(
         Builder $runs,
         WorkReference $work,
-        ProfileKey $profileKey,
+        StartProfileKey $profileKey,
         int $revision,
         string $definitionDigest,
         string $reference,
@@ -236,7 +236,7 @@ final class ProfileRun extends JournalModel implements RootModel
 
     private function setOpening(
         WorkReference $work,
-        ProfileKey $profileKey,
+        StartProfileKey $profileKey,
         int $revision,
         string $definitionDigest,
         string $reference,

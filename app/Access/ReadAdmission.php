@@ -12,9 +12,9 @@ use App\Access\Dtos\StartProfileAuthority;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Dtos\AgentText;
 use App\Access\Data\SessionAuthorization;
-use App\Profiles\Data\ProfileSnapshot;
-use App\Profiles\Enums\AccessRuleType;
-use App\Profiles\Enums\ReadEntitlementType;
+use App\Sessions\Data\ProfileSnapshot;
+use App\Access\Enums\AccessRuleType;
+use App\Access\Enums\ReadEntitlementType;
 use App\Shell\Dtos\AllowedNameList;
 use App\Support\Reads\Data\ReadRequest;
 

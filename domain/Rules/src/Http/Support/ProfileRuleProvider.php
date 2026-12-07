@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Rules\Http\Support;
 
 use App\Http\Pages\Profiles\Contracts\ProfileRuleSource;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use App\Sessions\Data\ProfileRule;
 use App\Sessions\Data\ProfileRuleGroup;
 use App\Sessions\Data\ProfileRuleGroupResult;
@@ -21,7 +21,7 @@ final readonly class ProfileRuleProvider implements ProfileRuleSource
 
     public function __construct(private ActiveRuleReader $rules) {}
 
-    public function of(ProfileKey $profile): ProfileRuleGroupResult
+    public function of(StartProfileKey $profile): ProfileRuleGroupResult
     {
         $rules = array_map(self::profileRuleOf(...), $this->rules->all());
 

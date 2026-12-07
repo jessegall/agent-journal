@@ -11,8 +11,8 @@ use App\Agents\Models\Concerns\Api\AgentSessionRelationApi;
 use App\Agents\Resources\AgentSessionResource;
 use App\Drivers\DriverKey;
 use App\Mcp\Concerns\Linkable;
-use App\Profiles\ProfileKey;
-use App\Profiles\StartProfilePin;
+use App\Sessions\Support\StartProfileKey;
+use App\Sessions\Support\StartProfilePin;
 use App\Projects\Models\HostMachineFolder;
 use App\Sessions\Data\SessionProjectVersion;
 use App\Sessions\Dtos\SessionOptions;
@@ -60,7 +60,7 @@ use PhpOption\Option;
  * @property string $account_id
  * @property string $model
  * @property string $effort
- * @property ProfileKey $profile_key
+ * @property StartProfileKey $profile_key
  * @property int $profile_revision
  * @property string|null $turn_failure
  * @property string|null $skill_generation_id
@@ -128,7 +128,7 @@ final class AgentSession extends JournalModel implements RootModel
             'ended_at' => 'immutable_datetime',
             'departure_requested_at' => 'immutable_datetime',
             'last_heartbeat_at' => 'immutable_datetime',
-            'profile_key' => StringValueCast::class.':'.ProfileKey::class,
+            'profile_key' => StringValueCast::class.':'.StartProfileKey::class,
             'driver_key' => StringValueCast::class.':'.DriverKey::class,
             'profile_revision' => 'integer',
             'work_container_generation' => 'integer',
@@ -797,7 +797,7 @@ final class AgentSession extends JournalModel implements RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function fromProfileRevision(Builder $query, ProfileKey $key, int $revision): void
+    protected function fromProfileRevision(Builder $query, StartProfileKey $key, int $revision): void
     {
         $query->where('profile_key', $key->key)->where('profile_revision', $revision);
     }
@@ -808,7 +808,7 @@ final class AgentSession extends JournalModel implements RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function revocationBatch(Builder $query, ProfileKey $key, int $revision): void
+    protected function revocationBatch(Builder $query, StartProfileKey $key, int $revision): void
     {
         $query->running()->fromProfileRevision($key, $revision)->limit(self::REVOCATION_BATCH);
     }

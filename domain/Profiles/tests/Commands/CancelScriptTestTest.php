@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\CancelScriptTest\CancelScriptTestCommand;
 use Domain\Profiles\Commands\RunScriptTest\RunScriptTestCommand;
 use Domain\Scripts\Data\ScriptScenario;
@@ -25,7 +25,7 @@ final class CancelScriptTestTest extends TestCase
     {
         Queue::fake([AdvanceScriptTest::class]);
         $this->journal->owner()->installProfiles();
-        $profile = ProfileKey::fromString('agent');
+        $profile = StartProfileKey::fromString('agent');
         $scenario = new ScriptScenario('claude-code', [new ScriptScenarioStep('stop')]);
         $run = $this->journal->asOwner(
             new RunScriptTestCommand($profile, workingVersion: 0, scenario: $scenario),

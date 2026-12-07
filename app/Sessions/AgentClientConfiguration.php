@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions;
 
-use App\Profiles\StartProfilePin;
+use App\Sessions\Support\StartProfilePin;
 
 /**
  * Where a started driver reaches the journal and the token it signs its calls with, both given to its environment

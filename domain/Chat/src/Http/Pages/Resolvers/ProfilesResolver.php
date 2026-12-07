@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Pages\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
-use App\Profiles\Resources\ProfileResource;
-use App\Sessions\Contracts\ProfileRepository;
+use App\Agents\Resources\ProfileResource;
+use App\Sessions\Contracts\AgentProfileReader;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Collection;
 
@@ -19,7 +19,7 @@ use Illuminate\Support\Collection;
 #[Scoped]
 final class ProfilesResolver extends PageDataResolver
 {
-    public function __construct(private readonly ProfileRepository $profiles) {}
+    public function __construct(private readonly AgentProfileReader $profiles) {}
 
     protected function resolveValue(): Collection
     {

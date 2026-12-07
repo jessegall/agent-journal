@@ -8,7 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use Domain\Profiles\Policies\ProfilePolicy;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Scripts\Data\ScriptScenario;
 use Domain\Scripts\Data\ScriptTestRunReceipt;
 use Domain\Scripts\ScriptCommand;
@@ -21,7 +21,7 @@ use Domain\Scripts\ScriptCommand;
 final readonly class RunScriptTestCommand extends ScriptCommand
 {
     public function __construct(
-        public ProfileKey $profile,
+        public StartProfileKey $profile,
         public ScriptScenario $scenario,
         public int $workingVersion,
     ) {}

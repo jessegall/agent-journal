@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Routes;
 use App\Http\Events\PageChanged;
 use App\Http\View\Projects\ProjectListItemData;
 use App\Inboxes\Models\Inbox;
-use App\Profiles\Data\ProfileBase;
+use App\Sessions\Data\ProfileBase;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Pages\NewChat\NewChatPage;
 use Inertia\Testing\AssertableInertia;

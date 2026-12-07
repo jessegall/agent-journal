@@ -9,7 +9,7 @@ use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillEntry;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Support\ProfileSkillChoiceList;
-use App\Sessions\Contracts\ProfileRepository;
+use App\Sessions\Contracts\AgentProfileReader;
 use App\Skills\Enums\SkillOrigin;
 use App\Skills\Shipped\JournalSkill;
 use App\Support\Resolver\Attributes\Resolver;
@@ -33,7 +33,7 @@ final readonly class SkillItemBuilder
         // ----------[ Dependencies ]----------
 
         private SkillRepository $catalogue,
-        private ProfileRepository $profiles,
+        private AgentProfileReader $profiles,
 
     ) {}
 

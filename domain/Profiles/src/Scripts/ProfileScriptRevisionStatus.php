@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Scripts;
 
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Scripts\Contracts\ScriptRevisionStatus;
 
@@ -13,7 +13,7 @@ final readonly class ProfileScriptRevisionStatus implements ScriptRevisionStatus
 {
     public function isRetired(string $key, int $revision): bool
     {
-        $profileKey = ProfileKey::fromString($key);
+        $profileKey = StartProfileKey::fromString($key);
         $profile = ProfileResolver::byKey($profileKey)->one()->resolve();
 
         return $profile->isRevisionRetired($revision);

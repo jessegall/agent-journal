@@ -6,10 +6,10 @@ namespace Domain\Profiles\Http\Controllers\Pages;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Requests\Profiles\SaveProfileSettingsRequest;
+use Domain\Profiles\Http\Requests\SaveProfileSettingsRequest;
 use App\Http\Responses\PageActionResponder;
 use Domain\Profiles\Commands\SaveProfileSettingsDraft\SaveProfileSettingsDraftCommand;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Illuminate\Http\RedirectResponse;
 
 final readonly class SaveProfileSettingsController
@@ -23,7 +23,7 @@ final readonly class SaveProfileSettingsController
     ): RedirectResponse {
         $input = $request->toData();
         $version = $input->version;
-        $key = ProfileKey::fromString($profile);
+        $key = StartProfileKey::fromString($profile);
 
         $command = new SaveProfileSettingsDraftCommand(
             $key,

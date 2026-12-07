@@ -14,7 +14,7 @@ use App\Domains\Contracts\DomainAvailability;
 use App\Domains\Domain;
 use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
-use App\Profiles\Data\PolicyGrant;
+use App\Access\Data\PolicyGrant;
 use Tests\Fixtures\Modules\Notes\Models\Note;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Fixtures\Modules\Notes\Policies\NotePolicy;

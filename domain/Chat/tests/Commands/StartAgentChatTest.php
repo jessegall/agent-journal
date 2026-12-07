@@ -10,8 +10,8 @@ use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
 use App\Drivers\DriverKey;
 use App\Inboxes\Models\Inbox;
-use App\Profiles\Data\ProfileBase;
-use App\Profiles\ProfileKey;
+use App\Sessions\Data\ProfileBase;
+use App\Sessions\Support\StartProfileKey;
 use App\Projects\Enums\WorkspaceMode;
 use App\Records\Models\NumberGroup;
 use App\Resolvers\Agents\AgentResolver;
@@ -104,7 +104,7 @@ final class StartAgentChatTest extends TestCase
         return ($group?->last_number ?? 0) + 1;
     }
 
-    private function start(string $accountId, ProfileKey $profileKey, string|null $title = 'Writer'): StartAgentChatCommand
+    private function start(string $accountId, StartProfileKey $profileKey, string|null $title = 'Writer'): StartAgentChatCommand
     {
         return new StartAgentChatCommand(new StartAgentChatInput(DriverKey::fromString('claude'), $accountId, 'haiku', 'low', $profileKey, title: $title));
     }

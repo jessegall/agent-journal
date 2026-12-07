@@ -26,7 +26,7 @@ use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use App\Installation\Contracts\AppContext;
 use App\Messages\Models\Message;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use App\Projects\Commands\ConfirmProjectExportAttempt\ConfirmProjectExportAttemptCommand;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
 use App\Projects\Commands\RecordProjectExportPath\RecordProjectExportPathCommand;
@@ -408,9 +408,8 @@ final class TestJournal
     ): self {
         $name = trim($name);
         $this->assertNameFree($name);
-        // An agent always has its profile, as an installation always holds the built-in ones.
-        $this->installProfiles();
-        $profileKey = ProfileKey::fromString($profile);
+        $this->installAvailableProfiles();
+        $profileKey = StartProfileKey::fromString($profile);
         $agent = Agent::create($name, $profileKey, $this->recordProjectOf($project));
         $this->inboxes->defaultOf(ActorReference::of($agent));
         $this->agents[$name] = $agent;
@@ -453,7 +452,7 @@ final class TestJournal
         }
 
         $model = $this->agentCalled($agent);
-        $this->installProfiles();
+        $this->installAvailableProfiles();
         $account = $this->testAccountOf($driver);
         $started = $this->requests->during(static fn () => null, function () use ($model, $driver, $account) {
             $reserve = new ReserveSessionCommand($model->id, new SessionOptions(DriverKey::fromString($driver), $account->id, 'haiku', 'low'));

@@ -21,7 +21,7 @@ use Domain\Profiles\Events\ProfileRunFinished;
 use Domain\Profiles\Events\ProfileRunStarted;
 use Domain\Profiles\Events\ProfileRunSuspended;
 use Domain\Scripts\Events\ScriptEditorBindingChanged;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Scripts\Events\ScriptTemplateChanged;
 use Domain\Scripts\Events\ScriptTestProgressed;
 use Domain\Scripts\Events\ScriptTestQueued;
@@ -65,7 +65,7 @@ return [
         ],
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new ProfileDraftChanged(ProfileKey::fromString('agent'), 1, 0),
+        'sample' => fn () => new ProfileDraftChanged(StartProfileKey::fromString('agent'), 1, 0),
     ],
     AccountAdded::class => [
         'role' => EventRole::RecordFact,
@@ -128,7 +128,7 @@ return [
         'owner' => 'ProfileRevisionRetirement::create',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new ProfileRevisionRevoked(ProfileKey::fromString('agent'), 1, 'revision'),
+        'sample' => fn () => new ProfileRevisionRevoked(StartProfileKey::fromString('agent'), 1, 'revision'),
     ],
     AccountRemoved::class => [
         'role' => EventRole::RecordFact,

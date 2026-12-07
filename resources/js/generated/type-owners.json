@@ -1278,19 +1278,19 @@
         "module": "generated/types/processes/index.ts"
     },
     {
-        "class": "App\\Http\\View\\Profiles\\GivenSkill",
+        "class": "Domain\\Profiles\\Data\\GivenSkill",
         "owner": "core",
         "symbol": "GivenSkill",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\View\\Profiles\\ProfilePageTargetData",
+        "class": "Domain\\Profiles\\Data\\ProfilePageTargetData",
         "owner": "core",
         "symbol": "ProfilePageTargetData",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Http\\View\\Profiles\\ProfileSkillList",
+        "class": "Domain\\Profiles\\Data\\ProfileSkillList",
         "owner": "core",
         "symbol": "ProfileSkillList",
         "module": "generated/types/core/index.ts"
@@ -1860,151 +1860,151 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Profiles\\Data\\Pages\\DeclarationData",
+        "class": "App\\Shell\\Data\\Pages\\DeclarationData",
         "owner": "processes",
         "symbol": "DeclarationData",
         "module": "generated/types/processes/index.ts"
     },
     {
-        "class": "App\\Profiles\\Data\\PolicyGrant",
+        "class": "App\\Access\\Data\\PolicyGrant",
         "owner": "core",
         "symbol": "PolicyGrant",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Profiles\\Data\\ProfileDriverChoice",
+        "class": "App\\Sessions\\Data\\ProfileDriverChoice",
         "owner": "core",
         "symbol": "ProfileDriverChoice",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Profiles\\Data\\ProfileDriverDefault",
+        "class": "App\\Sessions\\Data\\ProfileDriverDefault",
         "owner": "core",
         "symbol": "ProfileDriverDefault",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Profiles\\Data\\ProfileDriverDefaultSet",
+        "class": "App\\Sessions\\Data\\ProfileDriverDefaultSet",
         "owner": "core",
         "symbol": "ProfileDriverDefaultSet",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Profiles\\Data\\ProfileDriverPreference",
+        "class": "App\\Sessions\\Data\\ProfileDriverPreference",
         "owner": "core",
         "symbol": "ProfileDriverPreference",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Profiles\\Data\\ProfileSettingsData",
+        "class": "Domain\\Profiles\\Data\\ProfileSettingsData",
         "owner": "core",
         "symbol": "ProfileSettingsData",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Profiles\\Data\\ProfileSettingsEditorData",
+        "class": "Domain\\Profiles\\Data\\ProfileSettingsEditorData",
         "owner": "core",
         "symbol": "ProfileSettingsEditorData",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Profiles\\Data\\ProfileSkillChange",
+        "class": "Domain\\Profiles\\Data\\ProfileSkillChange",
         "owner": "core",
         "symbol": "ProfileSkillChange",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Profiles\\Data\\ProposalData",
+        "class": "App\\Shell\\Data\\ProposalData",
         "owner": "processes",
         "symbol": "ProposalData",
         "module": "generated/types/processes/index.ts"
     },
     {
-        "class": "App\\Profiles\\Data\\StartReceiptData",
+        "class": "App\\Agents\\Data\\StartReceiptData",
         "owner": "web",
         "symbol": "StartReceiptData",
         "module": "generated/types/web/index.ts"
     },
     {
-        "class": "App\\Profiles\\Data\\StartReceiptInput",
+        "class": "App\\Agents\\Data\\StartReceiptInput",
         "owner": "web",
         "symbol": "StartReceiptInput",
         "module": "generated/types/web/index.ts"
     },
     {
-        "class": "App\\Profiles\\Enums\\AccessRuleType",
+        "class": "App\\Access\\Enums\\AccessRuleType",
         "owner": "core",
         "symbol": "AccessRuleType",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Profiles\\Enums\\ModelTier",
+        "class": "App\\Agents\\Enums\\ModelTier",
         "owner": "core",
         "symbol": "ModelTier",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Profiles\\Enums\\PolicyOriginType",
+        "class": "App\\Sessions\\Enums\\PolicyOriginType",
         "owner": "accounts",
         "symbol": "PolicyOriginType",
         "module": "generated/types/accounts/index.ts"
     },
     {
-        "class": "App\\Profiles\\Enums\\ProfileAudience",
+        "class": "App\\Access\\Enums\\ProfileAudience",
         "owner": "core",
         "symbol": "ProfileAudience",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Profiles\\Enums\\ProfileChangeType",
+        "class": "Domain\\Profiles\\Enums\\ProfileChangeType",
         "owner": "accounts",
         "symbol": "ProfileChangeType",
         "module": "generated/types/accounts/index.ts"
     },
     {
-        "class": "App\\Profiles\\Enums\\ReadEntitlementType",
+        "class": "App\\Access\\Enums\\ReadEntitlementType",
         "owner": "core",
         "symbol": "ReadEntitlementType",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Profiles\\Enums\\ResourceType",
+        "class": "App\\Access\\Enums\\ResourceType",
         "owner": "core",
         "symbol": "ResourceType",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Profiles\\Resources\\PermissionRevocationResource",
+        "class": "App\\Access\\Resources\\PermissionRevocationResource",
         "owner": "core",
         "symbol": "PermissionRevocationResource",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Profiles\\Resources\\ProfileDraftResource",
+        "class": "Domain\\Profiles\\Resources\\ProfileDraftResource",
         "owner": "core",
         "symbol": "ProfileDraftResource",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Profiles\\Resources\\ProfileDraftRevisionResource",
+        "class": "Domain\\Profiles\\Resources\\ProfileDraftRevisionResource",
         "owner": "core",
         "symbol": "ProfileDraftRevisionResource",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Profiles\\Resources\\ProfileResource",
+        "class": "App\\Agents\\Resources\\ProfileResource",
         "owner": "core",
         "symbol": "ProfileResource",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Profiles\\Resources\\ProfileRevisionResource",
+        "class": "Domain\\Profiles\\Resources\\ProfileRevisionResource",
         "owner": "core",
         "symbol": "ProfileRevisionResource",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Profiles\\Resources\\ProfileRevisionRetirementResource",
+        "class": "Domain\\Profiles\\Resources\\ProfileRevisionRetirementResource",
         "owner": "core",
         "symbol": "ProfileRevisionRetirementResource",
         "module": "generated/types/core/index.ts"

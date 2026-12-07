@@ -8,10 +8,10 @@ use App\Access\Contracts\GrantRegistry;
 use App\Domains\DomainServiceSelection;
 use App\Processes\Contracts\StopPlanner;
 use App\Processes\NoStopPreparation;
-use App\Sessions\Contracts\ProfileRepository as ProfileRepositoryContract;
+use App\Sessions\Contracts\AgentProfileReader as ProfileRepositoryContract;
 use App\Sessions\DefaultAgentProfile;
 use Domain\Profiles\Policies\ProfilePolicy;
-use Domain\Profiles\Repositories\ProfileRepository;
+use Domain\Profiles\Support\StoredAgentProfileReader;
 use Domain\Profiles\Contracts\ProfileScriptReader;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Profiles\Console\Commands\ImportProfileDraftCommand;
@@ -34,9 +34,9 @@ final class ProfileScriptsServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(ProfileScriptReader::class, ProfileRepository::class);
+        $this->app->bind(ProfileScriptReader::class, StoredAgentProfileReader::class);
         $this->app->bind(ProfileRepositoryContract::class, static fn (Container $app) => $app->make(DomainServiceSelection::class)
-            ->choose(ProfilesDomain::class, ProfileRepository::class, DefaultAgentProfile::class));
+            ->choose(ProfilesDomain::class, StoredAgentProfileReader::class, DefaultAgentProfile::class));
         $this->app->bind(SessionScriptReader::class, static fn (Container $app) => $app->make(DomainServiceSelection::class)
             ->choose(ProfilesDomain::class, ProfileSessionScriptReader::class, EmptySessionScriptReader::class));
         $this->app->bind(ScriptRevisionStatus::class, static fn (Container $app) => $app->make(DomainServiceSelection::class)

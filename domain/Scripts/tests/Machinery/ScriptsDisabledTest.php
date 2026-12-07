@@ -6,7 +6,7 @@ namespace Domain\Scripts\Tests\Machinery;
 
 use App\Agents\Contracts\EditorInboxReader;
 use App\Domains\ScriptCatalogue;
-use App\Sessions\Contracts\ProfileRepository;
+use App\Sessions\Contracts\AgentProfileReader;
 use App\States\Contracts\ScriptMomentRunner;
 use Domain\Scripts\Tests\TestCase;
 use Illuminate\Support\Facades\Route;
@@ -25,7 +25,7 @@ final class ScriptsDisabledTest extends TestCase
         $scripts = $this->app->make(ScriptMomentRunner::class);
         $catalogue = $this->app->make(ScriptCatalogue::class);
         $editors = $this->app->make(EditorInboxReader::class);
-        $profiles = $this->app->make(ProfileRepository::class);
+        $profiles = $this->app->make(AgentProfileReader::class);
 
         $this->assertFalse($scripts->hasMomentHandler('session'));
         $this->assertSame([], $catalogue->commands());

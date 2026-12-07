@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Profiles;
 
 use App\Bus\Enums\CommandEntry;
+use App\Domains\DomainRegistry;
 use Domain\Chat\Commands\PostChatMessage\PostChatMessageCommand;
 use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use Domain\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
@@ -15,7 +16,8 @@ use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
 use Domain\Profiles\Events\ProfileRevisionRevoked;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileDraft;
-use App\Profiles\ProfileKey;
+use Domain\Profiles\ProfilesDomain;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Support\ProfileProposal;
 use Domain\Profiles\Dtos\DraftExpectation;
 use App\Sessions\Contracts\SessionRevisionRevoked;
@@ -32,6 +34,15 @@ use Tests\Support\Seeding\Exceptions\FixtureRefused;
  */
 trait ArrangesProfiles
 {
+    private function installAvailableProfiles(): void
+    {
+        $domains = $this->app->make(DomainRegistry::class);
+
+        if ($domains->ownerOfClass(ProfilesDomain::class)->isDefined()) {
+            $this->installProfiles();
+        }
+    }
+
     /**
      * Installs the built-in profiles as the host does at its start.
      */
@@ -59,12 +70,12 @@ trait ArrangesProfiles
         return $this->activatedProfile($proposal, $expectation);
     }
 
-    public function retireProfile(ProfileKey $key): void
+    public function retireProfile(StartProfileKey $key): void
     {
         $this->asOwner(new RevokeProfilesCommand([$key]));
     }
 
-    public function revokedProfileRevision(ProfileKey $key, int $revision, string $reference): SessionRevisionRevoked
+    public function revokedProfileRevision(StartProfileKey $key, int $revision, string $reference): SessionRevisionRevoked
     {
         return new ProfileRevisionRevoked($key, $revision, $reference);
     }
@@ -80,12 +91,12 @@ trait ArrangesProfiles
         return Profile::query()->listed()->count();
     }
 
-    public function setProfileSkillAccess(ProfileKey $profile, string $skill, SkillAccess $access): void
+    public function setProfileSkillAccess(StartProfileKey $profile, string $skill, SkillAccess $access): void
     {
         $this->asOwner(new SetProfileSkillAccessCommand($profile, skill: $skill, access: $access));
     }
 
-    public function openScriptEditor(ProfileKey $profile): string
+    public function openScriptEditor(StartProfileKey $profile): string
     {
         return $this->asOwner(new StartScriptEditorChatCommand($profile))->get()->id;
     }
@@ -98,7 +109,7 @@ trait ArrangesProfiles
     /**
      * Saves the script as the profile's next draft revision.
      */
-    public function savedProfileDraft(ProfileKey $key, ScriptSource $source): self
+    public function savedProfileDraft(StartProfileKey $key, ScriptSource $source): self
     {
         $this->run(
             new SaveProfileDraftCommand($key, expectedRevision: ProfileDraftResolver::forProfileOrNew($key)->resolve()->revision, source: $source),
@@ -107,17 +118,17 @@ trait ArrangesProfiles
         return $this;
     }
 
-    public function savedProfileScript(ProfileKey $key, string $source): self
+    public function savedProfileScript(StartProfileKey $key, string $source): self
     {
         return $this->savedProfileDraft($key, new ScriptSource($source));
     }
 
-    public function profileCalled(ProfileKey $key): Profile
+    public function profileCalled(StartProfileKey $key): Profile
     {
         return ProfileResolver::byKey($key)->one()->resolve();
     }
 
-    public function profileDraftOf(ProfileKey $key): ProfileDraft
+    public function profileDraftOf(StartProfileKey $key): ProfileDraft
     {
         return ProfileDraftResolver::forProfile($key)->resolveOrThrow(FixtureRefused::missingAlias(
             'profile draft',
@@ -126,7 +137,7 @@ trait ArrangesProfiles
         ));
     }
 
-    public function assertProfileActive(ProfileKey $key): self
+    public function assertProfileActive(StartProfileKey $key): self
     {
         Assert::assertTrue(
             ProfileResolver::hasCurrent($key)->resolve(),

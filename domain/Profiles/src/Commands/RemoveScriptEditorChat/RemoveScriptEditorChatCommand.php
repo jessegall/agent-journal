@@ -8,7 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use Domain\Profiles\Policies\ProfilePolicy;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\ProfileCommand;
 
 /**
@@ -18,5 +18,5 @@ use Domain\Profiles\ProfileCommand;
 #[Authorize(ProfilePolicy::class, AccessType::AdministerProfiles)]
 final readonly class RemoveScriptEditorChatCommand extends ProfileCommand
 {
-    public function __construct(public ProfileKey $profile, public string $position) {}
+    public function __construct(public StartProfileKey $profile, public string $position) {}
 }

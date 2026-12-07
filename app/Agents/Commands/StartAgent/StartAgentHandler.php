@@ -17,12 +17,12 @@ use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\DriverService;
-use App\Profiles\Data\ProfileSnapshot;
-use App\Profiles\ProfileKey;
+use App\Sessions\Data\ProfileSnapshot;
+use App\Sessions\Support\StartProfileKey;
 use App\Resolvers\Accounts\AccountResolver;
 use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Commands\OpenSession\OpenSessionCommand;
-use App\Sessions\Contracts\ProfileRepository;
+use App\Sessions\Contracts\AgentProfileReader;
 use Generator;
 use PhpOption\None;
 use PhpOption\Option;
@@ -34,7 +34,7 @@ final readonly class StartAgentHandler implements CommandHandler
     public function __construct(
 
         private DriverService $drivers,
-        private ProfileRepository $profiles,
+        private AgentProfileReader $profiles,
         private AgentProfileProvider $agentProfiles,
         private CurrentActor $actors,
 
@@ -100,7 +100,7 @@ final readonly class StartAgentHandler implements CommandHandler
     /**
      * @param  Option<Agent>  $parent
      */
-    private function agentStartedBy(Option $parent, AgentStart $start, ProfileKey $profileKey): Agent
+    private function agentStartedBy(Option $parent, AgentStart $start, StartProfileKey $profileKey): Agent
     {
         if ($parent->isDefined()) {
             return Agent::createForParent($parent->get(), $start->name, $profileKey, $start->number);

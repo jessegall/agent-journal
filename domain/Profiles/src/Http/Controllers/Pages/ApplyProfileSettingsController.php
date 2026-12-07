@@ -6,10 +6,10 @@ namespace Domain\Profiles\Http\Controllers\Pages;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use App\Http\Requests\Profiles\ApplyProfileSettingsRequest;
+use Domain\Profiles\Http\Requests\ApplyProfileSettingsRequest;
 use App\Http\Responses\PageActionResponder;
 use Domain\Profiles\Commands\ApplyProfileSettings\ApplyProfileSettingsCommand;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Illuminate\Http\RedirectResponse;
 
 final readonly class ApplyProfileSettingsController
@@ -22,7 +22,7 @@ final readonly class ApplyProfileSettingsController
         PageActionResponder $responses,
     ): RedirectResponse {
         $version = $request->toData();
-        $key = ProfileKey::fromString($profile);
+        $key = StartProfileKey::fromString($profile);
         $command = new ApplyProfileSettingsCommand($key, $version->settingsVersion, $version->activeRevision);
         $next = $commands->run($command)->get();
 

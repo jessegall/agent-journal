@@ -10,7 +10,7 @@ use App\Bus\Attributes\RetainedActorRequestKey;
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Profiles\Policies\ProfilePolicy;
 use Domain\Profiles\ProfileCommand;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 
 /**
  * @extends ProfileCommand<ProfileDraftData>
@@ -19,5 +19,5 @@ use App\Profiles\ProfileKey;
 #[Authorize(ProfilePolicy::class, AccessType::Read)]
 final readonly class ReadScriptDraftCommand extends ProfileCommand
 {
-    public function __construct(public ProfileKey $profile) {}
+    public function __construct(public StartProfileKey $profile) {}
 }

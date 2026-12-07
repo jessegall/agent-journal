@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Support;
 
-use App\Profiles\Data\ProfileSnapshot;
+use App\Sessions\Data\ProfileSnapshot;
 use Domain\Profiles\Models\ProfileRevision;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 
 /**
  * How a profile revision becomes the snapshot of its profile; kept out of the exported value.
@@ -16,7 +16,7 @@ final readonly class ProfileSnapshotFactory
     /**
      * A profile revision as the snapshot of the profile it belongs to.
      */
-    public static function of(ProfileRevision $revision, ProfileKey $key): ProfileSnapshot
+    public static function of(ProfileRevision $revision, StartProfileKey $key): ProfileSnapshot
     {
         $revisionResource = $revision->asResource();
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Sessions;
 
 use App\Agents\Exceptions\StartRefused;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use App\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectFolderRefused;
@@ -30,7 +30,7 @@ final class OpenSessionTest extends TestCase
     public function test_a_start_freezes_its_profile_revisions_policy(): void
     {
         $session = $this->journal->owner()->installProfiles()->createAgent('Main')->latestSession()->sole();
-        $current = $this->journal->profileCalled(ProfileKey::fromString('agent'))->currentRevision->revision;
+        $current = $this->journal->profileCalled(StartProfileKey::fromString('agent'))->currentRevision->revision;
 
         $policy = AgentSessionResolver::one($session->id)->resolve()->frozen_policy->get();
 
@@ -70,7 +70,7 @@ final class OpenSessionTest extends TestCase
     public function test_a_retired_revision_starts_no_session(): void
     {
         $this->journal->owner()->installProfiles()->idleAgent('Main')->openSession('Main', 'First');
-        $this->journal->retireProfile(ProfileKey::fromString('agent'));
+        $this->journal->retireProfile(StartProfileKey::fromString('agent'));
         $this->expectException(StartRefused::class);
 
         $this->journal->openSession('Main', 'Second');

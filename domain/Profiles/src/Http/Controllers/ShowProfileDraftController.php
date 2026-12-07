@@ -6,7 +6,7 @@ namespace Domain\Profiles\Http\Controllers;
 
 use Domain\Profiles\Processes\Readers\ProfileDraftReader;
 use Domain\Profiles\Data\ProfileDraftData;
-use App\Profiles\Dtos\ShowProfileDraftPayload;
+use Domain\Profiles\Dtos\ShowProfileDraftPayload;
 
 /**
  * Answers a profile's shared draft with what checking it finds now.

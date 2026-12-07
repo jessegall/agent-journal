@@ -6,8 +6,8 @@ namespace Domain\Profiles\Models;
 
 use Domain\Profiles\Events\ProfileRevisionRevoked;
 use App\Mcp\Concerns\Linkable;
-use App\Profiles\ProfileKey;
-use App\Profiles\Resources\ProfileRevisionRetirementResource;
+use App\Sessions\Support\StartProfileKey;
+use Domain\Profiles\Resources\ProfileRevisionRetirementResource;
 use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\JournalModel;
@@ -21,7 +21,7 @@ use Illuminate\Database\Eloquent\Builder;
  * older revision that was never retired go on.
  *
  * @property string $id
- * @property ProfileKey $profile_key
+ * @property StartProfileKey $profile_key
  * @property int $profile_revision
  * @property CarbonImmutable $retired_at
  * @property CarbonImmutable|null $created_at
@@ -41,7 +41,7 @@ final class ProfileRevisionRetirement extends JournalModel
     protected function casts(): array
     {
         return [
-            'profile_key' => StringValueCast::class.':'.ProfileKey::class,
+            'profile_key' => StringValueCast::class.':'.StartProfileKey::class,
             'profile_revision' => 'integer',
             'retired_at' => 'immutable_datetime',
         ];
@@ -52,7 +52,7 @@ final class ProfileRevisionRetirement extends JournalModel
     /**
      * Retires the revision once and raises its revocation; retiring it again changes and raises nothing.
      */
-    public static function create(ProfileKey $key, ProfileRevision $revision, CarbonImmutable $retiredAt): void
+    public static function create(StartProfileKey $key, ProfileRevision $revision, CarbonImmutable $retiredAt): void
     {
         $retirement = new self();
         $retirement->profile_key = $key;
@@ -91,7 +91,7 @@ final class ProfileRevisionRetirement extends JournalModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofRevision(Builder $query, ProfileKey $key, int $revision): void
+    protected function ofRevision(Builder $query, StartProfileKey $key, int $revision): void
     {
         $query->where('profile_key', $key->key)->where('profile_revision', $revision);
     }

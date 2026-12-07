@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Profiles\Contracts;
 
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use App\Sessions\Data\ProfileRuleGroupResult;
 
 /**
@@ -16,5 +16,5 @@ interface ProfileRuleSource
     /**
      * The rules the profile adds, grouped as the agent is given them.
      */
-    public function of(ProfileKey $profile): ProfileRuleGroupResult;
+    public function of(StartProfileKey $profile): ProfileRuleGroupResult;
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
 use Domain\Profiles\Models\ProfileRevisionRetirement;
 use Domain\Profiles\Resolvers\ProfileResolver;
@@ -24,7 +24,7 @@ final class RevokeProfilesTest extends TestCase
 
     public function test_the_current_revision_is_retired_exactly(): void
     {
-        $key = ProfileKey::fromString('agent');
+        $key = StartProfileKey::fromString('agent');
         $this->journal->owner()->installProfiles();
         $current = $this->journal->profileCalled($key)->currentRevision->revision;
 
@@ -34,15 +34,15 @@ final class RevokeProfilesTest extends TestCase
         $this->assertSame(
             [true, false],
             [
-                ProfileResolver::byKey(ProfileKey::fromString('agent'))->one()->resolve()->isRevisionRetired($current),
-                ProfileResolver::byKey(ProfileKey::fromString('agent'))->one()->resolve()->isRevisionRetired($current - 1),
+                ProfileResolver::byKey(StartProfileKey::fromString('agent'))->one()->resolve()->isRevisionRetired($current),
+                ProfileResolver::byKey(StartProfileKey::fromString('agent'))->one()->resolve()->isRevisionRetired($current - 1),
             ],
         );
     }
 
     public function test_revoking_again_retires_nothing_more(): void
     {
-        $key = ProfileKey::fromString('agent');
+        $key = StartProfileKey::fromString('agent');
         $this->journal->owner()->installProfiles();
         $this->journal->asOwner(new RevokeProfilesCommand([$key]));
 

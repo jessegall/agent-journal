@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\States;
 
 use App\Drivers\Hooks\Enums\ReplyType;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use App\Sessions\States\ProfileState;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
@@ -52,8 +52,8 @@ final class ProfileStateTest extends TestCase
 
     public function test_a_retired_revision_refuses_every_tool(): void
     {
-        $revision = $this->journal->profileCalled(ProfileKey::fromString('agent'))->currentRevision;
-        $revoked = $this->journal->revokedProfileRevision(ProfileKey::fromString('agent'), $revision->revision, $revision->id);
+        $revision = $this->journal->profileCalled(StartProfileKey::fromString('agent'))->currentRevision;
+        $revoked = $this->journal->revokedProfileRevision(StartProfileKey::fromString('agent'), $revision->revision, $revision->id);
 
         $this->journal->stateOn('Writer', $this->profileState(), fn (StateHandle $profile) => $profile
             ->event($revoked, fn (StateAssert $state) => $state->isLive())

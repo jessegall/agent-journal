@@ -7,7 +7,7 @@ namespace Domain\Profiles\Http\Controllers;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponder;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
 use Illuminate\Http\RedirectResponse;
 
@@ -19,7 +19,7 @@ final readonly class StartScriptEditorChatController
         CommandBus $commands,
         PageActionResponder $responses,
     ): RedirectResponse {
-        $commands->run(new StartScriptEditorChatCommand(ProfileKey::fromString($profile)));
+        $commands->run(new StartScriptEditorChatCommand(StartProfileKey::fromString($profile)));
 
         return $responses->back();
     }

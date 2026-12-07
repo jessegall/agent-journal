@@ -6,7 +6,7 @@ namespace Domain\Profiles\Processes\Readers;
 
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Profiles\Models\ProfileDraft;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use Domain\Scripts\Data\ScriptSource;
@@ -30,7 +30,7 @@ final readonly class ProfileDraftReader
 
     ) {}
 
-    public function draft(ProfileKey $profile): ProfileDraftData
+    public function draft(StartProfileKey $profile): ProfileDraftData
     {
         $draft = $this->draft->forProfileOrNew($profile)->resolve();
 
@@ -48,7 +48,7 @@ final readonly class ProfileDraftReader
     /**
      * Checks source that may not be saved yet, as the draft at the given revision would hold it.
      */
-    public function checked(ProfileKey $profile, int $revision, ScriptSource $source): ProfileDraftData
+    public function checked(StartProfileKey $profile, int $revision, ScriptSource $source): ProfileDraftData
     {
         return ProfileDraftData::fromCheck($profile, $revision, $source, $this->checks->check($source));
     }

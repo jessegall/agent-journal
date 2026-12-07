@@ -11,11 +11,11 @@ use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentStartChoice;
 use App\Drivers\DriverService;
 use App\Access\Data\SessionAuthorization;
-use App\Profiles\Data\ProfileSnapshot;
-use App\Profiles\ProfileKey;
+use App\Sessions\Data\ProfileSnapshot;
+use App\Sessions\Support\StartProfileKey;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Contracts\AgentCatalogue;
-use App\Sessions\Contracts\ProfileRepository;
+use App\Sessions\Contracts\AgentProfileReader;
 use App\Sessions\Enums\SessionActivityStatus;
 use App\States\Exceptions\StackTargetRefused;
 use App\Support\Resolver\Attributes\Resolver;
@@ -47,7 +47,7 @@ final readonly class ChatAgentReader
 
         private AgentCatalogue $catalogue,
         private DriverService $drivers,
-        private ProfileRepository $profiles,
+        private AgentProfileReader $profiles,
 
     ) {}
 
@@ -231,7 +231,7 @@ final readonly class ChatAgentReader
         return $read[$readKey];
     }
 
-    private function snapshotOf(ProfileKey $key, int|null $revision): ProfileSnapshot
+    private function snapshotOf(StartProfileKey $key, int|null $revision): ProfileSnapshot
     {
         if ($revision === null) {
             return $this->profiles->snapshotFor($key);

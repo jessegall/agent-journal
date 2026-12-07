@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sessions;
 
-use App\Profiles\ProfileKey;
-use App\Profiles\StartProfilePin;
+use App\Sessions\Support\StartProfileKey;
+use App\Sessions\Support\StartProfilePin;
 use App\Sessions\Contracts\SessionTokenSource as SessionTokenSourceContract;
 use App\Sessions\Exceptions\SessionTokenRefused;
 use App\Sessions\Exceptions\StartSettingMissing;
@@ -65,7 +65,7 @@ final readonly class SessionTokenSource implements SessionTokenSourceContract
             throw SessionTokenRefused::placeholder(AgentClientConfiguration::PROFILE_REVISION);
         }
 
-        return new StartProfilePin(ProfileKey::fromString($key), (int) $revision);
+        return new StartProfilePin(StartProfileKey::fromString($key), (int) $revision);
     }
 
     private function usable(string $name): string

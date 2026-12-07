@@ -8,14 +8,15 @@ use Domain\Profiles\Events\ProfileRetired;
 use App\Actors\ActorReference;
 use App\Actors\Enums\ActorAbility;
 use App\Mcp\Concerns\Linkable;
-use App\Profiles\Data\ProfileBase;
+use App\Sessions\Data\ProfileBase;
 use Domain\Profiles\Events\ProfileActivated;
 use Domain\Profiles\Events\ProfileRevisionUsed;
-use App\Profiles\Exceptions\ProfileMissing;
+use App\Sessions\Exceptions\ProfileMissing;
 use Domain\Profiles\Models\Concerns\Api\ProfileRelationApi;
 use Domain\Profiles\Policies\ProfilePolicy;
-use App\Profiles\ProfileKey;
-use App\Profiles\Resources\ProfileResource;
+use Domain\Profiles\Values\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
+use App\Agents\Resources\ProfileResource;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillAccess;
 use Domain\Profiles\Models\ProfileSkill;
@@ -36,7 +37,7 @@ use Domain\Scripts\Models\ScriptEditorBinding;
 
 /**
  * @property string $id
- * @property ProfileKey $key
+ * @property StartProfileKey $key
  * @property string $label
  * @property string $description
  * @property string|null $current_revision_id
@@ -68,7 +69,7 @@ final class Profile extends JournalModel implements RootModel
     /**
      * A new profile under the key, named and described, before its first revision.
      */
-    public static function create(ProfileKey $key, string $label, string $description): self
+    public static function create(StartProfileKey $key, string $label, string $description): self
     {
         $profile = new self();
         $profile->key = $key;
@@ -244,7 +245,7 @@ final class Profile extends JournalModel implements RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withKey(Builder $query, ProfileKey $key): void
+    protected function withKey(Builder $query, StartProfileKey $key): void
     {
         $query->where('key', $key->key);
     }
@@ -255,7 +256,7 @@ final class Profile extends JournalModel implements RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function scriptsEditableBy(Builder $query, ProfileKey $key, ActorReference $actor): void
+    protected function scriptsEditableBy(Builder $query, StartProfileKey $key, ActorReference $actor): void
     {
         $query->withKey($key);
 

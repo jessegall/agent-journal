@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Enums;
 
 use App\Agents\Exceptions\UnknownAccessType;
-use App\Profiles\Enums\ProfileAudience;
+use App\Access\Enums\ProfileAudience;
 use Illuminate\Support\Str;
 use PhpOption\Option;
 

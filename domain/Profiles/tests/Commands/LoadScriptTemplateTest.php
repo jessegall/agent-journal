@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Commands;
 
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\LoadScriptTemplate\LoadScriptTemplateCommand;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Scripts\Data\ScriptSource;
@@ -26,7 +26,7 @@ final class LoadScriptTemplateTest extends ScriptTemplateTestCase
 
     public function test_replacing_and_appending_copy_the_source_and_keep_the_saved_revision(): void
     {
-        $profile = ProfileKey::fromString('agent');
+        $profile = StartProfileKey::fromString('agent');
         $oldText = '# Existing';
         $newText = '# Review';
         $old = $this->sourceWithCommand('existing', $oldText);
@@ -52,7 +52,7 @@ final class LoadScriptTemplateTest extends ScriptTemplateTestCase
 
     public function test_loading_refuses_a_stale_working_copy_and_conflicting_named_commands(): void
     {
-        $profile = ProfileKey::fromString('agent');
+        $profile = StartProfileKey::fromString('agent');
         $oldText = '# Existing';
         $old = $this->sourceWithCommand('review', $oldText);
         $new = $this->sourceWithCommand('review', '# Review', '/bin/cat');

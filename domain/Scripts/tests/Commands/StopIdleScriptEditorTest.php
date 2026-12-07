@@ -7,7 +7,7 @@ namespace Domain\Scripts\Tests\Commands;
 use App\Bus\Enums\CommandEntry;
 use Domain\Scripts\Commands\StopIdleScriptEditor\StopIdleScriptEditorCommand;
 use Domain\Scripts\Models\ScriptEditorBinding;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -27,7 +27,7 @@ final class StopIdleScriptEditorTest extends TestCase
     public function test_a_stale_timer_does_not_stop_the_current_dock_entry(): void
     {
         $this->journal->owner()->installProfiles()->account('Editor account')->signInAccount('Editor account');
-        $profile = ProfileKey::fromString('agent');
+        $profile = StartProfileKey::fromString('agent');
         $id = $this->journal->openScriptEditor($profile);
 
         $this->journal->runAsJournal(

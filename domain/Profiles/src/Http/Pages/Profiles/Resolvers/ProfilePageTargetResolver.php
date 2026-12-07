@@ -6,12 +6,12 @@ namespace Domain\Profiles\Http\Pages\Profiles\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
 use App\Http\Pages\Profiles\Contracts\ProfileRuleSource;
-use App\Http\Requests\Profiles\ProfilesRequest;
-use App\Http\View\Profiles\ProfilePageTargetData;
+use Domain\Profiles\Http\Requests\ProfilesRequest;
+use Domain\Profiles\Data\ProfilePageTargetData;
 use Domain\Profiles\Models\Profile;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Resolvers\ProfileResolver;
-use App\Sessions\Contracts\ProfileRepository;
+use App\Sessions\Contracts\AgentProfileReader;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -24,7 +24,7 @@ final class ProfilePageTargetResolver extends PageDataResolver
 {
     public function __construct(
         private readonly ProfilesRequest $request,
-        private readonly ProfileRepository $profiles,
+        private readonly AgentProfileReader $profiles,
         private readonly ProfileRuleSource $rules,
     ) {}
 
@@ -42,7 +42,7 @@ final class ProfilePageTargetResolver extends PageDataResolver
         return $this->activeTarget($profile, $key);
     }
 
-    private function activeTarget(Profile $profile, ProfileKey $key): ProfilePageTargetData
+    private function activeTarget(Profile $profile, StartProfileKey $key): ProfilePageTargetData
     {
         $snapshot = $this->profiles->snapshotFor($key);
         $profile->assertHasRevision();

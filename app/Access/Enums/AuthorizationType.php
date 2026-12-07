@@ -6,7 +6,7 @@ namespace App\Access\Enums;
 
 use App\Access\Contracts\Policy;
 use App\Agents\Enums\AccessType;
-use App\Profiles\Data\PolicyGrant;
+use App\Access\Data\PolicyGrant;
 
 /**
  * How a profile decides what its actors may do: everything, or only the pairs its grants name.

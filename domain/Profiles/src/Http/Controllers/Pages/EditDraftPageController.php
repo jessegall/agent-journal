@@ -9,7 +9,7 @@ use App\Bus\Contracts\CommandBus;
 use Domain\Profiles\Http\Requests\Scripts\EditScriptDraftRequest;
 use App\Http\Responses\PageActionResponder;
 use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Illuminate\Http\RedirectResponse;
 
 final readonly class EditDraftPageController
@@ -21,7 +21,7 @@ final readonly class EditDraftPageController
         CommandBus $commands,
         PageActionResponder $responses,
     ): RedirectResponse {
-        $key = ProfileKey::fromString($profile);
+        $key = StartProfileKey::fromString($profile);
         $draft = $commands->run(new EditScriptDraftCommand($key, $request->toData()))->get();
 
         return $responses->backWith('editedDraft', $draft);

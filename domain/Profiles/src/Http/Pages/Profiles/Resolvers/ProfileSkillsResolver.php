@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Profiles\Http\Pages\Profiles\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
-use App\Http\Requests\Profiles\ProfilesRequest;
-use App\Http\View\Profiles\GivenSkill;
-use App\Http\View\Profiles\ProfileSkillList;
+use Domain\Profiles\Http\Requests\ProfilesRequest;
+use Domain\Profiles\Data\GivenSkill;
+use Domain\Profiles\Data\ProfileSkillList;
 use App\Http\View\Skills\SkillItemBuilder;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resolvers\ProfileResolver;

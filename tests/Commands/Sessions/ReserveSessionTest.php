@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Sessions;
 
 use App\Agents\Exceptions\StartRefused;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Agents\AgentStackRecordResolver;
 use App\Sessions\Commands\ReserveSession\ReserveSessionCommand;
@@ -37,7 +37,7 @@ final class ReserveSessionTest extends TestCase
     public function test_it_refuses_a_retired_profile_revision(): void
     {
         $command = $this->reservation();
-        $this->journal->retireProfile(ProfileKey::fromString('agent'));
+        $this->journal->retireProfile(StartProfileKey::fromString('agent'));
 
         $this->expectException(StartRefused::class);
 

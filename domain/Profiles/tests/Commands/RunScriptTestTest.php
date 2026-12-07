@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Commands;
 
 use Domain\Scripts\Drivers\ScriptTest\ScriptTestDriver;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\RunScriptTest\RunScriptTestCommand;
 use Domain\Scripts\Data\ScriptScenario;
 use Domain\Scripts\Data\ScriptScenarioResponse;
@@ -39,7 +39,7 @@ final class RunScriptTestTest extends TestCase
         ]);
 
         $receipt = $this->journal->asOwner(
-            new RunScriptTestCommand(ProfileKey::fromString('agent'), workingVersion: 0, scenario: $scenario),
+            new RunScriptTestCommand(StartProfileKey::fromString('agent'), workingVersion: 0, scenario: $scenario),
         )->get();
         $run = ScriptTestRun::locked()->findOrFail($receipt->id)->asResource();
 
@@ -54,7 +54,7 @@ final class RunScriptTestTest extends TestCase
     {
         Queue::fake([AdvanceScriptTest::class]);
         $this->journal->owner()->installProfiles();
-        $profile = ProfileKey::fromString('agent');
+        $profile = StartProfileKey::fromString('agent');
         $examples = $this->app->make(ScriptExampleLibrary::class)->all();
         $driver = $this->app->make(ScriptTestDriver::class);
 
@@ -93,7 +93,7 @@ final class RunScriptTestTest extends TestCase
     {
         Queue::fake([AdvanceScriptTest::class]);
         $this->journal->owner()->installProfiles();
-        $profile = ProfileKey::fromString('agent');
+        $profile = StartProfileKey::fromString('agent');
         $example = $this->app->make(ScriptExampleLibrary::class)->find('confirm-a-handover');
         $fixture = $example->scenario->steps[0];
         $step = new ScriptScenarioStep($fixture->trigger, $fixture->payload, expectsOutcome: false);

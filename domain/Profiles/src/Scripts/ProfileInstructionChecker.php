@@ -10,7 +10,7 @@ use App\Access\Dtos\AccessOperationDeclaration;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Enums\AccessType;
 use Domain\Profiles\Dtos\ProfileDefinition;
-use App\Profiles\Enums\ReadEntitlementType;
+use App\Access\Enums\ReadEntitlementType;
 use Domain\Scripts\Contracts\InstructionRefusalCheck;
 use Domain\Scripts\Dtos\ScriptKeywordDefinition;
 use Domain\Scripts\Support\ScriptKeywordRegistry;

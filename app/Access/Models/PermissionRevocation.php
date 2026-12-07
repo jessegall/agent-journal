@@ -6,8 +6,8 @@ namespace App\Access\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
-use App\Profiles\Data\RevokedPatternData;
-use App\Profiles\Resources\PermissionRevocationResource;
+use App\Access\Data\RevokedPatternData;
+use App\Access\Resources\PermissionRevocationResource;
 use App\Shell\Data\ShellClassSet;
 use App\Shell\Data\ShellPattern;
 use App\Shell\Data\ShellPatternSet;

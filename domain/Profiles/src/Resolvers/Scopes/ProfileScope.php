@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Resolvers\Scopes;
 
-use App\Profiles\Exceptions\ProfileMissing;
-use App\Profiles\ProfileKey;
+use App\Sessions\Exceptions\ProfileMissing;
+use App\Sessions\Support\StartProfileKey;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\RefusingSourcedScope;
 use App\Support\Resolver\ResolverContext;
@@ -32,12 +32,12 @@ final readonly class ProfileScope implements RefusingSourcedScope
 
     public function restrict(JournalBuilder $query, ResolverContext $context): void
     {
-        $this->restrictBySource($query, $context, ProfileKey::class);
+        $this->restrictBySource($query, $context, StartProfileKey::class);
     }
 
     public function missing(ResolverContext $context): Exception
     {
-        $key = $this->sourceValue($context, ProfileKey::class)->get();
+        $key = $this->sourceValue($context, StartProfileKey::class)->get();
 
         return ProfileMissing::for($key);
     }

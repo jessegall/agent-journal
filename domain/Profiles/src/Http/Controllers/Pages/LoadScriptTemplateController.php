@@ -8,7 +8,7 @@ use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use Domain\Profiles\Http\Requests\Scripts\LoadScriptTemplateRequest;
 use App\Http\Responses\PageActionResponder;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\LoadScriptTemplate\LoadScriptTemplateCommand;
 use Illuminate\Http\RedirectResponse;
 
@@ -21,7 +21,7 @@ final readonly class LoadScriptTemplateController
         CommandBus $commands,
         PageActionResponder $responses,
     ): RedirectResponse {
-        $key = ProfileKey::fromString($profile);
+        $key = StartProfileKey::fromString($profile);
         $input = $request->toData();
         $draft = $commands->run(new LoadScriptTemplateCommand($key, $input))->get();
 

@@ -7,6 +7,6 @@ namespace Domain\Profiles;
 use App\Entity;
 
 /**
- * Belongs to the Profiles domain: its commands and events. Only classes inside App\Profiles implement it.
+ * A command or event of the Profiles domain.
  */
 interface ProfileEntity extends Entity {}

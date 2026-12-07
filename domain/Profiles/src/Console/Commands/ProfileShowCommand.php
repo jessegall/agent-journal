@@ -6,7 +6,7 @@ namespace Domain\Profiles\Console\Commands;
 
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileRevision;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use App\Skills\Enums\SkillAccess;
 use Illuminate\Console\Command;
@@ -22,7 +22,7 @@ final class ProfileShowCommand extends Command
 
     public function handle(): int
     {
-        $profile = ProfileResolver::byKey(ProfileKey::fromString((string) $this->argument('key')))->one()->resolve();
+        $profile = ProfileResolver::byKey(StartProfileKey::fromString((string) $this->argument('key')))->one()->resolve();
 
         $revision = $this->revision($profile);
 

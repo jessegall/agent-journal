@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Routes;
 
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Scripts\Data\ScriptSource;
@@ -29,7 +29,7 @@ final class EditDraftPageControllerEditDraftPostTest extends GuardedRouteEntryTe
         $journal->owner()->installProfiles()->user('Member');
 
         $check = new ScriptCheck([], [], null, '', '');
-        $draft = ProfileDraftData::fromCheck(ProfileKey::fromString('agent'), 0, ScriptSource::none(), $check, 1);
+        $draft = ProfileDraftData::fromCheck(StartProfileKey::fromString('agent'), 0, ScriptSource::none(), $check, 1);
 
         return RouteCall::as(Caller::User)
             ->parameters(['profile' => 'agent'])

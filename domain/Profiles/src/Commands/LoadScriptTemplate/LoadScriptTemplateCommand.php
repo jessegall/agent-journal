@@ -8,7 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use Domain\Profiles\Data\ProfileDraftData;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Scripts\Dtos\ScriptTemplateLoad;
 use Domain\Scripts\Policies\ScriptTemplatePolicy;
 use Domain\Scripts\ScriptCommand;
@@ -20,5 +20,5 @@ use Domain\Scripts\ScriptCommand;
 #[Authorize(ScriptTemplatePolicy::class, AccessType::Edit)]
 final readonly class LoadScriptTemplateCommand extends ScriptCommand
 {
-    public function __construct(public ProfileKey $profile, public ScriptTemplateLoad $load) {}
+    public function __construct(public StartProfileKey $profile, public ScriptTemplateLoad $load) {}
 }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Exceptions;
 
 use App\Bus\Contracts\CommandRefusal;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use App\Support\Exceptions\Concerns\ThrowsLater;
 use RuntimeException;
 use Throwable;
@@ -47,7 +47,7 @@ final class ProfileDraftRefused extends RuntimeException implements CommandRefus
         return new self("Choose a model and effort that {$driver} offers, or choose to inherit its defaults.");
     }
 
-    public static function stale(ProfileKey $profile, int $expected, int $actual): self
+    public static function stale(StartProfileKey $profile, int $expected, int $actual): self
     {
         return new self("Draft {$profile} is at revision {$actual}, but revision {$expected} was requested.");
     }
@@ -62,7 +62,7 @@ final class ProfileDraftRefused extends RuntimeException implements CommandRefus
         return new self('This script template is no longer available.');
     }
 
-    public static function invalidScript(ProfileKey $profile): self
+    public static function invalidScript(StartProfileKey $profile): self
     {
         return new self("Correct the problems in the script for {$profile} before running it.");
     }

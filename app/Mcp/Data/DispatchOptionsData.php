@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Data;
 
 use App\Drivers\DriverKey;
-use App\Profiles\Resources\ProfileResource;
+use App\Agents\Resources\ProfileResource;
 use App\Resolvers\Agents\AgentSessionResolver;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapOutputName;

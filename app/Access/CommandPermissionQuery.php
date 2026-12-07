@@ -10,12 +10,12 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandPermissionQuery as CommandPermissionResolverContract;
-use App\Profiles\Data\ProfileSnapshot;
-use App\Profiles\Exceptions\ProfileMissing;
+use App\Sessions\Data\ProfileSnapshot;
+use App\Sessions\Exceptions\ProfileMissing;
 use App\Resolvers\Access\PermissionRevocationResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Agents\Scopes\LiveSessionScope;
-use App\Sessions\Contracts\ProfileRepository;
+use App\Sessions\Contracts\AgentProfileReader;
 use App\Sessions\Data\ProcessGrant;
 use App\Sessions\Exceptions\ProfileRetired;
 use App\Shell\Dtos\ShellPermission;
@@ -41,7 +41,7 @@ final readonly class CommandPermissionQuery implements CommandPermissionResolver
         // ----------[ Dependencies ]----------
 
         private CurrentActor $actors,
-        private ProfileRepository $profiles,
+        private AgentProfileReader $profiles,
 
     ) {}
 

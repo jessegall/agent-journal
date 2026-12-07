@@ -8,7 +8,7 @@ use Domain\Profiles\Commands\CheckScriptDraft\CheckScriptDraftCommand;
 use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
 use Domain\Profiles\Dtos\DraftReplacement;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Domain\Profiles\Tests\TestCase;
@@ -22,7 +22,7 @@ final class CheckScriptDraftTest extends TestCase
 
     public function test_check_names_the_working_version_and_keeps_invalid_text(): void
     {
-        $key = ProfileKey::fromString('agent');
+        $key = StartProfileKey::fromString('agent');
         $this->journal->owner()->installProfiles();
         $this->journal->run(new EditScriptDraftCommand($key, new DraftReplacement(0, 0, '', 'UNKNOWN')));
 

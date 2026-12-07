@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Events;
 
 use App\Bus\Results\DefersUntilCommit;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use App\Sessions\Contracts\SessionRevisionRevoked;
 
 /**
@@ -17,7 +17,7 @@ final readonly class ProfileRevisionRevoked implements ProfileEvent, SessionRevi
     use DefersUntilCommit;
 
     public function __construct(
-        public ProfileKey $key,
+        public StartProfileKey $key,
         public int $revision,
         public string $revisionReference,
     ) {}

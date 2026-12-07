@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Routes;
 
 use App\Http\Navigation\Enums\Icon;
-use App\Profiles\Data\ProfileBase;
+use App\Sessions\Data\ProfileBase;
 use Domain\Profiles\Http\Layouts\Profiles\ProfilesPageLayout;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;

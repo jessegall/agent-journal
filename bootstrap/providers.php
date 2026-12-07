@@ -20,7 +20,7 @@ use App\Providers\FilesServiceProvider;
 use App\Providers\HooksServiceProvider;
 use App\Providers\NumbersServiceProvider;
 use App\Providers\ProcessesServiceProvider;
-use App\Providers\ProfilesServiceProvider;
+use App\Providers\StartPolicyServiceProvider;
 use App\Providers\ReadsServiceProvider;
 use App\Providers\RecordsServiceProvider;
 use App\Providers\ReflectionServiceProvider;
@@ -40,7 +40,7 @@ return [
     SkillsServiceProvider::class,
     DomainEventServiceProvider::class,
     CoreServiceProvider::class,
-    ProfilesServiceProvider::class,
+    StartPolicyServiceProvider::class,
     SetupsServiceProvider::class,
     ActorsServiceProvider::class,
     AgentsServiceProvider::class,

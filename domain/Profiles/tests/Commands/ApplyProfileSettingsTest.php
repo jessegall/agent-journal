@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use App\Profiles\Data\ProfileDriverDefaultSet;
-use App\Profiles\Data\ProfileDriverPreference;
-use App\Profiles\Data\ProfileSettingsData;
-use App\Profiles\Enums\ModelTier;
-use App\Profiles\ProfileKey;
+use App\Sessions\Data\ProfileDriverDefaultSet;
+use App\Sessions\Data\ProfileDriverPreference;
+use Domain\Profiles\Data\ProfileSettingsData;
+use App\Agents\Enums\ModelTier;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\ApplyProfileSettings\ApplyProfileSettingsCommand;
 use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
 use Domain\Profiles\Commands\SaveProfileSettingsDraft\SaveProfileSettingsDraftCommand;
@@ -28,7 +28,7 @@ final class ApplyProfileSettingsTest extends TestCase
     public function test_settings_publish_without_changing_the_active_or_working_script(): void
     {
         $this->journal->owner()->installProfiles();
-        $key = ProfileKey::fromString('agent');
+        $key = StartProfileKey::fromString('agent');
         $current = ProfileResolver::byKey($key)->one()->resolve()->currentRevision;
         $working = 'CHECK-NOT-A-VALID-SCRIPT';
         $this->journal->asOwner(new EditScriptDraftCommand($key, new DraftReplacement(0, 0, '', $working)));

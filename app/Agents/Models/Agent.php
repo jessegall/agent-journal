@@ -31,7 +31,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
 use App\Access\Data\SessionAuthorization;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectSelection;
 use App\Projects\Dtos\ProjectWorkspace;
@@ -71,7 +71,7 @@ use PhpOption\Option;
  * @property int|null $name_number
  * @property string $name
  * @property string|null $project_id
- * @property ProfileKey $profile_key
+ * @property StartProfileKey $profile_key
  * @property int $workspace_revision
  * @property string|null $parent_agent_id
  * @property-read int $children_count
@@ -141,7 +141,7 @@ final class Agent extends JournalModel implements
     protected function casts(): array
     {
         return [
-            'profile_key' => StringValueCast::class.':'.ProfileKey::class,
+            'profile_key' => StringValueCast::class.':'.StartProfileKey::class,
             'retired_at' => 'datetime',
             'deleted_at' => 'datetime',
             'name_number' => 'integer',
@@ -160,7 +160,7 @@ final class Agent extends JournalModel implements
      */
     public static function create(
         string $name,
-        ProfileKey $profileKey,
+        StartProfileKey $profileKey,
         Project|null $recordProject = null,
         int|null $number = null,
     ): self {
@@ -174,7 +174,7 @@ final class Agent extends JournalModel implements
     /**
      * A new agent the parent agent starts as its child.
      */
-    public static function createForParent(self $parent, string $name, ProfileKey $profileKey, int|null $number = null): self
+    public static function createForParent(self $parent, string $name, StartProfileKey $profileKey, int|null $number = null): self
     {
         $agent = self::named($name, $profileKey, $number);
         $agent->parent_agent_id = $parent->id;
@@ -681,7 +681,7 @@ final class Agent extends JournalModel implements
 
     // ----------[ Queries ]----------
 
-    private static function named(string $name, ProfileKey $profileKey, int|null $number): self
+    private static function named(string $name, StartProfileKey $profileKey, int|null $number): self
     {
         $agent = new self();
         $agent->name = $name;

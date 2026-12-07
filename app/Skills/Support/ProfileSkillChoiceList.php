@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Support;
 
-use App\Profiles\Resources\ProfileResource;
+use App\Agents\Resources\ProfileResource;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Dtos\SkillKey;
 

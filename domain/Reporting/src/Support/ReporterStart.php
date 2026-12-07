@@ -10,7 +10,7 @@ use App\Agents\Dtos\AgentStart;
 use App\Agents\Dtos\AgentStartConfiguration;
 use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
-use App\Profiles\Data\ProfileBase;
+use App\Sessions\Data\ProfileBase;
 use App\Settings\Contracts\SettingsRepository;
 use App\Settings\EnabledSettingsGroup;
 use App\Support\Resolver\Attributes\Resolver;

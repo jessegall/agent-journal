@@ -7,21 +7,21 @@ namespace Domain\Profiles\Support;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Drivers\DriverService;
 use App\Http\Pages\ListPage\Data\FormData;
-use App\Profiles\Data\PolicyGrant;
-use App\Profiles\Data\ProfileSettingsData;
-use App\Profiles\Data\ProfileSettingsEditorData;
-use App\Profiles\Data\ProfileSnapshot;
-use App\Profiles\Enums\ModelTier;
+use App\Access\Data\PolicyGrant;
+use Domain\Profiles\Data\ProfileSettingsData;
+use Domain\Profiles\Data\ProfileSettingsEditorData;
+use App\Sessions\Data\ProfileSnapshot;
+use App\Agents\Enums\ModelTier;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\Profile;
-use App\Profiles\Resources\ProfileDraftResource;
-use App\Profiles\Resources\ProfileResource;
+use Domain\Profiles\Resources\ProfileDraftResource;
+use App\Agents\Resources\ProfileResource;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use App\Skills\Enums\SkillAccess;
 use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Routing\UrlGenerator;
-use App\Profiles\BuiltInAuthorizationCatalogue;
-use App\Profiles\ProfileKey;
+use App\Access\BuiltInAuthorizationCatalogue;
+use App\Sessions\Support\StartProfileKey;
 
 final readonly class ProfileSettingsService
 {
@@ -97,7 +97,7 @@ final readonly class ProfileSettingsService
 
     private function editor(
         ProfileResource $resource,
-        ProfileKey $key,
+        StartProfileKey $key,
         ProfileDraftResource $draftResource,
         ProfileSnapshot $active,
     ): ProfileSettingsEditorData {

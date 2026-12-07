@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Commands;
 
 use App\Bus\Exceptions\CommandAdmissionRefused;
-use App\Profiles\Exceptions\ProfilePolicyRefused;
-use App\Profiles\ProfileKey;
+use App\Access\Exceptions\ProfilePolicyRefused;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Support\ProfileProposal;
 use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use Domain\Profiles\Models\Profile;
@@ -38,7 +38,7 @@ final class ActivateProfilesTest extends TestCase
         $proposal = $this->proposal(['can_dispatch_subagents' => false]);
         $activation = $this->journal->asOwner(new ActivateProfilesCommand($proposal))->get();
 
-        $scribe = ProfileResolver::byKey(ProfileKey::fromString('scribe'))->one()->resolve();
+        $scribe = ProfileResolver::byKey(StartProfileKey::fromString('scribe'))->one()->resolve();
         $this->assertNotSame('', $activation->configurationDigest);
         $this->assertSame(1, $scribe->currentRevision->revision);
     }

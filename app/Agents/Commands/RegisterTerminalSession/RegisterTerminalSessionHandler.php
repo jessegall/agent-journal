@@ -19,7 +19,7 @@ use App\Drivers\Contracts\TerminalDriver;
 use App\Drivers\DriverService;
 use App\Drivers\Exceptions\DriverUnknown;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
-use App\Profiles\Data\ProfileBase;
+use App\Sessions\Data\ProfileBase;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;

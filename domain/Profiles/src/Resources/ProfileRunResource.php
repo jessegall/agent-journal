@@ -7,7 +7,7 @@ namespace Domain\Profiles\Resources;
 use App\Actors\ActorReference;
 use App\Actors\Concerns\IncludesActorFields;
 use Domain\Profiles\Enums\ProfileRunStatus;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use App\Records\Concerns\IncludesRecordMetadata;
 use App\Records\RecordMetadata;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -27,7 +27,7 @@ final class ProfileRunResource extends Resource
         #[Hidden]
         public readonly ActorReference $actor,
         public readonly string $work,
-        public readonly ProfileKey $profileKey,
+        public readonly StartProfileKey $profileKey,
         public readonly int $profileRevision,
         public readonly string $triggerReference,
         public readonly ProfileRunStatus $status,

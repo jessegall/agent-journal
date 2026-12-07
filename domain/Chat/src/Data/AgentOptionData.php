@@ -8,7 +8,7 @@ use App\Agents\Concerns\IncludesAgentSessionDisplay;
 use App\Agents\Dtos\AgentSessionDisplay;
 use App\Agents\Enums\AgentPresence;
 use App\Agents\Enums\RestartSetting;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Dtos\Support\ChatAgent;
 use Domain\Chat\Enums\AgentAction;
@@ -37,7 +37,7 @@ final class AgentOptionData extends Data
         public readonly string $name,
         #[Hidden]
         public readonly AgentSessionDisplay $sessionDetails,
-        public readonly ProfileKey $profileKey,
+        public readonly StartProfileKey $profileKey,
         public readonly bool $isRetired,
         public readonly AgentPresence $presence,
         public readonly string $presenceLabel,

@@ -10,19 +10,19 @@ use App\Access\Data\AccessPolicy;
 use App\Access\Data\OperationGrant;
 use App\Agents\Enums\ExecutionModeType;
 use App\Bus\Contracts\Command;
-use App\Profiles\BuiltInAuthorizationCatalogue;
-use App\Profiles\Data\HostAccess;
-use App\Profiles\Data\ProfileProvenance;
-use App\Profiles\Data\ProfileStartPolicy;
+use App\Access\BuiltInAuthorizationCatalogue;
+use App\Access\Data\HostAccess;
+use App\Sessions\Data\ProfileProvenance;
+use App\Sessions\Data\ProfileStartPolicy;
 use Domain\Profiles\Dtos\ProfileDefinition;
-use App\Profiles\Enums\PolicyOriginType;
-use App\Profiles\Exceptions\ProfilePolicyRefused;
-use App\Profiles\OperationRule;
-use App\Profiles\PolicyOverride;
-use App\Profiles\ProfileKey;
+use App\Sessions\Enums\PolicyOriginType;
+use App\Access\Exceptions\ProfilePolicyRefused;
+use Domain\Profiles\Support\OperationRule;
+use Domain\Profiles\Support\PolicyOverride;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Support\ProfileProposal;
-use App\Profiles\ProposedProfile;
-use App\Profiles\RootRule;
+use Domain\Profiles\Support\ProposedProfile;
+use Domain\Profiles\Support\RootRule;
 use App\Sessions\Data\StopCondition;
 use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Data\StopConditionList;
@@ -239,7 +239,7 @@ final readonly class PolicyQuery
      *
      * @throws ProfilePolicyRefused
      */
-    private function applicationCommands(ProfileKey $key, array $commands): array
+    private function applicationCommands(StartProfileKey $key, array $commands): array
     {
         foreach ($commands as $command) {
             if ($this->commands->applicationAuthorizeOf($command)->isEmpty()) {

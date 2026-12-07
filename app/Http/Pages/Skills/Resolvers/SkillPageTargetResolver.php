@@ -9,7 +9,7 @@ use App\Http\Requests\Skills\SkillsRequest;
 use App\Http\View\Skills\SkillItemBuilder;
 use App\Http\View\Skills\SkillPageTargetData;
 use App\Http\View\Skills\SkillProfileAccess;
-use App\Sessions\Contracts\ProfileRepository;
+use App\Sessions\Contracts\AgentProfileReader;
 use App\Skills\Support\ProfileSkillChoiceList;
 use App\Resolvers\Skills\DisabledSkillResolver;
 use App\Skills\Contracts\SkillRepository;
@@ -31,7 +31,7 @@ final class SkillPageTargetResolver extends PageDataResolver
         private readonly SkillsRequest $request,
         private readonly SkillRepository $catalogue,
         private readonly SkillItemBuilder $records,
-        private readonly ProfileRepository $profiles,
+        private readonly AgentProfileReader $profiles,
     ) {}
 
     protected function resolveValue(): SkillPageTargetData

@@ -6,7 +6,7 @@ namespace Domain\Profiles\Tests\Commands;
 
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\RemoveScriptEditorChat\RemoveScriptEditorChatCommand;
 use Domain\Profiles\Commands\RunScriptTest\RunScriptTestCommand;
 use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
@@ -45,7 +45,7 @@ final class AdvanceScriptTestStepTest extends TestCase
         $this->journal->owner()->installProfiles();
         $scenario = new ScriptScenario('claude-code', [new ScriptScenarioStep('stop')]);
         $run = $this->journal->asOwner(
-            new RunScriptTestCommand(ProfileKey::fromString('agent'), workingVersion: 0, scenario: $scenario),
+            new RunScriptTestCommand(StartProfileKey::fromString('agent'), workingVersion: 0, scenario: $scenario),
         )->get();
         $pending = ScriptTestRun::locked()->findOrFail($run->id);
         $target = $pending->frame->target();
@@ -67,7 +67,7 @@ final class AdvanceScriptTestStepTest extends TestCase
     {
         Queue::fake([AdvanceScriptTest::class]);
         $this->journal->owner()->installProfiles();
-        $profile = ProfileKey::fromString('agent');
+        $profile = StartProfileKey::fromString('agent');
         $source = new ScriptSource(<<<'SCRIPT'
             ON EVENT Core.Messages.Events.MessageRead
                 IF event.reader.id == "target"
@@ -104,7 +104,7 @@ final class AdvanceScriptTestStepTest extends TestCase
     {
         Queue::fake([AdvanceScriptTest::class]);
         $this->journal->owner()->installProfiles()->account('Editor account')->signInAccount('Editor account');
-        $profile = ProfileKey::fromString('agent');
+        $profile = StartProfileKey::fromString('agent');
         $bindingId = $this->journal->asOwner(new StartScriptEditorChatCommand($profile))->get()->id;
         $editor = ScriptEditorBindingResolver::one($bindingId)->resolve()->agent;
         $this->journal->actAsAgentIds($editor->id, $editor->latestSession->id);

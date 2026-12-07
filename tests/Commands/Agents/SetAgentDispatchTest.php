@@ -12,7 +12,7 @@ use App\Agents\Models\Agent;
 use App\Bus\Exceptions\CommandNotRegistered;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Resolvers\Agents\AgentResolver;
-use App\Sessions\Contracts\ProfileRepository;
+use App\Sessions\Contracts\AgentProfileReader;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -103,7 +103,7 @@ final class SetAgentDispatchTest extends TestCase
     {
         $key = $agent->profile_key;
 
-        return $this->app->make(ProfileRepository::class)->snapshotFor($key)->authorization;
+        return $this->app->make(AgentProfileReader::class)->snapshotFor($key)->authorization;
     }
 
     protected static function bootedDomains(): array

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use App\Profiles\Data\ProfileDriverDefaultSet;
-use App\Profiles\Data\ProfileSettingsData;
+use App\Sessions\Data\ProfileDriverDefaultSet;
+use Domain\Profiles\Data\ProfileSettingsData;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\SaveProfileSettingsDraft\SaveProfileSettingsDraftCommand;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;
@@ -24,7 +24,7 @@ final class SaveProfileSettingsDraftTest extends TestCase
     public function test_a_settings_draft_advances_its_version_and_refuses_a_stale_write(): void
     {
         $this->journal->owner()->installProfiles();
-        $key = ProfileKey::fromString('agent');
+        $key = StartProfileKey::fromString('agent');
         $active = ProfileResolver::byKey($key)->one()->resolve()->currentRevision->revision;
         $settings = new ProfileSettingsData('Writer', '', new ProfileDriverDefaultSet(), [], []);
 

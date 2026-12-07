@@ -7,7 +7,7 @@ namespace App\Http\Pages\Data;
 use App\Processes\Data\ReaderProofData;
 use App\Processes\Data\RequestListItemData;
 use App\Processes\Data\SampleData;
-use App\Profiles\Data\ProposalData;
+use App\Shell\Data\ProposalData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;

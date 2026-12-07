@@ -14,14 +14,14 @@ use Domain\Profiles\Data\ScriptDiff;
 use Domain\Profiles\Dtos\DraftExpectation;
 use Domain\Profiles\Dtos\ProfileDefinition;
 use Domain\Profiles\Dtos\ProfileSettingsAmendment;
-use App\Profiles\Enums\ProfileChangeType;
+use Domain\Profiles\Enums\ProfileChangeType;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
-use App\Profiles\Exceptions\ProfilePolicyRefused;
+use App\Access\Exceptions\ProfilePolicyRefused;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileDraft;
 use Domain\Profiles\Models\ProfileRevision;
 use Domain\Profiles\Support\ProfileProposal;
-use App\Profiles\ProposedProfile;
+use Domain\Profiles\Support\ProposedProfile;
 use Domain\Profiles\Queries\PolicyQuery;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;
@@ -29,7 +29,7 @@ use Domain\Profiles\Resolvers\Scopes\ProfileKeyScope;
 use Domain\Profiles\Scripts\ProfileScriptCompiler;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptSource;
-use App\Sessions\Contracts\ProfileRepository;
+use App\Sessions\Contracts\AgentProfileReader;
 use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\Option;
 
@@ -52,7 +52,7 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
         // ----------[ Dependencies ]----------
 
         private PolicyQuery $resolver,
-        private ProfileRepository $profiles,
+        private AgentProfileReader $profiles,
         private PolicyCatalogue $catalogue,
         private ProfileScriptCompiler $scripts,
 

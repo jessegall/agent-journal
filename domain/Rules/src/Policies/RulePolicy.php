@@ -9,7 +9,7 @@ use App\Access\Contracts\RestrictedPolicy;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Agents\Enums\AccessType;
-use App\Profiles\Enums\ProfileAudience;
+use App\Access\Enums\ProfileAudience;
 use Domain\Rules\Models\Rule;
 use Illuminate\Auth\Access\Response;
 

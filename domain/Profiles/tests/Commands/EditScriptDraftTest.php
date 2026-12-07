@@ -7,7 +7,7 @@ namespace Domain\Profiles\Tests\Commands;
 use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
 use Domain\Profiles\Dtos\DraftReplacement;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Scripts\Data\ScriptSource;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -22,7 +22,7 @@ final class EditScriptDraftTest extends TestCase
 
     public function test_a_stale_edit_moves_past_a_change_to_another_line_and_refuses_a_touched_line(): void
     {
-        $key = ProfileKey::fromString('agent');
+        $key = StartProfileKey::fromString('agent');
         $source = "# α\n# β";
         $this->journal->owner()->installProfiles()->savedProfileDraft($key, new ScriptSource($source));
         $initial = 1;

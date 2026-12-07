@@ -6,7 +6,7 @@ namespace Domain\Profiles\Dtos;
 
 use App\Data\Casts\CallKeyCast;
 use App\Data\Transformers\CallKeyTransformer;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Scripts\Data\ScriptSource;
 use App\Support\CallKey;
 use Spatie\LaravelData\Attributes\MapName;
@@ -24,7 +24,7 @@ final class SaveProfileDraftPayload extends Dto
         #[MapName('request_key'), WithCast(CallKeyCast::class), WithTransformer(CallKeyTransformer::class)]
         public readonly CallKey $requestKey,
         #[Max(64)]
-        public readonly ProfileKey $profile,
+        public readonly StartProfileKey $profile,
         public readonly int $expectedRevision,
         #[Max(ScriptSource::BYTE_LIMIT)]
         public readonly string $source,

@@ -6,7 +6,7 @@ namespace App\Access\Dtos;
 
 use App\Access\Contracts\Policy;
 use App\Agents\Enums\AccessType;
-use App\Profiles\Enums\ReadEntitlementType;
+use App\Access\Enums\ReadEntitlementType;
 use Closure;
 use Spatie\LaravelData\Dto;
 

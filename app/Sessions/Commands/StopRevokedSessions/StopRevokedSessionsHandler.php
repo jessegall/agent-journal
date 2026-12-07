@@ -7,7 +7,7 @@ namespace App\Sessions\Commands\StopRevokedSessions;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Sessions\Contracts\ProfileRepository;
+use App\Sessions\Contracts\AgentProfileReader;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
@@ -36,7 +36,7 @@ final readonly class StopRevokedSessionsHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private ProfileRepository $profiles,
+        private AgentProfileReader $profiles,
 
     ) {}
 

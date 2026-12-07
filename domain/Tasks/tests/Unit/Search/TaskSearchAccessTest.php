@@ -8,7 +8,7 @@ use App\Access\Contracts\ReadGrant;
 use App\Access\Exceptions\ReadGrantRefused;
 use App\Actors\ActorReference;
 use App\Access\Data\SessionAuthorization;
-use App\Profiles\Data\ScopedRead;
+use App\Access\Data\ScopedRead;
 use App\Access\Enums\AuthorizationType;
 use App\Search\Dtos\SearchReader;
 use App\Search\Enums\SearchSurface;

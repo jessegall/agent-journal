@@ -9,9 +9,9 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\AdvisoryLock;
 use App\Bus\Contracts\CommandHandler;
-use App\Profiles\StartProfilePin;
+use App\Sessions\Support\StartProfilePin;
 use App\Resolvers\Agents\AgentResolver;
-use App\Sessions\Contracts\ProfileRepository;
+use App\Sessions\Contracts\AgentProfileReader;
 use App\Sessions\Dtos\SessionOptions;
 use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Exceptions\AgentNotAvailable;
@@ -25,7 +25,7 @@ final readonly class ReserveSessionHandler implements CommandHandler
 {
     public function __construct(
 
-        private ProfileRepository $profiles,
+        private AgentProfileReader $profiles,
         private AdvisoryLock $lock,
 
     ) {}

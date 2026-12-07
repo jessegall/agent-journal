@@ -7,7 +7,7 @@ namespace Domain\Profiles\Commands\RunScriptTest;
 use App\Bus\Contracts\CommandHandler;
 use Domain\Scripts\Support\ScriptTestStart;
 use Domain\Scripts\Drivers\ScriptTest\ScriptRecordingStore;
-use App\Profiles\Data\ProfileSnapshot;
+use App\Sessions\Data\ProfileSnapshot;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileDraft;
@@ -20,7 +20,7 @@ use Domain\Scripts\Data\ScriptTestRunReceipt;
 use Domain\Scripts\Models\ScriptTestRun;
 use Domain\Scripts\Support\Rehearsal\ScriptEventFactory;
 use Domain\Scripts\Support\ScriptExampleLibrary;
-use App\Sessions\Contracts\ProfileRepository;
+use App\Sessions\Contracts\AgentProfileReader;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
@@ -51,7 +51,7 @@ final readonly class RunScriptTestHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private ProfileRepository $profiles,
+        private AgentProfileReader $profiles,
         private ScriptChecker $checks,
         private ScriptEventFactory $events,
         private ScriptRecordingStore $recordings,

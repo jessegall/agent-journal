@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Skills;
 
-use App\Profiles\ProfileKey;
-use App\Sessions\Contracts\ProfileRepository;
+use App\Sessions\Support\StartProfileKey;
+use App\Sessions\Contracts\AgentProfileReader;
 use App\Skills\Data\SkillAvailability;
 use App\Support\Resolver\AbstractResolver;
 use Illuminate\Container\Attributes\Scoped;
@@ -20,11 +20,11 @@ use Illuminate\Container\Attributes\Scoped;
 final class ProfileSkillAvailabilityResolver extends AbstractResolver
 {
     private function __construct(
-        private readonly ProfileKey $key,
-        private readonly ProfileRepository $profiles,
+        private readonly StartProfileKey $key,
+        private readonly AgentProfileReader $profiles,
     ) {}
 
-    public static function forProfile(ProfileKey $key): self
+    public static function forProfile(StartProfileKey $key): self
     {
         return self::construct(key: $key);
     }

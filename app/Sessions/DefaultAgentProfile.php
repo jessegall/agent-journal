@@ -6,35 +6,35 @@ namespace App\Sessions;
 
 use App\Access\Contracts\PolicyCatalogue;
 use App\Messages\Enums\ReaderAction;
-use App\Profiles\BuiltInAuthorizationCatalogue;
-use App\Profiles\Data\ProfileBase;
-use App\Profiles\Data\ProfileProvenance;
-use App\Profiles\Data\ProfileSnapshot;
-use App\Profiles\Data\ProfileStartPolicy;
-use App\Profiles\Dtos\ProfileContent;
-use App\Profiles\Exceptions\ProfileMissing;
-use App\Profiles\ProfileKey;
-use App\Profiles\Resources\ProfileResource;
+use App\Access\BuiltInAuthorizationCatalogue;
+use App\Sessions\Data\ProfileBase;
+use App\Sessions\Data\ProfileProvenance;
+use App\Sessions\Data\ProfileSnapshot;
+use App\Sessions\Data\ProfileStartPolicy;
+use App\Sessions\Dtos\ProfileContent;
+use App\Sessions\Exceptions\ProfileMissing;
+use App\Sessions\Support\StartProfileKey;
+use App\Agents\Resources\ProfileResource;
 use App\Skills\Support\ProfileSkillChoiceList;
 use App\Skills\Enums\SkillAccess;
-use App\Sessions\Contracts\ProfileRepository;
+use App\Sessions\Contracts\AgentProfileReader;
 use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Data\StopConditionList;
 use Illuminate\Support\Collection;
 
 /** The built-in main agent can start even when no stored profiles are available. */
-final readonly class DefaultAgentProfile implements ProfileRepository
+final readonly class DefaultAgentProfile implements AgentProfileReader
 {
     private const int REVISION = 0;
 
     public function __construct(private PolicyCatalogue $policies) {}
 
-    public function snapshotFor(ProfileKey $key): ProfileSnapshot
+    public function snapshotFor(StartProfileKey $key): ProfileSnapshot
     {
         return $this->snapshotAt($key, self::REVISION);
     }
 
-    public function snapshotAt(ProfileKey $key, int $revision): ProfileSnapshot
+    public function snapshotAt(StartProfileKey $key, int $revision): ProfileSnapshot
     {
         $base = ProfileBase::agent();
 
@@ -59,12 +59,12 @@ final readonly class DefaultAgentProfile implements ProfileRepository
         return new ProfileStartPolicy(null, $access, $conditions, $runtime, $origin);
     }
 
-    public function admittedPin(ProfileKey $key, int $revision): ProfileSnapshot
+    public function admittedPin(StartProfileKey $key, int $revision): ProfileSnapshot
     {
         return $this->snapshotAt($key, $revision);
     }
 
-    public function has(ProfileKey $key): bool
+    public function has(StartProfileKey $key): bool
     {
         return $key->equals(ProfileBase::agent()->key);
     }
@@ -74,18 +74,18 @@ final readonly class DefaultAgentProfile implements ProfileRepository
         return null;
     }
 
-    public function isRevisionRetired(ProfileKey $key, int $revision): bool
+    public function isRevisionRetired(StartProfileKey $key, int $revision): bool
     {
         return ! $this->has($key) || $revision !== self::REVISION;
     }
 
-    public function messageWork(ProfileKey $key, int $revision): ReaderAction
+    public function messageWork(StartProfileKey $key, int $revision): ReaderAction
     {
         return ReaderAction::Participate;
     }
 
     /** @return array<string, SkillAccess> */
-    public function skillAccesses(ProfileKey $key): array
+    public function skillAccesses(StartProfileKey $key): array
     {
         return [];
     }

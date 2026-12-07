@@ -7,7 +7,7 @@ namespace Domain\Profiles\Console\Commands;
 use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
 use Domain\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Illuminate\Console\Command;
 
 /**
@@ -27,7 +27,7 @@ final class ProfileRevokeCommand extends Command
 
     private function revokeProfiles(CommandBus $commands): int
     {
-        $keys = array_map(fn (mixed $key) => ProfileKey::fromString((string) $key), (array) $this->argument('keys'));
+        $keys = array_map(fn (mixed $key) => StartProfileKey::fromString((string) $key), (array) $this->argument('keys'));
         $revoked = $commands->run(new RevokeProfilesCommand(array_values($keys)))->get();
 
         $this->line("Revoked {$revoked} profiles.");

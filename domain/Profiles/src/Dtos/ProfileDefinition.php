@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Dtos;
 
-use App\Profiles\Concerns\IncludesProfileContent;
-use App\Profiles\Data\ProfileSnapshot;
-use App\Profiles\ProfileKey;
+use App\Sessions\Concerns\IncludesProfileContent;
+use App\Sessions\Data\ProfileSnapshot;
+use App\Sessions\Support\StartProfileKey;
 use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Dto;
-use App\Profiles\Dtos\ProfileContent;
+use App\Sessions\Dtos\ProfileContent;
 
 /**
  * What an owner activates for one profile: its stable key, label and the content of its next revision, its start
@@ -20,7 +20,7 @@ final class ProfileDefinition extends Dto
     use IncludesProfileContent;
 
     public function __construct(
-        public readonly ProfileKey $key,
+        public readonly StartProfileKey $key,
         public readonly string $label,
         public readonly ProfileContent $content,
         public readonly string $description = '',

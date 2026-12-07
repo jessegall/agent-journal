@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Machinery;
 
-use App\Profiles\Data\ProfileBase;
-use App\Profiles\ProfileKey;
+use App\Sessions\Data\ProfileBase;
+use App\Sessions\Support\StartProfileKey;
 use App\Resolvers\Records\SettingsRecordResolver;
 use App\Settings\CoreSettingCatalogue;
 use App\Settings\Exceptions\SettingsDocumentInvalid;
@@ -43,7 +43,7 @@ final class TestJournalProfilesTest extends TestCase
 
     public function test_the_built_in_profiles_are_installed_only_when_requested(): void
     {
-        $main = ProfileKey::fromString('agent');
+        $main = StartProfileKey::fromString('agent');
         $this->assertThrows(fn () => $this->journal->assertProfileActive($main));
 
         $this->journal->installProfiles()->assertProfileActive($main);
@@ -51,7 +51,7 @@ final class TestJournalProfilesTest extends TestCase
 
     public function test_a_saved_draft_and_an_activated_profile_read_back_as_their_saved_revision(): void
     {
-        $draft = ProfileKey::fromString('draft-test');
+        $draft = StartProfileKey::fromString('draft-test');
         $reviewer = TestProposal::profile('journal-reviewer', ProfileBase::readOnlySubagent(), 'Review the change.');
 
         $second = new ScriptSource('# Second');

@@ -8,7 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use Domain\Profiles\Policies\ProfilePolicy;
 use Domain\Profiles\ProfileCommand;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 
 /**
  * The owner retires profiles: new starts can no longer choose them, while their keys and revisions stay readable.
@@ -20,7 +20,7 @@ use App\Profiles\ProfileKey;
 final readonly class RevokeProfilesCommand extends ProfileCommand
 {
     /**
-     * @param  list<ProfileKey>  $keys
+     * @param  list<StartProfileKey>  $keys
      */
     public function __construct(
         public array $keys,

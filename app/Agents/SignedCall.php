@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Agents\Exceptions\ApiFieldInvalid;
-use App\Profiles\StartProfilePin;
+use App\Sessions\Support\StartProfilePin;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 

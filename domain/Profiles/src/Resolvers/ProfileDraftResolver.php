@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Resolvers;
 
 use Domain\Profiles\Models\ProfileDraft;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
@@ -68,7 +68,7 @@ class ProfileDraftResolver extends ModelResolver
      *
      * @return ScopedRecordSelection<ProfileDraft>
      */
-    public static function forProfile(ProfileKey $profile): ScopedRecordSelection
+    public static function forProfile(StartProfileKey $profile): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->with('currentRevision')->ofProfile($profile));
     }
@@ -78,7 +78,7 @@ class ProfileDraftResolver extends ModelResolver
      *
      * @return ProfileDraftResolver<ProfileDraft>
      */
-    public static function forProfileOrNew(ProfileKey $profile): self
+    public static function forProfileOrNew(StartProfileKey $profile): self
     {
         return self::reading(static fn (JournalBuilder $query) => self::readForProfileOrNew($query, $profile));
     }
@@ -97,7 +97,7 @@ class ProfileDraftResolver extends ModelResolver
     /**
      * @param  JournalBuilder<ProfileDraft>  $query
      */
-    private static function readForProfileOrNew(JournalBuilder $query, ProfileKey $profile): ProfileDraft
+    private static function readForProfileOrNew(JournalBuilder $query, StartProfileKey $profile): ProfileDraft
     {
         $existing = $query->with('currentRevision')->ofProfile($profile)->first();
 

@@ -13,12 +13,12 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Results\AfterCommit;
 use App\Drivers\DriverService;
-use App\Profiles\Data\ProfileBase;
+use App\Sessions\Data\ProfileBase;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Scripts\Jobs\StopIdleScriptEditor;
 use Domain\Profiles\Models\Profile;
 use Domain\Scripts\Models\ScriptEditorBinding;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
 use App\Support\Resolver\Attributes\Bind;
@@ -121,7 +121,7 @@ final readonly class StartScriptEditorChatHandler implements CommandHandler
         return AfterCommit::job($stop);
     }
 
-    private function startFor(ProfileKey $profile): AgentStart
+    private function startFor(StartProfileKey $profile): AgentStart
     {
         $base = ProfileBase::scriptEditor();
 

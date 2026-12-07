@@ -11,7 +11,7 @@ use App\Agents\Models\AgentSession;
 use App\Agents\TurnStartService;
 use App\Bus\Enums\CommandEntry;
 use App\Drivers\Exceptions\TerminalStartRefused;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\TurnRequest;
@@ -34,7 +34,7 @@ final class ClaimTurnStartTest extends TestCase
     {
         $agent = $this->journal->owner()->installProfiles()->createAgent('Main');
         $request = $this->admitted($agent->id);
-        $this->journal->retireProfile(ProfileKey::fromString('agent'));
+        $this->journal->retireProfile(StartProfileKey::fromString('agent'));
 
         $this->journal->withSessionDriverLock($this->sessionFor($request), function () use ($request): void {
             $claimed = $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new ClaimTurnStartCommand($request->sessionId, $request->id))->get();

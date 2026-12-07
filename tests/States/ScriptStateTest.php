@@ -8,8 +8,8 @@ use App\Drivers\Hooks\DriverCapability;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\Models\Message;
-use App\Profiles\Data\ProfileBase;
-use App\Profiles\ProfileKey;
+use App\Sessions\Data\ProfileBase;
+use App\Sessions\Support\StartProfileKey;
 use App\States\ScriptState;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
@@ -37,7 +37,7 @@ final class ScriptStateTest extends TestCase
 
     public function test_a_hook_and_a_fact_dispatch_commands_as_the_session_agent(): void
     {
-        $profile = ProfileKey::fromString('scripted-writer');
+        $profile = StartProfileKey::fromString('scripted-writer');
         $this->journal->owner()->installProfiles()->idleAgent('Writer', 'scripted-writer')
             ->sharedInbox('Owner', 'Writer');
         $inbox = $this->journal->sharedInboxOf('Owner', 'Writer');

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Resolvers\Scopes;
 
-use App\Profiles\Exceptions\ProfileMissing;
+use App\Sessions\Exceptions\ProfileMissing;
 use Domain\Profiles\Models\Profile;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\RefusingScope;
 use Exception;
@@ -19,7 +19,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 final readonly class ProfileKeyScope implements RefusingScope
 {
-    public function __construct(private ProfileKey $key) {}
+    public function __construct(private StartProfileKey $key) {}
 
     public function accepts(Model $model): bool
     {

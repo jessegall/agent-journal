@@ -20,7 +20,7 @@
         "App\\Providers\\NumbersServiceProvider",
         "App\\Providers\\ProblemsServiceProvider",
         "App\\Providers\\ProcessesServiceProvider",
-        "App\\Providers\\ProfilesServiceProvider",
+        "App\\Providers\\StartPolicyServiceProvider",
         "App\\Providers\\ReadsServiceProvider",
         "App\\Providers\\RecordsServiceProvider",
         "App\\Providers\\ReflectionServiceProvider",

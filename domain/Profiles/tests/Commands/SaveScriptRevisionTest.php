@@ -8,7 +8,7 @@ use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
 use Domain\Profiles\Commands\SaveScriptRevision\SaveScriptRevisionCommand;
 use Domain\Profiles\Dtos\DraftReplacement;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Scripts\Exceptions\InvalidScript;
 use Tests\Support\CommitsHookRecords;
@@ -24,7 +24,7 @@ final class SaveScriptRevisionTest extends TestCase
 
     public function test_invalid_text_stays_unpublished_and_the_checked_version_gets_one_revision(): void
     {
-        $key = ProfileKey::fromString('agent');
+        $key = StartProfileKey::fromString('agent');
         $this->journal->owner()->installProfiles();
         $this->journal->run(new EditScriptDraftCommand($key, new DraftReplacement(0, 0, '', 'UNKNOWN')));
         $this->journal->assertRefused(

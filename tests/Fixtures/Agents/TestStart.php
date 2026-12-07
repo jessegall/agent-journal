@@ -10,7 +10,7 @@ use App\Agents\AgentContext;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Agents\SignedCall;
-use App\Profiles\StartProfilePin;
+use App\Sessions\Support\StartProfilePin;
 use App\Sessions\Commands\OpenSessionStack\OpenSessionStackCommand;
 use App\Sessions\Commands\OpenSessionStack\OpenSessionStackHandler;
 use App\States\Data\StackTarget;

@@ -24,11 +24,21 @@ use Domain\Profiles\Mcp\Tools\RunScriptTestTool;
 use Domain\Profiles\Mcp\Tools\SaveScriptRevisionTool;
 use Domain\Profiles\Enums\ProfileRunStatus;
 use App\Records\Contracts\TypeProvider;
+use App\Skills\Contracts\SkillProvider;
+use Domain\Profiles\Data\GivenSkill;
+use Domain\Profiles\Data\ProfilePageTargetData;
+use Domain\Profiles\Data\ProfileSettingsData;
+use Domain\Profiles\Data\ProfileSettingsEditorData;
+use Domain\Profiles\Data\ProfileSkillChange;
+use Domain\Profiles\Data\ProfileSkillList;
+use Domain\Profiles\Enums\ProfileChangeType;
+use Domain\Profiles\Support\Skills\ScriptEditorSkill;
+use Domain\Profiles\Support\Skills\ProfilesSkill;
 use Domain\Profiles\Policies\ProfilePolicy;
 use Domain\Scripts\ScriptsDomain;
 
 /** The reviewed profiles an owner can use to configure agents. */
-final class ProfilesDomain extends Domain implements McpToolProvider, NavigationProvider, PolicyProvider, TypeProvider
+final class ProfilesDomain extends Domain implements McpToolProvider, NavigationProvider, PolicyProvider, SkillProvider, TypeProvider
 {
     public function description(): string
     {
@@ -72,12 +82,24 @@ final class ProfilesDomain extends Domain implements McpToolProvider, Navigation
     public function types(): array
     {
         return [
+            GivenSkill::class,
+            ProfileChangeType::class,
             ProfileDraftData::class,
             ProfileLanguageData::class,
+            ProfilePageTargetData::class,
             ProfileRunData::class,
+            ProfileSettingsData::class,
+            ProfileSettingsEditorData::class,
+            ProfileSkillChange::class,
+            ProfileSkillList::class,
             ProfileScriptData::class,
             ProfileRunStatus::class,
         ];
+    }
+
+    public function skills(): array
+    {
+        return [ProfilesSkill::class, ScriptEditorSkill::class];
     }
 
     public function policies(): array

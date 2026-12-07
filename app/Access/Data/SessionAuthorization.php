@@ -16,20 +16,20 @@ use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\Command;
-use App\Profiles\Dtos\RefusedGrant;
-use App\Profiles\Enums\AccessRuleType;
+use App\Access\Dtos\RefusedGrant;
+use App\Access\Enums\AccessRuleType;
 use App\Access\Enums\AuthorizationType;
-use App\Profiles\Exceptions\GrantNotRefused;
-use App\Profiles\Exceptions\ProfilePolicyRefused;
-use App\Profiles\ProfileKey;
+use App\Access\Exceptions\GrantNotRefused;
+use App\Access\Exceptions\ProfilePolicyRefused;
+use App\Sessions\Support\StartProfileKey;
 use App\Shell\Dtos\AllowedNameList;
 use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
-use App\Profiles\Data\PolicyGrant;
-use App\Profiles\Data\ScopedRead;
+use App\Access\Data\PolicyGrant;
+use App\Access\Data\ScopedRead;
 
 /**
  * A profile's authorization: its strategy, the policy accesses it grants and the commands it denies outright. A pair
@@ -124,7 +124,7 @@ final class SessionAuthorization extends Data
      *
      * @throws ProfilePolicyRefused
      */
-    public function withDispatch(ProfileKey $key, bool|null $canDispatch, bool $canDispatchNative): self
+    public function withDispatch(StartProfileKey $key, bool|null $canDispatch, bool $canDispatchNative): self
     {
         $settings = [
             'canDispatchSubagents' => $canDispatch,

@@ -8,7 +8,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use Domain\Profiles\Policies\ProfilePolicy;
 use Domain\Profiles\ProfileCommand;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Scripts\Data\ScriptSource;
 
 /**
@@ -18,7 +18,7 @@ use Domain\Scripts\Data\ScriptSource;
 final readonly class SaveProfileDraftCommand extends ProfileCommand
 {
     public function __construct(
-        public ProfileKey $profile,
+        public StartProfileKey $profile,
         public ScriptSource $source,
         public int $expectedRevision,
         public int|null $expectedWorkingVersion = null,

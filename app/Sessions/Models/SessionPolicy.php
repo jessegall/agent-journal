@@ -7,7 +7,7 @@ namespace App\Sessions\Models;
 use App\Access\Data\AccessPolicy;
 use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\Linkable;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use App\Sessions\Concerns\BelongsToSession;
 use App\Sessions\Contracts\SessionRecord;
 use App\Sessions\Data\ExecutionPolicy;
@@ -25,7 +25,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 /**
  * @property string $id
  * @property string $session_id
- * @property ProfileKey|null $profile_key
+ * @property StartProfileKey|null $profile_key
  * @property int|null $profile_revision
  * @property string|null $configuration_hash
  * @property AccessPolicy $access_policy
@@ -51,7 +51,7 @@ final class SessionPolicy extends JournalModel implements SessionRecord
     protected function casts(): array
     {
         return [
-            'profile_key' => StringValueCast::class.':'.ProfileKey::class,
+            'profile_key' => StringValueCast::class.':'.StartProfileKey::class,
             'access_policy' => AccessPolicy::class,
             'stop_conditions' => StopConditionList::class,
             'execution_policy' => ExecutionPolicy::class,

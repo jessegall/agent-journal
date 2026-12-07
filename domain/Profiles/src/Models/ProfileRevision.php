@@ -7,19 +7,19 @@ namespace Domain\Profiles\Models;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Enums\ReaderAction;
-use App\Profiles\Concerns\PreventsRevisionUpdates;
+use Domain\Profiles\Concerns\PreventsRevisionUpdates;
 use App\Access\Data\SessionAuthorization;
-use App\Profiles\Data\ProfileBase;
-use App\Profiles\Data\ProfileDriverDefaultSet;
-use App\Profiles\Data\ProfileSnapshot;
-use App\Profiles\Data\ProfileStartPolicy;
+use App\Sessions\Data\ProfileBase;
+use App\Sessions\Data\ProfileDriverDefaultSet;
+use App\Sessions\Data\ProfileSnapshot;
+use App\Sessions\Data\ProfileStartPolicy;
 use Domain\Profiles\Dtos\ProfileDefinition;
 use Domain\Scripts\Data\CompiledSource;
-use App\Profiles\Enums\ModelTier;
-use App\Profiles\ProfileKey;
+use App\Agents\Enums\ModelTier;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Support\ProfileSnapshotFactory;
-use App\Profiles\Resources\ProfileRevisionResource;
-use App\Profiles\Support\Casts\ProfileBaseCast;
+use Domain\Profiles\Resources\ProfileRevisionResource;
+use Domain\Profiles\Support\Casts\ProfileBaseCast;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptSource;
 use App\Support\Eloquent\Accessor;
@@ -117,7 +117,7 @@ final class ProfileRevision extends JournalModel
         return ProfileRevisionResource::from($this);
     }
 
-    public function snapshot(ProfileKey $key): ProfileSnapshot
+    public function snapshot(StartProfileKey $key): ProfileSnapshot
     {
         return ProfileSnapshotFactory::of($this, $key);
     }

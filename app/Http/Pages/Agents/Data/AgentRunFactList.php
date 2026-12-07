@@ -7,7 +7,7 @@ namespace App\Http\Pages\Agents\Data;
 use App\Agents\Concerns\IncludesAgentSessionDisplay;
 use App\Agents\Dtos\AgentSessionDisplay;
 use App\Drivers\DriverKey;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -31,7 +31,7 @@ final class AgentRunFactList extends Data
         public readonly AgentSessionDisplay $sessionDetails,
         public readonly DriverKey|null $sessionDriver,
         public readonly string $project,
-        public readonly ProfileKey $profileKey,
+        public readonly StartProfileKey $profileKey,
         public readonly string|null $startedBy,
         public readonly CarbonImmutable|null $createdAt,
         public readonly CarbonImmutable|null $lastWorkedAt,

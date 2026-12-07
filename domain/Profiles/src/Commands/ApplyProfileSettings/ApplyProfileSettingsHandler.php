@@ -8,12 +8,12 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use Domain\Profiles\Data\ProfileActivation;
-use App\Profiles\Data\ProfileSettingsData;
-use App\Profiles\Data\ProfileSkillChange;
+use Domain\Profiles\Data\ProfileSettingsData;
+use Domain\Profiles\Data\ProfileSkillChange;
 use Domain\Profiles\Dtos\ProfileSettingsAmendment;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileDraft;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Support\ProfileProposal;
 use Domain\Profiles\Support\ProfileSettingsService;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
@@ -90,7 +90,7 @@ final readonly class ApplyProfileSettingsHandler implements CommandHandler
         return $draft->finishSettings();
     }
 
-    private function draftFor(ProfileKey $profileKey): ProfileDraft
+    private function draftFor(StartProfileKey $profileKey): ProfileDraft
     {
         ProfileDraft::createForKeys([$profileKey->key]);
 

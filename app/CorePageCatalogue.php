@@ -7,7 +7,7 @@ namespace App;
 use App\Http\Declarations\AgentPageCatalogue;
 use App\Http\Declarations\ConnectionPageCatalogue;
 use App\Http\Declarations\ProcessPageCatalogue;
-use App\Http\Declarations\ProfilePageCatalogue;
+use App\Http\Declarations\AccountPageCatalogue;
 use App\Http\Declarations\SettingPageCatalogue;
 use App\Http\Declarations\SetupPageCatalogue;
 use App\Http\Declarations\SharingPageCatalogue;
@@ -31,7 +31,7 @@ final class CorePageCatalogue
             new AgentPageCatalogue()->declarations(),
             new ConnectionPageCatalogue()->declarations(),
             new ProcessPageCatalogue()->declarations(),
-            new ProfilePageCatalogue()->declarations(),
+            new AccountPageCatalogue()->declarations(),
             new SettingPageCatalogue()->declarations(),
             new SetupPageCatalogue()->declarations(),
             new SharingPageCatalogue()->declarations(),

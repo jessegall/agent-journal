@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandAdmissionRefused;
 use Domain\Profiles\Dtos\DraftExpectation;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
-use App\Profiles\ProfileKey;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Support\ProfileProposal;
 use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use Domain\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
@@ -61,7 +61,7 @@ final class SaveProfileDraftTest extends TestCase
     {
         $this->journal->actAsUserId(TestId::of(1));
         $commands = $this->app->make(CommandBus::class);
-        $profile = ProfileKey::fromString('draft-test');
+        $profile = StartProfileKey::fromString('draft-test');
 
         $this->assertThrows(
             fn () => $commands->run(
@@ -104,7 +104,7 @@ final class SaveProfileDraftTest extends TestCase
     public function test_a_bound_editor_is_refused_a_save_before_the_granting_message_reached_it(): void
     {
         $this->journal->owner()->installProfiles()->account('Editor account')->signInAccount('Editor account');
-        $profile = ProfileKey::fromString('agent');
+        $profile = StartProfileKey::fromString('agent');
         $bindingId = $this->journal->asOwner(new StartScriptEditorChatCommand($profile))->get()->id;
         $binding = ScriptEditorBindingResolver::one($bindingId)->resolve();
         $this->journal->postScriptEditorSave($binding->chat_id, 'Save it.', 0);
@@ -122,7 +122,7 @@ final class SaveProfileDraftTest extends TestCase
     {
         $this->journal->actAsUserId(TestId::of(1));
         $commands = $this->app->make(CommandBus::class);
-        $profile = ProfileKey::fromString('draft-test');
+        $profile = StartProfileKey::fromString('draft-test');
 
         $commands->run(new SaveProfileDraftCommand($profile, expectedRevision: 0, source: ScriptSource::none()));
         $activation = new ActivateProfilesCommand($this->proposal(), DraftExpectation::fromOptions(['draft-test=1']));

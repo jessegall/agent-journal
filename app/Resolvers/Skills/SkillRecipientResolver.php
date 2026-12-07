@@ -7,7 +7,7 @@ namespace App\Resolvers\Skills;
 use App\Actors\ActorReference;
 use App\Agents\Models\AgentSession;
 use App\Resolvers\Agents\AgentResolver;
-use App\Sessions\Contracts\ProfileRepository;
+use App\Sessions\Contracts\AgentProfileReader;
 use App\Skills\Data\SkillRecipient;
 use App\Skills\Data\StartProfile;
 use App\Support\Resolver\AbstractResolver;
@@ -24,7 +24,7 @@ final class SkillRecipientResolver extends AbstractResolver
 {
     private function __construct(
         private readonly AgentSession $session,
-        private readonly ProfileRepository $profiles,
+        private readonly AgentProfileReader $profiles,
     ) {}
 
     public static function forSession(AgentSession $session): self

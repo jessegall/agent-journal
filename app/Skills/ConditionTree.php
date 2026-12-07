@@ -9,8 +9,8 @@ use App\Access\Dtos\PolicyDefinition;
 use App\Access\StoredPolicyGrant;
 use App\Agents\Enums\AccessType;
 use App\Drivers\DriverKey;
-use App\Profiles\Data\ProfileBase;
-use App\Profiles\ProfileKey;
+use App\Sessions\Data\ProfileBase;
+use App\Sessions\Support\StartProfileKey;
 use App\Shell\Attributes\DecodesAnyJson;
 use App\Skills\Conditions\AllSkillCondition;
 use App\Skills\Conditions\AnySkillCondition;
@@ -402,7 +402,7 @@ final readonly class ConditionTree
 
     private function baseOf(string $key): ProfileBase
     {
-        $profileKey = ProfileKey::fromString($key);
+        $profileKey = StartProfileKey::fromString($key);
 
         return ProfileBase::of($profileKey);
     }
@@ -417,7 +417,7 @@ final readonly class ConditionTree
      */
     private function profilesOf(array $keys): SkillProfileCondition
     {
-        return new SkillProfileCondition(array_map(ProfileKey::fromString(...), $keys));
+        return new SkillProfileCondition(array_map(StartProfileKey::fromString(...), $keys));
     }
 
     /**

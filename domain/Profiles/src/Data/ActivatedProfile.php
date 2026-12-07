@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Data;
 
-use App\Profiles\Enums\ProfileChangeType;
-use App\Profiles\ProfileKey;
+use Domain\Profiles\Enums\ProfileChangeType;
+use App\Sessions\Support\StartProfileKey;
 use Spatie\LaravelData\Data;
 
 /**
@@ -15,7 +15,7 @@ use Spatie\LaravelData\Data;
 final class ActivatedProfile extends Data
 {
     public function __construct(
-        public readonly ProfileKey $key,
+        public readonly StartProfileKey $key,
         public readonly int $revision,
         public readonly ProfileChangeType $change,
         public readonly ScriptDiff $script,
