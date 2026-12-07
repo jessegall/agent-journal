@@ -23,12 +23,12 @@ final readonly class IssueProjectExportAttemptHandler implements CommandHandler
 
     ) {}
 
-    public function handle(IssueProjectExportAttemptCommand $command): string
+    public function handle(IssueProjectExportAttemptCommand $command): ProjectExportAttempt
     {
         foreach ($this->attempt->openForActor()->many()->resolve() as $earlier) {
             $earlier->cancel();
         }
 
-        return ProjectExportAttempt::create($command->actor(), $command->codeDigest, $command->folderName)->id;
+        return ProjectExportAttempt::create($command->actor(), $command->codeDigest, $command->folderName);
     }
 }

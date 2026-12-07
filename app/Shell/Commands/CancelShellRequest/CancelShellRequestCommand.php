@@ -8,11 +8,12 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Processes\Policies\ProcessPolicy;
 use App\Shell\ShellCommand;
+use App\Support\Data\RecordIdentity;
 
 /**
  * The actor who opened a command request, or a user, withdraws it; it stays readable as history.
  *
- * @extends ShellCommand<string>
+ * @extends ShellCommand<RecordIdentity>
  */
 #[Authorize(ProcessPolicy::class, AccessType::Edit)]
 final readonly class CancelShellRequestCommand extends ShellCommand

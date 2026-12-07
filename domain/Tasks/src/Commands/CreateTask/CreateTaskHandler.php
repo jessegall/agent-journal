@@ -12,7 +12,7 @@ use Domain\Tasks\Models\Task;
  */
 final readonly class CreateTaskHandler extends TaskCommandHandler
 {
-    public function handle(CreateTaskCommand $command): string
+    public function handle(CreateTaskCommand $command): Task
     {
         $creator = $command->actor();
 
@@ -21,6 +21,6 @@ final readonly class CreateTaskHandler extends TaskCommandHandler
             $command->brief,
             $creator,
             $command->owner(),
-        )->getKey();
+        );
     }
 }

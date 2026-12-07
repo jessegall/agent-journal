@@ -9,12 +9,13 @@ use App\Bus\Attributes\Authorize;
 use App\Processes\Policies\ProcessPolicy;
 use App\Shell\Data\ReaderDefinition;
 use App\Shell\ShellCommand;
+use App\Support\Data\RecordIdentity;
 
 /**
  * An agent, or a user, proposes the reader for a request's declaration revision; it is stored as a draft that never
  * unlocks a run.
  *
- * @extends ShellCommand<string>
+ * @extends ShellCommand<RecordIdentity>
  */
 #[Authorize(ProcessPolicy::class, AccessType::Create)]
 final readonly class ProposeReaderCommand extends ShellCommand

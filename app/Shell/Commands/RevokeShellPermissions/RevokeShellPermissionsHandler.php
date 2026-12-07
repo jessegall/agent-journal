@@ -11,7 +11,7 @@ use App\Shell\Data\ShellPatternSet;
 
 final readonly class RevokeShellPermissionsHandler implements CommandHandler
 {
-    public function handle(RevokeShellPermissionsCommand $command): string
+    public function handle(RevokeShellPermissionsCommand $command): PermissionRevocation
     {
 
         $classes = ShellClassSet::of(...$command->classes);
@@ -22,6 +22,6 @@ final readonly class RevokeShellPermissionsHandler implements CommandHandler
             $classes,
             $patterns,
             $command->actor(),
-        )->getKey();
+        );
     }
 }

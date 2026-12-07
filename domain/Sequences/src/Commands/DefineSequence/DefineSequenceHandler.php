@@ -36,10 +36,10 @@ final readonly class DefineSequenceHandler extends SequenceCommandHandler
 
     ) {}
 
-    public function handle(DefineSequenceCommand $command): string
+    public function handle(DefineSequenceCommand $command): Sequence
     {
         $scripts = $this->scripts->capture($command->steps, $this->templates->resolve());
 
-        return Sequence::create($command->name, '', $command->steps, $command->owner(), $scripts)->getKey();
+        return Sequence::create($command->name, '', $command->steps, $command->owner(), $scripts);
     }
 }

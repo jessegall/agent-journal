@@ -6,6 +6,7 @@ namespace Domain\Integrations\Commands\ConnectGithubAccount;
 
 use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
+use App\Support\Data\RecordIdentity;
 use Domain\Integrations\Commands\HoldGithubCredential\HoldGithubCredentialCommand;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Generator;
@@ -14,7 +15,7 @@ use Generator;
 final readonly class ConnectGithubAccountHandler extends IntegrationCommandHandler
 {
     /**
-     * @return Generator<int, HoldGithubCredentialCommand, string, string>
+     * @return Generator<int, HoldGithubCredentialCommand, mixed, RecordIdentity>
      */
     public function handle(ConnectGithubAccountCommand $command): Generator
     {

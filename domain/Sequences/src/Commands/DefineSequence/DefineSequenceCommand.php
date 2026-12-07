@@ -9,6 +9,7 @@ use App\Bus\Attributes\Authorize;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
 use App\Projects\ReadsProjectTarget;
+use App\Support\Data\RecordIdentity;
 use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\Policies\SequencePolicy;
 use Domain\Sequences\SequenceCommand;
@@ -16,7 +17,7 @@ use Domain\Sequences\SequenceCommand;
 /**
  * Stores a new sequence with its name and steps, of a project or Global by its owner key; answers its id.
  *
- * @extends SequenceCommand<string>
+ * @extends SequenceCommand<RecordIdentity>
  */
 #[Authorize(SequencePolicy::class, AccessType::Create)]
 final readonly class DefineSequenceCommand extends SequenceCommand implements ProjectTarget

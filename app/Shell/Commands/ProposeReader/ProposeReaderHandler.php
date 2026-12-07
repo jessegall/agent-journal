@@ -47,7 +47,7 @@ final readonly class ProposeReaderHandler implements CommandHandler
      * @throws ReaderProposalRefused
      * @throws ReaderDefinitionInvalid
      */
-    public function handle(ProposeReaderCommand $command): string
+    public function handle(ProposeReaderCommand $command): ReaderRevision
     {
         $actor = $command->actor();
         $request = $this->request->withIdAndProject($command->shellRequestId)->one()->resolve();
@@ -63,7 +63,7 @@ final readonly class ProposeReaderHandler implements CommandHandler
 
         $label = $contracts[0]->output->label();
 
-        return ReaderRevision::create($request, $declaration->revision, $label, $command->definition, $actor)->getKey();
+        return ReaderRevision::create($request, $declaration->revision, $label, $command->definition, $actor);
     }
 
     private function assertCanPropose(ShellRequest $request, ActorReference $actor): void

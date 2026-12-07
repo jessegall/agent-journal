@@ -27,11 +27,11 @@ final readonly class StopLeftoverProcessesHandler implements CommandHandler
     /**
      * @throws RetryRefused
      */
-    public function handle(StopLeftoverProcessesCommand $command): string
+    public function handle(StopLeftoverProcessesCommand $command): ProcessRun
     {
         $run = $this->run->forAnyoneWithId($command->runId)->one()->resolve();
         $run->stopLeftoverProcesses();
 
-        return $run->getKey();
+        return $run;
     }
 }

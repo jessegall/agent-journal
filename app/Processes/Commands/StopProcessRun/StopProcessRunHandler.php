@@ -40,7 +40,7 @@ final readonly class StopProcessRunHandler implements CommandHandler
     /**
      * @throws StopRefused
      */
-    public function handle(StopProcessRunCommand $command): string
+    public function handle(StopProcessRunCommand $command): ProcessRun
     {
         $run = $this->run->forAnyoneWithId($command->runId)->one()->resolve();
         $actor = $command->actor();
@@ -59,11 +59,11 @@ final readonly class StopProcessRunHandler implements CommandHandler
             $run->markStopped($command->reason);
             $this->outcomes->record($run, RunLogicalResult::Stopped, RunResultSource::Journal);
 
-            return $run->getKey();
+            return $run;
         }
 
         $run->requestStop($command->reason);
 
-        return $run->getKey();
+        return $run;
     }
 }

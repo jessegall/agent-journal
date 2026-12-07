@@ -10,10 +10,10 @@ use Domain\Reminders\Models\Reminder;
 
 final readonly class CreateReminderHandler extends ReminderCommandHandler
 {
-    public function handle(CreateReminderCommand $command): string
+    public function handle(CreateReminderCommand $command): Reminder
     {
         $owner = $command->actor();
 
-        return Reminder::create($owner, $command->title, CarbonImmutable::parse($command->dueAt))->getKey();
+        return Reminder::create($owner, $command->title, CarbonImmutable::parse($command->dueAt));
     }
 }

@@ -9,6 +9,7 @@ use App\Bus\Attributes\Authorize;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
 use App\Projects\ReadsProjectTarget;
+use App\Support\Data\RecordIdentity;
 use Domain\Rules\Models\Rule;
 use Domain\Rules\Policies\RulePolicy;
 use Domain\Rules\RuleCommand;
@@ -19,7 +20,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
 /**
  * Proposes a rule of a project with its text; it holds only once the user approves it.
  *
- * @extends RuleCommand<string>
+ * @extends RuleCommand<RecordIdentity>
  */
 #[Authorize(RulePolicy::class, AccessType::Create)]
 final readonly class ProposeRuleCommand extends RuleCommand implements ProjectTarget

@@ -6,6 +6,7 @@ namespace Domain\Integrations\Commands\HandOverGithubLogin;
 
 use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
+use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Integrations\Commands\HoldGithubCredential\HoldGithubCredentialCommand;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
@@ -30,7 +31,7 @@ final readonly class HandOverGithubLoginHandler extends IntegrationCommandHandle
     ) {}
 
     /**
-     * @return Generator<int, HoldGithubCredentialCommand, string, string>
+     * @return Generator<int, HoldGithubCredentialCommand, mixed, RecordIdentity>
      *
      * @throws GithubHandoverRefused when no live handover waits for the code
      */
