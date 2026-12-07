@@ -36,7 +36,7 @@ $sampleOrigin = fn () => ChangeOrigin::of(
 return [
     SkillsChanged::class => [
         'role' => EventRole::RecordFact,
-        'owner' => ['Skill::makeCurrent', 'Skill::retireBy'],
+        'owner' => ['Skill::makeCurrent', 'Skill::retire'],
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new SkillsChanged('skill', 2),

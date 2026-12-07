@@ -54,7 +54,7 @@ final readonly class RetireSkillHandler implements CommandHandler
         $revision = $skill->currentRevision;
         $skill->assertWritableAt($revision, $command->expectedRevision);
 
-        $skill->retireBy($this->writes->author(), $revision);
+        $skill->retire($revision);
 
         return $revision;
     }

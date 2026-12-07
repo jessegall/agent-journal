@@ -60,6 +60,7 @@ enum AccessType: string
     case ChangeShellRequest = 'change_shell_request';
     case AnswerQuestion = 'answer_question';
     case ApproveRule = 'approve_rule';
+    case RetireSkills = 'retire_skills';
 
     /**
      * @throws UnknownAccessType
@@ -154,7 +155,8 @@ enum AccessType: string
             self::EditSkills,
             self::ChangeTaskRun,
             self::ChangeShellRequest,
-            self::ApproveRule => self::Edit,
+            self::ApproveRule,
+            self::RetireSkills => self::Edit,
             self::RunAgentCleanup => self::Execute,
             self::VerifyRestoredOutput => self::Test,
             default => $this,

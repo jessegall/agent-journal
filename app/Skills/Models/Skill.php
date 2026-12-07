@@ -11,7 +11,6 @@ use App\Records\Models\NumberGroup;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Events\SkillsChanged;
 use App\Skills\Exceptions\SkillMissing;
-use App\Skills\Exceptions\SkillOwnerRequired;
 use App\Skills\Exceptions\SkillRetired;
 use App\Skills\Exceptions\SkillRevisionConflict;
 use App\Skills\Models\Concerns\Api\SkillRelationApi;
@@ -96,14 +95,10 @@ final class Skill extends JournalModel implements Numbered, RootModel
     }
 
     /**
-     * Takes the skill out of every future selection, when its owner asks; its revisions stay readable.
-     *
-     * @throws SkillOwnerRequired
+     * Takes the skill out of every future selection; its revisions stay readable.
      */
-    public function retireBy(ActorReference $actor, SkillRevision $revision): void
+    public function retire(SkillRevision $revision): void
     {
-        $this->assertOwnedBy($actor);
-
         $this->retired_at = CarbonImmutable::now();
         $this->saveAndAssert();
         SkillRefreshRequest::createForRetirement($revision);
@@ -111,6 +106,11 @@ final class Skill extends JournalModel implements Numbered, RootModel
     }
 
     // ----------[ Predicates ]----------
+
+    public function isOwnedBy(ActorReference $actor): bool
+    {
+        return $this->owner_type === $actor->type && $this->owner_id === $actor->id;
+    }
 
     public function isRetired(): bool
     {
@@ -215,18 +215,6 @@ final class Skill extends JournalModel implements Numbered, RootModel
 
         if ($latest !== $expectedRevision) {
             throw SkillRevisionConflict::latest($this->key, $latest);
-        }
-    }
-
-    /**
-     * Refuses a retire by anyone but the skill's owner.
-     *
-     * @throws SkillOwnerRequired
-     */
-    private function assertOwnedBy(ActorReference $actor): void
-    {
-        if ($this->owner_type !== $actor->type || $this->owner_id !== $actor->id) {
-            throw SkillOwnerRequired::toRetire($this->key);
         }
     }
 

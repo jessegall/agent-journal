@@ -12,7 +12,7 @@ return [
     'ProfileSkill::changeAccess',
     'ProfileSkill::create',
     'Skill::makeCurrent',
-    'Skill::retireBy',
+    'Skill::retire',
     'SkillGeneration::retire',
     'SkillReadEntry::create',
     'SkillRefreshRequest::publish',
