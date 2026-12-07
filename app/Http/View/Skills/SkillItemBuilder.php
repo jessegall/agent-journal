@@ -8,7 +8,7 @@ use App\Resolvers\Skills\DisabledSkillResolver;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillEntry;
 use App\Skills\Enums\SkillAccess;
-use App\Skills\Dtos\ProfileSkillChoiceList;
+use App\Skills\Support\ProfileSkillChoiceList;
 use App\Sessions\Contracts\ProfileRepository;
 use App\Skills\Enums\SkillOrigin;
 use App\Skills\Shipped\JournalSkill;

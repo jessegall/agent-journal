@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Scripts\Rehearsal;
+namespace Domain\Scripts\Support\Rehearsal;
 
 use App\Bus\Contracts\Command;
 use App\Messages\Commands\SendMessage\SendMessageCommand;

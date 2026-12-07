@@ -145,7 +145,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
 
     /**
      * This reader reading its records under the lock, for code the container does not build, such as a state:
-     * ChatResolver::one($id)->locked().
+     * InboxResolver::one($id)->locked().
      */
     public function locked(ReadLock $mode = ReadLock::Update): static
     {

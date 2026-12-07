@@ -9,7 +9,7 @@ use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ProfileResource;
-use App\Skills\Dtos\ProfileSkillChoiceList;
+use App\Skills\Support\ProfileSkillChoiceList;
 use App\Skills\Enums\SkillAccess;
 use Illuminate\Support\Collection;
 use App\Sessions\Exceptions\ProfileRetired;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Agents\Dtos;
+namespace App\Agents\Support;
 
 /** The active inbox and subject the editor and its owner are discussing. */
 final readonly class EditorInbox

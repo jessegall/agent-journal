@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Agents\Contracts;
 
 use App\Actors\ActorReference;
-use App\Agents\Dtos\ClosingWordsAdmission;
+use App\Agents\Support\ClosingWordsAdmission;
 use App\Agents\Dtos\AgentText;
 use App\Messages\Models\Message;
-use App\Agents\Dtos\EditorInbox;
+use App\Agents\Support\EditorInbox;
 use App\Agents\Models\Agent;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;

@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Skills\Dtos;
+namespace App\Skills\Support;
 
 use App\Profiles\Resources\ProfileResource;
 use App\Skills\Enums\SkillAccess;
+use App\Skills\Dtos\SkillKey;
 
 /** A startable profile and the skill access it overrides. */
 final readonly class ProfileSkillChoiceList

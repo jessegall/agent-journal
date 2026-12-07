@@ -14,7 +14,9 @@ return new class extends Migration
             $table->ulid('id')->primary();
             $table->string('profile_key');
             $table->foreignUlid('owner_id')->constrained('users');
-            $table->foreignUlid('agent_id')->unique()->constrained('agents');
+            $table->string('actor_type', 16)->default('agent');
+            $table->ulid('actor_id');
+            $table->unique(['actor_type', 'actor_id']);
             $table->foreignUlid('inbox_id')->unique()->constrained('inboxes');
             $table->unsignedBigInteger('generation');
             $table->timestampTz('due_at');

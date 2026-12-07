@@ -15,7 +15,7 @@ use App\Profiles\Dtos\ProfileContent;
 use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ProfileResource;
-use App\Skills\Dtos\ProfileSkillChoiceList;
+use App\Skills\Support\ProfileSkillChoiceList;
 use App\Skills\Enums\SkillAccess;
 use App\Sessions\Contracts\ProfileRepository;
 use App\Sessions\Data\ExecutionPolicy;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Scripts\Rehearsal;
+namespace Domain\Scripts\Support\Rehearsal;
 
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\NamedCommand;

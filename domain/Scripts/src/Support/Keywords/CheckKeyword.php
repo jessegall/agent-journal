@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Scripts\Keywords;
+namespace Domain\Scripts\Support\Keywords;
 
 use Domain\Scripts\Support\CompileContext;
 use Domain\Scripts\Contracts\ScriptStatement;
@@ -14,26 +14,26 @@ use Domain\Scripts\Dtos\ScriptKeywordDefinition;
 use App\Shell\Enums\SyntaxForm;
 use App\States\Engine\Dtos\StepOutcome;
 
-final readonly class RunKeyword implements ScriptStatement
+final readonly class CheckKeyword implements ScriptStatement
 {
     public static function definition(): ScriptKeywordDefinition
     {
         return ScriptKeywordDefinition::statement(
-            'RUN',
-            SyntaxForm::CommandKey,
+            'CHECK',
+            SyntaxForm::Expression,
             self::class,
-            'Run one activated command.',
+            'Continue when a condition holds.',
         );
     }
 
     public function compile(ParsedStatement $statement, CompileContext $context): Instruction
     {
-        return $context->command($statement);
+        return $context->check($statement);
     }
 
     public function execute(Instruction $instruction, RunContext $context): StepOutcome
     {
-        return $context->execution->run($instruction->command());
+        return $context->execution->check($instruction->condition());
     }
 
     public function flow(): FlowShape

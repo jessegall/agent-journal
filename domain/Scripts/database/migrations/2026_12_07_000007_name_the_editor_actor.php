@@ -8,12 +8,18 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    private const string PREVIOUS_AGENT_COLUMN = 'agent_id';
+
     public function up(): void
     {
+        if (! Schema::hasColumn('script_editor_bindings', self::PREVIOUS_AGENT_COLUMN)) {
+            return;
+        }
+
         Schema::table('script_editor_bindings', function (Blueprint $table): void {
-            $table->dropForeign(['agent_id']);
-            $table->dropUnique(['agent_id']);
-            $table->renameColumn('agent_id', 'actor_id');
+            $table->dropForeign([self::PREVIOUS_AGENT_COLUMN]);
+            $table->dropUnique([self::PREVIOUS_AGENT_COLUMN]);
+            $table->renameColumn(self::PREVIOUS_AGENT_COLUMN, 'actor_id');
             $table->string('actor_type', 16)->default('agent');
             $table->unique(['actor_type', 'actor_id']);
         });
@@ -24,9 +30,9 @@ return new class extends Migration
         Schema::table('script_editor_bindings', function (Blueprint $table): void {
             $table->dropUnique(['actor_type', 'actor_id']);
             $table->dropColumn('actor_type');
-            $table->renameColumn('actor_id', 'agent_id');
-            $table->unique('agent_id');
-            $table->foreign('agent_id')->references('id')->on('agents');
+            $table->renameColumn('actor_id', self::PREVIOUS_AGENT_COLUMN);
+            $table->unique(self::PREVIOUS_AGENT_COLUMN);
+            $table->foreign(self::PREVIOUS_AGENT_COLUMN)->references('id')->on('agents');
         });
     }
 };

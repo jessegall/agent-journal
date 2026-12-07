@@ -6,7 +6,6 @@ namespace App\Shell\Commands\ProposeShellRule;
 
 use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
-use App\Processes\ProcessAdministration;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Data\ProposalReceipt;
 use App\Shell\Exceptions\RequestTransitionRefused;
@@ -37,7 +36,6 @@ final readonly class ProposeShellRuleHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private ProcessAdministration $administration,
         private ProposalCheck $checks,
         private ShellRuleProposalService $proposals,
 
@@ -52,10 +50,6 @@ final readonly class ProposeShellRuleHandler implements CommandHandler
         $actor = $command->actor();
 
         $request = $this->request->resolve();
-
-        if (! $request->acceptsProposalFrom($actor, $this->administration->isGrantedToCaller())) {
-            throw RuleProposalRefused::notTheRequester($request->id);
-        }
 
         return $this->openProposal($command, $request, $actor);
     }

@@ -14,7 +14,7 @@ use Domain\Scripts\Dtos\ParsedStatement;
 use Domain\Scripts\Dtos\ScriptKeywordDefinition;
 use Domain\Scripts\Dtos\ScriptLine;
 use Domain\Scripts\Exceptions\ScriptSyntaxError;
-use Domain\Scripts\Keywords\ScriptTrigger;
+use Domain\Scripts\Support\Keywords\ScriptTrigger;
 use App\Shell\Enums\SyntaxForm;
 use App\Domains\ScriptCatalogue;
 

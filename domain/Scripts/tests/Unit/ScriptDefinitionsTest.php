@@ -15,7 +15,7 @@ use Domain\Scripts\Support\ScriptKeywordRegistry;
 use Domain\Scripts\Support\ScriptObjectRegistry;
 use App\States\Dtos\WorkReference;
 use App\Support\Files\Contracts\WorkspaceReader;
-use Domain\Scripts\Objects\WorkspaceScriptObject;
+use Domain\Scripts\Support\Objects\WorkspaceScriptObject;
 use Domain\Scripts\Tests\Fixtures\ExampleScriptObject;
 use Domain\Scripts\Tests\Fixtures\InvalidScriptObject;
 use Domain\Scripts\Tests\Fixtures\ScriptFixtureDomain;

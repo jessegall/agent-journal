@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Shell;
 
+use App\Access\Exceptions\ActorNotAllowed;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
 use App\Shell\Data\ArgumentGrammar;
@@ -33,7 +34,7 @@ use Tests\TestCase;
 /**
  * An agent proposes a command rule: a complete proposal waits for review and moves the request on without activating;
  * one without its exit policy stays a draft naming the field, a check cannot be relabelled as ordinary, and the same
- * request id makes no duplicate while another payload under it is refused.
+ * request id makes no duplicate while another payload under it is refused; an agent other than the requester is refused.
  */
 #[TestsCommand(ProposeShellRuleCommand::class)]
 final class ProposeShellRuleTest extends TestCase
@@ -113,6 +114,16 @@ final class ProposeShellRuleTest extends TestCase
         $this->assertThrows(
             fn () => $this->propose('agent-1', $request, 'request-1', $other),
             RuleProposalRefused::class,
+        );
+    }
+
+    public function test_an_agent_other_than_the_requester_is_refused(): void
+    {
+        $request = $this->openRequest('agent-1', RequestPauseReason::UnknownCommand);
+
+        $this->assertThrows(
+            fn () => $this->propose('agent-2', $request, 'request-1', AcmeDeclaration::proposedVerify()),
+            ActorNotAllowed::class,
         );
     }
 

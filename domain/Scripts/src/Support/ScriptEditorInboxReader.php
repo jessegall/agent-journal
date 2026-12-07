@@ -6,10 +6,10 @@ namespace Domain\Scripts\Support;
 
 use App\Agents\Contracts\EditorInboxReader;
 use App\Actors\ActorReference;
-use App\Agents\Dtos\ClosingWordsAdmission;
+use App\Agents\Support\ClosingWordsAdmission;
 use App\Agents\Dtos\AgentText;
 use App\Messages\Models\Message;
-use App\Agents\Dtos\EditorInbox;
+use App\Agents\Support\EditorInbox;
 use App\Agents\Models\Agent;
 use Closure;
 use App\Bus\Results\AfterCommit;

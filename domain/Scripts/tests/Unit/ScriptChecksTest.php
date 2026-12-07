@@ -14,7 +14,7 @@ use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptScenarioStep;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Data\TextOperand;
-use Domain\Scripts\Rehearsal\ScriptEventFactory;
+use Domain\Scripts\Support\Rehearsal\ScriptEventFactory;
 use App\Domains\ScriptCatalogue;
 use Domain\Scripts\Support\ScriptKeywordRegistry;
 use Domain\Scripts\Support\ScriptMomentExecution;

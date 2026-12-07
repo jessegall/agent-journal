@@ -11,7 +11,7 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileRevision;
 use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ProfileResource;
-use App\Skills\Dtos\ProfileSkillChoiceList;
+use App\Skills\Support\ProfileSkillChoiceList;
 use App\Skills\Enums\SkillAccess;
 use Illuminate\Support\Collection;
 use Domain\Profiles\Resolvers\ProfileResolver;

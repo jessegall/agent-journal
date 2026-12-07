@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Scripts\Rehearsal;
+namespace Domain\Scripts\Support\Rehearsal;
 
 use App\Actors\ActorReference;
 use Domain\Scripts\Exceptions\ScriptInputRefused;

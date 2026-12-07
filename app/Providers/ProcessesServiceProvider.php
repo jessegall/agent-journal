@@ -31,6 +31,7 @@ use App\Processes\Support\Reads\Contracts\OutputRecorder as OutputRecorderContra
 use App\Processes\Watched\WatchedRunReport;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Shell\ActiveRuleSet;
+use App\Shell\Policies\RuleProposalPolicy;
 use App\Shell\ProgramClassifierRegistry;
 use App\Shell\ProjectRuleReader;
 use App\Shell\ShellRuleRegistry;
@@ -126,11 +127,13 @@ final class ProcessesServiceProvider extends ServiceProvider
                 AccessType::ConfigureProcesses,
                 AccessType::AdministerProcesses,
                 AccessType::VerifyRestoredOutput,
+                AccessType::ChangeShellRequest,
             ],
         ));
 
         $policies->register('Core', new PolicyDefinition(ProcessRunPolicy::class, [AccessType::Edit]));
         $policies->register('Core', new PolicyDefinition(SegmentRunPolicy::class, [AccessType::Test]));
+        $policies->register('Core', new PolicyDefinition(RuleProposalPolicy::class, [AccessType::Edit]));
 
         $entries->allowAccesses(WatchedRunReport::ENTRY, ProcessPolicy::class, ProcessPolicy::RUN_ACCESSES);
     }

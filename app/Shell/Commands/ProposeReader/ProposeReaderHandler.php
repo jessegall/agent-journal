@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\ProposeReader;
 
-use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Models\ReaderRevision;
-use App\Processes\ProcessAdministration;
 use App\Records\Enums\RecordRole;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Exceptions\ReaderDefinitionInvalid;
@@ -36,8 +34,6 @@ final readonly class ProposeReaderHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private ProcessAdministration $administration,
-
     ) {}
 
     /**
@@ -50,7 +46,7 @@ final readonly class ProposeReaderHandler implements CommandHandler
 
         $request = $this->request->resolve();
 
-        $this->assertCanPropose($request, $actor);
+        $this->assertOpen($request);
 
         $declaration = $this->declarationWithContract($request, $command->declarationRevision);
         $contracts = $declaration->payload->contracts;
@@ -64,12 +60,8 @@ final readonly class ProposeReaderHandler implements CommandHandler
         return $request->createReaderRevision($declaration->revision, $label, $command->definition, $actor);
     }
 
-    private function assertCanPropose(ShellRequest $request, ActorReference $actor): void
+    private function assertOpen(ShellRequest $request): void
     {
-        if (! $request->acceptsProposalFrom($actor, $this->administration->isGrantedToCaller())) {
-            throw ReaderProposalRefused::notTheRequester($request->id);
-        }
-
         if (! $request->status->isOpen()) {
             throw ReaderProposalRefused::closed($request->id);
         }

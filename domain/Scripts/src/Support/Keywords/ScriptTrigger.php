@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Scripts\Keywords;
+namespace Domain\Scripts\Support\Keywords;
 
 use Domain\Scripts\Contracts\ScriptTrigger as ScriptTriggerContract;
 use Domain\Scripts\Data\TriggerPolicy;

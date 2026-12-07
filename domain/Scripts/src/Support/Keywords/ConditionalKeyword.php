@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Scripts\Keywords;
+namespace Domain\Scripts\Support\Keywords;
 
 use Domain\Scripts\Support\CompileContext;
 use Domain\Scripts\Contracts\ScriptStatement;

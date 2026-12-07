@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Agents\Dtos;
+namespace App\Agents\Support;
 
 use App\Bus\Results\AfterCommit;
 use App\Messages\Commands\SendMessage\SendMessageCommand;

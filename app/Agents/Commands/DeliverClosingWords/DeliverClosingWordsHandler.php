@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\DeliverClosingWords;
 
 use App\Agents\Contracts\EditorInboxReader;
-use App\Agents\Dtos\ClosingWordsReply;
+use App\Agents\Support\ClosingWordsReply;
 use App\Agents\Dtos\TaggedReply;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;

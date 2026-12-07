@@ -16,9 +16,4 @@ final class RequestTransitionRefused extends RuntimeException
     {
         return new self("A request that is {$status->value} cannot become {$next->value}: {$owed}");
     }
-
-    public static function notTheRequester(): self
-    {
-        return new self('Only the actor who opened the request, or a user, may withdraw it.');
-    }
 }

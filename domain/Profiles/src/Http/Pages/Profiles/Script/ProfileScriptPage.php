@@ -39,7 +39,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ProfileScriptPage extends PageObject
 {
-    public const string COMPONENT = 'profiles/script/Index';
+    public const string COMPONENT = 'profiles/Script';
 
     private const string LOAD_TEMPLATE_LABEL = 'Load template';
 

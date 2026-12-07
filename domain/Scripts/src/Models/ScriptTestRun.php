@@ -9,7 +9,7 @@ use App\Actors\ActorReference;
 use App\Actors\Enums\ActorAbility;
 use App\Agents\Models\Agent;
 use App\Access\Data\SessionAuthorization;
-use Domain\Scripts\Dtos\ScriptTestStart;
+use Domain\Scripts\Support\ScriptTestStart;
 use App\Mcp\Concerns\Linkable;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptScenario;

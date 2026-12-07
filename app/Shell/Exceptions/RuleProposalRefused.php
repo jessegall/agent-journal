@@ -34,16 +34,6 @@ final class RuleProposalRefused extends RuntimeException implements CodedRefusal
         return new self("Proposal {$id} is {$status->value}; only a complete pending proposal is reviewed.");
     }
 
-    public static function notTheAuthor(string $id): self
-    {
-        return new self("Only the author of proposal {$id} may revise or withdraw it.");
-    }
-
-    public static function notTheRequester(string $requestId): self
-    {
-        return new self("Only the actor who opened request {$requestId}, or a user, may propose for it.");
-    }
-
     public static function stale(string $id, int $expected, int $current): self
     {
         return new self(

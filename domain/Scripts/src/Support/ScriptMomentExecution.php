@@ -14,7 +14,7 @@ use Domain\Scripts\Contracts\SessionScriptReader;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\Instruction;
 use Domain\Scripts\Data\ScriptHandler;
-use Domain\Scripts\Rehearsal\ScriptTrace;
+use Domain\Scripts\Support\Rehearsal\ScriptTrace;
 use App\States\Contracts\Events\Event;
 use App\States\Contracts\ScriptMomentRunner;
 use App\States\Engine\Dtos\StepOutcome;

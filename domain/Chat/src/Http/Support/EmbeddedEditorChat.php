@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Support;
 
 use App\Accounts\Models\Account;
-use App\Agents\Dtos\EditorInbox;
+use App\Agents\Support\EditorInbox;
 use App\Agents\Enums\AccessType;
 use App\Sessions\Contracts\ProfileRepository;
 use Domain\Chat\Data\ScriptEditorChatData;

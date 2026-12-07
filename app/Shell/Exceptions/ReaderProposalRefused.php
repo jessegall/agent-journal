@@ -18,11 +18,6 @@ final class ReaderProposalRefused extends RuntimeException implements CodedRefus
 {
     use RendersRefusal;
 
-    public static function notTheRequester(string $requestId): self
-    {
-        return new self("Only the actor who opened request {$requestId}, or a user, may propose its reader.");
-    }
-
     public static function closed(string $requestId): self
     {
         return new self("Request {$requestId} is closed; a new attempt opens a new request.");

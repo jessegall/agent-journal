@@ -19,6 +19,7 @@ use App\Shell\Events\RuleProposalCancelled;
 use App\Shell\Events\RuleProposalRefusedByOwner;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\Concerns\Api\RuleProposalRelationApi;
+use App\Shell\Policies\RuleProposalPolicy;
 use App\Shell\Resources\RuleProposalResource;
 use App\Shell\Support\Casts\RuleScopeCast;
 use App\Support\Eloquent\Concerns\FindsForUpdate;
@@ -28,6 +29,7 @@ use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -60,6 +62,7 @@ use Spatie\LaravelData\DataCollection;
  *
  * @mixin \Eloquent
  */
+#[UsePolicy(RuleProposalPolicy::class)]
 final class RuleProposal extends JournalModel implements ProjectOwned, RootModel
 {
     use FindsForUpdate;
@@ -103,13 +106,12 @@ final class RuleProposal extends JournalModel implements ProjectOwned, RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * The author takes the proposal back; it stays readable as history.
+     * The proposal is taken back; it stays readable as history.
      *
      * @throws RuleProposalRefused
      */
-    public function cancelEdition(ActorReference $author): void
+    public function cancelEdition(): void
     {
-        $this->assertAuthor($author);
         $this->assertAcceptsRevision();
 
         $this->status = ProposalStatus::Cancelled;
@@ -206,14 +208,12 @@ final class RuleProposal extends JournalModel implements ProjectOwned, RootModel
     // ----------[ Asserts ]----------
 
     /**
-     * Refuses a revision by anyone but the author, or made against a revision that is no longer current.
+     * Refuses a revision made against a revision that is no longer current.
      *
      * @throws RuleProposalRefused
      */
-    public function assertRevisableAt(int $expectedRevision, ActorReference $author): void
+    public function assertRevisableAt(int $expectedRevision): void
     {
-        $this->assertAuthor($author);
-
         if ($expectedRevision !== $this->current_revision) {
             throw RuleProposalRefused::stale($this->id, $expectedRevision, $this->current_revision);
         }
@@ -254,16 +254,6 @@ final class RuleProposal extends JournalModel implements ProjectOwned, RootModel
     {
         if ($this->payload_digest !== $proposed->digest()) {
             throw RuleProposalRefused::requestReused($this->request_id);
-        }
-    }
-
-    /**
-     * @throws RuleProposalRefused
-     */
-    private function assertAuthor(ActorReference $actor): void
-    {
-        if (! $this->isAuthoredBy($actor)) {
-            throw RuleProposalRefused::notTheAuthor($this->id);
         }
     }
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Scripts\Dtos;
+namespace Domain\Scripts\Support;
 
 use App\Access\Data\AccessPolicy;
 use App\Actors\ActorReference;

@@ -6,7 +6,7 @@ namespace Domain\Chat\Http\Support;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Contracts\EditorInboxReader;
-use App\Agents\Dtos\EditorInbox;
+use App\Agents\Support\EditorInbox;
 use App\Resolvers\Inboxes\InboxResolver;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\ChatData;

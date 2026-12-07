@@ -10,7 +10,7 @@ use App\Bus\Contracts\CommandAdmission;
 use Domain\Scripts\Contracts\ScriptCompilation;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptSource;
-use Domain\Scripts\Rehearsal\ScriptTrace;
+use Domain\Scripts\Support\Rehearsal\ScriptTrace;
 use Domain\Scripts\Support\ScriptMomentExecution;
 use Domain\Sequences\Data\SequenceStepScriptPair;
 use Domain\Sequences\Events\SequenceStepReached;

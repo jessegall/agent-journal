@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Scripts\Keywords;
+namespace Domain\Scripts\Support\Keywords;
 
 use Domain\Scripts\Support\CompileContext;
 use Domain\Scripts\Contracts\ScriptStatement;
@@ -14,30 +14,30 @@ use Domain\Scripts\Dtos\ScriptKeywordDefinition;
 use App\Shell\Enums\SyntaxForm;
 use App\States\Engine\Dtos\StepOutcome;
 
-final readonly class CheckKeyword implements ScriptStatement
+final readonly class YieldKeyword implements ScriptStatement
 {
     public static function definition(): ScriptKeywordDefinition
     {
         return ScriptKeywordDefinition::statement(
-            'CHECK',
-            SyntaxForm::Expression,
+            'YIELD',
+            SyntaxForm::Text,
             self::class,
-            'Continue when a condition holds.',
+            'Return guidance to the actor.',
         );
     }
 
     public function compile(ParsedStatement $statement, CompileContext $context): Instruction
     {
-        return $context->check($statement);
+        return $context->yieldToActor($statement);
     }
 
     public function execute(Instruction $instruction, RunContext $context): StepOutcome
     {
-        return $context->execution->check($instruction->condition());
+        return $context->execution->yieldToActor($instruction->text());
     }
 
     public function flow(): FlowShape
     {
-        return FlowShape::action(['passed', 'failure']);
+        return FlowShape::action(['returned']);
     }
 }

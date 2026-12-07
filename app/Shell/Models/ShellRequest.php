@@ -249,14 +249,6 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
         return $segments->every(fn (SegmentRun $segment) => $this->hasReadEvidenceFor($segment, $reads));
     }
 
-    /**
-     * Whether the actor may propose for the request: the actor that opened it, or one that administers processes.
-     */
-    public function acceptsProposalFrom(ActorReference $actor, bool $administers): bool
-    {
-        return $administers || $this->isByActor($actor);
-    }
-
     // ----------[ Getters ]----------
 
     /**

@@ -36,10 +36,6 @@ return new class extends Migration
             $table->dropColumn('delegation_policy');
         });
 
-        Schema::table('profile_revisions', function (Blueprint $table) {
-            $table->dropColumn('instances');
-        });
-
         Schema::dropIfExists('subagent_profile_reservations');
         Schema::dropIfExists('subagent_waits');
         Schema::dropIfExists('subagent_origins');

@@ -57,6 +57,7 @@ enum AccessType: string
     case EditSkills = 'edit_skills';
     case StartTaskRun = 'start_task_run';
     case ChangeTaskRun = 'change_task_run';
+    case ChangeShellRequest = 'change_shell_request';
 
     /**
      * @throws UnknownAccessType
@@ -148,7 +149,8 @@ enum AccessType: string
             self::EditShares,
             self::AdministerProcesses,
             self::EditSkills,
-            self::ChangeTaskRun => self::Edit,
+            self::ChangeTaskRun,
+            self::ChangeShellRequest => self::Edit,
             self::RunAgentCleanup => self::Execute,
             self::VerifyRestoredOutput => self::Test,
             default => $this,

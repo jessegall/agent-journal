@@ -10,7 +10,7 @@ use App\Http\View\Skills\SkillItemBuilder;
 use App\Http\View\Skills\SkillPageTargetData;
 use App\Http\View\Skills\SkillProfileAccess;
 use App\Sessions\Contracts\ProfileRepository;
-use App\Skills\Dtos\ProfileSkillChoiceList;
+use App\Skills\Support\ProfileSkillChoiceList;
 use App\Resolvers\Skills\DisabledSkillResolver;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillKey;
