@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Skills\Dtos\SkillKey;
@@ -28,7 +29,7 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class DisabledSkill extends JournalModel
+final class DisabledSkill extends JournalModel implements RootModel
 {
     use HasActorColumns;
     use Linkable;
