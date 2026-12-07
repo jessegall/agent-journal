@@ -122,6 +122,9 @@ A scope limits the records a resolver reads. A class names its scopes above the 
 - A scope takes its value from what the method is handed, by name: `new ActorScope('actor')` reads the command's
   `actor`. Given nothing, a scope reads its usual name: `new SessionScope()` reads `sessionId`, `new AgentScope()`
   `agentId`, `new InboxScope()` `inboxId`, `new MessageScope()` `messageId`, and `new ProjectScope()` `owner`.
+- A path that holds null is refused. A value that may be missing is read through a getter of what the method is
+  handed that gives an option, and the scope reads the option: `SaveSharePreviewCommand::chosenGatewayId()` lets
+  `GatewayConfigurationScope` keep the chosen gateway, or the default when none was chosen.
 - A value that is not on what the method is handed, such as who is signed in, is named with
   `Bind::inEntry('authentication', 'actor')`.
 - A scope may be given by its class name when it needs no value: `AuthenticatedActor::class`.

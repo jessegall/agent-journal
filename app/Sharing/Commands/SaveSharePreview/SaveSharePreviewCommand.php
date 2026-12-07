@@ -11,6 +11,7 @@ use App\Sharing\SharingCommand;
 use App\Sharing\Support\SavedSharePreview;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Contracts\Identifiable;
+use PhpOption\Option;
 
 /**
  * The owner previews sharing a root with some of its linked records, under a gateway configuration or, without one,
@@ -32,5 +33,15 @@ final readonly class SaveSharePreviewCommand extends SharingCommand
         public string|null $gatewayConfigurationId = null,
     ) {
         $this->root = RecordIdentity::of($root);
+    }
+
+    /**
+     * The id of the gateway configuration the owner chose, none for the default.
+     *
+     * @return Option<string>
+     */
+    public function chosenGatewayId(): Option
+    {
+        return Option::fromValue($this->gatewayConfigurationId);
     }
 }
