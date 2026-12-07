@@ -18,6 +18,7 @@ use App\Inboxes\Events\InboxRenamed;
 use App\Inboxes\Models\Concerns\Api\InboxRelationApi;
 use App\Inboxes\Resources\InboxResource;
 use App\Mcp\Concerns\Linkable;
+use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\Models\Message;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Support\Assign\AssigneeIdentity;
@@ -230,6 +231,29 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
     public function memberSet(): HasOne
     {
         return $this->hasOne(InboxMemberSet::class);
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a caller who is not a member, and one who adds or removes another member without leave to edit members;
+     * the journal itself may change any inbox.
+     *
+     * @param  list<ActorReference>  $members
+     *
+     * @throws InboxUnavailable
+     */
+    public function assertMembersChangeableBy(ActorReference $caller, array $members, bool $editsMembers): void
+    {
+        if ($caller->isSameAs(ActorReference::system())) {
+            return;
+        }
+
+        $changesOthers = collect($members)->reject(static fn (ActorReference $member) => $member->isSameAs($caller))->isNotEmpty();
+
+        if (! $this->hasActiveMember($caller) || ($changesOthers && ! $editsMembers)) {
+            throw InboxUnavailable::forId($this->id);
+        }
     }
 
     // ----------[ Scopes ]----------

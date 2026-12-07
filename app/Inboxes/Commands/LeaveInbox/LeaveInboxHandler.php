@@ -8,7 +8,9 @@ use App\Actors\ActorReference;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Commands\RecordInboxMemberSet\RecordInboxMemberSetCommand;
+use App\Inboxes\Contracts\InboxEligibility;
 use App\Inboxes\Models\Inbox;
+use App\Messages\Enums\InboxPermission;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
@@ -36,6 +38,7 @@ final readonly class LeaveInboxHandler implements CommandHandler
         // ----------[ Dependencies ]----------
 
         private ServerClock $clock,
+        private InboxEligibility $eligibility,
 
     ) {}
 
@@ -45,6 +48,9 @@ final readonly class LeaveInboxHandler implements CommandHandler
     public function handle(LeaveInboxCommand $command): Generator
     {
         $inbox = $this->inbox->resolve();
+        $caller = $command->actor();
+        $editsMembers = $this->eligibility->holds($caller, InboxPermission::EditMembers);
+        $inbox->assertMembersChangeableBy($caller, $command->actors, $editsMembers);
 
         foreach ($command->actors as $actor) {
             $this->leave($inbox, $actor);

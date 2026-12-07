@@ -13,7 +13,6 @@ use App\Http\Responses\PageActionResponder;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use App\Resolvers\Inboxes\InboxResolver;
 use Domain\Chat\Data\ChatInput;
-use Domain\Chat\Support\ChatCatalogue;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -24,11 +23,9 @@ final readonly class CloseChatController
     #[DispatchesCommand(LeaveInboxCommand::class)]
     public function __invoke(
         ChatInput $input,
-        ChatCatalogue $chats,
         CommandBus $commands,
         PageActionResponder $responses,
     ): RedirectResponse {
-        $chats->assertEdits($input->inboxId);
 
         $members = $this->membersOf($input->inboxId);
         $commands->run(new LeaveInboxCommand($input->inboxId, $members));

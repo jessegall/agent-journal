@@ -10,7 +10,6 @@ use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponder;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use Domain\Chat\Data\ParticipantInput;
-use Domain\Chat\Support\ChatCatalogue;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -21,11 +20,9 @@ final readonly class RemoveParticipantController
     #[DispatchesCommand(LeaveInboxCommand::class)]
     public function __invoke(
         ParticipantInput $input,
-        ChatCatalogue $chats,
         CommandBus $commands,
         PageActionResponder $responses,
     ): RedirectResponse {
-        $chats->assertEdits($input->inboxId);
         $commands->run(new LeaveInboxCommand($input->inboxId, [ActorReference::fromText($input->participant)]));
 
         return $responses->back();

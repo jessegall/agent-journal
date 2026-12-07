@@ -15,6 +15,10 @@ use App\Bus\Dtos\TrustedChildEdge;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\Middleware\GuardTickOrigin;
 use App\Bus\MiddlewareDeclaration;
+use App\Inboxes\Commands\EndActorInboxParticipation\EndActorInboxParticipationHandler;
+use App\Inboxes\Commands\HandOverInbox\HandOverInboxHandler;
+use App\Inboxes\Commands\JoinInbox\JoinInboxCommand;
+use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Support\ProjectCode;
 
@@ -60,9 +64,14 @@ final class CoreCommandCatalogue
 
         $defaultInbox = new TrustedChild(CommandEntry::Application, 'An actor is given its own inbox by the journal.');
 
+        $membership = new TrustedChild(CommandEntry::Application, 'The parent checked its caller before it changes the members.');
+
         return [
             new TrustedChildEdge(ApplyAgentRestartHandler::class.'::handle', NotifyAgentCommand::class, $wakeAfterRestart),
             new TrustedChildEdge(ProvisionActorInboxHandler::class.'::handle', OpenInboxCommand::class, $defaultInbox),
+            new TrustedChildEdge(HandOverInboxHandler::class.'::handle', JoinInboxCommand::class, $membership),
+            new TrustedChildEdge(HandOverInboxHandler::class.'::handle', LeaveInboxCommand::class, $membership),
+            new TrustedChildEdge(EndActorInboxParticipationHandler::class.'::handle', LeaveInboxCommand::class, $membership),
         ];
     }
 

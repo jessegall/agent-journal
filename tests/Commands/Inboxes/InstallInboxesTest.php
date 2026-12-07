@@ -41,7 +41,7 @@ final class InstallInboxesTest extends TestCase
         $main = InboxResolver::named(Inbox::MAIN)->optional()->resolve()->get()->id;
         $this->journal->owner()->agent('Planner');
 
-        $this->journal->run(new JoinInboxCommand($main, $this->journal->actorCalled('Planner')));
+        $this->journal->asSystem(new JoinInboxCommand($main, $this->journal->actorCalled('Planner')));
 
         $this->assertSame($main, InboxResolver::named(Inbox::MAIN)->optional()->resolve()->get()->id);
     }
