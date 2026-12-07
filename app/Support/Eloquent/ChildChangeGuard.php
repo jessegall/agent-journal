@@ -11,6 +11,8 @@ use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use PhpOption\None;
+use PhpOption\Option;
 
 /**
  * Checks that a child row is made and deleted only through its parent's generated relation API; a root model, and a
@@ -73,28 +75,37 @@ final class ChildChangeGuard
 
         $callSite = $this->callSiteOf($child);
 
-        if (! str_contains($callSite, self::GENERATED)) {
+        if ($callSite->filter(self::isGenerated(...))->isEmpty()) {
             throw ChildChangedOutsideParent::by($callSite, $child, $change);
         }
     }
 
-    /**
-     * The file that called into the child: the line just above the first call that is neither the child's, this
-     * guard's, the journal's base model's nor Laravel's.
-     */
-    private function callSiteOf(JournalModel $child): string
+    private static function isGenerated(string $file): bool
     {
-        $calls = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, self::DEPTH);
+        return str_contains($file, self::GENERATED);
+    }
 
-        foreach ($calls as $index => $call) {
-            $class = $call['class'] ?? '';
+    /**
+     * The file that called into the child: where the first call that is neither the child's, this guard's, the
+     * journal's base model's nor Laravel's was made from; none for a call PHP made itself.
+     *
+     * @return Option<string>
+     */
+    private function callSiteOf(JournalModel $child): Option
+    {
+        $previous = [];
 
-            if ($index > 0 && ! $this->isPassedOver($class, $child)) {
-                return $calls[$index - 1]['file'] ?? '';
+        foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, self::DEPTH) as $call) {
+            $isCaller = isset($call['class']) && ! $this->isPassedOver($call['class'], $child);
+
+            if ($isCaller) {
+                return Option::fromValue($previous['file'] ?? null);
             }
+
+            $previous = $call;
         }
 
-        return '';
+        return None::create();
     }
 
     private function isPassedOver(string $class, JournalModel $child): bool
@@ -112,8 +123,9 @@ final class ChildChangeGuard
     private function pointsAtNoParent(JournalModel $child): bool
     {
         $keys = $this->parentKeys[$child::class] ??= $this->parentKeysOf($child);
+        $filled = array_filter($keys, $child->getAttribute(...));
 
-        return $keys !== [] && array_all($keys, static fn (string $key) => $child->getAttribute($key) === null);
+        return $keys !== [] && $filled === [];
     }
 
     /**
@@ -149,8 +161,9 @@ final class ChildChangeGuard
      */
     private function declaresRelationTo(string $parent, JournalModel $child): bool
     {
-        $model = Reflector::of($parent)->newInstanceWithoutConstructor();
-        $relations = array_filter(Reflector::of($parent)->methods(), self::isRelation(...));
+        $reflected = Reflector::of($parent);
+        $model = $reflected->newInstanceWithoutConstructor();
+        $relations = array_filter($reflected->methods(), self::isRelation(...));
 
         return array_any($relations, static fn (ReflectedMethod $relation) => self::relatedOf($relation, $model) === $child::class);
     }

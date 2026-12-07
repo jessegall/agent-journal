@@ -6,14 +6,15 @@ namespace Tests\Machinery\Models;
 
 use App\Actors\ActorReference;
 use App\Support\Eloquent\JournalModel;
+use App\Support\Reflection\ReflectedMethod;
+use App\Support\Reflection\ReflectedParameter;
+use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\MissingAttributeException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use ReflectionClass;
-use ReflectionMethod;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
@@ -56,7 +57,7 @@ final class JournalModelRelationApiTest extends TestCase
                 $fault = $this->faultOf(self::recordOf($class), $method);
 
                 if ($fault !== '') {
-                    $faults[] = "{$class}::{$method->getName()}: {$fault}";
+                    $faults[] = "{$class}::{$method->name()}: {$fault}";
                 }
             }
         }
@@ -67,16 +68,16 @@ final class JournalModelRelationApiTest extends TestCase
     /**
      * What is wrong with the method's answer, or an empty string.
      */
-    private function faultOf(Model $record, ReflectionMethod $method): string
+    private function faultOf(Model $record, ReflectedMethod $method): string
     {
-        $name = $method->getName();
+        $name = $method->name();
 
         if (self::makesChild($method)) {
             return self::constructorFaultOf($method);
         }
 
         try {
-            $answer = DB::transaction(static fn () => $method->invokeArgs($record, self::argumentsOf($method)));
+            $answer = DB::transaction(static fn () => $method->invokeOn($record, ...self::argumentsOf($method)));
         } catch (ModelNotFoundException) {
             return self::refuses($method) ? '' : 'refused';
         } catch (MissingAttributeException $missing) {
@@ -97,26 +98,26 @@ final class JournalModelRelationApiTest extends TestCase
      * Whether the method refuses on a record without children: one that hands back one record (a get by id or of a
      * has-one) and one that changes a child (a delete).
      */
-    private static function refuses(ReflectionMethod $method): bool
+    private static function refuses(ReflectedMethod $method): bool
     {
-        $type = (string) $method->getReturnType();
+        $type = $method->returnType()->get();
 
-        return $type === 'void' || is_subclass_of($type, Model::class);
+        return $type->isVoid() || ($type->namesClass() && Reflector::extendsType($type->className(), Model::class));
     }
 
     /**
      * Whether the method makes a child: its doc says so, as every generated create method's does.
      */
-    private static function makesChild(ReflectionMethod $method): bool
+    private static function makesChild(ReflectedMethod $method): bool
     {
-        return str_contains((string) $method->getDocComment(), 'Makes a');
+        return str_contains($method->documentationComment()->getOrElse(''), 'Makes a');
     }
 
     /**
      * The fault of the method once the column it read from the record is given a value, as a relation keyed on
      * another column than the id needs.
      */
-    private function retriedFaultOf(Model $record, ReflectionMethod $method, MissingAttributeException $missing): string
+    private function retriedFaultOf(Model $record, ReflectedMethod $method, MissingAttributeException $missing): string
     {
         preg_match('/attribute \[(\w+)\]/', $missing->getMessage(), $found);
         $record->setAttribute($found[1], (string) Str::ulid());
@@ -127,14 +128,14 @@ final class JournalModelRelationApiTest extends TestCase
     /**
      * @return list<mixed>
      */
-    private static function argumentsOf(ReflectionMethod $method): array
+    private static function argumentsOf(ReflectedMethod $method): array
     {
-        return array_map(self::argumentFor(...), $method->getParameters());
+        return array_map(self::argumentFor(...), $method->parameters());
     }
 
-    private static function argumentFor(\ReflectionParameter $parameter): mixed
+    private static function argumentFor(ReflectedParameter $parameter): mixed
     {
-        $type = (string) $parameter->getType();
+        $type = $parameter->type()->get()->name();
 
         return match (true) {
             $type === 'string' => (string) Str::ulid(),
@@ -148,10 +149,10 @@ final class JournalModelRelationApiTest extends TestCase
     /**
      * The constructor the create method forwards to, read from its body, must exist on the child.
      */
-    private static function constructorFaultOf(ReflectionMethod $method): string
+    private static function constructorFaultOf(ReflectedMethod $method): string
     {
-        $lines = file((string) $method->getFileName()) ?: [];
-        $body = implode('', array_slice($lines, $method->getStartLine(), $method->getEndLine() - $method->getStartLine()));
+        $lines = file($method->fileName()->get()) ?: [];
+        $body = self::bodyOf($lines, $method->startLine());
 
         if (preg_match('/(\w+)::(\w+)\(/', $body, $call) !== 1) {
             return 'calls no constructor';
@@ -161,6 +162,19 @@ final class JournalModelRelationApiTest extends TestCase
         $found = preg_match('/^use ([\w\\\\]+\\\\'.$call[1].');/m', $imports, $import) === 1;
 
         return $found && method_exists($import[1], $call[2]) ? '' : "calls {$call[1]}::{$call[2]}, which does not exist";
+    }
+
+    /**
+     * The lines of a method from the one after its start to its closing brace.
+     *
+     * @param  list<string>  $lines
+     */
+    private static function bodyOf(array $lines, int $start): string
+    {
+        $rest = array_slice($lines, $start);
+        $end = array_search("    }\n", $rest, true);
+
+        return implode('', array_slice($rest, 0, $end === false ? count($rest) : $end));
     }
 
     /**
@@ -180,7 +194,7 @@ final class JournalModelRelationApiTest extends TestCase
     /**
      * The methods of each root model's relation API, by model.
      *
-     * @return array<class-string<Model>, list<ReflectionMethod>>
+     * @return array<class-string<Model>, list<ReflectedMethod>>
      */
     private static function generatedMethods(): array
     {
@@ -193,8 +207,7 @@ final class JournalModelRelationApiTest extends TestCase
 
         foreach ($apis as $path) {
             $class = self::modelOf($path);
-            $methods = new ReflectionClass($class)->getMethods(ReflectionMethod::IS_PUBLIC);
-            $found[$class] = array_values(array_filter($methods, self::isGenerated(...)));
+            $found[$class] = array_values(array_filter(Reflector::of($class)->methods(), self::isGenerated(...)));
         }
 
         return $found;
@@ -213,8 +226,8 @@ final class JournalModelRelationApiTest extends TestCase
         return $class;
     }
 
-    private static function isGenerated(ReflectionMethod $method): bool
+    private static function isGenerated(ReflectedMethod $method): bool
     {
-        return str_contains((string) $method->getFileName(), '/Models/Concerns/Api/');
+        return $method->isPublic() && str_contains($method->fileName()->getOrElse(''), '/Models/Concerns/Api/');
     }
 }

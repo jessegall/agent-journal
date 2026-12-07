@@ -115,7 +115,7 @@ final readonly class DockPageReader
             }
         }
 
-        $entries = Chat::createFromInbox($inbox)->dockEntriesByAssignedAt($limit + 1);
+        $entries = Chat::createForInbox($inbox)->dockEntriesByAssignedAt($limit + 1);
 
         $listed = $entries->take($limit)->map(
             fn (DockEntry $entry) => self::listed($entry, $shown[$entry->id] ?? null),
@@ -135,7 +135,7 @@ final readonly class DockPageReader
     {
         $assignedAt = $location->assignedAt;
 
-        return Chat::createFromInbox($inbox)->dockEntriesOlderThan($assignedAt, $location->entryId, self::BATCH_LIMIT);
+        return Chat::createForInbox($inbox)->dockEntriesOlderThan($assignedAt, $location->entryId, self::BATCH_LIMIT);
     }
 
     /**

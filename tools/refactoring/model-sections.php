@@ -401,6 +401,17 @@ function assertFaultsOf(Class_ $class): array
 }
 
 /**
+ * One for a model that extends another model, such as Chat over Inbox, whose create it inherits; none for a model that
+ * extends the journal's base model.
+ */
+function inheritedConstructorCount(Class_ $class): int
+{
+    $parent = $class->extends?->getLast() ?? 'JournalModel';
+
+    return in_array($parent, ['JournalModel', 'Model', 'Pivot'], true) ? 0 : 1;
+}
+
+/**
  * A constructor is named create, or createFor and what it is made from beside the create that makes the row when the
  * model has several; one that writes a batch through insertRecords is createMany or createManyFor and returns the ids it
  * wrote. None for any other method.
@@ -571,7 +582,7 @@ function endedQueryFaultOf(ClassMethod $method, string|null $section): string|nu
  */
 function faultsOf(string $source, Class_ $class): array
 {
-    $constructorCount = count(constructorsOf($source, $class));
+    $constructorCount = count(constructorsOf($source, $class)) + inheritedConstructorCount($class);
     $model = $class->name?->toString() ?? '';
 
     $check = function (ClassMethod $method, string|null $section) use ($constructorCount, $model, $source): string|null {

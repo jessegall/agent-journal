@@ -11,6 +11,6 @@ final readonly class RecordShareAuditHandler extends SharingCommandHandler
 {
     public function handle(RecordShareAuditCommand $command): void
     {
-        ShareAudit::createWithoutShare($command->type, $command->actor(), $command->reasonCode);
+        ShareAudit::createForSetup($command->type, $command->actor(), $command->reasonCode);
     }
 }

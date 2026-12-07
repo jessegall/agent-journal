@@ -65,7 +65,7 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
         $this->closeAffected($configuration, $owner);
 
         $configuration->disable();
-        ShareAudit::createWithoutShare(ShareAuditType::GatewayChanged, $owner, 'disabled');
+        ShareAudit::createForSetup(ShareAuditType::GatewayChanged, $owner, 'disabled');
 
         return $configuration->to_configuration;
     }

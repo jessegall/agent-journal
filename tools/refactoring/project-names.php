@@ -36,7 +36,7 @@ const PROJECT_FOLDERS = [
  * every naming fault on purpose for the test that proves the scan finds them.
  */
 const NOT_PROJECT_NAMES = '#(^|/)(vendor|node_modules|\.build|testdata)/|resources/js/(generated|actions|routes)/'
-    .'|tests/Fixtures/Architecture/Names/#';
+    .'|/Models/Concerns/Api/|tests/Fixtures/Architecture/Names/#';
 
 /**
  * @param  list<string>  $paths

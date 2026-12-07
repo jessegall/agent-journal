@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
-use App\Actors\ActorReference;
 use App\Actors\Concerns\HasDefaultInbox;
 use App\Actors\Contracts\DefaultInboxHolder;
 use App\Actors\Contracts\RecipientActor;
@@ -35,7 +34,6 @@ use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectSelection;
 use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Enums\WorkspaceMode;
-use App\Projects\Exceptions\ModelMissing;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectWorktree;
@@ -62,7 +60,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Override;
 use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * @property string $id
@@ -325,7 +322,7 @@ final class Agent extends JournalModel implements
      */
     public function newestToolCalls(): Collection
     {
-        return AgentToolCall::query()->ownedBy(ActorReference::of($this))->newestFirst()->limit(AgentToolCall::LOG_LIMIT)->get();
+        return $this->toolCalls()->newestFirst()->limit(AgentToolCall::LOG_LIMIT)->get();
     }
 
     /**
@@ -335,20 +332,7 @@ final class Agent extends JournalModel implements
      */
     public function toolCallsPastLimit(): Collection
     {
-        return AgentToolCall::query()->ownedBy(ActorReference::of($this))->newestFirst()->offset(AgentToolCall::LOG_LIMIT)
-            ->limit(AgentToolCall::LOG_LIMIT)->get();
-    }
-
-    /**
-     * The agent's tool call with this id.
-     *
-     * @throws ModelMissing when the agent made no such call
-     */
-    public function toolCall(string $id): AgentToolCall
-    {
-        $call = AgentToolCall::query()->ownedBy(ActorReference::of($this))->whereKey($id)->first();
-
-        return Option::fromValue($call)->getOrThrow(ModelMissing::for(AgentToolCall::class, $id));
+        return $this->toolCalls()->newestFirst()->offset(AgentToolCall::LOG_LIMIT)->limit(AgentToolCall::LOG_LIMIT)->get();
     }
 
     /**

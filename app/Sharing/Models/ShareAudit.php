@@ -78,7 +78,7 @@ final class ShareAudit extends JournalModel implements RootModel
     /**
      * An audit of the sharing setup as a whole, such as the gateway or the prune, which no share holds.
      */
-    public static function createWithoutShare(ShareAuditType $type, ActorReference $actor, string|null $reasonCode): self
+    public static function createForSetup(ShareAuditType $type, ActorReference $actor, string|null $reasonCode): self
     {
         $audit = new self();
         $audit->record($type, $actor, $reasonCode);

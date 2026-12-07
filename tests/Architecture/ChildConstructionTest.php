@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use ReflectionMethod;
+use App\Support\Reflection\Reflector;
 use Tests\Architecture\Support\ChildConstructionScan;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
@@ -89,7 +89,13 @@ final class ChildConstructionTest extends TestCase
     {
         $method = explode('::', $call)[1];
 
-        return method_exists($class, $method) && new ReflectionMethod($class, $method)->getDeclaringClass()->getName() === $class;
+        if (! Reflector::isExistingClass($class)) {
+            return false;
+        }
+
+        $reflected = Reflector::of($class);
+
+        return $reflected->hasMethod($method) && $reflected->declaringClassOf($method) === $class;
     }
 
     private static function relativeOf(string $path): string

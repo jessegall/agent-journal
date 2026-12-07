@@ -34,19 +34,25 @@ final readonly class ClassifyShellCommandHandler implements CommandHandler
     public function handle(ClassifyShellCommandCommand $command): string
     {
         $dispatcher = $command->actor();
-        $found = $this->classification->forProgram($command->program)->optional()->resolve();
+        $program = $command->program;
+        $group = $command->group;
+        $found = $this->classification->forProgram($program)->optional()->resolve();
 
         if ($found->isDefined()) {
             $earlier = $found->get();
-            $earlier->moveTo($command->group, $dispatcher);
+            $earlier->moveTo($group, $dispatcher);
 
             return $earlier->id;
         }
 
         if ($this->projects->selection()->isForUnassignedAgent()) {
-            return ShellCommandClassification::createWithoutProject($command->program, $command->group, $dispatcher)->id;
+            $classification = ShellCommandClassification::createForScratch($program, $group, $dispatcher);
+
+            return $classification->id;
         }
 
-        return $this->project->find()->createShellCommandClassification($command->program, $command->group, $dispatcher)->id;
+        $project = $this->project->find();
+
+        return $project->createShellCommandClassification($program, $group, $dispatcher)->id;
     }
 }

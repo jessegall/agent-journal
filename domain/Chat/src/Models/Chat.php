@@ -44,7 +44,7 @@ final class Chat extends Inbox implements RootModel
     /**
      * The inbox seen as a chat: the same record, read from what the inbox already holds, with no query.
      */
-    public static function createFromInbox(Inbox $inbox): self
+    public static function createForInbox(Inbox $inbox): self
     {
         return new self()->newFromBuilder($inbox->getRawOriginal());
     }

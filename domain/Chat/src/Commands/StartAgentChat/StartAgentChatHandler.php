@@ -7,7 +7,9 @@ namespace Domain\Chat\Commands\StartAgentChat;
 use App\Actors\ActorReference;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Bus\Child;
+use App\Records\Models\GlobalGroup;
 use App\Records\Models\NumberGroup;
+use App\Resolvers\Records\GlobalGroupResolver;
 use App\Support\Data\RecordIdentity;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
@@ -20,12 +22,26 @@ use Generator;
 final readonly class StartAgentChatHandler extends ChatCommandHandler
 {
     /**
+     * @param  GlobalGroupResolver<GlobalGroup>  $group
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        private GlobalGroupResolver $group,
+
+    ) {}
+
+    /**
      * @return Generator<int, StartAgentCommand|StartChatCommand, mixed, RecordIdentity>
      */
     public function handle(StartAgentChatCommand $command): Generator
     {
-        $agentNumber = NumberGroup::createForJournal(NumberedName::Agent->value)->takeNumber();
-        $chatNumber = NumberGroup::createForJournal(NumberedName::Chat->value)->takeNumber();
+        $journal = $this->group->journal()->resolve();
+        $agents = NumberGroup::createForJournal($journal, NumberedName::Agent->value);
+        $chats = NumberGroup::createForJournal($journal, NumberedName::Chat->value);
+        $agentNumber = $agents->takeNumber();
+        $chatNumber = $chats->takeNumber();
         $start = $command->start->numberedAgent($agentNumber);
         $title = $command->start->title ?? NumberedName::Chat->withNumber($chatNumber);
 

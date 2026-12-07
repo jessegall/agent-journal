@@ -87,10 +87,8 @@ final class NumberGroup extends JournalModel implements RootModel
     /**
      * The journal's locked group for one record type, opened when the journal has none yet.
      */
-    public static function createForJournal(string $recordType): self
+    public static function createForJournal(GlobalGroup $journal, string $recordType): self
     {
-        $journal = GlobalGroup::findJournal();
-
         return self::createForHolder($journal->getMorphClass(), $journal->id, $recordType);
     }
 

@@ -71,7 +71,7 @@ final class ShellCommandClassification extends JournalModel implements EventSour
     /**
      * Puts the program, classified nowhere yet, into the group for an agent in scratch, which works in no project.
      */
-    public static function createWithoutProject(string $program, ShellCommandGroup $group, ActorReference $classifier): self
+    public static function createForScratch(string $program, ShellCommandGroup $group, ActorReference $classifier): self
     {
         $classification = new self();
         $classification->classify(null, $program, $group, $classifier);

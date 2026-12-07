@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Chat\Resolvers;
 
-use App\Resolvers\Agents\AgentResolver;
 use App\Agents\Data\AgentToolCallDetailData;
 use App\Http\Pages\PageDataResolver;
+use App\Resolvers\Agents\AgentResolver;
 use Domain\Chat\Http\Requests\ChatAgentPageRequest;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -22,7 +22,7 @@ final class ToolCallResolver extends PageDataResolver
 
     protected function resolveValue(): AgentToolCallDetailData
     {
-        $call = AgentResolver::one($this->request->targetId())->resolve()->toolCall($this->request->toolCallId());
+        $call = AgentResolver::one($this->request->targetId())->resolve()->getAgentToolCall($this->request->toolCallId());
 
         return AgentToolCallDetailData::from($call);
     }

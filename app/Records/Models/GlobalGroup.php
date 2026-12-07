@@ -73,4 +73,15 @@ final class GlobalGroup extends JournalModel implements RootModel
     {
         $query->where('name', $name);
     }
+
+    /**
+     * The journal's own group, which holds the numbers every record of the journal takes.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function journal(Builder $query): void
+    {
+        $query->where('name', self::JOURNAL);
+    }
 }

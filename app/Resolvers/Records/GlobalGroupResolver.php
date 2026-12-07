@@ -7,6 +7,7 @@ namespace App\Resolvers\Records;
 use App\Records\Models\GlobalGroup;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\Scopes\PredicateScope;
 
 /**
  * The GlobalGroup records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -29,5 +30,13 @@ class GlobalGroupResolver extends ModelResolver
     public static function modelClass(): string
     {
         return GlobalGroup::class;
+    }
+
+    /**
+     * The journal's own group.
+     */
+    public function journal(): static
+    {
+        return $this->within(new PredicateScope('journal'));
     }
 }
