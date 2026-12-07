@@ -21,24 +21,38 @@ use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Generator;
+use PhpOption\Option;
 
 #[Atomic]
+// ----------[ Scopes ]----------
+
+#[Scoped(Profile::class, new PredicateScope('withKey', new Bind('profile')))]
+#[Scoped(ScriptEditorBinding::class, [
+    new PredicateScope('current'),
+    new PredicateScope('forProfile', new Bind('profile')),
+    new PredicateScope('ofOwner', new Bind('actor.id')),
+])]
+
 final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
 {
     /**
-     * @param  ScriptEditorBindingResolver<ScriptEditorBinding>  $binding
+     * @param  ScriptEditorBindingResolver<Option<ScriptEditorBinding>>  $binding
      * @param  ProfileResolver<Profile>  $profile
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Optional, Lock]
         private ScriptEditorBindingResolver $binding,
 
         #[Lock]
@@ -57,10 +71,10 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
      */
     public function handle(StartScriptEditorChatCommand $command): Generator
     {
-        $this->assertProfileActive($command->profile);
+        $this->assertProfileActive();
 
         $owner = $command->actor();
-        $found = $this->binding->currentFor($command->profile, $owner->id)->optional()->resolve();
+        $found = $this->binding->resolve();
 
         if ($found->isDefined()) {
             return $found->get();
@@ -104,11 +118,9 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
         throw ProfileDraftRefused::noScriptEditorAccount();
     }
 
-    private function assertProfileActive(ProfileKey $key): void
+    private function assertProfileActive(): void
     {
-        $profile = $this->profile->byKey($key)->one()->resolve();
-
-        if ($profile->isRetired()) {
+        if ($this->profile->resolve()->isRetired()) {
             throw ProfileDraftRefused::scriptEditorNotBound();
         }
     }

@@ -14,17 +14,31 @@ use App\Profiles\Models\ScriptEditorBinding;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Support\AssignmentResult;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Generator;
+use PhpOption\Option;
 
 #[Atomic]
+// ----------[ Scopes ]----------
+
+#[Scoped(Profile::class, new PredicateScope('withKey', new Bind('profile')))]
+#[Scoped(ScriptEditorBinding::class, [
+    new PredicateScope('current'),
+    new PredicateScope('forProfile', new Bind('profile')),
+    new PredicateScope('ofOwner', new Bind('actor.id')),
+])]
+
 final readonly class RemoveScriptEditorChatHandler extends ChatCommandHandler
 {
     /**
      * @param  ProfileResolver<Profile>  $profile
-     * @param  ScriptEditorBindingResolver<ScriptEditorBinding>  $binding
+     * @param  ScriptEditorBindingResolver<Option<ScriptEditorBinding>>  $binding
      */
     public function __construct(
 
@@ -33,7 +47,7 @@ final readonly class RemoveScriptEditorChatHandler extends ChatCommandHandler
         #[Lock]
         private ProfileResolver $profile,
 
-        #[Lock]
+        #[Optional, Lock]
         private ScriptEditorBindingResolver $binding,
 
         // ----------[ Dependencies ]----------
@@ -47,9 +61,9 @@ final readonly class RemoveScriptEditorChatHandler extends ChatCommandHandler
      */
     public function handle(RemoveScriptEditorChatCommand $command): Generator
     {
-        $this->profile->byKey($command->profile)->one()->resolve();
+        $this->profile->resolve();
         $owner = $command->actor();
-        $binding = $this->boundEditorAt($command, $owner);
+        $binding = $this->boundEditorAt($command);
 
         yield new RetireAgentCommand($binding->agent_id);
         yield new LeaveInboxCommand($binding->chat_id, [$owner, ActorReference::forAgent($binding->agent_id)]);
@@ -64,9 +78,9 @@ final readonly class RemoveScriptEditorChatHandler extends ChatCommandHandler
      *
      * @throws ProfileDraftRefused when the owner binds no editor there
      */
-    private function boundEditorAt(RemoveScriptEditorChatCommand $command, ActorReference $owner): ScriptEditorBinding
+    private function boundEditorAt(RemoveScriptEditorChatCommand $command): ScriptEditorBinding
     {
-        $found = $this->binding->currentFor($command->profile, $owner->id)->optional()->resolve();
+        $found = $this->binding->resolve();
         $atPosition = $found->filter(fn (ScriptEditorBinding $binding) => $binding->id === $command->position);
 
         return $atPosition->getOrThrow(ProfileDraftRefused::scriptEditorNotBound());
