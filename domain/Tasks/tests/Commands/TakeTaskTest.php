@@ -10,7 +10,6 @@ use App\Support\Assign\AssigneeIdentity;
 use Domain\Tasks\Commands\TakeTask\TakeTaskCommand;
 use Domain\Tasks\Exceptions\TaskRunTaken;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Support\TaskHolderService;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
@@ -65,6 +64,6 @@ final class TakeTaskTest extends TestCase
 
     private function holderOf(Task $task): ActorReference
     {
-        return $this->app->make(TaskHolderService::class)->holderOf($task)->get();
+        return $task->holder()->get();
     }
 }

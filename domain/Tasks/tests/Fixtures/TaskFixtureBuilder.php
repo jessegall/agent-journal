@@ -17,7 +17,6 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLogEntry;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Models\TaskStartWait;
-use Domain\Tasks\Support\TaskHolderService;
 use PhpOption\Option;
 use PHPUnit\Framework\Assert;
 use Tests\Support\Seeding\FixtureAliasRegistry;
@@ -168,7 +167,7 @@ final class TaskFixtureBuilder
     public function assertStarted(string $task, string $holderName): self
     {
         $this->currentRunOf($task);
-        $holder = $this->journal->service(TaskHolderService::class)->holderOf($this->taskCalled($task));
+        $holder = $this->taskCalled($task)->holder();
 
         Assert::assertSame($this->journal->agentCalled($holderName)->id, $holder->get()->id, "{$holderName} does not hold {$task}.");
 

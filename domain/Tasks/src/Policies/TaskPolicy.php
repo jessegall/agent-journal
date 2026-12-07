@@ -9,7 +9,6 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Agents\Enums\AccessType;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Support\TaskHolderService;
 use Illuminate\Auth\Access\Response;
 
 /**
@@ -23,8 +22,6 @@ final readonly class TaskPolicy implements RecordPolicy
         AccessType::Edit,
         AccessType::Admin,
     ];
-
-    public function __construct(private TaskHolderService $holders) {}
 
     public static function model(): string
     {
@@ -62,6 +59,6 @@ final readonly class TaskPolicy implements RecordPolicy
 
     private function holds(Task $task, ActorReference $actor): bool
     {
-        return $this->holders->holderOf($task)->filter(fn (ActorReference $holder) => $holder->isSameAs($actor))->isDefined();
+        return $task->holder()->filter(fn (ActorReference $holder) => $holder->isSameAs($actor))->isDefined();
     }
 }

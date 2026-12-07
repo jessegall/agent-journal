@@ -20,7 +20,6 @@ use Domain\Tasks\Exceptions\TaskRunTaken;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Support\TaskGraphLock;
-use Domain\Tasks\Support\TaskHolderService;
 use Generator;
 use Illuminate\Contracts\Events\Dispatcher;
 
@@ -35,7 +34,6 @@ final readonly class StartTaskHandler extends TaskCommandHandler
     public function __construct(
 
         private CommandFactCollector $facts,
-        private TaskHolderService $holders,
         private TaskDependencyRepository $waits,
         private TaskGraphLock $graphLock,
         private CallerStackTargetReader $targets,
@@ -105,7 +103,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
             return;
         }
 
-        $otherHolder = $this->holders->holderOf($task)
+        $otherHolder = $task->holder()
             ->filterNot(fn (ActorReference $holder) => $holder->isSameAs($actor));
 
         if ($otherHolder->isDefined()) {

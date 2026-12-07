@@ -11,7 +11,7 @@ use App\Support\ActorNameRegistry;
 use Domain\Tasks\Dtos\TaskExecution;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
-use Domain\Tasks\Support\TaskHolderService;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -22,7 +22,6 @@ final readonly class TaskExecutionReader
 {
     public function __construct(
         private ActorBatchLabelProvider $labels,
-        private TaskHolderService $holders,
         private AgentFocusStore $focuses,
     ) {}
 
@@ -38,7 +37,7 @@ final readonly class TaskExecutionReader
     {
 
         $startedTasks = $tasks->filter(fn (Task $task) => array_key_exists($task->id, $runs));
-        $holders = $this->holders->holdersOf(array_values($startedTasks->all()));
+        $holders = self::holdersOf($startedTasks);
 
         $runners = array_map(fn (TaskRun $run) => $holders[$run->task_id] ?? $run->starter, $runs);
 
@@ -121,5 +120,26 @@ final readonly class TaskExecutionReader
         }
 
         return $executions;
+    }
+
+    /**
+     * The actor each task is assigned to, keyed by task id; a task nobody holds, or an inbox holds, is left out.
+     *
+     * @param  Collection<int, Task>  $tasks
+     * @return array<string, ActorReference>
+     */
+    private static function holdersOf(Collection $tasks): array
+    {
+        $records = EloquentCollection::make($tasks->all());
+        $records->loadMissing('assignment');
+        $holders = [];
+
+        foreach ($tasks as $task) {
+            foreach ($task->holder() as $holder) {
+                $holders[$task->id] = $holder;
+            }
+        }
+
+        return $holders;
     }
 }

@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Actors\Concerns\HasCreator;
 use App\Actors\Contracts\Actor;
 use App\Assignments\Contracts\Assignable;
+use App\Inboxes\Models\Inbox;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
@@ -15,10 +16,12 @@ use App\Records\Concerns\HasProjectRecordMetadata;
 use App\Records\Concerns\HasRecordDescription;
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\Numbered;
+use App\Records\Models\AssignmentRecord;
 use App\Records\Models\NumberGroup;
 use App\Records\WorkCard;
 use App\States\Contracts\Work\Focusable;
 use App\Support\ActorNameRegistry;
+use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\AssignmentHolder;
 use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
@@ -61,6 +64,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 use PhpOption\None;
 use PhpOption\Option;
@@ -82,6 +86,7 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property string $project_id
+ * @property-read AssignmentRecord|null $assignment
  * @property-read Collection<int, TaskRun> $runs
  * @property-read mixed $state_text
  * @property-read mixed $summary
@@ -104,13 +109,13 @@ final class Task extends JournalModel implements
     use AssignableListing;
     use FindsChangedRecords;
     use HasCreator;
+
     /**
      * @use HasFactory<TaskFactory>
      */
     use HasFactory;
 
     use HasNumber;
-
     use HasProjectRecordMetadata;
     use HasRecordDescription;
     use Linkable;
@@ -254,6 +259,22 @@ final class Task extends JournalModel implements
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The actor the task is assigned to; none when nobody holds it or an inbox holds it.
+     *
+     * @return Option<ActorReference>
+     */
+    public function holder(): Option
+    {
+        $this->loadMissing('assignment');
+        $assignment = Option::fromValue($this->assignment);
+        $holder = $assignment->map(static fn (AssignmentRecord $record) => $record->toAssignment->holder());
+
+        return $holder
+            ->filterNot(static fn (AssigneeIdentity $identity): bool => $identity->type === Inbox::ASSIGNEE_TYPE)
+            ->map(static fn (AssigneeIdentity $identity) => ActorReference::fromStored($identity->type, $identity->id));
+    }
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -434,6 +455,16 @@ final class Task extends JournalModel implements
     }
 
     // ----------[ Relations ]----------
+
+    /**
+     * The task's assignment row, when anyone holds it.
+     *
+     * @return HasOne<AssignmentRecord, $this>
+     */
+    public function assignment(): HasOne
+    {
+        return $this->hasOne(AssignmentRecord::class, 'record_id')->where('record_type', self::linkType());
+    }
 
     /**
      * @return HasMany<TaskRun, $this>
