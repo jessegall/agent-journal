@@ -25,6 +25,11 @@ final readonly class SourceEdit
         return new self($node->getStartFilePos(), $node->getEndFilePos() + 1, $text);
     }
 
+    public static function between(int $start, int $end, string $text): self
+    {
+        return new self($start, $end, $text);
+    }
+
     public static function inserting(int $position, string $text): self
     {
         return new self($position, $position, $text);

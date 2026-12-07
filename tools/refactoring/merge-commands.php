@@ -94,6 +94,7 @@ final class CommandMergeFixer extends RefactoringTool
 
         foreach ($usedMerges as $retired => $merge) {
             $edits = [...$edits, ...$this->unusedImportEdits($file, $retired, $replaced)];
+            $edits = [...$edits, ...$this->docCommentEdits($file, $retired, $merge['replacement'])];
             $imports = [...$imports, $merge['replacement'], ...$merge['imports']];
         }
 
@@ -188,6 +189,30 @@ final class CommandMergeFixer extends RefactoringTool
             : $this->codeOf($file, $type), $union->types);
 
         return SourceEdit::replacing($union, implode('|', array_values(array_unique($types))));
+    }
+
+    /**
+     * The edits that write the replacement's short name for the retired one in the file's doc comments.
+     *
+     * @return list<SourceEdit>
+     */
+    private function docCommentEdits(ParsedFile $file, string $retired, string $replacement): array
+    {
+        $edits = [];
+        $pattern = '/\\b'.preg_quote(self::shortName($retired), '/').'\\b/';
+
+        preg_match_all('#/\*\*.*?\*/#s', $file->code, $comments, PREG_OFFSET_CAPTURE);
+
+        foreach ($comments[0] as [$comment, $commentStart]) {
+            preg_match_all($pattern, $comment, $names, PREG_OFFSET_CAPTURE);
+
+            foreach ($names[0] as [$name, $offset]) {
+                $start = $commentStart + $offset;
+                $edits[] = SourceEdit::between($start, $start + strlen($name), self::shortName($replacement));
+            }
+        }
+
+        return $edits;
     }
 
     private static function shortName(string $class): string

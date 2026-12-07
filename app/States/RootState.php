@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\States;
 
-use App\Agents\Commands\RecordNarration\RecordNarrationCommand;
+use App\Actors\ActorReference;
+use App\Agents\Commands\RecordActivity\RecordActivityCommand;
+use App\Agents\Enums\ActivityType;
 use App\Agents\Inputs\AgentNarrated;
 use App\Agents\Inputs\ContextCompacted;
 use App\Agents\Inputs\PromptSubmitted;
@@ -101,9 +103,11 @@ final class RootState extends AgentState implements BaseState, SubjectState, Uni
         return StateReplyDecision::delegate();
     }
 
-    public function onAgentNarrated(AgentNarrated $input): RecordNarrationCommand
+    public function onAgentNarrated(AgentNarrated $input): RecordActivityCommand
     {
-        return new RecordNarrationCommand($input->text);
+        $narrator = ActorReference::forAgent($input->hook->agentId);
+
+        return new RecordActivityCommand($narrator, ActivityType::Narrated, $input->text);
     }
 
     // ----------[ Events ]----------

@@ -7,6 +7,8 @@ namespace Tests\Commands\Agents;
 use App\Actors\ActorReference;
 use App\Agents\Commands\RecordActivity\RecordActivityCommand;
 use App\Agents\Enums\ActivityType;
+use App\Agents\Models\ActivityEntry;
+use App\Messages\Models\Message;
 use App\Resolvers\Agents\AgentResolver;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -28,8 +30,25 @@ final class RecordActivityTest extends TestCase
         $this->journal->asSystem(new RecordActivityCommand(ActorReference::of($writer), ActivityType::Posted, 'Chat'));
 
         $entry = AgentResolver::one($writer->id)->resolve()->activityEntries->sole();
-        $this->assertSame([ActivityType::Posted, 'Chat', $writer->id], [$entry->type, $entry->subject, $entry->actor_id]);
+        $this->assertSame(
+            [ActivityType::Posted, 'Chat', $writer->id],
+            [$entry->type, $entry->subject, $entry->actor_id],
+        );
         $this->assertSame(AgentResolver::one($writer->id)->resolve()->projectOwner()->projectId(), $entry->project_id);
+    }
+
+    public function test_a_narration_is_the_agents_activity_and_no_message(): void
+    {
+        $this->journal->owner()->agent('Writer');
+        $writer = $this->journal->agentCalled('Writer');
+
+        $this->journal->asSystem(
+            new RecordActivityCommand(ActorReference::of($writer), ActivityType::Narrated, 'Reading the brief.'),
+        );
+
+        $entry = ActivityEntry::query()->sole();
+        $this->assertSame([ActivityType::Narrated, $writer->id], [$entry->type, $entry->actor_id]);
+        $this->assertSame(0, Message::query()->count());
     }
 
     public function test_a_users_entry_belongs_to_no_project(): void
