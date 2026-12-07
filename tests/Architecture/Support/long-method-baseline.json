@@ -17,7 +17,6 @@
     "app/Assignments/Repositories/AssignmentRepository.php recordIdsFor": 1,
     "app/Assignments/Storage/AssignmentStorage.php releaseWhere": 1,
     "app/Assignments/Storage/AssignmentTransaction.php run": 1,
-    "app/Assignments/Support/AssignmentBatch.php checkedGroup": 1,
     "app/Bus/Classification/WrapperChildFact.php join": 1,
     "app/Bus/CommandGrammar.php problemWithProperties": 1,
     "app/Bus/CommandTargetAuthorizer.php authorize": 1,

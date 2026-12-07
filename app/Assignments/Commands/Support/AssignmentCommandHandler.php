@@ -10,18 +10,19 @@ use App\Actors\ActorReference;
 use App\Agents\Enums\AccessType;
 use App\Assignments\AdmittedAssignment;
 use App\Assignments\AssignmentGroup;
+use App\Assignments\AssignmentOutcome;
 use App\Assignments\Commands\AssignRecordForCleanup\AssignRecordForCleanupCommand;
 use App\Assignments\Contracts\AssigneeLockService;
 use App\Assignments\Contracts\AssignmentDestinationQuery;
 use App\Assignments\Contracts\AssignmentProviderRegistry;
 use App\Assignments\Contracts\AssignmentTransaction;
+use App\Assignments\Enums\AssignmentOutcomeType;
 use App\Assignments\Enums\AssignmentReason;
 use App\Assignments\Events\AssignmentsChanged;
 use App\Assignments\Exceptions\AssignmentConflict;
 use App\Assignments\Exceptions\AssignmentRootFinished;
 use App\Assignments\Policies\AssignmentPolicy;
 use App\Assignments\Storage\AssignmentStorage;
-use App\Assignments\Support\AssignmentBatch;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Projects\Contracts\ProjectJoinValidator;
@@ -50,7 +51,6 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
         private ProjectJoinValidator $edges,
         protected AssignmentTransaction $transaction,
         protected AssignmentStorage $store,
-        protected AssignmentBatch $batch,
     ) {}
 
     /**
@@ -162,9 +162,10 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
      */
     protected function checkedGroup(AssignmentGroup $records): array
     {
-        [$group, $finished] = $this->batch->checkedGroup($records);
+        $group = $records;
+        $finished = $this->finishedOf($group);
 
-        if ($this->batch->isFinished($group->root, $finished)) {
+        if (self::isFinished($group->root, $finished)) {
             $recovery = $this->providers->recordProvider($group->root->type)->finishedRecovery($group->root);
 
             throw AssignmentRootFinished::for($group->root, $recovery->getOrElse(null));
@@ -202,7 +203,7 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
         return $this->eachUnfinished(
             $group,
             $finished,
-            fn (RecordIdentity $record): AssignmentResult => $this->batch->giveTo($record, $holder),
+            fn (RecordIdentity $record): AssignmentResult => $this->givenTo($record, $holder),
         );
     }
 
@@ -213,7 +214,7 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
      */
     protected function groupCleared(AssignmentGroup $group, array $finished): AssignmentResult
     {
-        return $this->eachUnfinished($group, $finished, $this->batch->clear(...));
+        return $this->eachUnfinished($group, $finished, $this->cleared(...));
     }
 
     /**
@@ -274,10 +275,96 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
      */
     private function changeUnlessFinished(RecordIdentity $record, array $finished, Closure $change): AssignmentResult
     {
-        if ($this->batch->isFinished($record, $finished)) {
-            return $this->batch->skip($record);
+        if (self::isFinished($record, $finished)) {
+            return $this->skipped($record);
         }
 
         return $change($record);
+    }
+
+    /**
+     * The group's records that are finished, each checked under a key-share lock first.
+     *
+     * @return list<RecordIdentity>
+     */
+    private function finishedOf(AssignmentGroup $group): array
+    {
+        $byType = [];
+
+        foreach ($group->records as $record) {
+            $this->providers->assertRegistered($record->type);
+        }
+
+        foreach ($group->records as $record) {
+            $byType[$record->type][] = $this->providers->recordProvider($record->type)->requireAssignable($record);
+        }
+
+        $finished = [];
+
+        foreach ($byType as $type => $assignable) {
+            array_push($finished, ...$this->providers->recordProvider($type)->finishedRecords($assignable));
+        }
+
+        return $finished;
+    }
+
+    /**
+     * @param  list<RecordIdentity>  $finished
+     */
+    private static function isFinished(RecordIdentity $record, array $finished): bool
+    {
+        foreach ($finished as $over) {
+            if ($over->isSameAs($record)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Gives the record to the recipient: fills it when unheld, replaces another holder, leaves the same holder.
+     */
+    private function givenTo(RecordIdentity $record, AssigneeIdentity $recipient): AssignmentResult
+    {
+        $current = $this->store->lockCurrent($record);
+
+        if ($current->isEmpty()) {
+            $after = $this->store->assignIfUnassigned($record, $recipient);
+
+            return AssignmentResult::changed($record, null, $after);
+        }
+
+        $held = $current->get();
+
+        if ($held->holder()->isSameAs($recipient)) {
+            return AssignmentResult::unchanged($record, $held);
+        }
+
+        $after = $this->store->replace($held, $recipient);
+
+        return AssignmentResult::changed($record, $held, $after);
+    }
+
+    private function cleared(RecordIdentity $record): AssignmentResult
+    {
+        $current = $this->store->lockCurrent($record);
+
+        if ($current->isEmpty()) {
+            return AssignmentResult::unchanged($record, null);
+        }
+
+        $held = $current->get();
+        $this->store->remove($held);
+
+        return AssignmentResult::changed($record, $held, null);
+    }
+
+    private function skipped(RecordIdentity $record): AssignmentResult
+    {
+        $current = $this->store->lockCurrent($record)->getOrElse(null);
+        $outcome = new AssignmentOutcome($record, $current, AssignmentOutcomeType::SkippedFinished);
+
+        return new AssignmentResult([$outcome], []);
     }
 }
