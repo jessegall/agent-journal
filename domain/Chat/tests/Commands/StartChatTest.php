@@ -62,7 +62,7 @@ final class StartChatTest extends TestCase
         $inbox = Inbox::query()->findOrFail($first->id);
         $this->journal->assertMessageSent($inbox, 'Owner', 'Look at the plan.');
 
-        $this->assertSame($first, $this->journal->run($start, strtolower((string) Str::ulid()))->get());
+        $this->assertEquals($first, $this->journal->run($start, strtolower((string) Str::ulid()))->get());
         $this->journal->assertMessageSent($inbox, 'Owner', 'Look at the plan.', 2);
     }
 

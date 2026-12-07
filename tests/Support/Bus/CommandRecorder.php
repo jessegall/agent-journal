@@ -9,11 +9,13 @@ use App\Bus\CommandTargetAuthorizer;
 use App\Bus\Contracts\CommandEnd;
 use App\Bus\Contracts\RequestKey;
 use App\Support\CommandRegistry;
+use App\Support\Data\RecordIdentity;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\Reflector;
 use Closure;
 use Generator;
 use Illuminate\Contracts\Container\Container;
+use Illuminate\Database\Eloquent\Model;
 use PhpOption\Option;
 use Stringable;
 use Tests\Support\Bus\Exceptions\RecordedReplyRefused;
@@ -67,8 +69,8 @@ final class CommandRecorder implements CommandEnd
     }
 
     /**
-     * The reply each command of the class is given, which its handler could have returned; a Stringable reply to a
-     * handler that returns a string is given as that string.
+     * The reply each command of the class is given, which its handler could have returned: a record's identity for a
+     * handler that answers with a record, and a Stringable reply as a string for one that returns a string.
      *
      * @param  class-string  $command
      */
@@ -103,6 +105,10 @@ final class CommandRecorder implements CommandEnd
 
         // A handler that yields its answer declares its result only in its command's doc type, which PHPStan checks.
         if ($type->isNamedAs(Generator::class)) {
+            return $reply;
+        }
+
+        if ($reply instanceof RecordIdentity && $type->isNamed() && is_subclass_of($type->name(), Model::class)) {
             return $reply;
         }
 
