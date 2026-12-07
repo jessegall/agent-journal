@@ -6,9 +6,9 @@ namespace App\Shell\Commands\ReviseRuleProposal;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Processes\Policies\ProcessPolicy;
 use App\Shell\Data\ProposalReceipt;
 use App\Shell\Dtos\ProposedRule;
+use App\Shell\Policies\RuleProposalPolicy;
 use App\Shell\ShellCommand;
 
 /**
@@ -16,7 +16,7 @@ use App\Shell\ShellCommand;
  *
  * @extends ShellCommand<ProposalReceipt>
  */
-#[Authorize(ProcessPolicy::class, AccessType::Edit)]
+#[Authorize(RuleProposalPolicy::class, AccessType::Edit)]
 final readonly class ReviseRuleProposalCommand extends ShellCommand
 {
     public function __construct(

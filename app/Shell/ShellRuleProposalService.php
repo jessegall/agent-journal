@@ -63,7 +63,7 @@ final readonly class ShellRuleProposalService
         ProposedRule $proposed,
         ActorReference $author,
     ): RuleProposalRevision {
-        $proposal->assertRevisableAt($expectedRevision, $author);
+        $proposal->assertRevisableAt($expectedRevision);
 
         return $this->record($proposal, $proposed, $author);
     }

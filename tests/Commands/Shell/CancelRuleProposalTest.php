@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Shell;
 
+use App\Access\Exceptions\ActorNotAllowed;
 use App\Shell\Commands\CancelRuleProposal\CancelRuleProposalCommand;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
@@ -43,7 +44,7 @@ final class CancelRuleProposalTest extends TestCase
 
         $this->assertThrows(
             fn () => $this->journal->runAsAgentId('agent-2', new CancelRuleProposalCommand($receipt->proposalId)),
-            RuleProposalRefused::class,
+            ActorNotAllowed::class,
         );
         $this->journal->runAsAgentId('agent-1', new CancelRuleProposalCommand($receipt->proposalId));
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Shell;
 
+use App\Access\Exceptions\ActorNotAllowed;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
 use App\Shell\Commands\ProposeShellRule\ProposeShellRuleCommand;
 use App\Shell\Commands\ReviseRuleProposal\ReviseRuleProposalCommand;
@@ -43,7 +44,7 @@ final class ReviseRuleProposalTest extends TestCase
 
         $this->assertThrows(
             fn () => $this->revise('agent-2', $receipt->proposalId, 1),
-            RuleProposalRefused::class,
+            ActorNotAllowed::class,
         );
         $this->assertThrows(
             fn () => $this->revise('agent-1', $receipt->proposalId, 0),
