@@ -13,14 +13,12 @@ use App\Agents\Enums\AccessType;
 use App\Assignments\AssignmentRegistry;
 use App\Assignments\Contracts\AssigneeRepository as AssigneeResolverContract;
 use App\Assignments\Contracts\AssignmentProviderRegistry;
-use App\Assignments\Contracts\AssignmentQuery as AssignmentQueryContract;
 use App\Assignments\Contracts\AssignmentRegistration;
 use App\Assignments\Contracts\AssignmentRepository as AssignmentResolverContract;
 use App\Assignments\Contracts\AssignmentStorage as AssignmentStorageContract;
 use App\Assignments\Contracts\AssignmentTransaction as AssignmentTransactionContract;
 use App\Assignments\Policies\AssignmentPolicy;
 use App\Assignments\Repositories\AssignmentRepository;
-use App\Assignments\Storage\AssignmentQuery;
 use App\Assignments\Storage\AssignmentStorage;
 use App\Assignments\Storage\AssignmentTransaction;
 use App\Providers\Concerns\LoadsCoreRoutes;
@@ -84,7 +82,6 @@ final class AssignmentsServiceProvider extends ServiceProvider
     {
         $this->app->scoped(AssignmentResolverContract::class, AssignmentRepository::class);
         $this->app->scoped(AssigneeResolverContract::class, ActorNameReader::class);
-        $this->app->scoped(AssignmentQueryContract::class, AssignmentQuery::class);
     }
 
     private function checkRecordModels(): void

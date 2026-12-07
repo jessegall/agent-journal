@@ -6,9 +6,10 @@ namespace Domain\Tasks\Repositories;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\AssigneeRepository;
-use App\Assignments\Contracts\AssignmentQuery;
 use App\Assignments\Contracts\AssignmentRepository;
 use App\Assignments\Contracts\AssignmentTransaction;
+use App\Assignments\Contracts\SharedHolderQuery;
+use App\Records\Models\AssignmentRecord;
 use App\Shell\Enums\ReadView;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Resolver\Attributes\Resolver;
@@ -50,7 +51,7 @@ final readonly class TaskRepository implements TaskResolverContract
         private CurrentActor $actors,
         private AssigneeRepository $assignees,
         private TaskExecutionReader $executions,
-        private AssignmentQuery $assignments,
+        private SharedHolderQuery $sharedHolders,
         private TaskVisibility $visibility,
         private AssignmentTransaction $transaction,
         private AssignmentRepository $heldAssignments,
@@ -160,7 +161,7 @@ final readonly class TaskRepository implements TaskResolverContract
      */
     private function unassignedListed(string|null $search, array $states): ScopedRecordSelection
     {
-        $assignedIds = $this->assignments->assignedIds(TaskType::linkType());
+        $assignedIds = AssignmentRecord::query()->assignedRecordIds(TaskType::linkType());
 
         return $this->task->listedOutside($assignedIds, $search, $states);
     }
@@ -173,7 +174,12 @@ final readonly class TaskRepository implements TaskResolverContract
      */
     private function listedHeldBy(AssigneeIdentity $holder, string|null $search, array $states): ScopedRecordSelection
     {
-        $heldIds = $this->assignments->heldIds(TaskType::linkType(), $holder);
+        $sharedWith = $this->sharedHolders->sharedWith($holder);
+        $heldIds = AssignmentRecord::query()
+            ->acrossSignIns()
+            ->recordIds()
+            ->withRecordType(TaskType::linkType())
+            ->heldOrShared($holder, $sharedWith);
 
         return $this->task->listedAmong($heldIds, $search, $states);
     }
