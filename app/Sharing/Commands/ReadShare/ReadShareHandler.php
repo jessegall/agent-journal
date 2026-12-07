@@ -9,7 +9,6 @@ use App\Bus\CurrentTransaction;
 use App\Records\Contracts\ShareBudget as ShareBudgetContract;
 use App\Records\Enums\ShareRelationType;
 use App\Records\Exceptions\ShareBudgetExceeded;
-use App\Resolvers\Sharing\ShareMemberResolver;
 use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\ShareAuditType;
@@ -50,8 +49,6 @@ final readonly class ReadShareHandler extends SharingCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private ShareMemberResolver $member,
 
         #[Resolver]
         private ShareResolver $share,
@@ -112,7 +109,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
             $relation = $this->records->relation($from->type, $hop->relation);
 
             if ($relation->type !== ShareRelationType::Linked
-                || ! $this->member->isApprovedOverLiveLink($share, $from, $hop->target)->resolve()
+                || ! $share->isApprovedOverLiveLink($from, $hop->target)
                 || ! $this->records->provider($hop->target->type)->canDisclose($hop->target)
             ) {
                 return false;
@@ -162,7 +159,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
     {
         $cards = [];
 
-        foreach ($this->member->approvedTargetsFrom($share, $target)->resolve() as $type => $targets) {
+        foreach ($share->approvedTargetsFrom($target) as $type => $targets) {
             if (! $this->records->has($type)) {
                 continue;
             }

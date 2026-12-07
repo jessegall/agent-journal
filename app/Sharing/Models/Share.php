@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Sharing\Models;
 
+use App\Records\Models\Link;
+use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
@@ -333,6 +336,70 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
         return $this->share_gateway_configuration_id;
     }
 
+    // ----------[ Members ]----------
+
+    /**
+     * The members approved under the share's current scope, oldest first.
+     *
+     * @return Collection<int, ShareMember>
+     */
+    public function approvedMembers(): Collection
+    {
+        return $this->currentMembers()->oldestFirst()->get();
+    }
+
+    /**
+     * The links of the members approved under the share's current scope.
+     *
+     * @return list<string>
+     */
+    public function approvedLinkIds(): array
+    {
+        return array_values(array_map(strval(...), $this->currentMembers()->pluck('link_id')->all()));
+    }
+
+    /**
+     * Whether a member approved under the current scope joins the source to the target over a link that still exists.
+     */
+    public function isApprovedOverLiveLink(RecordIdentity $source, RecordIdentity $target): bool
+    {
+        $linkIds = $this->currentMembers()->fromSource($source)->targeting($target)->limit(1)->pluck('link_id')->all();
+
+        return $linkIds !== [] && Link::query()->whereKey($linkIds)->exists();
+    }
+
+    /**
+     * The targets the approved members reach from the source, grouped by type.
+     *
+     * @return array<string, list<RecordIdentity>>
+     */
+    public function approvedTargetsFrom(RecordIdentity $source): array
+    {
+        $grouped = [];
+
+        foreach ($this->currentMembers()->fromSource($source)->get(['target_type', 'target_id']) as $member) {
+            $grouped[$member->target_type][] = $member->target;
+        }
+
+        return $grouped;
+    }
+
+    /**
+     * @return HasMany<ShareMember, $this>
+     */
+    public function members(): HasMany
+    {
+        return $this->hasMany(ShareMember::class);
+    }
+
+    /**
+     * @return HasMany<ShareMember, $this>
+     */
+    private function currentMembers(): HasMany
+    {
+        return $this->members()->where('scope_version', $this->scope_version)->stillApproved();
+    }
+
     // ----------[ Accessors ]----------
 
     /**
@@ -458,6 +525,18 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The live shares in which a member approved under the current scope targets the record.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function approvingMember(Builder $query, RecordIdentity $record): void
+    {
+        $query->liveNow()->whereHas('members', static fn (Builder $member) => $member->targeting($record)->stillApproved()
+            ->whereColumn('share_members.scope_version', 'shares.scope_version'));
+    }
 
     /**
      * @param  Builder<self>  $query

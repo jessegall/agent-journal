@@ -85,6 +85,16 @@ class ShareResolver extends ModelResolver
     }
 
     /**
+     * Whether a live share approves a member that targets the record.
+     *
+     * @return ShareResolver<bool>
+     */
+    protected static function scopeIsApprovedMember(RecordIdentity $record): self
+    {
+        return self::reading(static fn (JournalBuilder $query) => $query->approvingMember($record)->exists());
+    }
+
+    /**
      * The newest live, unexpired share of the root, if it has one.
      *
      * @return ScopedRecordSelection<Share>
