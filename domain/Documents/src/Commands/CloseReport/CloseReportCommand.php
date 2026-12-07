@@ -6,6 +6,7 @@ namespace Domain\Documents\Commands\CloseReport;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Support\RecordReference;
 use Domain\Documents\DocumentCommand;
 use Domain\Documents\Models\Document;
@@ -18,6 +19,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  *
  * @extends DocumentCommand<null>
  */
+#[HandledBy(CloseReportHandler::class)]
 #[Authorize(ReportPolicy::class, AccessType::Edit)]
 final readonly class CloseReportCommand extends DocumentCommand
 {

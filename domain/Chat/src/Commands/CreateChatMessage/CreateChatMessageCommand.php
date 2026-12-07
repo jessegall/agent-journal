@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\CreateChatMessage;
 
 use App\Actors\ActorReference;
+use App\Bus\Attributes\HandledBy;
 use App\Records\Contracts\AuthoredModel;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Contracts\Identifiable;
@@ -17,6 +18,7 @@ use Domain\Chat\Enums\ChatMessageType;
  *
  * @extends ChatCommand<RecordIdentity>
  */
+#[HandledBy(CreateChatMessageHandler::class)]
 final readonly class CreateChatMessageCommand extends ChatCommand
 {
     public function __construct(

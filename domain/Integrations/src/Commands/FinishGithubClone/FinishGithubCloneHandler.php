@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Integrations\Commands\FinishGithubClone;
 
 use App\Bus\Attributes\Atomic;
+use App\Bus\Attributes\RunContext;
+use App\Bus\Enums\CommandEntry;
 use App\Projects\Commands\ConnectProjectFolder\ConnectProjectFolderCommand;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
@@ -23,6 +25,7 @@ use Generator;
 // ----------[ Attributes ]----------
 
 #[Atomic]
+#[RunContext(CommandEntry::DriverWorker, 'repository clone')]
 
 final readonly class FinishGithubCloneHandler extends IntegrationCommandHandler
 {

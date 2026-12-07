@@ -6,7 +6,6 @@ namespace App\Bus;
 
 use App\Bus\Contracts\CommandRefusal;
 use App\Bus\Contracts\Refusals\RefusalMapper as RefusalMapperContract;
-use App\Bus\Contracts\Refusals\RefusalRecovery;
 use App\Bus\Dtos\MappedRefusal;
 use App\Bus\Exceptions\ApiFailedUnexpectedly;
 use App\Processes\Data\RecoveryCall;
@@ -35,7 +34,7 @@ final readonly class RefusalMapper implements RefusalMapperContract
      */
     public function refusal(Throwable $failure, string $subject, string $correlationId): MappedRefusal
     {
-        $recovery = $failure instanceof RefusalRecovery ? $failure->recovery() : null;
+        $recovery = new OptionalRefusalRecovery($failure)->recovery();
 
         return match (true) {
             $failure instanceof CodedRefusal => self::codedRefusalOf($failure, $recovery),

@@ -6,6 +6,7 @@ namespace Domain\Reminders\Commands\CreateReminder;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Support\Data\RecordIdentity;
 use Domain\Reminders\Models\Reminder;
 use Domain\Reminders\Policies\ReminderPolicy;
@@ -20,6 +21,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  *
  * @extends ReminderCommand<RecordIdentity>
  */
+#[HandledBy(CreateReminderHandler::class)]
 #[Authorize(ReminderPolicy::class, AccessType::Create)]
 final readonly class CreateReminderCommand extends ReminderCommand
 {

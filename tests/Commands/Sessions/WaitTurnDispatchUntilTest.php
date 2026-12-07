@@ -29,7 +29,11 @@ final class WaitTurnDispatchUntilTest extends TestCase
         $session = AgentResolver::one($agent->id)->resolve()->liveSession ?? $this->fail('No session.');
         $request = TurnRequest::forSession($session, 'Go on.', []);
         TurnDispatch::create($request);
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn dispatch claim', new ClaimTurnDispatchCommand());
+        $this->journal->runAtTrustedEntry(
+            CommandEntry::DriverWorker,
+            'turn dispatch claim',
+            new ClaimTurnDispatchCommand(),
+        );
 
         $this->journal->asSystem(new WaitTurnDispatchUntilCommand($request->id));
 

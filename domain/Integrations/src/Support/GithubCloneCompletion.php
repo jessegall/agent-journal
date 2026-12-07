@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Integrations\Support;
 
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use App\Bus\Routines\Exceptions\RoutineActionWaiting;
 use App\Projects\Contracts\ProjectCheckoutStore;
 use App\Projects\Contracts\Work\StackTransaction;
@@ -44,7 +43,7 @@ final readonly class GithubCloneCompletion
         }
 
         $command = $this->commandFor($import, $run);
-        $this->commands->runAsJournal(CommandEntry::DriverWorker, 'repository clone', $command);
+        $this->commands->run($command);
     }
 
     private function commandFor(GithubImport $import, string $run): FailGithubCloneCommand|FinishGithubCloneCommand

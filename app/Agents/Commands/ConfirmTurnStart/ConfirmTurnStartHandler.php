@@ -7,13 +7,16 @@ namespace App\Agents\Commands\ConfirmTurnStart;
 use App\Agents\AgentContainerHandoff;
 use App\Agents\Jobs\WatchTurn;
 use App\Agents\Models\AgentSession;
+use App\Bus\Attributes\RunContext;
 use App\Bus\Contracts\CommandHandler;
+use App\Bus\Enums\CommandEntry;
 use App\Bus\Results\AfterCommit;
 use App\Bus\Routines\RoutineCommandScope;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
 use Generator;
 
+#[RunContext(CommandEntry::DriverWorker, 'confirm reserved turn')]
 final readonly class ConfirmTurnStartHandler implements CommandHandler
 {
     public function __construct(

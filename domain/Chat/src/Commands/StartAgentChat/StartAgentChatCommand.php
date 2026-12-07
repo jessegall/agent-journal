@@ -7,6 +7,7 @@ namespace Domain\Chat\Commands\StartAgentChat;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Support\Data\RecordIdentity;
@@ -19,6 +20,7 @@ use Domain\Chat\Dtos\StartAgentChatInput;
  *
  * @extends ChatCommand<RecordIdentity>
  */
+#[HandledBy(StartAgentChatHandler::class)]
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
 #[Authorize(AgentPolicy::class, AccessType::Create)]

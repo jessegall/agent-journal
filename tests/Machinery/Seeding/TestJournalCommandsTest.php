@@ -86,7 +86,7 @@ final class TestJournalCommandsTest extends TestCase
     {
         $this->journal->owner();
 
-        $this->journal->runAsJournal(CommandEntry::HostControl, 'inbox install', new InstallInboxesCommand());
+        $this->journal->runAtTrustedEntry(CommandEntry::HostControl, 'inbox install', new InstallInboxesCommand());
 
         $this->assertTrue(InboxResolver::named(Inbox::MAIN)->optional()->resolve()->get()->exists);
         $this->assertSame($this->journal->ownerUser()->id, $this->app->make(CurrentActor::class)->actor()->id);
@@ -128,7 +128,7 @@ final class TestJournalCommandsTest extends TestCase
         $this->journal->owner();
 
         $this->assertThrows(
-            fn () => $this->journal->runAsJournal(
+            fn () => $this->journal->runAtTrustedEntry(
                 CommandEntry::ShareGateway,
                 'inbox install',
                 new InstallInboxesCommand(),

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\HideLeftInboxNotifications;
 
+use App\Bus\Attributes\RunContext;
+use App\Bus\Enums\CommandEntry;
 use App\Notifications\Contracts\NotificationService as NotificationServiceContract;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Attributes\Bind;
@@ -20,6 +22,10 @@ use Illuminate\Database\Eloquent\Model;
 // ----------[ Scopes ]----------
 
 #[Scoped(Question::class, [new InboxScope(), new PredicateScope('targetedTo', new Bind('recipient'))])]
+
+// ----------[ Attributes ]----------
+
+#[RunContext(CommandEntry::EngineCleanup, 'left inbox')]
 
 final readonly class HideLeftInboxNotificationsHandler extends QuestionCommandHandler
 {

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\RecordProjectExportPath;
 
+use App\Bus\Attributes\RunContext;
 use App\Bus\Contracts\CommandHandler;
+use App\Bus\Enums\CommandEntry;
 use App\Projects\Exceptions\FolderReportRefused;
 use App\Projects\Models\ProjectExportAttempt;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
@@ -15,6 +17,10 @@ use App\Support\Resolver\Attributes\Scoped;
 // ----------[ Scopes ]----------
 
 #[Scoped(ProjectExportAttempt::class, [new WaitingCodeScope('codeDigest')])]
+
+// ----------[ Attributes ]----------
+
+#[RunContext(CommandEntry::FolderReport, 'folder report')]
 
 final readonly class RecordProjectExportPathHandler implements CommandHandler
 {

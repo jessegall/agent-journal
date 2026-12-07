@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand as InstallInboxes;
 use Illuminate\Console\Command;
 
@@ -17,7 +16,7 @@ final class InstallInboxesCommand extends Command
 
     public function handle(JournalCommandDispatcher $dispatchers): int
     {
-        $dispatchers->runAsJournal(CommandEntry::HostControl, 'inbox install', new InstallInboxes());
+        $dispatchers->run(new InstallInboxes());
 
         return self::SUCCESS;
     }

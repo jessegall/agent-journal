@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Commands\StartGithubClone;
 
 use App\Bus\Attributes\CommandEntryAttribute;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Enums\CommandEntry;
 use Domain\Integrations\IntegrationCommand;
 
@@ -13,6 +14,7 @@ use Domain\Integrations\IntegrationCommand;
  *
  * @extends IntegrationCommand<null>
  */
+#[HandledBy(StartGithubCloneHandler::class)]
 #[CommandEntryAttribute(CommandEntry::DriverWorker)]
 final readonly class StartGithubCloneCommand extends IntegrationCommand
 {

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommandDispatcher;
 use App\Processes\Commands\ReconcileLostRuns\ReconcileLostRunsCommand;
 use Illuminate\Console\Command;
@@ -20,11 +19,7 @@ final class ProcessReconcileCommand extends Command
 
     public function handle(JournalCommandDispatcher $dispatchers): int
     {
-        $lost = $dispatchers->runAsJournal(
-            CommandEntry::HostControl,
-            'process reconcile',
-            new ReconcileLostRunsCommand(),
-        )->get();
+        $lost = $dispatchers->run(new ReconcileLostRunsCommand())->get();
 
         $this->line("{$lost} runs marked lost.");
 

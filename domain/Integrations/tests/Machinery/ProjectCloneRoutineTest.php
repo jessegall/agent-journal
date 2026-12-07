@@ -186,7 +186,7 @@ final class ProjectCloneRoutineTest extends TestCase
         $access = $this->app->make(GithubCloneAccess::class);
         $digest = $access->digest($import->id, $generation);
         $command = new StartGithubCloneCommand($import->id, $digest, $generation);
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'repository clone', $command);
+        $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'repository clone', $command);
 
         return $import->refresh();
     }

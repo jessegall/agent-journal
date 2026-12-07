@@ -6,6 +6,7 @@ namespace Tests\Fixtures\Modules\Notes\Commands\LimitNote;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Command;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Tests\Fixtures\Modules\Notes\Policies\NoteWorkPolicy;
@@ -15,6 +16,7 @@ use Tests\Fixtures\Modules\Notes\Policies\NoteWorkPolicy;
  *
  * @extends Command<int>
  */
+#[HandledBy(LimitNoteHandler::class)]
 #[Authorize(NoteWorkPolicy::class, AccessType::Edit)]
 final readonly class LimitNoteCommand extends Command
 {

@@ -9,6 +9,7 @@ use App\Assignments\AssignmentCommand;
 use App\Assignments\AssignmentGroup;
 use App\Assignments\Policies\AssignmentPolicy;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Support\Assign\AssigneeIdentity;
@@ -22,6 +23,7 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends AssignmentCommand<AssignmentResult>
  */
+#[HandledBy(ReassignHandler::class)]
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
 #[Authorize(AssignmentPolicy::class, AccessType::Edit)]

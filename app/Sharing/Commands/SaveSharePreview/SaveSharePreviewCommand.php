@@ -6,6 +6,7 @@ namespace App\Sharing\Commands\SaveSharePreview;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Sharing\Policies\SharingPolicy;
 use App\Sharing\SharingCommand;
 use App\Sharing\Support\SavedSharePreview;
@@ -19,6 +20,7 @@ use PhpOption\Option;
  *
  * @extends SharingCommand<SavedSharePreview>
  */
+#[HandledBy(SaveSharePreviewHandler::class)]
 #[Authorize(SharingPolicy::class, AccessType::CreateShares)]
 final readonly class SaveSharePreviewCommand extends SharingCommand
 {

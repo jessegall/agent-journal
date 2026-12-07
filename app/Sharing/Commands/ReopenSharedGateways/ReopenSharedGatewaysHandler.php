@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\ReopenSharedGateways;
 
+use App\Bus\Attributes\RunContext;
+use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\GatewayOperationType;
@@ -20,6 +22,10 @@ use Illuminate\Support\Collection;
 // ----------[ Scopes ]----------
 
 #[Scoped(ShareGatewayConfiguration::class, new PredicateScope('reopenBatch'))]
+
+// ----------[ Attributes ]----------
+
+#[RunContext(CommandEntry::ShareGateway, 'sharing supervisor')]
 
 /**
  * Holds the gateways for the new run, then, under each configuration's lock, requests an open of every configuration

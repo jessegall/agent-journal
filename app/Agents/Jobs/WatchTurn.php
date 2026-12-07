@@ -6,7 +6,6 @@ namespace App\Agents\Jobs;
 
 use App\Agents\Commands\WatchTurn\WatchTurnCommand;
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;
@@ -27,11 +26,7 @@ final class WatchTurn implements ShouldQueueAfterCommit
 
     public function handle(JournalCommandDispatcher $commands, Dispatcher $jobs): void
     {
-        $isRunning = $commands->runAsJournal(
-            CommandEntry::DriverWorker,
-            'turn watch',
-            new WatchTurnCommand($this->sessionId, $this->turnId),
-        )->get();
+        $isRunning = $commands->run(new WatchTurnCommand($this->sessionId, $this->turnId))->get();
 
         if ($isRunning) {
             $jobs->dispatch(new self($this->sessionId, $this->turnId)->delay(self::SECOND_INTERVAL));

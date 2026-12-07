@@ -6,6 +6,7 @@ namespace App\Shell\Commands\ImportRuleProposals;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Processes\Policies\ProcessPolicy;
 use App\Shell\Data\ImportedProposalReceipt;
 use App\Shell\ShellCommand;
@@ -16,6 +17,7 @@ use App\Shell\ShellCommand;
  *
  * @extends ShellCommand<ImportedProposalReceipt>
  */
+#[HandledBy(ImportRuleProposalsHandler::class)]
 #[Authorize(ProcessPolicy::class, AccessType::Create)]
 final readonly class ImportRuleProposalsCommand extends ShellCommand
 {

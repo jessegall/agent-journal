@@ -9,8 +9,10 @@ use App\Accounts\Commands\SubmitSignInCode\SubmitSignInCodeCommand;
 use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Models\Account;
 use App\Bus\Attributes\Atomic;
+use App\Bus\Attributes\RunContext;
 use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
+use App\Bus\Enums\CommandEntry;
 use App\Drivers\DriverKey;
 use App\Drivers\Scenario\ScenarioDriver;
 use App\Resolvers\Accounts\AccountResolver;
@@ -27,6 +29,7 @@ use Illuminate\Support\Collection;
 // ----------[ Attributes ]----------
 
 #[Atomic]
+#[RunContext(CommandEntry::HostControl, 'scenario account')]
 
 /**
  * Signs the scenario driver in once, so a replay has an account to start on.

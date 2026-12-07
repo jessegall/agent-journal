@@ -33,12 +33,16 @@ final class BindAgentContainerTest extends TestCase
 
     private function bind(TurnRequest $request): void
     {
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new ReserveContainerStartCommand($request->sessionId, $request->id, hash('sha256', 'descriptor')));
+        $this->journal->runAtTrustedEntry(
+            CommandEntry::DriverWorker,
+            'turn start',
+            new ReserveContainerStartCommand($request->sessionId, $request->id, hash('sha256', 'descriptor')),
+        );
         $first = new BindAgentContainerCommand($request->sessionId, $request->id, 'first-container');
         $other = new BindAgentContainerCommand($request->sessionId, $request->id, 'other-container');
 
-        $this->assertTrue($this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', $first)->get());
-        $this->assertTrue($this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', $first)->get());
-        $this->assertFalse($this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', $other)->get());
+        $this->assertTrue($this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'turn start', $first)->get());
+        $this->assertTrue($this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'turn start', $first)->get());
+        $this->assertFalse($this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'turn start', $other)->get());
     }
 }

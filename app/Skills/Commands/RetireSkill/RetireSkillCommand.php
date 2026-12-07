@@ -6,6 +6,7 @@ namespace App\Skills\Commands\RetireSkill;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Policies\SkillPolicy;
 use App\Skills\SkillCommand;
@@ -15,6 +16,7 @@ use App\Skills\SkillCommand;
  *
  * @extends SkillCommand<SkillRevisionResult>
  */
+#[HandledBy(RetireSkillHandler::class)]
 #[Authorize(SkillPolicy::class, AccessType::RetireSkills)]
 final readonly class RetireSkillCommand extends SkillCommand
 {

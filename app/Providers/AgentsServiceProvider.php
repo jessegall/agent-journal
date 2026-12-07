@@ -37,7 +37,6 @@ use App\Agents\TurnStartService;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignmentRegistration;
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use App\Bus\Routines\Jobs\RoutineTicker;
 use App\Bus\Routines\RoutineQueue;
 use App\Bus\Routines\RoutineRegistry;
@@ -159,7 +158,9 @@ final class AgentsServiceProvider extends ServiceProvider
     private function scheduleActivityPruning(Schedule $schedule, RoutineQueue $routines): void
     {
         $schedule->call(fn (AccountSignInService $signIns) => $signIns->queuePending())->everyMinute();
-        $schedule->call(fn (JournalCommandDispatcher $commands) => $commands->runAsJournal(CommandEntry::DriverWorker, 'turn watch', new WatchUnwatchedTurnsCommand()))->everyMinute();
+        $schedule->call(
+            fn (JournalCommandDispatcher $commands) => $commands->run(new WatchUnwatchedTurnsCommand()),
+        )->everyMinute();
         $schedule->call(fn (AgentStopService $stops) => $stops->queueDeparting())->everyMinute();
         $schedule->call(fn (ActivityRetention $pruning) => $pruning->prune())->hourly();
 

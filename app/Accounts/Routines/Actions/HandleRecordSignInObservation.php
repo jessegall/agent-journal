@@ -10,7 +10,6 @@ use App\Accounts\Routines\Data\SignInProgress;
 use App\Accounts\Routines\SignInContainerPreparation;
 use App\Accounts\SignInAttemptLock;
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 
@@ -45,7 +44,7 @@ final readonly class HandleRecordSignInObservation
         }
 
         $command = new WatchSignInCommand($attempt->id, null, $observed);
-        $this->bus->runAsJournal(CommandEntry::DriverWorker, 'sign-in watch', $command);
+        $this->bus->run($command);
 
         return $attempt->refresh()->progress;
     }

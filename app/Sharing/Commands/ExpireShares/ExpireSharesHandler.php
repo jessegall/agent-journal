@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\ExpireShares;
 
+use App\Bus\Attributes\RunContext;
+use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Models\Share;
@@ -18,6 +20,10 @@ use Illuminate\Database\Eloquent\Collection;
 // ----------[ Scopes ]----------
 
 #[Scoped(Share::class, new PredicateScope('expiryBatch'))]
+
+// ----------[ Attributes ]----------
+
+#[RunContext(CommandEntry::ShareGateway, 'sharing supervisor')]
 
 /**
  * Ends a batch of the shares past their deadline, and answers how many it ended and whether more wait.

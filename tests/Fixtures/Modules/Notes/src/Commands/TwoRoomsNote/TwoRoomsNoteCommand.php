@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Commands\TwoRoomsNote;
 
+use App\Actors\ActorReference;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
-use App\Actors\ActorReference;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Command;
 use Tests\Fixtures\Modules\Notes\Policies\NoteWorkPolicy;
 
@@ -15,6 +16,7 @@ use Tests\Fixtures\Modules\Notes\Policies\NoteWorkPolicy;
  *
  * @extends Command<list<int>>
  */
+#[HandledBy(TwoRoomsNoteHandler::class)]
 #[Authorize(NoteWorkPolicy::class, AccessType::Create)]
 final readonly class TwoRoomsNoteCommand extends Command
 {

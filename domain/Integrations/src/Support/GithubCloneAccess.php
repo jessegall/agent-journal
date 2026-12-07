@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Integrations\Support;
 
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
 use App\Projects\Contracts\ProjectCloneAccess;
 use App\Projects\Data\CloneProgressData;
@@ -51,7 +50,7 @@ final readonly class GithubCloneAccess implements ProjectCloneAccess
     {
         if ($this->isActive($operationId, $generation)) {
             $command = new RecordGithubCloneProgressCommand($operationId, $progress);
-            $this->commands->runAsJournal(CommandEntry::DriverWorker, 'repository clone', $command);
+            $this->commands->run($command);
         }
     }
 

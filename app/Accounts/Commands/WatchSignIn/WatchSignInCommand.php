@@ -7,6 +7,7 @@ namespace App\Accounts\Commands\WatchSignIn;
 use App\Accounts\AccountCommand;
 use App\Accounts\Routines\SignInObservation;
 use App\Bus\Attributes\CommandEntryAttribute;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Enums\CommandEntry;
 
 /**
@@ -14,6 +15,7 @@ use App\Bus\Enums\CommandEntry;
  *
  * @extends AccountCommand<bool>
  */
+#[HandledBy(WatchSignInHandler::class)]
 #[CommandEntryAttribute(CommandEntry::DriverWorker)]
 final readonly class WatchSignInCommand extends AccountCommand
 {

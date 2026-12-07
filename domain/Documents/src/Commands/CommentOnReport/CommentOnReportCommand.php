@@ -6,12 +6,14 @@ namespace Domain\Documents\Commands\CommentOnReport;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use Domain\Comments\Policies\CommentPolicy;
 use Domain\Documents\DocumentCommand;
 
 /**
  * @extends DocumentCommand<string>
  */
+#[HandledBy(CommentOnReportHandler::class)]
 #[Authorize(CommentPolicy::class, AccessType::Create)]
 final readonly class CommentOnReportCommand extends DocumentCommand
 {

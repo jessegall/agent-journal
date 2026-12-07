@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use App\Drivers\DriverService;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\EndAgentSession\EndAgentSessionCommand;
@@ -57,10 +56,6 @@ final readonly class AgentStopService
 
         $this->drivers->get($session->driver_key)->stop($session);
 
-        $this->commands->runAsJournal(
-            CommandEntry::DriverWorker,
-            'end agent session',
-            new EndAgentSessionCommand($sessionId),
-        );
+        $this->commands->run(new EndAgentSessionCommand($sessionId));
     }
 }

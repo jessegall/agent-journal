@@ -36,8 +36,8 @@ final readonly class SwitchSettingGroupHandler implements CommandHandler
         $value = $this->storedValueOf($switch);
 
         return yield from Child::result(new ReviseSettingsCommand(
-            $owner,
             SettingTarget::Group,
+            $owner,
             $group->key,
             $command->expectedRevision,
             $value,

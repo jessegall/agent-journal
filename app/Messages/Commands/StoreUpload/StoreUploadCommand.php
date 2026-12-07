@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Messages\Commands\StoreUpload;
 
+use App\Bus\Attributes\HandledBy;
 use App\Messages\Dtos\IncomingFile;
 use App\Messages\MessageCommand;
 use App\Support\Data\RecordIdentity;
@@ -14,6 +15,7 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends MessageCommand<RecordIdentity>
  */
+#[HandledBy(StoreUploadHandler::class)]
 final readonly class StoreUploadCommand extends MessageCommand
 {
     public function __construct(public IncomingFile $file) {}

@@ -38,7 +38,7 @@ final class NotifyParentOfStopTest extends TestCase
         $session = $this->journal->sessionOf('Reader');
         $notice = new NotifyParentOfStopCommand($lead->id, $reader->id, $session->id);
 
-        $messageId = $this->journal->runAsJournal(CommandEntry::DriverWorker, self::TRUSTED_ENTRY, $notice)->get();
+        $messageId = $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, self::TRUSTED_ENTRY, $notice)->get();
 
         $message = Message::query()->findOrFail($messageId->id);
         $inbox = $this->journal->inboxes()->defaultOf(ActorReference::of($lead));

@@ -197,7 +197,7 @@ final class AgentContainerRoutineTest extends TestCase
     {
         $bind = new BindAgentContainerCommand($request->sessionId, $request->id, AgentContainerRecording::CONTAINER);
         $claim = new ClaimContainerStartCommand($request->sessionId, $request->id, AgentContainerRecording::CONTAINER);
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn preparation', $bind);
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn preparation', $claim);
+        $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'turn preparation', $bind);
+        $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'turn preparation', $claim);
     }
 }

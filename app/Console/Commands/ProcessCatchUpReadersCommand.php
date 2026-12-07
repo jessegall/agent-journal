@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommandDispatcher;
 use App\Processes\Commands\ReadMissedOutputChunks\ReadMissedOutputChunksCommand;
 use Illuminate\Console\Command;
@@ -21,11 +20,7 @@ final class ProcessCatchUpReadersCommand extends Command
 
     public function handle(JournalCommandDispatcher $dispatchers): int
     {
-        $looked = $dispatchers->runAsJournal(
-            CommandEntry::HostControl,
-            'process catch-up readers',
-            new ReadMissedOutputChunksCommand(),
-        )->get();
+        $looked = $dispatchers->run(new ReadMissedOutputChunksCommand())->get();
 
         $this->line("{$looked} written parts read on.");
 

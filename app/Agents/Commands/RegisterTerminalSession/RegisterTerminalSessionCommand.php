@@ -7,6 +7,7 @@ namespace App\Agents\Commands\RegisterTerminalSession;
 use App\Agents\AgentCommand;
 use App\Agents\Data\TerminalRegistration;
 use App\Bus\Attributes\CommandEntryAttribute;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Enums\CommandEntry;
 use App\Projects\Dtos\ProjectOwner;
@@ -18,6 +19,7 @@ use App\Projects\ProjectTarget;
  *
  * @extends AgentCommand<TerminalRegistration>
  */
+#[HandledBy(RegisterTerminalSessionHandler::class)]
 #[ReadsOneSnapshot]
 #[CommandEntryAttribute(CommandEntry::TerminalLink)]
 final readonly class RegisterTerminalSessionCommand extends AgentCommand implements ProjectTarget

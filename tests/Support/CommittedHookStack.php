@@ -16,7 +16,6 @@ use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentStackRecord;
 use App\Agents\SignedCall;
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use App\Drivers\Hooks\DriverCapability;
 use App\Drivers\Hooks\DriverReplyShape;
 use App\Drivers\Hooks\Enums\RewriteSupport;
@@ -97,7 +96,7 @@ trait CommittedHookStack
 
         if ($agent->default_inbox_id === null) {
             $provision = new ProvisionActorInboxCommand($actor, $agent->name);
-            $this->app->make(JournalCommandDispatcher::class)->runAsJournal(CommandEntry::Application, 'hook stack', $provision);
+            $this->app->make(JournalCommandDispatcher::class)->run($provision);
             $agent->refresh();
         }
 

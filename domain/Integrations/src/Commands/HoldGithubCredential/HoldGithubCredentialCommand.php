@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Commands\HoldGithubCredential;
 
 use App\Actors\ActorReference;
+use App\Bus\Attributes\HandledBy;
 use App\Support\Data\RecordIdentity;
 use Domain\Integrations\Dtos\VerifiedCredential;
 use Domain\Integrations\IntegrationCommand;
@@ -15,6 +16,7 @@ use Domain\Integrations\IntegrationCommand;
  *
  * @extends IntegrationCommand<RecordIdentity>
  */
+#[HandledBy(HoldGithubCredentialHandler::class)]
 final readonly class HoldGithubCredentialCommand extends IntegrationCommand
 {
     public function __construct(public ActorReference $owner, public VerifiedCredential $credential) {}

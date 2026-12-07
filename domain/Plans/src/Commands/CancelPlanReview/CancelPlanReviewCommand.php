@@ -6,6 +6,7 @@ namespace Domain\Plans\Commands\CancelPlanReview;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use Domain\Plans\PlanCommand;
 use Domain\Plans\Policies\PlanPolicy;
 
@@ -14,6 +15,7 @@ use Domain\Plans\Policies\PlanPolicy;
  *
  * @extends PlanCommand<null>
  */
+#[HandledBy(CancelPlanReviewHandler::class)]
 #[Authorize(PlanPolicy::class, AccessType::Edit)]
 final readonly class CancelPlanReviewCommand extends PlanCommand
 {

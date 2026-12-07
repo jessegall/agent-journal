@@ -7,7 +7,6 @@ namespace Domain\Tasks\Listeners;
 use App\Bus\Contracts\Events\Listener;
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Contracts\ResultReceiptGate;
-use App\Bus\Enums\CommandEntry;
 use App\Processes\Data\SegmentProjection;
 use App\Processes\Events\RunChanged;
 use App\Support\Resolver\Attributes\Bind;
@@ -88,10 +87,6 @@ final readonly class BindTaskCheckResult implements Listener
 
         $result = $found->get();
 
-        $this->journal->runAsJournal(
-            CommandEntry::Application,
-            self::ENTRY,
-            new BindTaskCheckCommand($result->receiptId),
-        );
+        $this->journal->run(new BindTaskCheckCommand($result->receiptId));
     }
 }

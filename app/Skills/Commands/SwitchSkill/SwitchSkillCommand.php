@@ -6,6 +6,7 @@ namespace App\Skills\Commands\SwitchSkill;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Skills\Enums\SkillSwitch;
 use App\Skills\Policies\SkillPolicy;
 use App\Skills\SkillCommand;
@@ -15,6 +16,7 @@ use App\Skills\SkillCommand;
  *
  * @extends SkillCommand<null>
  */
+#[HandledBy(SwitchSkillHandler::class)]
 #[Authorize(SkillPolicy::class, AccessType::EditSkills)]
 final readonly class SwitchSkillCommand extends SkillCommand
 {

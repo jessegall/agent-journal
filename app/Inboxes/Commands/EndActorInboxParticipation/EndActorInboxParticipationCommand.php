@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Inboxes\Commands\EndActorInboxParticipation;
 
 use App\Actors\ActorReference;
+use App\Bus\Attributes\HandledBy;
 use App\Inboxes\InboxCommand;
 
 /**
@@ -12,6 +13,7 @@ use App\Inboxes\InboxCommand;
  *
  * @extends InboxCommand<null>
  */
+#[HandledBy(EndActorInboxParticipationHandler::class)]
 final readonly class EndActorInboxParticipationCommand extends InboxCommand
 {
     public function __construct(public ActorReference $actor) {}

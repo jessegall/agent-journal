@@ -7,10 +7,9 @@ namespace App\Console\Commands;
 use App\Access\Commands\EnsureInstallationOwner\EnsureInstallationOwnerCommand;
 use App\Access\Data\InstallationOwnerResult;
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
+use App\Console\Support\ConsoleInputStream;
 use Illuminate\Console\Command;
 use Illuminate\Container\Attributes\Config;
-use Symfony\Component\Console\Input\StreamableInputInterface;
 
 /**
  * Makes the owner account the installation's settings name, or sets its password, with the password read from the
@@ -49,19 +48,16 @@ final class ProvisionOwnerCommand extends Command
      */
     private function readPassword(): string
     {
-        $stream = $this->input instanceof StreamableInputInterface ? $this->input->getStream() : null;
-        $input = (string) stream_get_contents($stream ?? STDIN);
+        $stream = new ConsoleInputStream($this->input)->stream();
+        $input = (string) stream_get_contents($stream);
 
         return rtrim($input, "\r\n");
     }
 
     private function provisionOwner(JournalCommandDispatcher $commands, string $email, string $password): int
     {
-        $provisioned = $commands->runAsJournal(
-            CommandEntry::HostControl,
-            'installation owner',
-            new EnsureInstallationOwnerCommand($email, $password, (string) $this->option('name')),
-        )->get();
+        $command = new EnsureInstallationOwnerCommand($email, $password, (string) $this->option('name'));
+        $provisioned = $commands->run($command)->get();
 
         if ($this->wasOwnerCreated($provisioned)) {
             $this->info("Created the owner account {$email}.");

@@ -90,14 +90,14 @@ final class ReviseSettingsTest extends TestCase
     {
         $key = $this->reviews->retryLimit->key();
 
-        return new ReviseSettingsCommand('Reviews', SettingTarget::Setting, $key, $revision, $value);
+        return new ReviseSettingsCommand(SettingTarget::Setting, 'Reviews', $key, $revision, $value);
     }
 
     private function switchOff(int $revision): ReviseSettingsCommand
     {
         $key = $this->reviews->review->key;
 
-        return new ReviseSettingsCommand('Reviews', SettingTarget::Group, $key, $revision, EncodedValue::of(false));
+        return new ReviseSettingsCommand(SettingTarget::Group, 'Reviews', $key, $revision, EncodedValue::of(false));
     }
 
     private function assertOutcome(SettingsOutcome $outcome, int $revision, SettingsChange $change): void

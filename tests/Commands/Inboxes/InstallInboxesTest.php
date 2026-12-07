@@ -41,14 +41,18 @@ final class InstallInboxesTest extends TestCase
         $main = InboxResolver::named(Inbox::MAIN)->optional()->resolve()->get()->id;
         $this->journal->owner()->agent('Planner');
 
-        $this->journal->runAsJournal(CommandEntry::Application, 'inbox membership', new JoinInboxCommand($main, $this->journal->actorCalled('Planner')));
+        $this->journal->runAtTrustedEntry(
+            CommandEntry::Application,
+            'inbox membership',
+            new JoinInboxCommand($main, $this->journal->actorCalled('Planner')),
+        );
 
         $this->assertSame($main, InboxResolver::named(Inbox::MAIN)->optional()->resolve()->get()->id);
     }
 
     private function install(): void
     {
-        $this->journal->runAsJournal(CommandEntry::HostControl, self::TRUSTED_ENTRY, new InstallInboxesCommand());
+        $this->journal->runAtTrustedEntry(CommandEntry::HostControl, self::TRUSTED_ENTRY, new InstallInboxesCommand());
     }
 
     /**

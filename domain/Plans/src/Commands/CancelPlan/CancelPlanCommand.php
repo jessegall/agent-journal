@@ -6,6 +6,7 @@ namespace Domain\Plans\Commands\CancelPlan;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\PlanCommand;
@@ -19,6 +20,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  *
  * @extends PlanCommand<null>
  */
+#[HandledBy(CancelPlanHandler::class)]
 #[Authorize(PlanPolicy::class, AccessType::Edit)]
 final readonly class CancelPlanCommand extends PlanCommand
 {

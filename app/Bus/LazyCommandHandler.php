@@ -6,11 +6,17 @@ namespace App\Bus;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\Contracts\Command;
+use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\ContinuesGracefully;
+use App\Bus\Exceptions\CommandDeclarationInvalid;
+use App\Bus\Pipes\CheckCommandHandler;
 use App\Bus\Results\HandlerResult;
 use App\Bus\Results\ResultFrameFactory;
+use App\Domains\DependedDomainCheck;
+use App\Support\CommandRegistry;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Contracts\Identifiable;
+use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\LoadUsageLog;
 use App\Support\Resolver\ResolverContext;
@@ -32,7 +38,11 @@ final readonly class LazyCommandHandler
     /**
      * @param  class-string  $handler
      */
-    public function __construct(private Container $container, private string $handler) {}
+    public function __construct(
+        private Container $container,
+        private ReflectorFactory $reflectors,
+        private string $handler,
+    ) {}
 
     /**
      * @param  Command<mixed>  $command
@@ -56,6 +66,16 @@ final readonly class LazyCommandHandler
     {
         $readers = ResolverFactory::readersFor($this->handler, $context);
         $handler = $this->container->makeWith($this->handler, $readers);
+        $handler = $this->resolveHandler($command, $handler);
+        $handlerClass = $handler::class;
+
+        if ($this->cameFromFactory($handler)) {
+            if (! $this->container->make(DependedDomainCheck::class)->isRunnable($handlerClass)) {
+                return None::create();
+            }
+
+            $readers = $this->readersOn($handler, $context);
+        }
 
         // Resolved here, not in the bus: the frames' child commands run through the bus again.
         $frame = $this->container->make(ResultFrameFactory::class)->forHandler($handler);
@@ -65,7 +85,7 @@ final readonly class LazyCommandHandler
         // A handler that continues gracefully is not run without a record it must find: it answers nothing.
         if ($missing->isDefined()) {
             $skipped = [
-                'handler' => $this->handler,
+                'handler' => $handlerClass,
                 'record' => $missing->get(),
             ];
 
@@ -74,12 +94,70 @@ final readonly class LazyCommandHandler
             return HandlerResult::drive($frame, null);
         }
 
-        $this->container->make(CommandAuthorizer::class)->authorizeRecord($command, $this->handler, $readers);
-        $returned = $handler->handle($command);
+        $this->container->make(CommandAuthorizer::class)->authorizeRecord($command, $handlerClass, $readers);
+        $handle = $this->reflectors->make($handler)->method('handle');
+        $returned = $handle->invokeOn($handler, $command);
         $result = HandlerResult::drive($frame, $returned);
-        $this->container->make(LoadUsageLog::class)->record($this->handler, $readers);
+        $this->container->make(LoadUsageLog::class)->record($handlerClass, $readers);
 
         return self::resultOf($result);
+    }
+
+    /** @return array<string, Resolver<mixed>> */
+    private function readersOn(object $handler, ResolverContext $context): array
+    {
+        $readers = ResolverFactory::readersFor($handler::class, $context);
+        $type = $this->reflectors->make($handler);
+
+        foreach (array_keys($readers) as $name) {
+            $reader = $type->property($name)->readFrom($handler);
+
+            if (! $this->isResolver($reader)) {
+                throw CommandDeclarationInvalid::for($handler::class, "its factory did not supply the {$name} resolver");
+            }
+
+            $readers[$name] = $reader;
+        }
+
+        return $readers;
+    }
+
+    /** @phpstan-assert-if-true Resolver<mixed> $reader */
+    private function isResolver(mixed $reader): bool
+    {
+        return $reader instanceof Resolver;
+    }
+
+    /** @param Command<mixed> $command */
+    private function resolveHandler(Command $command, object $handler): object
+    {
+        $type = $this->reflectors->make($this->handler);
+
+        if ($type->hasPublicInstanceMethod('handle')) {
+            return $handler;
+        }
+
+        $resolved = $type->method('__invoke')->invokeOn($handler);
+
+        if (! $this->isCommandHandler($resolved)) {
+            throw CommandDeclarationInvalid::for($this->handler, 'its invocation did not return a handler');
+        }
+
+        $authorize = $this->container->make(CommandRegistry::class)->authorizeOf($command::class);
+        $this->container->make(CheckCommandHandler::class)->checkHandler($command::class, $resolved::class, $authorize);
+
+        return $resolved;
+    }
+
+    private function cameFromFactory(object $handler): bool
+    {
+        return $handler::class !== $this->handler;
+    }
+
+    /** @phpstan-assert-if-true CommandHandler $handler */
+    private function isCommandHandler(mixed $handler): bool
+    {
+        return $handler instanceof CommandHandler;
     }
 
     /**
@@ -111,7 +189,7 @@ final readonly class LazyCommandHandler
             return None::create();
         }
 
-        return ResolverFactory::missingRecordOf($this->handler, $readers);
+        return ResolverFactory::missingRecordOf($handler::class, $readers);
     }
 
     /** @phpstan-assert-if-true Option<*> $result */

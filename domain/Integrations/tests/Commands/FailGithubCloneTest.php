@@ -24,7 +24,11 @@ final class FailGithubCloneTest extends TestCase
         $integrations = $this->journal->owner()->fixtures(IntegrationFixtureBuilder::class)->githubAccount('Owner');
         $import = $integrations->githubImport('Owner', 'octo-owner/shop', 'one-clone-credential');
 
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'repository clone', new FailGithubCloneCommand($import->id, 'clone_failed'));
+        $this->journal->runAtTrustedEntry(
+            CommandEntry::DriverWorker,
+            'repository clone',
+            new FailGithubCloneCommand($import->id, 'clone_failed'),
+        );
 
         $import->refresh();
         $this->assertSame([GithubImportStatus::Failed, 'clone_failed', null], [$import->status, $import->failure, $import->credential_digest]);

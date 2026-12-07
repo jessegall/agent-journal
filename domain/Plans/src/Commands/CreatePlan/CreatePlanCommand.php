@@ -6,6 +6,7 @@ namespace Domain\Plans\Commands\CreatePlan;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Data\Attributes\Rules\OneLine;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
@@ -22,6 +23,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  *
  * @extends PlanCommand<RecordIdentity>
  */
+#[HandledBy(CreatePlanHandler::class)]
 #[Authorize(PlanPolicy::class, AccessType::Create)]
 final readonly class CreatePlanCommand extends PlanCommand implements ProjectTarget
 {

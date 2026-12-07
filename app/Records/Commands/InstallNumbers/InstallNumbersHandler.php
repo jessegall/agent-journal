@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Records\Commands\InstallNumbers;
 
+use App\Bus\Attributes\RunContext;
 use App\Bus\Contracts\CommandHandler;
+use App\Bus\Enums\CommandEntry;
 use App\Records\Models\GlobalGroup;
 use App\Resolvers\Records\GlobalGroupResolver;
 use App\Support\Resolver\Attributes\Optional;
@@ -19,6 +21,7 @@ use PhpOption\Option;
 /**
  * Creates the journal's global number group unless it exists.
  */
+#[RunContext(CommandEntry::HostControl, 'number install')]
 final readonly class InstallNumbersHandler implements CommandHandler
 {
     /**

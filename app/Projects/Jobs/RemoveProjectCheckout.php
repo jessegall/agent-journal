@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Projects\Jobs;
 
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use App\Projects\Commands\SettleWorktreeRemoval\SettleWorktreeRemovalCommand;
 use App\Projects\Data\WorktreeReceiptData;
 use App\Projects\Project\ProjectWorktreeService;
@@ -59,6 +58,6 @@ final class RemoveProjectCheckout implements ShouldQueueAfterCommit
             $receipt->diagnostic,
         );
 
-        $commands->runAsJournal(CommandEntry::DriverWorker, 'worktree removal', $command);
+        $commands->run($command);
     }
 }

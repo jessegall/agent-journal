@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Bus\Attributes\HandledBy;
 use App\Support\CommandRegistry;
 use App\Support\Data\RecordIdentity;
 use App\Support\Files\Contracts\FileService;
@@ -239,7 +240,18 @@ final class CommandTypesCommand extends Command
         $differing = [];
 
         foreach ($registry->handlerMap() as $command => $handler) {
-            $isWritten = $this->writeResultOf($files, $command, $handler, (bool) $this->option('check'));
+            $declaration = HandledBy::declarationOf($handler);
+
+            if ($declaration->isEmpty()) {
+                continue;
+            }
+
+            $isWritten = $this->writeResultOf(
+                $files,
+                $command,
+                $declaration->get()->name(),
+                (bool) $this->option('check'),
+            );
 
             if ($isWritten) {
                 $differing[] = $command;

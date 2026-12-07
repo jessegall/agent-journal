@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\ReadShare;
 
 use App\Bus\Attributes\CommandEntryAttribute;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Enums\CommandEntry;
 use App\Sharing\SharingCommand;
@@ -17,6 +18,7 @@ use App\Sharing\Support\SharedPage;
  *
  * @extends SharingCommand<SharedPage>
  */
+#[HandledBy(ReadShareHandler::class)]
 #[ReadsOneSnapshot]
 #[CommandEntryAttribute(CommandEntry::ShareGateway)]
 final readonly class ReadShareCommand extends SharingCommand

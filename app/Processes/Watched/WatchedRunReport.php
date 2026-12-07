@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Watched;
 
-use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommandDispatcher;
 use App\Docker\Dtos\ExecState;
 use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
@@ -72,19 +71,15 @@ final class WatchedRunReport
         $chunk = base64_encode($bytes);
         $offset = Option::fromArraysValue($this->offsets, $stream->value)->getOrElse(0);
 
-        $this->offsets[$stream->value] = $this->commands->runAsJournal(
-            CommandEntry::Application,
-            self::ENTRY,
-            new RecordRunChunkCommand(
-                $this->runId,
-                node: $this->segment->node,
-                attempt: $this->segment->attempt,
-                operation: $this->segment->operation,
-                stream: $stream,
-                offset: $offset,
-                bytes: $chunk,
-            ),
-        )->get();
+        $this->offsets[$stream->value] = $this->commands->run(new RecordRunChunkCommand(
+            $this->runId,
+            node: $this->segment->node,
+            attempt: $this->segment->attempt,
+            operation: $this->segment->operation,
+            stream: $stream,
+            offset: $offset,
+            bytes: $chunk,
+        ))->get();
     }
 
     public function heartbeat(): void
@@ -171,10 +166,6 @@ final class WatchedRunReport
     {
         $batch = RunEventBatch::from(['events' => $events])->toJson();
 
-        $this->commands->runAsJournal(
-            CommandEntry::Application,
-            self::ENTRY,
-            new RecordRunEventsCommand($this->runId, $batch),
-        );
+        $this->commands->run(new RecordRunEventsCommand($this->runId, $batch));
     }
 }

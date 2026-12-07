@@ -1,0 +1,17 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Fixtures\HandledBy;
+
+use App\Bus\Attributes\HandledBy;
+use App\Bus\Command;
+use stdClass;
+
+final readonly class MissingAttributeCommand extends Command {}
+
+#[HandledBy(MissingHandler::class)]
+final readonly class MissingClassCommand extends Command {}
+
+#[HandledBy(stdClass::class)]
+final readonly class DeclaredHandlerCommand extends Command {}

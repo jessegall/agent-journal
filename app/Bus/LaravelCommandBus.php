@@ -12,6 +12,7 @@ use App\Bus\Effects\CurrentEffectStack;
 use App\Bus\Exceptions\CommandNotRegistered;
 use App\States\Engine\Enums\CommandOriginStatus;
 use App\Support\CommandRegistry;
+use App\Support\Reflection\Contracts\ReflectorFactory;
 use Closure;
 use Illuminate\Bus\Dispatcher;
 use Illuminate\Contracts\Container\Container;
@@ -55,7 +56,8 @@ final readonly class LaravelCommandBus implements CommandBus, GuardedCommandBus
             throw CommandNotRegistered::for($command::class);
         }
 
-        $handler = new LazyCommandHandler($this->container, $this->registry->handlerOf($command::class));
+        $reflectors = $this->container->make(ReflectorFactory::class);
+        $handler = new LazyCommandHandler($this->container, $reflectors, $this->registry->handlerOf($command::class));
         $result = $this->dispatcher->dispatchSync($command, $handler);
 
         return self::optionOf($result);

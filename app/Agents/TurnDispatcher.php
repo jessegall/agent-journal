@@ -8,7 +8,6 @@ use App\Agents\Commands\ClaimTurnDispatch\ClaimTurnDispatchCommand;
 use App\Agents\Commands\ReleaseTurnDispatchClaims\ReleaseTurnDispatchClaimsCommand;
 use App\Agents\Data\TurnDispatchClaim;
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use App\Support\Time\Contracts\MonotonicClock;
 use App\Support\Time\Contracts\Sleeper;
 use App\Support\WorkerHeartbeat;
@@ -63,11 +62,7 @@ final class TurnDispatcher
      */
     public function run(): void
     {
-        $this->commands->runAsJournal(
-            CommandEntry::DriverWorker,
-            'turn dispatch claims release',
-            new ReleaseTurnDispatchClaimsCommand($this->settings->mostStarting()),
-        );
+        $this->commands->run(new ReleaseTurnDispatchClaimsCommand($this->settings->mostStarting()));
 
         while (! $this->isStopping || $this->children !== []) {
             $this->heartbeat->record();
@@ -120,11 +115,7 @@ final class TurnDispatcher
     private function claimNextDue(): Option
     {
         try {
-            return $this->commands->runAsJournal(
-                CommandEntry::DriverWorker,
-                'turn dispatch claim',
-                new ClaimTurnDispatchCommand(),
-            );
+            return $this->commands->run(new ClaimTurnDispatchCommand());
         } catch (Throwable $failure) {
             report($failure);
 

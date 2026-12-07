@@ -6,7 +6,6 @@ namespace App\Bus;
 
 use App\Bus\Contracts\Events\DurableListener;
 use App\Bus\Dtos\TransactionSetup;
-use App\Bus\Enums\CommandEntry;
 use App\Bus\Exceptions\FactFieldsMissing;
 use App\Records\Enums\FactDeliveryStatus;
 use App\Records\Models\PendingFactDelivery;
@@ -22,11 +21,6 @@ use Throwable;
  */
 final readonly class PendingFactDeliverer
 {
-    /**
-     * The trusted entry a delivery's commands run under: an area grants it the policies those commands use.
-     */
-    public const string TRUSTED_ENTRY = 'fact delivery';
-
     /**
      * @param  PendingFactDeliveryResolver<PendingFactDelivery>  $delivery
      */
@@ -122,7 +116,7 @@ final readonly class PendingFactDeliverer
         $event = $this->codecs->forKey($delivery->fact_type)->decode($values, $delivery->fact_version);
 
         foreach ($listener->handle($event) as $command) {
-            $this->journal->runAsJournal(CommandEntry::Application, self::TRUSTED_ENTRY, $command);
+            $this->journal->run($command);
         }
     }
 

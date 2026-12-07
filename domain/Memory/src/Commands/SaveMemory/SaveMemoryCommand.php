@@ -6,6 +6,7 @@ namespace Domain\Memory\Commands\SaveMemory;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Support\Data\RecordIdentity;
 use Domain\Memory\Enums\MemoryWeightLimit;
 use Domain\Memory\MemoryCommand;
@@ -20,6 +21,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  *
  * @extends MemoryCommand<RecordIdentity>
  */
+#[HandledBy(SaveMemoryHandler::class)]
 #[Authorize(MemoryPolicy::class, AccessType::Create)]
 final readonly class SaveMemoryCommand extends MemoryCommand
 {

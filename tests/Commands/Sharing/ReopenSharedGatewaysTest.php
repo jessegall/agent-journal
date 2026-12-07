@@ -52,7 +52,7 @@ final class ReopenSharedGatewaysTest extends SharingTestCase
 
     private function reopen(): int
     {
-        return $this->journal->runAsJournal(
+        return $this->journal->runAtTrustedEntry(
             CommandEntry::ShareGateway,
             self::TRUSTED_ENTRY,
             new ReopenSharedGatewaysCommand((string) Str::ulid()),

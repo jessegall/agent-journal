@@ -6,6 +6,7 @@ namespace Tests\Fixtures\Bus\Layouts\Commands\CheckLayout;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Command;
 use Tests\Fixtures\Bus\Policies\FixturePolicy;
 
@@ -14,6 +15,7 @@ use Tests\Fixtures\Bus\Policies\FixturePolicy;
  *
  * @extends Command<mixed>
  */
+#[HandledBy(CheckLayoutHandler::class)]
 #[Authorize(FixturePolicy::class, AccessType::Edit)]
 final readonly class CheckLayoutCommand extends Command
 {

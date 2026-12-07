@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Bus\Contracts;
 
-use App\Bus\Enums\CommandEntry;
 use PhpOption\Option;
 
 /**
@@ -19,5 +18,5 @@ interface JournalCommandDispatcher
      * @param  Command<TResult>  $command
      * @return Option<TResult>
      */
-    public function runAsJournal(CommandEntry $entry, string $trustedEntry, Command $command): Option;
+    public function run(Command $command): Option;
 }

@@ -53,8 +53,8 @@ final readonly class SetSettingHandler implements CommandHandler
         $owner = $this->registry->ownerOf($setting)->owner;
 
         return yield from Child::result(new ReviseSettingsCommand(
-            $owner,
             SettingTarget::Setting,
+            $owner,
             $setting->key(),
             $command->expectedRevision,
             $encoded,

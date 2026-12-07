@@ -7,6 +7,7 @@ namespace App\Access\Commands\EnsureInstallationOwner;
 use App\Access\AccessCommand;
 use App\Access\Data\InstallationOwnerResult;
 use App\Bus\Attributes\CommandEntryAttribute;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Enums\CommandEntry;
 use SensitiveParameter;
@@ -18,6 +19,7 @@ use SensitiveParameter;
  *
  * @extends AccessCommand<InstallationOwnerResult>
  */
+#[HandledBy(EnsureInstallationOwnerHandler::class)]
 #[ReadsOneSnapshot]
 #[CommandEntryAttribute(CommandEntry::HostControl)]
 final readonly class EnsureInstallationOwnerCommand extends AccessCommand

@@ -73,6 +73,10 @@ final class SettleProjectFolderTest extends TestCase
 
     private function settle(ProjectFolderReceiptData $receipt): void
     {
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'folder preparation', new SettleProjectFolderCommand($receipt));
+        $this->journal->runAtTrustedEntry(
+            CommandEntry::DriverWorker,
+            'folder preparation',
+            new SettleProjectFolderCommand($receipt),
+        );
     }
 }

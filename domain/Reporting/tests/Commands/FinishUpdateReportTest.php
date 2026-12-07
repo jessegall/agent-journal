@@ -12,6 +12,7 @@ use Domain\Reporting\ReportingDomain;
 use Domain\Reporting\Tests\Fixtures\ReporterFixtureBuilder;
 use Domain\Reporting\Tests\TestCase;
 use Illuminate\Support\Str;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 
@@ -55,10 +56,15 @@ final class FinishUpdateReportTest extends TestCase
 
     private function finish(string $reportId, string $author): void
     {
-        $this->journal->runAsJournal(
+        $this->journal->runAtTrustedEntry(
             CommandEntry::Application,
             ReportingDomain::JOURNAL_ENTRY,
             new FinishUpdateReportCommand($reportId, $this->journal->actorCalled($author)),
         );
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\FailGithubClone;
 
+use App\Bus\Attributes\RunContext;
+use App\Bus\Enums\CommandEntry;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
@@ -16,6 +18,10 @@ use Domain\Integrations\Resolvers\GithubImportResolver;
 // ----------[ Scopes ]----------
 
 #[Scoped(GithubImport::class, new PredicateScope('acrossActors'))]
+
+// ----------[ Attributes ]----------
+
+#[RunContext(CommandEntry::DriverWorker, 'repository clone')]
 
 final readonly class FailGithubCloneHandler extends IntegrationCommandHandler
 {

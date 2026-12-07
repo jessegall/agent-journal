@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Scripts\Jobs;
 
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Scripts\Commands\StopIdleScriptEditor\StopIdleScriptEditorCommand;
@@ -34,11 +33,7 @@ final class StopIdleScriptEditor implements ShouldQueueAfterCommit
 
     public function handle(JournalCommandDispatcher $journal): void
     {
-        $journal->runAsJournal(
-            CommandEntry::DriverWorker,
-            'idle script editor',
-            new StopIdleScriptEditorCommand($this->agentId, $this->bindingId, $this->generation),
-        );
+        $journal->run(new StopIdleScriptEditorCommand($this->agentId, $this->bindingId, $this->generation));
     }
 
     public static function recoverMissed(ServerClock $clock, Dispatcher $jobs): void

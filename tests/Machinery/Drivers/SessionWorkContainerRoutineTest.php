@@ -98,7 +98,7 @@ final class SessionWorkContainerRoutineTest extends TestCase
     {
         $this->journal->asOwner(new StopAgentCommand($session->agent_id));
         $this->journal->withSessionDriverLock($session, function () use ($session): void {
-            $this->journal->runAsJournal(
+            $this->journal->runAtTrustedEntry(
                 CommandEntry::DriverWorker,
                 'finish session stop',
                 new EndAgentSessionCommand($session->id),

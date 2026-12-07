@@ -8,7 +8,6 @@ use App\Agents\Events\AgentStopped;
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
 use App\Bus\Contracts\RequestKey;
-use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommandDispatcher;
 use App\Messages\Commands\NotifyParentOfStop\NotifyParentOfStopCommand;
 
@@ -29,10 +28,6 @@ final readonly class NotifyParentOfAgentStop implements Listener
 
         $notice = new NotifyParentOfStopCommand($event->parentAgentId, $event->agentId, $event->sessionId);
 
-        $this->keys->forChild("agent-stopped-{$event->stopId}", fn () => $this->commands->runAsJournal(
-            CommandEntry::DriverWorker,
-            'child stopped',
-            $notice,
-        ));
+        $this->keys->forChild("agent-stopped-{$event->stopId}", fn () => $this->commands->run($notice));
     }
 }

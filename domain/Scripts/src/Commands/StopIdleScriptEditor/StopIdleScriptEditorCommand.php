@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Domain\Scripts\Commands\StopIdleScriptEditor;
 
 use App\Bus\Attributes\CommandEntryAttribute;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Enums\CommandEntry;
 use Domain\Scripts\ScriptCommand;
 
 /**
  * @extends ScriptCommand<null>
  */
+#[HandledBy(StopIdleScriptEditorHandler::class)]
 #[CommandEntryAttribute(CommandEntry::DriverWorker)]
 final readonly class StopIdleScriptEditorCommand extends ScriptCommand
 {

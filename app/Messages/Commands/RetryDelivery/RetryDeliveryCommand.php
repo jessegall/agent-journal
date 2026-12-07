@@ -6,6 +6,7 @@ namespace App\Messages\Commands\RetryDelivery;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Inboxes\Policies\InboxPolicy;
 use App\Messages\MessageCommand;
 
@@ -15,6 +16,7 @@ use App\Messages\MessageCommand;
  *
  * @extends MessageCommand<null>
  */
+#[HandledBy(RetryDeliveryHandler::class)]
 #[Authorize(InboxPolicy::class, AccessType::SendMessages)]
 final readonly class RetryDeliveryCommand extends MessageCommand
 {

@@ -8,7 +8,9 @@ use App\Actors\ActorStore;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\JournalCommandDispatcher as JournalCommandsContract;
+use App\Bus\Dtos\TrustedChild;
 use App\Bus\Enums\CommandEntry;
+use App\Bus\Exceptions\CommandDeclarationInvalid;
 use App\Support\CommandRegistry;
 use PhpOption\Option;
 
@@ -31,17 +33,43 @@ final readonly class JournalCommandDispatcher implements JournalCommandsContract
     }
 
     /**
-     * Runs the command through its entry as the journal itself, under the named trusted entry.
+     * Runs trusted work under the handler's declared context.
      *
      * @template TResult
      *
      * @param  Command<TResult>  $command
      * @return Option<TResult>
      */
-    public function runAsJournal(CommandEntry $entry, string $trustedEntry, Command $command): Option
+    public function run(Command $command): Option
+    {
+        $context = $this->registry->runContextOf($command::class)->getOrThrow(
+            CommandDeclarationInvalid::for($command::class, 'its handler declares no RunContext'),
+        );
+
+        return $this->runInContext($command, $context->entry, $context->reason);
+    }
+
+    /**
+     * @template TResult
+     *
+     * @param  Command<TResult>  $command
+     * @return Option<TResult>
+     */
+    public function runTrustedChild(Command $command, TrustedChild $trusted): Option
+    {
+        return $this->runInContext($command, $trusted->entry, $trusted->reason);
+    }
+
+    /**
+     * @template TResult
+     *
+     * @param  Command<TResult>  $command
+     * @return Option<TResult>
+     */
+    private function runInContext(Command $command, CommandEntry $entry, string $reason): Option
     {
         $dispatcher = $this->for($entry);
 
-        return $this->actors->actAsSystem($trustedEntry, fn () => $dispatcher->run($command));
+        return $this->actors->actAsSystem($reason, fn () => $dispatcher->run($command));
     }
 }

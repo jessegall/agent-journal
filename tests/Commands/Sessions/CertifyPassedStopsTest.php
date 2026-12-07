@@ -58,7 +58,7 @@ final class CertifyPassedStopsTest extends TestCase
     {
         $this->app->make(EngineAccess::class)->withinCleanup(
             CertifyPassedStopsCommand::CLEANUP_SCOPE,
-            fn () => $this->journal->runAsJournal(
+            fn () => $this->journal->runAtTrustedEntry(
                 CommandEntry::EngineCleanup,
                 self::TRUSTED_ENTRY,
                 new CertifyPassedStopsCommand(),

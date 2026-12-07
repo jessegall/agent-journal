@@ -34,13 +34,21 @@ final class ClaimContainerStartTest extends TestCase
 
     private function claim(TurnRequest $request): void
     {
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new ReserveContainerStartCommand($request->sessionId, $request->id, hash('sha256', 'descriptor')));
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new BindAgentContainerCommand($request->sessionId, $request->id, 'first-container'));
+        $this->journal->runAtTrustedEntry(
+            CommandEntry::DriverWorker,
+            'turn start',
+            new ReserveContainerStartCommand($request->sessionId, $request->id, hash('sha256', 'descriptor')),
+        );
+        $this->journal->runAtTrustedEntry(
+            CommandEntry::DriverWorker,
+            'turn start',
+            new BindAgentContainerCommand($request->sessionId, $request->id, 'first-container'),
+        );
         $claim = new ClaimContainerStartCommand($request->sessionId, $request->id, 'first-container');
         $other = new ClaimContainerStartCommand($request->sessionId, $request->id, 'other-container');
 
-        $this->assertFalse($this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', $other)->get());
-        $this->assertTrue($this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', $claim)->get());
-        $this->assertFalse($this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', $claim)->get());
+        $this->assertFalse($this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'turn start', $other)->get());
+        $this->assertTrue($this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'turn start', $claim)->get());
+        $this->assertFalse($this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'turn start', $claim)->get());
     }
 }

@@ -49,6 +49,10 @@ final class ClaimTurnDispatchTest extends TestCase
      */
     private function claim(): Option
     {
-        return $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn dispatch claim', new ClaimTurnDispatchCommand());
+        return $this->journal->runAtTrustedEntry(
+            CommandEntry::DriverWorker,
+            'turn dispatch claim',
+            new ClaimTurnDispatchCommand(),
+        );
     }
 }

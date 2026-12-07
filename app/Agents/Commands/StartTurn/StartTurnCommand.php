@@ -6,6 +6,7 @@ namespace App\Agents\Commands\StartTurn;
 
 use App\Agents\AgentCommand;
 use App\Bus\Attributes\CommandEntryAttribute;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Enums\CommandEntry;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\TurnAdmission;
@@ -17,6 +18,7 @@ use App\Sessions\Enums\TurnAdmission;
  *
  * @extends AgentCommand<TurnAdmission>
  */
+#[HandledBy(StartTurnHandler::class)]
 #[CommandEntryAttribute(CommandEntry::DriverWorker)]
 final readonly class StartTurnCommand extends AgentCommand
 {

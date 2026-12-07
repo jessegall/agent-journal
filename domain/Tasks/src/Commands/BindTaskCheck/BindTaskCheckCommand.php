@@ -6,6 +6,7 @@ namespace Domain\Tasks\Commands\BindTaskCheck;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\TaskCommand;
 
@@ -15,6 +16,7 @@ use Domain\Tasks\TaskCommand;
  *
  * @extends TaskCommand<null>
  */
+#[HandledBy(BindTaskCheckHandler::class)]
 #[Authorize(TaskPolicy::class, AccessType::Edit)]
 final readonly class BindTaskCheckCommand extends TaskCommand
 {

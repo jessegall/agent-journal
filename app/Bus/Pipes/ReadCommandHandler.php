@@ -8,6 +8,7 @@ use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\CommandEffectAttribute;
 use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Bus\Command as BaseCommand;
@@ -24,12 +25,9 @@ use App\Bus\Support\Exceptions\CommandListedTwice;
 use App\Bus\Support\Exceptions\CommandOperationListedTwice;
 use App\Support\Reflection\Reflector;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Support\Str;
 
 /**
- * Reads every owner's commands against the command grammar and finds each one's handler by its name: a command is
- * listed once, is a final readonly command in its owner's Commands folder, repeats no attribute and has a handler of
- * its own name beside it, in the command's own folder.
+ * Checks each owner's commands against the command grammar and reads their declared handlers.
  */
 final readonly class ReadCommandHandler implements Pipe
 {
@@ -40,9 +38,18 @@ final readonly class ReadCommandHandler implements Pipe
         RetainedActorRequestKey::class,
         Authorize::class,
         CommandEntryAttribute::class,
+        HandledBy::class,
     ];
 
     public function handle(CommandDeclarationSet $declarations): CommandDeclarationSet
+    {
+        $commands = $this->readCommands($declarations);
+
+        return $declarations->withCommands($commands);
+    }
+
+    /** @return list<DeclaredCommand> */
+    private function readCommands(CommandDeclarationSet $declarations): array
     {
         $commands = [];
         $operations = [];
@@ -74,7 +81,7 @@ final readonly class ReadCommandHandler implements Pipe
             }
         }
 
-        return $declarations->withCommands(array_values($commands));
+        return array_values($commands);
     }
 
     /**
@@ -125,22 +132,17 @@ final readonly class ReadCommandHandler implements Pipe
             throw CommandDeclarationInvalid::for($command, $problem);
         }
 
-        $handler = self::handlerNamedFor($command);
+        if (! $declaration->hasAttribute(HandledBy::class)) {
+            throw CommandDeclarationInvalid::for($command, 'it declares no HandledBy attribute');
+        }
 
-        if (! Reflector::exists($handler)) {
+        $handler = $declaration->attribute(HandledBy::class)->handler;
+
+        if (! Reflector::isExistingClass($handler)) {
             throw CommandHandlerMissing::for($command, $handler);
         }
 
         return $handler;
-    }
-
-    /**
-     * The handler a command has beside it in its own folder: App\X\Commands\Close\CloseCommand is handled by
-     * App\X\Commands\Close\CloseHandler.
-     */
-    private static function handlerNamedFor(string $command): string
-    {
-        return Str::beforeLast($command, 'Command').'Handler';
     }
 
     private function hasCommandSuffix(string $command): bool

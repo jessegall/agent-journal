@@ -6,6 +6,7 @@ namespace Domain\Sequences\Commands\ChangeSequence;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\Policies\SequencePolicy;
 use Domain\Sequences\SequenceCommand;
@@ -15,6 +16,7 @@ use Domain\Sequences\SequenceCommand;
  *
  * @extends SequenceCommand<null>
  */
+#[HandledBy(ChangeSequenceHandler::class)]
 #[Authorize(SequencePolicy::class, AccessType::Edit)]
 final readonly class ChangeSequenceCommand extends SequenceCommand
 {

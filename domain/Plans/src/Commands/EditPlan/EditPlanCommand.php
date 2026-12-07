@@ -6,6 +6,7 @@ namespace Domain\Plans\Commands\EditPlan;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Data\Attributes\Rules\OneLine;
 use Domain\Plans\Enums\PlanType;
 use Domain\Plans\Models\Plan;
@@ -19,6 +20,7 @@ use Spatie\LaravelData\Attributes\Validation\Max;
  *
  * @extends PlanCommand<int>
  */
+#[HandledBy(EditPlanHandler::class)]
 #[Authorize(PlanPolicy::class, AccessType::Edit)]
 final readonly class EditPlanCommand extends PlanCommand
 {

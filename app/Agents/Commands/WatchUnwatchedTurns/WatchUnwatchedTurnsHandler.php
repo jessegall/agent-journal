@@ -6,7 +6,9 @@ namespace App\Agents\Commands\WatchUnwatchedTurns;
 
 use App\Agents\Jobs\WatchTurn;
 use App\Agents\Models\AgentSession;
+use App\Bus\Attributes\RunContext;
 use App\Bus\Contracts\CommandHandler;
+use App\Bus\Enums\CommandEntry;
 use App\Bus\Results\AfterCommit;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Resolver\Attributes\Load;
@@ -19,6 +21,10 @@ use Illuminate\Support\Collection;
 // ----------[ Scopes ]----------
 
 #[Scoped(AgentSession::class, new PredicateScope('withUnwatchedTurns'))]
+
+// ----------[ Attributes ]----------
+
+#[RunContext(CommandEntry::DriverWorker, 'turn watch')]
 
 /**
  * Queues a watch for each running turn whose watch stopped a minute or more ago.

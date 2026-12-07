@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Bus\Contracts\CommandHandler;
+use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
@@ -36,7 +37,7 @@ final readonly class CallGraphScan implements FileScan
      */
     public function key(): string
     {
-        return 'call-graph-3-'.ModelFileList::digest();
+        return 'call-graph-4-'.ModelFileList::digest();
     }
 
     /**
@@ -125,7 +126,7 @@ final readonly class CallGraphScan implements FileScan
     private static function readCodeOwnerOf(string $receiver, string $name): string
     {
         // parent and self name no class to reflect, and a closure has no reflected __invoke.
-        if (! method_exists($receiver, $name)) {
+        if (! Reflector::exists($receiver) || ! method_exists($receiver, $name)) {
             return $receiver;
         }
 

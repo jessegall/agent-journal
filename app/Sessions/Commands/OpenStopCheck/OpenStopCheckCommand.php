@@ -7,6 +7,7 @@ namespace App\Sessions\Commands\OpenStopCheck;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Concerns\TargetsSessionStack;
 use App\Bus\Contracts\AgentStackCommand;
 use App\Sessions\Dtos\StopIdentity;
@@ -18,6 +19,7 @@ use App\Sessions\SessionCommand;
  *
  * @extends SessionCommand<null>
  */
+#[HandledBy(OpenStopCheckHandler::class)]
 #[Authorize(AgentPolicy::class, AccessType::Edit)]
 final readonly class OpenStopCheckCommand extends SessionCommand implements AgentStackCommand
 {

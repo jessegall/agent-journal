@@ -6,6 +6,7 @@ namespace App\Skills\Commands\RecordSkillRead;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Skills\Enums\ReadEvidence;
 use App\Skills\Policies\SkillPolicy;
 use App\Skills\SkillCommand;
@@ -16,6 +17,7 @@ use App\States\Data\FactAddress;
  *
  * @extends SkillCommand<bool>
  */
+#[HandledBy(RecordSkillReadHandler::class)]
 #[Authorize(SkillPolicy::class, AccessType::Read)]
 final readonly class RecordSkillReadCommand extends SkillCommand
 {

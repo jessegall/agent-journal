@@ -46,7 +46,7 @@ final class ProvisionActorInboxTest extends TestCase
     {
         $actor = $this->provision('Ada');
 
-        $opened = $this->journal->runAsJournal(
+        $opened = $this->journal->runAtTrustedEntry(
             CommandEntry::Application,
             self::TRUSTED_ENTRY,
             new OpenInboxCommand([$actor], 'Notes'),
@@ -61,7 +61,11 @@ final class ProvisionActorInboxTest extends TestCase
         $actorInbox = $this->defaultInboxOf($actor);
         $other = $this->provision('Bea');
 
-        $this->journal->runAsJournal(CommandEntry::Application, 'inbox membership', new JoinInboxCommand($actorInbox, $other));
+        $this->journal->runAtTrustedEntry(
+            CommandEntry::Application,
+            'inbox membership',
+            new JoinInboxCommand($actorInbox, $other),
+        );
         $this->journal->asSystem(new ProvisionActorInboxCommand($actor, 'Ada'));
 
         $this->assertSame($actorInbox, $this->defaultInboxOf($actor));

@@ -55,6 +55,10 @@ final class WatchSignInTest extends TestCase
 
     private function watch(string $attemptId): bool
     {
-        return $this->journal->runAsJournal(CommandEntry::DriverWorker, 'sign-in watch', new WatchSignInCommand($attemptId))->get();
+        return $this->journal->runAtTrustedEntry(
+            CommandEntry::DriverWorker,
+            'sign-in watch',
+            new WatchSignInCommand($attemptId),
+        )->get();
     }
 }

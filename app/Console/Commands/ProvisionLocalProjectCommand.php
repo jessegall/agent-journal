@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use App\Projects\Commands\ProvisionLocalProject\ProvisionLocalProjectCommand as ProvisionLocalProject;
 use Illuminate\Console\Command;
 use Illuminate\Container\Attributes\Config;
@@ -34,14 +33,10 @@ final class ProvisionLocalProjectCommand extends Command
             return self::SUCCESS;
         }
 
-        $commands->runAsJournal(
-            CommandEntry::HostControl,
-            'projects local-provision',
-            new ProvisionLocalProject(
-                $projectKey,
-                $label,
-            ),
-        );
+        $commands->run(new ProvisionLocalProject(
+            $projectKey,
+            $label,
+        ));
 
         return self::SUCCESS;
     }

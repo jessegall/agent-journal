@@ -33,7 +33,7 @@ final class WatchUnwatchedTurnsTest extends TestCase
         $this->travel(2)->minutes();
         Queue::fake();
 
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn watch', new WatchUnwatchedTurnsCommand());
+        $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'turn watch', new WatchUnwatchedTurnsCommand());
 
         Queue::assertPushed(WatchTurn::class, fn (WatchTurn $watch) => $watch->turnId === $request->id);
     }
@@ -45,7 +45,7 @@ final class WatchUnwatchedTurnsTest extends TestCase
         $this->journal->asSystem(new StartTurnCommand(TurnRequest::forSession($session, 'Go on.', [])));
         $this->travel(2)->minutes();
 
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn watch', new WatchUnwatchedTurnsCommand());
+        $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'turn watch', new WatchUnwatchedTurnsCommand());
 
         Queue::assertNotPushed(WatchTurn::class);
     }
@@ -62,9 +62,21 @@ final class WatchUnwatchedTurnsTest extends TestCase
 
         $this->journal->withSessionDriverLock($session, function () use ($request, $digest): void {
             $sessionId = $request->sessionId;
-            $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new ReserveContainerStartCommand($sessionId, $request->id, $digest));
-            $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new BindAgentContainerCommand($sessionId, $request->id, 'container'));
-            $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new ConfirmTurnStartCommand($sessionId, $request->id, 'container'));
+            $this->journal->runAtTrustedEntry(
+                CommandEntry::DriverWorker,
+                'turn start',
+                new ReserveContainerStartCommand($sessionId, $request->id, $digest),
+            );
+            $this->journal->runAtTrustedEntry(
+                CommandEntry::DriverWorker,
+                'turn start',
+                new BindAgentContainerCommand($sessionId, $request->id, 'container'),
+            );
+            $this->journal->runAtTrustedEntry(
+                CommandEntry::DriverWorker,
+                'turn start',
+                new ConfirmTurnStartCommand($sessionId, $request->id, 'container'),
+            );
         });
 
         return $request;

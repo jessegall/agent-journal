@@ -6,6 +6,7 @@ namespace Domain\Sequences\Commands\DefineSequence;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
 use App\Support\Data\RecordIdentity;
@@ -18,6 +19,7 @@ use Domain\Sequences\SequenceCommand;
  *
  * @extends SequenceCommand<RecordIdentity>
  */
+#[HandledBy(DefineSequenceHandler::class)]
 #[Authorize(SequencePolicy::class, AccessType::Create)]
 final readonly class DefineSequenceCommand extends SequenceCommand implements ProjectTarget
 {

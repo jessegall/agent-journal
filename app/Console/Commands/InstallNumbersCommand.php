@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommandDispatcher;
 use App\Records\Commands\InstallNumbers\InstallNumbersCommand as InstallNumbers;
 use Illuminate\Console\Command;
@@ -17,7 +16,7 @@ final class InstallNumbersCommand extends Command
 
     public function handle(JournalCommandDispatcher $dispatchers): int
     {
-        $dispatchers->runAsJournal(CommandEntry::HostControl, 'number install', new InstallNumbers());
+        $dispatchers->run(new InstallNumbers());
         $this->info('The journal number group is installed.');
 
         return self::SUCCESS;

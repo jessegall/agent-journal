@@ -7,7 +7,6 @@ namespace Domain\Profiles\Console\Commands;
 use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use App\Bus\Exceptions\ConsoleOwnerMissing;
 use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use Domain\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
@@ -31,8 +30,6 @@ final class ProfileActivateCommand extends Command
      */
     public const string NO_OWNER_YET = 'No owner has signed up yet, so the journal installs the profiles itself.';
 
-    private const string TRUSTED_ENTRY = 'built-in profiles';
-
     protected $signature = 'profile:activate {--draft=* : Expected revisions as profile=revision}';
 
     protected $description = 'Activate the built-in profiles and the profile proposal in config/journal.php (profiles)';
@@ -52,11 +49,7 @@ final class ProfileActivateCommand extends Command
         } catch (ConsoleOwnerMissing) {
             $this->warn(self::NO_OWNER_YET);
 
-            $activation = $journal->runAsJournal(
-                CommandEntry::HostControl,
-                self::TRUSTED_ENTRY,
-                new InstallBuiltInProfilesCommand(),
-            )->get();
+            $activation = $journal->run(new InstallBuiltInProfilesCommand())->get();
         }
 
         $this->line("Configuration {$activation->configurationDigest}");

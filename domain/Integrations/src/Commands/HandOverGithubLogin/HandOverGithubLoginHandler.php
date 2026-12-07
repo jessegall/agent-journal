@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Integrations\Commands\HandOverGithubLogin;
 
 use App\Bus\Attributes\Atomic;
+use App\Bus\Attributes\RunContext;
 use App\Bus\Child;
+use App\Bus\Enums\CommandEntry;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
@@ -28,6 +30,7 @@ use Generator;
 // ----------[ Attributes ]----------
 
 #[Atomic]
+#[RunContext(CommandEntry::GithubHandover, 'github handover')]
 
 final readonly class HandOverGithubLoginHandler extends IntegrationCommandHandler
 {
