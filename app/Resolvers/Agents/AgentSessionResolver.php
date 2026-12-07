@@ -32,22 +32,17 @@ use PhpOption\Option;
  * @method AgentSessionResolver paginator(RecordPage $page, string ...$ids)
  * @method AgentSessionResolver recentForAccounts(list $ids, int $limit)
  * @method AgentSessionResolver runningCountsFor(list $accountIds)
- * @method AgentSessionResolver hasEndedWithId(string $id)
- * @method AgentSessionResolver isRunningWithId(string $id)
- * @method AgentSessionResolver isRunningFor(string $sessionId, string $agentId)
  * @method AgentSessionResolver departingIds()
  * @method AgentSessionResolver historyFor(string $agentId)
  * @method AgentSessionResolver liveResourceFor(string $agentId)
  * @method AgentSessionResolver latestForAgents(array $ids)
  * @method AgentSessionResolver runningAgentIds(list $ids)
  * @method AgentSessionResolver isTargetRunning(StackTarget $target)
- * @method ScopedRecordSelection withTokensFor(string $agentId)
  * @method AgentSessionResolver presentCount(CarbonImmutable $observedAt, PresenceWindow $window)
  * @method ScopedRecordSelection runningForAgents(list $ids)
  * @method AgentSessionResolver isAnyRunningFor(list $ids)
  * @method ScopedRecordSelection failedRecentFirst(int $limit)
  * @method ScopedRecordSelection withTokenDigest(string $digest)
- * @method AgentSessionResolver hasRunningFor(string $agentId)
  * @method AgentSessionResolver hasRunningOnAccount(string $accountId)
  * @method ScopedRecordSelection forAgentWithId(string $agentId, string $sessionId)
  * @method AgentSessionResolver runningIdsFor(string $agentId, int $limit)
@@ -117,60 +112,6 @@ class AgentSessionResolver extends ModelResolver
     {
         return $query->running()->ofAccounts($accountIds)->countedByAccount()
             ->pluck('running_count', 'account_id')->map(fn (mixed $count) => (int) $count)->all();
-    }
-
-    /**
-     * Whether the session of this id has ended.
-     *
-     * @return AgentSessionResolver<bool>
-     */
-    protected static function scopeHasEndedWithId(string $id): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readHasEndedWithId($query, $id));
-    }
-
-    /**
-     * @param  JournalBuilder<AgentSession>  $query
-     */
-    private static function readHasEndedWithId(JournalBuilder $query, string $id): bool
-    {
-        return $query->whereKey($id)->ended()->exists();
-    }
-
-    /**
-     * Whether the session of this id still runs.
-     *
-     * @return AgentSessionResolver<bool>
-     */
-    protected static function scopeIsRunningWithId(string $id): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readIsRunningWithId($query, $id));
-    }
-
-    /**
-     * @param  JournalBuilder<AgentSession>  $query
-     */
-    private static function readIsRunningWithId(JournalBuilder $query, string $id): bool
-    {
-        return $query->whereKey($id)->running()->exists();
-    }
-
-    /**
-     * Whether the session still runs and is one of this agent's own.
-     *
-     * @return AgentSessionResolver<bool>
-     */
-    protected static function scopeIsRunningFor(string $sessionId, string $agentId): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readIsRunningFor($query, $sessionId, $agentId));
-    }
-
-    /**
-     * @param  JournalBuilder<AgentSession>  $query
-     */
-    private static function readIsRunningFor(JournalBuilder $query, string $sessionId, string $agentId): bool
-    {
-        return $query->whereKey($sessionId)->running()->ofAgents([$agentId])->exists();
     }
 
     /**
@@ -304,16 +245,6 @@ class AgentSessionResolver extends ModelResolver
     }
 
     /**
-     * The agent's sessions with their session tokens.
-     *
-     * @return ScopedRecordSelection<AgentSession>
-     */
-    protected static function scopeWithTokensFor(string $agentId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofAgent($agentId)->withSessionToken());
-    }
-
-    /**
      * How many sessions are present at the moment within the window.
      *
      * @return AgentSessionResolver<int>
@@ -385,24 +316,6 @@ class AgentSessionResolver extends ModelResolver
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->withSessionTokenAndAgent()
             ->withSessionTokenDigest($digest));
-    }
-
-    /**
-     * Whether the agent has a running session.
-     *
-     * @return AgentSessionResolver<bool>
-     */
-    protected static function scopeHasRunningFor(string $agentId): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readHasRunningFor($query, $agentId));
-    }
-
-    /**
-     * @param  JournalBuilder<AgentSession>  $query
-     */
-    private static function readHasRunningFor(JournalBuilder $query, string $agentId): bool
-    {
-        return $query->runningFor($agentId)->exists();
     }
 
     /**
