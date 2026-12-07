@@ -8,12 +8,9 @@ use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 
 /**
- * Finds every model change that more than one command reaches. A change is a public model method that writes its own
- * rows; a handler reaches it through anything it calls (a model method, a parent's relation API, a support class or a
- * service), but not through a command it yields. Each change has one command that makes it, and the others yield it.
- *
- * What a method reaches is worked out once for every method, with the methods that call each other in a circle taken
- * as one group (Tarjan's strongly connected components), so shared code is walked a single time.
+ * Finds every model change, a public model method that writes its rows, that more than one command reaches through
+ * anything it calls but the commands it yields. What each method reaches is worked out once, over Tarjan's strongly
+ * connected components, so shared code is walked a single time.
  *
  * @phpstan-import-type GraphFact from CallGraphScan
  */
@@ -137,7 +134,7 @@ final class CommandStepCheck
 
     /**
      * Each call a handler makes, directly or through what it calls, whose receiver's class the code does not show,
-     * when a change has that method name: the walk cannot tell whether it reaches the change.
+     * when a change has that method name: the walk cannot know whether it reaches the change.
      *
      * @return list<string>
      */

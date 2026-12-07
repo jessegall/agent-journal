@@ -9,7 +9,7 @@ use Tests\Fixtures\ChildConstructors\Models\NoteLine;
 
 /**
  * Makes a note, which is free, a line through the note, which is right, and two lines by hand, which are found; a
- * static helper of the line makes no row and is not found.
+ * static method of the line that makes no row is not found.
  */
 final class WriteNoteHandler
 {

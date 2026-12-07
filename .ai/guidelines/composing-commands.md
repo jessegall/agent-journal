@@ -214,6 +214,23 @@ final readonly class ReleaseSessionProjectsHandler implements CommandHandler
 - A merged command replaces the commands it merges in the same change: their classes, routes, tools, tests and
   receipts go with them.
 
+## Each model change has one command
+
+- A model change is a public model method that writes its own rows: a named constructor, a transition or a delete.
+  Exactly one command makes each change. No other handler reaches it, directly or through anything it calls: a
+  model method, a parent's relation API, a support class or a service.
+- A handler that needs a change another command makes yields that command.
+- When you write a handler whose change another handler already makes, but that handler also does work you do not
+  want, move the change into a command of its own and let both handlers yield it. `ReviseSettings` is the example:
+  `SetSetting` and `SwitchSettingGroup` each work out what to store, and both yield `ReviseSettings`, which locks
+  the settings, checks the revision and stores the next one.
+- Two commands that only make the same change, under the same policy, are one command: merge them.
+- Two commands under different policies stay two actions, and both yield one child-only command that makes the
+  change.
+- A service or support class makes no change of its own; its write is a command its callers yield.
+- `tests/Architecture/CommandStepsTest.php` walks every handler through all it calls and fails on a change two
+  commands reach, and on a call named like a change whose receiver's class the code does not show.
+
 ## An action made of other actions is a composite command
 
 - A composite command is an action of its own that only runs existing commands in order. `HandOverInbox` is the

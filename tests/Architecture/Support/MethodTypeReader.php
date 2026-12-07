@@ -24,7 +24,7 @@ use ReflectionNamedType;
 use ReflectionUnionType;
 
 /**
- * The class of what an expression in one method holds, as far as the code and the declared types tell: through
+ * The class of what an expression in one method holds, as far as the code and the declared types show: through
  * $this, parameters, assignments, foreach, properties, resolvers, relations and the return types of what is called.
  * A list or an option of a class is that class with [] after it; a value whose class cannot be told is null.
  */
