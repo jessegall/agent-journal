@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Tests\Support\Seeding;
 
 use App\Actors\ActorReference;
-use App\Actors\Contracts\DefaultInboxProvisioner;
+use App\Actors\Contracts\Actor;
+use App\Actors\Contracts\DefaultInboxHolder;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
+use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Contracts\MessageSender;
 use App\Messages\Enums\MessagePurpose;
@@ -18,6 +20,7 @@ use App\Messages\Models\Message;
 use App\Resolvers\Actors\DefaultInboxHolderResolver;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\ConnectionInterface;
 use PhpOption\Option;
@@ -39,8 +42,7 @@ final readonly class FixtureInboxBuilder
     {
         $holder = DefaultInboxHolderResolver::forActor($actor)->resolve();
 
-        $this->app->make(ConnectionInterface::class)->transaction(fn () => $this->app
-            ->make(DefaultInboxProvisioner::class)->provision($holder, 'Own'));
+        $this->app->make(ConnectionInterface::class)->transaction(fn () => $this->provision($holder, $actor));
 
         return InboxResolver::one($holder->defaultInboxId())->resolve();
     }
@@ -83,5 +85,23 @@ final readonly class FixtureInboxBuilder
     private static function liveSessionOf(Agent $agent): Option
     {
         return Option::fromValue($agent->liveSession);
+    }
+
+    /**
+     * Gives the actor its own inbox, with it as the one member, the first time; the inbox commands read one snapshot,
+     * which a test's own transaction does not allow.
+     */
+    private function provision(Actor&DefaultInboxHolder $holder, ActorReference $actor): void
+    {
+        $locked = $holder::findLockedHolder($actor->id);
+
+        if (! $locked->hasDefaultInbox()) {
+            $inbox = Inbox::create('Own');
+            $inbox->createInboxMember($actor, CarbonImmutable::now());
+            $inbox->createInboxMemberSet(InboxMemberGroup::of([$actor])->key());
+            $locked->nameDefaultInbox($inbox->id);
+        }
+
+        $holder->rememberDefaultInbox($locked->defaultInboxId());
     }
 }

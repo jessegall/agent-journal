@@ -66,7 +66,6 @@
     "app/Http/Listeners/BroadcastPageChange.php handle": 1,
     "app/Http/Middleware/Support/RecordRequest.php terminate": 1,
     "app/Http/Navigation/NavigationIndexBuilder.php index": 1,
-    "app/Inboxes/InboxMembershipService.php open": 1,
     "app/Installation/Dtos/InstallationProblemSnapshot.php decode": 1,
     "app/Mcp/Support/ContinuationCodec.php open": 1,
     "app/Mcp/Support/ContractSnapshot.php render": 1,

@@ -11,8 +11,6 @@ use App\Access\Dtos\PolicyDefinition;
 use App\Access\Dtos\ReadEntitlement;
 use App\Actors\ActorDestinationProvider;
 use App\Actors\Contracts\ActorTypeRegistry;
-use App\Actors\Contracts\DefaultInboxProvisioner as DefaultInboxProvisionerContract;
-use App\Actors\DefaultInboxProvisioner;
 use App\Agents\Enums\AccessType;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignmentRegistration;
@@ -106,7 +104,6 @@ final class CommunicationServiceProvider extends ServiceProvider
     private function bindInboxAccess(): void
     {
         $this->app->scoped(MessageParticipantSource::class);
-        $this->app->scoped(DefaultInboxProvisionerContract::class, DefaultInboxProvisioner::class);
         $this->app->scoped(InboxRepositoryContract::class, InboxRepository::class);
         $this->app->bind(MessageReaderPolicyContract::class, MessageReaderPolicy::class);
         $this->app->scoped(ReaderWorkProfile::class);

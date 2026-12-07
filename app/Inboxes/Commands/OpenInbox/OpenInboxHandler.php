@@ -8,30 +8,39 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorRepository;
 use App\Actors\Enums\ActorAbility;
 use App\Actors\Exceptions\ActorUnavailable;
+use App\Bus\Attributes\Atomic;
+use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
+use App\Inboxes\Commands\OpenMemberInbox\OpenMemberInboxCommand;
 use App\Inboxes\Contracts\InboxEligibility;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Exceptions\InvalidInboxMemberGroup;
-use App\Inboxes\InboxMembershipService;
 use App\Inboxes\Models\Inbox;
+use App\Resolvers\Inboxes\InboxResolver;
+use Generator;
 
 /**
  * Checks the opener and the members, then opens or finds the members' inbox through its address.
  */
+#[Atomic]
 final readonly class OpenInboxHandler implements CommandHandler
 {
     public function __construct(
-        private InboxMembershipService $addresses,
         private ActorRepository $actors,
         private InboxEligibility $eligibility,
     ) {}
 
-    public function handle(OpenInboxCommand $command): Inbox
+    /**
+     * @return Generator<int, OpenMemberInboxCommand, mixed, Inbox>
+     */
+    public function handle(OpenInboxCommand $command): Generator
     {
         $members = InboxMemberGroup::of($command->members);
         $this->assertCanOpen($command->actor(), $members);
 
-        return $this->addresses->open($members, $command->title);
+        $opened = yield from Child::result(new OpenMemberInboxCommand($members->actors, $command->title));
+
+        return InboxResolver::one($opened->id)->resolve();
     }
 
     /**

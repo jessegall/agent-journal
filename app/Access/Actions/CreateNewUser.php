@@ -6,8 +6,10 @@ namespace App\Access\Actions;
 
 use App\Access\Concerns\PasswordValidationRules;
 use App\Access\Models\User;
-use App\Actors\Contracts\DefaultInboxProvisioner;
+use App\Actors\ActorReference;
+use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
 use App\Assignments\Contracts\AssignmentTransaction;
+use App\Bus\Contracts\CommandBus;
 use Illuminate\Contracts\Validation\Factory as ValidationFactory;
 use Illuminate\Validation\Rule;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
@@ -19,7 +21,7 @@ final class CreateNewUser implements CreatesNewUsers
     public function __construct(
         private readonly ValidationFactory $validation,
         private readonly AssignmentTransaction $assignments,
-        private readonly DefaultInboxProvisioner $inboxes,
+        private readonly CommandBus $commands,
     ) {}
 
     /**
@@ -46,7 +48,8 @@ final class CreateNewUser implements CreatesNewUsers
     private function createWithInbox(array $input): User
     {
         $user = User::create($input['name'], $input['email'], $input['password']);
-        $this->inboxes->provision($user, $user->name);
+        $this->commands->run(new ProvisionActorInboxCommand(ActorReference::of($user), $user->name));
+        $user->refresh();
 
         return $user;
     }
