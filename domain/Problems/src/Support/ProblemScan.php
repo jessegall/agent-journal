@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Problems\Support;
 
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use Domain\Problems\Commands\ReconcileProblem\ReconcileProblemCommand;
 use Domain\Problems\Data\ProblemSubject;
 use Domain\Problems\Models\Problem;
@@ -48,11 +47,7 @@ final readonly class ProblemScan
     private function reconcile(ProblemSubject $subject, ProblemScanContext $scan): void
     {
         try {
-            $this->commands->runAsJournal(
-                CommandEntry::EngineCleanup,
-                'problem scan',
-                new ReconcileProblemCommand($subject, $scan),
-            );
+            $this->commands->run(new ReconcileProblemCommand($subject, $scan));
         } catch (Throwable $failure) {
             // One subject's failure keeps its recorded state; the operator reads it in the log.
             $this->exceptions->report($failure);

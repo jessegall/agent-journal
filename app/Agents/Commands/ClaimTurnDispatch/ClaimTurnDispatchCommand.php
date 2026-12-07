@@ -7,6 +7,7 @@ namespace App\Agents\Commands\ClaimTurnDispatch;
 use App\Agents\AgentCommand;
 use App\Agents\Data\TurnDispatchClaim;
 use App\Bus\Attributes\CommandEntryAttribute;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Enums\CommandEntry;
 
 /**
@@ -14,5 +15,6 @@ use App\Bus\Enums\CommandEntry;
  *
  * @extends AgentCommand<TurnDispatchClaim>
  */
+#[HandledBy(ClaimTurnDispatchHandler::class)]
 #[CommandEntryAttribute(CommandEntry::DriverWorker)]
 final readonly class ClaimTurnDispatchCommand extends AgentCommand {}

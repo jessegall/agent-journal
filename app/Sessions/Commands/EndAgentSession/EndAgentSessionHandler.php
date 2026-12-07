@@ -6,7 +6,9 @@ namespace App\Sessions\Commands\EndAgentSession;
 
 use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\Atomic;
+use App\Bus\Attributes\RunContext;
 use App\Bus\Contracts\CommandHandler;
+use App\Bus\Enums\CommandEntry;
 use App\Projects\Commands\ReleaseSessionProjects\ReleaseSessionProjectsCommand;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\CloseSessionStack\CloseSessionStackCommand;
@@ -26,6 +28,7 @@ use PhpOption\Option;
  */
 
 #[Atomic]
+#[RunContext(CommandEntry::DriverWorker, 'end agent session')]
 final readonly class EndAgentSessionHandler implements CommandHandler
 {
     /**

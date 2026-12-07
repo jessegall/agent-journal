@@ -7,7 +7,6 @@ namespace App\Drivers\Routines\Actions;
 use App\Agents\Commands\ConfirmTurnStart\ConfirmTurnStartCommand;
 use App\Agents\Commands\FailTurn\FailTurnCommand;
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use App\Bus\Routines\ActionIdentity;
 use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
@@ -53,7 +52,7 @@ final readonly class HandleReconcileTurnStart
         }
 
         if ($this->hasNoObservedStart($turn)) {
-            $this->bus->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($turn->session_id, $turn->id));
+            $this->bus->run(new FailTurnCommand($turn->session_id, $turn->id));
 
             return ActionResult::returned(null);
         }
@@ -83,7 +82,7 @@ final readonly class HandleReconcileTurnStart
             throw RoutineReceiptUncertain::forAction($identity);
         }
 
-        $this->bus->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($turn->session_id, $turn->id));
+        $this->bus->run(new FailTurnCommand($turn->session_id, $turn->id));
 
         throw RoutineActionFailed::withCode('turn_start_refused');
     }

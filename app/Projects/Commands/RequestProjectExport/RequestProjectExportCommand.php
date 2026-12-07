@@ -6,6 +6,7 @@ namespace App\Projects\Commands\RequestProjectExport;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Projects\Policies\ConnectionsPolicy;
 use App\Projects\ProjectCommand;
 
@@ -15,6 +16,7 @@ use App\Projects\ProjectCommand;
  *
  * @extends ProjectCommand<null>
  */
+#[HandledBy(RequestProjectExportHandler::class)]
 #[Authorize(ConnectionsPolicy::class, AccessType::Create)]
 final readonly class RequestProjectExportCommand extends ProjectCommand
 {

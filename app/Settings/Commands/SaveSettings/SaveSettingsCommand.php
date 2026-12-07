@@ -6,6 +6,7 @@ namespace App\Settings\Commands\SaveSettings;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Settings\Dtos\SubmittedSetting;
 use App\Settings\Policies\SettingPolicy;
 use App\Settings\SettingCommand;
@@ -16,6 +17,7 @@ use App\Settings\SettingCommand;
  *
  * @extends SettingCommand<int>
  */
+#[HandledBy(SaveSettingsHandler::class)]
 #[Authorize(SettingPolicy::class, AccessType::Edit)]
 final readonly class SaveSettingsCommand extends SettingCommand
 {

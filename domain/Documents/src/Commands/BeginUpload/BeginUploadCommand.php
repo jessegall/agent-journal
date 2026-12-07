@@ -6,6 +6,7 @@ namespace Domain\Documents\Commands\BeginUpload;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectTarget;
 use App\Support\Data\RecordIdentity;
@@ -17,6 +18,7 @@ use Domain\Documents\Policies\UploadPolicy;
 /**
  * @extends DocumentCommand<RecordIdentity>
  */
+#[HandledBy(BeginUploadHandler::class)]
 #[Authorize(UploadPolicy::class, AccessType::Create)]
 final readonly class BeginUploadCommand extends DocumentCommand implements ProjectTarget
 {

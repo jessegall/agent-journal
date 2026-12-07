@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Messages\Commands\RequestMessageAttention;
 
 use App\Actors\ActorReference;
+use App\Bus\Attributes\HandledBy;
 use App\Messages\MessageCommand;
 
 /**
@@ -12,6 +13,7 @@ use App\Messages\MessageCommand;
  *
  * @extends MessageCommand<null>
  */
+#[HandledBy(RequestMessageAttentionHandler::class)]
 final readonly class RequestMessageAttentionCommand extends MessageCommand
 {
     public function __construct(

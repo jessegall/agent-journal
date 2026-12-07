@@ -6,6 +6,7 @@ namespace Domain\Profiles\Commands\SaveProfileSettingsDraft;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Data\ProfileSettingsData;
@@ -15,6 +16,7 @@ use Domain\Profiles\ProfileCommand;
 /**
  * @extends ProfileCommand<int>
  */
+#[HandledBy(SaveProfileSettingsDraftHandler::class)]
 #[RetainedActorRequestKey]
 #[Authorize(ProfilePolicy::class, AccessType::AdministerProfiles)]
 final readonly class SaveProfileSettingsDraftCommand extends ProfileCommand

@@ -6,6 +6,7 @@ namespace Domain\Profiles\Commands\ActivateProfiles;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use Domain\Profiles\Data\ProfileActivation;
 use Domain\Profiles\Dtos\DraftExpectation;
 use Domain\Profiles\Policies\ProfilePolicy;
@@ -18,6 +19,7 @@ use Domain\Profiles\Support\ProfileProposal;
  *
  * @extends ProfileCommand<ProfileActivation>
  */
+#[HandledBy(ActivateProfilesHandler::class)]
 #[Authorize(ProfilePolicy::class, AccessType::AdministerProfiles)]
 final readonly class ActivateProfilesCommand extends ProfileCommand
 {

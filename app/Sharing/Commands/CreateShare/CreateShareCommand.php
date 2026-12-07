@@ -7,6 +7,7 @@ namespace App\Sharing\Commands\CreateShare;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
+use App\Bus\Attributes\HandledBy;
 use App\Sharing\Policies\SharingPolicy;
 use App\Sharing\SharingCommand;
 use App\Sharing\Support\ShareSummary;
@@ -18,6 +19,7 @@ use App\Sharing\Support\ShareSummary;
  *
  * @extends SharingCommand<ShareSummary>
  */
+#[HandledBy(CreateShareHandler::class)]
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
 #[Authorize(SharingPolicy::class, AccessType::CreateShares)]
 final readonly class CreateShareCommand extends SharingCommand

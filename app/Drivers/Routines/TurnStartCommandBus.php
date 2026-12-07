@@ -6,7 +6,6 @@ namespace App\Drivers\Routines;
 
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use App\Bus\Routines\ActionIdentity;
 use App\Bus\Routines\ReceiptKey;
 use App\Bus\Routines\RoutineCommandScope;
@@ -64,7 +63,7 @@ final readonly class TurnStartCommandBus
     private function send(ReceiptKey $key, Command $command): bool
     {
         $this->scope->within($key, function () use ($command): void {
-            $this->bus->runAsJournal(CommandEntry::DriverWorker, 'routine turn handoff', $command);
+            $this->bus->run($command);
         });
 
         return $this->replay($key)->result === true;

@@ -6,6 +6,7 @@ namespace Domain\Documents\Commands\OpenDocument;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use Domain\Documents\Data\DraftReference;
 use Domain\Documents\DocumentCommand;
 use Domain\Documents\Policies\DocumentPolicy;
@@ -16,6 +17,7 @@ use Domain\Documents\Policies\DocumentPolicy;
  *
  * @extends DocumentCommand<DraftReference>
  */
+#[HandledBy(OpenDocumentHandler::class)]
 #[Authorize(DocumentPolicy::class, AccessType::Create)]
 final readonly class OpenDocumentCommand extends DocumentCommand
 {

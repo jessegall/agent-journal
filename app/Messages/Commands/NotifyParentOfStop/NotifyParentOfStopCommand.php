@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Messages\Commands\NotifyParentOfStop;
 
 use App\Bus\Attributes\CommandEntryAttribute;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Enums\CommandEntry;
 use App\Messages\MessageCommand;
@@ -17,6 +18,7 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends MessageCommand<RecordIdentity>
  */
+#[HandledBy(NotifyParentOfStopHandler::class)]
 #[ReadsOneSnapshot]
 #[CommandEntryAttribute(CommandEntry::DriverWorker)]
 final readonly class NotifyParentOfStopCommand extends MessageCommand

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Integrations\Jobs;
 
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use App\Bus\Routines\Exceptions\RoutineActionWaiting;
 use App\Bus\Routines\RoutineQueue;
 use App\Projects\Contracts\ProjectCheckoutStore;
@@ -109,7 +108,7 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
         StartGithubCloneCommand|FailGithubCloneCommand $command,
     ): GithubImportRefused|null {
         try {
-            $commands->runAsJournal(CommandEntry::DriverWorker, 'repository clone', $command);
+            $commands->run($command);
         } catch (GithubImportRefused $refusal) {
             return $refusal;
         }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\RecordQuestionAnswerNotice;
 
+use App\Bus\Attributes\HandledBy;
 use Domain\Questions\QuestionCommand;
 
 /**
@@ -11,6 +12,7 @@ use Domain\Questions\QuestionCommand;
  *
  * @extends QuestionCommand<null>
  */
+#[HandledBy(RecordQuestionAnswerNoticeHandler::class)]
 final readonly class RecordQuestionAnswerNoticeCommand extends QuestionCommand
 {
     public function __construct(public string $questionId) {}

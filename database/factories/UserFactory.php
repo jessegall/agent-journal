@@ -7,7 +7,6 @@ namespace Database\Factories;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
-use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommandDispatcher;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -70,11 +69,8 @@ class UserFactory extends Factory
     public function withService(): static
     {
         return $this->afterCreating(function (User $user): void {
-            Container::getInstance()->make(JournalCommandDispatcher::class)->runAsJournal(
-                CommandEntry::HostControl,
-                'desk install',
-                new ProvisionActorInboxCommand(ActorReference::of($user), $user->name),
-            );
+            $command = new ProvisionActorInboxCommand(ActorReference::of($user), $user->name);
+            Container::getInstance()->make(JournalCommandDispatcher::class)->run($command);
         });
     }
 }

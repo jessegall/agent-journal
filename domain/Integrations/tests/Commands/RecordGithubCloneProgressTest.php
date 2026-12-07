@@ -25,7 +25,7 @@ final class RecordGithubCloneProgressTest extends TestCase
             ->githubAccount('Owner')->githubImport('Owner', credential: 'one-use');
         $progress = CloneProgressData::from(['percent' => 42, 'received' => '8.15 MiB']);
 
-        $result = $this->journal->runAsJournal(
+        $result = $this->journal->runAtTrustedEntry(
             CommandEntry::DriverWorker,
             'repository clone',
             new RecordGithubCloneProgressCommand($import->id, $progress),

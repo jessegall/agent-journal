@@ -77,6 +77,10 @@ final class StartTurnTest extends TestCase
 
     private function admit(TurnRequest $request): TurnAdmission
     {
-        return $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request))->get();
+        return $this->journal->runAtTrustedEntry(
+            CommandEntry::DriverWorker,
+            'turn start',
+            new StartTurnCommand($request),
+        )->get();
     }
 }

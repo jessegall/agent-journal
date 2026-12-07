@@ -6,6 +6,7 @@ namespace App\Shell\Commands\ProposeShellRule;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Processes\Policies\ProcessPolicy;
 use App\Shell\Data\ProposalReceipt;
 use App\Shell\Dtos\ProposedRule;
@@ -17,6 +18,7 @@ use App\Shell\ShellCommand;
  *
  * @extends ShellCommand<ProposalReceipt>
  */
+#[HandledBy(ProposeShellRuleHandler::class)]
 #[Authorize(ProcessPolicy::class, AccessType::ChangeShellRequest)]
 final readonly class ProposeShellRuleCommand extends ShellCommand
 {

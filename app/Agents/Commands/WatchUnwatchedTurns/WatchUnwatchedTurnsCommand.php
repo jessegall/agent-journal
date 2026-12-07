@@ -6,6 +6,7 @@ namespace App\Agents\Commands\WatchUnwatchedTurns;
 
 use App\Agents\AgentCommand;
 use App\Bus\Attributes\CommandEntryAttribute;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Enums\CommandEntry;
 
 /**
@@ -13,5 +14,6 @@ use App\Bus\Enums\CommandEntry;
  *
  * @extends AgentCommand<null>
  */
+#[HandledBy(WatchUnwatchedTurnsHandler::class)]
 #[CommandEntryAttribute(CommandEntry::DriverWorker)]
 final readonly class WatchUnwatchedTurnsCommand extends AgentCommand {}

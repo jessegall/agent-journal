@@ -6,6 +6,7 @@ namespace App\Processes\Commands\RetryProcessRun;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Processes\Data\ProcessRefusalData;
 use App\Processes\Policies\ProcessRunPolicy;
 use App\Processes\ProcessCommand;
@@ -16,6 +17,7 @@ use App\Processes\ProcessCommand;
  *
  * @extends ProcessCommand<string|ProcessRefusalData>
  */
+#[HandledBy(RetryProcessRunHandler::class)]
 #[Authorize(ProcessRunPolicy::class, AccessType::Edit)]
 final readonly class RetryProcessRunCommand extends ProcessCommand
 {

@@ -1,0 +1,130 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use App\Support\Reflection\Reflector;
+use PhpParser\Node;
+use PhpParser\Node\Expr;
+use PhpParser\Node\Name;
+use PhpParser\Node\Scalar;
+use PhpParser\Node\Stmt;
+use PhpParser\NodeFinder;
+use PhpParser\PrettyPrinter\Standard;
+use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
+
+/** @implements FileScan<int> */
+final readonly class OptionalInterfaceScan implements FileScan
+{
+    public function key(): string
+    {
+        return 'optional-interface-1';
+    }
+
+    public function resultsIn(ParsedFile $file): array
+    {
+        $printer = new Standard();
+        $findings = [];
+
+        foreach (new NodeFinder()->find($file->statements, self::isConditional(...)) as $node) {
+            if (($node instanceof Expr\Ternary || $node instanceof Stmt\If_) && self::hasDefault($node, $printer)) {
+                $findings[] = $node->getStartLine();
+            }
+        }
+
+        return $findings;
+    }
+
+    private static function isConditional(Node $node): bool
+    {
+        return $node instanceof Expr\Ternary || $node instanceof Stmt\If_;
+    }
+
+    private static function hasDefault(Expr\Ternary|Stmt\If_ $node, Standard $printer): bool
+    {
+        $condition = $node->cond;
+        $check = $condition instanceof Expr\BooleanNot ? $condition->expr : $condition;
+
+        if (! $check instanceof Expr\Instanceof_ || ! $check->class instanceof Name) {
+            return false;
+        }
+
+        $type = $check->class->toString();
+
+        if (! Reflector::exists($type) || ! Reflector::of($type)->isInterface()) {
+            return false;
+        }
+
+        [$yes, $no] = self::branches($node, $printer);
+        [$call, $default] = $condition instanceof Expr\BooleanNot ? [$no, $yes] : [$yes, $no];
+
+        return self::isDefault($default) && $call instanceof Expr\MethodCall && ! $call->isFirstClassCallable()
+            && $printer->prettyPrintExpr($check->expr) === $printer->prettyPrintExpr($call->var);
+    }
+
+    /** @return array{Expr|null, Expr|null} */
+    private static function branches(Expr\Ternary|Stmt\If_ $node, Standard $printer): array
+    {
+        if ($node instanceof Expr\Ternary) {
+            return [$node->if, $node->else];
+        }
+
+        if ($node->elseifs !== [] || count($node->stmts) !== 1) {
+            return [null, null];
+        }
+
+        $yes = $node->stmts[0];
+        $no = $node->else === null ? self::nextStatement($node) : ($node->else->stmts[0] ?? null);
+
+        if ($yes instanceof Stmt\Return_ && $no instanceof Stmt\Return_) {
+            return [$yes->expr, $no->expr];
+        }
+
+        if ($node->else !== null && count($node->else->stmts) === 1
+            && $yes instanceof Stmt\Expression && $no instanceof Stmt\Expression
+            && $yes->expr instanceof Expr\Assign && $no->expr instanceof Expr\Assign
+            && $printer->prettyPrintExpr($yes->expr->var) === $printer->prettyPrintExpr($no->expr->var)) {
+            return [$yes->expr->expr, $no->expr->expr];
+        }
+
+        return [null, null];
+    }
+
+    private static function nextStatement(Stmt\If_ $node): Node|null
+    {
+        $parent = $node->getAttribute('parent');
+
+        if (! $parent instanceof Node) {
+            return null;
+        }
+
+        foreach ($parent->getSubNodeNames() as $name) {
+            $children = $parent->{$name};
+
+            if (! is_array($children)) {
+                continue;
+            }
+
+            $position = array_search($node, $children, true);
+
+            if (is_int($position)) {
+                return $children[$position + 1] ?? null;
+            }
+        }
+
+        return null;
+    }
+
+    private static function isDefault(Expr|null $value): bool
+    {
+        return match (true) {
+            $value instanceof Expr\Array_ => $value->items === [],
+            $value instanceof Expr\ConstFetch => in_array($value->name->toLowerString(), ['null', 'false'], true),
+            $value instanceof Scalar\String_ => $value->value === '',
+            $value instanceof Scalar\Int_ => $value->value === 0,
+            default => false,
+        };
+    }
+}

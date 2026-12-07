@@ -6,6 +6,7 @@ namespace App\Projects\Commands\RemoveProject;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Projects\Policies\ConnectionsPolicy;
 use App\Projects\ProjectCommand;
 
@@ -15,6 +16,7 @@ use App\Projects\ProjectCommand;
  *
  * @extends ProjectCommand<null>
  */
+#[HandledBy(RemoveProjectHandler::class)]
 #[Authorize(ConnectionsPolicy::class, AccessType::Delete)]
 final readonly class RemoveProjectCommand extends ProjectCommand
 {

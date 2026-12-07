@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Commands;
 
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\RemoveScriptEditorChat\RemoveScriptEditorChatCommand;
 use Domain\Profiles\Commands\RunScriptTest\RunScriptTestCommand;
@@ -51,10 +50,10 @@ final class AdvanceScriptTestStepTest extends TestCase
         $journal = $this->app->make(JournalCommandDispatcher::class);
 
         $first = new AdvanceScriptTestStepCommand($run->id);
-        $this->assertTrue($journal->runAsJournal(CommandEntry::DriverWorker, 'script rehearsal', $first)->get());
+        $this->assertTrue($journal->run($first)->get());
 
         $next = new AdvanceScriptTestStepCommand($run->id);
-        $this->assertFalse($journal->runAsJournal(CommandEntry::DriverWorker, 'script rehearsal', $next)->get());
+        $this->assertFalse($journal->run($next)->get());
 
         $stored = ScriptTestRun::locked()->findOrFail($run->id);
         $this->assertTrue($target->isSameAs($stored->frame->target()));
@@ -92,8 +91,8 @@ final class AdvanceScriptTestStepTest extends TestCase
         $journal = $this->app->make(JournalCommandDispatcher::class);
         $step = new AdvanceScriptTestStepCommand($run->id);
 
-        $this->assertTrue($journal->runAsJournal(CommandEntry::DriverWorker, 'script rehearsal', $step)->get());
-        $this->assertTrue($journal->runAsJournal(CommandEntry::DriverWorker, 'script rehearsal', $step)->get());
+        $this->assertTrue($journal->run($step)->get());
+        $this->assertTrue($journal->run($step)->get());
 
         $results = ScriptTestRun::locked()->findOrFail($run->id)->asResource()->results;
         $this->assertSame(['matched', 'missed'], array_column($results, 'stdout'));
@@ -113,11 +112,11 @@ final class AdvanceScriptTestStepTest extends TestCase
         $journal = $this->app->make(JournalCommandDispatcher::class);
 
         $first = new AdvanceScriptTestStepCommand($run->id);
-        $this->assertTrue($journal->runAsJournal(CommandEntry::DriverWorker, 'script rehearsal', $first)->get());
+        $this->assertTrue($journal->run($first)->get());
 
         $this->journal->asOwner(new RemoveScriptEditorChatCommand($profile, $bindingId));
         $next = new AdvanceScriptTestStepCommand($run->id);
-        $this->assertFalse($journal->runAsJournal(CommandEntry::DriverWorker, 'script rehearsal', $next)->get());
+        $this->assertFalse($journal->run($next)->get());
         $this->assertTrue(ScriptTestRunResolver::one($run->id)->resolve()->cancelled);
     }
 }

@@ -6,6 +6,7 @@ namespace Domain\Questions\Commands\AnswerQuestion;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use Domain\Questions\Policies\QuestionPolicy;
@@ -18,6 +19,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  *
  * @extends QuestionCommand<null>
  */
+#[HandledBy(AnswerQuestionHandler::class)]
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
 #[Authorize(QuestionPolicy::class, AccessType::AnswerQuestion)]

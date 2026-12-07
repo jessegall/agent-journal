@@ -8,7 +8,6 @@ use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use App\Installation\Data\FactoryResetAccount;
 use App\Installation\FactoryResetAccountFile;
 use Illuminate\Console\Command;
@@ -40,11 +39,7 @@ final class RestoreResetAccountCommand extends Command
     {
         User::createForFactoryReset($account->userId, $account->name, $account->email, $account->passwordHash, $account->verifiedAt);
 
-        $commands->runAsJournal(
-            CommandEntry::HostControl,
-            'restore reset account',
-            new ProvisionActorInboxCommand(ActorReference::forUser($account->userId), $account->name),
-        );
+        $commands->run(new ProvisionActorInboxCommand(ActorReference::forUser($account->userId), $account->name));
     }
 
     private function restoreSession(FactoryResetAccount $account, Session $session): void

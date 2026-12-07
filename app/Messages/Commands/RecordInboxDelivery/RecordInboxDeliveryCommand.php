@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Messages\Commands\RecordInboxDelivery;
 
 use App\Actors\ActorReference;
+use App\Bus\Attributes\HandledBy;
 use App\Messages\MessageCommand;
 
 /**
@@ -12,6 +13,7 @@ use App\Messages\MessageCommand;
  *
  * @extends MessageCommand<null>
  */
+#[HandledBy(RecordInboxDeliveryHandler::class)]
 final readonly class RecordInboxDeliveryCommand extends MessageCommand
 {
     /**

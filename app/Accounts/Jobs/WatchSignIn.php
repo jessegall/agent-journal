@@ -7,7 +7,6 @@ namespace App\Accounts\Jobs;
 use App\Accounts\AccountSignInService;
 use App\Accounts\Commands\WatchSignIn\WatchSignInCommand;
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;
@@ -43,10 +42,6 @@ final class WatchSignIn implements ShouldQueueAfterCommit
     {
         $accounts->pollContainer($this->attemptId);
 
-        return $commands->runAsJournal(
-            CommandEntry::DriverWorker,
-            'sign-in watch',
-            new WatchSignInCommand($this->attemptId),
-        )->get();
+        return $commands->run(new WatchSignInCommand($this->attemptId))->get();
     }
 }

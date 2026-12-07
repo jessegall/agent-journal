@@ -6,7 +6,6 @@ namespace Database\Seeders;
 
 use App\Access\Commands\EnsureInstallationOwner\EnsureInstallationOwnerCommand;
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use Illuminate\Database\Seeder;
 
 /**
@@ -17,10 +16,6 @@ final class OwnerSeeder extends Seeder
 {
     public function run(JournalCommandDispatcher $commands): void
     {
-        $commands->runAsJournal(
-            CommandEntry::HostControl,
-            'installation owner',
-            new EnsureInstallationOwnerCommand('owner@journal.local', 'password', 'Owner'),
-        );
+        $commands->run(new EnsureInstallationOwnerCommand('owner@journal.local', 'password', 'Owner'));
     }
 }

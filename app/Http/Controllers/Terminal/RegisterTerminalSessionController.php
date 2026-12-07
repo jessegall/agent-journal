@@ -7,7 +7,6 @@ namespace App\Http\Controllers\Terminal;
 use App\Agents\Commands\RegisterTerminalSession\RegisterTerminalSessionCommand;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use App\Http\Requests\Terminal\RegisterTerminalSessionRequest;
 use Illuminate\Http\JsonResponse;
 
@@ -29,7 +28,7 @@ final readonly class RegisterTerminalSessionController
             $request->effort(),
         );
 
-        $registered = $commands->runAsJournal(CommandEntry::TerminalLink, 'terminal registration', $registration)->get();
+        $registered = $commands->run($registration)->get();
 
         return new JsonResponse($registered, 200, ['Cache-Control' => 'no-store']);
     }

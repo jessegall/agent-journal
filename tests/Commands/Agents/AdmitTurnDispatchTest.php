@@ -70,7 +70,7 @@ final class AdmitTurnDispatchTest extends TestCase
 
     private function claim(): TurnDispatchClaim
     {
-        $claim = $this->journal->runAsJournal(
+        $claim = $this->journal->runAtTrustedEntry(
             CommandEntry::DriverWorker,
             'turn dispatch claim',
             new ClaimTurnDispatchCommand(),
@@ -81,7 +81,7 @@ final class AdmitTurnDispatchTest extends TestCase
 
     private function admit(TurnDispatchClaim $claim): bool
     {
-        return $this->journal->runAsJournal(
+        return $this->journal->runAtTrustedEntry(
             CommandEntry::DriverWorker,
             'turn preparation',
             new AdmitTurnDispatchCommand($claim->id, $claim->claim),

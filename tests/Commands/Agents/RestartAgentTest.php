@@ -81,6 +81,6 @@ final class RestartAgentTest extends TestCase
     private function admitTurn(): void
     {
         $request = TurnRequest::forSession($this->journal->sessionCalled('Main'), 'Go on.', []);
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
+        $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
     }
 }

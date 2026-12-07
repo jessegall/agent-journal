@@ -7,7 +7,9 @@ namespace App\Agents\Commands\FailTurn;
 use App\Agents\Commands\EndAgentSessionTurn\EndAgentSessionTurnCommand;
 use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\Atomic;
+use App\Bus\Attributes\RunContext;
 use App\Bus\Contracts\CommandHandler;
+use App\Bus\Enums\CommandEntry;
 use App\Messages\Commands\FailDeliveries\FailDeliveriesCommand;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Models\SessionTurn;
@@ -17,6 +19,7 @@ use Generator;
 use PhpOption\Option;
 
 #[Atomic]
+#[RunContext(CommandEntry::DriverWorker, 'turn failure')]
 final readonly class FailTurnHandler implements CommandHandler
 {
     /**

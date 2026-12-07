@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\SettleProjectFolder;
 
+use App\Bus\Attributes\RunContext;
 use App\Bus\Contracts\CommandHandler;
+use App\Bus\Enums\CommandEntry;
 use App\Projects\Data\ProjectFolderReceiptData;
 use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 
+#[RunContext(CommandEntry::DriverWorker, 'folder preparation')]
 final readonly class SettleProjectFolderHandler implements CommandHandler
 {
     /**

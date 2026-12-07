@@ -6,6 +6,7 @@ namespace Domain\Integrations\Commands\ConnectGithubAccount;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Support\Data\RecordIdentity;
 use Domain\Integrations\Dtos\VerifiedCredential;
 use Domain\Integrations\IntegrationCommand;
@@ -17,6 +18,7 @@ use Domain\Integrations\Policies\IntegrationPolicy;
  *
  * @extends IntegrationCommand<RecordIdentity>
  */
+#[HandledBy(ConnectGithubAccountHandler::class)]
 #[Authorize(IntegrationPolicy::class, AccessType::Create)]
 final readonly class ConnectGithubAccountCommand extends IntegrationCommand
 {

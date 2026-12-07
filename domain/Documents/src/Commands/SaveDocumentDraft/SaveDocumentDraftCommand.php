@@ -6,6 +6,7 @@ namespace Domain\Documents\Commands\SaveDocumentDraft;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use Domain\Documents\Data\DraftReference;
 use Domain\Documents\DocumentCommand;
 use Domain\Documents\Dtos\DraftTarget;
@@ -16,6 +17,7 @@ use Domain\Documents\Policies\DocumentPolicy;
  *
  * @extends DocumentCommand<DraftReference>
  */
+#[HandledBy(SaveDocumentDraftHandler::class)]
 #[Authorize(DocumentPolicy::class, AccessType::Edit)]
 final readonly class SaveDocumentDraftCommand extends DocumentCommand
 {

@@ -7,7 +7,6 @@ namespace Domain\Questions\Listeners;
 use App\Bus\Contracts\Events\Listener;
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Contracts\RequestKey;
-use App\Bus\Enums\CommandEntry;
 use App\Inboxes\Events\InboxLeft;
 use Domain\Questions\Commands\HideLeftInboxNotifications\HideLeftInboxNotificationsCommand;
 
@@ -16,8 +15,6 @@ use Domain\Questions\Commands\HideLeftInboxNotifications\HideLeftInboxNotificati
  */
 final readonly class HideNotificationsOfLeftInbox implements Listener
 {
-    private const string TRUSTED_ENTRY = 'left inbox';
-
     public function __construct(private JournalCommandDispatcher $journal, private RequestKey $keys) {}
 
     public function handle(InboxLeft $event): void
@@ -34,6 +31,6 @@ final readonly class HideNotificationsOfLeftInbox implements Listener
 
     private function hide(HideLeftInboxNotificationsCommand $command): int
     {
-        return $this->journal->runAsJournal(CommandEntry::EngineCleanup, self::TRUSTED_ENTRY, $command)->get();
+        return $this->journal->run($command)->get();
     }
 }

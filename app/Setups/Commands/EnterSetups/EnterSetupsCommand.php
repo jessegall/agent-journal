@@ -6,6 +6,7 @@ namespace App\Setups\Commands\EnterSetups;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Setups\Data\SetupEntryData;
 use App\Setups\Policies\SetupsPolicy;
 use App\Setups\SetupCommand;
@@ -16,5 +17,6 @@ use App\Setups\SetupCommand;
  *
  * @extends SetupCommand<SetupEntryData>
  */
+#[HandledBy(EnterSetupsHandler::class)]
 #[Authorize(SetupsPolicy::class, AccessType::Create)]
 final readonly class EnterSetupsCommand extends SetupCommand {}

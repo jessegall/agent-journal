@@ -4,12 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Navigation\Declarations;
 
-use App\Http\Navigation\Contracts\MenuProvider;
-use App\Http\Navigation\Contracts\NavigationProvider;
-use App\Http\Navigation\Contracts\SidebarGroupProvider;
 use App\Http\Navigation\Exceptions\ClientKeyInvalid;
 use App\Http\Navigation\Exceptions\ClientResolverInvalid;
-use App\Records\Contracts\TypeProvider;
 use App\Support\Reflection\Reflector;
 use Illuminate\Support\Str;
 
@@ -65,15 +61,17 @@ final readonly class DomainClient
      */
     public static function of(object $domain, string $name, string $namespace, string $scriptFolder): self
     {
+        $provider = new DomainClientProvider($domain);
+
         return self::declaring(
             $name,
             $namespace,
             $scriptFolder,
-            navigation: $domain instanceof NavigationProvider ? $domain->navigation() : [],
-            sidebarGroups: $domain instanceof SidebarGroupProvider ? $domain->sidebarGroups() : [],
-            menus: $domain instanceof MenuProvider ? $domain->menus() : [],
-            menuItems: $domain instanceof MenuProvider ? $domain->menuItems() : [],
-            types: $domain instanceof TypeProvider ? $domain->types() : [],
+            navigation: $provider->navigation(),
+            sidebarGroups: $provider->sidebarGroups(),
+            menus: $provider->menus(),
+            menuItems: $provider->menuItems(),
+            types: $provider->types(),
         );
     }
 

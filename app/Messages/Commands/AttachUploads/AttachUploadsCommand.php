@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Messages\Commands\AttachUploads;
 
+use App\Bus\Attributes\HandledBy;
 use App\Messages\MessageCommand;
 
 /**
@@ -11,6 +12,7 @@ use App\Messages\MessageCommand;
  *
  * @extends MessageCommand<null>
  */
+#[HandledBy(AttachUploadsHandler::class)]
 final readonly class AttachUploadsCommand extends MessageCommand
 {
     /**

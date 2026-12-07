@@ -11,12 +11,15 @@ use App\Bus\CommandEntrance;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\GuardedCommandBus;
-use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Dtos\ChildScope;
+use App\Bus\Dtos\TrustedChild;
+use App\Bus\Enums\CommandEntry;
 use App\Bus\Exceptions\DroppedResultOrigin;
+use App\Bus\JournalCommandDispatcher;
 use App\Bus\TrustedChildren;
 use App\Sessions\Contracts\AgentCallContext;
 use App\States\Engine\Enums\CommandOriginStatus;
+use App\Support\CommandRegistry;
 use Closure;
 
 /**
@@ -35,6 +38,7 @@ final readonly class ChildCommandDeclaration
         private GuardedCommandBus $guarded,
         private JournalCommandDispatcher $journal,
         private TrustedChildren $trusted,
+        private CommandRegistry $commands,
     ) {}
 
     /**
@@ -45,12 +49,38 @@ final readonly class ChildCommandDeclaration
     public function declare(string $builder, Command $command): ChildCommand
     {
         $trusted = $this->trusted->of($builder, $command::class);
+        $scope = $this->scopeNow();
+        $dispatch = $this->dispatchFor($command, $scope, $trusted);
 
-        $dispatch = $trusted === null
-            ? fn (Command $child) => $this->bus->run($child)
-            : fn (Command $child) => $this->journal->runAsJournal($trusted->entry, $trusted->reason, $child);
+        return new ChildCommand($command, $scope, $dispatch, $this);
+    }
 
-        return new ChildCommand($command, $this->scopeNow(), $dispatch, $this);
+    /**
+     * @param  Command<mixed>  $command
+     * @return Closure(Command<mixed>): mixed
+     */
+    private function dispatchFor(Command $command, ChildScope $scope, TrustedChild|null $trusted = null): Closure
+    {
+        if ($trusted !== null) {
+            return fn (Command $child) => $this->journal->runTrustedChild($child, $trusted);
+        }
+
+        if ($this->canUseRunContext($command, $scope)) {
+            return $this->journal->run(...);
+        }
+
+        return $this->bus->run(...);
+    }
+
+    /** @param Command<mixed> $command */
+    private function canUseRunContext(Command $command, ChildScope $scope): bool
+    {
+        return $scope->actor->isJournal()
+            && $this->commands->runContextOf($command::class)
+                ->filter(fn ($context) => $this->entrance->admits($context->entry)
+                    && ($context->entry !== CommandEntry::Application
+                        || $this->entrance->current() !== CommandEntry::EngineCleanup))
+                ->isDefined();
     }
 
     /**

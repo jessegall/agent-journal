@@ -8,6 +8,7 @@ use App\Agents\AgentCommand;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Drivers\DriverKey;
 
 /**
@@ -16,6 +17,7 @@ use App\Drivers\DriverKey;
  *
  * @extends AgentCommand<null>
  */
+#[HandledBy(SwitchAgentHandler::class)]
 #[Authorize(AgentPolicy::class, AccessType::Edit)]
 final readonly class SwitchAgentCommand extends AgentCommand
 {

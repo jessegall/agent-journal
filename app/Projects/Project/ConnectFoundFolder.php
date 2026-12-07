@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Projects\Project;
 
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use App\Projects\Commands\ConnectProjectFolder\ConnectProjectFolderCommand;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;
@@ -28,10 +27,6 @@ final class ConnectFoundFolder implements ShouldQueueAfterCommit
             return;
         }
 
-        $commands->runAsJournal(
-            CommandEntry::DriverWorker,
-            self::ENTRY,
-            new ConnectProjectFolderCommand($this->exportId, $this->label),
-        );
+        $commands->run(new ConnectProjectFolderCommand($this->exportId, $this->label));
     }
 }

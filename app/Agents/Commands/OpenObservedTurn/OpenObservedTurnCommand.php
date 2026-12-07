@@ -8,6 +8,7 @@ use App\Agents\AgentCommand;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Contracts\AgentStackCommand;
 use App\Sessions\Data\TurnRequest;
 use App\States\Data\StackTarget;
@@ -17,6 +18,7 @@ use App\States\Data\StackTarget;
  *
  * @extends AgentCommand<null>
  */
+#[HandledBy(OpenObservedTurnHandler::class)]
 #[Authorize(AgentPolicy::class, AccessType::Edit)]
 final readonly class OpenObservedTurnCommand extends AgentCommand implements AgentStackCommand
 {

@@ -6,9 +6,11 @@ namespace App\Agents\Commands\BindAgentContainer;
 
 use App\Agents\AgentCommand;
 use App\Bus\Attributes\CommandEntryAttribute;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Enums\CommandEntry;
 
 /** @extends AgentCommand<bool> */
+#[HandledBy(BindAgentContainerHandler::class)]
 #[CommandEntryAttribute(CommandEntry::DriverWorker)]
 final readonly class BindAgentContainerCommand extends AgentCommand
 {

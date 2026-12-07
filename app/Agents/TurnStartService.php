@@ -13,7 +13,6 @@ use App\Agents\Exceptions\ProfileRefused;
 use App\Agents\Exceptions\StartRefused;
 use App\Bus\AdvisoryLock;
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use App\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
 use App\Drivers\Contracts\AgentDriver;
 use App\Drivers\Contracts\RoutineContainerDriver;
@@ -66,14 +65,14 @@ final readonly class TurnStartService
     private function startDispatched(string $requestId, string $claim): void
     {
         $admit = new AdmitTurnDispatchCommand($requestId, $claim);
-        $isAdmitted = $this->commands->runAsJournal(CommandEntry::DriverWorker, 'turn preparation', $admit)->get();
+        $isAdmitted = $this->commands->run($admit)->get();
 
         if ($isAdmitted) {
             $this->startReserved($requestId);
         }
 
         $settle = new SettleTurnDispatchCommand($requestId, $claim);
-        $this->commands->runAsJournal(CommandEntry::DriverWorker, 'turn dispatch settlement', $settle);
+        $this->commands->run($settle);
     }
 
     private function start(SessionTurn $requested): void
@@ -89,11 +88,7 @@ final readonly class TurnStartService
         }
 
         try {
-            $isClaimed = $this->commands->runAsJournal(
-                CommandEntry::DriverWorker,
-                self::CLAIM_ENTRY,
-                new ClaimTurnStartCommand($session->id, $turnId),
-            )->get();
+            $isClaimed = $this->commands->run(new ClaimTurnStartCommand($session->id, $turnId))->get();
 
             if (! $isClaimed) {
                 return;
@@ -106,14 +101,14 @@ final readonly class TurnStartService
             if ($turn->container_start_digest === null) {
                 $digest = $driver->startDigest($session, $turn);
                 $reserve = new ReserveContainerStartCommand($session->id, $turnId, $digest);
-                $result = $this->commands->runAsJournal(CommandEntry::DriverWorker, 'container start reservation', $reserve);
+                $result = $this->commands->run($reserve);
                 $access = $result->get() ? AgentContainerAccess::Create : AgentContainerAccess::Observe;
                 $reserved = $session->turnOf($turnId)->get();
             }
 
             $containerId = $driver->start($session, $reserved, $access);
             $confirm = new ConfirmTurnStartCommand($session->id, $turnId, $containerId);
-            $confirmed = $this->commands->runAsJournal(CommandEntry::DriverWorker, 'confirm reserved turn', $confirm);
+            $confirmed = $this->commands->run($confirm);
 
             if ($confirmed->get()) {
                 return;
@@ -130,7 +125,7 @@ final readonly class TurnStartService
     private function fail(string $sessionId, string $turnId): void
     {
         $failure = new FailTurnCommand($sessionId, $turnId);
-        $this->commands->runAsJournal(CommandEntry::DriverWorker, 'turn failure', $failure);
+        $this->commands->run($failure);
     }
 
     /** @phpstan-assert-if-true RoutineContainerDriver $driver */

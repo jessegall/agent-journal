@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Sharing\Support;
 
 use App\Bus\Contracts\Command;
-use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommandDispatcher;
 use App\Bus\Transaction;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
@@ -212,7 +211,7 @@ final class SharingSupervisor
      */
     private function asSystem(Command $command): Option
     {
-        return $this->dispatchers->runAsJournal(CommandEntry::ShareGateway, 'sharing supervisor', $command);
+        return $this->dispatchers->run($command);
     }
 
     private function outcome(

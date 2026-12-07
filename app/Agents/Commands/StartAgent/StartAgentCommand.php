@@ -10,6 +10,7 @@ use App\Agents\Dtos\AgentStart;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Support\Data\RecordIdentity;
 
@@ -20,6 +21,7 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends AgentCommand<RecordIdentity>
  */
+#[HandledBy(StartAgentHandler::class)]
 #[ReadsOneSnapshot]
 #[Authorize(AgentPolicy::class, AccessType::Create, AgentCreationAccess::class)]
 final readonly class StartAgentCommand extends AgentCommand

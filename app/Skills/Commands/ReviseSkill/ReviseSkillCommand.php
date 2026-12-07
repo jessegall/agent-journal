@@ -6,6 +6,7 @@ namespace App\Skills\Commands\ReviseSkill;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Dtos\SkillDraft;
 use App\Skills\Policies\SkillPolicy;
@@ -17,6 +18,7 @@ use App\Skills\SkillCommand;
  *
  * @extends SkillCommand<SkillRevisionResult>
  */
+#[HandledBy(ReviseSkillHandler::class)]
 #[Authorize(SkillPolicy::class, AccessType::EditSkills)]
 final readonly class ReviseSkillCommand extends SkillCommand
 {

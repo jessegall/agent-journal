@@ -29,9 +29,17 @@ final class InstallBuiltInProfilesTest extends TestCase
         $this->journal->owner();
         Profile::query()->delete();
 
-        $this->journal->runAsJournal(CommandEntry::HostControl, self::TRUSTED_ENTRY, new InstallBuiltInProfilesCommand());
+        $this->journal->runAtTrustedEntry(
+            CommandEntry::HostControl,
+            self::TRUSTED_ENTRY,
+            new InstallBuiltInProfilesCommand(),
+        );
         $installed = Profile::query()->count();
-        $this->journal->runAsJournal(CommandEntry::HostControl, self::TRUSTED_ENTRY, new InstallBuiltInProfilesCommand());
+        $this->journal->runAtTrustedEntry(
+            CommandEntry::HostControl,
+            self::TRUSTED_ENTRY,
+            new InstallBuiltInProfilesCommand(),
+        );
 
         $this->assertTrue(Profile::query()->where('key', 'agent')->exists());
         $this->assertTrue(ProfileResolver::hasCurrent(StartProfileKey::fromString('read-only-subagent'))->resolve());

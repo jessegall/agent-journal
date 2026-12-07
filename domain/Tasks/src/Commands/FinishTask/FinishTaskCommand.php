@@ -6,6 +6,7 @@ namespace Domain\Tasks\Commands\FinishTask;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\TaskCommand;
@@ -16,6 +17,7 @@ use Spatie\LaravelData\Attributes\Validation\Max;
  *
  * @extends TaskCommand<null>
  */
+#[HandledBy(FinishTaskHandler::class)]
 #[Authorize(TaskPolicy::class, AccessType::ChangeTaskRun)]
 final readonly class FinishTaskCommand extends TaskCommand
 {

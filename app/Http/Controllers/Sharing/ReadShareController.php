@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Sharing;
 
 use App\Bus\Attributes\DispatchesCommand;
-use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommandDispatcher;
 use App\Http\Requests\Sharing\ReadShareRequest;
 use App\Http\Resolvers\Sharing\ReadPermitResolver;
@@ -39,7 +38,7 @@ final readonly class ReadShareController
             $request->wantsHeadOnly(),
         );
 
-        $page = $dispatchers->runAsJournal(CommandEntry::ShareGateway, 'share read', $read)->get();
+        $page = $dispatchers->run($read)->get();
 
         return $responses->page($page);
     }

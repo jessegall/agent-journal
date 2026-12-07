@@ -6,6 +6,7 @@ namespace App\Support;
 
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\ReceiptPartition;
+use App\Bus\Attributes\RunContext;
 use App\Bus\CommandCall;
 use App\Bus\CommandDeclarationSet;
 use App\Bus\CommandOwner;
@@ -116,6 +117,12 @@ final readonly class CommandRegistry
     public function entryOf(string $command): CommandEntry
     {
         return $this->entry($command)->entry;
+    }
+
+    /** @return Option<RunContext> */
+    public function runContextOf(string $command): Option
+    {
+        return Option::fromValue($this->commands[$command]->runContext ?? null);
     }
 
     /**

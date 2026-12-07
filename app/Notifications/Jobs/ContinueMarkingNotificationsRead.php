@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Notifications\Jobs;
 
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use App\Notifications\Commands\ContinueMarkingNotificationsRead\ContinueMarkingNotificationsReadCommand;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;
@@ -21,10 +20,6 @@ final class ContinueMarkingNotificationsRead implements ShouldQueueAfterCommit
 
     public function handle(JournalCommandDispatcher $commands): void
     {
-        $commands->runAsJournal(
-            CommandEntry::EngineCleanup,
-            'continue marking notifications read',
-            new ContinueMarkingNotificationsReadCommand($this->scopeId),
-        );
+        $commands->run(new ContinueMarkingNotificationsReadCommand($this->scopeId));
     }
 }

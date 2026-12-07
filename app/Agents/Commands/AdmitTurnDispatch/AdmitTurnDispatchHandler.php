@@ -6,8 +6,10 @@ namespace App\Agents\Commands\AdmitTurnDispatch;
 
 use App\Agents\Commands\PrepareAgentTurn\PrepareAgentTurnCommand;
 use App\Bus\Attributes\Atomic;
+use App\Bus\Attributes\RunContext;
 use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
+use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Sessions\Enums\TurnAdmission;
 use App\Sessions\Models\SessionTurn;
@@ -30,6 +32,7 @@ use PhpOption\Some;
 // ----------[ Attributes ]----------
 
 #[Atomic]
+#[RunContext(CommandEntry::DriverWorker, 'turn preparation')]
 
 /**
  * Admits the turn of a dispatch the claim still holds: a reserved turn stands, a started turn or a dispatch with no

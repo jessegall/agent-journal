@@ -6,6 +6,7 @@ namespace App\Agents\Commands\NotifyAgent;
 
 use App\Agents\AgentCommand;
 use App\Bus\Attributes\CommandEntryAttribute;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Enums\CommandEntry;
 
 /**
@@ -14,6 +15,7 @@ use App\Bus\Enums\CommandEntry;
  *
  * @extends AgentCommand<bool>
  */
+#[HandledBy(NotifyAgentHandler::class)]
 #[CommandEntryAttribute(CommandEntry::EngineCleanup)]
 final readonly class NotifyAgentCommand extends AgentCommand
 {

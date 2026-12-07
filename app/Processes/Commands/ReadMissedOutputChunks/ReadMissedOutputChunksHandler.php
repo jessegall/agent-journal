@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\ReadMissedOutputChunks;
 
+use App\Bus\Attributes\RunContext;
 use App\Bus\Contracts\CommandHandler;
+use App\Bus\Enums\CommandEntry;
 use App\Processes\LiveReader;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\SegmentRunResolver;
@@ -17,6 +19,10 @@ use Illuminate\Database\Eloquent\Collection;
 // ----------[ Scopes ]----------
 
 #[Scoped(SegmentRun::class, new PredicateScope('writtenRecently'))]
+
+// ----------[ Attributes ]----------
+
+#[RunContext(CommandEntry::HostControl, 'process catch-up readers')]
 
 /**
  * Reads the live readers on over the segments written recently.

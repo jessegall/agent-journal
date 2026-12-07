@@ -41,7 +41,11 @@ final class SettleTurnDispatchTest extends TestCase
     {
         $claim = $this->admitted();
         $sessionId = (string) TurnDispatchResolver::one($claim->id)->resolve()->request?->sessionId;
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($sessionId, $claim->id));
+        $this->journal->runAtTrustedEntry(
+            CommandEntry::DriverWorker,
+            'turn failure',
+            new FailTurnCommand($sessionId, $claim->id),
+        );
 
         $this->settle($claim);
 
@@ -54,13 +58,13 @@ final class SettleTurnDispatchTest extends TestCase
         $agent = $this->journal->owner()->createAgent('Main');
         $session = AgentResolver::one($agent->id)->resolve()->liveSession ?? $this->fail('No session.');
         TurnDispatch::create(TurnRequest::forSession($session, 'Go on.', []));
-        $claim = $this->journal->runAsJournal(
+        $claim = $this->journal->runAtTrustedEntry(
             CommandEntry::DriverWorker,
             'turn dispatch claim',
             new ClaimTurnDispatchCommand(),
         )->getOrCall(fn () => $this->fail('Nothing was due.'));
         $admit = new AdmitTurnDispatchCommand($claim->id, $claim->claim);
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn preparation', $admit);
+        $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'turn preparation', $admit);
 
         return $claim;
     }
@@ -68,6 +72,6 @@ final class SettleTurnDispatchTest extends TestCase
     private function settle(TurnDispatchClaim $claim): void
     {
         $settle = new SettleTurnDispatchCommand($claim->id, $claim->claim);
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn dispatch settlement', $settle);
+        $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'turn dispatch settlement', $settle);
     }
 }

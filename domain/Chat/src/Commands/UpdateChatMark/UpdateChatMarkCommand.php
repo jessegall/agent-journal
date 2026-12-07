@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\UpdateChatMark;
 
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Support\Data\RecordIdentity;
 use Domain\Chat\ChatCommand;
@@ -14,6 +15,7 @@ use Domain\Chat\Dtos\MarkChange;
  *
  * @extends ChatCommand<RecordIdentity>
  */
+#[HandledBy(UpdateChatMarkHandler::class)]
 #[ReadsOneSnapshot]
 final readonly class UpdateChatMarkCommand extends ChatCommand
 {

@@ -8,6 +8,7 @@ use App\Agents\AgentCommand;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Concerns\TargetsSessionStack;
 use App\Bus\Contracts\AgentStackCommand;
 
@@ -17,6 +18,7 @@ use App\Bus\Contracts\AgentStackCommand;
  *
  * @extends AgentCommand<null>
  */
+#[HandledBy(OfferTurnWorkHandler::class)]
 #[Authorize(AgentPolicy::class, AccessType::Edit)]
 final readonly class OfferTurnWorkCommand extends AgentCommand implements AgentStackCommand
 {

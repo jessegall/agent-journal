@@ -37,7 +37,7 @@ final class PrepareAgentTurnTest extends TestCase
 
     private function prepare(TurnRequest $request): TurnAdmission
     {
-        return $this->journal->runAsJournal(
+        return $this->journal->runAtTrustedEntry(
             CommandEntry::DriverWorker,
             'turn preparation',
             new PrepareAgentTurnCommand($request),

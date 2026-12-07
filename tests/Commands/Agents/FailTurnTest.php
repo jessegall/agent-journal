@@ -29,9 +29,13 @@ final class FailTurnTest extends TestCase
     {
         $session = AgentResolver::one($this->journal->owner()->createAgent('Main')->id)->resolve()->liveSession ?? $this->fail('No session.');
         $request = TurnRequest::forSession($session, 'Go on.', []);
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
+        $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
 
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($request->sessionId, $request->id));
+        $this->journal->runAtTrustedEntry(
+            CommandEntry::DriverWorker,
+            'turn failure',
+            new FailTurnCommand($request->sessionId, $request->id),
+        );
 
         $this->assertSame(SessionTurnStatus::Failed, $session->turns()->find($request->id)?->status);
         $this->assertSame(TurnStatus::Failed, $session->refresh()->turn_status);
@@ -42,7 +46,11 @@ final class FailTurnTest extends TestCase
     {
         $this->journal->owner()->createAgent('Main');
 
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($this->journal->sessionOf('Main')->id, '01jnoturn000000000000000000'));
+        $this->journal->runAtTrustedEntry(
+            CommandEntry::DriverWorker,
+            'turn failure',
+            new FailTurnCommand($this->journal->sessionOf('Main')->id, '01jnoturn000000000000000000'),
+        );
 
         $this->assertSame(TurnStatus::Idle, $this->journal->sessionOf('Main')->refresh()->turn_status);
     }

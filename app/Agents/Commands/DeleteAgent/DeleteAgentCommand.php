@@ -8,12 +8,14 @@ use App\Agents\AgentCommand;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 
 /**
  * Deletes an agent: it is retired and leaves every list, while its row, sessions and history stay.
  *
  * @extends AgentCommand<null>
  */
+#[HandledBy(DeleteAgentHandler::class)]
 #[Authorize(AgentPolicy::class, AccessType::Edit)]
 final readonly class DeleteAgentCommand extends AgentCommand
 {

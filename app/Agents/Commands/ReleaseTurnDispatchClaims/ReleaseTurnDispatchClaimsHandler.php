@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Agents\Commands\ReleaseTurnDispatchClaims;
 
 use App\Bus\Attributes\Atomic;
+use App\Bus\Attributes\RunContext;
 use App\Bus\Contracts\CommandHandler;
+use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Sessions\Commands\WaitTurnDispatchUntil\WaitTurnDispatchUntilCommand;
 use App\Sessions\Models\TurnDispatch;
@@ -24,6 +26,7 @@ use Illuminate\Support\Collection;
 // ----------[ Attributes ]----------
 
 #[Atomic]
+#[RunContext(CommandEntry::DriverWorker, 'turn dispatch claims release')]
 
 final readonly class ReleaseTurnDispatchClaimsHandler implements CommandHandler
 {

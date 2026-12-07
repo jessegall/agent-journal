@@ -74,6 +74,6 @@ final class RecordProjectExportPathTest extends TestCase
     private function recordPath(string $digest, string|null $hostMachineName = null, string|null $keyDigest = null): void
     {
         $report = new RecordProjectExportPathCommand($digest, self::PATH, $hostMachineName, $keyDigest);
-        $this->journal->runAsJournal(CommandEntry::FolderReport, 'folder report', $report);
+        $this->journal->runAtTrustedEntry(CommandEntry::FolderReport, 'folder report', $report);
     }
 }

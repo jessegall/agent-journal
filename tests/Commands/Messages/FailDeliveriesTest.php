@@ -43,7 +43,7 @@ final class FailDeliveriesTest extends TestCase
         ]);
         $this->journal->asSystem(new StartTurnCommand($turn));
 
-        $this->journal->runAsJournal(
+        $this->journal->runAtTrustedEntry(
             CommandEntry::DriverWorker,
             'failed session run',
             new FailDeliveriesCommand($planner->id, $turn->id),

@@ -30,12 +30,32 @@ final class ConfirmTurnStartTest extends TestCase
         $this->journal->asSystem(new StartTurnCommand($request));
 
         $this->journal->withSessionDriverLock($session, function () use ($request): void {
-            $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new ReserveContainerStartCommand($request->sessionId, $request->id, hash('sha256', 'descriptor')));
-            $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new BindAgentContainerCommand($request->sessionId, $request->id, 'verified-container'));
+            $this->journal->runAtTrustedEntry(
+                CommandEntry::DriverWorker,
+                'turn start',
+                new ReserveContainerStartCommand($request->sessionId, $request->id, hash('sha256', 'descriptor')),
+            );
+            $this->journal->runAtTrustedEntry(
+                CommandEntry::DriverWorker,
+                'turn start',
+                new BindAgentContainerCommand($request->sessionId, $request->id, 'verified-container'),
+            );
 
-            $wrong = $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new ConfirmTurnStartCommand($request->sessionId, $request->id, 'late-container'));
-            $first = $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new ConfirmTurnStartCommand($request->sessionId, $request->id, 'verified-container'));
-            $same = $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new ConfirmTurnStartCommand($request->sessionId, $request->id, 'verified-container'));
+            $wrong = $this->journal->runAtTrustedEntry(
+                CommandEntry::DriverWorker,
+                'turn start',
+                new ConfirmTurnStartCommand($request->sessionId, $request->id, 'late-container'),
+            );
+            $first = $this->journal->runAtTrustedEntry(
+                CommandEntry::DriverWorker,
+                'turn start',
+                new ConfirmTurnStartCommand($request->sessionId, $request->id, 'verified-container'),
+            );
+            $same = $this->journal->runAtTrustedEntry(
+                CommandEntry::DriverWorker,
+                'turn start',
+                new ConfirmTurnStartCommand($request->sessionId, $request->id, 'verified-container'),
+            );
 
             $this->assertFalse($wrong->get());
             $this->assertTrue($first->get());

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommandDispatcher;
 use App\Skills\Commands\RefreshSkills\RefreshSkillsCommand;
 use App\Skills\Data\RefreshResult;
@@ -28,7 +27,7 @@ final class SkillRefreshCommand extends Command
             return self::FAILURE;
         }
 
-        $refresh = $dispatchers->runAsJournal(CommandEntry::SkillRefresh, 'skill refresh', new RefreshSkillsCommand())->get();
+        $refresh = $dispatchers->run(new RefreshSkillsCommand())->get();
 
         if ($refresh->failure !== null) {
             $this->error(

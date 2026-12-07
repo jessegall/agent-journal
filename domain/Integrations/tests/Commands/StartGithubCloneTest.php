@@ -25,7 +25,11 @@ final class StartGithubCloneTest extends TestCase
         Queue::fake();
         $import = $this->journal->owner()->fixtures(IntegrationFixtureBuilder::class)->githubAccount('Owner')->githubImport('Owner');
 
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'repository clone', new StartGithubCloneCommand($import->id, 'digest-1'));
+        $this->journal->runAtTrustedEntry(
+            CommandEntry::DriverWorker,
+            'repository clone',
+            new StartGithubCloneCommand($import->id, 'digest-1'),
+        );
 
         $this->assertSame([GithubImportStatus::Cloning, 'digest-1'], [$import->refresh()->status, $import->credential_digest]);
     }
@@ -34,10 +38,18 @@ final class StartGithubCloneTest extends TestCase
     {
         Queue::fake();
         $import = $this->journal->owner()->fixtures(IntegrationFixtureBuilder::class)->githubAccount('Owner')->githubImport('Owner');
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'repository clone', new FailGithubCloneCommand($import->id, 'clone_failed'));
+        $this->journal->runAtTrustedEntry(
+            CommandEntry::DriverWorker,
+            'repository clone',
+            new FailGithubCloneCommand($import->id, 'clone_failed'),
+        );
 
         $this->expectExceptionObject(GithubImportRefused::ended($import->id));
 
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'repository clone', new StartGithubCloneCommand($import->id, 'digest-1'));
+        $this->journal->runAtTrustedEntry(
+            CommandEntry::DriverWorker,
+            'repository clone',
+            new StartGithubCloneCommand($import->id, 'digest-1'),
+        );
     }
 }

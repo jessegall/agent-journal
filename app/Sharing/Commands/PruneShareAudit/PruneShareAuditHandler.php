@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\PruneShareAudit;
 
 use App\Actors\ActorReference;
+use App\Bus\Attributes\RunContext;
+use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Sharing\ShareAuditResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\ShareAuditType;
@@ -21,6 +23,10 @@ use Illuminate\Support\Collection;
 // ----------[ Scopes ]----------
 
 #[Scoped(ShareAudit::class, new PredicateScope('pruneBatch'))]
+
+// ----------[ Attributes ]----------
+
+#[RunContext(CommandEntry::ShareGateway, 'sharing supervisor')]
 
 /**
  * Locks the shares of the rows past retention by id, adds each share's removed reads, denials and life steps to its

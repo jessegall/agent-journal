@@ -30,7 +30,7 @@ final class ChangeAgentProjectsTest extends TestCase
         $this->journal->owner()->agent('Writer')->exportFolders(['manual' => '/srv/manual', 'work' => '/srv/work']);
         $writer = $this->journal->agentCalled('Writer');
         $request = TurnRequest::forSession($this->journal->sessionCalled('Writer'), 'Go on.', []);
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
+        $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
 
         foreach (['manual' => 'Manual', 'work' => 'Work'] as $name => $label) {
             $folder = $this->journal->readyFolder($name, $label);

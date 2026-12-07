@@ -6,6 +6,7 @@ namespace App\Messages\Commands\ReadMessage;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Inboxes\Policies\InboxPolicy;
 use App\Messages\MessageCommand;
 use App\Messages\ShownMessage;
@@ -15,6 +16,7 @@ use App\Messages\ShownMessage;
  *
  * @extends MessageCommand<ShownMessage>
  */
+#[HandledBy(ReadMessageHandler::class)]
 #[Authorize(InboxPolicy::class, AccessType::ReadMessages)]
 final readonly class ReadMessageCommand extends MessageCommand
 {

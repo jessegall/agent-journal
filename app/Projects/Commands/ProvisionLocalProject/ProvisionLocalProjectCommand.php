@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Projects\Commands\ProvisionLocalProject;
 
 use App\Bus\Attributes\CommandEntryAttribute;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Enums\CommandEntry;
 use App\Projects\ProjectCommand;
 
@@ -14,6 +15,7 @@ use App\Projects\ProjectCommand;
  *
  * @extends ProjectCommand<null>
  */
+#[HandledBy(ProvisionLocalProjectHandler::class)]
 #[CommandEntryAttribute(CommandEntry::HostControl)]
 final readonly class ProvisionLocalProjectCommand extends ProjectCommand
 {

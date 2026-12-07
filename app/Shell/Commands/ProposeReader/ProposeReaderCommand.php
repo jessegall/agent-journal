@@ -6,6 +6,7 @@ namespace App\Shell\Commands\ProposeReader;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Processes\Policies\ProcessPolicy;
 use App\Shell\Data\ReaderDefinition;
 use App\Shell\ShellCommand;
@@ -17,6 +18,7 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends ShellCommand<RecordIdentity>
  */
+#[HandledBy(ProposeReaderHandler::class)]
 #[Authorize(ProcessPolicy::class, AccessType::ChangeShellRequest)]
 final readonly class ProposeReaderCommand extends ShellCommand
 {

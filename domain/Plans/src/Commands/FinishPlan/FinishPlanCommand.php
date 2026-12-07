@@ -6,6 +6,7 @@ namespace Domain\Plans\Commands\FinishPlan;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\PlanCommand;
 use Domain\Plans\Policies\PlanPolicy;
@@ -17,6 +18,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  *
  * @extends PlanCommand<null>
  */
+#[HandledBy(FinishPlanHandler::class)]
 #[Authorize(PlanPolicy::class, AccessType::Edit)]
 final readonly class FinishPlanCommand extends PlanCommand
 {

@@ -6,6 +6,7 @@ namespace Domain\Profiles\Commands\ReplaceScriptEditorChat;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Sessions\Support\StartProfileKey;
@@ -16,6 +17,7 @@ use Domain\Profiles\ProfileCommand;
 /**
  * @extends ProfileCommand<RecordIdentity>
  */
+#[HandledBy(ReplaceScriptEditorChatHandler::class)]
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
 #[Authorize(ProfilePolicy::class, AccessType::AdministerProfiles)]

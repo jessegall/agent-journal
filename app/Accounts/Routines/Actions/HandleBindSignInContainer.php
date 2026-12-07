@@ -10,7 +10,6 @@ use App\Accounts\Routines\Actions\Data\BindSignInContainer;
 use App\Accounts\Routines\SignInContainerPreparation;
 use App\Accounts\SignInAttemptLock;
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use App\Bus\Routines\ActionIdentity;
 use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Enums\ActionDirection;
@@ -50,7 +49,7 @@ final readonly class HandleBindSignInContainer
         }
 
         $command = new WatchSignInCommand($input->attemptId, $id);
-        $bound = $this->bus->runAsJournal(CommandEntry::DriverWorker, 'sign-in watch', $command);
+        $bound = $this->bus->run($command);
 
         if ($bound->getOrElse(false) !== true) {
             throw RoutineActionFailed::withCode('sign_in_ended');

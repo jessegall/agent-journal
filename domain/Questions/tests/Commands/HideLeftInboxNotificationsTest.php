@@ -41,7 +41,7 @@ final class HideLeftInboxNotificationsTest extends TestCase
         $this->postQuestionAs('Builder');
         $owner = $this->journal->actorCalled('Owner');
 
-        $hidden = $this->journal->runAsJournal(
+        $hidden = $this->journal->runAtTrustedEntry(
             CommandEntry::EngineCleanup,
             self::TRUSTED_ENTRY,
             new HideLeftInboxNotificationsCommand(

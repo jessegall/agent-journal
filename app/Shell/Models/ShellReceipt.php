@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Shell\Models;
 
 use App\Bus\CommandName;
-use App\Bus\Contracts\ReceiptCommand;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Data\RecoveryCall;
 use App\Shell\Enums\ReceiptStatus;
@@ -17,6 +16,7 @@ use App\Shell\Exceptions\RequestKeyExpired;
 use App\Shell\ReceiptCaller;
 use App\Shell\ReceiptCallerFinder;
 use App\Shell\Receipts\Data\ReceiptResultData;
+use App\Shell\Receipts\ReceiptTarget;
 use App\Shell\Resources\ShellReceiptResource;
 use App\States\Engine\Enums\RefusalCode;
 use App\Support\Eloquent\Accessor;
@@ -271,7 +271,7 @@ final class ShellReceipt extends JournalModel implements RootModel
         $this->request_key = $requestKey;
         $this->command = $command::class;
         $this->fingerprint = PlainValue::digestOf($command);
-        $this->target = $command instanceof ReceiptCommand ? $command->receiptKey() : null;
+        $this->target = new ReceiptTarget($command)->key();
         $this->answers_until = $retention->repliesUntil($now);
         $this->refuses_until = $retention->refusesUntil($now);
         $this->status = ReceiptStatus::Taken;

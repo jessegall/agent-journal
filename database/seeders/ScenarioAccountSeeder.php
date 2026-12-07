@@ -6,7 +6,6 @@ namespace Database\Seeders;
 
 use App\Accounts\Commands\EnsureScenarioAccount\EnsureScenarioAccountCommand;
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use App\Drivers\DriverKey;
 use App\Drivers\DriverService;
 use App\Drivers\Scenario\ScenarioDriver;
@@ -24,6 +23,6 @@ final class ScenarioAccountSeeder extends Seeder
             return;
         }
 
-        $commands->runAsJournal(CommandEntry::HostControl, 'scenario account', new EnsureScenarioAccountCommand());
+        $commands->run(new EnsureScenarioAccountCommand());
     }
 }

@@ -8,7 +8,6 @@ use App\Access\Commands\EnsureInstallationOwner\EnsureInstallationOwnerCommand;
 use App\Access\Data\InstallationOwnerResult;
 use App\Access\Models\User;
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Inboxes\InboxResolver;
 use Illuminate\Support\Facades\Hash;
@@ -51,10 +50,7 @@ final class EnsureInstallationOwnerTest extends TestCase
 
     private function ensure(string $password): InstallationOwnerResult
     {
-        return $this->app->make(JournalCommandDispatcher::class)->runAsJournal(
-            CommandEntry::HostControl,
-            'installation owner',
-            new EnsureInstallationOwnerCommand(self::EMAIL, $password, 'Owner'),
+        return $this->app->make(JournalCommandDispatcher::class)->run(new EnsureInstallationOwnerCommand(self::EMAIL, $password, 'Owner'),
         )->get();
     }
 }

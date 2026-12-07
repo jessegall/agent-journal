@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\WaitTurnDispatchUntil;
 
+use App\Bus\Attributes\HandledBy;
 use App\Sessions\SessionCommand;
 
 /**
@@ -11,6 +12,7 @@ use App\Sessions\SessionCommand;
  *
  * @extends SessionCommand<null>
  */
+#[HandledBy(WaitTurnDispatchUntilHandler::class)]
 final readonly class WaitTurnDispatchUntilCommand extends SessionCommand
 {
     public function __construct(public string $turnDispatchId) {}

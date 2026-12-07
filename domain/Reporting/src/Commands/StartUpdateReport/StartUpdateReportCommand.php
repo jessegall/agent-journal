@@ -6,6 +6,7 @@ namespace Domain\Reporting\Commands\StartUpdateReport;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Support\Data\RecordIdentity;
 use Domain\Reporting\Policies\ReporterRunPolicy;
@@ -17,6 +18,7 @@ use Domain\Reporting\ReportingCommand;
  *
  * @extends ReportingCommand<RecordIdentity>
  */
+#[HandledBy(StartUpdateReportHandler::class)]
 #[ReadsOneSnapshot]
 #[Authorize(ReporterRunPolicy::class, AccessType::Create)]
 final readonly class StartUpdateReportCommand extends ReportingCommand {}

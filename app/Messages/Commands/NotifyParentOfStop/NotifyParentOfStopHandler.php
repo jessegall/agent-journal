@@ -7,13 +7,16 @@ namespace App\Messages\Commands\NotifyParentOfStop;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\AgentTextRenderer as AgentTextRendererContract;
 use App\Agents\Dtos\AgentText;
+use App\Bus\Attributes\RunContext;
 use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
+use App\Bus\Enums\CommandEntry;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Resolvers\Actors\DefaultInboxHolderResolver;
 use App\Support\Data\RecordIdentity;
 use Generator;
 
+#[RunContext(CommandEntry::DriverWorker, 'child stopped')]
 final readonly class NotifyParentOfStopHandler implements CommandHandler
 {
     public function __construct(private AgentTextRendererContract $texts) {}

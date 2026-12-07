@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Scripts\Commands\AdvanceScriptTestStep;
 
 use App\Bus\Attributes\Atomic;
+use App\Bus\Attributes\RunContext;
 use App\Bus\Contracts\CommandHandler;
+use App\Bus\Enums\CommandEntry;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Scripts\Commands\CancelScriptTestRun\CancelScriptTestRunCommand;
@@ -16,6 +18,7 @@ use Domain\Scripts\Resolvers\ScriptTestRunResolver;
 use Generator;
 
 #[Atomic]
+#[RunContext(CommandEntry::DriverWorker, 'script rehearsal')]
 final readonly class AdvanceScriptTestStepHandler implements CommandHandler
 {
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Commands\ReadMissedOutputChunks;
 
 use App\Bus\Attributes\CommandEntryAttribute;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Enums\CommandEntry;
 use App\Processes\ProcessCommand;
 
@@ -13,5 +14,6 @@ use App\Processes\ProcessCommand;
  *
  * @extends ProcessCommand<int>
  */
+#[HandledBy(ReadMissedOutputChunksHandler::class)]
 #[CommandEntryAttribute(CommandEntry::HostControl)]
 final readonly class ReadMissedOutputChunksCommand extends ProcessCommand {}

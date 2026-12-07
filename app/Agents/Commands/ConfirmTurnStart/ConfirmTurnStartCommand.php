@@ -6,11 +6,13 @@ namespace App\Agents\Commands\ConfirmTurnStart;
 
 use App\Agents\AgentCommand;
 use App\Bus\Attributes\CommandEntryAttribute;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Enums\CommandEntry;
 
 /**
  * @extends AgentCommand<bool>
  */
+#[HandledBy(ConfirmTurnStartHandler::class)]
 #[CommandEntryAttribute(CommandEntry::DriverWorker)]
 final readonly class ConfirmTurnStartCommand extends AgentCommand
 {

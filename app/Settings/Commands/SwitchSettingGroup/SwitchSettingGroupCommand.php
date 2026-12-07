@@ -6,6 +6,7 @@ namespace App\Settings\Commands\SwitchSettingGroup;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Settings\Data\SettingsChange;
 use App\Settings\Dtos\GroupReference;
 use App\Settings\Enums\GroupSwitch;
@@ -17,6 +18,7 @@ use App\Settings\SettingCommand;
  *
  * @extends SettingCommand<SettingsChange>
  */
+#[HandledBy(SwitchSettingGroupHandler::class)]
 #[Authorize(SettingPolicy::class, AccessType::Edit)]
 final readonly class SwitchSettingGroupCommand extends SettingCommand
 {

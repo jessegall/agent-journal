@@ -7,7 +7,6 @@ namespace Domain\Tasks\Tests\Commands;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Contracts\ResultReceiptGate;
-use App\Bus\Enums\CommandEntry;
 use App\Processes\Dtos\PublishedResult;
 use App\Processes\Enums\ResultOutcome;
 use Carbon\CarbonImmutable;
@@ -139,10 +138,7 @@ final class BindTaskCheckTest extends TestCase
 
     private function bind(string $receiptId): void
     {
-        $this->app->make(JournalCommandDispatcher::class)->runAsJournal(
-            CommandEntry::Application,
-            'task checks',
-            new BindTaskCheckCommand($receiptId),
+        $this->app->make(JournalCommandDispatcher::class)->run(new BindTaskCheckCommand($receiptId),
         );
     }
 

@@ -7,6 +7,7 @@ namespace App\Shell\Commands\RecordEvidenceReads;
 use App\Agents\Dtos\EvidenceRange;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Processes\Policies\ProcessPolicy;
 use App\Shell\ShellCommand;
 
@@ -15,6 +16,7 @@ use App\Shell\ShellCommand;
  *
  * @extends ShellCommand<int>
  */
+#[HandledBy(RecordEvidenceReadsHandler::class)]
 #[Authorize(ProcessPolicy::class, AccessType::Create)]
 final readonly class RecordEvidenceReadsCommand extends ShellCommand
 {

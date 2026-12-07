@@ -57,13 +57,62 @@ final readonly class CheckCommandHandler implements Pipe
             static fn (string $problem) => CommandDeclarationInvalid::for($handler, $problem),
         );
 
+        if ($this->isFactory($declaration)) {
+            if ($this->factoryRequiresArguments($declaration)) {
+                throw CommandDeclarationInvalid::for($handler, 'a handler factory takes no required arguments');
+            }
+
+            return;
+        }
+
+        $handle = $this->checkHandler($command, $handler, $declared->authorize);
+        $problem = $declarations->grammarFor($declared->owner)->problemWithResult($handle);
+
+        if ($problem !== null) {
+            throw CommandDeclarationInvalid::for($handler, "its result {$problem}");
+        }
+    }
+
+    /** @param Reflector<object> $declaration */
+    private function isFactory(Reflector $declaration): bool
+    {
+        return ! $declaration->hasPublicInstanceMethod('handle') && $declaration->hasPublicInstanceMethod('__invoke');
+    }
+
+    /** @param Reflector<object> $declaration */
+    private function factoryRequiresArguments(Reflector $declaration): bool
+    {
+        return $declaration->method('__invoke')->requiredParameterCount() !== 0;
+    }
+
+    /**
+     * @param  class-string  $command
+     * @param  class-string  $handler
+     */
+    public function checkHandler(string $command, string $handler, Authorize|null $authorize = null): ReflectedMethod
+    {
+        $handle = $this->checkedHandleOf($command, $handler);
+
+        if ($authorize !== null) {
+            $this->checkAuthorization($command, $authorize, $handler);
+        }
+
+        return $handle;
+    }
+
+    /**
+     * @param  class-string  $command
+     * @param  class-string  $handler
+     */
+    private function checkedHandleOf(string $command, string $handler): ReflectedMethod
+    {
+        $declaration = $this->reflectors->make($handler);
+
         if (! $declaration->hasPublicInstanceMethod('handle')) {
             throw CommandDeclarationInvalid::for($handler, 'it needs a public, non-static handle method');
         }
 
         $handle = $declaration->method('handle');
-
-        $authorize = $declared->authorize;
 
         if (! self::takesOnly($handle, $command)) {
             throw CommandDeclarationInvalid::for(
@@ -72,15 +121,7 @@ final readonly class CheckCommandHandler implements Pipe
             );
         }
 
-        if ($authorize !== null) {
-            $this->checkAuthorization($command, $authorize, $handler);
-        }
-
-        $problem = $declarations->grammarFor($declared->owner)->problemWithResult($handle);
-
-        if ($problem !== null) {
-            throw CommandDeclarationInvalid::for($handler, "its result {$problem}");
-        }
+        return $handle;
     }
 
     /**

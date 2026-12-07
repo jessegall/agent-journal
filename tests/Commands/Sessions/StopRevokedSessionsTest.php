@@ -33,7 +33,7 @@ final class StopRevokedSessionsTest extends TestCase
         $session = $this->journal->sessionOf('Writer');
         $revision = (int) $session->profile_revision;
 
-        $this->assertSame(0, $this->journal->runAsJournal(
+        $this->assertSame(0, $this->journal->runAtTrustedEntry(
             CommandEntry::DriverWorker,
             'retired profile revision',
             new StopRevokedSessionsCommand(StartProfileKey::fromString('agent'), $revision),

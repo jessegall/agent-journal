@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\StartGithubClone;
 
+use App\Bus\Attributes\RunContext;
+use App\Bus\Enums\CommandEntry;
 use App\Projects\Contracts\ProjectCheckoutStore;
 use App\Projects\Dtos\Support\ProjectCloneRequest;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
@@ -11,6 +13,7 @@ use Domain\Integrations\Exceptions\GithubImportRefused;
 use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Support\ReadGithubClone;
 
+#[RunContext(CommandEntry::DriverWorker, 'repository clone')]
 final readonly class StartGithubCloneHandler extends IntegrationCommandHandler
 {
     public function __construct(private ProjectCheckoutStore $checkouts) {}

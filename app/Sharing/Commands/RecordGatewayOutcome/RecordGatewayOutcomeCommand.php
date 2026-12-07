@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\RecordGatewayOutcome;
 
 use App\Bus\Attributes\CommandEntryAttribute;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Enums\CommandEntry;
 use App\Sharing\Enums\GatewayOutcome;
 use App\Sharing\SharingCommand;
@@ -16,6 +17,7 @@ use App\Sharing\Support\Gateways\GatewayOperation;
  *
  * @extends SharingCommand<null>
  */
+#[HandledBy(RecordGatewayOutcomeHandler::class)]
 #[CommandEntryAttribute(CommandEntry::ShareGateway)]
 final readonly class RecordGatewayOutcomeCommand extends SharingCommand
 {

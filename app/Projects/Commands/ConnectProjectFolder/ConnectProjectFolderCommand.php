@@ -6,6 +6,7 @@ namespace App\Projects\Commands\ConnectProjectFolder;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Projects\Policies\ConnectionsPolicy;
 use App\Projects\ProjectCommand;
 
@@ -15,6 +16,7 @@ use App\Projects\ProjectCommand;
  *
  * @extends ProjectCommand<null>
  */
+#[HandledBy(ConnectProjectFolderHandler::class)]
 #[Authorize(ConnectionsPolicy::class, AccessType::Create)]
 final readonly class ConnectProjectFolderCommand extends ProjectCommand
 {

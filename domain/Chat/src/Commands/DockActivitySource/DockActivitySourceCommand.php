@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\DockActivitySource;
 
 use App\Actors\ActorReference;
+use App\Bus\Attributes\HandledBy;
 use App\Support\Data\RecordIdentity;
 use Domain\Chat\ChatCommand;
 use Domain\Chat\Support\Cards\DockIdentity;
@@ -15,6 +16,7 @@ use Domain\Chat\Support\Cards\DockIdentity;
  *
  * @extends ChatCommand<RecordIdentity>
  */
+#[HandledBy(DockActivitySourceHandler::class)]
 final readonly class DockActivitySourceCommand extends ChatCommand
 {
     public function __construct(

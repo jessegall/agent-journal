@@ -9,7 +9,6 @@ use App\Bus\CommandEntrance;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\CommittedListenerFailureReporter;
-use App\Bus\Contracts\JournalCommandDispatcher as JournalCommandsContract;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommandDispatcher;
 use App\Bus\RequestKey;
@@ -96,14 +95,16 @@ trait RunsCommands
      * @param  Command<TResult>  $command
      * @return Option<TResult>
      */
-    public function runAsJournal(CommandEntry $entry, string $trustedEntry, Command $command): Option
+    public function runAtTrustedEntry(CommandEntry $entry, string $trustedEntry, Command $command): Option
     {
+        $dispatcher = $this->app->make(JournalCommandDispatcher::class)->for($entry);
+        $actors = $this->app->make(ActorStore::class);
+
         try {
             return $this->refusingOutsideWrites(
-                fn (): Option => $this->app->make(JournalCommandsContract::class)->runAsJournal(
-                    $entry,
+                fn (): Option => $actors->actAsSystem(
                     $trustedEntry,
-                    $command,
+                    fn (): Option => $dispatcher->run($command),
                 ),
             );
         } finally {

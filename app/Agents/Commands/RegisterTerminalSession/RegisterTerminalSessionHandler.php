@@ -13,8 +13,10 @@ use App\Agents\Exceptions\SessionSettingRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\Atomic;
+use App\Bus\Attributes\RunContext;
 use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
+use App\Bus\Enums\CommandEntry;
 use App\Drivers\Contracts\TerminalDriver;
 use App\Drivers\DriverService;
 use App\Drivers\Exceptions\DriverUnknown;
@@ -40,6 +42,7 @@ use PhpOption\Option;
 /**
  * Registers the terminal agent a linked folder's launcher started.
  */
+#[RunContext(CommandEntry::TerminalLink, 'terminal registration')]
 final readonly class RegisterTerminalSessionHandler implements CommandHandler
 {
     /**

@@ -52,6 +52,10 @@ final class ResumeAgentTest extends TestCase
 
     private function resume(TurnRequest $request): TurnRequest
     {
-        return $this->journal->runAsJournal(CommandEntry::DriverWorker, 'session resume', new ResumeAgentCommand($request))->get();
+        return $this->journal->runAtTrustedEntry(
+            CommandEntry::DriverWorker,
+            'session resume',
+            new ResumeAgentCommand($request),
+        )->get();
     }
 }

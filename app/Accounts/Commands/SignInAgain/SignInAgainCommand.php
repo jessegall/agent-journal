@@ -8,6 +8,7 @@ use App\Accounts\AccountCommand;
 use App\Accounts\Policies\AccountPolicy;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Contracts\ReceiptCommand;
 use App\Support\Data\RecordIdentity;
 
@@ -16,6 +17,7 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends AccountCommand<RecordIdentity>
  */
+#[HandledBy(SignInAgainHandler::class)]
 #[Authorize(AccountPolicy::class, AccessType::Edit)]
 final readonly class SignInAgainCommand extends AccountCommand implements ReceiptCommand
 {

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Skills\Jobs;
 
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Skills\SkillRefreshRequestResolver;
 use App\Skills\Commands\RefreshSkills\RefreshSkillsCommand;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
@@ -24,6 +23,6 @@ final class PublishSkillCatalogue implements ShouldQueueAfterCommit
             return;
         }
 
-        $commands->runAsJournal(CommandEntry::SkillRefresh, 'skill refresh', new RefreshSkillsCommand());
+        $commands->run(new RefreshSkillsCommand());
     }
 }

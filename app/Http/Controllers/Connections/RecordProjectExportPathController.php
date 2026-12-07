@@ -6,7 +6,6 @@ namespace App\Http\Controllers\Connections;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use App\Http\Resolvers\Connections\FolderReportResolver;
 use App\Http\Responses\PlainTextResponse;
 use App\Projects\Commands\RecordProjectExportPath\RecordProjectExportPathCommand;
@@ -21,7 +20,7 @@ final readonly class RecordProjectExportPathController
     #[DispatchesCommand(RecordProjectExportPathCommand::class)]
     public function __invoke(FolderReportResolver $folderReport, JournalCommandDispatcher $dispatchers): Response
     {
-        $dispatchers->runAsJournal(CommandEntry::FolderReport, 'folder report', $folderReport->resolve());
+        $dispatchers->run($folderReport->resolve());
 
         return new PlainTextResponse("Folder reported. Confirm it on the Projects page.\n");
     }

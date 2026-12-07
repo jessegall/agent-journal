@@ -6,6 +6,7 @@ namespace Domain\Profiles\Commands\SetProfileSkillAccess;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Sessions\Support\StartProfileKey;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Policies\SkillPolicy;
@@ -17,6 +18,7 @@ use App\Skills\SkillCommand;
  *
  * @extends SkillCommand<null>
  */
+#[HandledBy(SetProfileSkillAccessHandler::class)]
 #[Authorize(SkillPolicy::class, AccessType::EditSkills)]
 final readonly class SetProfileSkillAccessCommand extends SkillCommand
 {

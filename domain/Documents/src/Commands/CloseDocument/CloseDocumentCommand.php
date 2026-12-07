@@ -6,6 +6,7 @@ namespace Domain\Documents\Commands\CloseDocument;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use Domain\Documents\Data\CloseResult;
 use Domain\Documents\DocumentCommand;
 use Domain\Documents\Dtos\DraftTarget;
@@ -17,6 +18,7 @@ use Domain\Documents\Policies\DocumentPolicy;
  *
  * @extends DocumentCommand<CloseResult>
  */
+#[HandledBy(CloseDocumentHandler::class)]
 #[Authorize(DocumentPolicy::class, AccessType::Edit)]
 final readonly class CloseDocumentCommand extends DocumentCommand
 {

@@ -9,6 +9,7 @@ use App\Accounts\Enums\SignInMethod;
 use App\Accounts\Policies\AccountPolicy;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Contracts\ReceiptCommand;
 use App\Drivers\DriverKey;
 use App\Support\Data\RecordIdentity;
@@ -18,6 +19,7 @@ use App\Support\Data\RecordIdentity;
  *
  * @extends AccountCommand<RecordIdentity>
  */
+#[HandledBy(StartSignInHandler::class)]
 #[Authorize(AccountPolicy::class, AccessType::Create)]
 final readonly class StartSignInCommand extends AccountCommand implements ReceiptCommand
 {

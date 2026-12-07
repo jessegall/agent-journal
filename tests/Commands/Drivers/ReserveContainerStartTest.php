@@ -24,10 +24,10 @@ final class ReserveContainerStartTest extends TestCase
         $session = AgentResolver::one($agent->id)->resolve()->liveSession ?? $this->fail('The agent runs no session.');
         $request = TurnRequest::forSession($session, 'Review the draft.', []);
 
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
+        $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));
         $command = new ReserveContainerStartCommand($request->sessionId, $request->id, hash('sha256', 'descriptor'));
         $this->journal->withSessionDriverLock($session, function () use ($command): void {
-            $this->journal->runAsJournal(CommandEntry::DriverWorker, 'container start reservation', $command);
+            $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'container start reservation', $command);
         });
 
         $turn = $session->turns()->find($request->id) ?? $this->fail('No turn was reserved.');
@@ -37,7 +37,7 @@ final class ReserveContainerStartTest extends TestCase
 
         $changed = new ReserveContainerStartCommand($request->sessionId, $request->id, hash('sha256', 'changed'));
         $this->journal->withSessionDriverLock($session, function () use ($changed): void {
-            $this->journal->runAsJournal(CommandEntry::DriverWorker, 'container start reservation', $changed);
+            $this->journal->runAtTrustedEntry(CommandEntry::DriverWorker, 'container start reservation', $changed);
         });
 
         $this->assertSame($digest, $turn->refresh()->container_start_digest);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\RequestProjectRemoval;
 
+use App\Bus\Attributes\HandledBy;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\ProjectCommand;
 use App\Projects\ProjectTarget;
@@ -14,6 +15,7 @@ use App\Projects\ProjectTarget;
  *
  * @extends ProjectCommand<null>
  */
+#[HandledBy(RequestProjectRemovalHandler::class)]
 final readonly class RequestProjectRemovalCommand extends ProjectCommand implements ProjectTarget
 {
     public function __construct(

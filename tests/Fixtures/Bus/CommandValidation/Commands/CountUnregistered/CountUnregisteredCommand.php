@@ -6,6 +6,7 @@ namespace Tests\Fixtures\Bus\CommandValidation\Commands\CountUnregistered;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Command;
 use Tests\Fixtures\Bus\CommandValidation\Enums\ItemSize;
 use Tests\Fixtures\Bus\Policies\FixturePolicy;
@@ -13,6 +14,7 @@ use Tests\Fixtures\Bus\Policies\FixturePolicy;
 /**
  * @extends Command<int>
  */
+#[HandledBy(CountUnregisteredHandler::class)]
 #[Authorize(FixturePolicy::class, AccessType::Create)]
 final readonly class CountUnregisteredCommand extends Command
 {

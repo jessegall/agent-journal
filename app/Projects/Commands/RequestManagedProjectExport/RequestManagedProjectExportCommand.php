@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\RequestManagedProjectExport;
 
+use App\Bus\Attributes\HandledBy;
 use App\Projects\Data\ExportKey;
 use App\Projects\ProjectCommand;
 
@@ -14,6 +15,7 @@ use App\Projects\ProjectCommand;
  *
  * @extends ProjectCommand<ExportKey>
  */
+#[HandledBy(RequestManagedProjectExportHandler::class)]
 final readonly class RequestManagedProjectExportCommand extends ProjectCommand
 {
     public function __construct(public string $name) {}

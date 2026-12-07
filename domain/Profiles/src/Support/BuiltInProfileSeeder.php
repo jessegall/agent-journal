@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Profiles\Support;
 
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use Domain\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
 use Illuminate\Database\Seeder;
 
@@ -16,6 +15,6 @@ final class BuiltInProfileSeeder extends Seeder
 {
     public function run(JournalCommandDispatcher $dispatchers): void
     {
-        $dispatchers->runAsJournal(CommandEntry::HostControl, 'built-in profiles', new InstallBuiltInProfilesCommand());
+        $dispatchers->run(new InstallBuiltInProfilesCommand());
     }
 }

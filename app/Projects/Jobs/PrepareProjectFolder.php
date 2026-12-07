@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Projects\Jobs;
 
-use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommandDispatcher;
 use App\Projects\Commands\SettleProjectFolder\SettleProjectFolderCommand;
 use App\Projects\Data\ProjectFolderReceiptData;
@@ -41,11 +40,7 @@ final class PrepareProjectFolder implements ShouldQueueAfterCommit
             $receipt = self::operation($service, ProjectFolderOperationType::Inspect, $source, $folder);
         }
 
-        $commands->runAsJournal(
-            CommandEntry::DriverWorker,
-            'folder preparation',
-            new SettleProjectFolderCommand($receipt),
-        );
+        $commands->run(new SettleProjectFolderCommand($receipt));
     }
 
     private static function operation(

@@ -7,7 +7,6 @@ namespace App\Drivers\Routines\Actions;
 use App\Agents\Commands\ClaimTurnStart\ClaimTurnStartCommand;
 use App\Agents\Exceptions\ProfileRefused;
 use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Bus\Enums\CommandEntry;
 use App\Bus\Routines\ActionIdentity;
 use App\Bus\Routines\ActionResult;
 use App\Bus\Routines\Exceptions\RoutineActionFailed;
@@ -53,11 +52,7 @@ final readonly class HandleReserveAgentStart
 
     private function prepare(TurnInput $input, ActionIdentity $identity): AgentStartPlan
     {
-        $claimed = $this->bus->runAsJournal(
-            CommandEntry::DriverWorker,
-            'claim reserved turn',
-            new ClaimTurnStartCommand($input->sessionId, $input->turnId),
-        );
+        $claimed = $this->bus->run(new ClaimTurnStartCommand($input->sessionId, $input->turnId));
 
         if ($claimed->getOrElse(false) !== true) {
             throw RoutineActionFailed::withCode('turn_no_longer_reserved');

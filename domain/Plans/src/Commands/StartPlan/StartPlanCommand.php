@@ -6,6 +6,7 @@ namespace Domain\Plans\Commands\StartPlan;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use Domain\Plans\PlanCommand;
 use Domain\Plans\Policies\PlanPolicy;
 
@@ -14,6 +15,7 @@ use Domain\Plans\Policies\PlanPolicy;
  *
  * @extends PlanCommand<null>
  */
+#[HandledBy(StartPlanHandler::class)]
 #[Authorize(PlanPolicy::class, AccessType::Create)]
 final readonly class StartPlanCommand extends PlanCommand
 {

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Agents\Commands\ClaimTurnDispatch;
 
 use App\Agents\Data\TurnDispatchClaim;
+use App\Bus\Attributes\RunContext;
 use App\Bus\Contracts\CommandHandler;
+use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Sessions\Models\TurnDispatch;
 use App\Support\Resolver\Attributes\Lock;
@@ -18,6 +20,10 @@ use PhpOption\Option;
 // ----------[ Scopes ]----------
 
 #[Scoped(TurnDispatch::class, new PredicateScope('nextDue'))]
+
+// ----------[ Attributes ]----------
+
+#[RunContext(CommandEntry::DriverWorker, 'turn dispatch claim')]
 
 /**
  * Claims the dispatch due longest that no other dispatcher holds, passing over those another change has locked.

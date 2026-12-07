@@ -6,6 +6,7 @@ namespace App\Processes\Commands\MoveOutput;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Processes\Policies\ProcessPolicy;
 use App\Processes\ProcessCommand;
 
@@ -15,6 +16,7 @@ use App\Processes\ProcessCommand;
  *
  * @extends ProcessCommand<int>
  */
+#[HandledBy(MoveOutputHandler::class)]
 #[Authorize(ProcessPolicy::class, AccessType::Edit)]
 final readonly class MoveOutputCommand extends ProcessCommand
 {

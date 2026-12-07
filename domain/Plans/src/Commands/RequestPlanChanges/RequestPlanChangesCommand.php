@@ -7,6 +7,7 @@ namespace Domain\Plans\Commands\RequestPlanChanges;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\Commands\RequiresRequestKey;
+use App\Bus\Attributes\HandledBy;
 use App\Support\Data\RecordIdentity;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\PlanCommand;
@@ -20,6 +21,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  *
  * @extends PlanCommand<RecordIdentity>
  */
+#[HandledBy(RequestPlanChangesHandler::class)]
 #[Authorize(PlanPolicy::class, AccessType::Admin)]
 #[RequiresRequestKey(retentionDays: 31, refusalDays: 365)]
 final readonly class RequestPlanChangesCommand extends PlanCommand

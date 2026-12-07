@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\RecordGatewayHealth;
 
-use App\Sharing\Concerns\LocksShareInstallation;
+use App\Bus\Attributes\RunContext;
+use App\Bus\Enums\CommandEntry;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
+use App\Sharing\Concerns\LocksShareInstallation;
 use App\Sharing\Concerns\RefusesStaleGatewayRuns;
 use App\Sharing\Exceptions\GatewayLeaseRefused;
 use App\Sharing\Models\ShareGatewayConfiguration;
@@ -17,10 +19,10 @@ use App\Support\Resolver\Attributes\Lock;
  * Renews the run's hold on the gateways and notes a healthy endpoint version it holds; an unhealthy report leaves the
  * last healthy time to age. Shares and their deadlines are left alone.
  */
+#[RunContext(CommandEntry::ShareGateway, 'sharing supervisor')]
 final readonly class RecordGatewayHealthHandler extends SharingCommandHandler
 {
     use LocksShareInstallation;
-
     use RefusesStaleGatewayRuns;
 
     /**

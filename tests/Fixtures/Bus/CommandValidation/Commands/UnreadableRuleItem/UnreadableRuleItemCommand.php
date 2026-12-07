@@ -6,6 +6,7 @@ namespace Tests\Fixtures\Bus\CommandValidation\Commands\UnreadableRuleItem;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Bus\Attributes\HandledBy;
 use App\Bus\Command;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use stdClass;
@@ -16,6 +17,7 @@ use Tests\Fixtures\Bus\Policies\FixturePolicy;
  *
  * @extends Command<mixed>
  */
+#[HandledBy(UnreadableRuleItemHandler::class)]
 #[Authorize(FixturePolicy::class, AccessType::Edit)]
 final readonly class UnreadableRuleItemCommand extends Command
 {

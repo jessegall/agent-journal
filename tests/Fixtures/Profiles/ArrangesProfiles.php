@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Profiles;
 
 use App\Agents\Models\Agent;
-use Domain\Scripts\Resolvers\ScriptEditorAgentResolver;
 use App\Bus\Enums\CommandEntry;
 use App\Domains\DomainRegistry;
+use App\Sessions\Contracts\SessionRevisionRevoked;
+use App\Sessions\Support\StartProfileKey;
+use App\Skills\Enums\SkillAccess;
 use Domain\Chat\Commands\PostChatMessage\PostChatMessageCommand;
 use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use Domain\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
@@ -15,19 +17,17 @@ use Domain\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
 use Domain\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
 use Domain\Profiles\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
+use Domain\Profiles\Dtos\DraftExpectation;
 use Domain\Profiles\Events\ProfileRevisionRevoked;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileDraft;
 use Domain\Profiles\ProfilesDomain;
-use App\Sessions\Support\StartProfileKey;
-use Domain\Profiles\Support\ProfileProposal;
-use Domain\Profiles\Dtos\DraftExpectation;
-use App\Sessions\Contracts\SessionRevisionRevoked;
-use App\Skills\Enums\SkillAccess;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;
+use Domain\Profiles\Support\ProfileProposal;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Models\ScriptEditorBinding;
+use Domain\Scripts\Resolvers\ScriptEditorAgentResolver;
 use PHPUnit\Framework\Assert;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 
@@ -52,7 +52,11 @@ trait ArrangesProfiles
     public function installProfiles(): self
     {
         if (! $this->hasBuiltInProfiles) {
-            $this->runAsJournal(CommandEntry::HostControl, 'built-in profiles', new InstallBuiltInProfilesCommand());
+            $this->runAtTrustedEntry(
+                CommandEntry::HostControl,
+                'built-in profiles',
+                new InstallBuiltInProfilesCommand(),
+            );
             $this->hasBuiltInProfiles = true;
         }
 
