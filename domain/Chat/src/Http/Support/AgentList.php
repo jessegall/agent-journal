@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Support;
 
+use App\Agents\Models\AgentRestart;
+use App\Resolvers\Agents\AgentResolver;
 use App\Access\Contracts\JournalAdmission;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
@@ -11,7 +13,6 @@ use App\Http\Projects\ProjectChoiceReader;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Message\MessageParticipantSource;
 use App\Projects\ConnectionsOwnerAccess;
-use App\Resolvers\Agents\AgentRestartResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
@@ -51,8 +52,6 @@ final readonly class AgentList
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private AgentRestartResolver $restart,
 
         #[Resolver]
         private MessageResolver $message,
@@ -185,7 +184,7 @@ final readonly class AgentList
         $waiting = $this->waitingIn($inboxIds);
         $scratchFolder = $this->projects->scratchFolderDescription();
         $isOwner = $this->admission->isOwner($this->actors->actor());
-        $restarts = $this->restart->openForAgents(array_keys($byAgent))->resolve();
+        $restarts = $this->openRestartsOf(array_keys($byAgent));
         $canEditProjects = $this->projectAccess->isGranted();
 
         return array_map(function (ChatAgent $agent) use (
@@ -383,5 +382,19 @@ final readonly class AgentList
         $unique = array_unique($missing);
 
         return array_values($unique);
+    }
+
+    /**
+     * The open restart of each of these agents that has one, by agent id.
+     *
+     * @param  list<string>  $agentIds
+     * @return array<string, AgentRestart>
+     */
+    private function openRestartsOf(array $agentIds): array
+    {
+        $agents = AgentResolver::collection(...$agentIds)->resolve()->load('openRestart');
+        $holding = $agents->filter(static fn (Agent $agent) => $agent->openRestart !== null);
+
+        return $holding->mapWithKeys(static fn (Agent $agent) => [$agent->id => $agent->openRestart])->all();
     }
 }

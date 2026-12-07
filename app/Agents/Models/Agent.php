@@ -384,6 +384,14 @@ final class Agent extends JournalModel implements
     }
 
     /**
+     * The agent's restart with this id.
+     */
+    public function restart(string $id): AgentRestart
+    {
+        return $this->restarts()->findOrFail($id);
+    }
+
+    /**
      * The projects the agent works in, each in its mode.
      *
      * @return HasMany<AgentProject, $this>
@@ -498,6 +506,29 @@ final class Agent extends JournalModel implements
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The agent that holds the restart.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function holdingRestart(Builder $query, string $restartId): void
+    {
+        $query->whereHas('restarts', static fn (Builder $restart) => $restart->whereKey($restartId));
+    }
+
+    /**
+     * The agents that hold any of these restarts.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $restartIds
+     */
+    #[Scope]
+    protected function holdingRestarts(Builder $query, array $restartIds): void
+    {
+        $query->whereHas('restarts', static fn (Builder $restart) => $restart->whereKey($restartIds));
+    }
 
     /**
      * The agents with their newest session loaded.

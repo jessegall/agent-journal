@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support\Docking;
 
+use App\Resolvers\Agents\AgentResolver;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRestart;
-use App\Resolvers\Agents\AgentRestartResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Contracts\Docking\CardContext;
 use Domain\Chat\Contracts\Docking\Dockable;
@@ -24,8 +24,6 @@ final readonly class RestartDockableProvider implements DockableProvider
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private AgentRestartResolver $restart,
 
     ) {}
 
@@ -38,7 +36,7 @@ final readonly class RestartDockableProvider implements DockableProvider
     {
         $cards = [];
 
-        foreach ($this->restart->collection(...$ids)->resolve() as $restart) {
+        foreach ($this->restartsAmong($ids) as $restart) {
             $docked = new DockedRestart($restart);
             $cards[] = new ComposedCard($docked->identifyFor($definition), $docked->composeDockCard($context));
         }
@@ -50,6 +48,22 @@ final readonly class RestartDockableProvider implements DockableProvider
     {
         $unavailable = DockSourceUnavailable::of($definition->type, $id);
 
-        return $this->restart->ofId($id)->refusing($unavailable)->one()->resolve();
+        $agent = AgentResolver::holdingRestart($id)->optional()->resolve()->getOrThrow($unavailable);
+
+        return $agent->restart($id);
+    }
+
+    /**
+     * The restarts among these ids, whichever agents hold them.
+     *
+     * @param  list<string>  $ids
+     * @return list<AgentRestart>
+     */
+    private function restartsAmong(array $ids): array
+    {
+        $agents = AgentResolver::holdingRestarts($ids)->many()->resolve();
+        $restarts = $agents->flatMap(static fn (Agent $agent) => $agent->restarts)->filter(static fn (AgentRestart $restart) => in_array($restart->id, $ids, true));
+
+        return array_values($restarts->all());
     }
 }

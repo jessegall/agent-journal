@@ -66,6 +66,27 @@ class AgentResolver extends ModelResolver
     private const int PROJECT_LIST_MAXIMUM = 100;
 
     /**
+     * The agent that holds the restart.
+     *
+     * @return ScopedRecordSelection<Agent>
+     */
+    protected static function scopeHoldingRestart(string $restartId): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->holdingRestart($restartId));
+    }
+
+    /**
+     * The agents that hold any of these restarts, with their restarts.
+     *
+     * @param  list<string>  $restartIds
+     * @return ScopedRecordSelection<Agent>
+     */
+    protected static function scopeHoldingRestarts(array $restartIds): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->holdingRestarts($restartIds)->with('restarts'));
+    }
+
+    /**
      * The subagents the agent started that are not deleted, newest first, at most SUBAGENT_LIST_MAXIMUM of them.
      *
      * @return AgentResolver<list<Agent>>

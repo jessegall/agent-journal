@@ -7,7 +7,10 @@ namespace Domain\Chat\Commands\DockRestart;
 use App\Actors\ActorReference;
 use App\Agents\Models\AgentRestart;
 use App\Bus\Attributes\Atomic;
-use App\Resolvers\Agents\AgentRestartResolver;
+use App\Resolvers\Agents\AgentResolver;
+use App\Agents\Models\Agent;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
@@ -21,18 +24,24 @@ use Generator;
  * Docks the restart in the chat of whoever asked it with the agent, and records its chat mark in the same transaction,
  * so the chat never shows one without the other; with no such chat nothing is shown.
  */
+// ----------[ Scopes ]----------
+
+#[Scoped(Agent::class, [new PredicateScope('holdingRestart', new Bind('restartId'))])]
+
+// ----------[ Attributes ]----------
+
 #[Atomic]
 final readonly class DockRestartHandler extends ChatCommandHandler
 {
     /**
-     * @param  AgentRestartResolver<AgentRestart>  $restart
+     * @param  AgentResolver<Agent>  $agent
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock]
-        private AgentRestartResolver $restart,
+        #[Lock]
+        private AgentResolver $agent,
 
         // ----------[ Dependencies ]----------
 
@@ -45,7 +54,7 @@ final readonly class DockRestartHandler extends ChatCommandHandler
      */
     public function handle(DockRestartCommand $command): Generator
     {
-        $restart = $this->restart->resolve();
+        $restart = $this->agent->resolve()->restart($command->restartId);
         $agent = ActorReference::forAgent($restart->agent_id);
         $existing = $this->chats->existingOf([$command->actor(), $agent]);
 
