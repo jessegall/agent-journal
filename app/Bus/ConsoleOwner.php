@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
-use App\Access\Contracts\JournalAdmission;
+use App\Access\AccessConfiguration;
 use App\Access\Dtos\OwnerAuthority;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActorSetter;
@@ -13,13 +13,13 @@ use Closure;
 use Illuminate\Support\Str;
 
 /**
- * A console command acting as the journal's configured owner: the owner the admission names, under an owner
+ * A console command acting as the journal's configured owner: the owner the access settings name, under an owner
  * authority, until the command finishes, so the next command starts with no actor.
  */
 final readonly class ConsoleOwner
 {
     public function __construct(
-        private JournalAdmission $admission,
+        private AccessConfiguration $access,
         private CurrentActorSetter $actors,
         private RequestKey $key,
     ) {}
@@ -36,7 +36,7 @@ final readonly class ConsoleOwner
      */
     public function within(Closure $work): mixed
     {
-        $owner = $this->admission->owner();
+        $owner = $this->access->owner();
 
         return $this->actors->within($owner, new OwnerAuthority('the console'), fn (): mixed => $work($owner));
     }

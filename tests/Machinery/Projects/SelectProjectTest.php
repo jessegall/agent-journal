@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Projects;
 
-use App\Access\Contracts\JournalAdmission;
 use App\Access\Dtos\InboxMemberAuthority;
 use App\Access\Dtos\OwnerAuthority;
 use App\Actors\ActorReference;
@@ -50,9 +49,7 @@ final class SelectProjectTest extends TestCase
         $this->listed = $this->journal->owner()->createProject('Listed')->id;
 
         $this->actors = new ActorStore();
-        $admission = $this->createStub(JournalAdmission::class);
-        $admission->method('admits')->willReturn(true);
-        $this->store = $this->currentProject($this->actors, $this->createStub(AgentProjects::class), $admission);
+        $this->store = $this->currentProject($this->actors, $this->createStub(AgentProjects::class), usesJournal: true);
         $this->actors->set(ActorReference::forUser(self::USER), new OwnerAuthority('web'));
     }
 

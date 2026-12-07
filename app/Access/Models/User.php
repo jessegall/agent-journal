@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Access\Models;
 
 use App\Access\Models\Concerns\Api\UserRelationApi;
+use App\Access\Policies\UserAccountPolicy;
 use App\Actors\Concerns\HasDefaultInbox;
 use App\Actors\Contracts\DefaultInboxHolder;
 use App\Actors\Contracts\RecipientActor;
@@ -31,6 +32,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -75,6 +77,7 @@ use PhpOption\Some;
  * @mixin \Eloquent
  */
 #[UseFactory(UserFactory::class)]
+#[UsePolicy(UserAccountPolicy::class)]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements
     Assignee,

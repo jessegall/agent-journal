@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Support;
 
-use App\Access\Contracts\JournalAdmission;
+use App\Access\AccessConfiguration;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRestart;
@@ -71,7 +71,7 @@ final readonly class AgentList
         private CurrentActor $actors,
         private MessageParticipantSource $participants,
         private QuestionSummaryReader $questions,
-        private JournalAdmission $admission,
+        private AccessConfiguration $access,
         private ConnectionsOwnerAccess $projectAccess,
 
     ) {}
@@ -187,7 +187,7 @@ final readonly class AgentList
         $unread = $this->unreadIn($inboxIds);
         $waiting = $this->waitingIn($inboxIds);
         $scratchFolder = self::SCRATCH_FOLDER;
-        $isOwner = $this->admission->isOwner($this->actors->actor());
+        $isOwner = $this->access->isOwner($this->actors->actor());
         $restarts = $this->openRestartsOf(array_keys($byAgent));
         $canEditProjects = $this->projectAccess->isGranted();
 

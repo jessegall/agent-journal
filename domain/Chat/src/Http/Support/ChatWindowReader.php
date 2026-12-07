@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Support;
 
-use App\Access\Contracts\JournalAdmission;
+use App\Access\AccessConfiguration;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
@@ -68,7 +68,7 @@ final readonly class ChatWindowReader
 
         private CurrentActor $actors,
         private DockPageReader $dock,
-        private JournalAdmission $admission,
+        private AccessConfiguration $access,
         private MessageParticipantSource $participants,
         private QuestionSummaryReader $questions,
 
@@ -399,7 +399,7 @@ final readonly class ChatWindowReader
      */
     private function capabilitiesOf(ActorReference $viewer, int $memberCount): ChatCapabilitiesData
     {
-        $edits = $this->admission->isOwner($viewer);
+        $edits = $this->access->isOwner($viewer);
 
         return ChatCapabilitiesData::from([
             'canAdd' => $edits,

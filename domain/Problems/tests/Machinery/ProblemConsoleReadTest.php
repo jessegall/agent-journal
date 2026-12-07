@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Tests\Machinery;
 
-use App\Access\Contracts\JournalAdmission;
+use App\Access\AccessConfiguration;
 use App\Actors\ActorReference;
 use Carbon\CarbonImmutable;
 use Domain\Problems\Data\ProblemObservation;
@@ -44,7 +44,7 @@ final class ProblemConsoleReadTest extends TestCase
         parent::setUp();
 
         $this->journal->owner();
-        $this->owner = $this->app->make(JournalAdmission::class)->owner();
+        $this->owner = $this->app->make(AccessConfiguration::class)->owner();
     }
 
     public function test_the_summary_counts_open_hidden_and_history_apart(): void

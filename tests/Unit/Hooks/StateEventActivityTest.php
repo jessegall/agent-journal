@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Hooks;
 
-use App\Access\Contracts\JournalAdmission;
 use App\Actors\ActorStore;
 use App\Drivers\Hooks\Exceptions\StateEventReentry;
 use App\Drivers\Hooks\StateEvents\StateEventActivity;
@@ -23,7 +22,6 @@ final class StateEventActivityTest extends TestCase
         $activity = new StateEventActivity($this->currentProject(
             new ActorStore(),
             $this->createStub(AgentProjects::class),
-            $this->createStub(JournalAdmission::class),
         ));
 
         try {

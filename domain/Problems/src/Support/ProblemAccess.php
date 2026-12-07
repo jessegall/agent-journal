@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Support;
 
-use App\Access\Contracts\JournalAdmission;
+use App\Access\AccessConfiguration;
 use App\Access\Dtos\InboxMemberAuthority;
 use App\Actors\Contracts\CurrentActor;
 
@@ -14,12 +14,12 @@ use App\Actors\Contracts\CurrentActor;
  */
 final readonly class ProblemAccess
 {
-    public function __construct(private CurrentActor $actors, private JournalAdmission $admission) {}
+    public function __construct(private CurrentActor $actors, private AccessConfiguration $access) {}
 
     public function isOwner(): bool
     {
         return $this->actors->hasActor()
             && ! ($this->actors->authority() instanceof InboxMemberAuthority)
-            && $this->admission->isOwner($this->actors->actor());
+            && $this->access->isOwner($this->actors->actor());
     }
 }

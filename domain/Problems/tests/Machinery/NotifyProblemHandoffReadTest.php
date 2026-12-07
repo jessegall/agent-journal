@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Tests\Machinery;
 
-use App\Access\Contracts\JournalAdmission;
+use App\Access\AccessConfiguration;
 use App\Actors\ActorReference;
 use App\Http\Events\PageChanged;
 use App\Http\Listeners\BroadcastPageChange;
@@ -44,7 +44,7 @@ final class NotifyProblemHandoffReadTest extends TestCase
         parent::setUp();
 
         $this->journal->owner();
-        $this->owner = $this->app->make(JournalAdmission::class)->owner();
+        $this->owner = $this->app->make(AccessConfiguration::class)->owner();
         Event::fake([PageChanged::class, ProblemHandoffRead::class]);
     }
 
