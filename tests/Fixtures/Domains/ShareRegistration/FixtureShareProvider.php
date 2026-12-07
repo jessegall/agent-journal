@@ -11,7 +11,7 @@ use App\Support\Data\RecordIdentity;
 use App\Support\ShareContentRequest;
 use App\Support\SharedContent;
 use App\Support\ShareRecordCard;
-use App\Support\ShareRecordEligibility;
+use App\Support\ShareRecordPage;
 use App\Support\ShareRelationRequest;
 use App\Support\ShareSelection;
 use App\Support\ShareTargetRequest;
@@ -37,14 +37,14 @@ final class FixtureShareProvider implements ShareRecordProvider
         return $this->card($selection->root);
     }
 
-    public function readTargets(ShareTargetRequest $read, ShareBudget $budget): ShareRecordEligibility
+    public function readTargets(ShareTargetRequest $read, ShareBudget $budget): ShareRecordPage
     {
-        return new ShareRecordEligibility([], [], null);
+        return new ShareRecordPage([], [], null);
     }
 
-    public function readRelated(ShareRelationRequest $read, ShareBudget $budget): ShareRecordEligibility
+    public function readRelated(ShareRelationRequest $read, ShareBudget $budget): ShareRecordPage
     {
-        return new ShareRecordEligibility([], [], null);
+        return new ShareRecordPage([], [], null);
     }
 
     public function content(ShareContentRequest $read, ShareBudget $budget): SharedContent

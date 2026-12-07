@@ -10,7 +10,7 @@ use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Data\RecordIdentity;
 use App\Support\ShareContentRequest;
 use App\Support\ShareRecordCard;
-use App\Support\ShareRecordEligibility;
+use App\Support\ShareRecordPage;
 use App\Support\ShareRelationRequest;
 use App\Support\ShareSelection;
 use App\Support\ShareTargetRequest;
@@ -39,7 +39,7 @@ trait SharesPublishedRecords
         )[0] ?? throw RecordUnavailable::forActor($selection->root);
     }
 
-    public function readTargets(ShareTargetRequest $read, ShareBudget $budget): ShareRecordEligibility
+    public function readTargets(ShareTargetRequest $read, ShareBudget $budget): ShareRecordPage
     {
         $cards = $this->publishedCards($read->targets, $budget);
         $eligible = array_map(fn (ShareRecordCard $card) => $card->record, $cards);
@@ -47,17 +47,17 @@ trait SharesPublishedRecords
         $unavailable = collect($read->targets)->reject(fn (RecordIdentity $target) => $this->isAmong($target, $eligible))->all();
         $ineligible = array_values($unavailable);
 
-        return new ShareRecordEligibility($cards, $ineligible, null);
+        return new ShareRecordPage($cards, $ineligible, null);
     }
 
     /**
      * A page of the parent's comments, live: an excerpt of each, and its quote only while the exact quoted text is
      * still in the parent's published body.
      */
-    public function readRelated(ShareRelationRequest $read, ShareBudget $budget): ShareRecordEligibility
+    public function readRelated(ShareRelationRequest $read, ShareBudget $budget): ShareRecordPage
     {
         if ($read->relation !== Document::SHARED_COMMENTS) {
-            return new ShareRecordEligibility([], [], null);
+            return new ShareRecordPage([], [], null);
         }
 
         $selection = new PublicCommentSelection($read->parent, $read->limit, $read->continuation);
@@ -80,7 +80,7 @@ trait SharesPublishedRecords
             );
         }
 
-        return new ShareRecordEligibility($cards, [], $page->next);
+        return new ShareRecordPage($cards, [], $page->next);
     }
 
     /**

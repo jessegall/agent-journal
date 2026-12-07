@@ -10,7 +10,7 @@ use App\Support\Data\RecordIdentity;
  * One page of records a provider read for a share: the cards of those it may disclose now, the bare identities of
  * those it may not, and where the next page starts, or null on the last. It never holds a body or a total.
  */
-final readonly class ShareRecordEligibility
+final readonly class ShareRecordPage
 {
     /**
      * @param  list<ShareRecordCard>  $eligible
