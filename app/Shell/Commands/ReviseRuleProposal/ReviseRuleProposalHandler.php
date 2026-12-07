@@ -30,7 +30,7 @@ final readonly class ReviseRuleProposalHandler implements CommandHandler
     {
         $actor = $command->actor();
         $proposal = RuleProposal::ownedForUpdate($command->proposalId);
-        $request = $proposal->lockShellRequest();
+        $request = $proposal->lockedShellRequest;
         $proposed = $command->proposed;
 
         $this->reviseProposal($proposal, $proposed, $request, $command->expectedRevision, $actor);

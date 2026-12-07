@@ -82,7 +82,8 @@ final readonly class EvidenceValidator
             throw EvidenceRefused::notValid($result->id);
         }
 
-        $declaration = $result->requireRuleRevision();
+        $result->assertHasRuleRevision();
+        $declaration = $result->ruleRevision;
         $manifest = hash('sha256', json_encode($segment->manifestDigests(), JSON_THROW_ON_ERROR));
 
         return new VerifiedOutput($run, $segment, $declaration, $result, $manifest);

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shell\Models;
 
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use App\Actors\ActorReference;
 use App\Actors\Concerns\HasApprover;
 use App\Mcp\Concerns\Linkable;
@@ -26,6 +25,7 @@ use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\LaravelData\DataCollection;
@@ -149,12 +149,15 @@ final class RuleRevision extends JournalModel implements ProjectOwned
         return $this->belongsTo(RuleProposalRevision::class, 'rule_proposal_revision_id');
     }
 
-    public function requireProposalRevision(): RuleProposalRevision
-    {
-        return $this->proposalRevision ?? throw (new ModelNotFoundException)->setModel(RuleProposalRevision::class);
-    }
-
     // ----------[ Asserts ]----------
+
+    /** @phpstan-assert !null $this->proposalRevision */
+    public function assertHasProposalRevision(): void
+    {
+        if ($this->proposalRevision === null) {
+            throw new ModelNotFoundException()->setModel(RuleProposalRevision::class);
+        }
+    }
 
     /**
      * Refuses readers that do not fit the rule: one for a rule with a verification contract, none otherwise.

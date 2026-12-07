@@ -50,7 +50,8 @@ final readonly class RetireSkillHandler implements CommandHandler
     private function retireOnce(RetireSkillCommand $command, string $skillId): mixed
     {
         $skill = $this->skill->resolve();
-        $revision = $skill->requireCurrentRevision();
+        $skill->assertCurrentRevisionExists();
+        $revision = $skill->currentRevision;
         $skill->assertWritableAt($revision, $command->expectedRevision);
 
         $skill->retireBy($this->writes->author(), $revision);

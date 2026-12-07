@@ -138,7 +138,8 @@ final readonly class StoredSkillWriter
     private function repeatRequest(SkillRequest $repeatedRequest, string $requestId, string $inputDigest): SkillRevisionResult
     {
         if ($repeatedRequest->hasInputDigest($inputDigest)) {
-            $repeatedRevision = $repeatedRequest->requireRevision();
+            $repeatedRequest->assertHasRevision();
+            $repeatedRevision = $repeatedRequest->revision;
 
             return $this->resultOf($repeatedRevision, $requestId);
         }

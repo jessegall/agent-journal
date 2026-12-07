@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Support;
 
+use App\Support\Reads\Exceptions\TextVersionUnavailable;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentRevision;
 
@@ -18,6 +19,14 @@ final readonly class DocumentRevisionReader
 
     public static function published(Document $document, string|null $version): DocumentRevision
     {
-        return $document->publishedRevisionAt($version);
+        if ($version !== null && ! ctype_digit($version)) {
+            throw TextVersionUnavailable::named($version);
+        }
+
+        $number = $version === null ? null : (int) $version;
+        $found = $document->publishedRevisionAt($number);
+        $missing = TextVersionUnavailable::named($version ?? 'current');
+
+        return $found->getOrThrow($missing);
     }
 }

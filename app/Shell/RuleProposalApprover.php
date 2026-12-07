@@ -63,7 +63,7 @@ final readonly class RuleProposalApprover
     {
         $declaration = $this->reviewableDeclaration($proposal, $approval);
         $classification = $this->classificationFor($proposal, $declaration, $approval);
-        $request = $proposal->lockShellRequest();
+        $request = $proposal->lockedShellRequest;
 
         $approved = $this->approvedRevision($proposal, $declaration, $approval, $approver);
         $this->activateProposal($proposal, $classification, $approved, $approval);
@@ -152,7 +152,8 @@ final readonly class RuleProposalApprover
             return true;
         }
 
-        $proven = $proof->requireProposalRevision();
+        $proof->assertHasProposalRevision();
+        $proven = $proof->proposalRevision;
 
         return $proven->payload->digest() === $declaration->payload->digest();
     }

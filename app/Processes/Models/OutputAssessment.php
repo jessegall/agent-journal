@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Data\OutputProblem;
 use App\Processes\Dtos\OutputValidation;
@@ -24,6 +23,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use PhpOption\Option;
 use Spatie\LaravelData\DataCollection;
@@ -138,12 +138,15 @@ final class OutputAssessment extends JournalModel implements ProjectOwned
         return $this->belongsTo(RuleRevision::class);
     }
 
-    public function requireRuleRevision(): RuleRevision
-    {
-        return $this->ruleRevision ?? throw (new ModelNotFoundException)->setModel(RuleRevision::class);
-    }
-
     // ----------[ Asserts ]----------
+
+    /** @phpstan-assert !null $this->ruleRevision */
+    public function assertHasRuleRevision(): void
+    {
+        if ($this->ruleRevision === null) {
+            throw new ModelNotFoundException()->setModel(RuleRevision::class);
+        }
+    }
 
     /**
      * Refuses every edit: it stays as it was written.
