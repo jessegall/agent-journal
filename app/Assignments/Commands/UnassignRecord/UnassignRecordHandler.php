@@ -4,19 +4,34 @@ declare(strict_types=1);
 
 namespace App\Assignments\Commands\UnassignRecord;
 
-use App\Assignments\Contracts\AssignmentWriter;
-use App\Bus\Contracts\CommandHandler;
+use App\Assignments\Commands\Support\AssignmentCommandHandler;
+use App\Assignments\Enums\AssignmentReason;
+use App\Bus\Attributes\Atomic;
+use App\Bus\Results\AfterCommit;
 use App\Support\AssignmentResult;
+use Generator;
 
 /**
- * Runs Core's writer inside the command's repeatable-read transaction and answers what it did.
+ * Takes a record from its holder as the caller saw it held; unchanged when nobody holds it.
  */
-final readonly class UnassignRecordHandler implements CommandHandler
+#[Atomic]
+final readonly class UnassignRecordHandler extends AssignmentCommandHandler
 {
-    public function __construct(private AssignmentWriter $writer) {}
-
-    public function handle(UnassignRecordCommand $command): AssignmentResult
+    /**
+     * @return Generator<int, AfterCommit, mixed, AssignmentResult>
+     */
+    public function handle(UnassignRecordCommand $command): Generator
     {
-        return $this->writer->unassign($command->record, $command->expected);
+        $this->transaction->assertOpen();
+        $this->assertCanUnassign();
+        $actor = $command->actor();
+        $change = $this->taken($command->record, $command->expected);
+        $fact = self::changeFact($actor, AssignmentReason::Unassigned, $change);
+
+        if ($fact->isDefined()) {
+            yield $fact->get();
+        }
+
+        return $change;
     }
 }

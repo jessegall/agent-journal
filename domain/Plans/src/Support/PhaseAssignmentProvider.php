@@ -7,6 +7,7 @@ namespace Domain\Plans\Support;
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\Assignable;
 use App\Assignments\Contracts\AssignableProvider;
+use App\Processes\Data\RecoveryCall;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Lock;
@@ -17,6 +18,7 @@ use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Tasks\Contracts\TaskAssignmentRepository;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use PhpOption\Option;
 
 /**
  * Phases as assignable records: every signed-in actor may see every phase, and a phase's work is over once it holds
@@ -121,5 +123,17 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
         }
 
         return $taskGroups;
+    }
+
+    public function finishedRecovery(RecordIdentity $record): Option
+    {
+        $phase = PhaseResolver::option($record->id)->resolve();
+
+        return $phase->map(self::planRecovery(...));
+    }
+
+    private static function planRecovery(Phase $phase): RecoveryCall
+    {
+        return new RecoveryCall('plans_read', ['plan_id' => $phase->plan_id]);
     }
 }

@@ -11,7 +11,6 @@ use App\Access\Dtos\ReadEntitlement;
 use App\Actors\Repositories\Support\ActorNameReader;
 use App\Agents\Enums\AccessType;
 use App\Assignments\AssigneeLockService;
-use App\Assignments\AssignmentAdmissionService;
 use App\Assignments\AssignmentRegistry;
 use App\Assignments\Contracts\AssigneeLockService as AssigneeLocksContract;
 use App\Assignments\Contracts\AssigneeRepository as AssigneeResolverContract;
@@ -21,14 +20,11 @@ use App\Assignments\Contracts\AssignmentRegistration;
 use App\Assignments\Contracts\AssignmentRepository as AssignmentResolverContract;
 use App\Assignments\Contracts\AssignmentStorage as AssignmentStorageContract;
 use App\Assignments\Contracts\AssignmentTransaction as AssignmentTransactionContract;
-use App\Assignments\Contracts\AssignmentWriter;
-use App\Assignments\Contracts\CleanupAssignmentWriter;
 use App\Assignments\Policies\AssignmentPolicy;
 use App\Assignments\Repositories\AssignmentRepository;
 use App\Assignments\Storage\AssignmentQuery;
 use App\Assignments\Storage\AssignmentStorage;
 use App\Assignments\Storage\AssignmentTransaction;
-use App\Assignments\StoredAssignmentWriter;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Records\LinkTypeRegistry;
 use Illuminate\Support\ServiceProvider;
@@ -84,10 +80,7 @@ final class AssignmentsServiceProvider extends ServiceProvider
     {
         $this->app->bind(AssignmentTransactionContract::class, AssignmentTransaction::class);
         $this->app->bind(AssignmentStorageContract::class, AssignmentStorage::class);
-        $this->app->scoped(AssignmentWriter::class, StoredAssignmentWriter::class);
-        $this->app->scoped(CleanupAssignmentWriter::class, StoredAssignmentWriter::class);
         $this->app->scoped(AssigneeLocksContract::class, AssigneeLockService::class);
-        $this->app->scoped(AssignmentAdmissionService::class);
     }
 
     private function bindAssignmentReads(): void

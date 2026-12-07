@@ -7,6 +7,7 @@ namespace Domain\Plans\Support;
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\Assignable;
 use App\Assignments\Contracts\AssignableProvider;
+use App\Processes\Data\RecoveryCall;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Lock;
@@ -15,6 +16,8 @@ use App\Support\Resolver\Enums\ReadLock;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PlanResolver;
 use Illuminate\Container\Attributes\Scoped;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Plans as assignable records: every signed-in actor may see every plan, and a plan's work is over once it is done or
@@ -86,5 +89,10 @@ final readonly class PlanAssignmentProvider implements AssignableProvider
         $assignmentIdentities = array_map(fn (Plan $plan) => $plan->assignmentIdentity(), $finished);
 
         return array_values($assignmentIdentities);
+    }
+
+    public function finishedRecovery(RecordIdentity $record): Option
+    {
+        return Some::create(new RecoveryCall('plans_read', ['plan_id' => $record->id]));
     }
 }

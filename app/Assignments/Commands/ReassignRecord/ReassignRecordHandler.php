@@ -4,19 +4,34 @@ declare(strict_types=1);
 
 namespace App\Assignments\Commands\ReassignRecord;
 
-use App\Assignments\Contracts\AssignmentWriter;
-use App\Bus\Contracts\CommandHandler;
+use App\Assignments\Commands\Support\AssignmentCommandHandler;
+use App\Assignments\Enums\AssignmentReason;
+use App\Bus\Attributes\Atomic;
+use App\Bus\Results\AfterCommit;
 use App\Support\AssignmentResult;
+use Generator;
 
 /**
- * Runs Core's writer inside the command's repeatable-read transaction and answers what it did.
+ * Gives a record held as the caller saw it to another holder; unchanged when that holder has it already.
  */
-final readonly class ReassignRecordHandler implements CommandHandler
+#[Atomic]
+final readonly class ReassignRecordHandler extends AssignmentCommandHandler
 {
-    public function __construct(private AssignmentWriter $writer) {}
-
-    public function handle(ReassignRecordCommand $command): AssignmentResult
+    /**
+     * @return Generator<int, AfterCommit, mixed, AssignmentResult>
+     */
+    public function handle(ReassignRecordCommand $command): Generator
     {
-        return $this->writer->reassign($command->record, $command->expected, $command->recipient);
+        $this->transaction->assertOpen();
+        $actor = $command->actor();
+        $admitted = $this->admitted($command->record, $command->recipient, $actor);
+        $change = $this->replaced($admitted, $command->expected);
+        $fact = self::changeFact($actor, AssignmentReason::Reassigned, $change);
+
+        if ($fact->isDefined()) {
+            yield $fact->get();
+        }
+
+        return $change->forRequest($admitted->request());
     }
 }

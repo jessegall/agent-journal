@@ -25,11 +25,11 @@ final readonly class AssignmentWriteScan implements FileScan
     ];
 
     /**
-     * The assignment code a state never reaches: the contracts of assignments and their writers.
+     * The assignment code a state never reaches: the contracts of assignments and the base of their commands.
      */
     private const string ASSIGNMENT_CONTRACTS = 'App\\Assignments\\Contracts\\';
 
-    private const array WRITERS = ['App\\Assignments\\StoredAssignmentWriter'];
+    private const array WRITERS = ['App\\Assignments\\Commands\\Support\\AssignmentCommandHandler'];
 
     /**
      * The fields only the models and their writers set.
@@ -45,7 +45,7 @@ final readonly class AssignmentWriteScan implements FileScan
 
     public function key(): string
     {
-        return 'assignment-writes-2';
+        return 'assignment-writes-3';
     }
 
     public function resultsIn(ParsedFile $file): array

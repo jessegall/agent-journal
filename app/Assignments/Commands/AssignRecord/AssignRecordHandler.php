@@ -4,19 +4,34 @@ declare(strict_types=1);
 
 namespace App\Assignments\Commands\AssignRecord;
 
-use App\Assignments\Contracts\AssignmentWriter;
-use App\Bus\Contracts\CommandHandler;
+use App\Assignments\Commands\Support\AssignmentCommandHandler;
+use App\Assignments\Enums\AssignmentReason;
+use App\Bus\Attributes\Atomic;
+use App\Bus\Results\AfterCommit;
 use App\Support\AssignmentResult;
+use Generator;
 
 /**
- * Runs Core's writer inside the command's repeatable-read transaction and answers what it did.
+ * Gives a record to a holder the caller may give it to; unchanged when that holder has it already.
  */
-final readonly class AssignRecordHandler implements CommandHandler
+#[Atomic]
+final readonly class AssignRecordHandler extends AssignmentCommandHandler
 {
-    public function __construct(private AssignmentWriter $writer) {}
-
-    public function handle(AssignRecordCommand $command): AssignmentResult
+    /**
+     * @return Generator<int, AfterCommit, mixed, AssignmentResult>
+     */
+    public function handle(AssignRecordCommand $command): Generator
     {
-        return $this->writer->assign($command->record, $command->recipient);
+        $this->transaction->assertOpen();
+        $actor = $command->actor();
+        $admitted = $this->admitted($command->record, $command->recipient, $actor);
+        $change = $this->given($admitted);
+        $fact = self::changeFact($actor, AssignmentReason::Assigned, $change);
+
+        if ($fact->isDefined()) {
+            yield $fact->get();
+        }
+
+        return $change->forRequest($admitted->request());
     }
 }

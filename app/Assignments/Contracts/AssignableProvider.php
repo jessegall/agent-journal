@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Assignments\Contracts;
 
+use App\Processes\Data\RecoveryCall;
 use App\Projects\Dtos\ProjectOwner;
 use App\Support\Data\RecordIdentity;
+use PhpOption\Option;
 
 /**
  * What the owner of one record type answers for assignments: the record itself inside a command, which records the
@@ -43,4 +45,11 @@ interface AssignableProvider
      * @return list<RecordIdentity>
      */
     public function finishedRecords(array $records): array;
+
+    /**
+     * The call that shows a finished record's work again, for a refusal to give that work out; none without one.
+     *
+     * @return Option<RecoveryCall>
+     */
+    public function finishedRecovery(RecordIdentity $record): Option;
 }

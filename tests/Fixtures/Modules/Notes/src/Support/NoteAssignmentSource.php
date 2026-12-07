@@ -11,6 +11,8 @@ use App\Support\Data\RecordIdentity;
 use App\Projects\Dtos\ProjectOwner;
 use Illuminate\Container\Attributes\Scoped;
 use Tests\Fixtures\Modules\Notes\Models\Note;
+use PhpOption\None;
+use PhpOption\Option;
 
 /**
  * Notes as assignable records: an agent sees only the notes it wrote and a user sees every note, and a note has no end,
@@ -54,5 +56,10 @@ final readonly class NoteAssignmentSource implements AssignableProvider
     public function finishedRecords(array $records): array
     {
         return [];
+    }
+
+    public function finishedRecovery(RecordIdentity $record): Option
+    {
+        return None::create();
     }
 }

@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Assignments\WriteBoundary;
 
-use App\Assignments\Contracts\AssignmentWriter;
+use App\Assignments\Contracts\AssignmentStorage;
 use App\States\AgentState;
 
 /**
- * A state that holds an assignment writer, which the assignment write check refuses.
+ * A state that holds the assignment store, which the assignment write check refuses.
  */
 final class AssignsFromAState extends AgentState
 {
-    public function writerName(AssignmentWriter $writer): string
+    public function storeName(AssignmentStorage $store): string
     {
-        return $writer::class;
+        return $store::class;
     }
 
     public function isWaitingOnAgent(): bool

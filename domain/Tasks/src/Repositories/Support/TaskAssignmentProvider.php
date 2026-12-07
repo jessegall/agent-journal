@@ -15,6 +15,8 @@ use App\Support\Resolver\Enums\ReadLock;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Container\Attributes\Scoped;
+use PhpOption\None;
+use PhpOption\Option;
 
 /**
  * Tasks as assignable records: every signed-in actor may see every task, and a task's work is over once it finished or
@@ -86,5 +88,10 @@ final readonly class TaskAssignmentProvider implements AssignableProvider
         $assignmentIdentities = array_map(fn (Task $task) => $task->assignmentIdentity(), $finished);
 
         return array_values($assignmentIdentities);
+    }
+
+    public function finishedRecovery(RecordIdentity $record): Option
+    {
+        return None::create();
     }
 }

@@ -4,18 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support;
 
-use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use App\Assignments\AssignmentGroup;
 use App\Assignments\Exceptions\AssignmentGroupTooLarge;
-use App\Processes\Data\RecoveryCall;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Tasks\Contracts\TaskAssignmentRepository;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
 /**
@@ -28,7 +26,6 @@ final readonly class PlanAssignmentGroup
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
 
         // ----------[ Dependencies ]----------
 
@@ -52,7 +49,7 @@ final readonly class PlanAssignmentGroup
 
         $phases = $plan->phases()->get();
 
-        return $this->group($root, $plan->id, [
+        return AssignmentGroup::of($root, [
             ...[...$phases->map(fn (Phase $phase) => $phase->assignmentIdentity())],
             ...$this->tasks->records($this->taskIdsOf($phases)),
         ]);
@@ -64,15 +61,7 @@ final readonly class PlanAssignmentGroup
         PlanResolver::locking()->one($phase->plan_id)->resolve();
         self::assertWithinLimit(1 + $phase->total_tasks);
 
-        return $this->group($root, $phase->plan_id, $this->tasks->records($phase->taskIds()));
-    }
-
-    /**
-     * @param  list<RecordIdentity>  $records
-     */
-    private function group(RecordIdentity $root, string $planId, array $records): AssignmentGroup
-    {
-        return new AssignmentGroup($root, $records, new RecoveryCall('plans_read', ['plan_id' => $planId]));
+        return AssignmentGroup::of($root, $this->tasks->records($phase->taskIds()));
     }
 
     /**

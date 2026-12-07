@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Assignments;
 
 use App\Assignments\Exceptions\AssignmentGroupTooLarge;
-use App\Processes\Data\RecoveryCall;
 use App\Support\Data\RecordIdentity;
 
 /**
@@ -17,24 +16,26 @@ final readonly class AssignmentGroup
     public const int LARGEST = 1000;
 
     /**
-     * @var list<RecordIdentity>
+     * @param  list<RecordIdentity>  $records  the root first, then each record once
      */
-    public array $records;
+    private function __construct(
+        public RecordIdentity $root,
+        public array $records,
+    ) {}
 
     /**
+     * The group of the root and the records, each once.
+     *
      * @param  list<RecordIdentity>  $records
      *
      * @throws AssignmentGroupTooLarge
      */
-    public function __construct(
-        public RecordIdentity $root,
-        array $records,
-        public RecoveryCall|null $finishedRootRecovery = null,
-    ) {
+    public static function of(RecordIdentity $root, array $records): self
+    {
         $unique = [$root];
 
         foreach ($records as $record) {
-            if (! array_any($unique, fn (RecordIdentity $kept) => $kept->isSameAs($record))) {
+            if (! self::holds($unique, $record)) {
                 $unique[] = $record;
             }
         }
@@ -43,6 +44,20 @@ final readonly class AssignmentGroup
             throw AssignmentGroupTooLarge::for(count($unique));
         }
 
-        $this->records = $unique;
+        return new self($root, $unique);
+    }
+
+    /**
+     * @param  list<RecordIdentity>  $records
+     */
+    private static function holds(array $records, RecordIdentity $record): bool
+    {
+        foreach ($records as $kept) {
+            if ($kept->isSameAs($record)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

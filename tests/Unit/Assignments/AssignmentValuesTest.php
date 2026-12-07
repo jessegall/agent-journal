@@ -66,7 +66,7 @@ final class AssignmentValuesTest extends TestCase
         $root = TestActorFactory::record('plans.plan', 3);
         $task = TestActorFactory::record('tasks.task', 12);
 
-        $group = new AssignmentGroup(
+        $group = AssignmentGroup::of(
             $root,
             [$task, TestActorFactory::record('plans.plan', 3), TestActorFactory::record('tasks.task', 12)],
         );
@@ -80,7 +80,7 @@ final class AssignmentValuesTest extends TestCase
 
         $this->expectException(AssignmentGroupTooLarge::class);
 
-        new AssignmentGroup(TestActorFactory::record('plans.plan', 1), $records);
+        AssignmentGroup::of(TestActorFactory::record('plans.plan', 1), $records);
     }
 
     /**
