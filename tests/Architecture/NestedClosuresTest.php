@@ -14,12 +14,16 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final class NestedClosuresTest extends TestCase
 {
+    private const string FIX = 'Name each closure as a private method; php tools/refactoring/name-closures.php --apply moves most:';
+
     private const string FIXTURE = 'tests/Fixtures/NestedClosures';
 
     #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
     public function test_no_closure_of_the_project_is_kept_nested_or_a_looping_side_of_a_condition(): void
     {
-        $this->assertNoResults($this->faultsIn([base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []]));
+        $faults = $this->faultsIn([base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []]);
+
+        $this->assertNoResults($faults, self::FIX."\n".implode("\n", $faults));
     }
 
     public function test_a_kept_a_nested_and_a_looping_closure_are_listed_and_a_method_passed_on_and_one_level_are_not(): void

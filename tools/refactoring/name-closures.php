@@ -69,6 +69,8 @@ foreach ($listed as $line) {
 echo count($sites), ' places found, written in ', $written, $isApplying ? ' files' : ' files (dry run)', '; ', count($listed), " listed to fix by hand\n";
 
 /**
+ * Fixes what NestedClosuresTest finds.
+ *
  * The sites with those inside another site of the same file left for the next round, as the outer one moves first.
  *
  * @param  list<array<string, mixed>>  $sites

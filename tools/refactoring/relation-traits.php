@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 /**
+ * Fixes what ChildCreationTest and ChildConstructorsTest finds.
+ *
  * Writes the relation API of every model: one trait per relation, and per root reached through a child, with the reads
  * and changes a caller needs, and one <Model>RelationApi trait the model uses that uses them all.
  * Usage: php tools/refactoring/relation-traits.php [--write | --check]
@@ -109,7 +111,10 @@ function main(bool $isWriting, bool $isChecking): int
         writeSource($path, $file['code']);
     }
 
-    $folders = [base_path('app'), ...DomainFileReader::domainCode()];
+    $folders = [
+        base_path('app'),
+        ...DomainFileReader::domainCode(),
+    ];
 
     foreach (DomainFileReader::generatedIn($folders) as $path) {
         if (isset($expected[$path]) || ! str_contains((string) file_get_contents($path), GENERATED_MARK)) {
@@ -146,7 +151,10 @@ function expectedFiles(): array
         $api = $traits === [] ? null : apiTraitFor($class, $traits);
 
         if ($api !== null) {
-            foreach ([...$traits, $api] as $trait) {
+            foreach ([
+                ...$traits,
+                $api,
+            ] as $trait) {
                 $expected[$trait['path']] = ['code' => traitSource($trait)];
             }
         }
@@ -789,10 +797,18 @@ function returnTypeOfCreate(ReflectionMethod $constructor, string $type): string
     $isItself = in_array($returns, ['self', 'static', $constructor->getDeclaringClass()->getName()], true);
 
     if (! $isItself) {
-        return $returnType === null ? 'mixed' : typeCodeOf($returnType);
+        if ($returnType === null) {
+            return 'mixed';
+        }
+
+        return typeCodeOf($returnType);
     }
 
-    return $isNullable ? "{$type}|null" : $type;
+    if ($isNullable) {
+        return "{$type}|null";
+    }
+
+    return $type;
 }
 
 function parameterCodeOf(ReflectionParameter $parameter): string

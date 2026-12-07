@@ -19,6 +19,9 @@ final class ChildCreationTest extends TestCase
 {
     private const string FIXTURES = 'tests/Fixtures/ChildCreations';
 
+    private const string FIX = 'Make each child through its parent\'s create method; php '
+        .'tools/refactoring/relation-traits.php --write generates those methods:';
+
     public function test_a_child_made_outside_its_parents_api_is_found_and_a_constructor_the_api_never_calls_is_not(): void
     {
         $expected = [self::FIXTURES.'/Handlers/NoteWriter.php: makes Tests\Fixtures\ChildCreations\Models\Note::write'];
@@ -31,7 +34,9 @@ final class ChildCreationTest extends TestCase
         $tests = array_values(array_diff(glob(base_path('tests/*'), GLOB_ONLYDIR) ?: [], [base_path('tests/Fixtures')]));
         $folders = [app_path(), ...DomainFileReader::domainCode(), ...$tests];
 
-        $this->assertSame([], array_keys(self::findingsIn($folders)));
+        $findings = array_keys(self::findingsIn($folders));
+
+        $this->assertSame([], $findings, self::FIX."\n".implode("\n", $findings));
     }
 
     /**

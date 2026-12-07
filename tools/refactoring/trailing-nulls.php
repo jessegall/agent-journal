@@ -10,6 +10,8 @@ use Tools\Refactoring\RefactoringTool;
 require __DIR__.'/../../vendor/autoload.php';
 
 /**
+ * Fixes what TrailingNullTest finds.
+ *
  * Defaults nullable parameters first, then omits redundant nulls from callers across the given paths.
  * Run with --apply --declarations before --apply when the callee and the caller both need an edit.
  */

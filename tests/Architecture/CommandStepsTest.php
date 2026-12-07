@@ -19,7 +19,8 @@ final class CommandStepsTest extends TestCase
     private const string FIXTURES = 'tests/Fixtures/CompositeSteps';
 
     private const string FIX = 'One command makes each change; every other command yields it, or two that only make '
-        .'it merge (.ai/guidelines/composing-commands.md, "An action made of other actions is a composite command"):';
+        .'it merge (.ai/guidelines/composing-commands.md, "An action made of other actions is a composite command"). '
+        .'php tools/refactoring/extract-change-commands.php --apply app domain moves most into child commands:';
 
     private const string UNKNOWN = 'Give the value a declared type, so the walk can tell which change it reaches:';
 

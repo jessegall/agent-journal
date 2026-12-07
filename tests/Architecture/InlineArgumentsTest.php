@@ -16,10 +16,15 @@ final class InlineArgumentsTest extends TestCase
 {
     private const string FIXTURE = 'tests/Fixtures/InlineArguments';
 
+    private const string FIX = 'Name each worked-out argument; php tools/refactoring/hoist-arguments.php --apply <paths> '
+        .'moves most into named variables:';
+
     #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
     public function test_no_call_takes_an_argument_that_works_something_out_inline(): void
     {
-        $this->assertNoResults($this->faultsIn([base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []]));
+        $faults = $this->faultsIn([base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []]);
+
+        $this->assertNoResults($faults, self::FIX."\n".implode("\n", $faults));
     }
 
     public function test_a_spread_call_a_built_string_a_call_in_a_spread_call_and_an_unwrapped_returned_new_are_listed_and_the_allowed_shapes_are_not(): void

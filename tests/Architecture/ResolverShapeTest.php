@@ -20,6 +20,9 @@ final class ResolverShapeTest extends TestCase
 {
     private const string FIXTURES = 'tests/Fixtures/ResolverShapes';
 
+    private const string LIST = 'Move each read onto a resolver property (.ai/guidelines/reading-records.md); '
+        .'php tools/refactoring/resolver-shapes.php prints how many are left.';
+
     public function test_each_rule_is_found_in_the_fixture_and_a_rightly_shaped_class_passes(): void
     {
         $found = self::findingsIn([base_path(self::FIXTURES)]);
@@ -34,7 +37,7 @@ final class ResolverShapeTest extends TestCase
     {
         $folders = [app_path(), ...DomainFileReader::domainCode()];
 
-        $this->assertNoResults(self::findingsIn($folders));
+        $this->assertNoResults(self::findingsIn($folders), self::LIST);
     }
 
     /**

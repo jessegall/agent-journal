@@ -7,6 +7,10 @@ use Tests\Architecture\Support\CommandParameterRewriter;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
 
+/**
+ * Fixes what CommandParameterOrderTest finds: orders each command's promoted parameters and moves its callers with
+ * them. Usage: php tools/refactoring/command-parameters.php [--write].
+ */
 $root = dirname(__DIR__, 2);
 require $root.'/vendor/autoload.php';
 

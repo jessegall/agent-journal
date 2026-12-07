@@ -154,6 +154,8 @@ $listedCount = array_sum(array_map('count', $listed));
 echo ($isApplying ? 'moved ' : 'would move ')."{$moved} arguments; {$listedCount} listed to fix by hand\n";
 
 /**
+ * Fixes what InlineArgumentsTest finds.
+ *
  * The names chosen by hand, by file and line, from the file --names gives.
  *
  * @param  list<string>  $arguments

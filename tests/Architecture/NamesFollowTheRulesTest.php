@@ -19,6 +19,9 @@ final class NamesFollowTheRulesTest extends TestCase
 {
     private const string FIXTURE = 'tests/Fixtures/Architecture/Names';
 
+    private const string FIX = 'Rename each with php tools/refactoring/name-faults.php rename <word> <new word>, then '
+        .'again with --apply:';
+
     private const string FORBIDDEN_WORDS = 'tools/refactoring/naming/forbidden-words.txt';
 
     private const string VOCABULARY = 'storage/names/vocabulary.json';
@@ -41,7 +44,7 @@ final class NamesFollowTheRulesTest extends TestCase
         $names = self::projectNames();
         $faults = self::faultsOf($names);
 
-        $this->assertSame([], $faults, implode("\n", $faults));
+        $this->assertSame([], $faults, self::FIX."\n".implode("\n", $faults));
     }
 
     /**

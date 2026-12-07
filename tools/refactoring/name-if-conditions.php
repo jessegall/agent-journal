@@ -22,6 +22,8 @@ require __DIR__.'/../../vendor/autoload.php';
 require_once __DIR__.'/method-extraction.php';
 
 /**
+ * Fixes what NamedIfTest finds.
+ *
  * Plans named questions for if conditions and applies the names accepted in the plan.
  *
  * @phpstan-type Question array{file: string, line: int, start: int, condition: string, name: string, negated: bool, review: string, argumentTypes?: array<string, string>}
@@ -81,7 +83,12 @@ final class IfQuestionFixer extends RefactoringTool
             $name = $entry['name'];
 
             $key = strtolower($name);
-            $definition = [$entry['condition'], $entry['negated'], $scope->isStatic, $scope->parameters];
+            $definition = [
+                $entry['condition'],
+                $entry['negated'],
+                $scope->isStatic,
+                $scope->parameters,
+            ];
             $previous = $names[$classEnd][$key] ?? null;
 
             if (! self::isAvailableName($name, $scope->class) || ($previous !== null && $previous !== $definition)) {
@@ -185,7 +192,10 @@ final class IfQuestionFixer extends RefactoringTool
             default => "(bool) ({$expression})",
         };
 
-        $tags = [...$parameterTags, ...IfQuestionAssertion::for($question, $inverse)];
+        $tags = [
+            ...$parameterTags,
+            ...IfQuestionAssertion::for($question, $inverse),
+        ];
         $declaration = match (count($tags)) {
             0 => '',
             1 => '    /** '.$tags[0]." */\n",
@@ -197,7 +207,11 @@ final class IfQuestionFixer extends RefactoringTool
 
     private static function nativeParameterType(string $type): string
     {
-        return in_array('resource', explode('|', ltrim($type, '?')), true) ? 'mixed' : $type;
+        if (in_array('resource', explode('|', ltrim($type, '?')), true)) {
+            return 'mixed';
+        }
+
+        return $type;
     }
 
     public static function oppositeOf(Expr $expression): Expr
@@ -244,16 +258,39 @@ final class IfQuestionFixer extends RefactoringTool
     private static function returnsBoolean(Expr $expression): bool
     {
         if ($expression instanceof BinaryOp) {
-            return in_array($expression->getOperatorSigil(), ['===', '!==', '==', '!=', '<', '>', '<=', '>=',
-                '&&', '||', 'and', 'or', 'xor'], true);
+            return in_array($expression->getOperatorSigil(), [
+                '===',
+                '!==',
+                '==',
+                '!=',
+                '<',
+                '>',
+                '<=',
+                '>=',
+                '&&',
+                '||',
+                'and',
+                'or',
+                'xor',
+            ], true);
         }
 
         if ($expression instanceof Expr\FuncCall && $expression->name instanceof Name) {
             $name = $expression->name->getLast();
 
             return str_starts_with($name, 'is_') || str_starts_with($name, 'ctype_')
-                || in_array($name, ['str_starts_with', 'str_ends_with', 'str_contains', 'in_array', 'array_key_exists',
-                    'file_exists', 'method_exists', 'class_exists', 'interface_exists', 'trait_exists'], true);
+                || in_array($name, [
+                    'str_starts_with',
+                    'str_ends_with',
+                    'str_contains',
+                    'in_array',
+                    'array_key_exists',
+                    'file_exists',
+                    'method_exists',
+                    'class_exists',
+                    'interface_exists',
+                    'trait_exists',
+                ], true);
         }
 
         return $expression instanceof Expr\Instanceof_ || $expression instanceof Expr\Isset_
@@ -280,7 +317,10 @@ function nameIfConditions(array $arguments): int
         ));
 
         if ($paths === []) {
-            $paths = ['app', ...glob('domain/*/src', GLOB_ONLYDIR) ?: []];
+            $paths = [
+                'app',
+                ...glob('domain/*/src', GLOB_ONLYDIR) ?: [],
+            ];
         }
 
         $fixer = new IfQuestionFixer();
@@ -327,7 +367,11 @@ function nameIfConditions(array $arguments): int
         $entries[$entry['file']][$entry['start']] = $entry;
     }
 
-    return new IfQuestionFixer($entries, isApplyingPlan: true)->run([$arguments[0], '--apply', ...array_keys($entries)]);
+    return new IfQuestionFixer($entries, isApplyingPlan: true)->run([
+        $arguments[0],
+        '--apply',
+        ...array_keys($entries),
+    ]);
 }
 
 /** @param list<string> $arguments */
@@ -335,7 +379,11 @@ function questionPlanOption(array $arguments, string $prefix): string|null
 {
     $argument = array_find($arguments, static fn (string $value) => str_starts_with($value, $prefix));
 
-    return $argument === null ? null : substr($argument, strlen($prefix));
+    if ($argument === null) {
+        return null;
+    }
+
+    return substr($argument, strlen($prefix));
 }
 
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {

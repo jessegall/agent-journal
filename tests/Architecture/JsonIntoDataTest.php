@@ -20,7 +20,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 final class JsonIntoDataTest extends TestCase
 {
     private const string HOW_TO_FIX = 'These json_decode calls read JSON as a loose array; '
-        ."hand the result straight to a Spatie value class's from():\n";
+        ."hand the result straight to a Spatie value class's from(); php tools/refactoring/column-json.php lists them:\n";
 
     private const array RECIPIENTS = [
         'from',

@@ -51,6 +51,8 @@ echo count($sites) - count(array_filter($listed, fn (string $line) => str_contai
 $isApplying ? ' files' : ' files (dry run)', '; ', count($listed), " listed to fix by hand\n";
 
 /**
+ * Fixes what TernaryWorkTest finds.
+ *
  * The ternaries on the lines that can become a method: their name, variables and where they stand.
  *
  * @param  list<int>  $lines

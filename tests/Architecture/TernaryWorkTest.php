@@ -14,12 +14,16 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final class TernaryWorkTest extends TestCase
 {
+    private const string FIX = 'Name each ternary as a private method; php tools/refactoring/name-ternaries.php --apply moves most:';
+
     private const string FIXTURE = 'tests/Fixtures/TernaryWork';
 
     #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
     public function test_no_ternary_does_work_in_a_branch(): void
     {
-        $this->assertNoResults($this->faultsIn([base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []]));
+        $faults = $this->faultsIn([base_path('app'), ...glob(base_path('domain/*/src'), GLOB_ONLYDIR) ?: []]);
+
+        $this->assertNoResults($faults, self::FIX."\n".implode("\n", $faults));
     }
 
     public function test_a_ternary_with_a_call_in_one_branch_is_listed_and_plain_ones_and_a_named_method_are_not(): void

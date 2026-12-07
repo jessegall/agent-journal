@@ -22,6 +22,8 @@ use Tools\Refactoring\RefactoringTool;
 use Tools\Refactoring\SourceEdit;
 
 /**
+ * Fixes what BusDispatchTest finds.
+ *
  * Turns a handler's, listener's or state's own dispatch of a fact or a command into a yield: handle() yields it and
  * returns a Generator, a method handle() calls is yielded from, and the dispatcher it no longer uses leaves the
  * constructor with its import. What it cannot turn is listed for a hand fix.
