@@ -90,9 +90,10 @@ use PhpOption\Option;
  * @property-read Project|null $project
  * @property-read Collection<int, InboxMember> $inboxMemberships
  * @property-read int|null $inbox_memberships_count
- *
  * @property-read JournalModel|null $currentScriptEditorBinding
+ *
  * @method HasMany<JournalModel, $this> scriptEditorBindings()
+ * @method HasOne<JournalModel, $this> currentScriptEditorBinding()
  *
  * @mixin \Eloquent
  */
@@ -187,6 +188,7 @@ final class Agent extends JournalModel implements
 
     // ----------[ Mutations ]----------
 
+    /** Saves the binding that makes this agent the editor of a script. */
     public function createScriptEditorBinding(JournalModel $binding): void
     {
         $this->createRegisteredChild('scriptEditorBindings', $binding);
@@ -858,25 +860,20 @@ final class Agent extends JournalModel implements
     #[Scope]
     protected function editingScript(Builder $query, string $source, string $owner): void
     {
-        $query->acrossProjects()->whereHas('currentScriptEditorBinding', static fn (Builder $binding) => $binding
-            ->forSource($source)
-            ->ofOwner($owner));
+        $query->whereHas('currentScriptEditorBinding', static fn (Builder $binding) => $binding->scopes([
+            'forSource' => [$source],
+            'ofOwner' => [$owner],
+        ]));
     }
 
     /** @param Builder<self> $query */
     #[Scope]
-    protected function holdingEditorInbox(Builder $query, string $inbox): void
+    protected function dueScriptEditor(Builder $query, CarbonImmutable $now, int $limit): void
     {
-        $query->acrossProjects()->whereHas('scriptEditorBindings', static fn (Builder $binding) => $binding->forInbox($inbox));
-    }
-
-    /** @param Builder<self> $query */
-    #[Scope]
-    protected function dueScriptEditor(Builder $query, CarbonImmutable $now): void
-    {
-        $query->acrossProjects()->whereHas('currentScriptEditorBinding', static fn (Builder $binding) => $binding
-            ->running()
-            ->dueAt($now));
+        $query->whereHas('currentScriptEditorBinding', static fn (Builder $binding) => $binding->scopes(['running', 'dueAt' => [$now]]))
+            ->withMin('currentScriptEditorBinding as editor_due_at', 'due_at')
+            ->oldest('editor_due_at')
+            ->limit($limit);
     }
 
     /** @param Builder<self> $query */

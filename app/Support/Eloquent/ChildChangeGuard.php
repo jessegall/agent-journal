@@ -10,7 +10,9 @@ use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use LogicException;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -63,6 +65,21 @@ final class ChildChangeGuard
         $this->assertChangedByParent($child, ChildChange::Delete);
     }
 
+    /** Saves an attached child through the registered parent relationship. */
+    public function createThroughRegisteredRelation(JournalModel $parent, string $name, JournalModel $child): void
+    {
+        $resolve = $parent->relationResolver($parent::class, $name);
+        $relation = $resolve?->__invoke($parent);
+
+        if (! $relation instanceof HasMany || $relation->getRelated()::class !== $child::class) {
+            throw new LogicException("{$name} is not a registered child relationship of this record.");
+        }
+
+        if ($relation->save($child) === false) {
+            throw new LogicException("The child of {$name} could not be saved.");
+        }
+    }
+
     // ----------[ Internals ]----------
 
     /**
@@ -83,7 +100,7 @@ final class ChildChangeGuard
 
     private static function isParentApi(string $file): bool
     {
-        return $file === JournalModel::class || str_contains($file, self::GENERATED);
+        return $file === self::class || str_contains($file, self::GENERATED);
     }
 
     /**
@@ -97,8 +114,8 @@ final class ChildChangeGuard
         $previous = [];
 
         foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, self::DEPTH) as $call) {
-            if (($call['class'] ?? null) === JournalModel::class && $call['function'] === 'createRegisteredChild') {
-                return Some::create(JournalModel::class);
+            if (($call['class'] ?? null) === self::class && $call['function'] === 'createThroughRegisteredRelation') {
+                return Some::create(self::class);
             }
 
             $isCaller = isset($call['class']) && ! $this->isPassedOver($call['class'], $child);

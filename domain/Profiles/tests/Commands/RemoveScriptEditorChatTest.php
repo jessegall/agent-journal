@@ -8,7 +8,6 @@ use App\Resolvers\Inboxes\InboxResolver;
 use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\RemoveScriptEditorChat\RemoveScriptEditorChatCommand;
 use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
-use Domain\Scripts\Models\ScriptEditorBinding;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -31,10 +30,11 @@ final class RemoveScriptEditorChatTest extends TestCase
         $this->journal->owner()->installProfiles()->account('Editor account')->signInAccount('Editor account');
         $profile = StartProfileKey::fromString('agent');
         $first = $this->journal->asOwner(new StartScriptEditorChatCommand($profile))->get()->id;
+        $firstEditor = $this->journal->scriptEditorOf($profile);
 
         $this->journal->asOwner(new RemoveScriptEditorChatCommand($profile, $first));
 
-        $binding = ScriptEditorBinding::query()->acrossActors()->locked()->findOrFail($first);
+        $binding = $this->journal->scriptEditorBinding($firstEditor, $first);
         $this->assertNotNull($binding->removed_at);
         $this->assertFalse(InboxResolver::one($binding->chat_id)->resolve()->hasActiveMember($binding->owningActor()));
     }

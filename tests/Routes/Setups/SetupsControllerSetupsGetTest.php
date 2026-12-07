@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Tests\Routes\Setups;
 
 use App\Http\Pages\Setups\SetupsPage;
-use App\Setups\Commands\OfferSetups\OfferSetupsCommand;
+use App\Setups\Commands\EnterSetups\EnterSetupsCommand;
+use App\Setups\Data\SetupEntryData;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -36,7 +37,8 @@ final class SetupsControllerSetupsGetTest extends GuardedRouteEntryTestCase
         $journal->owner()->user('Member');
 
         return RouteCall::as(Caller::User)
-            ->expects(OfferSetupsCommand::class)
+            ->expects(EnterSetupsCommand::class)
+            ->reply(EnterSetupsCommand::class, new SetupEntryData([]))
             ->hiddenFrom('Member');
     }
 }

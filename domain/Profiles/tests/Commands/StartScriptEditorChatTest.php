@@ -7,7 +7,6 @@ namespace Domain\Profiles\Tests\Commands;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
-use Domain\Scripts\Models\ScriptEditorBinding;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -33,7 +32,8 @@ final class StartScriptEditorChatTest extends TestCase
         $again = $this->journal->asOwner(new StartScriptEditorChatCommand($profile))->get()->id;
 
         $this->assertSame($first, $again);
-        $binding = ScriptEditorBinding::query()->acrossActors()->locked()->findOrFail($first);
+        $editor = $this->journal->scriptEditorOf($profile);
+        $binding = $this->journal->scriptEditorBinding($editor, $first);
         $this->assertTrue(InboxResolver::one($binding->chat_id)->resolve()->hasActiveMember($binding->owningActor()));
     }
 }

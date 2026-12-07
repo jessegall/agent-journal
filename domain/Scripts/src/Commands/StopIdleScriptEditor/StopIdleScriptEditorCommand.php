@@ -14,5 +14,5 @@ use Domain\Scripts\ScriptCommand;
 #[CommandEntryAttribute(CommandEntry::DriverWorker)]
 final readonly class StopIdleScriptEditorCommand extends ScriptCommand
 {
-    public function __construct(public string $bindingId, public int $generation) {}
+    public function __construct(public string $agentId, public string $bindingId, public int $generation) {}
 }

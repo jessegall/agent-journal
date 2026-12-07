@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Domain\Profiles\Commands\RemoveScriptEditorChat;
 
 use App\Agents\Commands\RetireAgent\RetireAgentCommand;
+use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
+use App\Resolvers\Agents\AgentResolver;
 use App\Support\AssignmentResult;
 use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
@@ -19,7 +22,6 @@ use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Scripts\Models\ScriptEditorBinding;
-use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
 use Generator;
 use PhpOption\Option;
 
@@ -27,11 +29,7 @@ use PhpOption\Option;
 
 #[Scoped(Profile::class, new PredicateScope('withKey', new Bind('profile')))]
 
-#[Scoped(ScriptEditorBinding::class, [
-    new PredicateScope('current'),
-    new PredicateScope('forSource', new Bind('profile.key')),
-    new PredicateScope('ofOwner', new Bind('actor.id')),
-])]
+#[Scoped(Agent::class, new PredicateScope('editingScript', new Bind('profile.key'), new Bind('actor.id')))]
 
 // ----------[ Attributes ]----------
 
@@ -41,7 +39,7 @@ final readonly class RemoveScriptEditorChatHandler implements CommandHandler
 {
     /**
      * @param  ProfileResolver<Profile>  $profile
-     * @param  ScriptEditorBindingResolver<Option<ScriptEditorBinding>>  $binding
+     * @param  AgentResolver<Option<Agent>>  $agent
      */
     public function __construct(
 
@@ -50,8 +48,8 @@ final readonly class RemoveScriptEditorChatHandler implements CommandHandler
         #[Lock]
         private ProfileResolver $profile,
 
-        #[Optional, Lock]
-        private ScriptEditorBindingResolver $binding,
+        #[Optional, Lock, Load('currentScriptEditorBinding')]
+        private AgentResolver $agent,
 
         // ----------[ Dependencies ]----------
 
@@ -84,9 +82,13 @@ final readonly class RemoveScriptEditorChatHandler implements CommandHandler
      */
     private function boundEditorAt(RemoveScriptEditorChatCommand $command): ScriptEditorBinding
     {
-        $found = $this->binding->resolve();
-        $atPosition = $found->filter(fn (ScriptEditorBinding $binding) => $binding->id === $command->position);
+        $agent = $this->agent->resolve()->getOrElse(null);
+        $binding = $agent?->currentScriptEditorBinding;
 
-        return $atPosition->getOrThrow(ProfileDraftRefused::scriptEditorNotBound());
+        if (! $binding instanceof ScriptEditorBinding || $binding->id !== $command->position) {
+            throw ProfileDraftRefused::scriptEditorNotBound();
+        }
+
+        return $binding;
     }
 }

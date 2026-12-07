@@ -17,7 +17,6 @@ use Domain\Scripts\Data\ScriptScenarioStep;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Jobs\AdvanceScriptTest;
 use Domain\Scripts\Models\ScriptTestRun;
-use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
 use Domain\Scripts\Resolvers\ScriptTestRunResolver;
 use Illuminate\Support\Facades\Queue;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
@@ -106,7 +105,7 @@ final class AdvanceScriptTestStepTest extends TestCase
         $this->journal->owner()->installProfiles()->account('Editor account')->signInAccount('Editor account');
         $profile = StartProfileKey::fromString('agent');
         $bindingId = $this->journal->asOwner(new StartScriptEditorChatCommand($profile))->get()->id;
-        $editor = ScriptEditorBindingResolver::one($bindingId)->resolve()->agent;
+        $editor = $this->journal->scriptEditorOf($profile);
         $this->journal->actAsAgentIds($editor->id, $editor->latestSession->id);
         $steps = [new ScriptScenarioStep('stop'), new ScriptScenarioStep('stop')];
         $rehearsal = new RunScriptTestCommand($profile, workingVersion: 0, scenario: new ScriptScenario('claude-code', $steps));

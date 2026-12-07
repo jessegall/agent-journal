@@ -7,7 +7,8 @@ namespace App\Http\Controllers\Skills;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponder;
-use App\Skills\Commands\EnableSkill\EnableSkillCommand;
+use App\Skills\Commands\SwitchSkill\SwitchSkillCommand;
+use App\Skills\Enums\SkillSwitch;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -15,10 +16,10 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class TurnSkillOnController
 {
-    #[DispatchesCommand(EnableSkillCommand::class)]
+    #[DispatchesCommand(SwitchSkillCommand::class)]
     public function __invoke(string $skill, CommandBus $commands, PageActionResponder $responses): RedirectResponse
     {
-        $commands->run(new EnableSkillCommand($skill));
+        $commands->run(new SwitchSkillCommand($skill, SkillSwitch::On));
 
         return $responses->back();
     }

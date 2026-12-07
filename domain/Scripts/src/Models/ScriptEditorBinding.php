@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use PhpOption\Option;
 
 /**
+ * @property-read Agent $agent
  * @property string $id
  * @property string $source_key
  * @property string $owner_id
@@ -64,16 +65,26 @@ final class ScriptEditorBinding extends JournalModel
         CarbonImmutable $now,
     ): self {
         $binding = new self();
-        $binding->source_key = $sourceKey;
-        $binding->owner_id = $owner->id;
-        $binding->belongTo(ActorReference::of($editor));
-        $binding->chat_id = $inbox;
-        $binding->generation = 1;
-        $binding->due_at = $now->addMinutes(self::IDLE_MINUTES);
-        $editor->createScriptEditorBinding($binding);
-        $binding->recordChange();
+        $binding->prepare($sourceKey, $owner, $editor, $inbox, $now);
+        $binding->setRelation('agent', $editor);
+        $binding->saveChange();
 
         return $binding;
+    }
+
+    private function prepare(
+        string $sourceKey,
+        ActorReference $owner,
+        Agent $editor,
+        string $inbox,
+        CarbonImmutable $now,
+    ): void {
+        $this->source_key = $sourceKey;
+        $this->owner_id = $owner->id;
+        $this->belongTo(ActorReference::of($editor));
+        $this->chat_id = $inbox;
+        $this->generation = 1;
+        $this->due_at = $now->addMinutes(self::IDLE_MINUTES);
     }
 
     // ----------[ Mutations ]----------
@@ -128,12 +139,12 @@ final class ScriptEditorBinding extends JournalModel
 
     private function saveChange(): void
     {
-        $this->saveAndAssert();
-        $this->recordChange();
-    }
+        if ($this->exists) {
+            $this->saveAndAssert();
+        } else {
+            $this->agent->createScriptEditorBinding($this);
+        }
 
-    private function recordChange(): void
-    {
         $this->raise(new ScriptEditorBindingChanged($this->id, $this->source_key));
     }
 

@@ -26,6 +26,7 @@ use Domain\Documents\Models\DocumentClose;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Tests\TestCase;
 use Illuminate\Contracts\Events\Dispatcher;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestId;
@@ -93,6 +94,11 @@ final class CloseDocumentTest extends TestCase
 
         $this->journal->actAsUserId(TestId::of(1));
         $this->bus()->run(new CreateDocumentCommand('Design', 'What we build', self::BODY, TestProjectFactory::local()->id));
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 
     public function test_two_saves_close_into_exactly_one_next_revision(): void

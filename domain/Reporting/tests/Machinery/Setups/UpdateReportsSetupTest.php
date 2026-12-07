@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Reporting\Tests\Machinery\Setups;
 
 use App\Settings\Setting\SettingRegistry;
-use App\Setups\Commands\OfferSetups\OfferSetupsCommand;
+use App\Setups\Commands\EnterSetups\EnterSetupsCommand;
 use App\Setups\Models\SetupRun;
 use Domain\Reporting\Http\Pages\UpdateReportsSetupPage;
 use Domain\Reporting\Settings\ReporterConfiguration;
@@ -32,7 +32,7 @@ final class UpdateReportsSetupTest extends TestCase
         parent::setUp();
 
         $this->withoutExceptionHandling();
-        $this->journal->owner()->asOwner(new OfferSetupsCommand());
+        $this->journal->owner()->asOwner(new EnterSetupsCommand());
         $this->run = SetupRun::query()->acrossActors()->where('setup_key', UpdateReportsSetup::KEY)->sole();
     }
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Setups;
 
 use App\Setups\Commands\DismissSetup\DismissSetupCommand;
-use App\Setups\Commands\OfferSetups\OfferSetupsCommand;
+use App\Setups\Commands\EnterSetups\EnterSetupsCommand;
 use App\Setups\Enums\SetupStatus;
 use App\Setups\Exceptions\SetupRefused;
 use App\Setups\Models\SetupRun;
@@ -48,7 +48,7 @@ final class DismissSetupTest extends TestCase
      */
     private function offeredRun(): SetupRun
     {
-        $this->journal->owner()->asOwner(new OfferSetupsCommand());
+        $this->journal->owner()->asOwner(new EnterSetupsCommand());
 
         return SetupRun::query()->acrossActors()->where('setup_key', WelcomeSetup::KEY)->firstOrFail();
     }

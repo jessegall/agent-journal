@@ -11,9 +11,8 @@ use App\Agents\Support\ClosingWordsAdmission;
 use App\Agents\Support\EditorInbox;
 use App\Bus\Results\AfterCommit;
 use App\Messages\Models\Message;
+use App\Support\Eloquent\JournalBuilder;
 use Closure;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
 
 /** Reads the optional editor inbox and prepares its closing-word reply. */
 interface EditorInboxReader
@@ -31,6 +30,6 @@ interface EditorInboxReader
 
     public function isPrivateInbox(string $inboxId): bool;
 
-    /** @return Builder<covariant Model>|null */
-    public function privateInboxes(): Builder|null;
+    /** @param JournalBuilder<Message> $messages */
+    public function excludePrivateInboxes(JournalBuilder $messages): void;
 }

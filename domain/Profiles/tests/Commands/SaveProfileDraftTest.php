@@ -22,7 +22,6 @@ use Domain\Scripts\Enums\CommandFolder;
 use Domain\Scripts\Exceptions\InvalidScript;
 use Domain\Scripts\Exceptions\ScriptEditorRefused;
 use Domain\Scripts\Exceptions\ScriptInputRefused;
-use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -106,7 +105,8 @@ final class SaveProfileDraftTest extends TestCase
         $this->journal->owner()->installProfiles()->account('Editor account')->signInAccount('Editor account');
         $profile = StartProfileKey::fromString('agent');
         $bindingId = $this->journal->asOwner(new StartScriptEditorChatCommand($profile))->get()->id;
-        $binding = ScriptEditorBindingResolver::one($bindingId)->resolve();
+        $editor = $this->journal->scriptEditorOf($profile);
+        $binding = $this->journal->scriptEditorBinding($editor, $bindingId);
         $this->journal->postScriptEditorSave($binding->chat_id, 'Save it.', 0);
         $this->journal->actAsAgentIds($binding->owningActor()->id, $binding->agent->latestSession->id);
         $save = new SaveProfileDraftCommand($profile, ScriptSource::none(), expectedRevision: 0, expectedWorkingVersion: 0);

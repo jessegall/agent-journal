@@ -6,12 +6,10 @@ namespace Domain\Scripts\Jobs;
 
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\Time\Contracts\ServerClock;
-use Carbon\CarbonImmutable;
 use Domain\Scripts\Commands\StopIdleScriptEditor\StopIdleScriptEditorCommand;
 use Domain\Scripts\Models\ScriptEditorBinding;
-use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
+use Domain\Scripts\Resolvers\DueScriptEditorResolver;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;
@@ -22,14 +20,23 @@ final class StopIdleScriptEditor implements ShouldQueueAfterCommit
 
     use Queueable;
 
-    public function __construct(public readonly string $binding, public readonly int $generation) {}
+    public function __construct(
+        public readonly string $agentId,
+        public readonly string $bindingId,
+        public readonly int $generation,
+    ) {}
+
+    public static function forBinding(ScriptEditorBinding $binding): self
+    {
+        return new self($binding->actor_id, $binding->id, $binding->generation);
+    }
 
     public function handle(JournalCommandDispatcher $journal): void
     {
         $journal->runAsJournal(
             CommandEntry::DriverWorker,
             'idle script editor',
-            new StopIdleScriptEditorCommand($this->binding, $this->generation),
+            new StopIdleScriptEditorCommand($this->agentId, $this->bindingId, $this->generation),
         );
     }
 
@@ -37,20 +44,14 @@ final class StopIdleScriptEditor implements ShouldQueueAfterCommit
     {
         $now = $clock->now();
 
-        $due = ScriptEditorBindingResolver::withScope(fn (JournalBuilder $query) => self::dueBy($query, $now))
-            ->many()
-            ->resolve();
+        $agents = DueScriptEditorResolver::byDeadline($now, self::MOST_BINDINGS)->resolve();
 
-        foreach ($due as $binding) {
-            $jobs->dispatch(new self($binding->id, $binding->generation));
+        foreach ($agents as $agent) {
+            $binding = $agent->currentScriptEditorBinding;
+
+            if ($binding instanceof ScriptEditorBinding) {
+                $jobs->dispatch(self::forBinding($binding));
+            }
         }
-    }
-
-    /**
-     * @param  JournalBuilder<ScriptEditorBinding>  $query
-     */
-    private static function dueBy(JournalBuilder $query, CarbonImmutable $now): void
-    {
-        $query->acrossActors()->current()->running()->dueAt($now)->oldestDueFirst()->limit(self::MOST_BINDINGS);
     }
 }

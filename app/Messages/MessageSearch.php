@@ -61,11 +61,7 @@ final readonly class MessageSearch implements MessageSearchContract
         $actor = ActorReference::fromStored($reader->actor->actorType(), $reader->actor->actorId());
 
         $query = Message::query()->inInboxesOf($actor);
-        $private = $this->editors->privateInboxes();
-
-        if ($private !== null) {
-            $query->withoutInboxQuery($private);
-        }
+        $this->editors->excludePrivateInboxes($query);
 
         return $constraints->applyTo($query);
     }

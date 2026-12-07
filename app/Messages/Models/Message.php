@@ -526,14 +526,11 @@ final class Message extends JournalModel implements AuthoredModel
         $query->whereIn('messages.inbox_id', $inboxes);
     }
 
-    /**
-     * @param  Builder<self>  $query
-     * @param Builder<*> $inboxes
-     */
+    /** @param Builder<self> $query */
     #[Scope]
-    protected function withoutInboxQuery(Builder $query, Builder $inboxes): void
+    protected function withoutPrivateEditorInbox(Builder $query): void
     {
-        $query->whereNotIn('messages.inbox_id', $inboxes);
+        $query->whereDoesntHave('inbox.scriptEditor');
     }
 
     /**

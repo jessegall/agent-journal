@@ -49,6 +49,7 @@ use PhpOption\Option;
  * @property-read Collection<int, InboxMember> $activeMembers
  * @property-read InboxMemberSet|null $memberSet
  * @property-read int|null $members_count
+ * @property-read JournalModel|null $scriptEditor
  *
  * @method HasOne<JournalModel, $this> scriptEditor()
  *

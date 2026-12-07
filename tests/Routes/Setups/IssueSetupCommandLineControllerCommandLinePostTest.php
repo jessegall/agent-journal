@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Routes\Setups;
 
 use App\Projects\Models\ProjectExportAttempt;
+use App\Setups\Commands\EnterSetups\EnterSetupsCommand;
 use App\Setups\Commands\IssueSetupCommandLine\IssueSetupCommandLineCommand;
-use App\Setups\Commands\OfferSetups\OfferSetupsCommand;
 use App\Setups\Models\SetupRun;
 use App\Support\Data\RecordIdentity;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -20,7 +20,7 @@ final class IssueSetupCommandLineControllerCommandLinePostTest extends GuardedRo
 {
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner()->user('Member')->asOwner(new OfferSetupsCommand());
+        $journal->owner()->user('Member')->asOwner(new EnterSetupsCommand());
         $run = SetupRun::query()->acrossActors()->firstOrFail();
 
         return RouteCall::as(Caller::User)

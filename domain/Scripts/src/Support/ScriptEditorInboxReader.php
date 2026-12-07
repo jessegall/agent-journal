@@ -12,12 +12,16 @@ use App\Agents\Support\ClosingWordsAdmission;
 use App\Agents\Support\EditorInbox;
 use App\Bus\Results\AfterCommit;
 use App\Messages\Models\Message;
+use App\Resolvers\Agents\AgentResolver;
+use App\Resolvers\Inboxes\InboxResolver;
+use App\Support\Eloquent\JournalBuilder;
 use App\Support\Time\Contracts\ServerClock;
 use Closure;
 use Domain\Scripts\Jobs\StopIdleScriptEditor;
 use Domain\Scripts\Models\ScriptEditorBinding;
-use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
-use Illuminate\Database\Eloquent\Builder;
+use Domain\Scripts\Resolvers\ScriptEditorAgentResolver;
+use PhpOption\None;
+use PhpOption\Option;
 
 /** Applies the editor's binding and idle deadline to its conversation. */
 final readonly class ScriptEditorInboxReader implements EditorInboxReader
@@ -26,9 +30,35 @@ final readonly class ScriptEditorInboxReader implements EditorInboxReader
 
     public function currentFor(string $agentId): EditorInbox|null
     {
-        $binding = ScriptEditorBindingResolver::currentForAgent($agentId)->optional()->resolve();
+        $agent = AgentResolver::option($agentId)->resolve()->getOrElse(null);
 
-        return $binding->map($this->conversation(...))->getOrElse(null);
+        return $this->activeConversation($agent);
+    }
+
+    private function activeConversation(Agent|null $agent): EditorInbox|null
+    {
+        $binding = $agent?->currentScriptEditorBinding;
+
+        if (! $binding instanceof ScriptEditorBinding) {
+            return null;
+        }
+
+        return $this->conversation($binding);
+    }
+
+    /** @return Option<ScriptEditorBinding> */
+    private function lockedBindingIn(string $inboxId): Option
+    {
+        $binding = $this->bindingOfInbox($inboxId);
+
+        if (! $binding instanceof ScriptEditorBinding) {
+            return None::create();
+        }
+
+        $agent = AgentResolver::one($binding->actor_id)->locked()->resolve();
+        $held = $agent->scriptEditorBindings()->find($binding->id);
+
+        return Option::fromValue($held instanceof ScriptEditorBinding ? $held : null);
     }
 
     private function conversation(ScriptEditorBinding $binding): EditorInbox
@@ -54,15 +84,15 @@ final readonly class ScriptEditorInboxReader implements EditorInboxReader
 
     public function currentForSubject(string $subjectKey, ActorReference $owner): EditorInbox|null
     {
-        $binding = ScriptEditorBindingResolver::currentFor($subjectKey, $owner->id)->optional()->resolve();
+        $found = ScriptEditorAgentResolver::forSource($subjectKey, $owner->id)->resolve();
 
-        return $binding->map($this->conversation(...))->getOrElse(null);
+        return $this->activeConversation($found->getOrElse(null));
     }
 
     /** @return (Closure(string): AfterCommit)|null */
     public function admitPost(string $inboxId, ActorReference $sender, int|null $saveVersion): Closure|null
     {
-        $found = ScriptEditorBindingResolver::forInbox($inboxId)->locked()->optional()->resolve();
+        $found = $this->lockedBindingIn($inboxId);
 
         if ($found->isEmpty()) {
             return null;
@@ -87,7 +117,7 @@ final readonly class ScriptEditorInboxReader implements EditorInboxReader
 
     public function admitClosingWords(string $inboxId, Agent $agent): ClosingWordsAdmission
     {
-        $binding = ScriptEditorBindingResolver::forInbox($inboxId)->locked()->optional()->resolve();
+        $binding = $this->lockedBindingIn($inboxId);
 
         return $binding->map(fn (ScriptEditorBinding $editor) => $this->admissionOf($editor, $agent))
             ->getOrCall(static fn () => new ClosingWordsAdmission(true));
@@ -105,19 +135,27 @@ final readonly class ScriptEditorInboxReader implements EditorInboxReader
     private function extendDeadline(ScriptEditorBinding $binding): AfterCommit
     {
         $binding->admitMessage($this->clock->now());
-        $stop = new StopIdleScriptEditor($binding->id, $binding->generation)->delay($binding->due_at);
+        $stop = StopIdleScriptEditor::forBinding($binding)->delay($binding->due_at);
 
         return AfterCommit::job($stop);
     }
 
     public function isPrivateInbox(string $inboxId): bool
     {
-        return ScriptEditorBindingResolver::isEditorInbox($inboxId)->resolve();
+        return $this->bindingOfInbox($inboxId) instanceof ScriptEditorBinding;
     }
 
-    /** @return Builder<ScriptEditorBinding> */
-    public function privateInboxes(): Builder
+    /** @param JournalBuilder<Message> $messages */
+    public function excludePrivateInboxes(JournalBuilder $messages): void
     {
-        return ScriptEditorBindingResolver::inboxIds()->resolve();
+        $messages->withoutPrivateEditorInbox();
+    }
+
+    private function bindingOfInbox(string $inboxId): ScriptEditorBinding|null
+    {
+        $inbox = InboxResolver::option($inboxId)->resolve()->getOrElse(null);
+        $binding = $inbox?->scriptEditor;
+
+        return $binding instanceof ScriptEditorBinding ? $binding : null;
     }
 }

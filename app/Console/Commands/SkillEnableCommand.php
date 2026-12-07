@@ -6,7 +6,8 @@ namespace App\Console\Commands;
 
 use App\Bus\Contracts\CommandBus;
 use App\Console\Concerns\PrintsSkillRefusals;
-use App\Skills\Commands\EnableSkill\EnableSkillCommand;
+use App\Skills\Commands\SwitchSkill\SwitchSkillCommand;
+use App\Skills\Enums\SkillSwitch;
 use App\Skills\SkillAuthoringService;
 use Illuminate\Console\Command;
 
@@ -29,7 +30,7 @@ final class SkillEnableCommand extends Command
     private function enableSkill(CommandBus $commands): mixed
     {
         $skill = (string) $this->argument('skill');
-        $commands->run(new EnableSkillCommand($skill));
+        $commands->run(new SwitchSkillCommand($skill, SkillSwitch::On));
 
         return ["Skill {$skill} is on."];
     }

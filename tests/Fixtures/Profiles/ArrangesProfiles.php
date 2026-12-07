@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Profiles;
 
+use App\Agents\Models\Agent;
+use Domain\Scripts\Resolvers\ScriptEditorAgentResolver;
 use App\Bus\Enums\CommandEntry;
 use App\Domains\DomainRegistry;
 use Domain\Chat\Commands\PostChatMessage\PostChatMessageCommand;
@@ -25,6 +27,7 @@ use App\Skills\Enums\SkillAccess;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Scripts\Data\ScriptSource;
+use Domain\Scripts\Models\ScriptEditorBinding;
 use PHPUnit\Framework\Assert;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 
@@ -106,6 +109,21 @@ trait ArrangesProfiles
     public function openScriptEditor(StartProfileKey $profile): string
     {
         return $this->asOwner(new StartScriptEditorChatCommand($profile))->get()->id;
+    }
+
+    public function scriptEditorOf(StartProfileKey $profile): Agent
+    {
+        $owner = $this->ownerUser();
+
+        return ScriptEditorAgentResolver::forSource($profile->key, $owner->id)->resolve()->get();
+    }
+
+    public function scriptEditorBinding(Agent $editor, string $bindingId): ScriptEditorBinding
+    {
+        $binding = $editor->scriptEditorBindings()->findOrFail($bindingId);
+        Assert::assertInstanceOf(ScriptEditorBinding::class, $binding);
+
+        return $binding;
     }
 
     public function postScriptEditorSave(string $inbox, string $message, int $version): void

@@ -6,8 +6,9 @@ namespace Tests\Routes\Skills;
 
 use App\Http\Layouts\Skills\SkillsPageLayout;
 use App\Sessions\Support\StartProfileKey;
-use App\Skills\Commands\DisableSkill\DisableSkillCommand;
+use App\Skills\Commands\SwitchSkill\SwitchSkillCommand;
 use App\Skills\Enums\SkillAccess;
+use App\Skills\Enums\SkillSwitch;
 use Inertia\Testing\AssertableInertia;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -26,7 +27,7 @@ final class SkillsControllerSkillGetTest extends GuardedRouteEntryTestCase
     {
         $journal = $this->journal->owner()->installProfiles();
         $journal->setProfileSkillAccess(StartProfileKey::fromString('agent'), 'journal-shell', SkillAccess::Mandatory);
-        $journal->asOwner(new DisableSkillCommand('journal-shell'));
+        $journal->asOwner(new SwitchSkillCommand('journal-shell', SkillSwitch::Off));
 
         $this->actingAs($journal->ownerUser())->get(
             route('accounts.skill', ['skill' => 'journal-shell']),

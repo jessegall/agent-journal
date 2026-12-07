@@ -447,6 +447,7 @@ readonly createdAt: string | null,
 readonly updatedAt: string | null,
 };
 export type GroupSignal = 'TERM' | 'KILL';
+export type GroupSwitch = 'on' | 'off' | 'inherit';
 export type HomeFigureData = {
 readonly value: string,
 readonly label: string,
@@ -1728,6 +1729,7 @@ layout: ListPageLayoutData,
 title?: string | null,
 };
 export type SkillStateFilter = '' | 'on' | 'off';
+export type SkillSwitch = 'on' | 'off';
 export type SkillsIndexPage = {
 layout: ListPageLayoutData,
 title?: string | null,
