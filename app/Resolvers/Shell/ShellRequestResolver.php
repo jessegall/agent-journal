@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Shell;
 
-use App\Actors\ActorReference;
 use App\Shell\Models\ShellRequest;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
@@ -26,7 +25,6 @@ use PhpOption\Option;
  * @method ShellRequestResolver collection(string ...$ids)
  * @method ShellRequestResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection openForOperation(string $operation)
- * @method ScopedRecordSelection openFor(ActorReference $actor, string $operation, string $bindingDigest)
  */
 class ShellRequestResolver extends ModelResolver
 {
@@ -46,21 +44,5 @@ class ShellRequestResolver extends ModelResolver
     protected static function scopeOpenForOperation(string $operation): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->withOperation($operation)->stillOpen()->newestFirst());
-    }
-
-    /**
-     * The actor's request for this operation and binding that is still open.
-     *
-     * @return ScopedRecordSelection<ShellRequest>
-     */
-    protected static function scopeOpenFor(
-        ActorReference $actor,
-        string $operation,
-        string $bindingDigest,
-    ): ScopedRecordSelection {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->byActor($actor)
-            ->forOperation($operation, $bindingDigest)
-            ->stillOpen());
     }
 }
