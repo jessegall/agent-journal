@@ -6,10 +6,15 @@ namespace Domain\Reporting\Resolvers;
 
 use App\Actors\ActorReference;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
 use Domain\Reporting\Models\ReporterRun;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The ReporterRun records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -27,6 +32,36 @@ class ReporterRunResolver extends ModelResolver
     public static function modelClass(): string
     {
         return ReporterRun::class;
+    }
+
+    /**
+     * The ReporterRun of the id; a missing one is refused by name.
+     *
+     * @return ReporterRunResolver<ReporterRun>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+
+    /**
+     * The ReporterRun of the id, or none.
+     *
+     * @return ReporterRunResolver<Option<ReporterRun>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+
+    /**
+     * Every ReporterRun of the ids, in key order; a missing one is refused by name.
+     *
+     * @return ReporterRunResolver<Collection<int, ReporterRun>>
+     */
+    public static function collection(string ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 
     /**

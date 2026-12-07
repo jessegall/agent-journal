@@ -6,8 +6,13 @@ namespace App\Resolvers\Skills;
 
 use App\Skills\Models\SkillGeneration;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The SkillGeneration records a caller may read: every method reads within them.
@@ -24,6 +29,36 @@ class SkillGenerationResolver extends ModelResolver
     public static function modelClass(): string
     {
         return SkillGeneration::class;
+    }
+
+    /**
+     * The SkillGeneration of the id; a missing one is refused by name.
+     *
+     * @return SkillGenerationResolver<SkillGeneration>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+
+    /**
+     * The SkillGeneration of the id, or none.
+     *
+     * @return SkillGenerationResolver<Option<SkillGeneration>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+
+    /**
+     * Every SkillGeneration of the ids, in key order; a missing one is refused by name.
+     *
+     * @return SkillGenerationResolver<Collection<int, SkillGeneration>>
+     */
+    public static function collection(string ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 
     /**

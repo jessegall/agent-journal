@@ -8,9 +8,13 @@ use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Notifications\Models\NotificationScope;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
@@ -29,6 +33,36 @@ class NotificationScopeResolver extends ModelResolver
     public static function modelClass(): string
     {
         return NotificationScope::class;
+    }
+
+    /**
+     * The NotificationScope of the id; a missing one is refused by name.
+     *
+     * @return NotificationScopeResolver<NotificationScope>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+
+    /**
+     * The NotificationScope of the id, or none.
+     *
+     * @return NotificationScopeResolver<Option<NotificationScope>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+
+    /**
+     * Every NotificationScope of the ids, in key order; a missing one is refused by name.
+     *
+     * @return NotificationScopeResolver<Collection<int, NotificationScope>>
+     */
+    public static function collection(string ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 
     private const int PENDING_MARK_ALL_LIMIT = 100;

@@ -7,11 +7,16 @@ namespace Domain\Sequences\Resolvers;
 use App\Actors\ActorReference;
 use App\Support\Eloquent\ActorScope;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Sequences\Exceptions\SequenceRunMissing;
 use Domain\Sequences\Models\SequenceRun;
 use Exception;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The SequenceRun records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -29,6 +34,36 @@ class SequenceRunResolver extends ModelResolver
     public static function modelClass(): string
     {
         return SequenceRun::class;
+    }
+
+    /**
+     * The SequenceRun of the id; a missing one is refused by name.
+     *
+     * @return SequenceRunResolver<SequenceRun>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+
+    /**
+     * The SequenceRun of the id, or none.
+     *
+     * @return SequenceRunResolver<Option<SequenceRun>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+
+    /**
+     * Every SequenceRun of the ids, in key order; a missing one is refused by name.
+     *
+     * @return SequenceRunResolver<Collection<int, SequenceRun>>
+     */
+    public static function collection(string ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 
     /**

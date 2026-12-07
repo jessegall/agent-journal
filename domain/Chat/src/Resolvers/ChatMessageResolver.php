@@ -7,11 +7,16 @@ namespace Domain\Chat\Resolvers;
 use App\Messages\Models\Message;
 use App\Records\Contracts\AuthoredModel;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Questions\Dtos\QuestionNotificationKey;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The ChatMessage records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -29,6 +34,36 @@ class ChatMessageResolver extends ModelResolver
     public static function modelClass(): string
     {
         return ChatMessage::class;
+    }
+
+    /**
+     * The ChatMessage of the id; a missing one is refused by name.
+     *
+     * @return ChatMessageResolver<ChatMessage>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+
+    /**
+     * The ChatMessage of the id, or none.
+     *
+     * @return ChatMessageResolver<Option<ChatMessage>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+
+    /**
+     * Every ChatMessage of the ids, in key order; a missing one is refused by name.
+     *
+     * @return ChatMessageResolver<Collection<int, ChatMessage>>
+     */
+    public static function collection(string ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 
     /**

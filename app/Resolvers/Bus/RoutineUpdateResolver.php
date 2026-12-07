@@ -5,14 +5,19 @@ declare(strict_types=1);
 namespace App\Resolvers\Bus;
 
 use App\Bus\Routines\Models\RoutineUpdate;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * @template T = mixed
  *
  * @extends ModelResolver<T, RoutineUpdate>
  */
-final class RoutineUpdateResolver extends ModelResolver
+class RoutineUpdateResolver extends ModelResolver
 {
     /**
      * @return class-string<RoutineUpdate>
@@ -20,5 +25,35 @@ final class RoutineUpdateResolver extends ModelResolver
     public static function modelClass(): string
     {
         return RoutineUpdate::class;
+    }
+
+    /**
+     * The RoutineUpdate of the id; a missing one is refused by name.
+     *
+     * @return RoutineUpdateResolver<RoutineUpdate>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+
+    /**
+     * The RoutineUpdate of the id, or none.
+     *
+     * @return RoutineUpdateResolver<Option<RoutineUpdate>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+
+    /**
+     * Every RoutineUpdate of the ids, in key order; a missing one is refused by name.
+     *
+     * @return RoutineUpdateResolver<Collection<int, RoutineUpdate>>
+     */
+    public static function collection(string ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 }

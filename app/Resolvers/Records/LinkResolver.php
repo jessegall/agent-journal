@@ -6,9 +6,14 @@ namespace App\Resolvers\Records;
 
 use App\Records\Models\Link;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The Link records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -26,6 +31,36 @@ class LinkResolver extends ModelResolver
     public static function modelClass(): string
     {
         return Link::class;
+    }
+
+    /**
+     * The Link of the id; a missing one is refused by name.
+     *
+     * @return LinkResolver<Link>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+
+    /**
+     * The Link of the id, or none.
+     *
+     * @return LinkResolver<Option<Link>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+
+    /**
+     * Every Link of the ids, in key order; a missing one is refused by name.
+     *
+     * @return LinkResolver<Collection<int, Link>>
+     */
+    public static function collection(string ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 
     /**

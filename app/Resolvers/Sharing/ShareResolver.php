@@ -11,10 +11,14 @@ use App\Sharing\Models\Share;
 use App\Sharing\Support\ShareListSelection;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Exception;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
@@ -33,6 +37,36 @@ class ShareResolver extends ModelResolver
     public static function modelClass(): string
     {
         return Share::class;
+    }
+
+    /**
+     * The Share of the id; a missing one is refused by name.
+     *
+     * @return ShareResolver<Share>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+
+    /**
+     * The Share of the id, or none.
+     *
+     * @return ShareResolver<Option<Share>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+
+    /**
+     * Every Share of the ids, in key order; a missing one is refused by name.
+     *
+     * @return ShareResolver<Collection<int, Share>>
+     */
+    public static function collection(string ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 
     /**

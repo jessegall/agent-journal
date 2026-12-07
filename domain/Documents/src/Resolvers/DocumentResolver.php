@@ -6,10 +6,15 @@ namespace Domain\Documents\Resolvers;
 
 use App\Actors\ActorReference;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Documents\Exceptions\DocumentMissing;
 use Domain\Documents\Models\Document;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The Document records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -27,6 +32,36 @@ class DocumentResolver extends ModelResolver
     public static function modelClass(): string
     {
         return Document::class;
+    }
+
+    /**
+     * The Document of the id; a missing one is refused by name.
+     *
+     * @return DocumentResolver<Document>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+
+    /**
+     * The Document of the id, or none.
+     *
+     * @return DocumentResolver<Option<Document>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+
+    /**
+     * Every Document of the ids, in key order; a missing one is refused by name.
+     *
+     * @return DocumentResolver<Collection<int, Document>>
+     */
+    public static function collection(string ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 
     /**

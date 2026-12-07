@@ -7,8 +7,13 @@ namespace App\Resolvers\Skills;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Models\DisabledSkill;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The DisabledSkill records a caller may read: every method reads within them.
@@ -25,6 +30,36 @@ class DisabledSkillResolver extends ModelResolver
     public static function modelClass(): string
     {
         return DisabledSkill::class;
+    }
+
+    /**
+     * The DisabledSkill of the id; a missing one is refused by name.
+     *
+     * @return DisabledSkillResolver<DisabledSkill>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+
+    /**
+     * The DisabledSkill of the id, or none.
+     *
+     * @return DisabledSkillResolver<Option<DisabledSkill>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+
+    /**
+     * Every DisabledSkill of the ids, in key order; a missing one is refused by name.
+     *
+     * @return DisabledSkillResolver<Collection<int, DisabledSkill>>
+     */
+    public static function collection(string ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 
     /**
