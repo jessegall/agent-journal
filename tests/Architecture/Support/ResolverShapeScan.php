@@ -26,12 +26,13 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Property;
 use PhpParser\NodeFinder;
+use ReflectionClass;
 use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * What a file's classes say about resolvers, for the resolver shape rules to judge: each typed value, each call on
- * one, each option read that throws at once, each static and scope call, each model a class declares scopes for and each method. Which class is a model
+ * one, each option read that throws at once, each static and scope call, each model a class or a class or interface above it declares scopes for and each method. Which class is a model
  * resolver is decided where the rules are judged.
  *
  * @phpstan-type TypedValue array{fact: 'typed', class: string, line: int, method: string, name: string, place: string, types: list<string>, resolvesAs: string, documentedType: string, attributes: list<string>}
@@ -54,7 +55,7 @@ final readonly class ResolverShapeScan implements FileScan
 
     public function key(): string
     {
-        return 'resolver-shapes-6';
+        return 'resolver-shapes-7';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -76,7 +77,7 @@ final readonly class ResolverShapeScan implements FileScan
         $name = $class->namespacedName?->toString() ?? '';
         $facts = [];
 
-        foreach (self::scopedModelsOf($class) as $model) {
+        foreach ([...self::scopedModelsOf($class), ...self::inheritedScopedModelsOf($name)] as $model) {
             $facts[] = ['fact' => 'classScope', 'class' => $name, 'line' => $class->getStartLine(), 'model' => $model];
         }
 
@@ -91,6 +92,37 @@ final readonly class ResolverShapeScan implements FileScan
         }
 
         return $facts;
+    }
+
+    /**
+     * The models the classes and interfaces above a class declare scopes for, read from the loaded classes.
+     *
+     * @return list<string>
+     */
+    private static function inheritedScopedModelsOf(string $name): array
+    {
+        if (! class_exists($name)) {
+            return [];
+        }
+
+        $class = new ReflectionClass($name);
+        $above = [...$class->getInterfaces()];
+        $parent = $class->getParentClass();
+
+        while ($parent !== false) {
+            $above[] = $parent;
+            $parent = $parent->getParentClass();
+        }
+
+        $models = [];
+
+        foreach ($above as $ancestor) {
+            foreach ($ancestor->getAttributes(Scoped::class) as $attribute) {
+                array_push($models, ...(array) $attribute->getArguments()[0]);
+            }
+        }
+
+        return $models;
     }
 
     /**
