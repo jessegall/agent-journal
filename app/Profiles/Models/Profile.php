@@ -23,6 +23,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Profiles\Exceptions\ProfileMissing;
 use PhpOption\Option;
+use App\Skills\Models\ProfileSkill;
+use App\Skills\Enums\SkillAccess;
+use App\Skills\Dtos\SkillKey;
 
 /**
  * @property string $id
@@ -133,6 +136,34 @@ final class Profile extends JournalModel implements RootModel
     public function nextRevisionNumber(): int
     {
         return (int) $this->revisions()->max('revision') + 1;
+    }
+
+    /**
+     * The access the profile gives each skill it sets one for, by skill key; a skill not listed has the usual access.
+     *
+     * @return array<string, SkillAccess>
+     */
+    public function skillAccessByKey(): array
+    {
+        return $this->skillAccesses->mapWithKeys(static fn (ProfileSkill $record) => [$record->skill_key => $record->access])->all();
+    }
+
+    /**
+     * The access the profile set for this skill, none when it keeps the usual access.
+     *
+     * @return Option<ProfileSkill>
+     */
+    public function skillAccessOf(SkillKey $key): Option
+    {
+        return Option::fromValue($this->skillAccesses->first(static fn (ProfileSkill $record) => $record->skill_key === $key->key));
+    }
+
+    /**
+     * @return HasMany<ProfileSkill, $this>
+     */
+    public function skillAccesses(): HasMany
+    {
+        return $this->hasMany(ProfileSkill::class)->bySkillKey();
     }
 
     /**

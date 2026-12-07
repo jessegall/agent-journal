@@ -17,7 +17,6 @@ use App\Profiles\Models\Profile;
 use App\Profiles\Resources\ProfileDraftResource;
 use App\Profiles\Resources\ProfileResource;
 use App\Resolvers\Profiles\ProfileDraftResolver;
-use App\Resolvers\Skills\ProfileSkillResolver;
 use App\Skills\Enums\SkillAccess;
 use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Routing\UrlGenerator;
@@ -31,8 +30,6 @@ final readonly class ProfileSettingsService
         #[Resolver]
         private ProfileDraftResolver $draft,
 
-        #[Resolver]
-        private ProfileSkillResolver $skill,
 
 
         // ----------[ Dependencies ]----------
@@ -64,7 +61,7 @@ final readonly class ProfileSettingsService
 
         $this->assertDriverAndGrantsOffered($settings, $active);
 
-        $accesses = $this->skill->accessesFor($profile->id)->resolve();
+        $accesses = $profile->skillAccessByKey();
 
         foreach ($settings->skills as $change) {
             if (($accesses[$change->skill] ?? SkillAccess::Access) !== $change->expected) {

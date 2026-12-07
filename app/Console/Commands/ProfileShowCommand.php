@@ -8,7 +8,6 @@ use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileRevision;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Profiles\ProfileResolver;
-use App\Resolvers\Skills\ProfileSkillResolver;
 use App\Skills\Enums\SkillAccess;
 use Illuminate\Console\Command;
 
@@ -71,7 +70,7 @@ final class ProfileShowCommand extends Command
 
     private function printSkills(Profile $profile): void
     {
-        $accesses = ProfileSkillResolver::accessesFor($profile->id)->resolve();
+        $accesses = $profile->skillAccessByKey();
         $this->line('Mandatory skills: '.$this->keysWith($accesses, SkillAccess::Mandatory));
         $this->line('Skills it does not get: '.$this->keysWith($accesses, SkillAccess::None));
     }

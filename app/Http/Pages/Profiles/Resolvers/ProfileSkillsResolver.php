@@ -11,7 +11,6 @@ use App\Http\View\Profiles\ProfileSkillList;
 use App\Http\View\Skills\SkillItemBuilder;
 use App\Profiles\Models\Profile;
 use App\Resolvers\Profiles\ProfileResolver;
-use App\Resolvers\Skills\ProfileSkillResolver;
 use App\Skills\Enums\SkillAccess;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -30,7 +29,8 @@ final class ProfileSkillsResolver extends PageDataResolver
 
     protected function resolveValue(): ProfileSkillList
     {
-        $accesses = ProfileSkillResolver::accessesFor(ProfileResolver::byKey($this->request->targetProfileKey())->one()->resolve()->id)->resolve();
+        $profile = ProfileResolver::byKey($this->request->targetProfileKey())->one()->resolve();
+        $accesses = $profile->skillAccessByKey();
         $given = [];
         $addable = [];
 

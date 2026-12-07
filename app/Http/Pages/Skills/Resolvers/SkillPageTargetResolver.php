@@ -12,7 +12,6 @@ use App\Http\View\Skills\SkillProfileAccess;
 use App\Profiles\Models\Profile;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Skills\DisabledSkillResolver;
-use App\Resolvers\Skills\ProfileSkillResolver;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillAccess;
@@ -51,13 +50,11 @@ final class SkillPageTargetResolver extends PageDataResolver
     /** @return list<SkillProfileAccess> */
     private function profileAccessesFor(SkillKey $key): array
     {
-        $accesses = ProfileSkillResolver::accessesTo($key)->resolve();
-
         return [...ProfileResolver::listed(SkillItemBuilder::PROFILES)->many()->resolve()->map(
-            function (Profile $profile) use ($accesses) {
+            function (Profile $profile) use ($key) {
                 $resource = $profile->asResource();
 
-                $access = $accesses[$profile->id] ?? SkillAccess::Access;
+                $access = $profile->skillAccessByKey()[$key->key] ?? SkillAccess::Access;
 
                 return new SkillProfileAccess($resource->key, $resource->label, $access);
             },

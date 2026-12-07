@@ -8,13 +8,11 @@ use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Models\Profile;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\Scopes\ProfileKeyScope;
-use App\Resolvers\Skills\ProfileSkillResolver;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Models\ProfileSkill;
 use App\Skills\SwitchableSkillCheck;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class SetProfileSkillAccessHandler implements CommandHandler
@@ -26,8 +24,6 @@ final readonly class SetProfileSkillAccessHandler implements CommandHandler
         #[Resolver]
         private ProfileResolver $profile,
 
-        #[Resolver]
-        private ProfileSkillResolver $skill,
 
         // ----------[ Dependencies ]----------
 
@@ -41,9 +37,7 @@ final readonly class SetProfileSkillAccessHandler implements CommandHandler
         $profile = $this->profile->withScope(new ProfileKeyScope($command->profile))->locked()->one()->resolve();
         $actor = $command->actor();
 
-        $known = $this->skill->withScope(fn (JournalBuilder $query) => $this->accessOf($query, $profile, $key))
-            ->optional()
-            ->resolve();
+        $known = $profile->skillAccessOf($key);
 
         if ($known->isDefined()) {
             $known->get()->changeAccess($command->access, $actor);
@@ -52,11 +46,4 @@ final readonly class SetProfileSkillAccessHandler implements CommandHandler
         }
     }
 
-    /**
-     * @param  JournalBuilder<ProfileSkill>  $query
-     */
-    private function accessOf(JournalBuilder $query, Profile $profile, SkillKey $key): void
-    {
-        $query->ofProfile($profile->id)->ofSkill($key->key);
-    }
 }
