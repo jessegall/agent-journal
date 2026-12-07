@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace App\Skills\Listeners;
 
+use App\Resolvers\Agents\AgentResolver;
 use App\Agents\Events\ContextStarted;
 use App\Bus\Contracts\Events\Listener;
 use App\Drivers\Hooks\Enums\ContextStartType;
-use App\Resolvers\Skills\SkillReadEntryResolver;
 use App\Skills\Models\SkillReadEntry;
-use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Support\Collection;
 
@@ -24,8 +23,6 @@ final readonly class ClearAgentSkillRead implements Listener
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private SkillReadEntryResolver $entry,
 
     ) {}
 
@@ -52,16 +49,7 @@ final readonly class ClearAgentSkillRead implements Listener
      */
     private function firstReadsOf(string $agentId): Collection
     {
-        return $this->entry->withScope(fn (JournalBuilder $query) => $this->entriesOf($query, $agentId))
-            ->many()
-            ->resolve();
+        return AgentResolver::one($agentId)->resolve()->firstSkillReads(self::MOST_READS_AT_ONCE);
     }
 
-    /**
-     * @param  JournalBuilder<SkillReadEntry>  $query
-     */
-    private function entriesOf(JournalBuilder $query, string $agentId): void
-    {
-        $query->ofAgent($agentId)->limit(self::MOST_READS_AT_ONCE);
-    }
 }

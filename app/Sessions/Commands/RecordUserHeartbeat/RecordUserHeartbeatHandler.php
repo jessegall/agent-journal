@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\RecordUserHeartbeat;
 
+use App\Resolvers\Access\UserResolver;
 use App\Bus\Contracts\CommandHandler;
-use App\Resolvers\Sessions\UserPresenceResolver;
 use App\Sessions\Models\UserPresence;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
@@ -16,8 +16,6 @@ final readonly class RecordUserHeartbeatHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private UserPresenceResolver $presence,
 
         // ----------[ Dependencies ]----------
 
@@ -30,7 +28,7 @@ final readonly class RecordUserHeartbeatHandler implements CommandHandler
         $now = $this->clock->now();
         $userId = $command->actor()->id;
         UserPresence::create($userId, $now);
-        $presence = $this->presence->forUser($userId)->locked()->one()->resolve();
+        $presence = UserResolver::locking()->one($userId)->resolve()->presence()->firstOrFail();
         $presence->heartbeatAt($now);
     }
 }

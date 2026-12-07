@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Access\Models;
 
+use App\Sessions\Models\UserPresence;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use App\Actors\Concerns\HasDefaultInbox;
 use App\Actors\Contracts\DefaultInboxHolder;
 use App\Actors\Contracts\RecipientActor;
@@ -190,6 +192,14 @@ class User extends Authenticatable implements
 
     // ----------[ Getters ]----------
 
+    /**
+     * @return HasOne<UserPresence, $this>
+     */
+    public function presence(): HasOne
+    {
+        return $this->hasOne(UserPresence::class);
+    }
+
     public function assigneeIdentity(): AssigneeIdentity
     {
         return AssigneeIdentity::of($this);
@@ -231,6 +241,15 @@ class User extends Authenticatable implements
     /**
      * The user of that email address.
      *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function presentAt(Builder $query, CarbonImmutable $observedAt, PresenceWindow $window): void
+    {
+        $query->whereHas('presence', static fn (Builder $presence) => $presence->freshAt($observedAt, $window));
+    }
+
+    /**
      * @param  Builder<self>  $query
      */
     #[Scope]

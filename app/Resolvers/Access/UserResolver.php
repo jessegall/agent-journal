@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Access;
 
+use Carbon\CarbonImmutable;
 use App\Access\Models\User;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
@@ -38,6 +39,17 @@ class UserResolver extends ModelResolver
     public static function modelClass(): string
     {
         return User::class;
+    }
+
+    /**
+     * How many of these users were present at the moment, within the window.
+     *
+     * @param  list<string>  $ids
+     * @return UserResolver<int>
+     */
+    protected static function scopeCountPresentAmong(array $ids, CarbonImmutable $observedAt, PresenceWindow $window): self
+    {
+        return self::reading(static fn (JournalBuilder $query) => $query->whereKey($ids)->presentAt($observedAt, $window)->count());
     }
 
     /**

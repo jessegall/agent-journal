@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Actors;
 
+use App\Resolvers\Access\UserResolver;
 use App\Agents\Status\Contracts\UserPresenceCounter as UserPresencesContract;
-use App\Resolvers\Sessions\UserPresenceResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 
@@ -18,8 +18,6 @@ final readonly class UserPresenceCounter implements UserPresencesContract
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private UserPresenceResolver $presence,
 
         // ----------[ Dependencies ]----------
 
@@ -33,6 +31,6 @@ final readonly class UserPresenceCounter implements UserPresencesContract
             return 0;
         }
 
-        return $this->presence->countFreshAmong($observedAt, $this->window, $ids)->resolve();
+        return UserResolver::countPresentAmong($ids, $observedAt, $this->window)->resolve();
     }
 }

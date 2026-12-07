@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use App\Skills\Models\SkillReadEntry;
 use App\Actors\ActorReference;
 use App\Projects\Exceptions\ModelMissing;
 use PhpOption\Option;
@@ -338,6 +339,29 @@ final class Agent extends JournalModel implements
         $call = AgentToolCall::query()->ownedBy(ActorReference::of($this))->whereKey($id)->first();
 
         return Option::fromValue($call)->getOrThrow(ModelMissing::for(AgentToolCall::class, $id));
+    }
+
+    /**
+     * The agent's first recorded skill reads, at most this many.
+     *
+     * @return Collection<int, SkillReadEntry>
+     */
+    public function firstSkillReads(int $limit): Collection
+    {
+        return $this->skillReads()->limit($limit)->get();
+    }
+
+    public function hasSkillRead(string $entryId): bool
+    {
+        return $this->skillReads()->whereKey($entryId)->exists();
+    }
+
+    /**
+     * @return HasMany<SkillReadEntry, $this>
+     */
+    public function skillReads(): HasMany
+    {
+        return $this->hasMany(SkillReadEntry::class);
     }
 
     /**
