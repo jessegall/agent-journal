@@ -10,7 +10,7 @@ use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\MarkdownText;
 use Carbon\CarbonImmutable;
-use Domain\Documents\Data\DraftBase;
+use Domain\Documents\Dtos\DraftBase;
 use Domain\Documents\Dtos\RetainedDraftView;
 use Domain\Documents\Events\DraftKept;
 use Domain\Documents\Exceptions\RecordImmutable;

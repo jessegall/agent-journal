@@ -6,7 +6,7 @@ namespace Domain\Documents\Data\Concerns;
 
 use App\Actors\ActorReference;
 use App\Actors\Concerns\IncludesCreator;
-use Domain\Documents\Data\PublicationText;
+use Domain\Documents\Dtos\PublicationText;
 use Domain\Documents\Enums\AttentionStatus;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\Validation\Ulid;

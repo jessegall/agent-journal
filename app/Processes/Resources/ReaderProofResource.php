@@ -6,7 +6,7 @@ namespace App\Processes\Resources;
 
 use App\Actors\ActorReference;
 use App\Actors\Concerns\IncludesActorFields;
-use App\Processes\Data\ReaderRequest;
+use App\Processes\Dtos\ReaderRequest;
 use App\Processes\Resources\Concerns\IncludesReaderRequest;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Hidden;

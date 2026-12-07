@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Processes\Data;
+namespace App\Processes\Dtos;
 
 use App\Processes\Enums\CaptureStatus;
 use App\Processes\Enums\LifecycleStatus;
 use Carbon\CarbonImmutable;
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Dto;
 
-final class RunStatus extends Data
+final class RunStatus extends Dto
 {
     public function __construct(
         public readonly LifecycleStatus $lifecycle,

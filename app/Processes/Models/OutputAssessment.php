@@ -6,9 +6,9 @@ namespace App\Processes\Models;
 
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Data\OutputProblem;
-use App\Processes\Data\ResultSource;
 use App\Processes\Dtos\OutputValidation;
 use App\Processes\Dtos\ReplayedOutput;
+use App\Processes\Dtos\ResultSource;
 use App\Processes\Enums\InterpretationStatus;
 use App\Processes\Enums\ProblemCode;
 use App\Processes\Enums\ResultOutcome;

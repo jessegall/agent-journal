@@ -25,7 +25,6 @@
     "Domain\\Chat\\Http\\Support\\ChatWindowReader",
     "Domain\\Chat\\Http\\Support\\TerminalScrollReader",
     "Domain\\Chat\\Queries\\QuestionNotificationTargetQuery",
-    "Domain\\Chat\\Repositories\\Support\\MessagePinReader",
     "Domain\\Chat\\Support\\ChatAgentReader",
     "Domain\\Chat\\Support\\Docking\\DockPageReader",
     "Domain\\Chat\\Support\\VisibleRunQuery",

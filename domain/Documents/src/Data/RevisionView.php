@@ -6,6 +6,7 @@ namespace Domain\Documents\Data;
 
 use Carbon\CarbonImmutable;
 use Domain\Documents\Data\Concerns\IncludesPublicationText;
+use Domain\Documents\Dtos\PublicationText;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Data;

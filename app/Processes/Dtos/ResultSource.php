@@ -2,15 +2,19 @@
 
 declare(strict_types=1);
 
-namespace App\Processes\Data;
+namespace App\Processes\Dtos;
 
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Dto;
 
-final class ResultSource extends Data
+final class ResultSource extends Dto
 {
     public function __construct(
+        #[Ulid]
         public readonly string $segmentRunId,
+        #[Ulid]
         public readonly string $readerRevisionId,
+        #[Ulid]
         public readonly string $ruleRevisionId,
     ) {}
 }

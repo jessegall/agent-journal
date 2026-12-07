@@ -6,7 +6,7 @@ namespace App\Processes\Models;
 
 use App\Agents\Dtos\EvidenceRange;
 use App\Mcp\Concerns\Linkable;
-use App\Processes\Data\RunStatus;
+use App\Processes\Dtos\RunStatus;
 use App\Processes\Dtos\SegmentEnd;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\CaptureStatus;

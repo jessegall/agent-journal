@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Resources;
 
-use App\Processes\Data\ResultSource;
+use App\Processes\Dtos\ResultSource;
 use App\Processes\Enums\ResultOutcome;
 use App\Processes\Resources\Concerns\IncludesResultSource;
 use Carbon\CarbonImmutable;

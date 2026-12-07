@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Models\Concerns;
 
 use App\Support\Eloquent\Accessor;
-use Domain\Documents\Data\PublicationText;
+use Domain\Documents\Dtos\PublicationText;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
 trait HasPublicationText

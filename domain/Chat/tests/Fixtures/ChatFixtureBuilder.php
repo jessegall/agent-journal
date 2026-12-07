@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Fixtures;
 
-use Domain\Chat\Resolvers\MessagePinResolver;
+use Domain\Chat\Models\Chat;
 use App\Actors\ActorReference;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
@@ -60,7 +60,9 @@ final readonly class ChatFixtureBuilder
 
     public function pinOf(Inbox $inbox, Message $message, string $member): MessagePin|null
     {
-        return MessagePinResolver::ownedForMessage($this->journal->actorCalled($member), $inbox->id, $message->id)->optional()->resolve()->getOrElse(null);
+        $owner = $this->journal->actorCalled($member);
+
+        return Chat::createForInbox($inbox)->pinOf($owner, $message->id)->getOrElse(null);
     }
 
     public function assertPinned(Inbox $inbox, Message $message, string $member): self

@@ -2,15 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Domain\Documents\Data;
+namespace Domain\Documents\Dtos;
 
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use App\Actors\ActorReference;
 use Domain\Documents\Enums\AttentionStatus;
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Dto;
 
-final class Publication extends Data
+final class Publication extends Dto
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $number,
         public readonly PublicationText $publicationText,

@@ -254,7 +254,6 @@
     "domain/Chat/src/Http/Support/ChatScrollReader.php scopes": 1,
     "domain/Chat/src/Listeners/PresentProcessCard.php handleHeartbeat": 1,
     "domain/Chat/src/Queries/QuestionNotificationTargetQuery.php linksFor": 1,
-    "domain/Chat/src/Repositories/Support/MessagePinReader.php pinned": 1,
     "domain/Chat/src/Support/Docking/DeclaredPageRouteResolver.php destinationOf": 1,
     "domain/Chat/src/Support/Docking/DockPageReader.php page": 1,
     "domain/Chat/src/Support/Docking/DockRegistry.php register": 1,

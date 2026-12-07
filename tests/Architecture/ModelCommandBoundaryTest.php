@@ -7,10 +7,8 @@ namespace Tests\Architecture;
 use Tests\Support\ScanCache\DomainFileReader;
 
 /**
- * A model knows nothing of commands: no class in a Models folder imports from the bus, its contracts or a Commands
- * namespace, so it extends, implements, uses and throws none of them. A row it cannot find is ModelMissing, which the
- * bus answers as a refusal. The command rule records store the commands themselves, and a model may relate to the
- * routine runs the bus keeps, which are records too.
+ * A model knows nothing of commands: no Models class imports from the bus, its contracts or a Commands namespace.
+ * The command rule records store commands themselves, and a model may relate to the bus's routine run records.
  */
 final class ModelCommandBoundaryTest extends TestCase
 {

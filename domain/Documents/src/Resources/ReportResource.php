@@ -12,7 +12,7 @@ use App\Records\RecordMetadata;
 use App\Records\RecordNumber;
 use Carbon\CarbonImmutable;
 use Domain\Documents\Data\Concerns\IncludesPublicationText;
-use Domain\Documents\Data\PublicationText;
+use Domain\Documents\Dtos\PublicationText;
 use Domain\Documents\Enums\AttentionStatus;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;

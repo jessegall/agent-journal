@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Resources;
 
-use App\Processes\Data\RunStatus;
+use App\Processes\Dtos\RunStatus;
 use App\Processes\Enums\SegmentEndType;
 use App\Processes\Resources\Concerns\IncludesRunStatus;
 use App\Records\Concerns\IncludesRecordMetadata;

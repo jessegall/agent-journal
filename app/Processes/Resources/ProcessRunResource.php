@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Resources;
 
-use App\Processes\Data\RunStatus;
+use App\Processes\Dtos\RunStatus;
 use App\Processes\Enums\RunMode;
 use App\Processes\Enums\RunOrigin;
 use App\Processes\Enums\RunRequestIntent;

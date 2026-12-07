@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Processes\Dtos;
+
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Dto;
+
+final class ReaderRequest extends Dto
+{
+    public function __construct(
+        #[Ulid]
+        public readonly string $projectId,
+        #[Ulid]
+        public readonly string $shellRequestId,
+    ) {}
+}

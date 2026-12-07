@@ -2,13 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Domain\Documents\Data;
+namespace Domain\Documents\Dtos;
 
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\LaravelData\Dto;
 
-final class DraftBase extends Data
+final class DraftBase extends Dto
 {
     public function __construct(
+        #[Ulid]
         public readonly string $documentId,
         public readonly int $baseRevisionNumber,
     ) {}

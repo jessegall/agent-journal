@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Domain\Documents\Data;
+namespace Domain\Documents\Dtos;
 
-use Spatie\LaravelData\Data;
+use Spatie\LaravelData\Dto;
 
-final class PublicationText extends Data
+final class PublicationText extends Dto
 {
     public function __construct(
         public readonly string $title,

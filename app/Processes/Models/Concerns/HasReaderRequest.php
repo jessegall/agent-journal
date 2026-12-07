@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Processes\Models\Concerns;
 
 use App\Actors\ActorReference;
-use App\Processes\Data\ReaderRequest;
+use App\Processes\Dtos\ReaderRequest;
 use App\Support\Eloquent\Accessor;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
