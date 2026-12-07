@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace App;
 
+use App\Agents\Commands\ApplyAgentRestart\ApplyAgentRestartHandler;
+use App\Agents\Commands\NotifyAgent\NotifyAgentCommand;
 use App\Bus\CommandOwner;
 use App\Bus\CommandScope;
 use App\Bus\Contracts\Command;
+use App\Bus\Dtos\TrustedChild;
 use App\Bus\Dtos\TrustedChildEdge;
+use App\Bus\Enums\CommandEntry;
 use App\Bus\Middleware\GuardTickOrigin;
 use App\Bus\MiddlewareDeclaration;
 use App\Support\ProjectCode;
@@ -50,7 +54,11 @@ final class CoreCommandCatalogue
      */
     public static function trustedChildren(): array
     {
-        return [];
+        $wakeAfterRestart = new TrustedChild(CommandEntry::EngineCleanup, 'A restart wakes its agent with a journal notice.');
+
+        return [
+            new TrustedChildEdge(ApplyAgentRestartHandler::class.'::handle', NotifyAgentCommand::class, $wakeAfterRestart),
+        ];
     }
 
     /**

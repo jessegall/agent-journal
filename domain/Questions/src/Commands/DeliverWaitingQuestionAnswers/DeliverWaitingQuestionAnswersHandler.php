@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Questions\Commands\DeliverWaitingQuestionAnswers;
 
 use App\Actors\Contracts\AgentTextRenderer;
-use App\Agents\Contracts\AgentNoticeSender;
+use App\Agents\Commands\NotifyAgent\NotifyAgentCommand;
 use App\Agents\Dtos\AgentText;
+use App\Bus\Attributes\Atomic;
+use App\Bus\Child;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
@@ -18,6 +20,7 @@ use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Models\QuestionAnswerNotice;
 use Domain\Questions\Resolvers\QuestionResolver;
+use Generator;
 use Illuminate\Support\Collection;
 
 // ----------[ Scopes ]----------
@@ -26,6 +29,10 @@ use Illuminate\Support\Collection;
     new PredicateScope('acrossProjects'),
     new PredicateScope('withWaitingAnswer', new Bind('recipient'), DeliverWaitingQuestionAnswersCommand::BATCH),
 ])]
+
+// ----------[ Attributes ]----------
+
+#[Atomic]
 
 final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionCommandHandler
 {
@@ -41,36 +48,59 @@ final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionComman
 
         // ----------[ Dependencies ]----------
 
-        private AgentNoticeSender $agents,
         private AgentTextRenderer $texts,
         private ServerClock $clock,
 
     ) {}
 
-    public function handle(DeliverWaitingQuestionAnswersCommand $command): int
+    /**
+     * @return Generator<int, NotifyAgentCommand, mixed, int>
+     */
+    public function handle(DeliverWaitingQuestionAnswersCommand $command): Generator
     {
         $waiting = $this->questions->resolve();
 
-        foreach ($waiting as $question) {
-            $question->notice->forAll($this->deliver(...));
+        foreach ($waiting->flatMap(self::undeliveredNotice(...)) as $notice) {
+            $text = $this->answeredText($notice);
+            $isDelivered = yield from Child::result(new NotifyAgentCommand($notice->recipient_id, $notice->delivery_key, $text));
+
+            $this->markDelivered($notice, $isDelivered);
         }
 
         return $waiting->count();
     }
 
     /**
-     * Notifies the agent once that its question was answered, and marks the notice delivered when the agent got it.
+     * The question's answer notice while it is not delivered yet, as a list of none or one.
+     *
+     * @return list<QuestionAnswerNotice>
      */
-    private function deliver(QuestionAnswerNotice $notice): void
+    private static function undeliveredNotice(Question $question): array
     {
-        if ($notice->delivered_at !== null) {
-            return;
-        }
+        $undelivered = $question->notice->filterNot(self::isDelivered(...));
 
-        $answered = AgentText::of('core.questions.answered', ['question' => $notice->question_id]);
-        $text = $this->texts->render($answered);
+        return iterator_to_array($undelivered, false);
+    }
 
-        if ($this->agents->notify($notice->recipient_id, $text, $notice->delivery_key)) {
+    private static function isDelivered(QuestionAnswerNotice $notice): bool
+    {
+        return $notice->delivered_at !== null;
+    }
+
+    /**
+     * The notice that notifies the agent its question was answered.
+     */
+    private function answeredText(QuestionAnswerNotice $notice): string
+    {
+        return $this->texts->render(AgentText::of('core.questions.answered', ['question' => $notice->question_id]));
+    }
+
+    /**
+     * Marks the notice delivered when the agent got it.
+     */
+    private function markDelivered(QuestionAnswerNotice $notice, bool $isDelivered): void
+    {
+        if ($isDelivered) {
             $notice->markDelivered($this->clock->now());
         }
     }

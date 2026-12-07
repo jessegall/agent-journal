@@ -6,13 +6,14 @@ namespace App\Agents\Commands\ApplyAgentRestart;
 
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\AgentProjectAssignment;
-use App\Agents\Contracts\AgentNoticeSender;
+use App\Agents\Commands\NotifyAgent\NotifyAgentCommand;
 use App\Agents\Dtos\AgentText;
 use App\Agents\Enums\RestartFailure;
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRestart;
 use App\Bus\Attributes\Atomic;
+use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Commands\FollowAgentProjects\FollowAgentProjectsCommand;
 use App\Projects\Exceptions\ProjectFolderRefused;
@@ -37,7 +38,6 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
         // ----------[ Dependencies ]----------
 
         private AgentProjectAssignment $assignment,
-        private AgentNoticeSender $notices,
         private AgentTextRenderer $texts,
 
     ) {}
@@ -46,7 +46,7 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
      * Applies an open restart once: its session follows the agent's projects, and an agent whose turn was stopped is
      * woken on the new settings; a project folder that is not ready, or an agent that cannot be woken, fails it.
      *
-     * @return Generator<int, FollowAgentProjectsCommand, mixed, void>
+     * @return Generator<int, FollowAgentProjectsCommand|NotifyAgentCommand, mixed, void>
      */
     public function handle(ApplyAgentRestartCommand $command): Generator
     {
@@ -64,7 +64,10 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
             return;
         }
 
-        if ($this->settle($restart)) {
+        $notice = $this->wakeNotice($restart);
+        $isWoken = $restart->turn_id === null || (yield from Child::result($notice));
+
+        if ($this->settle($restart, $isWoken)) {
             yield new FollowAgentProjectsCommand($restart->session_id);
         }
     }
@@ -73,9 +76,9 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
      * Marks the restart applied, or failed when its agent could not be woken; says whether the agent's projects were
      * put back, so its session has to follow them again.
      */
-    private function settle(AgentRestart $restart): bool
+    private function settle(AgentRestart $restart, bool $isWoken): bool
     {
-        if ($restart->turn_id === null || $this->wake($restart)) {
+        if ($isWoken) {
             $restart->markApplied();
 
             return false;
@@ -94,11 +97,14 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
         return $change !== null && $this->assignment->restore($restart->agent_id, $change);
     }
 
-    private function wake(AgentRestart $restart): bool
+    /**
+     * The notice that wakes the agent on its new settings.
+     */
+    private function wakeNotice(AgentRestart $restart): NotifyAgentCommand
     {
         $labels = $restart->settings->map(fn (RestartSetting $setting) => $setting->label())->join(', ');
         $text = $this->texts->render(AgentText::of('core.restart.woken', ['settings' => $labels]));
 
-        return $this->notices->notify($restart->agent_id, $text, "restart:{$restart->id}");
+        return new NotifyAgentCommand($restart->agent_id, "restart:{$restart->id}", $text);
     }
 }
