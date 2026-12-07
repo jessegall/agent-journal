@@ -6,7 +6,7 @@ namespace Domain\Questions\Tests\Mcp;
 
 use Domain\Questions\Commands\SubmitQuestion\SubmitQuestionCommand;
 use Domain\Questions\Enums\QuestionType;
-use Domain\Questions\Mcp\Tools\QuestionPostTool;
+use Domain\Questions\Mcp\Tools\QuestionSubmitTool;
 use Domain\Questions\QuestionsDomain;
 use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
@@ -18,8 +18,8 @@ use Tests\Support\Seeding\TestJournal;
 /**
  * An agent asks the owner a choice in their shared inbox.
  */
-#[TestsMcpTool(QuestionPostTool::class)]
-final class QuestionPostToolTest extends McpToolEntryTestCase
+#[TestsMcpTool(QuestionSubmitTool::class)]
+final class QuestionSubmitToolTest extends McpToolEntryTestCase
 {
     protected static function bootedDomains(): array
     {

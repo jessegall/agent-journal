@@ -22,10 +22,10 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 #[IsIdempotent]
 #[IsDestructive(false)]
-#[Name('questions_post')]
+#[Name('questions_submit')]
 #[DispatchesCommand(SubmitQuestionCommand::class)]
 #[Description('Ask an actor attached to an inbox a question: open, or a choice between two or more options.')]
-final class QuestionPostTool extends MessageWriteTool
+final class QuestionSubmitTool extends MessageWriteTool
 {
     use CreatesInSelectedProject;
 

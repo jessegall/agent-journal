@@ -1566,7 +1566,7 @@
                 "outputSchema": null,
                 "title": "Projects List Tool"
             },
-            "questions_post": {
+            "questions_submit": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -1615,7 +1615,7 @@
                     ],
                     "type": "object"
                 },
-                "name": "questions_post",
+                "name": "questions_submit",
                 "outputSchema": null,
                 "title": "Question Post Tool"
             },
@@ -4750,7 +4750,7 @@
                 "outputSchema": null,
                 "title": "Projects List Tool"
             },
-            "questions_post": {
+            "questions_submit": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -4799,7 +4799,7 @@
                     ],
                     "type": "object"
                 },
-                "name": "questions_post",
+                "name": "questions_submit",
                 "outputSchema": null,
                 "title": "Question Post Tool"
             },
@@ -8181,7 +8181,7 @@
                 "outputSchema": null,
                 "title": "Projects List Tool"
             },
-            "questions_post": {
+            "questions_submit": {
                 "inputSchema": {
                     "additionalProperties": false,
                     "properties": {
@@ -8230,7 +8230,7 @@
                     ],
                     "type": "object"
                 },
-                "name": "questions_post",
+                "name": "questions_submit",
                 "outputSchema": null,
                 "title": "Question Post Tool"
             },
