@@ -216,7 +216,7 @@ final readonly class PermissionCheckScan implements FileScan
      */
     private static function asksAboutCaller(Node $condition, array $callers): bool
     {
-        $question = new NodeFinder()->findFirst([$condition], static fn (Node $part) => self::isQuestionAbout($part, $callers));
+        $question = new NodeFinder()->findFirst([$condition], static fn (Node $child) => self::isQuestionAbout($child, $callers));
 
         return $question !== null;
     }
