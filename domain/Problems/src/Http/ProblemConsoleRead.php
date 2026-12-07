@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Problems\Http;
 
 use App\Actors\ActorReference;
-use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\Inboxes\Contracts\ProblemHandoff;
 use App\Messages\Models\Message;
 use App\Messages\Models\MessageReadEntry;
+use App\Resolvers\Actors\ActorNameResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Support\ActorNameRegistry;
 use App\Support\Eloquent\JournalBuilder;
@@ -55,7 +55,6 @@ final readonly class ProblemConsoleRead
 
         private ProblemAccess $access,
         private ProblemHandoff $handoff,
-        private ActorBatchLabelProvider $labels,
 
     ) {}
 
@@ -190,7 +189,7 @@ final readonly class ProblemConsoleRead
     private function itemsOf(Collection $problems): array
     {
         $recipients = array_values($problems->map(fn (Problem $problem) => $problem->recipient())->filter()->all());
-        $names = $this->labels->labelsFor($recipients);
+        $names = ActorNameResolver::of($recipients)->resolve();
         $messages = $problems->pluck('handoff_message')->filter()->values()->all();
 
         $read = $this->read($messages);

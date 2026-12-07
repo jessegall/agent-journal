@@ -22,14 +22,6 @@ interface ActorProviderRegistration
 
     /**
      * @param  class-string<StoredActor>  $actorClass
-     * @param  class-string<ActorLabelProvider>  $providerClass
-     *
-     * @throws ActorProviderRepeated
-     */
-    public function registerLabels(string $actorClass, string $providerClass): void;
-
-    /**
-     * @param  class-string<StoredActor>  $actorClass
      * @param  class-string<ActorVisibilityProvider>  $providerClass
      *
      * @throws ActorProviderRepeated

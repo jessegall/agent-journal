@@ -61,7 +61,7 @@ final class ProvisionActorInboxTest extends TestCase
         $actorInbox = $this->defaultInboxOf($actor);
         $other = $this->provision('Bea');
 
-        $this->journal->runAsJournal(CommandEntry::Application, self::TRUSTED_ENTRY, new JoinInboxCommand($actorInbox, $other));
+        $this->journal->runAsJournal(CommandEntry::Application, 'inbox membership', new JoinInboxCommand($actorInbox, $other));
         $this->journal->asSystem(new ProvisionActorInboxCommand($actor, 'Ada'));
 
         $this->assertSame($actorInbox, $this->defaultInboxOf($actor));

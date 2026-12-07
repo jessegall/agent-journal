@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Inboxes\Commands\OpenInbox;
 
 use App\Actors\ActorReference;
-use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\Actors\Contracts\ActorRepository;
 use App\Actors\Enums\ActorAbility;
 use App\Actors\Exceptions\ActorUnavailable;
@@ -14,6 +13,7 @@ use App\Inboxes\Contracts\InboxEligibility;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Exceptions\InvalidInboxMemberGroup;
 use App\Inboxes\Models\Inbox;
+use App\Resolvers\Actors\ActorNameResolver;
 use App\Resolvers\Inboxes\InboxMemberSetResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Bind;
@@ -48,7 +48,6 @@ final readonly class OpenInboxHandler implements CommandHandler
 
         private ActorRepository $actors,
         private InboxEligibility $eligibility,
-        private ActorBatchLabelProvider $labels,
         private ServerClock $clock,
 
     ) {}
@@ -139,7 +138,7 @@ final readonly class OpenInboxHandler implements CommandHandler
 
     private function labelOf(InboxMemberGroup $members): string
     {
-        $names = $this->labels->labelsFor($members->actors);
+        $names = ActorNameResolver::of($members->actors)->resolve();
 
         $labels = array_map(
             static fn (ActorReference $actor): string => $names->nameOf($actor) ?? $actor->text(),

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Repositories;
 
-use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\RecordRepository;
 use App\Records\Exceptions\TargetHasNoText;
 use App\Records\Pages\Data\RecordCard;
 use App\Records\Reads\Contracts\TextContent;
+use App\Resolvers\Actors\ActorNameResolver;
 use App\Support\ActorNameRegistry;
 use App\Support\Data\RecordIdentity;
 use App\Support\Data\TextSelection;
@@ -48,7 +48,6 @@ final readonly class CommentRepository implements CommentResolverContract
         // ----------[ Dependencies ]----------
 
         private RecordRepository $records,
-        private ActorBatchLabelProvider $labels,
 
     ) {}
 
@@ -61,9 +60,9 @@ final readonly class CommentRepository implements CommentResolverContract
 
         $shown = $comments->take($page->limit);
 
-        $names = $this->labels->labelsFor(
+        $names = ActorNameResolver::of(
             [...$shown->map(fn (Comment $comment) => $comment->author)],
-        );
+        )->resolve();
 
         return CommentList::from([
             'items' => [...$shown->map(fn (Comment $comment) => self::viewOf($card, $comment, $names))],

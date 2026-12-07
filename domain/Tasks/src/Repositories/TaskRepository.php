@@ -24,7 +24,7 @@ use Domain\Tasks\Enums\TaskHolderChoice;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
-use Domain\Tasks\Repositories\Support\TaskExecutionReader;
+use Domain\Tasks\Repositories\Support\TaskExecutionResolver;
 use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Support\TaskType;
 use Illuminate\Database\Eloquent\Builder;
@@ -49,7 +49,6 @@ final readonly class TaskRepository implements TaskResolverContract
 
         private CurrentActor $actors,
         private AssigneeRepository $assignees,
-        private TaskExecutionReader $executions,
         private AssignmentQuery $assignments,
         private TaskVisibility $visibility,
         private AssignmentTransaction $transaction,
@@ -76,7 +75,7 @@ final readonly class TaskRepository implements TaskResolverContract
         )->forRecord($task->assignmentIdentity());
 
         $single = $task->newCollection([$task]);
-        $execution = $this->executions->of($single, $this->currentRunsOf($single))[$task->id];
+        $execution = TaskExecutionResolver::of($single, $this->currentRunsOf($single))->resolve()[$task->id];
 
         if ($view->includesText()) {
             return $task->detailsWithText($holder, $execution);
@@ -125,7 +124,7 @@ final readonly class TaskRepository implements TaskResolverContract
     {
         $identities = array_values($tasks->map(fn (Task $task) => $task->assignmentIdentity())->all());
         $holders = $this->assignees->holdersOfRecords($identities);
-        $executions = $this->executions->of($tasks, $this->currentRunsOf($tasks));
+        $executions = TaskExecutionResolver::of($tasks, $this->currentRunsOf($tasks))->resolve();
 
         $taskCards = $tasks->map(
             fn (Task $task) => $task->card($holders->forRecord($task->assignmentIdentity()), $executions[$task->id]),

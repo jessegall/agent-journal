@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Sequences\Http\Pages\Sequences\Runs;
 
 use App\Actors\ActorReference;
-use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\Actors\Contracts\ActorVisibility;
 use App\Actors\Exceptions\InvalidActorText;
 use App\Http\Attributes\Resolver;
@@ -15,6 +14,7 @@ use App\Http\Pages\ListPage\Concerns\MakesItemsOneByOne;
 use App\Http\Pages\ListPage\Data\ListPageItemData;
 use App\Http\Pages\ListPage\Data\PageLinkData;
 use App\Http\Pages\ListPage\Data\PageNoticeData;
+use App\Resolvers\Actors\ActorNameResolver;
 use App\Support\ActorNameRegistry;
 use Domain\Sequences\Enums\SequenceRunStatus;
 use Domain\Sequences\Http\Pages\Sequences\Resolvers\FollowerRunQueryResolver;
@@ -57,8 +57,6 @@ final class SequenceRunsPage extends ListPageLayout
         public readonly SequenceRunResolver $requestedRun,
         #[Hidden, FromContainer(ActorVisibility::class)]
         public readonly ActorVisibility $visibility,
-        #[Hidden, FromContainer(ActorBatchLabelProvider::class)]
-        public readonly ActorBatchLabelProvider $labels,
         #[Hidden, FromContainer(SequenceRunResolver::class)]
         public readonly SequenceRunResolver $requested,
     ) {}
@@ -121,7 +119,7 @@ final class SequenceRunsPage extends ListPageLayout
             return [];
         }
 
-        $names = $this->labels->labelsFor($followers);
+        $names = ActorNameResolver::of($followers)->resolve();
 
         return array_map(fn (ActorReference $each) => $this->followerLinkOf($each, $names), $followers);
     }

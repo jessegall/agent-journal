@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Documents\Queries;
 
 use App\Actors\ActorReference;
-use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\Http\Navigation\Contracts\DeclaredPageCatalogue;
 use App\Notifications\Contracts\NotificationTargetQuery;
 use App\Notifications\Dtos\NotificationLink;
+use App\Resolvers\Actors\ActorNameResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Resolvers\ReportResolver;
@@ -33,7 +33,6 @@ final readonly class ReportNotificationTargetQuery implements NotificationTarget
         // ----------[ Dependencies ]----------
 
         private DeclaredPageCatalogue $pages,
-        private ActorBatchLabelProvider $labels,
 
     ) {}
 
@@ -48,7 +47,7 @@ final readonly class ReportNotificationTargetQuery implements NotificationTarget
 
         $actors = [...$creators];
 
-        $filers = $this->labels->labelsFor($actors);
+        $filers = ActorNameResolver::of($actors)->resolve();
 
         $links = [];
 

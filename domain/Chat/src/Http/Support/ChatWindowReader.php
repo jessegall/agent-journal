@@ -6,7 +6,6 @@ namespace Domain\Chat\Http\Support;
 
 use App\Access\Models\User;
 use App\Actors\ActorReference;
-use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRunningTool;
@@ -18,6 +17,7 @@ use App\Messages\Contracts\MessageParticipant;
 use App\Messages\Enums\InboxPermission;
 use App\Messages\Message\MessageParticipantSource;
 use App\Messages\Models\Message;
+use App\Resolvers\Actors\ActorNameResolver;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Support\MarkdownText;
@@ -68,7 +68,6 @@ final readonly class ChatWindowReader
         // ----------[ Dependencies ]----------
 
         private CurrentActor $actors,
-        private ActorBatchLabelProvider $labels,
         private DockPageReader $dock,
         private InboxEligibility $eligibility,
         private MessageParticipantSource $participants,
@@ -221,7 +220,7 @@ final readonly class ChatWindowReader
     private function entriesOf(Collection $records, MessageParticipant $reader): array
     {
         $authors = array_values($records->map(fn (ChatMessage $record) => $record->author)->all());
-        $names = $this->labels->labelsFor($authors);
+        $names = ActorNameResolver::of($authors)->resolve();
 
         $sources = $records
             ->filter(fn (ChatMessage $record) => $record->type === ChatMessageType::Event)
@@ -460,7 +459,7 @@ final readonly class ChatWindowReader
      */
     private function participantsFor(array $members): array
     {
-        $names = $this->labels->labelsFor($members);
+        $names = ActorNameResolver::of($members)->resolve();
         $drivers = AgentDriversResolver::forActors($members)->resolve();
 
         return array_map(fn (ActorReference $member) => ParticipantData::from([

@@ -5,37 +5,55 @@ declare(strict_types=1);
 namespace Domain\Tasks\Repositories\Support;
 
 use App\Actors\ActorReference;
-use App\Actors\Contracts\ActorBatchLabelProvider;
+use App\Resolvers\Actors\ActorNameResolver;
 use App\States\Contracts\Work\AgentFocusStore;
 use App\Support\ActorNameRegistry;
+use App\Support\Resolver\AbstractResolver;
 use Domain\Tasks\Dtos\TaskExecution;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
- * The execution summary of a page of tasks, with every agent label read in one batch: no read per task.
+ * The execution summary of a page of tasks, keyed by task id, with every agent label read in one batch: no read
+ * per task; null for a task never started.
+ *
+ * @extends AbstractResolver<array<string, TaskExecution|null>>
  */
-final readonly class TaskExecutionReader
+#[Scoped]
+final class TaskExecutionResolver extends AbstractResolver
 {
+    /**
+     * @param  Collection<int, Task>  $tasks
+     * @param  array<string, TaskRun>  $runs  the current run of each started task, keyed by task id
+     */
     public function __construct(
-        private ActorBatchLabelProvider $labels,
-        private AgentFocusStore $focuses,
+        private readonly Collection $tasks,
+        private readonly array $runs,
+        private readonly AgentFocusStore $focuses,
     ) {}
 
     /**
-     * The execution of each task, keyed by task id, from the current runs of the started ones; null for a task never
-     * started.
+     * The resolver of these tasks' executions.
      *
      * @param  Collection<int, Task>  $tasks
      * @param  array<string, TaskRun>  $runs  the current run of each started task, keyed by task id
+     */
+    public static function of(Collection $tasks, array $runs): self
+    {
+        return self::construct(tasks: $tasks, runs: $runs);
+    }
+
+    /**
      * @return array<string, TaskExecution|null>
      */
-    public function of(Collection $tasks, array $runs): array
+    protected function resolveValue(): array
     {
-
+        $tasks = $this->tasks;
+        $runs = $this->runs;
         $startedTasks = $tasks->filter(fn (Task $task) => array_key_exists($task->id, $runs));
         $holders = self::holdersOf($startedTasks);
 
@@ -94,7 +112,7 @@ final readonly class TaskExecutionReader
             ...array_values($focusingAgents),
         ];
 
-        return $this->labels->labelsFor($actors);
+        return ActorNameResolver::of($actors)->resolve();
     }
 
     /**

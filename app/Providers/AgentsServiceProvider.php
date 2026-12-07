@@ -31,7 +31,6 @@ use App\Agents\Enums\AccessType;
 use App\Agents\Models\Agent;
 use App\Agents\Policies\ActivityPolicy;
 use App\Agents\Policies\AgentPolicy;
-use App\Agents\Repositories\AgentRepository;
 use App\Agents\RequestSession;
 use App\Agents\TurnStartService;
 use App\Assignments\AssigneeDefinition;
@@ -50,7 +49,6 @@ use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Sessions\AgentClientConfiguration;
 use App\Sessions\Contracts\AgentCallContext;
 use App\Sessions\Contracts\AgentCatalogue as AgentCatalogueContract;
-use App\Sessions\Contracts\AgentRepository as AgentRepositoryContract;
 use App\Sessions\Contracts\CurrentSession;
 use App\Sessions\Contracts\SessionProvenance as SessionProvenanceContract;
 use App\Sessions\Contracts\SessionTokenSource as SessionTokenSourceContract;
@@ -176,7 +174,6 @@ final class AgentsServiceProvider extends ServiceProvider
     {
         $this->app->bind(AgentCatalogueContract::class, AgentCatalogue::class);
         $this->app->bind(ReadGrantContract::class, ReadGrant::class);
-        $this->app->bind(AgentRepositoryContract::class, AgentRepository::class);
     }
 
     private function bindSessionContext(): void
@@ -228,7 +225,6 @@ final class AgentsServiceProvider extends ServiceProvider
     private function registerAgentActors(ActorProviderRegistration $actors): void
     {
         $actors->register(Agent::class, AgentActorProvider::class);
-        $actors->registerLabels(Agent::class, AgentRepository::class);
         $actors->registerVisibility(Agent::class, AgentVisibility::class);
     }
 

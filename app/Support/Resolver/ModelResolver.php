@@ -8,6 +8,7 @@ use App\Projects\Exceptions\ModelMissing;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\RecordScope;
 use App\Support\Resolver\Contracts\RecordsResolver;
+use App\Support\Resolver\Contracts\RefusingSourcedScope;
 use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\Contracts\Scope;
 use App\Support\Resolver\Contracts\ScopeSource;
@@ -145,7 +146,11 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     {
         $valid = new ScopeTargetValidator(static::class)->validate([$scope]);
 
-        return $this->carrying($this->options->withScope($valid[0]));
+        $options = $this->options;
+        $scopes = [...$options->scopes, $valid[0]];
+        $scoped = new ModelResolverConfiguration($options->lock, $scopes, $options->context);
+
+        return $this->carrying($scoped);
     }
 
     /**
@@ -326,7 +331,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
             throw RecordSelectionRefused::withoutSelection(static::class);
         }
 
-        $query = $this->options->restrict(self::targetQuery(), static::class);
+        $query = $this->restricted(self::targetQuery());
 
         return $delegate->selectionOf($query)->exists();
     }
@@ -390,7 +395,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
         $bare = RecordSelectionRefused::withoutDelegate(static::class);
         $query = $this->readQuery(self::targetQuery());
         $delegate = $this->delegate->getOrThrow($bare);
-        $refusing = $this->options->refusingScope();
+        $refusing = $this->refusingScope();
 
         if ($refusing->isDefined()) {
             $delegate = $delegate->refusingWith($this->missingIn(...), $this->missingIn(...));
@@ -404,9 +409,10 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      */
     private function missingIn(): Exception
     {
-        $scope = $this->options->refusingScope()->get();
+        $scope = $this->refusingScope()->get();
+        $context = $this->options->context->get();
 
-        return $this->options->missingIn($scope);
+        return $scope->missing($context);
     }
 
     /**
@@ -417,7 +423,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
      */
     final protected function readQuery(JournalBuilder $query): JournalBuilder
     {
-        $scoped = $this->options->restrict($query, static::class);
+        $scoped = $this->restricted($query);
 
         if ($this->options->lock->isEmpty()) {
             return $scoped;
@@ -503,5 +509,38 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
         }
 
         return new Collection([$resolved]);
+    }
+
+    /**
+     * The scope that names the refusal for finding no record, when one of them names one.
+     *
+     * @return Option<RefusingSourcedScope>
+     */
+    private function refusingScope(): Option
+    {
+        foreach ($this->options->scopes as $scope) {
+            if ($scope instanceof RefusingSourcedScope) {
+                return Some::create($scope);
+            }
+        }
+
+        return None::create();
+    }
+
+    /**
+     * Narrows the query to the records every scope keeps, in the running entry.
+     *
+     * @template Q of JournalBuilder<*>
+     *
+     * @param  Q  $query
+     * @return Q
+     */
+    private function restricted(JournalBuilder $query): JournalBuilder
+    {
+        foreach ($this->options->scopes as $scope) {
+            $scope->restrict($query, $this->options->context->get());
+        }
+
+        return $query;
     }
 }

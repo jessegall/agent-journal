@@ -20,7 +20,6 @@ use App\Access\Models\User;
 use App\Access\OwnerAuthorizerProvider;
 use App\Access\Policies\UserAccountPolicy;
 use App\Access\PresentUserCounter;
-use App\Access\UserActorLabelProvider;
 use App\Access\UserActorProvider;
 use App\Access\UserAssigneeProvider;
 use App\Access\UserVisibility;
@@ -149,7 +148,6 @@ class AccessServiceProvider extends ServiceProvider
         $assignments->registerAssignees(new AssigneeDefinition(User::storedType(), UserAssigneeProvider::class));
         $policies->register('Core', new PolicyDefinition(UserAccountPolicy::class, [AccessType::Edit]));
         $authorizers->register(User::class, OwnerAuthorizerProvider::class);
-        $actors->registerLabels(User::class, UserActorLabelProvider::class);
         $actors->registerVisibility(User::class, UserVisibility::class);
         $presentActors->register(PresentUserCounter::class);
     }

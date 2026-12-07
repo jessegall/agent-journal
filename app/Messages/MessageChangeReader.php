@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Messages;
 
 use App\Actors\ActorReference;
-use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\Messages\Models\Message;
 use App\Records\Contracts\ChangeSource;
 use App\Records\Dtos\RecordChange;
 use App\Records\Enums\RecordChangeType;
+use App\Resolvers\Actors\ActorNameResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
@@ -30,17 +30,13 @@ final readonly class MessageChangeReader implements ChangeSource
         #[Resolver]
         private MessageResolver $message,
 
-        // ----------[ Dependencies ]----------
-
-        private ActorBatchLabelProvider $labels,
-
     ) {}
 
     public function changesBetween(CarbonImmutable $from, CarbonImmutable $until): array
     {
         $messages = $this->message->sentBetween($from, $until, self::CHANGE_LIMIT)->many()->resolve();
         $senders = [...$messages->map(self::senderOf(...))->values()];
-        $names = $this->labels->labelsFor($senders);
+        $names = ActorNameResolver::of($senders)->resolve();
         $changes = [];
 
         foreach ($messages as $message) {

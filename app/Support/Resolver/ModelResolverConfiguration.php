@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace App\Support\Resolver;
 
-use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Contracts\RefusingSourcedScope;
 use App\Support\Resolver\Contracts\Scope;
 use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\Scopes\IdScope;
-use Exception;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -25,10 +22,10 @@ final readonly class ModelResolverConfiguration
      * @param  list<Scope>  $scopes  checked against the target when they were declared
      * @param  Option<ResolverContext>  $context  the running entry the scopes take their values from; set with them
      */
-    private function __construct(
+    public function __construct(
         public Option $lock,
-        private array $scopes,
-        private Option $context,
+        public array $scopes,
+        public Option $context,
     ) {}
 
     public static function unlocked(): self
@@ -52,38 +49,6 @@ final readonly class ModelResolverConfiguration
     }
 
     /**
-     * The same options with one more scope the records must also be in.
-     */
-    public function withScope(Scope $scope): self
-    {
-        return new self($this->lock, [...$this->scopes, $scope], $this->context);
-    }
-
-    /**
-     * The scope that names the refusal for finding no record, when one of them names one.
-     *
-     * @return Option<RefusingSourcedScope>
-     */
-    public function refusingScope(): Option
-    {
-        foreach ($this->scopes as $scope) {
-            if ($scope instanceof RefusingSourcedScope) {
-                return Some::create($scope);
-            }
-        }
-
-        return None::create();
-    }
-
-    /**
-     * The refusal the refusing scope names in the running entry.
-     */
-    public function missingIn(RefusingSourcedScope $scope): Exception
-    {
-        return $scope->missing($this->context->get());
-    }
-
-    /**
      * The id the scopes select one record by in the running entry, when one of them is an id scope.
      *
      * @return Option<string>
@@ -97,23 +62,5 @@ final readonly class ModelResolverConfiguration
         }
 
         return None::create();
-    }
-
-    /**
-     * Narrows the query to the records every scope keeps, for the target reading it.
-     *
-     * @template Q of JournalBuilder<*>
-     *
-     * @param  Q  $query
-     * @param  class-string  $target
-     * @return Q
-     */
-    public function restrict(JournalBuilder $query, string $target): JournalBuilder
-    {
-        foreach ($this->scopes as $scope) {
-            $scope->restrict($query, $this->context->get());
-        }
-
-        return $query;
     }
 }

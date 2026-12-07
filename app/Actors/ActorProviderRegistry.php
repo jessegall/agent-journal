@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Actors;
 
 use App\Actors\Contracts\Actor;
-use App\Actors\Contracts\ActorBatchLabelProvider;
-use App\Actors\Contracts\ActorLabelProvider;
 use App\Actors\Contracts\ActorProvider;
 use App\Actors\Contracts\ActorProviderRegistration;
 use App\Actors\Contracts\ActorRepository;
@@ -22,7 +20,6 @@ use App\Actors\Exceptions\ActorUnavailable;
 use App\Actors\Exceptions\CrossOwnerReadRefused;
 use App\States\Contracts\Work\ActorStackSessionProvider;
 use App\States\Contracts\Work\ActorStackSessionReader;
-use App\Support\ActorNameRegistry;
 use App\Support\Reflection\Reflector;
 use App\Support\Registry;
 use Closure;
@@ -37,7 +34,6 @@ use PhpOption\Option;
  * request's container, so nothing found outlives the request.
  */
 final class ActorProviderRegistry implements
-    ActorBatchLabelProvider,
     ActorProviderRegistration,
     ActorRepository,
     ActorStackSessionReader,
@@ -55,11 +51,6 @@ final class ActorProviderRegistry implements
     private readonly Registry $providers;
 
     /**
-     * @var Registry<class-string<ActorLabelProvider>>
-     */
-    private readonly Registry $labelProviders;
-
-    /**
      * @var Registry<class-string<ActorVisibilityProvider>>
      */
     private readonly Registry $visibilityProviders;
@@ -72,7 +63,6 @@ final class ActorProviderRegistry implements
     public function __construct()
     {
         $this->providers = Registry::once(ActorProviderMissing::forType(...), ActorProviderRepeated::forType(...));
-        $this->labelProviders = Registry::once(ActorProviderMissing::forType(...), ActorProviderRepeated::forType(...));
 
         $this->visibilityProviders = Registry::once(
             CrossOwnerReadRefused::forActor(...),
@@ -118,38 +108,6 @@ final class ActorProviderRegistry implements
     public function classOf(string $type): Option
     {
         return Option::fromValue($this->actorClasses[$type] ?? null);
-    }
-
-    /**
-     * @param  class-string<StoredActor>  $actorClass
-     * @param  class-string<ActorLabelProvider>  $class
-     */
-    public function registerLabels(string $actorClass, string $class): void
-    {
-        $this->labelProviders->put($actorClass::storedType(), $class);
-    }
-
-    /**
-     * Asks each type's provider once, for that type's actors; a type with no provider has no labels.
-     *
-     * @param  list<ActorReference>  $actors
-     */
-    public function labelsFor(array $actors): ActorNameRegistry
-    {
-        $idsByType = [];
-
-        foreach ($actors as $actor) {
-            $idsByType[$actor->type][$actor->id] = $actor->id;
-        }
-
-        $namesByType = [];
-
-        foreach (array_intersect_key($idsByType, $this->labelProviders->all()) as $type => $ids) {
-            $provider = Container::getInstance()->make($this->labelProviders->get($type));
-            $namesByType[$type] = $provider->namesOf(array_values($ids));
-        }
-
-        return new ActorNameRegistry($namesByType);
     }
 
     /**

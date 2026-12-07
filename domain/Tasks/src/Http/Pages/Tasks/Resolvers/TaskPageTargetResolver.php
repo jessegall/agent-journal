@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Tasks\Http\Pages\Tasks\Resolvers;
 
 use App\Access\Contracts\CurrentAuthorizer;
-use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\Agents\Enums\AccessType;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Contracts\RecordHolderLabel;
 use App\Http\Pages\PageDataResolver;
+use App\Resolvers\Actors\ActorNameResolver;
 use App\Shell\Enums\ReadView;
 use App\Support\Data\RecordIdentity;
 use Domain\Tasks\Contracts\TaskDependencyRepository;
@@ -42,7 +42,6 @@ final class TaskPageTargetResolver extends PageDataResolver
         private readonly RecordHolderLabel $holders,
         private readonly TaskDependencyRepository $waits,
         private readonly CurrentAuthorizer $authorizer,
-        private readonly ActorBatchLabelProvider $labels,
     ) {}
 
     protected function resolveValue(): TaskPageTargetData
@@ -68,7 +67,7 @@ final class TaskPageTargetResolver extends PageDataResolver
     {
         $waits = $this->waits->waitsOf($taskId);
 
-        return TaskDependenciesData::ofWaits($waits, $this->labels->labelsFor($waits->skippedBy()));
+        return TaskDependenciesData::ofWaits($waits, ActorNameResolver::of($waits->skippedBy())->resolve());
     }
 
     /**

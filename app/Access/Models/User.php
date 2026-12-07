@@ -215,6 +215,15 @@ class User extends Authenticatable implements
         return $this->id;
     }
 
+    /**
+     * The name the actor is shown by: its own name.
+     */
+    #[Override]
+    public function displayName(): string
+    {
+        return $this->name;
+    }
+
     // ----------[ Relations ]----------
 
     /**

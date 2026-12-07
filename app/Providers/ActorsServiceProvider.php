@@ -23,7 +23,6 @@ use App\Actors\ActorProviderRegistry;
 use App\Actors\ActorReference;
 use App\Actors\ActorStore;
 use App\Actors\Contracts\ActiveActorCounterRegistry as ActiveActorCounterRegistryContract;
-use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\Actors\Contracts\ActorProviderRegistration;
 use App\Actors\Contracts\ActorRepository;
 use App\Actors\Contracts\ActorRunner;
@@ -117,7 +116,6 @@ final class ActorsServiceProvider extends ServiceProvider
         $this->app->singleton(ActorProviderRegistry::class);
         $this->app->alias(ActorProviderRegistry::class, ActorRepository::class);
         $this->app->alias(ActorProviderRegistry::class, ActorProviderRegistration::class);
-        $this->app->alias(ActorProviderRegistry::class, ActorBatchLabelProvider::class);
         $this->app->alias(ActorProviderRegistry::class, ActorVisibility::class);
         $this->app->alias(ActorProviderRegistry::class, ActorStackSessionReader::class);
         $this->app->alias(ActorProviderRegistry::class, ActorTypeRegistry::class);
