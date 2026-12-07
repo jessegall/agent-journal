@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Messages\Commands\HandleMessageRead;
+namespace App\Messages\Commands\GrantMessageWork;
 
 use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
@@ -19,7 +19,7 @@ use App\Support\Time\Contracts\ServerClock;
  * Admits the dispatching actor's independent grant on the message; a reader never takes part for someone else, and
  * a replay answers the saved grant and raises nothing more.
  */
-final readonly class HandleMessageReadHandler implements CommandHandler
+final readonly class GrantMessageWorkHandler implements CommandHandler
 {
     /**
      * @param  MessageResolver<Message>  $message
@@ -39,7 +39,7 @@ final readonly class HandleMessageReadHandler implements CommandHandler
 
     ) {}
 
-    public function handle(HandleMessageReadCommand $command): bool
+    public function handle(GrantMessageWorkCommand $command): bool
     {
         $message = $this->message->resolve();
         $reader = $command->actor();

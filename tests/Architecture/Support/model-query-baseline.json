@@ -390,9 +390,9 @@
         "Tests\\Commands\\Messages\\AttachUploadsTest::test_another_actors_upload_and_one_already_sent_are_refused starts Upload::query": 1,
         "Tests\\Commands\\Messages\\AttachUploadsTest::test_the_message_carries_the_senders_unsent_uploads starts Upload::query": 2
     },
-    "tests/Commands/Messages/HandleMessageReadTest.php": {
-        "Tests\\Commands\\Messages\\HandleMessageReadTest::test_a_reader_whose_policy_only_observes_or_who_never_read_gets_nothing starts MessageHandling::query": 1,
-        "Tests\\Commands\\Messages\\HandleMessageReadTest::test_every_participating_reader_gets_one_grant starts Message::query": 1
+    "tests/Commands/Messages/GrantMessageWorkTest.php": {
+        "Tests\\Commands\\Messages\\GrantMessageWorkTest::test_a_reader_whose_policy_only_observes_or_who_never_read_gets_nothing starts MessageHandling::query": 1,
+        "Tests\\Commands\\Messages\\GrantMessageWorkTest::test_every_participating_reader_gets_one_grant starts Message::query": 1
     },
     "tests/Commands/Messages/NotifyParentOfStopTest.php": {
         "Tests\\Commands\\Messages\\NotifyParentOfStopTest::test_the_parent_gets_one_notice_written_by_the_journal starts Message::query": 1

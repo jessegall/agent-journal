@@ -6,7 +6,7 @@ namespace App\Messages\Commands\AssignFirstReadWork;
 
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
-use App\Messages\Commands\HandleMessageRead\HandleMessageReadCommand;
+use App\Messages\Commands\GrantMessageWork\GrantMessageWorkCommand;
 use App\Messages\Contracts\MessageReaderPolicy;
 use App\Messages\Enums\ReaderAction;
 use Generator;
@@ -21,14 +21,14 @@ final readonly class AssignFirstReadWorkHandler implements CommandHandler
     public function __construct(private MessageReaderPolicy $policy) {}
 
     /**
-     * @return Generator<int, HandleMessageReadCommand, mixed, null>
+     * @return Generator<int, GrantMessageWorkCommand, mixed, null>
      */
     public function handle(AssignFirstReadWorkCommand $command): Generator
     {
         $action = $this->policy->actionFor($command->actor());
 
         if ($action === ReaderAction::Participate) {
-            yield new HandleMessageReadCommand($command->messageId);
+            yield new GrantMessageWorkCommand($command->messageId);
         }
 
         return null;
