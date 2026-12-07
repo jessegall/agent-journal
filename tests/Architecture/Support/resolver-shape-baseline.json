@@ -357,7 +357,6 @@
     "app/Messages/Listeners/BroadcastNotificationChange.php: shape 1: NotificationScopeResolver $scope is a target for makers": 1,
     "app/Messages/Listeners/BroadcastNotificationChange.php: shape 2: #[Resolver] on NotificationScopeResolver $scope": 1,
     "app/Messages/Listeners/BroadcastNotificationChange.php: shape 6: NotificationScopeResolver->userFor() is a maker": 1,
-    "app/Messages/Message/MessageWork.php: shape 8: MessageResolver::ofId()": 1,
     "app/Messages/MessageChangeReader.php: shape 1: MessageResolver $message is a target for makers": 1,
     "app/Messages/MessageChangeReader.php: shape 2: #[Resolver] on MessageResolver $message": 1,
     "app/Messages/MessageChangeReader.php: shape 6: MessageResolver->many() is a maker": 1,
