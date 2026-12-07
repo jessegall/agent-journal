@@ -67,6 +67,11 @@ final class Message extends JournalModel implements AuthoredModel, RootModel
     use MessageRelationApi;
 
     /**
+     * The most waiting messages one failed run gives up on.
+     */
+    public const int FAILED_DELIVERY_LIMIT = 100;
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -330,6 +335,20 @@ final class Message extends JournalModel implements AuthoredModel, RootModel
 
         $receipts = TurnOriginReceipt::query()->originOfOuterMessage($turnId, $prefix, $suffix);
         $query->whereExists($receipts);
+    }
+
+    /**
+     * The messages a turn of the agent was to deliver that it has not read and nobody gave up on yet, at most as many
+     * as one failed run gives up on.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function awaitingDeliveryInTurn(Builder $query, string $agentId, string $turnId): void
+    {
+        $reader = ActorReference::forAgent($agentId);
+
+        $query->unreadBy($reader)->awaitingDelivery()->ofTurnOrigins($reader, $turnId)->limit(self::FAILED_DELIVERY_LIMIT);
     }
 
     /**

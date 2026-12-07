@@ -43,7 +43,6 @@ use PhpOption\Option;
  * @method MessageResolver unreadInboxIds(MessageParticipant $reader, string|null $after, int $limit)
  * @method MessageResolver grantedUnansweredAfter(MessageParticipant $reader, ReplyRecoveryCursor|null $after, int $limit)
  * @method MessageResolver countUnreadIn(string $inboxId, MessageParticipant $reader)
- * @method MessageResolver awaitingDeliveryInTurn(MessageParticipant $reader, string $turnId, int $limit)
  * @method MessageResolver amongInIdOrder(EloquentCollection $messages)
  * @method ScopedRecordSelection numberedIn(string $inboxId, int $number)
  * @method MessageResolver isUnreadBy(MessageParticipant $reader, string $messageId)
@@ -334,30 +333,6 @@ class MessageResolver extends ModelResolver
     private static function readCountUnreadIn(JournalBuilder $query, string $inboxId, MessageParticipant $reader): int
     {
         return $query->inInbox($inboxId)->unreadBy($reader)->count();
-    }
-
-    /**
-     * The messages waiting for the reader.
-     *
-     * @return MessageResolver<EloquentCollection<int, Message>>
-     */
-    protected static function scopeAwaitingDeliveryInTurn(MessageParticipant $reader, string $turnId, int $limit): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readAwaitingDeliveryInTurn($query, $reader, $turnId, $limit));
-    }
-
-    /**
-     * @param  JournalBuilder<Message>  $query
-     * @return EloquentCollection<int, Message>
-     */
-    private static function readAwaitingDeliveryInTurn(
-        JournalBuilder $query,
-        MessageParticipant $reader,
-        string $turnId,
-        int $limit,
-    ): EloquentCollection {
-        return $query->locked()->unreadBy($reader)->awaitingDelivery()
-            ->ofTurnOrigins($reader, $turnId)->limit($limit)->get();
     }
 
     /**

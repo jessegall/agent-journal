@@ -4,45 +4,46 @@ declare(strict_types=1);
 
 namespace App\Messages\Commands\FailDeliveries;
 
-use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandHandler;
 use App\Messages\Models\Message;
-use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Sessions\Enums\StartRefusalType;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
 
+// ----------[ Scopes ]----------
+
+#[Scoped(Message::class, new PredicateScope('awaitingDeliveryInTurn', new Bind('agentId'), new Bind('turnId')))]
+
+/**
+ * Gives up on the messages a failed run of the agent was to deliver, with the reason its container was unavailable.
+ */
 final readonly class FailDeliveriesHandler implements CommandHandler
 {
     /**
-     * The most waiting messages one failed run gives up on.
-     */
-    public const int MESSAGE_LIMIT = 100;
-
-    /**
-     * @param  AgentResolver<Agent>  $agent
+     * @param  MessageResolver<Collection<int, Message>>  $messages
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Bind]
-        private AgentResolver $agent,
-
-        #[Resolver]
-        private MessageResolver $message,
+        #[Resolve(Resolve::COLLECTION), Lock]
+        private MessageResolver $messages,
 
     ) {}
 
     public function handle(FailDeliveriesCommand $command): void
     {
-        $agent = $this->agent->resolve();
         $reason = StartRefusalType::ContainerUnavailable->explanation();
         $at = CarbonImmutable::now();
 
-        $messages = $this->message->awaitingDeliveryInTurn($agent, $command->turnId, self::MESSAGE_LIMIT)->resolve();
-        $messages->each(fn (Message $message) => $message->failDelivery($reason, $at));
+        foreach ($this->messages->resolve() as $message) {
+            $message->failDelivery($reason, $at);
+        }
     }
 }

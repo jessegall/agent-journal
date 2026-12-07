@@ -12,11 +12,12 @@ use App\Actors\Contracts\ActorIdentity;
 use App\Actors\Contracts\StoredActor;
 use App\Actors\Exceptions\InvalidActorText;
 use App\Agents\Models\Agent;
+use App\Messages\Contracts\MessageParticipant;
 
 /**
  * An actor pointed at by type and id, apart from any request or session: user 3 and agent 3 are different actors.
  */
-final readonly class ActorReference implements Actor
+final readonly class ActorReference implements Actor, MessageParticipant
 {
     use ComparesTypeAndId;
     use IdentifiesActor;
@@ -107,6 +108,16 @@ final readonly class ActorReference implements Actor
     }
 
     public function actorId(): string
+    {
+        return $this->id;
+    }
+
+    public function participantType(): string
+    {
+        return $this->type;
+    }
+
+    public function participantId(): string
     {
         return $this->id;
     }
