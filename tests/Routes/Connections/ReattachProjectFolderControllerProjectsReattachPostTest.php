@@ -17,20 +17,15 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('POST', 'connections.projects.reattach')]
 final class ReattachProjectFolderControllerProjectsReattachPostTest extends GuardedRouteEntryTestCase
 {
-    private const string PROJECT = '01m7y41pesrb3jvbxmhd5ssfer';
-
-    private const string AGENT = '01m7y41pesrb3jvbxmhd5ssfes';
-
-    private const string CHANGE = '01m7y41pesrb3jvbxmhd5ssfet';
-
     protected function arrange(TestJournal $journal): RouteCall
     {
-        $journal->owner()->user('Member');
+        $journal->owner()->user('Member')->project('Manual');
+        $project = $journal->projectCalled('Manual');
 
         return RouteCall::as(Caller::User)
-            ->parameters(['project' => self::PROJECT])
+            ->parameters(['project' => $project->id])
             ->payload([])
-            ->expects(ReattachProjectFolderCommand::class, ['projectId' => self::PROJECT])
+            ->expects(ReattachProjectFolderCommand::class, ['projectId' => $project->id])
             ->hiddenFrom('Member');
     }
 }

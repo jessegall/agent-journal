@@ -39,11 +39,11 @@ final readonly class UserVisibility implements ActorVisibilityProvider
     }
 
     /**
+     * A user reads every owner's records by default, so an owner's narrowing, such as an agent session's, leaves the
+     * query whole.
+     *
      * @param  Builder<covariant Model>  $query
      * @param  Closure(Builder<covariant Model>): void  $scope
      */
-    public function ownedRecords(Builder $query, Closure $scope): void
-    {
-        $scope($query);
-    }
+    public function ownedRecords(Builder $query, Closure $scope): void {}
 }

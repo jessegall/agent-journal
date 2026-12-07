@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace App\Support\Resolver;
 
 use App\Support\Eloquent\JournalModel;
+use App\Support\Files\Contracts\FileService;
+use App\Support\Files\Dtos\FilePath;
+use App\Support\Files\Enums\Permission;
+use App\Support\Files\Enums\RootFolder;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Load;
@@ -20,12 +24,12 @@ use PhpOption\Option;
  */
 final readonly class LoadUsageLog
 {
-    public const string FOLDER = 'framework/testing/load-usage';
+    public const string FOLDER = 'storage/framework/testing/load-usage';
 
     /**
-     * @param  Option<string>  $folder  where each process writes its lines; none when the log is off
+     * @param  Option<string>  $folder  the project folder each process writes its lines to; none when the log is off
      */
-    public function __construct(private Option $folder) {}
+    public function __construct(private FileService $files, private Option $folder) {}
 
     /**
      * @param  class-string  $handler
@@ -73,15 +77,16 @@ final readonly class LoadUsageLog
             return;
         }
 
-        $folder = $this->folder->get();
+        $folder = FilePath::in(RootFolder::Project, $this->folder->get());
 
-        if (! is_dir($folder)) {
-            mkdir($folder, 0777, true);
+        if (! $this->files->isFolder($folder)) {
+            $this->files->makeFolder($folder, Permission::Shared);
         }
 
-        $file = $folder.'/'.getmypid().'.txt';
+        $file = $folder->child(getmypid().'.txt');
+
         $text = implode("\n", $lines)."\n";
-        file_put_contents($file, $text, FILE_APPEND);
+        $this->files->append($file, $text);
     }
 
     /**

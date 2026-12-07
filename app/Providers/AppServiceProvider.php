@@ -23,6 +23,7 @@ use App\Records\MorphAliasMap;
 use App\Setups\SetupProviderRegistry;
 use App\Support\Eloquent\ChildChangeGuard;
 use App\Support\Eloquent\HandlerQueryGuard;
+use App\Support\Files\Contracts\FileService;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver as ResolverBase;
 use App\Support\Resolver\LoadUsageLog;
@@ -139,12 +140,12 @@ class AppServiceProvider extends ServiceProvider
     private function loadUsageLog(): LoadUsageLog
     {
         if (! $this->app->environment('testing')) {
-            return new LoadUsageLog(None::create());
+            return new LoadUsageLog($this->app->make(FileService::class), None::create());
         }
 
-        $folder = storage_path(LoadUsageLog::FOLDER);
+        $folder = Some::create(LoadUsageLog::FOLDER);
 
-        return new LoadUsageLog(Some::create($folder));
+        return new LoadUsageLog($this->app->make(FileService::class), $folder);
     }
 
     /**

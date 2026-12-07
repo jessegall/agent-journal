@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Resolvers;
 
+use App\Support\Files\Contracts\FileService;
 use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\LoadUsageLog;
 use App\Support\Resolver\ResolverContext;
@@ -33,13 +34,13 @@ final class LoadUsageLogTest extends TestCase
         parent::setUp();
 
         $this->journal->owner()->agent('Main');
-        $this->folder = storage_path('framework/testing/load-usage-log-test');
-        File::deleteDirectory($this->folder);
+        $this->folder = 'storage/framework/testing/load-usage-log-test';
+        File::deleteDirectory(base_path($this->folder));
     }
 
     protected function tearDown(): void
     {
-        File::deleteDirectory($this->folder);
+        File::deleteDirectory(base_path($this->folder));
 
         parent::tearDown();
     }
@@ -50,7 +51,7 @@ final class LoadUsageLogTest extends TestCase
         $unread = $this->readers();
         new LoadedAgentReader(...$read)->restartCount();
         new LoadedAgentReader(...$unread)->areRestartsLoaded();
-        $log = new LoadUsageLog(Some::create($this->folder));
+        $log = new LoadUsageLog($this->files(), Some::create($this->folder));
 
         $log->record(LoadedAgentReader::class, $read);
         $log->record(LoadedAgentReader::class, $unread);
@@ -64,8 +65,8 @@ final class LoadUsageLogTest extends TestCase
         $loaded = $this->readers();
         new LoadedAgentReader(...$loaded)->areRestartsLoaded();
 
-        new LoadUsageLog(Some::create($this->folder))->record(LoadedAgentReader::class, $neverRead);
-        new LoadUsageLog(None::create())->record(LoadedAgentReader::class, $loaded);
+        new LoadUsageLog($this->files(), Some::create($this->folder))->record(LoadedAgentReader::class, $neverRead);
+        new LoadUsageLog($this->files(), None::create())->record(LoadedAgentReader::class, $loaded);
 
         $this->assertSame([], $this->writtenLines());
     }
@@ -81,6 +82,11 @@ final class LoadUsageLogTest extends TestCase
         return ResolverFactory::readersFor(LoadedAgentReader::class, $entry);
     }
 
+    private function files(): FileService
+    {
+        return $this->app->make(FileService::class);
+    }
+
     private function line(string $usage): string
     {
         return implode("\t", [LoadedAgentReader::class, 'agent', 'restarts', $usage]);
@@ -93,7 +99,7 @@ final class LoadUsageLogTest extends TestCase
     {
         $lines = [];
 
-        foreach (File::glob($this->folder.'/*.txt') as $file) {
+        foreach (File::glob(base_path($this->folder).'/*.txt') as $file) {
             $lines = [...$lines, ...file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES)];
         }
 

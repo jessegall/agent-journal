@@ -7,7 +7,7 @@ namespace App\Support\Eloquent\Concerns;
 use Override;
 
 /**
- * Remembers which relationships of a record were read, so a check can tell a loaded relationship nobody used.
+ * Remembers which relationships of a record were read, so a loaded relationship nobody used can be found.
  */
 trait RecordsRelationshipReads
 {

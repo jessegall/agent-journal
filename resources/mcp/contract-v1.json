@@ -747,6 +747,34 @@
                 "outputSchema": null,
                 "title": "Message Reaction Tool"
             },
+            "messages_pin": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "inbox_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "message_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "inbox_id",
+                        "message_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "messages_pin",
+                "outputSchema": null,
+                "title": "Pin Message Tool"
+            },
             "messages_read": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -788,6 +816,29 @@
                 "outputSchema": null,
                 "title": "Message Read Unread Tool"
             },
+            "messages_retry_delivery": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "message_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "message_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "messages_retry_delivery",
+                "outputSchema": null,
+                "title": "Retry Message Delivery Tool"
+            },
             "messages_send": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -818,6 +869,34 @@
                 "name": "messages_send",
                 "outputSchema": null,
                 "title": "Message Send Tool"
+            },
+            "messages_unpin": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "inbox_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "message_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "inbox_id",
+                        "message_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "messages_unpin",
+                "outputSchema": null,
+                "title": "Unpin Message Tool"
             },
             "operations_read": {
                 "inputSchema": {
@@ -1543,6 +1622,56 @@
                 "outputSchema": null,
                 "title": "Unassign Plan Work Tool"
             },
+            "processes_move_output": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "run_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "run_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "processes_move_output",
+                "outputSchema": null,
+                "title": "Move Process Output Tool"
+            },
+            "processes_retry": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "command": {
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "run_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "run_id",
+                        "command",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "processes_retry",
+                "outputSchema": null,
+                "title": "Retry Process Tool"
+            },
             "projects_list": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -1565,6 +1694,29 @@
                 "name": "projects_list",
                 "outputSchema": null,
                 "title": "Projects List Tool"
+            },
+            "questions_read": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "question_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "question_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "questions_read",
+                "outputSchema": null,
+                "title": "Question Read Tool"
             },
             "questions_submit": {
                 "inputSchema": {
@@ -1617,30 +1769,7 @@
                 },
                 "name": "questions_submit",
                 "outputSchema": null,
-                "title": "Question Post Tool"
-            },
-            "questions_read": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "question_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "question_id",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "questions_read",
-                "outputSchema": null,
-                "title": "Question Read Tool"
+                "title": "Question Submit Tool"
             },
             "records_assign": {
                 "inputSchema": {
@@ -2392,6 +2521,75 @@
                 "outputSchema": null,
                 "title": "Search Tool"
             },
+            "sequences_cancel": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "sequence_run_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "sequence_run_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "sequences_cancel",
+                "outputSchema": null,
+                "title": "Cancel Sequence Tool"
+            },
+            "sequences_next": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "sequence_run_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "sequence_run_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "sequences_next",
+                "outputSchema": null,
+                "title": "Next Sequence Tool"
+            },
+            "sequences_start": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "sequence_run_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "sequence_run_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "sequences_start",
+                "outputSchema": null,
+                "title": "Start Sequence Tool"
+            },
             "shell_commands_classify": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -2649,6 +2847,29 @@
                 "name": "startable_profiles_list",
                 "outputSchema": null,
                 "title": "List Startable Profiles Tool"
+            },
+            "tasks_abandon_dependency": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "wait_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "wait_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "tasks_abandon_dependency",
+                "outputSchema": null,
+                "title": "Abandon Task Dependency Tool"
             },
             "tasks_assigned": {
                 "inputSchema": {
@@ -2998,6 +3219,29 @@
                 "name": "tasks_read",
                 "outputSchema": null,
                 "title": "Task Read Tool"
+            },
+            "tasks_resume_run": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "run_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "run_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "tasks_resume_run",
+                "outputSchema": null,
+                "title": "Resume Task Run Tool"
             },
             "tasks_run_check": {
                 "inputSchema": {
@@ -3931,6 +4175,34 @@
                 "outputSchema": null,
                 "title": "Message Reaction Tool"
             },
+            "messages_pin": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "inbox_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "message_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "inbox_id",
+                        "message_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "messages_pin",
+                "outputSchema": null,
+                "title": "Pin Message Tool"
+            },
             "messages_read": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -3972,6 +4244,29 @@
                 "outputSchema": null,
                 "title": "Message Read Unread Tool"
             },
+            "messages_retry_delivery": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "message_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "message_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "messages_retry_delivery",
+                "outputSchema": null,
+                "title": "Retry Message Delivery Tool"
+            },
             "messages_send": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -4002,6 +4297,34 @@
                 "name": "messages_send",
                 "outputSchema": null,
                 "title": "Message Send Tool"
+            },
+            "messages_unpin": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "inbox_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "message_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "inbox_id",
+                        "message_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "messages_unpin",
+                "outputSchema": null,
+                "title": "Unpin Message Tool"
             },
             "operations_read": {
                 "inputSchema": {
@@ -4727,6 +5050,56 @@
                 "outputSchema": null,
                 "title": "Unassign Plan Work Tool"
             },
+            "processes_move_output": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "run_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "run_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "processes_move_output",
+                "outputSchema": null,
+                "title": "Move Process Output Tool"
+            },
+            "processes_retry": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "command": {
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "run_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "run_id",
+                        "command",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "processes_retry",
+                "outputSchema": null,
+                "title": "Retry Process Tool"
+            },
             "projects_list": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -4749,6 +5122,29 @@
                 "name": "projects_list",
                 "outputSchema": null,
                 "title": "Projects List Tool"
+            },
+            "questions_read": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "question_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "question_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "questions_read",
+                "outputSchema": null,
+                "title": "Question Read Tool"
             },
             "questions_submit": {
                 "inputSchema": {
@@ -4801,30 +5197,7 @@
                 },
                 "name": "questions_submit",
                 "outputSchema": null,
-                "title": "Question Post Tool"
-            },
-            "questions_read": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "question_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "question_id",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "questions_read",
-                "outputSchema": null,
-                "title": "Question Read Tool"
+                "title": "Question Submit Tool"
             },
             "records_assign": {
                 "inputSchema": {
@@ -5576,6 +5949,75 @@
                 "outputSchema": null,
                 "title": "Search Tool"
             },
+            "sequences_cancel": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "sequence_run_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "sequence_run_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "sequences_cancel",
+                "outputSchema": null,
+                "title": "Cancel Sequence Tool"
+            },
+            "sequences_next": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "sequence_run_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "sequence_run_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "sequences_next",
+                "outputSchema": null,
+                "title": "Next Sequence Tool"
+            },
+            "sequences_start": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "sequence_run_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "sequence_run_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "sequences_start",
+                "outputSchema": null,
+                "title": "Start Sequence Tool"
+            },
             "shell_commands_classify": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -5833,6 +6275,29 @@
                 "name": "startable_profiles_list",
                 "outputSchema": null,
                 "title": "List Startable Profiles Tool"
+            },
+            "tasks_abandon_dependency": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "wait_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "wait_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "tasks_abandon_dependency",
+                "outputSchema": null,
+                "title": "Abandon Task Dependency Tool"
             },
             "tasks_assigned": {
                 "inputSchema": {
@@ -6182,6 +6647,29 @@
                 "name": "tasks_read",
                 "outputSchema": null,
                 "title": "Task Read Tool"
+            },
+            "tasks_resume_run": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "run_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "run_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "tasks_resume_run",
+                "outputSchema": null,
+                "title": "Resume Task Run Tool"
             },
             "tasks_run_check": {
                 "inputSchema": {
@@ -7362,6 +7850,34 @@
                 "outputSchema": null,
                 "title": "Message Reaction Tool"
             },
+            "messages_pin": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "inbox_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "message_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "inbox_id",
+                        "message_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "messages_pin",
+                "outputSchema": null,
+                "title": "Pin Message Tool"
+            },
             "messages_read": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -7403,6 +7919,29 @@
                 "outputSchema": null,
                 "title": "Message Read Unread Tool"
             },
+            "messages_retry_delivery": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "message_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "message_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "messages_retry_delivery",
+                "outputSchema": null,
+                "title": "Retry Message Delivery Tool"
+            },
             "messages_send": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -7433,6 +7972,34 @@
                 "name": "messages_send",
                 "outputSchema": null,
                 "title": "Message Send Tool"
+            },
+            "messages_unpin": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "inbox_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "message_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "inbox_id",
+                        "message_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "messages_unpin",
+                "outputSchema": null,
+                "title": "Unpin Message Tool"
             },
             "operations_read": {
                 "inputSchema": {
@@ -8158,6 +8725,56 @@
                 "outputSchema": null,
                 "title": "Unassign Plan Work Tool"
             },
+            "processes_move_output": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "run_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "run_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "processes_move_output",
+                "outputSchema": null,
+                "title": "Move Process Output Tool"
+            },
+            "processes_retry": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "command": {
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "run_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "run_id",
+                        "command",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "processes_retry",
+                "outputSchema": null,
+                "title": "Retry Process Tool"
+            },
             "projects_list": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -8180,6 +8797,29 @@
                 "name": "projects_list",
                 "outputSchema": null,
                 "title": "Projects List Tool"
+            },
+            "questions_read": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "question_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        },
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "question_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "questions_read",
+                "outputSchema": null,
+                "title": "Question Read Tool"
             },
             "questions_submit": {
                 "inputSchema": {
@@ -8232,30 +8872,7 @@
                 },
                 "name": "questions_submit",
                 "outputSchema": null,
-                "title": "Question Post Tool"
-            },
-            "questions_read": {
-                "inputSchema": {
-                    "additionalProperties": false,
-                    "properties": {
-                        "question_id": {
-                            "maxLength": 26,
-                            "type": "string"
-                        },
-                        "request_key": {
-                            "maxLength": 128,
-                            "type": "string"
-                        }
-                    },
-                    "required": [
-                        "question_id",
-                        "request_key"
-                    ],
-                    "type": "object"
-                },
-                "name": "questions_read",
-                "outputSchema": null,
-                "title": "Question Read Tool"
+                "title": "Question Submit Tool"
             },
             "records_assign": {
                 "inputSchema": {
@@ -9007,6 +9624,75 @@
                 "outputSchema": null,
                 "title": "Search Tool"
             },
+            "sequences_cancel": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "sequence_run_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "sequence_run_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "sequences_cancel",
+                "outputSchema": null,
+                "title": "Cancel Sequence Tool"
+            },
+            "sequences_next": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "sequence_run_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "sequence_run_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "sequences_next",
+                "outputSchema": null,
+                "title": "Next Sequence Tool"
+            },
+            "sequences_start": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "sequence_run_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "sequence_run_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "sequences_start",
+                "outputSchema": null,
+                "title": "Start Sequence Tool"
+            },
             "shell_commands_classify": {
                 "inputSchema": {
                     "additionalProperties": false,
@@ -9264,6 +9950,29 @@
                 "name": "startable_profiles_list",
                 "outputSchema": null,
                 "title": "List Startable Profiles Tool"
+            },
+            "tasks_abandon_dependency": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "wait_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "wait_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "tasks_abandon_dependency",
+                "outputSchema": null,
+                "title": "Abandon Task Dependency Tool"
             },
             "tasks_assigned": {
                 "inputSchema": {
@@ -9613,6 +10322,29 @@
                 "name": "tasks_read",
                 "outputSchema": null,
                 "title": "Task Read Tool"
+            },
+            "tasks_resume_run": {
+                "inputSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "request_key": {
+                            "maxLength": 128,
+                            "type": "string"
+                        },
+                        "run_id": {
+                            "maxLength": 26,
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "run_id",
+                        "request_key"
+                    ],
+                    "type": "object"
+                },
+                "name": "tasks_resume_run",
+                "outputSchema": null,
+                "title": "Resume Task Run Tool"
             },
             "tasks_run_check": {
                 "inputSchema": {
