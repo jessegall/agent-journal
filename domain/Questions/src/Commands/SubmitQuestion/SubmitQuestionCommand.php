@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Questions\Commands\PostQuestion;
+namespace Domain\Questions\Commands\SubmitQuestion;
 
 use App\Support\Data\RecordIdentity;
 use App\Actors\ActorReference;
@@ -27,7 +27,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
 #[Authorize(MessagePolicy::class, AccessType::Create)]
-final readonly class PostQuestionCommand extends QuestionCommand implements ProjectTarget
+final readonly class SubmitQuestionCommand extends QuestionCommand implements ProjectTarget
 {
     use ReadsProjectTarget;
 

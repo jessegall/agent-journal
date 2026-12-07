@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Mcp;
 
-use Domain\Questions\Commands\PostQuestion\PostQuestionCommand;
+use Domain\Questions\Commands\SubmitQuestion\SubmitQuestionCommand;
 use Domain\Questions\Enums\QuestionType;
 use Domain\Questions\Mcp\Tools\QuestionPostTool;
 use Domain\Questions\QuestionsDomain;
@@ -41,8 +41,8 @@ final class QuestionPostToolTest extends McpToolEntryTestCase
                 'options' => ['Postgres', 'SQLite'],
                 'request_key' => 'write-1',
             ])
-            ->reply(PostQuestionCommand::class, Str::ulid())
-            ->expects(PostQuestionCommand::class, [
+            ->reply(SubmitQuestionCommand::class, Str::ulid())
+            ->expects(SubmitQuestionCommand::class, [
                 'inboxId' => $inbox->id,
                 'text' => 'Which database?',
                 'type' => QuestionType::Choice,

@@ -12,7 +12,7 @@ use App\Mcp\Concerns\CreatesInSelectedProject;
 use App\Mcp\Support\ToolArgumentSet;
 use App\Mcp\Tools\MessageWriteTool;
 use App\Projects\Contracts\ProjectDestination;
-use Domain\Questions\Commands\PostQuestion\PostQuestionCommand;
+use Domain\Questions\Commands\SubmitQuestion\SubmitQuestionCommand;
 use Domain\Questions\Enums\QuestionType;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -23,7 +23,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 #[IsIdempotent]
 #[IsDestructive(false)]
 #[Name('questions_post')]
-#[DispatchesCommand(PostQuestionCommand::class)]
+#[DispatchesCommand(SubmitQuestionCommand::class)]
 #[Description('Ask an actor attached to an inbox a question: open, or a choice between two or more options.')]
 final class QuestionPostTool extends MessageWriteTool
 {
@@ -56,7 +56,7 @@ final class QuestionPostTool extends MessageWriteTool
         $projectId = $this->selectedProject();
         $options = $arguments->optionalList('options');
 
-        return new PostQuestionCommand(
+        return new SubmitQuestionCommand(
             $inboxId,
             target: $target,
             text: $text,

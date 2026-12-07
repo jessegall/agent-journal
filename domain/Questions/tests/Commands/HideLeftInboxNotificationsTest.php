@@ -7,7 +7,7 @@ namespace Domain\Questions\Tests\Commands;
 use App\Bus\Enums\CommandEntry;
 use App\Notifications\Models\NotificationReceipt;
 use Domain\Questions\Commands\HideLeftInboxNotifications\HideLeftInboxNotificationsCommand;
-use Domain\Questions\Commands\PostQuestion\PostQuestionCommand;
+use Domain\Questions\Commands\SubmitQuestion\SubmitQuestionCommand;
 use Domain\Questions\Enums\QuestionType;
 use Domain\Questions\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
@@ -57,7 +57,7 @@ final class HideLeftInboxNotificationsTest extends TestCase
 
     private function postQuestionAs(string $agent): void
     {
-        $this->journal->actAs($agent)->run(new PostQuestionCommand(
+        $this->journal->actAs($agent)->run(new SubmitQuestionCommand(
             $this->journal->sharedInboxOf('Owner', $agent)->id,
             target: $this->journal->actorCalled('Owner'),
             text: 'Which database?',

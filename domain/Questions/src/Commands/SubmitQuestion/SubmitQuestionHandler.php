@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Questions\Commands\PostQuestion;
+namespace Domain\Questions\Commands\SubmitQuestion;
 
 use App\Actors\Contracts\ActorRepository;
 use App\Actors\Contracts\RecipientActor;
@@ -27,7 +27,7 @@ use Generator;
  * The sender and the target are both attached to the inbox, the target can answer questions, and the options fit the
  * question's type; the target is notified in the same transaction.
  */
-final readonly class PostQuestionHandler extends QuestionCommandHandler
+final readonly class SubmitQuestionHandler extends QuestionCommandHandler
 {
     /**
      * @param  InboxResolver<Inbox>  $inbox
@@ -51,7 +51,7 @@ final readonly class PostQuestionHandler extends QuestionCommandHandler
      * @throws InboxUnavailable
      * @throws QuestionRefused
      */
-    public function handle(PostQuestionCommand $command): Generator
+    public function handle(SubmitQuestionCommand $command): Generator
     {
         $sender = $command->actor();
 
@@ -74,7 +74,7 @@ final readonly class PostQuestionHandler extends QuestionCommandHandler
         return $question;
     }
 
-    private function assertParticipants(PostQuestionCommand $command): void
+    private function assertParticipants(SubmitQuestionCommand $command): void
     {
         $inbox = $this->inbox->resolve();
 
@@ -92,7 +92,7 @@ final readonly class PostQuestionHandler extends QuestionCommandHandler
     }
 
     /** @return list<string> */
-    private function optionsFor(PostQuestionCommand $command): array
+    private function optionsFor(SubmitQuestionCommand $command): array
     {
         $options = array_map(trim(...), $command->options);
 

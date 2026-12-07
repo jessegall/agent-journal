@@ -6,7 +6,7 @@ namespace Domain\Questions\Tests\Commands;
 
 use App\Bus\Exceptions\CommandInputInvalid;
 use App\Messages\Exceptions\InboxUnavailable;
-use Domain\Questions\Commands\PostQuestion\PostQuestionCommand;
+use Domain\Questions\Commands\SubmitQuestion\SubmitQuestionCommand;
 use Domain\Questions\Enums\QuestionType;
 use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Models\Question;
@@ -20,8 +20,8 @@ use Tests\Support\TestProjectFactory;
  * options; a blank text, a malformed choice, a chat the asker is not in or a target outside it are refused. A question
  * is of the asker's project.
  */
-#[TestsCommand(PostQuestionCommand::class)]
-final class PostQuestionTest extends TestCase
+#[TestsCommand(SubmitQuestionCommand::class)]
+final class SubmitQuestionTest extends TestCase
 {
     use CommitsHookRecords;
 
@@ -103,7 +103,7 @@ final class PostQuestionTest extends TestCase
     public function test_a_chat_the_asker_is_not_in_and_a_target_outside_the_chat_are_refused(): void
     {
         $this->assertThrows(
-            fn () => $this->journal->run(new PostQuestionCommand(
+            fn () => $this->journal->run(new SubmitQuestionCommand(
                 $this->chatId,
                 target: $this->journal->actorCalled('Stranger'),
                 text: 'Which?',
@@ -130,7 +130,7 @@ final class PostQuestionTest extends TestCase
         $this->journal->project('A')->project('B')->agent('Shopper', project: 'A')->sharedInbox('Owner', 'Shopper');
         $projectA = $this->journal->projectCalled('A');
 
-        $questionId = $this->journal->actAs('Shopper')->run(new PostQuestionCommand(
+        $questionId = $this->journal->actAs('Shopper')->run(new SubmitQuestionCommand(
             $this->journal->sharedInboxOf('Owner', 'Shopper')->id,
             target: $this->journal->actorCalled('Owner'),
             text: 'Which database?',
@@ -148,9 +148,9 @@ final class PostQuestionTest extends TestCase
     /**
      * @param  list<string>  $options
      */
-    private function questionCommand(string $text, QuestionType $type, array $options = []): PostQuestionCommand
+    private function questionCommand(string $text, QuestionType $type, array $options = []): SubmitQuestionCommand
     {
-        return new PostQuestionCommand(
+        return new SubmitQuestionCommand(
             $this->chatId,
             target: $this->journal->actorCalled('Owner'),
             text: $text,
