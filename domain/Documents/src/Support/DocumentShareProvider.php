@@ -32,7 +32,6 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
 
         // ----------[ Resolvers ]----------
 
-
         #[Resolver]
         private DocumentResolver $document,
 

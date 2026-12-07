@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Http;
 
-use Illuminate\Database\Eloquent\Collection as EloquentCollection;
-use App\Messages\Models\Message;
-use App\Resolvers\Messages\MessageResolver;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\Inboxes\Contracts\ProblemHandoff;
+use App\Messages\Models\Message;
 use App\Messages\Models\MessageReadEntry;
+use App\Resolvers\Messages\MessageResolver;
 use App\Support\ActorNameRegistry;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Attributes\Resolver;
@@ -32,6 +31,7 @@ use Domain\Problems\Resolvers\ProblemChangeResolver;
 use Domain\Problems\Resolvers\ProblemResolver;
 use Domain\Problems\Support\ProblemAccess;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
 /**
@@ -50,7 +50,6 @@ final readonly class ProblemConsoleRead
 
         #[Resolver]
         private ProblemResolver $problem,
-
 
         // ----------[ Dependencies ]----------
 

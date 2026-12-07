@@ -8,18 +8,14 @@ use App\Bus\Contracts\CommandHandler;
 use App\Messages\Message\MessageParticipantSource;
 use App\Messages\Models\MessageHandling;
 use App\Resolvers\Messages\MessageResolver;
-use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 
 final readonly class RecordReplyDeliveryHandler implements CommandHandler
 {
-    /**
-     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
 
         #[Resolver]
         private MessageResolver $message,

@@ -44,6 +44,7 @@ use App\Support\Concerns\OrdersByCreation;
 use App\Support\Concerns\OrdersById;
 use App\Support\Concerns\ParticipatesInMessages;
 use App\Support\Data\RecordIdentity;
+use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Eloquent\Contracts\RootModel;
@@ -54,6 +55,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -316,26 +318,6 @@ final class Agent extends JournalModel implements
     }
 
     /**
-     * The agent's newest tool calls, as many as its log keeps.
-     *
-     * @return Collection<int, AgentToolCall>
-     */
-    public function newestToolCalls(): Collection
-    {
-        return $this->toolCalls()->newestFirst()->limit(AgentToolCall::LOG_LIMIT)->get();
-    }
-
-    /**
-     * The tool calls older than those the log keeps, at most one log's worth.
-     *
-     * @return Collection<int, AgentToolCall>
-     */
-    public function toolCallsPastLimit(): Collection
-    {
-        return $this->toolCalls()->newestFirst()->offset(AgentToolCall::LOG_LIMIT)->limit(AgentToolCall::LOG_LIMIT)->get();
-    }
-
-    /**
      * The agent's first recorded skill reads, at most this many.
      *
      * @return Collection<int, SkillReadEntry>
@@ -374,6 +356,28 @@ final class Agent extends JournalModel implements
     public function actorId(): string
     {
         return $this->id;
+    }
+
+    // ----------[ Accessors ]----------
+
+    /**
+     * The agent's newest tool calls, as many as its log keeps.
+     *
+     * @return Attribute<Collection<int, AgentToolCall>, never>
+     */
+    protected function newestToolCalls(): Attribute
+    {
+        return Accessor::get(fn () => $this->toolCalls()->newestFirst()->limit(AgentToolCall::LOG_LIMIT)->get());
+    }
+
+    /**
+     * The tool calls older than those the log keeps, at most one log's worth.
+     *
+     * @return Attribute<Collection<int, AgentToolCall>, never>
+     */
+    protected function toolCallsPastLimit(): Attribute
+    {
+        return Accessor::get(fn () => $this->toolCalls()->newestFirst()->offset(AgentToolCall::LOG_LIMIT)->limit(AgentToolCall::LOG_LIMIT)->get());
     }
 
     // ----------[ Relations ]----------

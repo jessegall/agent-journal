@@ -90,7 +90,7 @@ final class RoutineRunnerRecoveryTest extends TestCase
         DB::beginTransaction();
 
         try {
-            $pending = RoutineRun::prepare($waiting->routineType(), 'slot:rollback', ['slot' => 'A']);
+            $pending = RoutineRun::prepare($waiting->routine_type, 'slot:rollback', ['slot' => 'A']);
             $identity = new ActionIdentity($entry->id, ActionDirection::Forward);
             $key = new ReceiptKey($identity, $command);
             $this->app->make(RoutineReceiptStore::class)->put($key, ['bool'], false);

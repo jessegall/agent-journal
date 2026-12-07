@@ -34,7 +34,6 @@ final class ReaderWorkProfile
         #[Resolver]
         private readonly ProfileResolver $profile,
 
-
     ) {}
 
     public function actionFor(ActorReference $reader): ReaderAction

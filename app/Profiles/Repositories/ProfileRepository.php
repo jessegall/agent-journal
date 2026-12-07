@@ -25,7 +25,6 @@ final readonly class ProfileRepository implements ProfileRepositoryContract, Pro
 
         // ----------[ Resolvers ]----------
 
-
         #[Resolver]
         private ProfileResolver $profile,
 

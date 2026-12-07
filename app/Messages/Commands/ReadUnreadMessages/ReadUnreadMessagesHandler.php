@@ -35,7 +35,6 @@ final readonly class ReadUnreadMessagesHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-
         #[Resolver]
         private MessageResolver $messageResolver,
 

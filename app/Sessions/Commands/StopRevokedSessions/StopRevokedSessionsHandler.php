@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\StopRevokedSessions;
 
-use App\Resolvers\Profiles\ProfileResolver;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Profiles\ProfileResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 
@@ -23,7 +23,6 @@ final readonly class StopRevokedSessionsHandler implements CommandHandler
 
         #[Resolver]
         private AgentSessionResolver $session,
-
 
     ) {}
 

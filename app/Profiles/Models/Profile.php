@@ -17,6 +17,7 @@ use App\Profiles\Resources\ProfileResource;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Models\ProfileSkill;
+use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
@@ -24,6 +25,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use PhpOption\Option;
@@ -141,14 +143,6 @@ final class Profile extends JournalModel implements RootModel
     }
 
     /**
-     * The number a new revision of the profile takes.
-     */
-    public function nextRevisionNumber(): int
-    {
-        return (int) $this->revisions()->max('revision') + 1;
-    }
-
-    /**
      * The access the profile gives each skill it sets one for, by skill key; a skill not listed has the usual access.
      *
      * @return array<string, SkillAccess>
@@ -174,6 +168,18 @@ final class Profile extends JournalModel implements RootModel
     public function asResource(): ProfileResource
     {
         return ProfileResource::from($this);
+    }
+
+    // ----------[ Accessors ]----------
+
+    /**
+     * The number a new revision of the profile takes.
+     *
+     * @return Attribute<int, never>
+     */
+    protected function nextRevisionNumber(): Attribute
+    {
+        return Accessor::get(fn () => (int) $this->revisions()->max('revision') + 1);
     }
 
     // ----------[ Relations ]----------

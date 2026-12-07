@@ -24,7 +24,6 @@ final readonly class RunOutcomeSummaryReader
 
         // ----------[ Resolvers ]----------
 
-
         #[Resolver]
         private ProcessRunResolver $run,
 
@@ -86,7 +85,7 @@ final readonly class RunOutcomeSummaryReader
      */
     private function outcomeSummaryOf(ProcessRun $found): Option
     {
-        return $found->outcome()
+        return $found->outcome
             ->map(fn (RunOutcome $outcome) => $this->summary($found, $outcome));
     }
 }

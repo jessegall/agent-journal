@@ -13,12 +13,14 @@ use App\Notifications\Events\NotificationsMarkAllFinished;
 use App\Notifications\Events\NotificationsMarkAllStarted;
 use App\Notifications\Models\Concerns\Api\NotificationScopeRelationApi;
 use App\Notifications\Resources\NotificationScopeResource;
+use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use PhpOption\Option;
@@ -239,23 +241,27 @@ final class NotificationScope extends JournalModel implements RootModel
     }
 
     /**
-     * The version of the oldest change still kept, none when no change is kept.
-     *
-     * @return Option<int>
-     */
-    public function oldestChangeVersion(): Option
-    {
-        $version = $this->changes()->min('version');
-
-        return Option::fromValue($version)->map(intval(...));
-    }
-
-    /**
      * The row as its one Resource, the value it is sent out as.
      */
     public function asResource(): NotificationScopeResource
     {
         return NotificationScopeResource::from($this);
+    }
+
+    // ----------[ Accessors ]----------
+
+    /**
+     * The version of the oldest change still kept, none when no change is kept.
+     *
+     * @return Attribute<Option<int>, never>
+     */
+    protected function oldestChangeVersion(): Attribute
+    {
+        return Accessor::get(function () {
+            $version = $this->changes()->min('version');
+
+            return Option::fromValue($version)->map(intval(...));
+        });
     }
 
     // ----------[ Relations ]----------

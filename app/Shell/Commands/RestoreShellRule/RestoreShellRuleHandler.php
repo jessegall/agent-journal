@@ -24,8 +24,6 @@ final readonly class RestoreShellRuleHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-
-
         #[Resolver]
         private ClassificationRuleResolver $rule,
 

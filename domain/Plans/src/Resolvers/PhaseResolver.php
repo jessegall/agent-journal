@@ -112,13 +112,12 @@ class PhaseResolver extends ModelResolver
     /**
      * The phases that hold any of these tasks, with their tasks.
      *
-     * @param  list<string>  $taskIds
+     * @param  list<string>  $ids
      * @return ScopedRecordSelection<Phase>
      */
-    protected static function scopeHoldingAnyTask(array $taskIds): ScopedRecordSelection
+    protected static function scopeHoldingAnyTask(array $ids): ScopedRecordSelection
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereHas('phaseTasks', static fn ($placed) => $placed->ofTasks($taskIds))
-            ->with('phaseTasks'));
+        return self::withScope(static fn (JournalBuilder $query) => $query->holdingAnyTask($ids)->with('phaseTasks'));
     }
 
     /**

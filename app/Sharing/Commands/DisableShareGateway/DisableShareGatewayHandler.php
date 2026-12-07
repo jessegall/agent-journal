@@ -85,7 +85,7 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
         $this->endings->revokeAll($this->share->openServedBy($configuration->id)->resolve(), $actor);
         $this->cancelOpensOf($configuration);
 
-        if ($configuration->runningEndpoint()->isDefined()) {
+        if ($configuration->running_endpoint->isDefined()) {
             ShareGatewayOperation::create($configuration, GatewayOperationType::Close);
         }
     }

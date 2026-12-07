@@ -48,6 +48,14 @@ final readonly class Bind implements ScopeSource
      */
     public function scopeFor(string $parameter): IdScope
     {
-        return new IdScope($this->orNamed($parameter.self::ID_SUFFIX));
+        return new IdScope($this->orNamed(self::idNameOf($parameter)));
+    }
+
+    /**
+     * The name of the id a parameter is bound by: $session by sessionId.
+     */
+    private static function idNameOf(string $parameter): string
+    {
+        return $parameter.self::ID_SUFFIX;
     }
 }

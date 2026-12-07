@@ -181,7 +181,7 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
         $profile = $known->getOrCall(fn () => self::createdProfile($definition));
 
         $profile->activateAs($definition->label, $definition->description);
-        $number = $profile->nextRevisionNumber();
+        $number = $profile->next_revision_number;
         $revision = $profile->createProfileRevision($definition, $author, $source, $compiled, $number);
         $profile->useRevision($revision);
 

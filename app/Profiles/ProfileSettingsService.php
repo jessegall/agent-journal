@@ -30,8 +30,6 @@ final readonly class ProfileSettingsService
         #[Resolver]
         private ProfileDraftResolver $draft,
 
-
-
         // ----------[ Dependencies ]----------
 
         private DriverService $drivers,

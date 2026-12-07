@@ -140,16 +140,6 @@ final class ShareGatewayConfiguration extends JournalModel implements RootModel
     }
 
     /**
-     * The newest running endpoint, none while no endpoint runs.
-     *
-     * @return Option<ShareGatewayEndpoint>
-     */
-    public function runningEndpoint(): Option
-    {
-        return Option::fromValue($this->runningEndpoints->first());
-    }
-
-    /**
      * The newest endpoint the run keeps running, none when the run runs none.
      *
      * @return Option<ShareGatewayEndpoint>
@@ -195,15 +185,27 @@ final class ShareGatewayConfiguration extends JournalModel implements RootModel
         return Option::fromValue($found)->getOrThrow(GatewayLeaseRefused::forEndpoint($this->id, $version));
     }
 
+    // ----------[ Accessors ]----------
+
     /**
-     * The version a new endpoint takes, after every version the configuration had.
+     * The newest running endpoint, none while no endpoint runs.
+     *
+     * @return Attribute<Option<ShareGatewayEndpoint>, never>
      */
-    public function nextEndpointVersion(): int
+    protected function runningEndpoint(): Attribute
     {
-        return (int) $this->endpoints()->max('endpoint_version') + 1;
+        return Accessor::get(fn () => Option::fromValue($this->runningEndpoints->first()));
     }
 
-    // ----------[ Accessors ]----------
+    /**
+     * The version a new endpoint takes, after every version the configuration had.
+     *
+     * @return Attribute<int, never>
+     */
+    protected function nextEndpointVersion(): Attribute
+    {
+        return Accessor::get(fn () => (int) $this->endpoints()->max('endpoint_version') + 1);
+    }
 
     /**
      * How this gateway's forwarded requests name the visitor: none until a gateway's fixture proves the header it

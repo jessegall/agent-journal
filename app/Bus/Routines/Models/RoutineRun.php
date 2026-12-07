@@ -13,6 +13,7 @@ use App\Bus\Routines\RoutineStatus;
 use App\Bus\Routines\RoutineSubject;
 use App\Bus\Routines\RoutineType;
 use App\Mcp\Concerns\Linkable;
+use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\BuildsJournalQueries;
 use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\Contracts\LockingModel;
@@ -20,6 +21,7 @@ use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\HasUlidKey;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\LaravelData\Data;
@@ -139,11 +141,14 @@ final class RoutineRun extends Model implements Identifiable, LockingModel, Root
         return $this->status === RoutineStatus::Completed && $this->result !== null;
     }
 
-    // ----------[ Getters ]----------
+    // ----------[ Accessors ]----------
 
-    public function routineType(): RoutineType
+    /**
+     * @return Attribute<RoutineType, never>
+     */
+    protected function routineType(): Attribute
     {
-        return new RoutineType($this->type, $this->version);
+        return Accessor::get(fn () => new RoutineType($this->type, $this->version));
     }
 
     // ----------[ Internals ]----------

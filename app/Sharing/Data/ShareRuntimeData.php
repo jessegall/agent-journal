@@ -71,6 +71,6 @@ final class ShareRuntimeData extends Data
             return None::create();
         }
 
-        return ShareGatewayConfigurationResolver::one($share->share_gateway_configuration_id)->resolve()->runningEndpoint();
+        return ShareGatewayConfigurationResolver::one($share->share_gateway_configuration_id)->resolve()->running_endpoint;
     }
 }

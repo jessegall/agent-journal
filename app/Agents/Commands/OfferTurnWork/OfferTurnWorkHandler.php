@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\OfferTurnWork;
 
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Resolver\Attributes\Bind;
 
 final readonly class OfferTurnWorkHandler implements CommandHandler
 {
+    /**
+     * @param  AgentSessionResolver<AgentSession>  $session
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

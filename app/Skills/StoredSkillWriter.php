@@ -91,7 +91,7 @@ final readonly class StoredSkillWriter
         string|null $sourceKey = null,
         string|null $sourceDigest = null,
     ): SkillRevision {
-        $number = $skill->nextRevisionNumber();
+        $number = $skill->next_revision_number;
         $revision = $skill->createSkillRevision($draft, $condition, $author, $sourceKey, $sourceDigest, $number);
         $skill->makeCurrent($revision);
 

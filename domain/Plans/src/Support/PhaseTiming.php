@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support;
 
-use Domain\Plans\Models\Phase;
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\AssignmentRepository;
 use App\States\Contracts\Work\ActorStackSessionReader;
@@ -13,6 +12,7 @@ use App\Support\IdListPage;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\VerificationTiming;
 use App\Support\Time\Dtos\TimingVerdict;
+use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Tasks\Contracts\TaskProgressCounter;
@@ -30,7 +30,6 @@ final readonly class PhaseTiming implements VerificationTiming
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
 
         #[Resolver]
         private PlanResolver $plan,

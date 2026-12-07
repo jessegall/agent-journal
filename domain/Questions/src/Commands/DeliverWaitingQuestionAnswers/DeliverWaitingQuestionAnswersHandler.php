@@ -47,7 +47,7 @@ final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionComman
         $waiting = $this->questions->resolve();
 
         foreach ($waiting as $question) {
-            $question->notice()->forAll($this->deliver(...));
+            $question->notice->forAll($this->deliver(...));
         }
 
         return $waiting->count();

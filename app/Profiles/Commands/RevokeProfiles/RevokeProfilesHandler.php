@@ -24,7 +24,6 @@ final readonly class RevokeProfilesHandler implements CommandHandler
         #[Resolver]
         private ProfileResolver $profile,
 
-
         // ----------[ Dependencies ]----------
 
         private ServerClock $clock,

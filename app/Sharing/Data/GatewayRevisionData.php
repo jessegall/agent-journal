@@ -101,7 +101,7 @@ final class GatewayRevisionData extends Data
      */
     private static function endpointHealthOf(ShareGatewayConfiguration $configuration): bool|null
     {
-        $endpoint = $configuration->runningEndpoint();
+        $endpoint = $configuration->running_endpoint;
 
         return $endpoint->map(static fn (ShareGatewayEndpoint $running) => $running->isHealthy())->getOrElse(null);
     }

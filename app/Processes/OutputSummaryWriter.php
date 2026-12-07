@@ -24,7 +24,6 @@ final readonly class OutputSummaryWriter
 
         // ----------[ Resolvers ]----------
 
-
         #[Resolver]
         private ShellRequestResolver $request,
 

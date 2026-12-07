@@ -39,7 +39,7 @@ final readonly class RoutineUpdateDelivery
 
     private function assertInput(RoutineRun $run, RoutineType $type, Data $input): void
     {
-        $definition = $this->registry->updateDefinition($run->routineType(), $type);
+        $definition = $this->registry->updateDefinition($run->routine_type, $type);
 
         if ($input::class !== $definition->input) {
             throw RoutinePayloadInvalid::forType($type->key());
@@ -48,7 +48,7 @@ final readonly class RoutineUpdateDelivery
 
     private function acceptedMessage(RoutineUpdate $update): RoutineUpdate
     {
-        $message = $update->message();
+        $message = $update->message;
         $existing = RoutineRecord::reader(ReadRoutineMessage::class, $message)->read();
         $failure = RoutineRegistrationInvalid::missing($message->key);
 

@@ -55,7 +55,7 @@ final readonly class ProveReaderHandler implements CommandHandler
         private ReaderRevisionResolver $revision,
 
         #[Resolver]
-        private ClassificationRuleResolver $classification,
+        private ClassificationRuleResolver $rule,
 
         // ----------[ Dependencies ]----------
 
@@ -114,7 +114,7 @@ final readonly class ProveReaderHandler implements CommandHandler
     ): ApproveProvenReaderCommand {
         $proposal = $this->proposal->forShellRequest($request->id)->one()->resolve();
         $proposal->loadMissing('project');
-        $classification = $this->classification->forRule($proposal->project, $rule)->optional()->resolve();
+        $classification = $this->rule->forRule($proposal->project, $rule)->optional()->resolve();
         $inForce = $classification->map(self::activeRevisionOf(...))->getOrElse(0);
 
         $approval = new OwnerApproval(

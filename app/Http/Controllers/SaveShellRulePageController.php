@@ -23,6 +23,11 @@ final readonly class SaveShellRulePageController
         $revision = $form->expectedRevision();
         $reason = $form->reason();
 
-        return $review->run(new SaveShellRuleCommand($declaration->requestId, $declaration->proposed, $revision, $reason));
+        return $review->run(new SaveShellRuleCommand(
+            $declaration->requestId,
+            $declaration->proposed,
+            $revision,
+            $reason,
+        ));
     }
 }

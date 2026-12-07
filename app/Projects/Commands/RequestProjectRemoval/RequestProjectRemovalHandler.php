@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\RequestProjectRemoval;
 
-use Illuminate\Support\Collection;
-use App\Support\Resolver\Scopes\PredicateScope;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Attributes\Resolve;
-use App\Support\Resolver\Attributes\Bind;
-use App\Resolvers\Agents\AgentSessionResolver;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Events\ProjectRemovalRequested;
 use App\Projects\Exceptions\ProjectInUse;
 use App\Projects\Exceptions\ProjectOccupancyUncertain;
 use App\Resolvers\Agents\AgentResolver;
+use App\Resolvers\Agents\AgentSessionResolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Support\Collection;
 
 // ----------[ Scopes ]----------
 
@@ -33,14 +33,14 @@ use Illuminate\Contracts\Events\Dispatcher;
 final readonly class RequestProjectRemovalHandler implements CommandHandler
 {
     /**
-     * @param  AgentSessionResolver<Collection<int, AgentSession>>  $holders
+     * @param  AgentSessionResolver<Collection<int, AgentSession>>  $sessions
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
         #[Resolve(Resolve::COLLECTION)]
-        private AgentSessionResolver $holders,
+        private AgentSessionResolver $sessions,
 
         #[Resolver]
         private AgentResolver $agent,
@@ -61,7 +61,7 @@ final readonly class RequestProjectRemovalHandler implements CommandHandler
     public function handle(RequestProjectRemovalCommand $command): void
     {
         $request = new ProjectRemovalRequested($command->projectId);
-        $expected = $this->holders->resolve()->pluck('id')->all();
+        $expected = $this->sessions->resolve()->pluck('id')->all();
         $this->events->dispatch($request);
 
         if (array_diff($expected, $request->repliedSessionIds()) !== []) {

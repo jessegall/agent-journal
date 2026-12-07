@@ -295,6 +295,18 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
     }
 
     /**
+     * The phases that hold any of the tasks.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function holdingAnyTask(Builder $query, array $ids): void
+    {
+        $query->whereIn('id', PhaseTask::query()->phaseIds()->ofTasks($ids));
+    }
+
+    /**
      * The plan's phases.
      *
      * @param  Builder<self>  $query

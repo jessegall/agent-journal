@@ -582,6 +582,36 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
         ));
     }
 
+    /**
+     * The sequence the run's next event takes.
+     *
+     * @return Attribute<int, never>
+     */
+    protected function nextEventSequence(): Attribute
+    {
+        return Accessor::get(fn () => (int) $this->events()->max('sequence') + 1);
+    }
+
+    /**
+     * The logical result recorded for the run's attempt, none before one is recorded.
+     *
+     * @return Attribute<Option<RunOutcome>, never>
+     */
+    protected function outcome(): Attribute
+    {
+        return Accessor::get(fn () => Option::fromValue($this->attemptOutcome));
+    }
+
+    /**
+     * The newest outcome version of the run, 0 before any.
+     *
+     * @return Attribute<int, never>
+     */
+    protected function outcomeVersion(): Attribute
+    {
+        return Accessor::get(fn () => (int) $this->outcomes()->max('version'));
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -595,14 +625,6 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     }
 
     /**
-     * The sequence the run's next event takes.
-     */
-    public function nextEventSequence(): int
-    {
-        return (int) $this->events()->max('sequence') + 1;
-    }
-
-    /**
      * What the reader read of the run's output, at most this many reads.
      *
      * @return Collection<int, EvidenceRead>
@@ -610,24 +632,6 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     public function readsBy(ActorReference $reader, int $limit): Collection
     {
         return EvidenceRead::query()->ofRunReadBy($this, $reader)->limit($limit)->get();
-    }
-
-    /**
-     * The logical result recorded for the run's attempt, none before one is recorded.
-     *
-     * @return Option<RunOutcome>
-     */
-    public function outcome(): Option
-    {
-        return Option::fromValue($this->attemptOutcome);
-    }
-
-    /**
-     * The newest outcome version of the run, 0 before any.
-     */
-    public function outcomeVersion(): int
-    {
-        return (int) $this->outcomes()->max('version');
     }
 
     /**

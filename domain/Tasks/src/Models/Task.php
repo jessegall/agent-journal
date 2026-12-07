@@ -334,18 +334,6 @@ final class Task extends JournalModel implements
     /**
      * @return Option<TaskRun>
      */
-    public function currentRun(): Option
-    {
-        if ($this->run_number === 0) {
-            return None::create();
-        }
-
-        return $this->runNumbered($this->run_number);
-    }
-
-    /**
-     * @return Option<TaskRun>
-     */
     public function runNumbered(int $number): Option
     {
         return Option::fromValue($this->runs()->numbered($number)->first());
@@ -383,17 +371,37 @@ final class Task extends JournalModel implements
         return Option::fromValue($this->startWaits()->ownedBy($actor)->find($waitId));
     }
 
-    public function nextLogSequence(): int
-    {
-        return (int) $this->logEntries()->max('sequence') + 1;
-    }
-
-    public function nextHistorySequence(): int
-    {
-        return (int) $this->historyEntries()->max('sequence') + 1;
-    }
-
     // ----------[ Accessors ]----------
+
+    /**
+     * @return Attribute<Option<TaskRun>, never>
+     */
+    protected function currentRun(): Attribute
+    {
+        return Accessor::get(function () {
+            if ($this->run_number === 0) {
+                return None::create();
+            }
+
+            return $this->runNumbered($this->run_number);
+        });
+    }
+
+    /**
+     * @return Attribute<int, never>
+     */
+    protected function nextLogSequence(): Attribute
+    {
+        return Accessor::get(fn () => (int) $this->logEntries()->max('sequence') + 1);
+    }
+
+    /**
+     * @return Attribute<int, never>
+     */
+    protected function nextHistorySequence(): Attribute
+    {
+        return Accessor::get(fn () => (int) $this->historyEntries()->max('sequence') + 1);
+    }
 
     /**
      * The task as a list shows it: its number and title.

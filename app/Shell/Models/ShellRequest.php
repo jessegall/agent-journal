@@ -254,7 +254,9 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
      */
     public function lockedPermit(string $permitId): Option
     {
-        return Option::fromValue(EvidencePermit::query()->whereKey($permitId)->ofShellRequest($this->id)->lockForUpdate()->first());
+        $permit = EvidencePermit::locked()->whereKey($permitId)->ofShellRequest($this->id)->first();
+
+        return Option::fromValue($permit);
     }
 
     /**
@@ -272,7 +274,9 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
      */
     public function proposalRevisionReplying(int $revision): Option
     {
-        return Option::fromValue(RuleProposalRevision::query()->replying($this, $revision)->first());
+        $replying = RuleProposalRevision::query()->replying($this, $revision)->first();
+
+        return Option::fromValue($replying);
     }
 
     /**

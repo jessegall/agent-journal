@@ -31,7 +31,6 @@ final readonly class ApproveProvenReaderHandler implements CommandHandler
         #[Resolver]
         private ReaderRevisionResolver $revision,
 
-
         // ----------[ Dependencies ]----------
 
         private RuleProposalApprover $approvals,

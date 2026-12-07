@@ -135,7 +135,7 @@ final readonly class AsyncActionDispatcher
             return null;
         }
 
-        $request = $entry->request();
+        $request = $entry->request;
         $stored = $request->input['action'] ?? null;
 
         if (! is_array($stored) || ! is_string($stored['type'] ?? null) || ! is_int($stored['version'] ?? null)

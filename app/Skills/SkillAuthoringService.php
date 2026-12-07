@@ -43,7 +43,6 @@ final readonly class SkillAuthoringService
         #[Resolver]
         private SkillResolver $skill,
 
-
         // ----------[ Dependencies ]----------
 
         private ConsoleOwner $console,
@@ -318,5 +317,4 @@ final readonly class SkillAuthoringService
 
         return array_values($drafts);
     }
-
 }

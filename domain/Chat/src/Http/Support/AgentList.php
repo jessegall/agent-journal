@@ -4,16 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Support;
 
-use Illuminate\Database\Eloquent\Collection as EloquentCollection;
-use App\Agents\Models\AgentRestart;
-use App\Resolvers\Agents\AgentResolver;
 use App\Access\Contracts\JournalAdmission;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
+use App\Agents\Models\AgentRestart;
 use App\Http\Projects\ProjectChoiceReader;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Message\MessageParticipantSource;
 use App\Projects\ConnectionsOwnerAccess;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
@@ -29,6 +28,7 @@ use Domain\Chat\Support\ChatCatalogue;
 use Domain\Questions\Contracts\QuestionSummaryReader;
 use Domain\Questions\Support\ShownQuestion;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 use Spatie\LaravelData\Optional;
@@ -52,7 +52,6 @@ final readonly class AgentList
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
 
         #[Resolver]
         private MessageResolver $message,

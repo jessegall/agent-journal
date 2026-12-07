@@ -34,7 +34,7 @@ final readonly class ReadRoutineRun
         $reader = RoutineRecord::readerForId(self::class, $runId);
         $run = $reader->read()->getOrElse(null);
 
-        if ($run === null || $run->subject_key !== $subjectKey || $run->routineType()->key() !== $type->key()) {
+        if ($run === null || $run->subject_key !== $subjectKey || $run->routine_type->key() !== $type->key()) {
             return null;
         }
 

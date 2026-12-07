@@ -125,7 +125,7 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
      */
     private function newEndpointOf(ShareGatewayConfiguration $configuration, string $runId): ShareGatewayEndpoint
     {
-        $version = $configuration->nextEndpointVersion();
+        $version = $configuration->next_endpoint_version;
 
         return $configuration->createShareGatewayEndpoint($version, $runId);
     }

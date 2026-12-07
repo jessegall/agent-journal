@@ -9,7 +9,6 @@ use App\Processes\Data\RunSnapshotData;
 use App\Processes\Data\SegmentSnapshotData;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
-use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Database\Eloquent\Builder;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -22,8 +21,6 @@ final readonly class RunSnapshotReader
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
-
 
         // ----------[ Dependencies ]----------
 
@@ -68,7 +65,7 @@ final readonly class RunSnapshotReader
     {
         $activity = $this->activity->ofSegment($segment);
 
-        $position = $segment->livePosition()->getOrElse(null);
+        $position = $segment->live_position->getOrElse(null);
 
         $result = $segment->currentAssessment()->getOrElse(null);
         $receipt = $this->receipts->forSegment($segment->id);

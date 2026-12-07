@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\View\Skills;
 
-use Illuminate\Support\Collection;
-use App\Skills\Enums\SkillAccess;
-use App\Skills\Models\ProfileSkill;
 use App\Profiles\Models\Profile;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Skills\DisabledSkillResolver;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillEntry;
+use App\Skills\Enums\SkillAccess;
 use App\Skills\Enums\SkillOrigin;
+use App\Skills\Models\ProfileSkill;
 use App\Skills\Shipped\JournalSkill;
 use App\Support\Resolver\Attributes\Resolver;
+use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
@@ -32,9 +32,8 @@ final readonly class SkillItemBuilder
         #[Resolver]
         private DisabledSkillResolver $skill,
 
-
         #[Resolver]
-        private ProfileResolver $profileResolver,
+        private ProfileResolver $profile,
 
         // ----------[ Dependencies ]----------
 
@@ -48,7 +47,7 @@ final readonly class SkillItemBuilder
     public function all(): array
     {
         $disabled = $this->skill->keys()->resolve();
-        $listed = $this->profileResolver->listed(self::PROFILES)->many()->resolve();
+        $listed = $this->profile->listed(self::PROFILES)->many()->resolve();
         $refused = $this->refusedCountsOf($listed);
         $profiles = $listed->count();
 

@@ -21,7 +21,6 @@ final readonly class ShareStatusQuery
         #[Resolver]
         private ShareResolver $share,
 
-
     ) {}
 
     public function isPubliclyShared(RecordIdentity $record): bool

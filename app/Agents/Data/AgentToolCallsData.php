@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Data;
 
-use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentToolCall;
 use Illuminate\Support\Collection;
@@ -32,7 +31,7 @@ final class AgentToolCallsData extends Data
      */
     public static function ofAgent(Agent $agent): self
     {
-        $calls = $agent->newestToolCalls();
+        $calls = $agent->newest_tool_calls;
 
         return self::fromAgentToolCalls($agent, $calls);
     }

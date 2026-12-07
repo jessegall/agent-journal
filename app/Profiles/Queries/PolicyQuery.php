@@ -118,12 +118,13 @@ final readonly class PolicyQuery
         $paths = self::roots($rules);
 
         $uniqueDenials = array_values(array_unique($denials));
+        $grantList = array_values($grants);
 
         return new AccessPolicy(
             $paths,
             $defaults->destinations,
             $defaults->processes,
-            array_values($grants),
+            $grantList,
             $uniqueDenials,
         );
     }

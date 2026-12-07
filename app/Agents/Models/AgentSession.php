@@ -369,14 +369,6 @@ final class AgentSession extends JournalModel implements RootModel
     // ----------[ Getters ]----------
 
     /**
-     * What the session runs on, for a session that follows it.
-     */
-    public function options(): SessionOptions
-    {
-        return new SessionOptions($this->driver_key, $this->account_id, $this->model, $this->effort);
-    }
-
-    /**
      * The row as its one Resource, the value it is sent out as.
      */
     public function asResource(): AgentSessionResource
@@ -397,6 +389,16 @@ final class AgentSession extends JournalModel implements RootModel
     }
 
     // ----------[ Accessors ]----------
+
+    /**
+     * What the session runs on, for a session that follows it.
+     *
+     * @return Attribute<SessionOptions, never>
+     */
+    protected function options(): Attribute
+    {
+        return Accessor::get(fn () => new SessionOptions($this->driver_key, $this->account_id, $this->model, $this->effort));
+    }
 
     /**
      * @return Attribute<StackTarget, never>

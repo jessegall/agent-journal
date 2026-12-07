@@ -22,7 +22,7 @@ final readonly class RunOutcomeRecorder
     {
         $locked = ProcessRunResolver::lockedForAnyActor($run->id)->resolve();
 
-        $locked->outcome()
+        $locked->outcome
             ->map(fn (RunOutcome $outcome) => $this->settle($outcome, $result, $source))
             ->getOrCall(fn () => $locked->createRunOutcome($result, $source));
     }

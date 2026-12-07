@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support;
 
-use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\Assignable;
 use App\Assignments\Contracts\AssignableProvider;
@@ -17,6 +16,7 @@ use Domain\Plans\Models\Phase;
 use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Tasks\Contracts\TaskAssignmentRepository;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 
 /**
  * Phases as assignable records: every signed-in actor may see every phase, and a phase's work is over once it holds
@@ -37,7 +37,6 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
 
         #[Lock(ReadLock::KeyShare)]
         private PhaseResolver $assignablePhases,
-
 
         // ----------[ Dependencies ]----------
 

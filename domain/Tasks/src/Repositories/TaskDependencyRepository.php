@@ -8,14 +8,14 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
-use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Contracts\TaskDependencyRepository as TaskDependencyResolverContract;
+use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Dtos\TaskDependencyLink;
 use Domain\Tasks\Dtos\TaskDependencyRelationship;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
-use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Resolvers\TaskDependencyResolver;
+use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Support\Collection;
 
 /**
@@ -31,7 +31,7 @@ final readonly class TaskDependencyRepository implements TaskDependencyResolverC
         // ----------[ Resolvers ]----------
 
         #[Resolver]
-        private TaskDependencyResolver $wait,
+        private TaskDependencyResolver $dependency,
 
         #[Resolver]
         private TaskResolver $task,
@@ -65,13 +65,13 @@ final readonly class TaskDependencyRepository implements TaskDependencyResolverC
     {
         $this->actors->actor();
 
-        return $this->wait->dependentIdsAmong($ids)->resolve();
+        return $this->dependency->dependentIdsAmong($ids)->resolve();
     }
 
     public function readyAmong(array $ids): array
     {
         $this->actors->actor();
-        $waits = $this->wait->forDependents($ids)->many()->resolve();
+        $waits = $this->dependency->forDependents($ids)->many()->resolve();
 
         $idsOfPrerequisites = self::prerequisiteIds($waits);
         $prerequisites = $this->task->forIds($idsOfPrerequisites)->resolve();

@@ -34,7 +34,6 @@ final readonly class TaskHolderService
         #[Resolver]
         private AssignmentRecordResolver $record,
 
-
         // ----------[ Dependencies ]----------
 
         private AssignmentStorage $store,

@@ -34,7 +34,7 @@ final readonly class RecordQuestionAnswerNoticeHandler extends QuestionTargetHan
         $question = $this->question->resolve();
         $sender = $question->sender;
 
-        $written = $question->notice();
+        $written = $question->notice;
 
         if (ActorAbility::WorksInSessions->isHeldBy($sender) && $written->isEmpty()) {
             $question->createQuestionAnswerNotice($sender);

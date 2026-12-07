@@ -43,7 +43,6 @@ final readonly class ChatAgentReader
         #[Resolver]
         private AgentSessionResolver $session,
 
-
         // ----------[ Dependencies ]----------
 
         private AgentCatalogue $catalogue,

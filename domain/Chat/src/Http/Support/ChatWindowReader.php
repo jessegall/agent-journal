@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Support;
 
-use App\Resolvers\Agents\AgentResolver;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorBatchLabelProvider;
@@ -19,6 +18,7 @@ use App\Messages\Contracts\MessageParticipant;
 use App\Messages\Enums\InboxPermission;
 use App\Messages\Message\MessageParticipantSource;
 use App\Messages\Models\Message;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Support\MarkdownText;
 use App\Support\Resolver\Attributes\Resolver;
@@ -58,13 +58,11 @@ final readonly class ChatWindowReader
 
         // ----------[ Resolvers ]----------
 
-
         #[Resolver]
         private MessageResolver $message,
 
         #[Resolver]
         private ChatMessageResolver $chat,
-
 
         // ----------[ Dependencies ]----------
 

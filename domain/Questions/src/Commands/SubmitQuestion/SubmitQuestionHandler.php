@@ -19,8 +19,6 @@ use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Models\Question;
 use Generator;
 
-// ----------[ Attributes ]----------
-
 #[Atomic]
 
 /**

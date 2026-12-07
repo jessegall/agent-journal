@@ -170,7 +170,7 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
      */
     public function activeMemberOf(ActorReference $actor): Option
     {
-        $member = $this->activeMembers->first(static fn (InboxMember $member) => $member->actor()->isSameAs($actor));
+        $member = $this->activeMembers->first(static fn (InboxMember $member) => $member->actor->isSameAs($actor));
 
         return Option::fromValue($member);
     }
@@ -186,7 +186,7 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
         $type = ActorReference::storedTypeOf($actorClass);
         $members = $this->activeMembers->filter(static fn (InboxMember $member) => $member->actor_type === $type);
 
-        return array_values($members->map(static fn (InboxMember $member) => $member->actor())->all());
+        return array_values($members->map(static fn (InboxMember $member) => $member->actor)->all());
     }
 
     /**
@@ -194,7 +194,7 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
      */
     public function activeActors(): array
     {
-        return array_values($this->activeMembers->map(static fn (InboxMember $member) => $member->actor())->all());
+        return array_values($this->activeMembers->map(static fn (InboxMember $member) => $member->actor)->all());
     }
 
     public function inboxId(): string

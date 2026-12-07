@@ -7,8 +7,8 @@ namespace Domain\Tasks\Support;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
-use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Resolvers\TaskDependencyResolver;
+use Domain\Tasks\Resolvers\TaskResolver;
 
 /**
  * The version of a plan's task graph: it changes when a task's state or a wait does, so a change made against an older
@@ -24,7 +24,7 @@ final readonly class TaskGraphVersion
         private TaskResolver $task,
 
         #[Resolver]
-        private TaskDependencyResolver $wait,
+        private TaskDependencyResolver $dependency,
 
     ) {}
 
@@ -59,7 +59,7 @@ final readonly class TaskGraphVersion
      */
     public function current(array $ids): string
     {
-        return $this->of($this->task->forIds($ids)->resolve(), $this->wait->within($ids)->resolve());
+        return $this->of($this->task->forIds($ids)->resolve(), $this->dependency->within($ids)->resolve());
     }
 
     /**

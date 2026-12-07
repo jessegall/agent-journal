@@ -138,15 +138,15 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
         return $this->sender;
     }
 
-    /**
-     * @return Option<QuestionAnswerNotice>
-     */
-    public function notice(): Option
-    {
-        return Option::fromValue($this->answerNotice);
-    }
-
     // ----------[ Accessors ]----------
+
+    /**
+     * @return Attribute<Option<QuestionAnswerNotice>, never>
+     */
+    protected function notice(): Attribute
+    {
+        return Accessor::get(fn () => Option::fromValue($this->answerNotice));
+    }
 
     /**
      * The question as another domain shows it: its first line and its inbox.

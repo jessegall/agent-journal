@@ -20,7 +20,6 @@ final readonly class RestoreSkillHandler implements CommandHandler
         #[Resolver]
         private SkillResolver $skill,
 
-
         // ----------[ Dependencies ]----------
 
         private StoredSkillWriter $writes,

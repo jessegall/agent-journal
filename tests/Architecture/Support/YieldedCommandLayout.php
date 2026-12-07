@@ -10,7 +10,7 @@ use PhpParser\Node\Expr\Yield_;
 use PhpParser\Node\Expr\YieldFrom;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\NodeFinder;
-use PhpParser\ParserFactory;
+use Tests\Support\ScanCache\ParsedTreeCache;
 
 /**
  * Writes a yielded command that takes more than three arguments with each argument on a line of its own.
@@ -25,7 +25,7 @@ final class YieldedCommandLayout
             return $code;
         }
 
-        $statements = new ParserFactory()->createForHostVersion()->parse($code) ?? [];
+        $statements = ParsedTreeCache::raw(self::class, $code);
         $finder = new NodeFinder();
         $yielding = array_filter($finder->findInstanceOf($statements, Expression::class), self::yields(...));
         $commands = array_filter($finder->findInstanceOf($yielding, New_::class), self::isCrowded(...));

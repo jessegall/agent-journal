@@ -35,7 +35,6 @@ final readonly class ApproveSampleHandler implements CommandHandler
         #[Resolver]
         private RuleProposalResolver $proposal,
 
-
         // ----------[ Dependencies ]----------
 
         private EvidenceRunIssuer $evidence,

@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support;
 
-use Illuminate\Support\Collection;
-use App\Sharing\Models\ShareGatewayConfiguration;
-use App\Sharing\Models\ShareGatewayEndpoint;
 use App\Bus\Contracts\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommandDispatcher;
@@ -25,9 +22,11 @@ use App\Sharing\Exceptions\GatewayLeaseRefused;
 use App\Sharing\Exceptions\GatewayOpenFailed;
 use App\Sharing\Exceptions\GatewayRunStale;
 use App\Sharing\Exceptions\SupervisorInsideTransaction;
+use App\Sharing\Models\ShareGatewayConfiguration;
+use App\Sharing\Models\ShareGatewayEndpoint;
 use App\Sharing\Support\Gateways\GatewayEndpoint;
 use App\Sharing\Support\Gateways\GatewayOperation;
-use App\Support\Resolver\Attributes\Resolver;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use PhpOption\Option;
 use Psr\Log\LoggerInterface;
@@ -44,7 +43,6 @@ final class SharingSupervisor
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
 
         // ----------[ Dependencies ]----------
 
@@ -155,7 +153,7 @@ final class SharingSupervisor
 
         foreach ($configurations as $configuration) {
             $gateway = $this->gateways->get($configuration->gateway_key);
-            $configuration->openEndpointsOf($this->runId)->each(static fn (ShareGatewayEndpoint $endpoint) => $gateway->close($endpoint->toGatewayEndpoint));
+            $configuration->openEndpointsOf($this->runId)->each(static fn (ShareGatewayEndpoint $endpoint) => $gateway->close($endpoint->to_gateway_endpoint));
         }
     }
 

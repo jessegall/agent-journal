@@ -8,7 +8,6 @@ use App\Processes\Dtos\VerifiedOutput;
 use App\Processes\Models\ResultReceipt;
 use App\Resolvers\Processes\ResultReceiptResolver;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Writes a result receipt only after reading the stored assessment and its run again through the validator, and
@@ -22,7 +21,6 @@ final readonly class ReceiptPublisher
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
 
         #[Lock]
         private ResultReceiptResolver $receipt,

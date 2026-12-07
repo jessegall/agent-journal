@@ -242,6 +242,16 @@ final class Document extends JournalModel implements
         return Accessor::get(fn () => RecordViewFactory::documentView($this));
     }
 
+    /**
+     * The open draft, none while nobody edits the document.
+     *
+     * @return Attribute<Option<DocumentDraft>, never>
+     */
+    protected function openDraft(): Attribute
+    {
+        return Accessor::get(fn () => Option::fromValue($this->draft));
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -261,7 +271,9 @@ final class Document extends JournalModel implements
      */
     public function closeWithToken(string $token): Option
     {
-        return Option::fromValue(DocumentClose::query()->ofDocument($this->id)->withToken($token)->first());
+        $close = DocumentClose::query()->ofDocument($this->id)->withToken($token)->first();
+
+        return Option::fromValue($close);
     }
 
     /**
@@ -281,23 +293,13 @@ final class Document extends JournalModel implements
     }
 
     /**
-     * The open draft, none while nobody edits the document.
-     *
-     * @return Option<DocumentDraft>
-     */
-    public function openDraft(): Option
-    {
-        return Option::fromValue($this->draft);
-    }
-
-    /**
      * The open draft under this token, none when the token names no open draft.
      *
      * @return Option<DocumentDraft>
      */
     public function draftWithToken(string $token): Option
     {
-        return $this->openDraft()->filter(static fn (DocumentDraft $draft) => $draft->token === $token);
+        return $this->open_draft->filter(static fn (DocumentDraft $draft) => $draft->token === $token);
     }
 
     public function isBeingEdited(): bool

@@ -35,7 +35,6 @@ final readonly class NotificationService implements NotificationServiceContract
         #[Resolver]
         private NotificationScopeResolver $scope,
 
-
         // ----------[ Dependencies ]----------
 
         private NotificationDelivery $delivery,

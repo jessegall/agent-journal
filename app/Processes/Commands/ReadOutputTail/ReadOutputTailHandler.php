@@ -28,7 +28,6 @@ final readonly class ReadOutputTailHandler implements CommandHandler
         #[Bind('processRunId')]
         private ProcessRunResolver $run,
 
-
         #[Resolver]
         private SegmentRunResolver $segment,
 
@@ -53,7 +52,7 @@ final readonly class ReadOutputTailHandler implements CommandHandler
             $tail['end'],
         );
 
-        EvidenceRead::createMany($run, $command->actor(), [$range], $run->outcomeVersion());
+        EvidenceRead::createMany($run, $command->actor(), [$range], $run->outcome_version);
 
         return new OutputTail(
             'diagnostic output',

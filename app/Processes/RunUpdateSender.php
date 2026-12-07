@@ -29,8 +29,6 @@ final readonly class RunUpdateSender
         #[Resolver]
         private ProcessRunResolver $run,
 
-
-
         // ----------[ Dependencies ]----------
 
         private Dispatcher $events,
@@ -59,7 +57,7 @@ final readonly class RunUpdateSender
     private function send(SegmentRun $segment): void
     {
         $run = $this->run->forAnyoneWithId($segment->process_run_id)->one()->resolve();
-        $position = $segment->newestPosition();
+        $position = $segment->newest_position;
         $result = $segment->currentAssessment();
         $revisionId = $position->map(static fn (ReaderPosition $read) => $read->reader_revision_id);
         $readerRevisionId = $revisionId->getOrElse('');

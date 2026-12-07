@@ -26,7 +26,6 @@ final readonly class InboxRepository implements InboxRepositoryContract
         #[Resolver]
         private InboxResolver $inbox,
 
-
         // ----------[ Dependencies ]----------
 
         private CurrentActor $actors,

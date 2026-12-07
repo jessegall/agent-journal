@@ -14,7 +14,6 @@ use App\Shell\Exceptions\SampleRefused;
 use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Starts the request's approved sample as an evidence-only run and records that the request is capturing it. Before
@@ -31,7 +30,6 @@ final readonly class StartSampleHandler implements CommandHandler
 
         #[Lock]
         private ShellRequestResolver $request,
-
 
         // ----------[ Dependencies ]----------
 

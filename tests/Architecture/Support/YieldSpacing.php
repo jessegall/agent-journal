@@ -10,7 +10,7 @@ use PhpParser\Node\Expr\YieldFrom;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\NodeFinder;
-use PhpParser\ParserFactory;
+use Tests\Support\ScanCache\ParsedTreeCache;
 
 /**
  * Writes a blank line above and below each statement that yields; yields that follow each other stand together.
@@ -23,7 +23,7 @@ final class YieldSpacing
             return $code;
         }
 
-        $statements = new ParserFactory()->createForHostVersion()->parse($code) ?? [];
+        $statements = ParsedTreeCache::raw(self::class, $code);
         $yielding = array_filter(new NodeFinder()->findInstanceOf($statements, Expression::class), self::yields(...));
         $lines = explode("\n", $code);
         $isYieldLine = [];

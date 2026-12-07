@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Documents\Support;
 
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Concerns\RefusesOtherDrafts;
 use Domain\Documents\Data\DraftReference;
 use Domain\Documents\Dtos\DraftTarget;
@@ -31,7 +30,6 @@ final readonly class DraftEditor
 
         #[Lock]
         private DocumentResolver $document,
-
 
         // ----------[ Dependencies ]----------
 

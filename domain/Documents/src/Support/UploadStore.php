@@ -78,7 +78,7 @@ final readonly class UploadStore
     public function seal(string $uploadId): void
     {
         $textUpload = $this->upload->unexpiredWithId($uploadId)->one()->resolve();
-        $body = $textUpload->body();
+        $body = $textUpload->body;
         $textUpload->seal($body);
     }
 
@@ -94,7 +94,7 @@ final readonly class UploadStore
 
         $textUpload = $this->upload->unexpiredWithId($uploadId)->one()->resolve();
 
-        $body = $textUpload->body();
+        $body = $textUpload->body;
 
         return $textUpload->consume($type, $body);
     }

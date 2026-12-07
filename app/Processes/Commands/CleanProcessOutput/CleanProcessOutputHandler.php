@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\CleanProcessOutput;
 
-use App\Resolvers\Processes\SegmentRunResolver;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Data\CleanPreview;
 use App\Processes\Enums\CaptureStatus;
@@ -14,6 +13,7 @@ use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\OutputRecorder;
 use App\Resolvers\Processes\ProcessRunResolver;
+use App\Resolvers\Processes\SegmentRunResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Filesystem\Factory;
 use Illuminate\Support\Collection;
@@ -32,7 +32,6 @@ final readonly class CleanProcessOutputHandler implements CommandHandler
 
         #[Resolver]
         private SegmentRunResolver $segment,
-
 
         // ----------[ Dependencies ]----------
 

@@ -10,6 +10,7 @@ use App\Bus\Routines\UpdateMessage;
 use App\Bus\Routines\UpdateSelection;
 use App\Bus\Routines\UpdateStatus;
 use App\Mcp\Concerns\Linkable;
+use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\BuildsJournalQueries;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\Contracts\Identifiable;
@@ -19,6 +20,7 @@ use App\Support\Eloquent\HasUlidKey;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -86,16 +88,22 @@ final class RoutineUpdate extends Model implements Identifiable, LockingModel, R
         $this->save();
     }
 
-    // ----------[ Getters ]----------
+    // ----------[ Accessors ]----------
 
-    public function message(): UpdateMessage
+    /**
+     * @return Attribute<UpdateMessage, never>
+     */
+    protected function message(): Attribute
     {
-        return new UpdateMessage($this->run_id, $this->message_key);
+        return Accessor::get(fn () => new UpdateMessage($this->run_id, $this->message_key));
     }
 
-    public function updateType(): RoutineType
+    /**
+     * @return Attribute<RoutineType, never>
+     */
+    protected function updateType(): Attribute
     {
-        return new RoutineType($this->method, $this->version);
+        return Accessor::get(fn () => new RoutineType($this->method, $this->version));
     }
 
     // ----------[ Internals ]----------

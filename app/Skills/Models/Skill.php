@@ -142,14 +142,6 @@ final class Skill extends JournalModel implements Numbered, RootModel
     }
 
     /**
-     * The number a new revision of the skill takes.
-     */
-    public function nextRevisionNumber(): int
-    {
-        return (int) $this->revisions()->max('revision') + 1;
-    }
-
-    /**
      * The newest revisions, newest first, at most this many.
      *
      * @return Collection<int, SkillRevision>
@@ -160,6 +152,16 @@ final class Skill extends JournalModel implements Numbered, RootModel
     }
 
     // ----------[ Accessors ]----------
+
+    /**
+     * The number a new revision of the skill takes.
+     *
+     * @return Attribute<int, never>
+     */
+    protected function nextRevisionNumber(): Attribute
+    {
+        return Accessor::get(fn () => (int) $this->revisions()->max('revision') + 1);
+    }
 
     /**
      * @return Attribute<SkillKey, never>

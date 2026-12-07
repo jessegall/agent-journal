@@ -7,6 +7,7 @@ namespace Domain\Documents\Models;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
+use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
@@ -24,6 +25,7 @@ use Domain\Documents\Models\Concerns\Api\TextUploadRelationApi;
 use Domain\Documents\Resources\TextUploadResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use PhpOption\Option;
 
@@ -150,22 +152,6 @@ final class TextUpload extends JournalModel implements ProjectOwned, RootModel
         return $body;
     }
 
-    // ----------[ Getters ]----------
-
-    /**
-     * The whole text received so far, its chunks joined in order.
-     */
-    public function body(): string
-    {
-        $body = '';
-
-        foreach ($this->chunks()->inPositionOrder()->limit($this->next_index)->cursor() as $chunk) {
-            $body .= $chunk->text;
-        }
-
-        return $body;
-    }
-
     /**
      * The text of the chunk at this position, none before it arrived.
      *
@@ -182,6 +168,26 @@ final class TextUpload extends JournalModel implements ProjectOwned, RootModel
     public function asResource(): TextUploadResource
     {
         return TextUploadResource::from($this);
+    }
+
+    // ----------[ Accessors ]----------
+
+    /**
+     * The whole text received so far, its chunks joined in order.
+     *
+     * @return Attribute<string, never>
+     */
+    protected function body(): Attribute
+    {
+        return Accessor::get(function () {
+            $body = '';
+
+            foreach ($this->chunks()->inPositionOrder()->limit($this->next_index)->cursor() as $chunk) {
+                $body .= $chunk->text;
+            }
+
+            return $body;
+        });
     }
 
     // ----------[ Relations ]----------

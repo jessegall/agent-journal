@@ -12,6 +12,7 @@ use App\Bus\Routines\RequestDescription;
 use App\Bus\Routines\RoutineType;
 use App\Bus\Routines\UndoSelection;
 use App\Mcp\Concerns\Linkable;
+use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\BuildsJournalQueries;
 use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\Contracts\LockingModel;
@@ -21,6 +22,7 @@ use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -138,13 +140,6 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel, Ro
 
     // ----------[ Getters ]----------
 
-    public function request(): RequestDescription
-    {
-        $type = new RoutineType($this->request_type, $this->request_version);
-
-        return new RequestDescription($type, $this->input);
-    }
-
     public function inverse(): RequestDescription|null
     {
         if ($this->inverse_type === null || $this->inverse_version === null || $this->inverse_input === null) {
@@ -154,6 +149,20 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel, Ro
         $type = new RoutineType($this->inverse_type, $this->inverse_version);
 
         return new RequestDescription($type, $this->inverse_input);
+    }
+
+    // ----------[ Accessors ]----------
+
+    /**
+     * @return Attribute<RequestDescription, never>
+     */
+    protected function request(): Attribute
+    {
+        return Accessor::get(function () {
+            $type = new RoutineType($this->request_type, $this->request_version);
+
+            return new RequestDescription($type, $this->input);
+        });
     }
 
     // ----------[ Internals ]----------

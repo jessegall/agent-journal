@@ -6,7 +6,6 @@ namespace Domain\Documents\Commands\RecoverDraft;
 
 use App\Bus\Child;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Commands\WriteDraftText\WriteDraftTextCommand;
@@ -33,7 +32,6 @@ final readonly class RecoverDraftHandler extends DocumentCommandHandler
         #[Lock]
         private DocumentResolver $document,
 
-
         // ----------[ Dependencies ]----------
 
         private DraftReader $drafts,
@@ -47,7 +45,7 @@ final readonly class RecoverDraftHandler extends DocumentCommandHandler
     {
         $draft = $this->drafts->requireReadable($command->draftId);
         $document = $this->document->forReferenceWithCurrentRevision($draft->document_id)->resolve();
-        $open = $document->openDraft();
+        $open = $document->open_draft;
 
         if ($open->isDefined()) {
             throw DraftHeld::byOther($open->get()->holderLabel);

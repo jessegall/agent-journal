@@ -88,6 +88,6 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
             $whole,
         ];
 
-        return new RecordEvidenceReadsCommand($run->id, $ranges, $run->outcomeVersion());
+        return new RecordEvidenceReadsCommand($run->id, $ranges, $run->outcome_version);
     }
 }

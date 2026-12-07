@@ -16,7 +16,6 @@ use App\Messages\ShownMessage;
 use App\Resolvers\Messages\MessageResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
 
@@ -36,7 +35,6 @@ final readonly class ReadMessageHandler implements CommandHandler
 
         #[Bind, Lock]
         private MessageResolver $message,
-
 
         // ----------[ Dependencies ]----------
 

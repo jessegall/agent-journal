@@ -42,7 +42,7 @@ final readonly class RecordTaskHistory implements Listener
         $task = $this->task->resolve();
         $actor = $event instanceof TaskStarted ? $event->actor : $this->actors->actor();
 
-        $currentRun = $task->currentRun()->getOrElse(null);
+        $currentRun = $task->current_run->getOrElse(null);
 
         $task->createTaskHistoryEntry($event->historyEntryId,
             $currentRun,

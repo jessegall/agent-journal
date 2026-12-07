@@ -35,7 +35,6 @@ final readonly class SettleSampleHandler implements CommandHandler
         #[Resolver]
         private SegmentRunResolver $segment,
 
-
     ) {}
 
     /**

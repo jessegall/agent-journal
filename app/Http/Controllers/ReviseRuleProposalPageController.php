@@ -23,6 +23,10 @@ final readonly class ReviseRuleProposalPageController
         $declaration = $declarations->readSentFile($form->declaration());
         $revision = $form->expectedRevision();
 
-        return $review->run(new ReviseRuleProposalCommand($proposal, $declaration->proposed, $revision));
+        return $review->run(new ReviseRuleProposalCommand(
+            $proposal,
+            $declaration->proposed,
+            $revision,
+        ));
     }
 }

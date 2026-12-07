@@ -12,10 +12,12 @@ use App\Inboxes\Resources\InboxMemberResource;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageParticipant;
 use App\Support\Concerns\OrdersById;
+use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
@@ -69,16 +71,6 @@ final class InboxMember extends JournalModel
         $member->raise(new InboxJoined($inboxId, $actor));
     }
 
-    // ----------[ Mutations ]----------
-
-    /**
-     * The actor this membership belongs to.
-     */
-    public function actor(): ActorReference
-    {
-        return ActorReference::fromStored($this->actor_type, $this->actor_id);
-    }
-
     /**
      * Detaches the member from its inbox.
      */
@@ -97,6 +89,18 @@ final class InboxMember extends JournalModel
     public function asResource(): InboxMemberResource
     {
         return InboxMemberResource::from($this);
+    }
+
+    // ----------[ Accessors ]----------
+
+    /**
+     * The actor this membership belongs to.
+     *
+     * @return Attribute<ActorReference, never>
+     */
+    protected function actor(): Attribute
+    {
+        return Accessor::get(fn () => ActorReference::fromStored($this->actor_type, $this->actor_id));
     }
 
     // ----------[ Scopes ]----------

@@ -217,7 +217,7 @@ final class RunEventSink implements RunEventsContract
         }
 
         if ($existing->get()->payload->toArray() !== $facts->toArray()) {
-            $next = $this->run->nextEventSequence();
+            $next = $this->run->next_event_sequence;
             $this->run->createProcessEvent($next, ProcessEventFact::conflict($sequence, $facts));
         }
 

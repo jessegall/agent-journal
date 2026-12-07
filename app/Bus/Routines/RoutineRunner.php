@@ -63,7 +63,7 @@ final readonly class RoutineRunner
             return;
         }
 
-        $definition = $this->registry->definition($run->routineType());
+        $definition = $this->registry->definition($run->routine_type);
         $routine = $this->container->make($definition->routine);
         $input = $this->payload->routineInput($definition, $run->input);
 
@@ -172,11 +172,11 @@ final readonly class RoutineRunner
 
     private function apply(RoutineRun $run, object $routine, RoutineUpdate $update): void
     {
-        $definition = $this->registry->updateDefinition($run->routineType(), $update->updateType());
+        $definition = $this->registry->updateDefinition($run->routine_type, $update->update_type);
         $version = $definition->type->version;
         $type = new RoutineType($definition->input, $version);
         $input = $this->payload->decodeInput($type, $update->input);
-        $class = $this->registry->definition($run->routineType())->routine;
+        $class = $this->registry->definition($run->routine_type)->routine;
         $method = $this->reflection->make($class)->method($definition->type->name);
         $start = $method->closureOn($routine);
         $position = new HistoryPosition($run->id, $update->id, 0);

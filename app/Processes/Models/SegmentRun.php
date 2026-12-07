@@ -324,6 +324,36 @@ final class SegmentRun extends JournalModel implements RootModel
         ));
     }
 
+    /**
+     * The position a reader moved last, none before any reader read the segment.
+     *
+     * @return Attribute<Option<ReaderPosition>, never>
+     */
+    protected function newestPosition(): Attribute
+    {
+        return Accessor::get(fn () => Option::fromValue($this->positions()->newestUpdatedFirst()->first()));
+    }
+
+    /**
+     * The live reader's position, none while no live reader reads the segment.
+     *
+     * @return Attribute<Option<ReaderPosition>, never>
+     */
+    protected function livePosition(): Attribute
+    {
+        return Accessor::get(fn () => Option::fromValue($this->positions()->withPurpose(PositionPurpose::Live)->first()));
+    }
+
+    /**
+     * The chunk at the furthest offset, none before any output was captured.
+     *
+     * @return Attribute<Option<OutputChunk>, never>
+     */
+    protected function newestChunk(): Attribute
+    {
+        return Accessor::get(fn () => Option::fromValue($this->chunks()->byOffsetDescending()->first()));
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -363,26 +393,6 @@ final class SegmentRun extends JournalModel implements RootModel
     }
 
     /**
-     * The position a reader moved last, none before any reader read the segment.
-     *
-     * @return Option<ReaderPosition>
-     */
-    public function newestPosition(): Option
-    {
-        return Option::fromValue($this->positions()->newestUpdatedFirst()->first());
-    }
-
-    /**
-     * The live reader's position, none while no live reader reads the segment.
-     *
-     * @return Option<ReaderPosition>
-     */
-    public function livePosition(): Option
-    {
-        return Option::fromValue($this->positions()->withPurpose(PositionPurpose::Live)->first());
-    }
-
-    /**
      * @return HasMany<ReaderPosition, $this>
      */
     public function positions(): HasMany
@@ -396,16 +406,6 @@ final class SegmentRun extends JournalModel implements RootModel
     public function assessments(): HasMany
     {
         return $this->hasMany(OutputAssessment::class);
-    }
-
-    /**
-     * The chunk at the furthest offset, none before any output was captured.
-     *
-     * @return Option<OutputChunk>
-     */
-    public function newestChunk(): Option
-    {
-        return Option::fromValue($this->chunks()->byOffsetDescending()->first());
     }
 
     /**

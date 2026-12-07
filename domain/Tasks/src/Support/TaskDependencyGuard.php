@@ -8,12 +8,12 @@ use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\Enums\AccessType;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Exceptions\TaskDependencyRefused;
+use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
-use Domain\Tasks\Resolvers\TaskResolver;
 use Domain\Tasks\Resolvers\TaskDependencyResolver;
+use Domain\Tasks\Resolvers\TaskResolver;
 
 /**
  * The rules every change of a wait follows, whether one wait changes or several at once, and the walk that refuses a
@@ -28,7 +28,7 @@ final readonly class TaskDependencyGuard
         // ----------[ Resolvers ]----------
 
         #[Resolver]
-        private TaskDependencyResolver $wait,
+        private TaskDependencyResolver $dependency,
 
         // ----------[ Dependencies ]----------
 
@@ -88,10 +88,26 @@ final readonly class TaskDependencyGuard
             throw TaskDependencyRefused::dependentEnded($dependent->number, $dependent->status->value);
         }
 
-        return $dependent->waitOn($prerequisiteId)->getOrCall(fn () => throw TaskDependencyRefused::noWait(
-            $dependent->number,
-            TaskResolver::option($prerequisiteId)->resolve()->map(static fn (Task $task) => $task->number)->getOrElse(0),
-        ));
+        $wait = $dependent->waitOn($prerequisiteId);
+
+        if ($wait->isEmpty()) {
+            throw TaskDependencyRefused::noWait($dependent->number, self::numberOf($prerequisiteId));
+        }
+
+        return $wait->get();
+    }
+
+    /**
+     * The number of the task with this id; zero when there is no such task.
+     */
+    private static function numberOf(string $taskId): int
+    {
+        return TaskResolver::option($taskId)->resolve()->map(self::taskNumber(...))->getOrElse(0);
+    }
+
+    private static function taskNumber(Task $task): int
+    {
+        return $task->number;
     }
 
     /**
@@ -103,7 +119,7 @@ final readonly class TaskDependencyGuard
         $lastShown = [$prerequisite->id];
 
         while ($lastShown !== []) {
-            $prerequisiteIds = $this->wait->prerequisiteIdsFor($lastShown, self::MOST_TASKS_WALKED)->resolve();
+            $prerequisiteIds = $this->dependency->prerequisiteIdsFor($lastShown, self::MOST_TASKS_WALKED)->resolve();
             $next = $this->notSeenYet($prerequisiteIds, $seen);
 
             $this->assertNotCycling($dependent, $prerequisite, $next);

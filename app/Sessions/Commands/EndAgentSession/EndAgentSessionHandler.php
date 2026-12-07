@@ -89,6 +89,6 @@ final readonly class EndAgentSessionHandler implements CommandHandler
             return None::create();
         }
 
-        return Option::fromValue($session->switch?->options());
+        return Option::fromValue($session->switch?->options);
     }
 }

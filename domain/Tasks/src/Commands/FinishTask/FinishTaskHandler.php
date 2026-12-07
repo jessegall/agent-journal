@@ -36,7 +36,7 @@ final readonly class FinishTaskHandler extends TaskCommandHandler
             throw TaskChangedSinceRead::now($task->number, $task->status, $task->run_number);
         }
 
-        $run = $task->currentRun();
+        $run = $task->current_run;
 
         $this->facts->holdUntilReturn(fn () => self::finishWithRun($command, $task, $run));
     }

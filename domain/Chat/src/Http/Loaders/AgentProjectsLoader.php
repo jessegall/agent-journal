@@ -30,7 +30,6 @@ final readonly class AgentProjectsLoader
         #[Resolver]
         private AgentSessionResolver $session,
 
-
         // ----------[ Dependencies ]----------
 
         private ProjectChoicesResolver $choices,

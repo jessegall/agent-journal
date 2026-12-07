@@ -13,7 +13,9 @@ use App\States\Contracts\Events\Event;
 use App\States\Decisions\ContextLine;
 use App\States\Decisions\MessageLine;
 use App\States\Decisions\StateReplyDecision;
+use App\Support\Data\RecordIdentity;
 use App\Support\Reflection\Reflector;
+use Illuminate\Database\Eloquent\Model;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -29,7 +31,8 @@ use Tests\Support\ScanCache\ParsedFile;
 /**
  * A command handler's result matches its command's declared result: a returned command answers by its own result,
  * a HandlerResult by the value it carries, and no protocol part, such as an AfterCommit or a decision, stands in the
- * business slot. A void command may discard what it returns. Types are read from what the code declares.
+ * business slot; a record answers a declared RecordIdentity, which the bus makes of it. A void command may discard what
+ * it returns. Types are read from what the code declares.
  *
  * @implements DependentFileScan<array{line: int, message: string}>
  */
@@ -60,7 +63,7 @@ final readonly class HandlerReplyTypeScan implements DependentFileScan
 
     public function key(): string
     {
-        return 'handler-answer-types-5';
+        return 'handler-answer-types-6';
     }
 
     /**
@@ -258,8 +261,9 @@ final readonly class HandlerReplyTypeScan implements DependentFileScan
         foreach ($declared as $allowed) {
             $isSame = strtolower($type) === strtolower($allowed);
             $isBool = in_array($type, ['bool'], true) && in_array($allowed, ['true', 'false'], true);
+            $isRecord = self::isA($type, Model::class) && self::isA($allowed, RecordIdentity::class);
 
-            if ($isSame || $isBool || self::isA($type, $allowed)) {
+            if ($isSame || $isBool || $isRecord || self::isA($type, $allowed)) {
                 return true;
             }
         }

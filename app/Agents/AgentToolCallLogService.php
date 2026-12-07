@@ -33,7 +33,7 @@ final readonly class AgentToolCallLogService
         $record = AgentResolver::one($agent->id)->resolve();
         $record->createAgentToolCall($call);
 
-        foreach ($record->toolCallsPastLimit() as $older) {
+        foreach ($record->tool_calls_past_limit as $older) {
             $record->deleteAgentToolCall($older->id);
         }
 

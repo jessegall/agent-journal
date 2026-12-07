@@ -111,8 +111,8 @@ final readonly class RoutineHistory
 
         if ($update->status === UpdateStatus::Settled) {
             if ($update->outcome_tag !== $tag || $update->reply !== $reply || $update->failure_code !== $code) {
-                $expected = new RequestDescription($update->updateType(), ['tag' => $update->outcome_tag?->value]);
-                $actual = new RequestDescription($update->updateType(), ['tag' => $tag->value]);
+                $expected = new RequestDescription($update->update_type, ['tag' => $update->outcome_tag?->value]);
+                $actual = new RequestDescription($update->update_type, ['tag' => $tag->value]);
 
                 throw RoutineHistoryMismatch::at($position, $expected, $actual);
             }
@@ -165,7 +165,7 @@ final readonly class RoutineHistory
         }
 
         $entry = $found->get();
-        $expected = $entry->request();
+        $expected = $entry->request;
 
         if ($entry->position !== $position->position || $expected->fields() !== $request->fields()) {
             throw RoutineHistoryMismatch::at($position, $expected, $request);
@@ -179,7 +179,7 @@ final readonly class RoutineHistory
         $tail = $this->read($position);
 
         if ($tail->isDefined()) {
-            throw RoutineHistoryMismatch::at($position, $tail->get()->request(), null);
+            throw RoutineHistoryMismatch::at($position, $tail->get()->request, null);
         }
     }
 

@@ -130,7 +130,7 @@ final class TaskHistoryEntry extends JournalModel
         $this->from_state = $fromStatus;
         $this->to_state = $task->status;
         $this->text = $text;
-        $this->sequence = $task->nextHistorySequence();
+        $this->sequence = $task->next_history_sequence;
 
         $this->id = $id;
     }

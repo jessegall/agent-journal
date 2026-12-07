@@ -35,7 +35,6 @@ final readonly class NotificationFeed
         #[Resolver]
         private NotificationScopeResolver $scope,
 
-
         // ----------[ Dependencies ]----------
 
         private NotificationScopeKeyFactory $scopes,

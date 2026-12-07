@@ -36,7 +36,6 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
         #[Resolver]
         private SegmentRunResolver $run,
 
-
         // ----------[ Dependencies ]----------
 
         private ProcessOutputAccess $outputs,
@@ -79,7 +78,7 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
     private function evidenceReadOf(ProcessRun $run, Collection $segments): RecordEvidenceReadsCommand
     {
         $envelopes = array_values($segments->map($this->messageOf(...))->all());
-        $shown = $run->outcomeVersion();
+        $shown = $run->outcome_version;
 
         return new RecordEvidenceReadsCommand($run->id, $envelopes, $shown);
     }

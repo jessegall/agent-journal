@@ -13,9 +13,9 @@ use App\Projects\Exceptions\ProjectFolderReceiptMissing;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Project\Routines\ProjectCommandService;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Resolvers\Projects\ProjectResolver;
-use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Models\SessionProject;
 use App\Support\Resolver\Attributes\Resolver;
 
@@ -29,12 +29,11 @@ final readonly class ProjectService
 
         // ----------[ Resolvers ]----------
 
-
         #[Resolver]
         private ProjectFolderResolver $folder,
 
         #[Resolver]
-        private ProjectResolver $projectResolver,
+        private ProjectResolver $project,
 
         // ----------[ Dependencies ]----------
 
@@ -144,7 +143,7 @@ final readonly class ProjectService
     {
         $missing = ProjectFolderRefused::unknownExport($folder->export_id);
         $export = $this->exports->find($folder->export_id)->getOrThrow($missing);
-        $containerFolder = $this->projectResolver->one($record->project_id)->resolve()->container_folder;
+        $containerFolder = $this->project->one($record->project_id)->resolve()->container_folder;
 
         return new ProjectMountConfiguration(
             $record->project_id,

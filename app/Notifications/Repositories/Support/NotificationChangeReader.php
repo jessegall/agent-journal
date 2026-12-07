@@ -33,8 +33,6 @@ final readonly class NotificationChangeReader
         #[Resolver]
         private NotificationScopeResolver $scope,
 
-
-
         // ----------[ Dependencies ]----------
 
         private NotificationScopeKeyFactory $scopes,
@@ -74,7 +72,7 @@ final readonly class NotificationChangeReader
             return false;
         }
 
-        return $scope->oldestChangeVersion()
+        return $scope->oldest_change_version
             ->map(fn (int $oldest) => $oldest > $afterVersion + 1)
             ->getOrElse(true);
     }

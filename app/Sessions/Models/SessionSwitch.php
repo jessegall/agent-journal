@@ -13,10 +13,12 @@ use App\Sessions\Contracts\SessionRecord;
 use App\Sessions\Dtos\SessionOptions;
 use App\Sessions\Events\SessionSwitchRemembered;
 use App\Sessions\Resources\SessionSwitchResource;
+use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\JournalModel;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
@@ -72,19 +74,21 @@ final class SessionSwitch extends JournalModel implements SessionRecord
         $this->raise(new SessionSwitchRemembered($this->session_id));
     }
 
-    // ----------[ Getters ]----------
-
-    /**
-     * What the session's successor runs on.
-     */
-    public function options(): SessionOptions
-    {
-        return new SessionOptions($this->driver, $this->account_id, $this->model, $this->effort);
-    }
-
     public function asResource(): SessionSwitchResource
     {
         return SessionSwitchResource::from($this);
+    }
+
+    // ----------[ Accessors ]----------
+
+    /**
+     * What the session's successor runs on.
+     *
+     * @return Attribute<SessionOptions, never>
+     */
+    protected function options(): Attribute
+    {
+        return Accessor::get(fn () => new SessionOptions($this->driver, $this->account_id, $this->model, $this->effort));
     }
 
     // ----------[ Scopes ]----------

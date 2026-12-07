@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\DockRestart;
 
 use App\Actors\ActorReference;
-use App\Agents\Models\AgentRestart;
+use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
 use App\Resolvers\Agents\AgentResolver;
-use App\Agents\Models\Agent;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\DockSource\DockSourceCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
@@ -20,10 +19,6 @@ use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Support\ChatCatalogue;
 use Generator;
 
-/**
- * Docks the restart in the chat of whoever asked it with the agent, and records its chat mark in the same transaction,
- * so the chat never shows one without the other; with no such chat nothing is shown.
- */
 // ----------[ Scopes ]----------
 
 #[Scoped(Agent::class, [new PredicateScope('holdingRestart', new Bind('restartId'))])]
@@ -31,6 +26,11 @@ use Generator;
 // ----------[ Attributes ]----------
 
 #[Atomic]
+
+/**
+ * Docks the restart in the chat of whoever asked it with the agent, and records its chat mark in the same transaction,
+ * so the chat never shows one without the other; with no such chat nothing is shown.
+ */
 final readonly class DockRestartHandler extends ChatCommandHandler
 {
     /**
