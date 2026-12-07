@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @property string $id
  * @property string $project_id
+ * @property-read Project $project
  * @property string $actor_type
  * @property string $actor_id
  * @property string $host_machine_name

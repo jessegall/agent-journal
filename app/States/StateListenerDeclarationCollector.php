@@ -31,7 +31,7 @@ final readonly class StateListenerDeclarationCollector
         $declarations = [];
 
         foreach ($types->types() as $type) {
-            $this->addDeclarations($type, $methods, $declarations);
+            $declarations = array_replace($declarations, $this->declarationsOf($type, $methods));
         }
 
         return new StateEventRegistry(array_values($declarations));
@@ -78,9 +78,10 @@ final readonly class StateListenerDeclarationCollector
         return $this->ownership->eventsOf($received);
     }
 
-    /** @param array<string, StateEventDeclaration> $declarations */
-    private function addDeclarations(RegisteredStateType $type, StateMethodRegistry $methods, array &$declarations): void
+    /** @return array<string, StateEventDeclaration> */
+    private function declarationsOf(RegisteredStateType $type, StateMethodRegistry $methods): array
     {
+        $declarations = [];
         $receivers = [
             $type->stateClass,
             ...$this->behaviours->of($type->stateClass),
@@ -95,5 +96,7 @@ final readonly class StateListenerDeclarationCollector
                 }
             }
         }
+
+        return $declarations;
     }
 }

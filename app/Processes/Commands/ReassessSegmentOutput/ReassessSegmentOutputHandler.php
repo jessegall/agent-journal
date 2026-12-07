@@ -9,12 +9,14 @@ use App\Processes\Dtos\ApprovedPair;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\RunMode;
 use App\Processes\Exceptions\ReplayRefused;
+use App\Processes\Models\ResultReceipt;
 use App\Processes\Models\SegmentRun;
 use App\Processes\SegmentAssessor;
 use App\Resolvers\Processes\SegmentRunResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use PhpOption\Option;
 
 /**
  * Replays only a finished normal segment whose operation's contract is still the one it ran under, so a repaired reader
@@ -39,9 +41,11 @@ final readonly class ReassessSegmentOutputHandler implements CommandHandler
     ) {}
 
     /**
+     * @return Option<ResultReceipt>
+     *
      * @throws ReplayRefused
      */
-    public function handle(ReassessSegmentOutputCommand $command): string
+    public function handle(ReassessSegmentOutputCommand $command): Option
     {
         $segment = $this->segmentRun->resolve();
         $this->assertReplayable($segment);
@@ -70,7 +74,8 @@ final readonly class ReassessSegmentOutputHandler implements CommandHandler
 
         $previous = $found->get();
 
-        $assessedUnder = $previous->ruleRevision()->firstOrFail()->payload->contracts;
+        $previous->assertHasRuleRevision();
+        $assessedUnder = $previous->ruleRevision->payload->contracts;
 
         if ($assessedUnder === [] || $assessedUnder[0]->digest() !== $pair->contract->digest()) {
             throw ReplayRefused::contractChanged($segment->id);

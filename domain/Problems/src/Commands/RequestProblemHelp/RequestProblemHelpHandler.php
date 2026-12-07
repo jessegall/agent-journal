@@ -17,6 +17,7 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Problems\Commands\Support\ProblemCommandHandler;
 use Domain\Problems\Data\ProblemHelpAddress;
+use Domain\Problems\Dtos\ProblemRecipient;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Resolvers\ProblemResolver;
 use Domain\Problems\Support\ProblemHelp;
@@ -53,44 +54,60 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
      */
     public function handle(RequestProblemHelpCommand $command): Generator
     {
-        $this->handoff->assertAvailable();
-
-        $key = $this->keys->requireFor(RequestProblemHelpCommand::class);
+        $key = $this->handoffKey();
 
         $problem = $this->problem->resolve();
 
         $handedTo = $problem->handoffInboxFor($key, $command->problem->version);
 
         if ($handedTo !== null) {
-            $url = $this->handoff->authorizedUrl($handedTo);
-
-            return ProblemHelpAddress::from(['url' => $url]);
+            return $this->addressOf($handedTo);
         }
 
-        return yield from $this->handOff($command, $problem, $key);
-    }
-
-    /** @return Generator<int, OpenInboxCommand|SendMessageCommand|LinkRecordsCommand, mixed, ProblemHelpAddress> */
-    private function handOff(RequestProblemHelpCommand $command, Problem $problem, string $key): Generator
-    {
-        $problem->assertCurrent($command->problem->version);
-        $recipient = $this->help->recipient($command->recipient);
+        $recipient = $this->handoffRecipient($command, $problem);
 
         $inbox = yield from Child::result(new OpenInboxCommand([$command->actor(), $recipient->actor]));
 
-        $inboxId = $inbox->id;
-
-        $problem->handOff($recipient->actor, $inboxId, $key);
-        $text = $this->help->text($problem, $command->note);
-
-        $message = yield from Child::result(new SendMessageCommand($inboxId, $text));
+        $text = $this->recordHandoff($problem, $command, $recipient, $inbox->id, $key);
+        $message = yield from Child::result(new SendMessageCommand($inbox->id, $text));
         yield new LinkRecordsCommand(
             new RecordIdentity(Problem::linkType(), $problem->id),
             $message,
         );
 
+        return $this->addressOf($inbox->id);
+    }
+
+    private function handoffKey(): string
+    {
+        $this->handoff->assertAvailable();
+
+        return $this->keys->requireFor(RequestProblemHelpCommand::class);
+    }
+
+    private function addressOf(string $inboxId): ProblemHelpAddress
+    {
         $url = $this->handoff->authorizedUrl($inboxId);
 
-        return ProblemHelpAddress::from(['url' => $url]);
+        return ProblemHelpAddress::at($url);
+    }
+
+    private function handoffRecipient(RequestProblemHelpCommand $command, Problem $problem): ProblemRecipient
+    {
+        $problem->assertCurrent($command->problem->version);
+
+        return $this->help->recipient($command->recipient);
+    }
+
+    private function recordHandoff(
+        Problem $problem,
+        RequestProblemHelpCommand $command,
+        ProblemRecipient $recipient,
+        string $inboxId,
+        string $key,
+    ): string {
+        $problem->handOff($recipient->actor, $inboxId, $key);
+
+        return $this->help->text($problem, $command->note);
     }
 }

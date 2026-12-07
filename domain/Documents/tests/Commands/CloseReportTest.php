@@ -22,6 +22,7 @@ use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\Report;
 use Domain\Documents\Tests\TestCase;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestId;
@@ -73,6 +74,11 @@ final class CloseReportTest extends TestCase
         Ship it.
 
         TEXT, TestProjectFactory::local()->id));
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 
     public function test_an_agent_settles_only_the_reports_it_created(): void

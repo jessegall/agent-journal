@@ -131,17 +131,17 @@ final readonly class ProveReaderHandler implements CommandHandler
         $classification = $this->rule->forRule($proposal->project, $rule)->optional()->resolve();
         $inForce = $classification->map(self::activeRevisionOf(...))->getOrElse(0);
 
-        $id = $proof->id;
+        $proofId = $proof->id;
         $readerId = $reader->id;
 
         $approval = new OwnerApproval(
             $proposal->current_revision,
             $inForce,
-            [ReaderApproval::from(['reader_revision_id' => $readerId, 'proof_id' => $id])],
+            [ReaderApproval::from(['reader_revision_id' => $readerId, 'proof_id' => $proofId])],
             'Proven on the agent\'s own runs of a command already allowed.',
         );
 
-        return new ApproveProvenReaderCommand($request->id, $readerId, $id, $approval);
+        return new ApproveProvenReaderCommand($request->id, $readerId, $proofId, $approval);
     }
 
     private function readerForProof(ShellRequest $request): ReaderRevision

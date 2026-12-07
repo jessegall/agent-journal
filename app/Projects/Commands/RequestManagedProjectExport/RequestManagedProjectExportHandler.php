@@ -18,6 +18,6 @@ final readonly class RequestManagedProjectExportHandler implements CommandHandle
 
         $this->exports->requestManaged($exportId);
 
-        return ExportKey::from(['key' => $exportId]);
+        return ExportKey::of($exportId);
     }
 }

@@ -26,7 +26,7 @@ final readonly class RefuseRuleProposalHandler implements CommandHandler
 
         $proposal->markRefused();
 
-        $request = $proposal->lockedShellRequest;
+        $request = $proposal->shellRequest;
 
         if ($request !== null) {
             $request->markRefused();

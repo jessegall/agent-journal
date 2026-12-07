@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Docker\Fixtures;
 
 use App\Docker\Concerns\NamesItsDockerfile;
+use App\Drivers\Concerns\ChecksOfferedSettings;
 use App\Drivers\Concerns\RunsInContainers;
 use App\Drivers\Contracts\ContainerDriver;
 use App\Drivers\DriverKey;
@@ -19,6 +20,7 @@ use App\Drivers\Enums\SignInCodeDirection;
  */
 final readonly class TestDriver implements ContainerDriver
 {
+    use ChecksOfferedSettings;
     use NamesItsDockerfile;
     use RunsInContainers;
 

@@ -6,7 +6,8 @@ namespace App\Processes\Data;
 
 use Spatie\LaravelData\Data;
 
-final class SegmentText extends Data
+/** The provisional reading of a running segment’s committed output. */
+final class LiveSegmentInterpretation extends Data
 {
     public function __construct(public readonly string $text) {}
 }

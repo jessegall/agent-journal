@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Data\Flows;
 
-use Domain\Scripts\Enums\FlowNodeType;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\Instruction;
+use Domain\Scripts\Dtos\FlowPaths;
+use Domain\Scripts\Enums\FlowNodeType;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -45,18 +46,12 @@ final class FlowGraphData extends Data
 
     public static function fromCompiled(CompiledScript $compiled): self
     {
-        $nodes = [];
-        $edges = [];
+        $handlerPaths = self::handlerPaths($compiled);
+        $paths = self::withInstructionPaths($compiled, $handlerPaths);
+        $placed = self::placed($paths->nodes, $paths->edges);
+        $mermaid = self::mermaid($placed, $paths->edges);
 
-        self::addHandlerPaths($compiled, $nodes, $edges);
-
-        self::addInstructionPaths($compiled, $nodes, $edges);
-
-        $placed = self::placed($nodes, $edges);
-
-        $mermaid = self::mermaid($placed, $edges);
-
-        return new self($placed, $edges, $mermaid);
+        return new self($placed, $paths->edges, $mermaid);
     }
 
     /**
@@ -141,12 +136,11 @@ final class FlowGraphData extends Data
         return (string) preg_replace('/[^A-Za-z0-9_]/', '_', $id);
     }
 
-    /**
-     * @param  array<string, FlowNodeData>  $nodes
-     * @param  list<FlowEdgeData>  $edges
-     */
-    private static function addHandlerPaths(CompiledScript $compiled, array &$nodes, array &$edges): void
+    private static function handlerPaths(CompiledScript $compiled): FlowPaths
     {
+        $nodes = [];
+        $edges = [];
+
         foreach ($compiled->handlers as $trigger => $handler) {
             $nodes[$trigger] = new FlowNodeData($trigger, "ON {$trigger}", FlowNodeType::Trigger, null);
             $edges[] = new FlowEdgeData($trigger, $handler->entry, 'start');
@@ -180,14 +174,15 @@ final class FlowGraphData extends Data
                 new FlowEdgeData($returnToActor, 'held', 'unchanged three times'),
             );
         }
+
+        return new FlowPaths($nodes, $edges);
     }
 
-    /**
-     * @param  array<string, FlowNodeData>  $nodes
-     * @param  list<FlowEdgeData>  $edges
-     */
-    private static function addInstructionPaths(CompiledScript $compiled, array &$nodes, array &$edges): void
+    private static function withInstructionPaths(CompiledScript $compiled, FlowPaths $paths): FlowPaths
     {
+        $nodes = $paths->nodes;
+        $edges = $paths->edges;
+
         foreach ($compiled->instructions as $id => $instruction) {
             $nodes[$id] = new FlowNodeData(
                 $id,
@@ -201,5 +196,7 @@ final class FlowGraphData extends Data
                 $nodes[$next] ??= new FlowNodeData($next, $next, FlowNodeType::Terminal, null);
             }
         }
+
+        return new FlowPaths($nodes, $edges);
     }
 }

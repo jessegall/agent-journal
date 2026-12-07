@@ -10,11 +10,11 @@ use App\Domains\Contracts\DomainAvailability;
 use App\Drivers\Hooks\NativeHookObservation;
 use App\States\Contracts\Events\Event;
 use App\States\Inputs\Contracts\HookHandler;
+use App\States\ScriptEventCatalogue;
 use App\Support\CommandRegistry;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedProperty;
-use App\States\ScriptEventCatalogue;
 
 final readonly class ScriptCatalogue
 {
@@ -120,7 +120,7 @@ final readonly class ScriptCatalogue
         $groups = [];
 
         foreach ($this->events() as $event) {
-            $this->addEventGroups($event, $groups);
+            $groups = array_replace($groups, $this->eventGroupsOf($event));
         }
 
         ksort($groups);
@@ -226,10 +226,11 @@ final readonly class ScriptCatalogue
 
     /**
      * @param  class-string<Event>  $event
-     * @param  array<string, class-string<Event>>  $groups
+     * @return array<string, class-string<Event>>
      */
-    private function addEventGroups(string $event, array &$groups): void
+    private function eventGroupsOf(string $event): array
     {
+        $groups = [];
         $type = $this->reflectors->make($event);
 
         foreach ($type->interfaces() as $interface) {
@@ -243,6 +244,8 @@ final readonly class ScriptCatalogue
                 $groups[self::nameOf($group)] = $group;
             }
         }
+
+        return $groups;
     }
 
     /**

@@ -259,20 +259,14 @@ final class SpawnedProcess
         ];
 
         while ($streams !== [] && ! $stop->isRequested()) {
-            $read = array_values($streams);
-            $write = null;
-            $except = null;
-            $ready = stream_select($read, $write, $except, 1);
+            $ready = self::waitForOutput($streams);
 
             if ($ready === false) {
                 break;
             }
 
             foreach ($streams as $descriptor => $stream) {
-                $bytes = fread($stream, 1_048_576);
-                $gathered[$descriptor] .= $bytes === false ? '' : $bytes;
-                $atLeast = $ready === 0 || feof($stream) ? 1 : self::EXCERPT_BYTE_LIMIT;
-                $gathered = self::emitted($gathered, $descriptor, $atLeast, $onOutput);
+                $gathered = self::readOutput($stream, $descriptor, $gathered, $ready, $onOutput);
 
                 if (feof($stream)) {
                     fclose($stream);
@@ -284,17 +278,53 @@ final class SpawnedProcess
 
             if ($deadline !== null && $streams !== [] && microtime(true) > $deadline) {
                 array_map(fclose(...), $streams);
-                $gathered = self::emitted($gathered, 1, 1, $onOutput);
-                $gathered = self::emitted($gathered, 2, 1, $onOutput);
-
-                return false;
+                break;
             }
         }
 
-        $gathered = self::emitted($gathered, 1, 1, $onOutput);
-        $gathered = self::emitted($gathered, 2, 1, $onOutput);
+        self::flushOutput($gathered, $onOutput);
 
         return $streams === [];
+    }
+
+    /** @param array<int, resource> $streams */
+    private static function waitForOutput(array $streams): int|false
+    {
+        $read = array_values($streams);
+        $write = null;
+        $except = null;
+
+        return stream_select($read, $write, $except, 1);
+    }
+
+    /**
+     * @param  resource  $stream
+     * @param  array<int, string>  $gathered
+     * @param  callable(OutputStream, string): void  $onOutput
+     * @return array<int, string>
+     */
+    private static function readOutput(
+        mixed $stream,
+        int $descriptor,
+        array $gathered,
+        int $ready,
+        callable $onOutput,
+    ): array {
+        $bytes = fread($stream, 1_048_576);
+        $gathered[$descriptor] .= $bytes === false ? '' : $bytes;
+        $atLeast = $ready === 0 || feof($stream) ? 1 : self::EXCERPT_BYTE_LIMIT;
+
+        return self::emitted($gathered, $descriptor, $atLeast, $onOutput);
+    }
+
+    /**
+     * @param  array<int, string>  $gathered
+     * @param  callable(OutputStream, string): void  $onOutput
+     */
+    private static function flushOutput(array $gathered, callable $onOutput): void
+    {
+        self::emitted($gathered, 1, 1, $onOutput);
+        self::emitted($gathered, 2, 1, $onOutput);
     }
 
     /** @return array<int, resource> */

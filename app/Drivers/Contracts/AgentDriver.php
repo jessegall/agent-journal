@@ -69,6 +69,10 @@ interface AgentDriver
      */
     public function efforts(): array;
 
+    public function assertOffersModel(string $model): void;
+
+    public function assertOffersEffort(string $effort): void;
+
     /**
      * The effort an agent starts at when none is chosen.
      */

@@ -49,7 +49,7 @@ final readonly class SkillCatalogue implements SkillRepository
     ): self {
         $skillsByKey = self::shippedSkills($registry, $container, $renderer, $conditions);
 
-        self::addStoredSkills($skillsByKey, $stored, $renderer);
+        $skillsByKey = self::withStoredSkills($skillsByKey, $stored, $renderer);
 
         return new self($skillsByKey);
     }
@@ -110,12 +110,15 @@ final readonly class SkillCatalogue implements SkillRepository
         return $skillsByKey;
     }
 
-    /** @param array<string, SkillEntry> $byKey */
-    private static function addStoredSkills(
-        array &$byKey,
+    /**
+     * @param  array<string, SkillEntry>  $byKey
+     * @return array<string, SkillEntry>
+     */
+    private static function withStoredSkills(
+        array $byKey,
         StoredSkillsResolver $stored,
         CanonicalRenderer $renderer,
-    ): void {
+    ): array {
         $storedOwner = SkillOwner::stored();
 
         foreach ($stored->resolve() as $storedSkill) {
@@ -139,5 +142,7 @@ final readonly class SkillCatalogue implements SkillRepository
                 false,
             );
         }
+
+        return $byKey;
     }
 }

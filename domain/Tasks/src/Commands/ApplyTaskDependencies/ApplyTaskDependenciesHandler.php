@@ -49,7 +49,7 @@ final readonly class ApplyTaskDependenciesHandler extends TaskCommandHandler
 
         $version = $this->version->current($taskIds);
 
-        return GraphVersion::from(['version' => $version]);
+        return GraphVersion::of($version);
     }
 
     /**

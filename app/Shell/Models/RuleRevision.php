@@ -25,7 +25,6 @@ use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\LaravelData\DataCollection;
@@ -154,9 +153,7 @@ final class RuleRevision extends JournalModel implements ProjectOwned
     /** @phpstan-assert !null $this->proposalRevision */
     public function assertHasProposalRevision(): void
     {
-        if ($this->proposalRevision === null) {
-            throw new ModelNotFoundException()->setModel(RuleProposalRevision::class);
-        }
+        $this->assertRelatedRecord('proposalRevision', RuleProposalRevision::class);
     }
 
     /**

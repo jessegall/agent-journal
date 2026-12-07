@@ -13,16 +13,14 @@ use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\DriverService;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Agents\Scopes\LiveAgentSessionScope;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
-use PhpOption\Option;
 
 // ----------[ Scopes ]----------
 
-#[Scoped(AgentSession::class, new PredicateScope('liveForAgent', new Bind('agentId')))]
+#[Scoped(AgentSession::class, LiveAgentSessionScope::class)]
 
 // ----------[ Attributes ]----------
 
@@ -31,13 +29,13 @@ use PhpOption\Option;
 final readonly class ChangeAgentEffortHandler implements CommandHandler
 {
     /**
-     * @param  AgentSessionResolver<Option<AgentSession>>  $session
+     * @param  AgentSessionResolver<AgentSession>  $session
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind]
+        #[Bind]
         private AgentSessionResolver $session,
 
         // ----------[ Dependencies ]----------
@@ -56,11 +54,13 @@ final readonly class ChangeAgentEffortHandler implements CommandHandler
      */
     public function handle(ChangeAgentEffortCommand $command): Generator
     {
-        $session = $this->sessionFor($command);
+        $session = $this->session->resolve();
 
         $effort = $command->effort;
 
-        $this->assertEffortOffered($session, $effort);
+        $driver = $this->drivers->get($session->driver_key);
+        $driver->assertChangeableByJournal();
+        $driver->assertOffersEffort($effort);
 
         if ($session->effort === $effort) {
             return;
@@ -69,28 +69,5 @@ final readonly class ChangeAgentEffortHandler implements CommandHandler
         $session->changeRunSettings($session->model, $effort);
 
         yield new RestartAgentCommand($session->agent_id, [RestartSetting::Effort]);
-    }
-
-    private function sessionFor(ChangeAgentEffortCommand $command): AgentSession
-    {
-        $live = $this->session->resolve();
-
-        if ($live->isEmpty()) {
-            throw SessionSettingRefused::sessionEnded($command->sessionId);
-        }
-
-        return $live->get();
-    }
-
-    private function assertEffortOffered(AgentSession $session, string $effort): void
-    {
-        $driver = $this->drivers->get($session->driver_key);
-        $driver->assertChangeableByJournal();
-
-        $offered = $driver->efforts();
-
-        if (! in_array($effort, $offered, true)) {
-            throw SessionSettingRefused::notOffered('effort', $effort, $driver->label());
-        }
     }
 }

@@ -18,12 +18,12 @@ use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Projects\Commands\CancelProjectExportAttempt\CancelProjectExportAttemptCommand;
 use App\Projects\Commands\ConfirmProjectExportAttempt\ConfirmProjectExportAttemptCommand;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
+use App\Projects\Data\ConfirmedProjectExport;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Sessions\Models\SessionToken;
 use App\Skills\Commands\RefreshSkills\RefreshSkillsCommand;
-use App\Support\Data\RecordIdentity;
 use Closure;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Sleep;
@@ -221,8 +221,7 @@ final class FolderReportScriptTest extends TestCase
 
         $terminal = $this->terminalAfter(function (string $attempt) use ($folder): void {
             $linked = $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attempt))->get();
-            $this->assertInstanceOf(RecordIdentity::class, $linked);
-            $this->assertSame($folder->project_id, $linked->id);
+            $this->assertEquals(ConfirmedProjectExport::linked($folder->project_id), $linked);
         });
 
         $this->assertSame(0, $terminal->getExitCode(), $terminal->getErrorOutput());

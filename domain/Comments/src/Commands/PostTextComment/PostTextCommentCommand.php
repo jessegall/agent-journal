@@ -15,7 +15,7 @@ use Domain\Comments\Support\Text\Dtos\TextRange;
  * Leaves a comment about an exact place in one version of a record's text. The submission key makes a retry return
  * the first comment instead of a second one.
  *
- * @extends CommentCommand<RecordIdentity> the comment's id
+ * @extends CommentCommand<RecordIdentity> the comment's identity
  */
 #[Authorize(CommentPolicy::class, AccessType::Create)]
 final readonly class PostTextCommentCommand extends CommentCommand

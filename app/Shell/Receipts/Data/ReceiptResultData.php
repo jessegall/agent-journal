@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shell\Receipts\Data;
 
 use App\Support\PlainValue;
+use PhpOption\Option;
 use Spatie\LaravelData\Data;
 
 /**
@@ -20,7 +21,8 @@ final class ReceiptResultData extends Data
 
     public static function of(mixed $reply): self
     {
-        $value = PlainValue::of($reply);
+        $answer = $reply instanceof Option ? $reply->getOrElse(null) : $reply;
+        $value = PlainValue::of($answer);
         $serialized = serialize($reply);
 
         return new self($value, base64_encode($serialized));

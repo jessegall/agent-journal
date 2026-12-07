@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support;
 
-use Domain\Scripts\Enums\DiagnosticCode;
-use Domain\Scripts\Enums\KeywordCategory;
+use App\Domains\ScriptCatalogue;
+use App\Shell\Enums\SyntaxForm;
 use Domain\Scripts\Data\TextOperand;
 use Domain\Scripts\Dtos\BlockOperand;
 use Domain\Scripts\Dtos\CommandOperand;
@@ -13,10 +13,10 @@ use Domain\Scripts\Dtos\ParsedHandler;
 use Domain\Scripts\Dtos\ParsedStatement;
 use Domain\Scripts\Dtos\ScriptKeywordDefinition;
 use Domain\Scripts\Dtos\ScriptLine;
+use Domain\Scripts\Enums\DiagnosticCode;
+use Domain\Scripts\Enums\KeywordCategory;
 use Domain\Scripts\Exceptions\ScriptSyntaxError;
 use Domain\Scripts\Support\Keywords\ScriptTrigger;
-use App\Shell\Enums\SyntaxForm;
-use App\Domains\ScriptCatalogue;
 
 final readonly class ScriptParser
 {
@@ -43,7 +43,8 @@ final readonly class ScriptParser
             $line = $cursor->current();
             $handler = $this->handler($cursor, $line);
 
-            $this->addHandler($handlers, $handler, $line);
+            $this->assertAvailableTrigger($handlers, $handler, $line);
+            $handlers[$handler->trigger->token] = $handler;
         }
 
         return array_values($handlers);
@@ -246,12 +247,10 @@ final readonly class ScriptParser
     }
 
     /** @param array<string, ParsedHandler> $handlers */
-    private function addHandler(array &$handlers, ParsedHandler $handler, ScriptLine $line): void
+    private function assertAvailableTrigger(array $handlers, ParsedHandler $handler, ScriptLine $line): void
     {
         if (isset($handlers[$handler->trigger->token])) {
             throw ScriptSyntaxError::at(DiagnosticCode::DuplicateHandler, $line->source, 'Duplicate handler.');
         }
-
-        $handlers[$handler->trigger->token] = $handler;
     }
 }

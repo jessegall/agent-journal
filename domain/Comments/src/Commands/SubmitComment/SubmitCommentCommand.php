@@ -11,7 +11,7 @@ use Domain\Comments\Dtos\Support\CommentPosition;
 /**
  * Submits a comment about a whole record or about a place in its text; only posting a comment runs it.
  *
- * @extends CommentCommand<RecordIdentity> the comment's id
+ * @extends CommentCommand<RecordIdentity> the comment's identity
  */
 final readonly class SubmitCommentCommand extends CommentCommand
 {

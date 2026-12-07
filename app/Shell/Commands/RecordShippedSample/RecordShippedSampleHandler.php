@@ -12,6 +12,7 @@ use App\Processes\Dtos\CapturedChunk;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Models\ProcessRun;
+use App\Processes\Models\SegmentRun;
 use App\Processes\OutputRecorder;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
@@ -55,18 +56,22 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
     {
         $request = $this->request->resolve();
 
-        $id = $request->id;
+        $requestId = $request->id;
 
-        $permit = yield from Child::result(new ApproveSampleCommand($id, 1, $request->source_digest));
+        $permit = yield from Child::result(new ApproveSampleCommand($requestId, 1, $request->source_digest));
 
         $sampleKey = $this->sampleKey($command);
 
-        $started = yield from Child::result(new StartSampleCommand($id, $permit->id, $sampleKey));
+        $started = yield from Child::result(new StartSampleCommand($requestId, $permit->id, $sampleKey));
 
         $run = ProcessRunResolver::one($started->id)->resolve();
 
-        yield $this->recordOutput($run, $command);
-        yield new SettleSampleCommand($id);
+        $bytes = $command->reader->outputOf($command->sample);
+        $segment = $this->recordSegment($run, $command, $bytes);
+        $ranges = $this->readRanges($segment, $bytes);
+
+        yield new RecordEvidenceReadsCommand($run->id, $ranges, $run->outcome_version);
+        yield new SettleSampleCommand($requestId);
 
         return $run;
     }
@@ -76,27 +81,31 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
         return "shipped-{$command->reader->tool}-{$command->sample->file}";
     }
 
-    private function recordOutput(ProcessRun $run, RecordShippedSampleCommand $command): RecordEvidenceReadsCommand
-    {
-        $reader = $command->reader;
+    private function recordSegment(
+        ProcessRun $run,
+        RecordShippedSampleCommand $command,
+        string $bytes,
+    ): SegmentRun {
         $sample = $command->sample;
-        $bytes = $reader->outputOf($sample);
-        $segment = $run->createSegmentRun(new SegmentKey(1, 1, $reader->invocation));
+        $segment = $run->createSegmentRun(new SegmentKey(1, 1, $command->reader->invocation));
         $segment->start('shipped');
         $this->recorder->append(new CapturedChunk($segment, OutputStream::Stdout, $bytes, CarbonImmutable::now()));
         $segment->finishProcess($sample->end());
         $segment->finishDraining();
         $this->recorder->finish($segment, $sample->end());
 
-        $id = $segment->id;
+        return $segment;
+    }
 
-        $whole = EvidenceRange::whole($id, EvidenceSource::of(OutputStream::Stdout), $bytes);
+    /** @return list<EvidenceRange> */
+    private function readRanges(SegmentRun $segment, string $bytes): array
+    {
+        $segmentId = $segment->id;
+        $source = EvidenceSource::of(OutputStream::Stdout);
 
-        $ranges = [
-            EvidenceRange::message($id),
-            $whole,
+        return [
+            EvidenceRange::message($segmentId),
+            EvidenceRange::whole($segmentId, $source, $bytes),
         ];
-
-        return new RecordEvidenceReadsCommand($run->id, $ranges, $run->outcome_version);
     }
 }

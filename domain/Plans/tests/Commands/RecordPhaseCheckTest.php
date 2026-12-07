@@ -79,7 +79,7 @@ final class RecordPhaseCheckTest extends TestCase
         $first = $this->journal->actAsAgentIds(
             $this->start->agent->id,
             $this->start->session->id,
-        )->runUnkeyed(new AssessSegmentOutputCommand($segment->id))->get()->text;
+        )->runUnkeyed(new AssessSegmentOutputCommand($segment->id))->get()->id;
 
         $this->journal->actAsAgentIds(
             $this->start->agent->id,
@@ -123,6 +123,6 @@ final class RecordPhaseCheckTest extends TestCase
         return $this->journal->runAsStart(
             $this->start,
             new AssessSegmentOutputCommand($this->normalRun($status, $output)->id),
-        )->get()->text;
+        )->get()->id;
     }
 }

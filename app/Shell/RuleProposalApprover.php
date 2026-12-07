@@ -63,7 +63,7 @@ final readonly class RuleProposalApprover
     {
         $declaration = $this->reviewableDeclaration($proposal, $approval);
         $classification = $this->classificationFor($proposal, $declaration, $approval);
-        $request = $proposal->lockedShellRequest;
+        $request = $proposal->shellRequest;
 
         $approved = $this->approvedRevision($proposal, $declaration, $approval, $approver);
         $this->activateProposal($proposal, $classification, $approved, $approval);

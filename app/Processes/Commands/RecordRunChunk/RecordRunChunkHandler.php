@@ -52,44 +52,32 @@ final readonly class RecordRunChunkHandler implements CommandHandler
         $events = new RunEventSink($processRun, $this->recorder);
         $segment = new SegmentKey($command->node, $command->attempt, $command->operation);
         $stored = $events->outputOffset($segment, $command->stream);
-        $bytes = $this->decodeChunk($command, $processRun, $stored);
-
-        return $this->appendChunkTail($events, $segment, $command, $stored, $bytes);
-    }
-
-    private function decodeChunk(RecordRunChunkCommand $command, ProcessRun $run, int $stored): string
-    {
-        $bytes = base64_decode($command->bytes, true);
-
-        $id = $run->id;
-
-        if ($bytes === false) {
-            throw ChunkRefused::malformed($id);
-        }
-
-        $offset = $command->offset;
-
-        if ($offset > $stored) {
-            throw ChunkRefused::gap($id, $offset, $stored);
-        }
-
-        return $bytes;
-    }
-
-    private function appendChunkTail(
-        RunEventSink $events,
-        SegmentKey $segment,
-        RecordRunChunkCommand $command,
-        int $stored,
-        string $bytes,
-    ): int {
-        // A chunk sent again after a lost acknowledgement overlaps what is held: only its new tail is appended.
-        $tail = substr($bytes, $stored - $command->offset);
+        $tail = $this->newBytes($command, $processRun, $stored);
 
         if ($tail !== '') {
             $events->output($segment, $command->stream, $tail);
         }
 
         return $stored + strlen($tail);
+    }
+
+    private function newBytes(RecordRunChunkCommand $command, ProcessRun $run, int $stored): string
+    {
+        $bytes = base64_decode($command->bytes, true);
+
+        $runId = $run->id;
+
+        if ($bytes === false) {
+            throw ChunkRefused::malformed($runId);
+        }
+
+        $offset = $command->offset;
+
+        if ($offset > $stored) {
+            throw ChunkRefused::gap($runId, $offset, $stored);
+        }
+
+        // A retry can overlap the output already held.
+        return substr($bytes, $stored - $offset);
     }
 }

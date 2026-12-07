@@ -14,7 +14,7 @@ use Domain\Comments\Policies\CommentPolicy;
  * Leaves a comment about a whole record the actor may read. The submission key makes a retry return the first comment
  * instead of a second one.
  *
- * @extends CommentCommand<RecordIdentity> the comment's id
+ * @extends CommentCommand<RecordIdentity> the comment's identity
  */
 #[Authorize(CommentPolicy::class, AccessType::Create)]
 final readonly class PostCommentCommand extends CommentCommand

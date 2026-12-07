@@ -56,21 +56,21 @@ final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
 
         $actorId = $command->actor()->id;
 
-        $id = $plan->id;
+        $planId = $plan->id;
         $apply = $this->dependencyChange($plan, $actorId);
 
         $graph = yield from Child::result($apply);
 
-        $this->changes->keepUndo($id, $actorId, new PlanGraphUndo($graph->version, $apply->removed, $apply->added));
+        $this->changes->keepUndo($planId, $actorId, new PlanGraphUndo($graph->version, $apply->removed, $apply->added));
     }
 
     private function dependencyChange(Plan $plan, string $actorId): ApplyTaskDependenciesCommand
     {
-        $id = $plan->id;
-        $suggestion = $this->changes->suggestion($id, $actorId)->getOrThrow(PlanGraphChangeMissing::suggestion());
+        $planId = $plan->id;
+        $suggestion = $this->changes->suggestion($planId, $actorId)->getOrThrow(PlanGraphChangeMissing::suggestion());
 
         $ids = $plan->taskIds();
-        $now = $this->graphs->graphOf($id, $ids, '', '')->edges;
+        $now = $this->graphs->graphOf($planId, $ids, '', '')->edges;
         $added = $this->editor->pairsOnlyIn($suggestion->edges, $now);
         $removed = $this->editor->pairsOnlyIn($now, $suggestion->edges);
 

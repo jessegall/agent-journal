@@ -6,6 +6,7 @@ namespace App\Search;
 
 use App\Bus\Contracts\BatchOutcome;
 use App\Search\Dtos\BufferedHit;
+use App\Search\Dtos\MatchedSearchHits;
 use App\Search\Dtos\SearchBatch;
 use App\Search\Dtos\SearchResult;
 use App\Search\Dtos\SourcePosition;
@@ -48,13 +49,10 @@ final class SourceProgress
      */
     public function keepStillMatching(SearchBatch $current): array
     {
-        $kept = [];
+        $matches = $this->matchingHits($current);
+        $this->buffer = $matches->buffer;
 
-        $fresh = $this->matchingHits($current, $kept);
-
-        $this->buffer = $kept;
-
-        return $fresh;
+        return $matches->results;
     }
 
     public function head(): BufferedHit|null
@@ -112,12 +110,9 @@ final class SourceProgress
         return $this->advancePosition($outcome);
     }
 
-    /**
-     * @param  list<BufferedHit>  $kept
-     * @return array<string, SearchResult>
-     */
-    private function matchingHits(SearchBatch $current, array &$kept): array
+    private function matchingHits(SearchBatch $current): MatchedSearchHits
     {
+        $kept = [];
         $fresh = [];
 
         foreach ($this->buffer as $held) {
@@ -129,7 +124,7 @@ final class SourceProgress
             }
         }
 
-        return $fresh;
+        return new MatchedSearchHits($kept, $fresh);
     }
 
     private function advancePosition(BatchOutcome $outcome): bool

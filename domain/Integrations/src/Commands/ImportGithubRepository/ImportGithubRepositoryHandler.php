@@ -74,9 +74,9 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
         }
 
         $import = GithubImport::create($owner, $command->repositoryId, $command->fullName, $exportId->get());
-        $id = $import->id;
+        $importId = $import->id;
 
-        yield AfterCommit::job(new CloneGithubRepository($id));
+        yield AfterCommit::job(new CloneGithubRepository($importId));
 
         return $import;
     }

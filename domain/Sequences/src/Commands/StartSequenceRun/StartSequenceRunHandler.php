@@ -34,10 +34,10 @@ final readonly class StartSequenceRunHandler extends SequenceCommandHandler
         $sequence = $this->sequence->resolve();
 
         $run = $sequence->createSequenceRunForDefinition();
-        $id = $run->id;
+        $runId = $run->id;
 
-        yield from Child::run(new StartSequenceCommand($id, $command->sessionId));
+        yield from Child::run(new StartSequenceCommand($runId, $command->sessionId));
 
-        return $id;
+        return $runId;
     }
 }

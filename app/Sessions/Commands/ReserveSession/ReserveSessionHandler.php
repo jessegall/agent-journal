@@ -86,15 +86,15 @@ final readonly class ReserveSessionHandler implements CommandHandler
      */
     private function lockForStart(Agent $agent, Closure $work): mixed
     {
-        $id = $agent->id;
+        $agentId = $agent->id;
 
         try {
-            AgentResolver::one($id)->locked()->resolve()->assertNotRetired();
+            AgentResolver::one($agentId)->locked()->resolve()->assertNotRetired();
         } catch (AgentNotAvailable $retired) {
-            throw StartRefused::forRetiredAgent($id, $retired);
+            throw StartRefused::forRetiredAgent($agentId, $retired);
         }
 
-        return $this->lock->lock("agent-start:{$id}", $work);
+        return $this->lock->lock("agent-start:{$agentId}", $work);
     }
 
     /**

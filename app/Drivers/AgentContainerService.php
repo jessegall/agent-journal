@@ -98,7 +98,7 @@ final readonly class AgentContainerService
 
         $code = $exitCode->get();
 
-        return $this->recordedExit($containerId, $code);
+        return $this->exitWithCode($containerId, $code);
     }
 
     /**
@@ -390,7 +390,7 @@ final readonly class AgentContainerService
     }
 
     /** @return Option<RunExit> */
-    private function recordedExit(string $containerId, int $code): Option
+    private function exitWithCode(string $containerId, int $code): Option
     {
         if ($code === 0) {
             $clean = RunExit::clean();

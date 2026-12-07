@@ -11,6 +11,7 @@ use App\Bus\Dtos\ReceiptResult;
 use App\Resolvers\Accounts\SignInAttemptResolver;
 use App\Shell\Enums\ReceiptStatus;
 use App\Support\Data\RecordIdentity;
+use UnexpectedValueException;
 
 /**
  * Notifies the owner what became of a sign-in start under its request key. It reads only the owner's receipt of that
@@ -45,7 +46,11 @@ final readonly class SignInReceiptQuery
 
     private function started(ReceiptResult $receipt): SignInReceiptData
     {
-        $identity = RecordIdentity::from($receipt->fields);
+        $identity = $receipt->result;
+
+        if (! $identity instanceof RecordIdentity) {
+            throw new UnexpectedValueException('A completed sign-in receipt must hold a sign-in attempt identity.');
+        }
         $found = SignInAttemptResolver::option($identity->id)->resolve();
 
         if ($found->isEmpty()) {

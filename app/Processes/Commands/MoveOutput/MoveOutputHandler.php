@@ -56,7 +56,7 @@ final readonly class MoveOutputHandler implements CommandHandler
         $movedOn = $numbered->filter(static fn (ProcessOutput $output) => $output->hasMovedOn());
 
         if ($movedOn->isDefined()) {
-            return $this->outputNumber($movedOn);
+            return $movedOn->map(static fn (ProcessOutput $output): int => $output->number);
         }
 
         if ($run->lifecycle->isFinal()) {
@@ -68,21 +68,23 @@ final readonly class MoveOutputHandler implements CommandHandler
 
     /**
      * @param  Option<ProcessOutput>  $numbered
+     * @return Option<int>
      */
-    private function moveNumberedOutput(ProcessRun $run, Option $numbered): int
+    private function moveOutput(ProcessRun $run, Option $numbered): Option
     {
+        $this->assertWaitElapsed($run);
         $output = $numbered->getOrCall(static fn () => $run->createProcessOutput());
         $output->moveOn($run->foreground_seconds);
 
-        return $output->number;
+        return Some::create($output->number);
     }
 
     private function assertWaitElapsed(ProcessRun $run): void
     {
-        $id = $run->id;
+        $runId = $run->id;
 
         if (! $run->isTimed()) {
-            throw MoveRefused::foreground($id);
+            throw MoveRefused::foreground($runId);
         }
 
         $foregroundSeconds = $run->foreground_seconds;
@@ -90,7 +92,7 @@ final readonly class MoveOutputHandler implements CommandHandler
 
         if ($startedAt === null
             || $startedAt->addSeconds($foregroundSeconds)->isAfter(CarbonImmutable::now())) {
-            throw MoveRefused::beforeDeadline($id, $foregroundSeconds);
+            throw MoveRefused::beforeDeadline($runId, $foregroundSeconds);
         }
     }
 
@@ -100,29 +102,5 @@ final readonly class MoveOutputHandler implements CommandHandler
         $output = $run->processOutputs->first();
 
         return Option::fromValue($output);
-    }
-
-    /**
-     * @param  Option<ProcessOutput>  $numbered
-     * @return Option<int>
-     */
-    private function moveOutput(ProcessRun $run, Option $numbered): Option
-    {
-        $this->assertWaitElapsed($run);
-
-        $number = $this->moveNumberedOutput($run, $numbered);
-
-        return Some::create($number);
-    }
-
-    /**
-     * @param  Option<ProcessOutput>  $output
-     * @return Option<int>
-     */
-    private function outputNumber(Option $output): Option
-    {
-        $moved = $output->get();
-
-        return Some::create($moved->number);
     }
 }

@@ -7,6 +7,7 @@ namespace Domain\Documents\Support;
 use App\Support\Reads\Exceptions\TextVersionUnavailable;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentRevision;
+use PhpOption\Option;
 
 final readonly class DocumentRevisionReader
 {
@@ -23,10 +24,19 @@ final readonly class DocumentRevisionReader
             throw TextVersionUnavailable::named($version);
         }
 
-        $number = $version === null ? null : (int) $version;
-        $found = $document->publishedRevisionAt($number);
+        $found = self::findPublished($document, $version);
         $missing = TextVersionUnavailable::named($version ?? 'current');
 
         return $found->getOrThrow($missing);
+    }
+
+    /** @return Option<DocumentRevision> */
+    private static function findPublished(Document $document, string|null $version): Option
+    {
+        if ($version === null) {
+            return $document->currentPublishedRevision;
+        }
+
+        return $document->publishedRevisionAt((int) $version);
     }
 }

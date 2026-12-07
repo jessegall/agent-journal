@@ -25,6 +25,8 @@ use PhpOption\Option;
  */
 trait RunsInTerminals
 {
+    use ChecksOfferedSettings;
+
     public function assertStartableByJournal(): void
     {
         throw TerminalStartRefused::forDriver($this);

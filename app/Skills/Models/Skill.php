@@ -25,7 +25,6 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
@@ -176,14 +175,6 @@ final class Skill extends JournalModel implements Numbered, RootModel
     }
 
     // ----------[ Asserts ]----------
-
-    /** @phpstan-assert !null $this->currentRevision */
-    public function assertCurrentRevisionExists(): void
-    {
-        if ($this->currentRevision === null) {
-            throw new ModelNotFoundException()->setModel(SkillRevision::class);
-        }
-    }
 
     /**
      * Refuses a skill that has no revision yet.

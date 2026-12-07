@@ -64,6 +64,7 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read mixed $card
+ * @property-read Option<DocumentRevision> $currentPublishedRevision
  * @property-read DocumentRevision|null $currentRevision
  * @property-read mixed $dock_card
  * @property-read DocumentDraft|null $draft
@@ -318,19 +319,19 @@ final class Document extends JournalModel implements
     }
 
     /** @return Option<DocumentRevision> */
-    public function publishedRevisionAt(int|null $version): Option
+    public function publishedRevisionAt(int $version): Option
     {
-        $revisions = $this->revisions()->closed();
-
-        if ($version === null) {
-            $revision = $revisions->whereKey($this->current_revision_id)->first();
-
-            return Option::fromValue($revision);
-        }
-
-        $revision = $revisions->numbered($version)->first();
+        $revision = $this->revisions()->closed()->numbered($version)->first();
 
         return Option::fromValue($revision);
+    }
+
+    // ----------[ Accessors ]----------
+
+    /** @return Attribute<Option<DocumentRevision>, never> */
+    protected function currentPublishedRevision(): Attribute
+    {
+        return Accessor::get(fn () => Option::fromValue($this->currentRevision()->closed()->first()));
     }
 
     // ----------[ Asserts ]----------

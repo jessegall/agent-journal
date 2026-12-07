@@ -66,12 +66,12 @@ final readonly class ResumeTaskRunHandler extends TaskCommandHandler
         $task = $this->task->resolve();
 
         $run = $this->currentRunOf($task, $command->runId);
-        $id = $task->id;
+        $taskId = $task->id;
 
-        yield new TakeTaskCommand($id, $run->run_number);
+        yield new TakeTaskCommand($taskId, $run->run_number);
 
         foreach ($this->targets->ofCaller() as $target) {
-            $this->events->dispatch(new TaskRunResumeRequested($target, $id));
+            $this->events->dispatch(new TaskRunResumeRequested($target, $taskId));
         }
 
         return $run->run_number;

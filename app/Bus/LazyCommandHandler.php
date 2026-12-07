@@ -88,6 +88,10 @@ final readonly class LazyCommandHandler
      */
     private static function resultOf(mixed $result): mixed
     {
+        if ($result instanceof Option) {
+            return $result->map(self::resultOf(...));
+        }
+
         if ($result instanceof Model && $result instanceof Identifiable) {
             return RecordIdentity::of($result);
         }

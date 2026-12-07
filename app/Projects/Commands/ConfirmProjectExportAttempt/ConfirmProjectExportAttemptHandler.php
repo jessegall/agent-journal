@@ -7,14 +7,13 @@ namespace App\Projects\Commands\ConfirmProjectExportAttempt;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Commands\RequestProjectExport\RequestProjectExportCommand;
-use App\Projects\Data\ExportKey;
+use App\Projects\Data\ConfirmedProjectExport;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectExportAttempt;
 use App\Projects\Project\ProjectExportCatalogue;
 use App\Resolvers\Projects\ProjectExportAttemptResolver;
-use App\Resolvers\Projects\ProjectResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
@@ -45,7 +44,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
     ) {}
 
     /**
-     * @return Generator<int, RequestProjectExportCommand, mixed, Project|ExportKey>
+     * @return Generator<int, RequestProjectExportCommand, mixed, ConfirmedProjectExport>
      *
      * @throws ProjectFolderRefused when the request ended or reported nothing
      */
@@ -54,7 +53,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
         $attempt = $this->attempt->resolve();
 
         if ($attempt->isFromHostMachine()) {
-            return $this->linkFromHostMachine($attempt);
+            return $this->confirmedLink($attempt);
         }
 
         $path = (string) $attempt->reported_path;
@@ -64,7 +63,15 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
 
         $attempt->confirm($exportId);
 
-        return ExportKey::from(['key' => $exportId]);
+        return ConfirmedProjectExport::requested($exportId);
+    }
+
+    private function confirmedLink(ProjectExportAttempt $attempt): ConfirmedProjectExport
+    {
+        $project = $this->linkFromHostMachine($attempt);
+        $resource = $project->asResource();
+
+        return ConfirmedProjectExport::linked($resource->id);
     }
 
     /**
@@ -84,7 +91,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
             $folder = $found->get();
             $this->assertMatchesLink($attempt, $folder);
 
-            return ProjectResolver::one($folder->project_id)->resolve();
+            return $folder->project;
         }
 
         $project = Project::create("host-machine-folder:{$attempt->id}", basename($path));

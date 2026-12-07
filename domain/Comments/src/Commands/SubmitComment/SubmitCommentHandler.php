@@ -72,7 +72,7 @@ final readonly class SubmitCommentHandler extends CommentCommandHandler
     }
 
     /**
-     * The id of the comment this submission already made, refused when the same key carried another submission.
+     * The comment this submission already made, refused when the same key carried another submission.
      *
      * @param  Option<Comment>  $submitted
      */

@@ -39,15 +39,9 @@ final readonly class CallerReceiptReader
             return [];
         }
 
-        $replied = $receipt->result?->value;
-
-        $resultText = is_array($replied) ? '' : (string) $replied;
-        $resultFields = is_array($replied) ? $replied : [];
-
         return [new ReceiptResult(
             $receipt->status,
-            $resultText,
-            $resultFields,
+            $receipt->result?->reply(),
             (string) $receipt->refusal_code,
             (string) $receipt->refusal_message,
             $receipt->isExpired(),

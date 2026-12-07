@@ -129,9 +129,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
             throw StartRefused::accountOfOtherDriver($account->label, $driver->label());
         }
 
-        if (! in_array($command->model, $driver->models(), true)) {
-            throw SessionSettingRefused::notOffered('model', $command->model, $driver->label());
-        }
+        $driver->assertOffersModel($command->model);
 
         return $account;
     }

@@ -15,6 +15,7 @@ use App\Support\Eloquent\Contracts\RootModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Override;
 use Spatie\LaravelData\Resource;
 
@@ -75,6 +76,16 @@ abstract class JournalModel extends Model implements EventSource, Identifiable, 
      * The row as its one Resource, made from itself: the only way its fields leave the server.
      */
     abstract public function asResource(): Resource;
+
+    // ----------[ Asserts ]----------
+
+    /** @param class-string<Model> $model */
+    protected function assertRelatedRecord(string $relation, string $model): void
+    {
+        if ($this->getRelationValue($relation) === null) {
+            throw new ModelNotFoundException()->setModel($model);
+        }
+    }
 
     // ----------[ Accessors ]----------
 

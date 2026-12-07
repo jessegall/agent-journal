@@ -62,9 +62,9 @@ final readonly class ApproveSampleHandler implements CommandHandler
 
     private function declarationFor(ShellRequest $request, int $revision): RuleProposalRevision
     {
-        $id = $request->id;
+        $requestId = $request->id;
 
-        $missing = SampleRefused::declarationMissing($id, $revision);
+        $missing = SampleRefused::declarationMissing($requestId, $revision);
         $declaration = $request->proposalRevisionReplying($revision)->getOrThrow($missing);
 
         $proposal = $declaration->proposal;
@@ -72,11 +72,11 @@ final readonly class ApproveSampleHandler implements CommandHandler
         $currentRevision = $proposal->current_revision;
 
         if ($currentRevision !== $revision) {
-            throw SampleRefused::stale($id, $revision, $currentRevision);
+            throw SampleRefused::stale($requestId, $revision, $currentRevision);
         }
 
         if ($declaration->payload->classes->isEmpty()) {
-            throw SampleRefused::effectsUnknown($id);
+            throw SampleRefused::effectsUnknown($requestId);
         }
 
         return $declaration;

@@ -2,6 +2,7 @@
 import { router } from "@inertiajs/vue3";
 import { useIssuedCommand } from "@shared/issuedCommand";
 import type { Page } from "@inertiajs/core";
+import type { ConfirmedProjectExport } from "@generated/types/core";
 import { computed, ref, watch } from "vue";
 import Button from "@components/button/Button.vue";
 import BoxedList from "@components/list/BoxedList.vue";
@@ -237,7 +238,8 @@ function chooseAgain(): void {
 }
 
 function finishLink(page: Page): void {
-    const id = page.flash.linkedFolderId;
+    const confirmation = page.flash.confirmedProjectExport as ConfirmedProjectExport | undefined;
+    const id = confirmation?.projectId ?? confirmation?.exportKey;
     issued.value = null;
     sawAttempt.value = false;
 

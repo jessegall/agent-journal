@@ -50,7 +50,7 @@ final readonly class RestoreSkillHandler implements CommandHandler
     private function restoreOnce(RestoreSkillCommand $command, string $skillId): mixed
     {
         $skill = $this->skill->resolve();
-        $skill->assertCurrentRevisionExists();
+        $skill->assertHasRevision();
         $revision = $skill->currentRevision;
         $skill->assertWritableAt($revision, $command->expectedRevision);
 

@@ -13,16 +13,14 @@ use App\Bus\Contracts\CommandHandler;
 use App\Bus\Contracts\CommandRefusal;
 use App\Drivers\DriverService;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Agents\Scopes\LiveAgentSessionScope;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
-use PhpOption\Option;
 
 // ----------[ Scopes ]----------
 
-#[Scoped(AgentSession::class, new PredicateScope('liveForAgent', new Bind('agentId')))]
+#[Scoped(AgentSession::class, LiveAgentSessionScope::class)]
 
 // ----------[ Attributes ]----------
 
@@ -31,13 +29,13 @@ use PhpOption\Option;
 final readonly class ChangeAgentModelHandler implements CommandHandler
 {
     /**
-     * @param  AgentSessionResolver<Option<AgentSession>>  $session
+     * @param  AgentSessionResolver<AgentSession>  $session
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind]
+        #[Bind]
         private AgentSessionResolver $session,
 
         // ----------[ Dependencies ]----------
@@ -56,11 +54,13 @@ final readonly class ChangeAgentModelHandler implements CommandHandler
      */
     public function handle(ChangeAgentModelCommand $command): Generator
     {
-        $session = $this->sessionFor($command);
+        $session = $this->session->resolve();
 
         $model = $command->model;
 
-        $this->assertModelOffered($session, $model);
+        $driver = $this->drivers->get($session->driver_key);
+        $driver->assertChangeableByJournal();
+        $driver->assertOffersModel($model);
 
         if ($session->model === $model) {
             return;
@@ -69,28 +69,5 @@ final readonly class ChangeAgentModelHandler implements CommandHandler
         $session->changeRunSettings($model, $session->effort);
 
         yield new RestartAgentCommand($session->agent_id, [RestartSetting::Model]);
-    }
-
-    private function sessionFor(ChangeAgentModelCommand $command): AgentSession
-    {
-        $live = $this->session->resolve();
-
-        if ($live->isEmpty()) {
-            throw SessionSettingRefused::sessionEnded($command->sessionId);
-        }
-
-        return $live->get();
-    }
-
-    private function assertModelOffered(AgentSession $session, string $model): void
-    {
-        $driver = $this->drivers->get($session->driver_key);
-        $driver->assertChangeableByJournal();
-
-        $offered = $driver->models();
-
-        if (! in_array($model, $offered, true)) {
-            throw SessionSettingRefused::notOffered('model', $model, $driver->label());
-        }
     }
 }
