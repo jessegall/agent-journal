@@ -133,7 +133,7 @@ final class SendMessageTest extends TestCase
         $this->journal->actAs('Owner');
         $second = $this->journal->run($command, $key)->get();
 
-        $this->assertSame($first, $second);
+        $this->assertEquals($first, $second);
         $this->assertSame(1, Message::query()->count());
     }
 
@@ -206,7 +206,7 @@ final class SendMessageTest extends TestCase
         $first = $this->journal->run($command, $key)->get();
         $this->journal->run($command, $key);
 
-        $this->assertSame([$first], $this->received);
+        $this->assertSame([$first->id], $this->received);
     }
 
     // A failing listener is never swallowed. The message stays saved, the listeners after it

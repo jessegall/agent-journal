@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\UpdateChatMark;
 
 use App\Bus\Attributes\Atomic;
+use App\Bus\Contracts\ContinuesGracefully;
 use App\Support\Data\RecordIdentity;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Requires;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Chat\Commands\AutoDockSource\AutoDockSourceCommand;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
@@ -23,6 +21,8 @@ use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Resolvers\ChatMessageResolver;
 use Domain\Chat\Resolvers\ChatResolver;
+use Domain\Chat\Resolvers\Scopes\AttachedToScope;
+use Domain\Chat\Resolvers\Scopes\SourceScope;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Generator;
 use PhpOption\None;
@@ -31,13 +31,9 @@ use PhpOption\Some;
 
 // ----------[ Scopes ]----------
 
-#[Scoped(Chat::class, new PredicateScope('attachedTo', new Bind('change.address.recipient')))]
+#[Scoped(ChatMessage::class, new SourceScope())]
 
-#[Scoped(ChatMessage::class, new PredicateScope('forSourceKey', new Bind('source.type'), new Bind('source.id')))]
-
-// ----------[ Requirements ]----------
-
-#[Requires(Chat::class)]
+#[Scoped(Chat::class, new AttachedToScope('change.address.recipient'))]
 
 // ----------[ Attributes ]----------
 
@@ -48,7 +44,7 @@ use PhpOption\Some;
  * it stands for docked once and its one row refreshed after. A chat that is gone, a recipient no longer in it, or a
  * version already shown changes nothing.
  */
-final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements RequiresActiveChat
+final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements ContinuesGracefully, RequiresActiveChat
 {
     /**
      * @param  ChatResolver<Chat>  $chat

@@ -10,7 +10,6 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Requires;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
 use App\Support\Resolver\Attributes\Scoped;
@@ -43,8 +42,6 @@ final class ResolverConstructorFormat
     private const string RESOLVERS = '// ----------[ Resolvers ]----------';
 
     private const string SCOPES = '// ----------[ Scopes ]----------';
-
-    private const string REQUIREMENTS = '// ----------[ Requirements ]----------';
 
     private const string ATTRIBUTES = '// ----------[ Attributes ]----------';
 
@@ -114,7 +111,7 @@ final class ResolverConstructorFormat
 
     /**
      * The code with the class's attributes laid out above its class: each #[Scoped] under a Scopes divider,
-     * one scope to a line and a blank line between them, its requirements under a Requirements divider, its other attributes
+     * one scope to a line and a blank line between them, its other attributes
      * under an Attributes divider, and its doc comment last, straight above the class.
      */
     private static function withClassAttributes(string $code, ParsedFile $file): string
@@ -122,22 +119,21 @@ final class ResolverConstructorFormat
         $class = self::classIn($file);
         $attributes = $class === null ? [] : self::attributesOf($class);
         $scoped = array_values(array_filter($attributes, self::isScoped(...)));
-        $requirements = array_values(array_filter($attributes, self::isRequirement(...)));
 
         if ($class === null) {
             return $code;
         }
 
-        if ($scoped === [] && $requirements === []) {
+        if ($scoped === []) {
             return self::withoutClassDividers($code);
         }
 
-        $others = array_values(array_filter($attributes, self::isPlainAttribute(...)));
+        $others = array_values(array_filter($attributes, fn (Attribute $attribute) => ! self::isScoped($attribute)));
         $last = $class->attrGroups[count($class->attrGroups) - 1];
         $rest = substr($code, $last->getEndFilePos() + 1);
         $declaration = ltrim((string) preg_replace(self::COMMENTS_BEFORE_CLASS, '', $rest));
         $comment = self::documentOf($class, $rest);
-        $lines = $scoped === [] ? [] : [self::SCOPES, ''];
+        $lines = [self::SCOPES, ''];
 
         foreach ($scoped as $attribute) {
             $lines = [...$lines, ...self::scopedLines($file->code, $attribute), ''];
@@ -145,7 +141,6 @@ final class ResolverConstructorFormat
 
         $lines = [
             ...$lines,
-            ...self::dividedLines(self::REQUIREMENTS, $file->code, $requirements),
             ...self::dividedLines(self::ATTRIBUTES, $file->code, $others),
         ];
 
@@ -203,7 +198,7 @@ final class ResolverConstructorFormat
      */
     private static function withoutClassDividers(string $code): string
     {
-        $dividers = [self::SCOPES."\n\n", self::REQUIREMENTS."\n\n", self::ATTRIBUTES."\n\n"];
+        $dividers = [self::SCOPES."\n\n", self::ATTRIBUTES."\n\n"];
         $plain = str_replace($dividers, '', $code);
 
         return $plain === $code ? $code : (string) preg_replace('/^( \*\/\n)\n(#\[)/m', '$1$2', $plain, 1);
@@ -223,16 +218,6 @@ final class ResolverConstructorFormat
     private static function isScoped(Attribute $attribute): bool
     {
         return $attribute->name->toString() === Scoped::class;
-    }
-
-    private static function isRequirement(Attribute $attribute): bool
-    {
-        return $attribute->name->toString() === Requires::class;
-    }
-
-    private static function isPlainAttribute(Attribute $attribute): bool
-    {
-        return ! self::isScoped($attribute) && ! self::isRequirement($attribute);
     }
 
     /**

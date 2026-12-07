@@ -130,7 +130,7 @@ A scope limits the records a resolver reads. A class names its scopes above the 
 - A scope is inherited. A scope on a base class or on an interface holds for every class under it, so a rule that
   every class of a group needs is written once. `ChatCommandHandler` carries `#[Scoped(Chat::class, new InboxScope())]`,
   so every chat handler reads the chat of the inbox its command names, and a chat command names that inbox `inboxId`.
-  The interface `RequiresActiveChat` carries the `NotRemovingScope`; a handler implements it when it works only in a
+  The interface `RequiresActiveChat` carries the `Active`; a handler implements it when it works only in a
   chat that is not being removed. Such a handler writes no scope and no `#[Bind]` for the chat: its property is only
   `#[Lock, Load('activeMembers')] private ChatResolver $chat`.
 
@@ -142,7 +142,7 @@ The scopes to pick from are in `app/Support/Resolver/Scopes`:
 - by a value: `IdScope`, `VersionScope`, `PageScope`, `NameScope`, `StatusScope`, `TypeScope`, `DeletedScope`;
 - `PredicateScope('active')` for a condition of the model; it also takes the condition's values, and a value may be
   read from what the method is handed: `new PredicateScope('attachedTo', new Bind('actor'))`.
-- `NotRemovingScope` for records that are not being removed.
+- `Active` for records that are active, such as an inbox that is not being removed.
 
 A scope applies a named condition that the model itself declares (a `#[Scope]` method), such as `ownedBy` for
 `ActorScope` and `inProject` for `ProjectScope`. A scope on a model that does not declare its condition is refused.
@@ -151,26 +151,16 @@ Write a new scope only for a meaning none of these can say. A scope for one doma
 domain's resolvers, such as `Domain\Questions\Resolvers\Scopes\QuestionScope` and
 `App\Resolvers\Profiles\Scopes\ProfileDraftScope`.
 
-## Requirements
+## A record that may be missing
 
-A handler says above itself which record it needs, with `#[Requires(...)]`. The journal looks for that record inside
-the class's scopes before `handle` runs.
-
-```php
-// ----------[ Requirements ]----------
-
-#[Requires(Chat::class)]
-```
-
-- `#[Requires(Chat::class)]` alone: without a chat the handler is not run and the command answers nothing. Use it
-  where a missing record is no fault, such as a mark that arrives for a chat that was just removed.
-- A second argument says what happens instead: an exception class, or a callable that throws or returns one, such as
-  `#[Requires(Chat::class, ChatRefused::gone(...))]`.
-- `scope:` takes what the record must also be inside, the same scopes a `#[Scoped]` line takes.
-- A requirement is inherited from a base class or an interface, like a scope.
-- The handler's own resolver of that model is then a plain one: no `#[Optional]`, and no check that the record is
-  there inside `handle`.
-- A class that requires a model it has no resolver for is refused.
+- A resolver property with no attribute must find its record: reading it refuses when the record is missing. This is
+  the usual form.
+- `#[Optional]`: the record may be missing, and the handler deals with that.
+- A handler for which a missing record is no fault implements `App\Bus\Contracts\ContinuesGracefully`, a marker with no
+  methods. Before its `handle` runs, each record it must find is looked for. When one is missing, `handle` is not
+  called, the command answers nothing, and the skip is logged with the handler and the model. Use it only where
+  nothing is wrong, such as a mark that arrives for a chat that was just removed.
+- Inside such a handler the record is always there: no option, and no check that it exists.
 
 ## Locks
 
@@ -212,8 +202,7 @@ the class's scopes before `handle` runs.
 `composer lint` writes this layout, and `composer lint:check` fails on a class that is not written so.
 
 - Above the class stands each `#[Scoped(...)]` under the divider `// ----------[ Scopes ]----------`, on one
-  line when it fits and else one scope to a line. Then each `#[Requires(...)]` under
-  `// ----------[ Requirements ]----------`, then the other attributes, such as `#[Atomic]`, under
+  line when it fits and else one scope to a line. Then the other attributes, such as `#[Atomic]`, under
   `// ----------[ Attributes ]----------`. The class's comment comes last, straight above the class.
 - In the constructor the resolvers come first, under `// ----------[ Resolvers ]----------`, with a blank line
   between them. Everything else follows under `// ----------[ Dependencies ]----------`.

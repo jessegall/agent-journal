@@ -39,7 +39,7 @@ final class NotifyParentOfStopTest extends TestCase
 
         $messageId = $this->journal->runAsJournal(CommandEntry::DriverWorker, self::TRUSTED_ENTRY, $notice)->get();
 
-        $message = Message::query()->findOrFail($messageId);
+        $message = Message::query()->findOrFail($messageId->id);
         $inbox = $this->journal->inboxes()->defaultOf(ActorReference::of($lead));
         $text = AgentText::of('core.subagents.stopped', ['agent' => $reader->id, 'session' => $session->id]);
         $this->assertSame($inbox->id, $message->inbox_id);

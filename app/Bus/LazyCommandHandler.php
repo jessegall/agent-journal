@@ -6,6 +6,7 @@ namespace App\Bus;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\Contracts\Command;
+use App\Bus\Contracts\ContinuesGracefully;
 use App\Bus\Results\HandlerResult;
 use App\Bus\Results\ResultFrameFactory;
 use App\Support\Data\RecordIdentity;
@@ -15,6 +16,8 @@ use App\Support\Resolver\ResolverContextStack;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Model;
+use PhpOption\None;
+use Psr\Log\LoggerInterface;
 
 /**
  * Builds a command's handler only when the command reaches it, after every middleware let it through, so a refused
@@ -42,7 +45,7 @@ final readonly class LazyCommandHandler
     }
 
     /**
-     * Builds the handler with its readers in the command's context, looks for the records it requires,
+     * Builds the handler with its readers in the command's context, skips it when a record it may skip on is missing,
      * and drives what it answers.
      *
      * @param  Command<mixed>  $command
@@ -56,8 +59,19 @@ final readonly class LazyCommandHandler
         // Resolved here, not in the bus: the frames' child commands run through the bus again.
         $frame = $this->container->make(ResultFrameFactory::class)->forHandler($handler);
 
-        // A handler whose #[Requires] finds no record is not run: it answers nothing, as one that returns nothing.
-        if (! ResolverFactory::meetsRequirements($this->handler, $context)) {
+        $missing = $handler instanceof ContinuesGracefully
+            ? ResolverFactory::missingRecordOf($this->handler, $readers)
+            : None::create();
+
+        // A handler that continues gracefully is not run without a record it must find: it answers nothing.
+        if ($missing->isDefined()) {
+            $skipped = [
+                'handler' => $this->handler,
+                'record' => $missing->get(),
+            ];
+
+            $this->container->make(LoggerInterface::class)->info('A handler was skipped: its record is missing.', $skipped);
+
             return HandlerResult::drive($frame, null);
         }
 

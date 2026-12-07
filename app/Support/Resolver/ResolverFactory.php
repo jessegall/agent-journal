@@ -8,7 +8,6 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
-use App\Support\Resolver\Attributes\Requires;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
 use App\Support\Resolver\Attributes\Scoped;
@@ -17,7 +16,6 @@ use App\Support\Resolver\Delegates\ModelResolverDelegate;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
-use App\Support\Resolver\Exceptions\RequiredRecordNotRead;
 use App\Support\Resolver\Exceptions\ScopeRefused;
 use App\Support\Resolver\Scopes\ScopeSourceValidator;
 use App\Support\Resolver\Scopes\ScopeTargetValidator;
@@ -92,72 +90,27 @@ final class ResolverFactory
     }
 
     /**
-     * Whether the class may run: each record a #[Requires] of it names is there inside the class's scopes. A missing
-     * record answers no, after throwing what that #[Requires] names when it names something.
+     * The model of the first resolver parameter that must find one record and finds none, asked without reading it;
+     * none when each finds its record.
      *
      * @param  class-string  $class
+     * @param  array<string, Resolver<mixed>>  $readers  the class's readers by parameter name
+     * @return Option<class-string<Model>>
      */
-    public static function meetsRequirements(string $class, ResolverContext $context): bool
+    public static function missingRecordOf(string $class, array $readers): Option
     {
-        $declaration = Reflector::of($class);
+        $constructor = Reflector::of($class)->constructor();
 
-        foreach (self::requirementsOf($declaration) as $requirement) {
-            if (! self::findsRecord($declaration, $requirement, $context)) {
-                $requirement->fail();
+        foreach ($constructor->map(static fn (ReflectedMethod $made) => $made->parameters())->getOrElse([]) as $parameter) {
+            $reader = $readers[$parameter->name()] ?? null;
+            $isOneRecord = self::delegateNamedBy($parameter) === ModelResolver::ONE;
 
-                return false;
+            if ($isOneRecord && $reader instanceof ModelResolver && ! $reader->exists()) {
+                return Some::create($reader::modelClass());
             }
         }
 
-        return true;
-    }
-
-    /**
-     * The requirements that hold for a class: its own, those of each class it extends and of each interface it
-     * implements.
-     *
-     * @param  Reflector<object>  $class
-     * @return list<Requires>
-     */
-    private static function requirementsOf(Reflector $class): array
-    {
-        $requirements = [];
-
-        foreach ([
-            ...$class->lineage(),
-            ...$class->interfaces(),
-        ] as $type) {
-            array_push($requirements, ...$type->attributes(Requires::class));
-        }
-
-        return $requirements;
-    }
-
-    /**
-     * Whether a record of the required model is there, read as the class's own resolver of that model reads it and
-     * inside the requirement's own scopes.
-     *
-     * @param  Reflector<object>  $class
-     */
-    private static function findsRecord(Reflector $class, Requires $check, ResolverContext $context): bool
-    {
-        $scopes = ClassScopeDeclaration::of($class);
-
-        foreach ($class->constructor()->map(static fn (ReflectedMethod $made) => $made->parameters())->getOrElse([]) as $parameter) {
-            $target = self::readerTargetOf($parameter);
-
-            if ($target->isEmpty() || ! is_a($target->get()::modelClass(), $check->model, true)) {
-                continue;
-            }
-
-            $options = $scopes->optionsFor($parameter, $target->get(), $context, $check->scopes());
-
-            $delegate = self::delegateWithin(ModelResolver::ONE, $options);
-
-            return $target->get()::delegateTo($delegate)->carrying($options)->exists();
-        }
-
-        throw RequiredRecordNotRead::for($class->name(), $check->model);
+        return None::create();
     }
 
     /**
