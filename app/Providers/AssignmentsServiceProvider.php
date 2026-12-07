@@ -10,9 +10,7 @@ use App\Access\Dtos\PolicyDefinition;
 use App\Access\Dtos\ReadEntitlement;
 use App\Actors\Repositories\Support\ActorNameReader;
 use App\Agents\Enums\AccessType;
-use App\Assignments\AssigneeLockService;
 use App\Assignments\AssignmentRegistry;
-use App\Assignments\Contracts\AssigneeLockService as AssigneeLocksContract;
 use App\Assignments\Contracts\AssigneeRepository as AssigneeResolverContract;
 use App\Assignments\Contracts\AssignmentProviderRegistry;
 use App\Assignments\Contracts\AssignmentQuery as AssignmentQueryContract;
@@ -80,7 +78,6 @@ final class AssignmentsServiceProvider extends ServiceProvider
     {
         $this->app->bind(AssignmentTransactionContract::class, AssignmentTransaction::class);
         $this->app->bind(AssignmentStorageContract::class, AssignmentStorage::class);
-        $this->app->scoped(AssigneeLocksContract::class, AssigneeLockService::class);
     }
 
     private function bindAssignmentReads(): void

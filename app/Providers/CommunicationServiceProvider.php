@@ -19,11 +19,9 @@ use App\Agents\AgentNoticeSender;
 use App\Agents\Contracts\AgentNoticeSender as AgentNoticesContract;
 use App\Agents\Enums\AccessType;
 use App\Assignments\AssigneeDefinition;
-use App\Assignments\Contracts\AssignmentDestinationQuery as AssignmentDestinationResolverContract;
 use App\Assignments\Contracts\AssignmentRegistration;
 use App\Assignments\Contracts\SharedHolderQuery as SharedHoldersContract;
 use App\Assignments\DestinationRegistry;
-use App\Assignments\Queries\AssignmentDestinationQuery;
 use App\Console\Commands\InstallInboxesCommand;
 use App\Inboxes\Contracts\InboxMemberPolicyRegistry as InboxMemberPolicyRegistryContract;
 use App\Inboxes\Contracts\InboxMemberRouteRegistry;
@@ -124,7 +122,6 @@ final class CommunicationServiceProvider extends ServiceProvider
     private function bindDestinationsAndNotifications(): void
     {
         $this->app->singleton(DestinationRegistry::class);
-        $this->app->scoped(AssignmentDestinationResolverContract::class, AssignmentDestinationQuery::class);
         $this->app->singleton(NotificationTargetRegistry::class);
         $this->app->singleton(NotificationTargetRegistryContract::class, NotificationTargetRegistry::class);
         $this->app->bind(NotificationServiceContract::class, NotificationService::class);

@@ -12,10 +12,9 @@ use App\Assignments\AdmittedAssignment;
 use App\Assignments\AssignmentGroup;
 use App\Assignments\AssignmentOutcome;
 use App\Assignments\Commands\AssignRecordForCleanup\AssignRecordForCleanupCommand;
-use App\Assignments\Contracts\AssigneeLockService;
-use App\Assignments\Contracts\AssignmentDestinationQuery;
 use App\Assignments\Contracts\AssignmentProviderRegistry;
 use App\Assignments\Contracts\AssignmentTransaction;
+use App\Assignments\DestinationRegistry;
 use App\Assignments\Enums\AssignmentOutcomeType;
 use App\Assignments\Enums\AssignmentReason;
 use App\Assignments\Events\AssignmentsChanged;
@@ -46,8 +45,7 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
         private CurrentAuthorizer $authorizer,
         private CleanupAdmission $cleanup,
         private AssignmentProviderRegistry $providers,
-        private AssigneeLockService $locks,
-        private AssignmentDestinationQuery $destinations,
+        private DestinationRegistry $destinations,
         private ProjectJoinValidator $edges,
         protected AssignmentTransaction $transaction,
         protected AssignmentStorage $store,
@@ -235,14 +233,22 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
 
     private function holderFor(RecordIdentity $record, AssigneeIdentity $requested): AdmittedAssignment
     {
-        $this->locks->lockShared([$requested]);
-        $holder = $this->destinations->resolve($requested);
+        $this->lockEligible($requested);
+        $holder = $this->destinations->destinationsFor($requested)->assignee();
         $resolved = $holder->assigneeIdentity();
-        $this->locks->lockShared([$resolved]);
+        $this->lockEligible($resolved);
         $assignable = $this->providers->recordProvider($record->type)->requireAssignable($record);
         $this->edges->assertJoinable($holder, $assignable);
 
         return new AdmittedAssignment($record, $requested, $resolved);
+    }
+
+    /**
+     * Refuses an assignee that may not hold work, under a lock that holds until the change is saved.
+     */
+    private function lockEligible(AssigneeIdentity $assignee): void
+    {
+        $this->providers->assigneeProvider($assignee->type)->requireEligible($assignee);
     }
 
     private static function unchangedIfHeldBy(Assignment $current, AssigneeIdentity $recipient): AssignmentResult
