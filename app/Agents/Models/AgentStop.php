@@ -11,6 +11,7 @@ use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * One stop of an agent, recorded once under the turn it stopped after: the agent, the parent it had then and the
@@ -57,5 +58,17 @@ final class AgentStop extends JournalModel
     public function asResource(): AgentStopResource
     {
         return AgentStopResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The agent the record belongs to.
+     *
+     * @return BelongsTo<Agent, $this>
+     */
+    public function agent(): BelongsTo
+    {
+        return $this->belongsTo(Agent::class, 'agent_id');
     }
 }

@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 
 /**
@@ -168,5 +169,15 @@ final class PhaseTask extends Pivot implements Identifiable, LockingModel
     protected function phaseIds(Builder $query): void
     {
         $query->select('phase_id');
+    }
+
+    /**
+     * The phase the record belongs to.
+     *
+     * @return BelongsTo<Phase, $this>
+     */
+    public function phase(): BelongsTo
+    {
+        return $this->belongsTo(Phase::class, 'phase_id');
     }
 }

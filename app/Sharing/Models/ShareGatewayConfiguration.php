@@ -10,8 +10,7 @@ use App\Sharing\Events\ShareGatewayChanged;
 use App\Sharing\Events\ShareGatewayDefaultLost;
 use App\Sharing\Events\ShareGatewayMadeDefault;
 use App\Sharing\Exceptions\GatewayLeaseRefused;
-use App\Sharing\Models\Concerns\Relations\ShareGatewayConfigurationEndpointsRelation;
-use App\Sharing\Models\Concerns\Relations\ShareGatewayConfigurationRunningEndpointsRelation;
+use App\Sharing\Models\Concerns\Api\ShareGatewayConfigurationRelationApi;
 use App\Sharing\Resources\ShareGatewayConfigurationResource;
 use App\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
@@ -46,8 +45,7 @@ final class ShareGatewayConfiguration extends JournalModel implements RootModel
 {
     use Linkable;
     use OrdersById;
-    use ShareGatewayConfigurationEndpointsRelation;
-    use ShareGatewayConfigurationRunningEndpointsRelation;
+    use ShareGatewayConfigurationRelationApi;
 
     /**
      * @return array<string, string>
@@ -141,31 +139,6 @@ final class ShareGatewayConfiguration extends JournalModel implements RootModel
         return rtrim($this->settings->publicOrigin, '/').'/s/'.$token;
     }
 
-    // ----------[ Accessors ]----------
-
-    /**
-     * How this gateway's forwarded requests name the visitor: none until a gateway's fixture proves the header it
-     * overwrites.
-     *
-     * @return Attribute<SourceAddressRule, never>
-     */
-    protected function sourceAddressRule(): Attribute
-    {
-        return Accessor::get(fn () => SourceAddressRule::none());
-    }
-
-    /**
-     * @return Attribute<GatewayConfiguration, never>
-     */
-    protected function toConfiguration(): Attribute
-    {
-        return Accessor::get(
-            fn () => new GatewayConfiguration($this->id, $this->configuration_version, $this->settings),
-        );
-    }
-
-    // ----------[ Endpoints ]----------
-
     /**
      * The newest running endpoint, none while no endpoint runs.
      *
@@ -228,6 +201,29 @@ final class ShareGatewayConfiguration extends JournalModel implements RootModel
     public function nextEndpointVersion(): int
     {
         return (int) $this->endpoints()->max('endpoint_version') + 1;
+    }
+
+    // ----------[ Accessors ]----------
+
+    /**
+     * How this gateway's forwarded requests name the visitor: none until a gateway's fixture proves the header it
+     * overwrites.
+     *
+     * @return Attribute<SourceAddressRule, never>
+     */
+    protected function sourceAddressRule(): Attribute
+    {
+        return Accessor::get(fn () => SourceAddressRule::none());
+    }
+
+    /**
+     * @return Attribute<GatewayConfiguration, never>
+     */
+    protected function toConfiguration(): Attribute
+    {
+        return Accessor::get(
+            fn () => new GatewayConfiguration($this->id, $this->configuration_version, $this->settings),
+        );
     }
 
     // ----------[ Relations ]----------
@@ -312,5 +308,35 @@ final class ShareGatewayConfiguration extends JournalModel implements RootModel
             $this->isDisabled(),
             CarbonImmutable::now(),
         );
+    }
+
+    /**
+     * The share gateway operations of the record.
+     *
+     * @return HasMany<ShareGatewayOperation, $this>
+     */
+    public function shareGatewayOperations(): HasMany
+    {
+        return $this->hasMany(ShareGatewayOperation::class, 'share_gateway_configuration_id');
+    }
+
+    /**
+     * The share previews of the record.
+     *
+     * @return HasMany<SharePreview, $this>
+     */
+    public function sharePreviews(): HasMany
+    {
+        return $this->hasMany(SharePreview::class, 'share_gateway_configuration_id');
+    }
+
+    /**
+     * The shares of the record.
+     *
+     * @return HasMany<Share, $this>
+     */
+    public function shares(): HasMany
+    {
+        return $this->hasMany(Share::class, 'share_gateway_configuration_id');
     }
 }

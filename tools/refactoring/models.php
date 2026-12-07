@@ -57,7 +57,7 @@ function phpFiles(string $path): array
     $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS));
 
     foreach ($iterator as $file) {
-        if ($file->getExtension() === 'php') {
+        if ($file->getExtension() === 'php' && ! str_contains($file->getPathname(), '/Models/Concerns/Api/')) {
             $files[] = $file->getPathname();
         }
     }

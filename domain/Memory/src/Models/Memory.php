@@ -7,6 +7,7 @@ namespace Domain\Memory\Models;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\Numbered;
+use App\Records\Models\NumberGroup;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\Concerns\FindsForUpdate;
 use App\Support\Eloquent\Concerns\HasNumber;
@@ -20,6 +21,7 @@ use Domain\Memory\Events\MemoryWeighed;
 use Domain\Memory\Resources\MemoryResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -144,5 +146,15 @@ final class Memory extends JournalModel implements Numbered, RootModel
     {
         $query->orderByDesc('weight');
         $query->orderBy('id');
+    }
+
+    /**
+     * The number group the record belongs to.
+     *
+     * @return BelongsTo<NumberGroup, $this>
+     */
+    public function numberGroup(): BelongsTo
+    {
+        return $this->belongsTo(NumberGroup::class, 'number_group_id');
     }
 }

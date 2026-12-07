@@ -12,6 +12,7 @@ use Carbon\CarbonImmutable;
 use Domain\Plans\Resources\PhaseCheckResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -109,5 +110,15 @@ final class PhaseCheck extends JournalModel
     protected function newestRecordedFirst(Builder $query): void
     {
         $query->orderByDesc('recorded_at');
+    }
+
+    /**
+     * The phase the record belongs to.
+     *
+     * @return BelongsTo<Phase, $this>
+     */
+    public function phase(): BelongsTo
+    {
+        return $this->belongsTo(Phase::class, 'phase_id');
     }
 }

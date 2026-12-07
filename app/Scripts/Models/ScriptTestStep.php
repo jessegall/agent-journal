@@ -8,6 +8,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Scripts\Data\ScriptTestResult;
 use App\Scripts\Resources\ScriptTestStepResource;
 use App\Support\Eloquent\JournalModel;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -45,5 +46,17 @@ final class ScriptTestStep extends JournalModel
     public function asResource(): ScriptTestStepResource
     {
         return ScriptTestStepResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The run the record belongs to.
+     *
+     * @return BelongsTo<ScriptTestRun, $this>
+     */
+    public function run(): BelongsTo
+    {
+        return $this->belongsTo(ScriptTestRun::class, 'run_id');
     }
 }

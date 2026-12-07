@@ -10,6 +10,7 @@ use App\Accounts\Enums\SignInType;
 use App\Accounts\Events\SignInAttemptChanged;
 use App\Accounts\Exceptions\SignInRefused;
 use App\Accounts\Resources\SignInAttemptResource;
+use App\Bus\Routines\Models\RoutineRun;
 use App\Drivers\DriverKey;
 use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\Accessor;
@@ -21,6 +22,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * One sign-in of a driver by a method, for a new account or again for a saved one: a login run in a container shows
@@ -384,5 +386,25 @@ final class SignInAttempt extends JournalModel implements EventSource, RootModel
     protected function newestFirst(Builder $query): void
     {
         $query->latest('created_at')->orderByDesc('id');
+    }
+
+    /**
+     * The container run the record belongs to.
+     *
+     * @return BelongsTo<RoutineRun, $this>
+     */
+    public function containerRun(): BelongsTo
+    {
+        return $this->belongsTo(RoutineRun::class, 'container_run_id');
+    }
+
+    /**
+     * The uid probe run the record belongs to.
+     *
+     * @return BelongsTo<RoutineRun, $this>
+     */
+    public function uidProbeRun(): BelongsTo
+    {
+        return $this->belongsTo(RoutineRun::class, 'uid_probe_run_id');
     }
 }

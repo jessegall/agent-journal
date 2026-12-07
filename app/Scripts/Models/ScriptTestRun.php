@@ -19,7 +19,7 @@ use App\Scripts\Data\ScriptTestFrame;
 use App\Scripts\Data\ScriptTestResult;
 use App\Scripts\Events\ScriptTestProgressed;
 use App\Scripts\Events\ScriptTestQueued;
-use App\Scripts\Models\Concerns\Relations\ScriptTestRunStepsRelation;
+use App\Scripts\Models\Concerns\Api\ScriptTestRunRelationApi;
 use App\Scripts\Resources\ScriptTestRunResource;
 use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\Contracts\RootModel;
@@ -49,7 +49,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 final class ScriptTestRun extends JournalModel implements RootModel
 {
     use Linkable;
-    use ScriptTestRunStepsRelation;
+    use ScriptTestRunRelationApi;
 
     protected function casts(): array
     {
@@ -113,7 +113,7 @@ final class ScriptTestRun extends JournalModel implements RootModel
         $this->raise(new ScriptTestProgressed($this->id));
     }
 
-    // ----------[ Getters ]----------
+    // ----------[ Predicates ]----------
 
     /**
      * Whether the profile revision the run tests was retired.
@@ -122,6 +122,8 @@ final class ScriptTestRun extends JournalModel implements RootModel
     {
         return ProfileRevisionRetirement::query()->ofRevision($this->profile_key, $this->profile_revision)->exists();
     }
+
+    // ----------[ Getters ]----------
 
     public function asResource(): ScriptTestRunResource
     {

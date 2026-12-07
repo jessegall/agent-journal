@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sessions\Models;
 
-use App\Agents\Models\AgentRestart;
-use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Agents\Exceptions\StartRefused;
+use App\Agents\Models\AgentRestart;
 use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\Linkable;
 use App\Sessions\Concerns\BelongsToSession;
@@ -26,6 +24,8 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * One turn of a session, reserved under its request's id: a session holds one live turn at a time through its live
@@ -248,44 +248,6 @@ final class SessionTurn extends JournalModel implements SessionRecord
             && $this->container_id === null && $this->prompt_accepted_at === null;
     }
 
-    // ----------[ Getters ]----------
-
-    /**
-     * The row as its one Resource, the value it is sent out as.
-     */
-    /**
-     * The origins of the work the turn was offered, each received once.
-     *
-     * @return HasMany<TurnOriginReceipt, $this>
-     */
-    public function originReceipts(): HasMany
-    {
-        return $this->hasMany(TurnOriginReceipt::class, 'turn_id');
-    }
-
-    /**
-     * Which of these origin keys the turn already received.
-     *
-     * @param  list<string>  $keys
-     * @return list<string>
-     */
-    public function receivedOrigins(array $keys): array
-    {
-        $received = $this->originReceipts->pluck('origin_key')->all();
-
-        return array_values(array_intersect($keys, $received));
-    }
-
-    /**
-     * The restart that asked for the turn to be killed, none when nobody did.
-     *
-     * @return HasOne<AgentRestart, $this>
-     */
-    public function killingRestart(): HasOne
-    {
-        return $this->hasOne(AgentRestart::class, 'turn_id')->whereNotNull('kill_requested_at');
-    }
-
     /**
      * Whether a restart asked for the turn to be killed.
      */
@@ -302,9 +264,49 @@ final class SessionTurn extends JournalModel implements SessionRecord
         return $this->status === SessionTurnStatus::Reserved;
     }
 
+    // ----------[ Getters ]----------
+
+    /**
+     * Which of these origin keys the turn already received.
+     *
+     * @param  list<string>  $keys
+     * @return list<string>
+     */
+    public function receivedOrigins(array $keys): array
+    {
+        $received = $this->originReceipts->pluck('origin_key')->all();
+
+        return array_values(array_intersect($keys, $received));
+    }
+
     public function asResource(): SessionTurnResource
     {
         return SessionTurnResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    /**
+     * The origins of the work the turn was offered, each received once.
+     *
+     * @return HasMany<TurnOriginReceipt, $this>
+     */
+    public function originReceipts(): HasMany
+    {
+        return $this->hasMany(TurnOriginReceipt::class, 'turn_id');
+    }
+
+    /**
+     * The restart that asked for the turn to be killed, none when nobody did.
+     *
+     * @return HasOne<AgentRestart, $this>
+     */
+    public function killingRestart(): HasOne
+    {
+        return $this->hasOne(AgentRestart::class, 'turn_id')->whereNotNull('kill_requested_at');
     }
 
     // ----------[ Asserts ]----------

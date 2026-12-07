@@ -7,13 +7,7 @@ namespace App\Agents\Models;
 use App\Actors\PresenceWindow;
 use App\Agents\Events\SessionDepartureRequested;
 use App\Agents\Exceptions\StartRefused;
-use App\Agents\Models\Concerns\Relations\AgentSessionLiveTurnRelation;
-use App\Agents\Models\Concerns\Relations\AgentSessionPolicyRelation;
-use App\Agents\Models\Concerns\Relations\AgentSessionProjectsRelation;
-use App\Agents\Models\Concerns\Relations\AgentSessionSessionTokenRelation;
-use App\Agents\Models\Concerns\Relations\AgentSessionSwitchRelation;
-use App\Agents\Models\Concerns\Relations\AgentSessionTurnsRelation;
-use App\Agents\Models\Concerns\Relations\AgentSessionUnwatchedTurnsRelation;
+use App\Agents\Models\Concerns\Api\AgentSessionRelationApi;
 use App\Agents\Resources\AgentSessionResource;
 use App\Drivers\DriverKey;
 use App\Mcp\Concerns\Linkable;
@@ -40,6 +34,7 @@ use App\Sessions\Models\SessionToken;
 use App\Sessions\Models\SessionTurn;
 use App\Skills\Data\StartProfile;
 use App\Skills\Models\SkillGeneration;
+use App\Skills\Models\SkillReadEntry;
 use App\States\Data\StackTarget;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;
@@ -91,13 +86,7 @@ use PhpOption\Option;
  */
 final class AgentSession extends JournalModel implements RootModel
 {
-    use AgentSessionLiveTurnRelation;
-    use AgentSessionPolicyRelation;
-    use AgentSessionProjectsRelation;
-    use AgentSessionSessionTokenRelation;
-    use AgentSessionSwitchRelation;
-    use AgentSessionTurnsRelation;
-    use AgentSessionUnwatchedTurnsRelation;
+    use AgentSessionRelationApi;
     use Linkable;
     use OrdersById;
 
@@ -369,6 +358,14 @@ final class AgentSession extends JournalModel implements RootModel
         return in_array($key, $this->skill_keys, true);
     }
 
+    /**
+     * Whether the profile revision the session started from was retired.
+     */
+    public function isOnRetiredProfile(): bool
+    {
+        return ProfileRevisionRetirement::query()->ofRevision($this->profile_key, $this->profile_revision)->exists();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -377,14 +374,6 @@ final class AgentSession extends JournalModel implements RootModel
     public function options(): SessionOptions
     {
         return new SessionOptions($this->driver_key, $this->account_id, $this->model, $this->effort);
-    }
-
-    /**
-     * Whether the profile revision the session started from was retired.
-     */
-    public function isOnRetiredProfile(): bool
-    {
-        return ProfileRevisionRetirement::query()->ofRevision($this->profile_key, $this->profile_revision)->exists();
     }
 
     /**
@@ -940,5 +929,25 @@ final class AgentSession extends JournalModel implements RootModel
             ->orWhere(fn (Builder $neverHadHeartbeat) => $neverHadHeartbeat
                 ->whereNull('last_heartbeat_at')
                 ->where('created_at', '<=', $cutoff));
+    }
+
+    /**
+     * The agent restarts of the record.
+     *
+     * @return HasMany<AgentRestart, $this>
+     */
+    public function agentRestarts(): HasMany
+    {
+        return $this->hasMany(AgentRestart::class, 'session_id');
+    }
+
+    /**
+     * The skill read entries of the record.
+     *
+     * @return HasMany<SkillReadEntry, $this>
+     */
+    public function skillReadEntries(): HasMany
+    {
+        return $this->hasMany(SkillReadEntry::class, 'session_id');
     }
 }

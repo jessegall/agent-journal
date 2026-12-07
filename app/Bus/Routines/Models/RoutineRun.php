@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Bus\Routines\Models;
 
+use App\Accounts\Models\SignInAttempt;
+use App\Bus\Routines\Models\Concerns\Api\RoutineRunRelationApi;
 use App\Bus\Routines\RoutineData;
 use App\Bus\Routines\RoutinePayload;
 use App\Bus\Routines\RoutineScanPage;
@@ -16,9 +18,11 @@ use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\HasUlidKey;
+use Domain\Integrations\Models\GithubImport;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\LaravelData\Data;
 
 /**
@@ -38,6 +42,7 @@ final class RoutineRun extends Model implements Identifiable, LockingModel, Root
     use BuildsJournalQueries;
     use HasUlidKey;
     use Linkable;
+    use RoutineRunRelationApi;
 
     protected $table = 'workflows';
 
@@ -56,20 +61,6 @@ final class RoutineRun extends Model implements Identifiable, LockingModel, Root
             'poll_dirty' => 'boolean',
             'last_observation' => 'array',
         ];
-    }
-
-    // ----------[ Constructors ]----------
-
-    /**
-     * @param  array<string|int, mixed>  $input
-     */
-    public static function prepare(RoutineType $type, string $subjectKey, array $input): self
-    {
-        $run = new self();
-        $run->fillRequest($type, $subjectKey, $input);
-        $run->save();
-
-        return $run;
     }
 
     // ----------[ Mutations ]----------
@@ -189,6 +180,20 @@ final class RoutineRun extends Model implements Identifiable, LockingModel, Root
         $this->save();
     }
 
+    // ----------[ Queries ]----------
+
+    /**
+     * @param  array<string|int, mixed>  $input
+     */
+    public static function prepare(RoutineType $type, string $subjectKey, array $input): self
+    {
+        $run = new self();
+        $run->fillRequest($type, $subjectKey, $input);
+        $run->save();
+
+        return $run;
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -212,5 +217,55 @@ final class RoutineRun extends Model implements Identifiable, LockingModel, Root
         if ($page->afterId !== null) {
             $query->where('id', '>', $page->afterId);
         }
+    }
+
+    /**
+     * The github imports of the record.
+     *
+     * @return HasMany<GithubImport, $this>
+     */
+    public function githubImports(): HasMany
+    {
+        return $this->hasMany(GithubImport::class, 'clone_run_id');
+    }
+
+    /**
+     * The routine entries of the record.
+     *
+     * @return HasMany<RoutineEntry, $this>
+     */
+    public function routineEntries(): HasMany
+    {
+        return $this->hasMany(RoutineEntry::class, 'workflow_id');
+    }
+
+    /**
+     * The routine updates of the record.
+     *
+     * @return HasMany<RoutineUpdate, $this>
+     */
+    public function routineUpdates(): HasMany
+    {
+        return $this->hasMany(RoutineUpdate::class, 'run_id');
+    }
+
+    /**
+     * The container run sign in attempts of the record.
+     *
+     * @return HasMany<SignInAttempt, $this>
+     */
+    public function containerRunSignInAttempts(): HasMany
+    {
+        return $this->hasMany(SignInAttempt::class, 'container_run_id');
+    }
+
+    /**
+     * The uid probe run sign in attempts of the record.
+     *
+     * @return HasMany<SignInAttempt, $this>
+     */
+    public function uidProbeRunSignInAttempts(): HasMany
+    {
+        return $this->hasMany(SignInAttempt::class, 'uid_probe_run_id');
     }
 }

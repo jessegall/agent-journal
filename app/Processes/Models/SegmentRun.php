@@ -24,12 +24,10 @@ use App\Processes\Events\SegmentRunSpawnFailed;
 use App\Processes\Events\SegmentRunStarted;
 use App\Processes\Events\SegmentRunStopped;
 use App\Processes\Exceptions\SegmentTransitionRefused;
-use App\Processes\Models\Concerns\Relations\SegmentRunAssessmentsRelation;
-use App\Processes\Models\Concerns\Relations\SegmentRunChunksRelation;
-use App\Processes\Models\Concerns\Relations\SegmentRunLatestAssessmentRelation;
-use App\Processes\Models\Concerns\Relations\SegmentRunPositionsRelation;
+use App\Processes\Models\Concerns\Api\SegmentRunRelationApi;
 use App\Processes\Resources\SegmentRunResource;
 use App\Shell\Enums\EvidenceSource;
+use App\Shell\Models\EvidenceRead;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\FindsForUpdate;
 use App\Support\Eloquent\Contracts\RootModel;
@@ -80,10 +78,7 @@ final class SegmentRun extends JournalModel implements RootModel
 {
     use FindsForUpdate;
     use Linkable;
-    use SegmentRunAssessmentsRelation;
-    use SegmentRunChunksRelation;
-    use SegmentRunLatestAssessmentRelation;
-    use SegmentRunPositionsRelation;
+    use SegmentRunRelationApi;
 
     /**
      * @var array<string, mixed>
@@ -614,5 +609,35 @@ final class SegmentRun extends JournalModel implements RootModel
     protected function lastAttemptFirst(Builder $query): void
     {
         $query->orderByDesc('attempt');
+    }
+
+    /**
+     * The parent segment run the record belongs to.
+     *
+     * @return BelongsTo<SegmentRun, $this>
+     */
+    public function parentSegmentRun(): BelongsTo
+    {
+        return $this->belongsTo(SegmentRun::class, 'parent_segment_run_id');
+    }
+
+    /**
+     * The evidence reads of the record.
+     *
+     * @return HasMany<EvidenceRead, $this>
+     */
+    public function evidenceReads(): HasMany
+    {
+        return $this->hasMany(EvidenceRead::class, 'segment_run_id');
+    }
+
+    /**
+     * The result receipts of the record.
+     *
+     * @return HasMany<ResultReceipt, $this>
+     */
+    public function resultReceipts(): HasMany
+    {
+        return $this->hasMany(ResultReceipt::class, 'segment_run_id');
     }
 }

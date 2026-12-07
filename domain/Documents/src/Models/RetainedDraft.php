@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\Accessor;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\MarkdownText;
 use Carbon\CarbonImmutable;
@@ -20,6 +20,7 @@ use Domain\Documents\Support\DraftText;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -148,5 +149,15 @@ final class RetainedDraft extends JournalModel implements RootModel
     protected function forRecovery(Builder $query): void
     {
         $query->withoutGlobalScope(self::DRAFT_SCOPE);
+    }
+
+    /**
+     * The document the record belongs to.
+     *
+     * @return BelongsTo<Document, $this>
+     */
+    public function document(): BelongsTo
+    {
+        return $this->belongsTo(Document::class, 'document_id');
     }
 }

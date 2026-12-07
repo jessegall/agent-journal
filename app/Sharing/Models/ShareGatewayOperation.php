@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sharing\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Enums\GatewayOutcome;
@@ -16,10 +15,12 @@ use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewayOperation;
 use App\Support\Concerns\InsertsRecordSets;
 use App\Support\Concerns\OrdersById;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -272,5 +273,25 @@ final class ShareGatewayOperation extends JournalModel implements RootModel
     protected function ofConfigurations(Builder $query, array $ids): void
     {
         $query->whereIn('share_gateway_configuration_id', $ids);
+    }
+
+    /**
+     * The share gateway configuration the record belongs to.
+     *
+     * @return BelongsTo<ShareGatewayConfiguration, $this>
+     */
+    public function shareGatewayConfiguration(): BelongsTo
+    {
+        return $this->belongsTo(ShareGatewayConfiguration::class, 'share_gateway_configuration_id');
+    }
+
+    /**
+     * The share gateway endpoint the record belongs to.
+     *
+     * @return BelongsTo<ShareGatewayEndpoint, $this>
+     */
+    public function shareGatewayEndpoint(): BelongsTo
+    {
+        return $this->belongsTo(ShareGatewayEndpoint::class, 'share_gateway_endpoint_id');
     }
 }

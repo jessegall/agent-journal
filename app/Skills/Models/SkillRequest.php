@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Skills\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Skills\Resources\SkillRequestResource;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\HasActorColumns;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -67,6 +67,16 @@ final class SkillRequest extends JournalModel implements RootModel
     // ----------[ Getters ]----------
 
     /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): SkillRequestResource
+    {
+        return SkillRequestResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
      * The revision the request wrote.
      *
      * @return BelongsTo<SkillRevision, $this>
@@ -74,14 +84,6 @@ final class SkillRequest extends JournalModel implements RootModel
     public function revision(): BelongsTo
     {
         return $this->belongsTo(SkillRevision::class, 'skill_revision_id');
-    }
-
-    /**
-     * The row as its one Resource, the value it is sent out as.
-     */
-    public function asResource(): SkillRequestResource
-    {
-        return SkillRequestResource::from($this);
     }
 
     // ----------[ Internals ]----------
@@ -111,5 +113,15 @@ final class SkillRequest extends JournalModel implements RootModel
     protected function ofRequest(Builder $query, string $requestId): void
     {
         $query->where('request_id', $requestId);
+    }
+
+    /**
+     * The skill the record belongs to.
+     *
+     * @return BelongsTo<Skill, $this>
+     */
+    public function skill(): BelongsTo
+    {
+        return $this->belongsTo(Skill::class, 'skill_id');
     }
 }

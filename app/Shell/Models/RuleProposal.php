@@ -18,7 +18,7 @@ use App\Shell\Events\RuleProposalApproved;
 use App\Shell\Events\RuleProposalCancelled;
 use App\Shell\Events\RuleProposalRefusedByOwner;
 use App\Shell\Exceptions\RuleProposalRefused;
-use App\Shell\Models\Concerns\Relations\RuleProposalRevisionsRelation;
+use App\Shell\Models\Concerns\Api\RuleProposalRelationApi;
 use App\Shell\Resources\RuleProposalResource;
 use App\Shell\Support\Casts\RuleScopeCast;
 use App\Support\Eloquent\Concerns\FindsForUpdate;
@@ -65,7 +65,7 @@ final class RuleProposal extends JournalModel implements ProjectOwned, RootModel
     use FindsForUpdate;
     use Linkable;
     use ProjectMembership;
-    use RuleProposalRevisionsRelation;
+    use RuleProposalRelationApi;
 
     /**
      * @return array<string, string>

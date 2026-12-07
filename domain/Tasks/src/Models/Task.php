@@ -15,6 +15,7 @@ use App\Records\Concerns\HasProjectRecordMetadata;
 use App\Records\Concerns\HasRecordDescription;
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\Numbered;
+use App\Records\Models\NumberGroup;
 use App\Records\WorkCard;
 use App\States\Contracts\Work\Focusable;
 use App\Support\ActorNameRegistry;
@@ -45,13 +46,7 @@ use Domain\Tasks\Events\TaskFinished;
 use Domain\Tasks\Events\TaskStarted;
 use Domain\Tasks\Exceptions\TaskChangedSinceRead;
 use Domain\Tasks\Exceptions\TaskRestartRefused;
-use Domain\Tasks\Models\Concerns\Relations\TaskChecksRelation;
-use Domain\Tasks\Models\Concerns\Relations\TaskHistoryEntriesRelation;
-use Domain\Tasks\Models\Concerns\Relations\TaskLogEntriesRelation;
-use Domain\Tasks\Models\Concerns\Relations\TaskOpenStartWaitsRelation;
-use Domain\Tasks\Models\Concerns\Relations\TaskRunsRelation;
-use Domain\Tasks\Models\Concerns\Relations\TaskStartWaitsRelation;
-use Domain\Tasks\Models\Concerns\Relations\TaskWaitsRelation;
+use Domain\Tasks\Models\Concerns\Api\TaskRelationApi;
 use Domain\Tasks\Policies\TaskPolicy;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\Support\OrderedRecordIdList;
@@ -64,6 +59,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 use PhpOption\None;
@@ -108,25 +104,19 @@ final class Task extends JournalModel implements
     use AssignableListing;
     use FindsChangedRecords;
     use HasCreator;
-
     /**
      * @use HasFactory<TaskFactory>
      */
     use HasFactory;
 
     use HasNumber;
+
     use HasProjectRecordMetadata;
     use HasRecordDescription;
     use Linkable;
     use OrdersById;
     use ProjectMembership;
-    use TaskChecksRelation;
-    use TaskHistoryEntriesRelation;
-    use TaskLogEntriesRelation;
-    use TaskOpenStartWaitsRelation;
-    use TaskRunsRelation;
-    use TaskStartWaitsRelation;
-    use TaskWaitsRelation;
+    use TaskRelationApi;
 
     /**
      * The most characters a task's title holds.
@@ -730,5 +720,15 @@ final class Task extends JournalModel implements
     protected function withTitle(Builder $query, string $title): void
     {
         $query->where('title', $title);
+    }
+
+    /**
+     * The number group the record belongs to.
+     *
+     * @return BelongsTo<NumberGroup, $this>
+     */
+    public function numberGroup(): BelongsTo
+    {
+        return $this->belongsTo(NumberGroup::class, 'number_group_id');
     }
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
-use App\Agents\Models\Concerns\Relations\EngineDiagnosticsFrameTimesRelation;
+use App\Agents\Models\Concerns\Api\EngineDiagnosticsRelationApi;
 use App\Agents\Resources\EngineDiagnosticsResource;
 use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
@@ -30,7 +30,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Table('engine_diagnostics')]
 final class EngineDiagnostics extends JournalModel implements RootModel
 {
-    use EngineDiagnosticsFrameTimesRelation;
+    use EngineDiagnosticsRelationApi;
     use InsertsAbsentRecords;
     use Linkable;
 
@@ -39,7 +39,7 @@ final class EngineDiagnostics extends JournalModel implements RootModel
     /**
      * The stack's diagnostics, made the first time the engine measures it.
      */
-    public static function openFor(string $stackId): void
+    public static function create(string $stackId): void
     {
         $diagnostics = new self();
         $diagnostics->stack_id = $stackId;

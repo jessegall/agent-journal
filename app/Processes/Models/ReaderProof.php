@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Data\ProvenBranch;
@@ -13,11 +12,13 @@ use App\Processes\Models\Concerns\HasReaderRequest;
 use App\Processes\Resources\ReaderProofResource;
 use App\Projects\Contracts\ProjectOwned;
 use App\Shell\Models\RuleProposalRevision;
+use App\Shell\Models\ShellRequest;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Spatie\LaravelData\DataCollection;
 
 /**
@@ -75,6 +76,16 @@ final class ReaderProof extends JournalModel implements ProjectOwned
     // ----------[ Getters ]----------
 
     /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ReaderProofResource
+    {
+        return ReaderProofResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
      * The proposal revision the proof was made for.
      *
      * @return BelongsTo<RuleProposalRevision, $this>
@@ -82,14 +93,6 @@ final class ReaderProof extends JournalModel implements ProjectOwned
     public function proposalRevision(): BelongsTo
     {
         return $this->belongsTo(RuleProposalRevision::class, 'rule_proposal_revision_id');
-    }
-
-    /**
-     * The row as its one Resource, the value it is sent out as.
-     */
-    public function asResource(): ReaderProofResource
-    {
-        return ReaderProofResource::from($this);
     }
 
     // ----------[ Asserts ]----------
@@ -133,5 +136,25 @@ final class ReaderProof extends JournalModel implements ProjectOwned
     protected function ofReaderRevision(Builder $query, string $revisionId): void
     {
         $query->where('reader_revision_id', $revisionId);
+    }
+
+    /**
+     * The reader revision the record belongs to.
+     *
+     * @return BelongsTo<ReaderRevision, $this>
+     */
+    public function readerRevision(): BelongsTo
+    {
+        return $this->belongsTo(ReaderRevision::class, 'reader_revision_id');
+    }
+
+    /**
+     * The shell request the record belongs to.
+     *
+     * @return BelongsTo<ShellRequest, $this>
+     */
+    public function shellRequest(): BelongsTo
+    {
+        return $this->belongsTo(ShellRequest::class, 'shell_request_id');
     }
 }

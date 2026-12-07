@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Actors\ActorReference;
 use App\Agents\Data\AgentProjectChangeData;
 use App\Agents\Enums\RestartSetting;
@@ -23,6 +22,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use PhpOption\Option;
@@ -237,5 +237,25 @@ final class AgentRestart extends JournalModel implements AuthoredModel
     protected function killedIn(Builder $query, string $turnId): void
     {
         $query->where('turn_id', $turnId)->whereNotNull('kill_requested_at');
+    }
+
+    /**
+     * The agent the record belongs to.
+     *
+     * @return BelongsTo<Agent, $this>
+     */
+    public function agent(): BelongsTo
+    {
+        return $this->belongsTo(Agent::class, 'agent_id');
+    }
+
+    /**
+     * The session the record belongs to.
+     *
+     * @return BelongsTo<AgentSession, $this>
+     */
+    public function session(): BelongsTo
+    {
+        return $this->belongsTo(AgentSession::class, 'session_id');
     }
 }

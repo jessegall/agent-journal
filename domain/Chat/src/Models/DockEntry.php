@@ -7,6 +7,7 @@ namespace Domain\Chat\Models;
 use App\Actors\ActorReference;
 use App\Inboxes\Models\Inbox;
 use App\Mcp\Concerns\Linkable;
+use App\Projects\Models\Project;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -18,6 +19,7 @@ use Domain\Chat\Support\Cards\DockIdentity;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -190,5 +192,15 @@ final class DockEntry extends JournalModel
         $query
             ->where('assigned_at', '<', $assignedAt)
             ->orWhere(fn (Builder $same) => $same->where('assigned_at', $assignedAt)->where('id', '<', $entryId));
+    }
+
+    /**
+     * The project the record belongs to.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
     }
 }

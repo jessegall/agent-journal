@@ -4,16 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
+use App\Messages\Models\Message;
 use App\Support\Eloquent\BelongsToOneActor;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Models\Concerns\BelongsToChat;
 use Domain\Chat\Resources\MessagePinResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -126,5 +128,15 @@ final class MessagePin extends JournalModel implements RootModel
     {
         $query->orderByDesc('pinned_at');
         $query->orderByDesc('id');
+    }
+
+    /**
+     * The message the record belongs to.
+     *
+     * @return BelongsTo<Message, $this>
+     */
+    public function message(): BelongsTo
+    {
+        return $this->belongsTo(Message::class, 'message_id');
     }
 }

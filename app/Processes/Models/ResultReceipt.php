@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Data\ResultSource;
 use App\Processes\Dtos\PublishedResult;
@@ -13,13 +12,16 @@ use App\Processes\Enums\ResultOutcome;
 use App\Processes\Events\ResultReceiptSuperseded;
 use App\Processes\Resources\ResultReceiptResource;
 use App\Projects\Contracts\ProjectOwned;
+use App\Shell\Models\RuleRevision;
 use App\Support\Eloquent\Accessor;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -162,5 +164,65 @@ final class ResultReceipt extends JournalModel implements ProjectOwned, RootMode
     protected function ofSegmentRun(Builder $query, string $runId): void
     {
         $query->where('segment_run_id', $runId);
+    }
+
+    /**
+     * The output assessment the record belongs to.
+     *
+     * @return BelongsTo<OutputAssessment, $this>
+     */
+    public function outputAssessment(): BelongsTo
+    {
+        return $this->belongsTo(OutputAssessment::class, 'output_assessment_id');
+    }
+
+    /**
+     * The process run the record belongs to.
+     *
+     * @return BelongsTo<ProcessRun, $this>
+     */
+    public function processRun(): BelongsTo
+    {
+        return $this->belongsTo(ProcessRun::class, 'process_run_id');
+    }
+
+    /**
+     * The reader revision the record belongs to.
+     *
+     * @return BelongsTo<ReaderRevision, $this>
+     */
+    public function readerRevision(): BelongsTo
+    {
+        return $this->belongsTo(ReaderRevision::class, 'reader_revision_id');
+    }
+
+    /**
+     * The rule revision the record belongs to.
+     *
+     * @return BelongsTo<RuleRevision, $this>
+     */
+    public function ruleRevision(): BelongsTo
+    {
+        return $this->belongsTo(RuleRevision::class, 'rule_revision_id');
+    }
+
+    /**
+     * The segment run the record belongs to.
+     *
+     * @return BelongsTo<SegmentRun, $this>
+     */
+    public function segmentRun(): BelongsTo
+    {
+        return $this->belongsTo(SegmentRun::class, 'segment_run_id');
+    }
+
+    /**
+     * The superseded by the record belongs to.
+     *
+     * @return BelongsTo<ResultReceipt, $this>
+     */
+    public function supersededBy(): BelongsTo
+    {
+        return $this->belongsTo(ResultReceipt::class, 'superseded_by_id');
     }
 }

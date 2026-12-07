@@ -4,17 +4,19 @@ declare(strict_types=1);
 
 namespace App\Notifications\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Notifications\Dtos\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
+use App\Notifications\Models\Concerns\Api\NotificationOccurrenceRelationApi;
 use App\Notifications\Resources\NotificationOccurrenceResource;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property string $id
@@ -31,6 +33,7 @@ final class NotificationOccurrence extends JournalModel implements RootModel
 {
     use InsertsAbsentRecords;
     use Linkable;
+    use NotificationOccurrenceRelationApi;
 
     public const ?string UPDATED_AT = null;
 
@@ -115,5 +118,15 @@ final class NotificationOccurrence extends JournalModel implements RootModel
     protected function subjectTarget(Builder $query, string $targetKey, string $targetId): void
     {
         $query->where('target_key', $targetKey)->where('target_id', $targetId);
+    }
+
+    /**
+     * The notification receipts of the record.
+     *
+     * @return HasMany<NotificationReceipt, $this>
+     */
+    public function notificationReceipts(): HasMany
+    {
+        return $this->hasMany(NotificationReceipt::class, 'occurrence_id');
     }
 }

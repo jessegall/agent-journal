@@ -14,6 +14,7 @@ use Closure;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -172,5 +173,15 @@ final class OutputChunk extends JournalModel
     protected function meetingRange(Builder $query, int $firstByte, int $endByte): void
     {
         $query->where('offset', '<', $endByte)->whereRaw('"offset" + "length" > ?', [$firstByte]);
+    }
+
+    /**
+     * The segment run the record belongs to.
+     *
+     * @return BelongsTo<SegmentRun, $this>
+     */
+    public function segmentRun(): BelongsTo
+    {
+        return $this->belongsTo(SegmentRun::class, 'segment_run_id');
     }
 }

@@ -10,6 +10,7 @@ use App\Processes\Resources\RunResultConflictResource;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -62,5 +63,17 @@ final class RunResultConflict extends JournalModel
     public function asResource(): RunResultConflictResource
     {
         return RunResultConflictResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The run the record belongs to.
+     *
+     * @return BelongsTo<ProcessRun, $this>
+     */
+    public function run(): BelongsTo
+    {
+        return $this->belongsTo(ProcessRun::class, 'run_id');
     }
 }

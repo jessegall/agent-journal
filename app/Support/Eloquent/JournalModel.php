@@ -29,33 +29,6 @@ abstract class JournalModel extends Model implements EventSource, Identifiable, 
     use HasUlidKey;
     use RaisesEvents;
 
-    // ----------[ Getters ]----------
-
-    /**
-     * Whether the record has a life of its own; any other record is a child, made and deleted only by its parent.
-     */
-    public function isRoot(): bool
-    {
-        return $this instanceof RootModel;
-    }
-
-    /**
-     * The row as its one Resource, made from itself: the only way its fields leave the server.
-     */
-    abstract public function asResource(): Resource;
-
-    // ----------[ Accessors ]----------
-
-    /** @return Attribute<RecordMetadata, never> */
-    protected function recordMetadata(): Attribute
-    {
-        return Accessor::get(fn () => new RecordMetadata(
-            $this->getKey(),
-            $this->timeAt($this->getCreatedAtColumn()),
-            $this->timeAt($this->getUpdatedAtColumn()),
-        ));
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -82,6 +55,35 @@ abstract class JournalModel extends Model implements EventSource, Identifiable, 
         $this->childChanges()->assertDeletedByParent($this);
 
         return parent::delete();
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the record has a life of its own; any other record is a child, made and deleted only by its parent.
+     */
+    public function isRoot(): bool
+    {
+        return $this instanceof RootModel;
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * The row as its one Resource, made from itself: the only way its fields leave the server.
+     */
+    abstract public function asResource(): Resource;
+
+    // ----------[ Accessors ]----------
+
+    /** @return Attribute<RecordMetadata, never> */
+    protected function recordMetadata(): Attribute
+    {
+        return Accessor::get(fn () => new RecordMetadata(
+            $this->getKey(),
+            $this->timeAt($this->getCreatedAtColumn()),
+            $this->timeAt($this->getUpdatedAtColumn()),
+        ));
     }
 
     // ----------[ Internals ]----------

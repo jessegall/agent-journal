@@ -14,6 +14,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * One reader's grant of its part in a message's work, beside other readers. It records a decision already made,
@@ -117,5 +118,15 @@ final class MessageHandling extends JournalModel
     protected function messageIds(Builder $query): void
     {
         $query->select('message_id');
+    }
+
+    /**
+     * The message the record belongs to.
+     *
+     * @return BelongsTo<Message, $this>
+     */
+    public function message(): BelongsTo
+    {
+        return $this->belongsTo(Message::class, 'message_id');
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Models;
 
 use App\Actors\ActorReference;
+use App\Bus\Routines\Models\RoutineRun;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Data\CloneProgressData;
 use App\Support\Eloquent\BelongsToOneActor;
@@ -17,6 +18,7 @@ use Domain\Integrations\Exceptions\GithubImportRefused;
 use Domain\Integrations\Resources\GithubImportResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Cloning a repository the owner picked into a new project: the repository, the managed project folder it is cloned
@@ -260,5 +262,15 @@ final class GithubImport extends JournalModel implements RootModel
     protected function cloningWith(Builder $query, string $credentialDigest): void
     {
         $query->where('credential_digest', $credentialDigest)->where('status', GithubImportStatus::Cloning);
+    }
+
+    /**
+     * The clone run the record belongs to.
+     *
+     * @return BelongsTo<RoutineRun, $this>
+     */
+    public function cloneRun(): BelongsTo
+    {
+        return $this->belongsTo(RoutineRun::class, 'clone_run_id');
     }
 }

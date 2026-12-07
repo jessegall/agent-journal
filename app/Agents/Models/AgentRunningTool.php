@@ -14,6 +14,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * The tool call an agent's activity line names: the newest one its hooks let run, whether it still runs, and when that
@@ -137,5 +138,15 @@ final class AgentRunningTool extends JournalModel
     protected function ofAgent(Builder $query, string $agentId): void
     {
         $query->where('agent_id', $agentId);
+    }
+
+    /**
+     * The agent the record belongs to.
+     *
+     * @return BelongsTo<Agent, $this>
+     */
+    public function agent(): BelongsTo
+    {
+        return $this->belongsTo(Agent::class, 'agent_id');
     }
 }

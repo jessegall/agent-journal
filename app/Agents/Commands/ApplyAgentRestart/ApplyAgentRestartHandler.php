@@ -50,7 +50,7 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
      */
     public function handle(ApplyAgentRestartCommand $command): Generator
     {
-        $restart = $this->agent->resolve()->getRestart($command->restartId);
+        $restart = $this->agent->resolve()->getAgentRestart($command->restartId);
 
         if (! $restart->stage->isOpen()) {
             return;

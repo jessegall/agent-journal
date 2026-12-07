@@ -20,6 +20,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -61,20 +62,6 @@ final class RoutineUpdate extends Model implements Identifiable, LockingModel, R
             'outcome_tag' => OutcomeTag::class,
             'reply' => 'array',
         ];
-    }
-
-    // ----------[ Constructors ]----------
-
-    /**
-     * @param  array<string|int, mixed>  $input
-     */
-    public static function accept(string $runId, string $key, RoutineType $type, array $input): self
-    {
-        $update = new self();
-        $update->fillMessage($runId, $key, $type, $input);
-        $update->insertIfAbsent();
-
-        return $update;
     }
 
     // ----------[ Mutations ]----------
@@ -127,6 +114,20 @@ final class RoutineUpdate extends Model implements Identifiable, LockingModel, R
         $this->status = UpdateStatus::Accepted;
     }
 
+    // ----------[ Queries ]----------
+
+    /**
+     * @param  array<string|int, mixed>  $input
+     */
+    public static function accept(string $runId, string $key, RoutineType $type, array $input): self
+    {
+        $update = new self();
+        $update->fillMessage($runId, $key, $type, $input);
+        $update->insertIfAbsent();
+
+        return $update;
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -159,5 +160,25 @@ final class RoutineUpdate extends Model implements Identifiable, LockingModel, R
     protected function forMessage(Builder $query, UpdateMessage $message): void
     {
         $query->where('run_id', $message->runId)->where('message_key', $message->key);
+    }
+
+    /**
+     * The run the record belongs to.
+     *
+     * @return BelongsTo<RoutineRun, $this>
+     */
+    public function run(): BelongsTo
+    {
+        return $this->belongsTo(RoutineRun::class, 'run_id');
+    }
+
+    /**
+     * The suspended entry the record belongs to.
+     *
+     * @return BelongsTo<RoutineEntry, $this>
+     */
+    public function suspendedEntry(): BelongsTo
+    {
+        return $this->belongsTo(RoutineEntry::class, 'suspended_entry_id');
     }
 }

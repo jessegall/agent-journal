@@ -7,6 +7,7 @@ namespace Domain\Documents\Models;
 use App\Actors\Contracts\Actor;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\Numbered;
+use App\Records\Models\NumberGroup;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\HasNumber;
 use App\Support\Eloquent\Contracts\LockingModel;
@@ -266,5 +267,15 @@ final class DocumentRevision extends JournalModel implements Numbered
         $query->whereNotNull('closed_at')->whereRaw(
             'closed_at = (select max(closed.closed_at) from document_revisions as closed where closed.document_id = document_revisions.document_id and closed.closed_at is not null)',
         );
+    }
+
+    /**
+     * The number group the record belongs to.
+     *
+     * @return BelongsTo<NumberGroup, $this>
+     */
+    public function numberGroup(): BelongsTo
+    {
+        return $this->belongsTo(NumberGroup::class, 'number_group_id');
     }
 }

@@ -16,6 +16,7 @@ use App\Records\Concerns\HasRecordDescription;
 use App\Records\Contracts\Numbered;
 use App\Records\Contracts\Shareable;
 use App\Records\Dtos\ShareRelationSet;
+use App\Records\Models\NumberGroup;
 use App\Records\WorkCard;
 use App\Support\Assign\AssignmentHolder;
 use App\Support\Concerns\OrdersById;
@@ -51,13 +52,7 @@ use Domain\Plans\Exceptions\PlanRevisionChanged;
 use Domain\Plans\Exceptions\PlanUnderReview;
 use Domain\Plans\Exceptions\PlanUnfinishedTaskRefusal;
 use Domain\Plans\Exceptions\StartRefused;
-use Domain\Plans\Models\Concerns\Relations\PlanCurrentApprovalRelation;
-use Domain\Plans\Models\Concerns\Relations\PlanLatestApprovalRelation;
-use Domain\Plans\Models\Concerns\Relations\PlanLatestReviewRelation;
-use Domain\Plans\Models\Concerns\Relations\PlanPhasesRelation;
-use Domain\Plans\Models\Concerns\Relations\PlanPhaseTasksRelation;
-use Domain\Plans\Models\Concerns\Relations\PlanRequestedReviewRelation;
-use Domain\Plans\Models\Concerns\Relations\PlanReviewEditionsRelation;
+use Domain\Plans\Models\Concerns\Api\PlanRelationApi;
 use Domain\Plans\Policies\PlanPolicy;
 use Domain\Plans\Resources\PlanResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -67,6 +62,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -116,24 +112,18 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
     use AssignableListing;
     use FindsChangedRecords;
     use HasCreator;
-
     /**
      * @use HasFactory<PlanFactory>
      */
     use HasFactory;
 
     use HasNumber;
+
     use HasProjectRecordMetadata;
     use HasRecordDescription;
     use Linkable;
     use OrdersById;
-    use PlanCurrentApprovalRelation;
-    use PlanLatestApprovalRelation;
-    use PlanLatestReviewRelation;
-    use PlanPhasesRelation;
-    use PlanPhaseTasksRelation;
-    use PlanRequestedReviewRelation;
-    use PlanReviewEditionsRelation;
+    use PlanRelationApi;
     use ProjectMembership;
 
     /**
@@ -666,5 +656,15 @@ final class Plan extends JournalModel implements Assignable, Numbered, ProjectOw
     protected function withNumber(Builder $query, mixed $number): void
     {
         $query->where('number', $number);
+    }
+
+    /**
+     * The number group the record belongs to.
+     *
+     * @return BelongsTo<NumberGroup, $this>
+     */
+    public function numberGroup(): BelongsTo
+    {
+        return $this->belongsTo(NumberGroup::class, 'number_group_id');
     }
 }

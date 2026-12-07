@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Shell\Models;
 
-use PhpOption\Option;
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Enums\OutputStream;
+use App\Processes\Models\ReaderProof;
+use App\Processes\Models\ReaderRevision;
 use App\Processes\Models\SegmentRun;
 use App\Processes\Policies\ProcessPolicy;
 use App\Projects\Contracts\ProjectOwned;
@@ -20,8 +20,10 @@ use App\Shell\Enums\ProposalStatus;
 use App\Shell\Enums\RequestPauseReason;
 use App\Shell\Enums\RequestStatus;
 use App\Shell\Exceptions\RequestTransitionRefused;
+use App\Shell\Models\Concerns\Api\ShellRequestRelationApi;
 use App\Shell\Resources\ShellRequestResource;
 use App\Support\Eloquent\Accessor;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\HasActorColumns;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
@@ -30,7 +32,9 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * @property string $id
@@ -57,6 +61,7 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
     use HasActorColumns;
     use Linkable;
     use ProjectMembership;
+    use ShellRequestRelationApi;
 
     public const int EXCERPT_LENGTH = 200;
 
@@ -426,5 +431,45 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
             fn (EvidenceRead $read) => $read->segment_run_id === $segment->id
                         && $read->source === EvidenceSource::of($stream),
         );
+    }
+
+    /**
+     * The evidence permits of the record.
+     *
+     * @return HasMany<EvidencePermit, $this>
+     */
+    public function evidencePermits(): HasMany
+    {
+        return $this->hasMany(EvidencePermit::class, 'shell_request_id');
+    }
+
+    /**
+     * The reader proofs of the record.
+     *
+     * @return HasMany<ReaderProof, $this>
+     */
+    public function readerProofs(): HasMany
+    {
+        return $this->hasMany(ReaderProof::class, 'shell_request_id');
+    }
+
+    /**
+     * The reader revisions of the record.
+     *
+     * @return HasMany<ReaderRevision, $this>
+     */
+    public function readerRevisions(): HasMany
+    {
+        return $this->hasMany(ReaderRevision::class, 'shell_request_id');
+    }
+
+    /**
+     * The rule proposals of the record.
+     *
+     * @return HasMany<RuleProposal, $this>
+     */
+    public function ruleProposals(): HasMany
+    {
+        return $this->hasMany(RuleProposal::class, 'shell_request_id');
     }
 }

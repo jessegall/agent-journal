@@ -7,12 +7,13 @@ namespace App\Skills\Models;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\Numbered;
+use App\Records\Models\NumberGroup;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Events\SkillsChanged;
 use App\Skills\Exceptions\SkillOwnerRequired;
 use App\Skills\Exceptions\SkillRetired;
 use App\Skills\Exceptions\SkillRevisionConflict;
-use App\Skills\Models\Concerns\Relations\SkillRevisionsRelation;
+use App\Skills\Models\Concerns\Api\SkillRelationApi;
 use App\Skills\Policies\SkillPolicy;
 use App\Skills\Resources\SkillResource;
 use App\Support\Eloquent\Accessor;
@@ -49,7 +50,7 @@ final class Skill extends JournalModel implements Numbered, RootModel
 {
     use HasNumber;
     use Linkable;
-    use SkillRevisionsRelation;
+    use SkillRelationApi;
 
     /**
      * @return array<string, string>
@@ -124,18 +125,6 @@ final class Skill extends JournalModel implements Numbered, RootModel
         return SkillResource::from($this);
     }
 
-    // ----------[ Accessors ]----------
-
-    /**
-     * @return Attribute<SkillKey, never>
-     */
-    protected function skillKey(): Attribute
-    {
-        return Accessor::get(fn () => SkillKey::fromString($this->key));
-    }
-
-    // ----------[ Revisions ]----------
-
     /**
      * The revision the skill is delivered from now.
      */
@@ -168,6 +157,16 @@ final class Skill extends JournalModel implements Numbered, RootModel
     public function newestRevisions(int $limit): Collection
     {
         return $this->revisions()->newestRevisionFirst()->limit($limit)->get();
+    }
+
+    // ----------[ Accessors ]----------
+
+    /**
+     * @return Attribute<SkillKey, never>
+     */
+    protected function skillKey(): Attribute
+    {
+        return Accessor::get(fn () => SkillKey::fromString($this->key));
     }
 
     // ----------[ Relations ]----------
@@ -267,5 +266,25 @@ final class Skill extends JournalModel implements Numbered, RootModel
     protected function inKeyOrder(Builder $query): void
     {
         $query->orderBy('key');
+    }
+
+    /**
+     * The number group the record belongs to.
+     *
+     * @return BelongsTo<NumberGroup, $this>
+     */
+    public function numberGroup(): BelongsTo
+    {
+        return $this->belongsTo(NumberGroup::class, 'number_group_id');
+    }
+
+    /**
+     * The requests of the record.
+     *
+     * @return HasMany<SkillRequest, $this>
+     */
+    public function requests(): HasMany
+    {
+        return $this->hasMany(SkillRequest::class, 'skill_id');
     }
 }

@@ -10,8 +10,7 @@ use App\Profiles\Data\ProfileBase;
 use App\Profiles\Events\ProfileActivated;
 use App\Profiles\Events\ProfileRevisionUsed;
 use App\Profiles\Exceptions\ProfileMissing;
-use App\Profiles\Models\Concerns\Relations\ProfileRevisionsRelation;
-use App\Profiles\Models\Concerns\Relations\ProfileSkillAccessesRelation;
+use App\Profiles\Models\Concerns\Api\ProfileRelationApi;
 use App\Profiles\Policies\ProfilePolicy;
 use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ProfileResource;
@@ -45,8 +44,7 @@ use PhpOption\Option;
 final class Profile extends JournalModel implements RootModel
 {
     use Linkable;
-    use ProfileRevisionsRelation;
-    use ProfileSkillAccessesRelation;
+    use ProfileRelationApi;
 
     /**
      * @return array<string, string>
@@ -114,6 +112,14 @@ final class Profile extends JournalModel implements RootModel
         return $this->retired_at !== null;
     }
 
+    /**
+     * Whether the profile's revision with this number was retired.
+     */
+    public function isRevisionRetired(int $revision): bool
+    {
+        return ProfileRevisionRetirement::query()->ofRevision($this->key, $revision)->exists();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -163,6 +169,16 @@ final class Profile extends JournalModel implements RootModel
     }
 
     /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ProfileResource
+    {
+        return ProfileResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
      * @return HasMany<ProfileSkill, $this>
      */
     public function skillAccesses(): HasMany
@@ -184,22 +200,6 @@ final class Profile extends JournalModel implements RootModel
     public function currentRevision(): BelongsTo
     {
         return $this->belongsTo(ProfileRevision::class, 'current_revision_id');
-    }
-
-    /**
-     * Whether the profile's revision with this number was retired.
-     */
-    public function isRevisionRetired(int $revision): bool
-    {
-        return ProfileRevisionRetirement::query()->ofRevision($this->key, $revision)->exists();
-    }
-
-    /**
-     * The row as its one Resource, the value it is sent out as.
-     */
-    public function asResource(): ProfileResource
-    {
-        return ProfileResource::from($this);
     }
 
     // ----------[ Scopes ]----------

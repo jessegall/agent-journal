@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace App\Skills\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Skills\Events\SkillRefreshPublished;
 use App\Skills\Resources\SkillRefreshRequestResource;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -86,5 +87,15 @@ final class SkillRefreshRequest extends JournalModel implements RootModel
     protected function pending(Builder $query): void
     {
         $query->whereNull('published_at')->orderBy('id');
+    }
+
+    /**
+     * The skill revision the record belongs to.
+     *
+     * @return BelongsTo<SkillRevision, $this>
+     */
+    public function skillRevision(): BelongsTo
+    {
+        return $this->belongsTo(SkillRevision::class, 'skill_revision_id');
     }
 }

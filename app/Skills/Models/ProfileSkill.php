@@ -16,6 +16,7 @@ use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * What one profile's agents get of one skill when it is not the default: none or mandatory. A profile with no row for a
@@ -142,5 +143,15 @@ final class ProfileSkill extends JournalModel
     protected function bySkillKey(Builder $query): void
     {
         $query->orderBy('skill_key');
+    }
+
+    /**
+     * The profile the record belongs to.
+     *
+     * @return BelongsTo<Profile, $this>
+     */
+    public function profile(): BelongsTo
+    {
+        return $this->belongsTo(Profile::class, 'profile_id');
     }
 }

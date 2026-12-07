@@ -11,6 +11,7 @@ use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -87,5 +88,15 @@ final class ProcessEvent extends JournalModel
     protected function atSequence(Builder $query, int $sequence): void
     {
         $query->where('sequence', $sequence);
+    }
+
+    /**
+     * The process run the record belongs to.
+     *
+     * @return BelongsTo<ProcessRun, $this>
+     */
+    public function processRun(): BelongsTo
+    {
+        return $this->belongsTo(ProcessRun::class, 'process_run_id');
     }
 }

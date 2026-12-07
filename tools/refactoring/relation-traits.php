@@ -3,14 +3,17 @@
 declare(strict_types=1);
 
 /**
- * Writes one trait per relation of every root model, holding the reads a caller needs of that relation, and has the
- * model use it. Usage: php tools/refactoring/relation-traits.php [--write]
+ * Writes the relation API of every root model: one trait per relation, and per root reached through a child, holding
+ * the reads a caller needs, and one <Model>RelationApi trait that uses them all and that the model uses.
+ * Usage: php tools/refactoring/relation-traits.php [--write]
  */
 
 use App\Support\Eloquent\BelongsToOneActor;
+use App\Support\Eloquent\Concerns\IsReadOnly;
 use App\Support\Eloquent\Contracts\RootModel;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
@@ -33,25 +36,284 @@ function main(bool $isWriting): void
 {
     $written = 0;
 
+    $paths = [];
+
     foreach (rootModelFiles() as $path => $class) {
-        foreach (relationsOf($class) as $method => $relation) {
-            $trait = traitFor($class, $method, $relation);
+        $traits = array_values(array_filter(traitsOf($class), static fn (array $trait) => ! isset($paths[$trait['path']])));
+        $paths += array_fill_keys(array_column($traits, 'path'), true);
 
-            if ($trait === null) {
-                continue;
-            }
+        if ($traits === []) {
+            continue;
+        }
 
-            $written++;
-            echo $trait['path']."\n";
+        $written += count($traits);
+        $api = apiTraitFor($class, $traits);
+        echo $api['path']."\n";
 
-            if ($isWriting) {
-                writeTrait($trait);
-                useTrait($path, $trait);
-            }
+        if ($isWriting) {
+            array_map(writeTrait(...), [...$traits, $api]);
+            useTrait($path, $api);
         }
     }
 
     echo "{$written} relation traits".($isWriting ? ' written' : ' to write; add --write')."\n";
+}
+
+/**
+ * The traits of a model's relations and of the roots it reaches through a child.
+ *
+ * @param  class-string<Model>  $class
+ * @return list<array{path: string, namespace: string, name: string, imports: list<string>, methods: list<string>}>
+ */
+function traitsOf(string $class): array
+{
+    $direct = [];
+    $through = [];
+
+    foreach (relationsOf($class) as $method => $relation) {
+        $direct[] = traitFor($class, $method, $relation);
+        array_push($through, ...throughTraitsFor($class, $method, $relation));
+    }
+
+    return withoutRepeatedMethods([...array_filter($direct), ...$through]);
+}
+
+/**
+ * The traits with each method name kept only in the first trait that has it, so a shorter path wins, and the traits
+ * left with no method dropped.
+ *
+ * @param  list<array{path: string, namespace: string, name: string, imports: list<string>, methods: array<string, string>}>  $traits
+ * @return list<array{path: string, namespace: string, name: string, imports: list<string>, methods: array<string, string>}>
+ */
+function withoutRepeatedMethods(array $traits): array
+{
+    $taken = [];
+    $kept = [];
+
+    foreach ($traits as $trait) {
+        $trait['methods'] = array_diff_key($trait['methods'], $taken);
+        $taken += $trait['methods'];
+
+        if ($trait['methods'] !== [] && ! isset($kept[$trait['name']])) {
+            $kept[$trait['name']] = $trait;
+        }
+    }
+
+    return array_values($kept);
+}
+
+/**
+ * The one trait the model uses: it uses every trait of the model's relations.
+ *
+ * @param  class-string<Model>  $class
+ * @param  list<array{path: string, namespace: string, name: string, imports: list<string>, methods: list<string>}>  $traits
+ * @return array{path: string, namespace: string, name: string, imports: list<string>, methods: list<string>}
+ */
+function apiTraitFor(string $class, array $traits): array
+{
+    $first = $traits[0];
+    $name = class_basename($class).'RelationApi';
+    $uses = array_map(static fn (array $trait) => "    use {$trait['name']};", $traits);
+
+    return [
+        'path' => dirname($first['path'])."/{$name}.php",
+        'namespace' => $first['namespace'],
+        'name' => $name,
+        'imports' => [],
+        'methods' => ['uses' => implode("\n", $uses)],
+    ];
+}
+
+/**
+ * The traits of a root reached through a child the model has many of, such as the inboxes of an agent through its
+ * inbox memberships, and of that root's own children, such as the messages of those inboxes.
+ *
+ * @param  class-string<Model>  $class
+ * @param  Relation<Model, Model, mixed>  $relation
+ * @return list<array{path: string, namespace: string, name: string, imports: list<string>, methods: array<string, string>}>
+ */
+function throughTraitsFor(string $class, string $method, Relation $relation): array
+{
+    if (! $relation instanceof HasMany || is_subclass_of($relation->getRelated(), RootModel::class)) {
+        return [];
+    }
+
+    $traits = [];
+
+    foreach (relationsOf($relation->getRelated()::class) as $belongs) {
+        $root = $belongs->getRelated()::class;
+
+        if ($belongs instanceof BelongsTo && is_subclass_of($root, RootModel::class) && $root !== $class) {
+            $traits[] = throughTrait($class, $method, $belongs);
+            array_push($traits, ...deepTraitsFor($class, $method, $belongs));
+        }
+    }
+
+    return array_values(array_filter($traits));
+}
+
+/**
+ * The traits of the children of a root reached through a child: the messages of the inboxes an agent is a member of.
+ *
+ * @param  class-string<Model>  $class
+ * @param  BelongsTo<Model, Model>  $belongs
+ * @return list<array{path: string, namespace: string, name: string, imports: list<string>, methods: array<string, string>}>
+ */
+function deepTraitsFor(string $class, string $method, BelongsTo $belongs): array
+{
+    $traits = [];
+
+    foreach (relationsOf($belongs->getRelated()::class) as $name => $children) {
+        if ($children instanceof HasMany && Str::singular($name) !== $name) {
+            $traits[] = deepTrait($class, $method, $belongs, $name, $children);
+        }
+    }
+
+    return $traits;
+}
+
+/**
+ * @param  class-string<Model>  $class
+ * @param  BelongsTo<Model, Model>  $belongs
+ * @param  HasMany<Model, Model>  $children
+ * @return array{path: string, namespace: string, name: string, imports: list<string>, methods: array<string, string>}
+ */
+function deepTrait(string $class, string $method, BelongsTo $belongs, string $name, HasMany $children): array
+{
+    $related = $children->getRelated()::class;
+    $type = class_basename($related);
+    $upperOne = recordNameOf($name, $related);
+    $upperMany = Str::plural($upperOne);
+    $childKey = $children->getForeignKeyName();
+    $key = $belongs->getForeignKeyName();
+    $oneWords = wordsOf($upperOne);
+    $manyWords = wordsOf($upperMany);
+    $root = wordsOf(Str::plural(lcfirst(class_basename($belongs->getRelated()))));
+    $through = wordsOf($method);
+    $reach = "{$type}::query()->whereIn('{$childKey}', \$this->{$method}()->select('{$key}'))";
+    $reflection = new ReflectionClass($class);
+    $traitName = $reflection->getShortName().class_basename($belongs->getRelated()).$upperMany.'Api';
+
+    return [
+        'path' => dirname((string) $reflection->getFileName())."/Concerns/Api/{$traitName}.php",
+        'namespace' => $reflection->getNamespaceName().'\Concerns\Api',
+        'name' => $traitName,
+        'imports' => [$related, 'Illuminate\Database\Eloquent\Collection'],
+        'methods' => freeMethods($class, [
+            "get{$upperOne}" => <<<PHP
+                /**
+                 * The {$oneWords} with this id of the {$root} the record reaches through its {$through}; refused when none.
+                 */
+                public function get{$upperOne}(string \$id): {$type}
+                {
+                    return {$reach}->whereKey(\$id)->firstOrFail();
+                }
+            PHP,
+            "get{$upperMany}" => <<<PHP
+                /**
+                 * The {$manyWords} of the {$root} the record reaches through its {$through}.
+                 *
+                 * @return Collection<int, {$type}>
+                 */
+                public function get{$upperMany}(): Collection
+                {
+                    return {$reach}->get();
+                }
+            PHP,
+            "has{$upperOne}" => <<<PHP
+                /**
+                 * Whether the {$root} the record reaches through its {$through} hold the {$oneWords} with this id.
+                 */
+                public function has{$upperOne}(string \$id): bool
+                {
+                    return {$reach}->whereKey(\$id)->exists();
+                }
+            PHP,
+            "count{$upperMany}" => <<<PHP
+                /**
+                 * How many {$manyWords} the {$root} the record reaches through its {$through} hold.
+                 */
+                public function count{$upperMany}(): int
+                {
+                    return {$reach}->count();
+                }
+            PHP,
+        ]),
+    ];
+}
+
+/**
+ * @param  class-string<Model>  $class
+ * @param  BelongsTo<Model, Model>  $belongs
+ * @return array{path: string, namespace: string, name: string, imports: list<string>, methods: list<string>}|null
+ */
+function throughTrait(string $class, string $method, BelongsTo $belongs): array|null
+{
+    $root = $belongs->getRelated()::class;
+    $type = class_basename($root);
+    $one = lcfirst($type);
+    $many = Str::plural($one);
+    $upperOne = ucfirst($one);
+    $upperMany = ucfirst($many);
+    $key = $belongs->getForeignKeyName();
+    $oneWords = wordsOf($one);
+    $manyWords = wordsOf($many);
+    $through = wordsOf($method);
+    $methods = freeMethods($class, [
+        "get{$upperOne}" => <<<PHP
+            /**
+             * The {$oneWords} with this id the record reaches through its {$through}; refused when it reaches none.
+             */
+            public function get{$upperOne}(string \$id): {$type}
+            {
+                return {$type}::query()->whereKey(\$id)->whereIn('id', \$this->{$method}()->select('{$key}'))->firstOrFail();
+            }
+        PHP,
+        "get{$upperMany}" => <<<PHP
+            /**
+             * The {$manyWords} the record reaches through its {$through}.
+             *
+             * @return Collection<int, {$type}>
+             */
+            public function get{$upperMany}(): Collection
+            {
+                return {$type}::query()->whereIn('id', \$this->{$method}()->select('{$key}'))->get();
+            }
+        PHP,
+        "has{$upperOne}" => <<<PHP
+            /**
+             * Whether the record reaches the {$oneWords} with this id through its {$through}.
+             */
+            public function has{$upperOne}(string \$id): bool
+            {
+                return \$this->{$method}()->where('{$key}', \$id)->exists();
+            }
+        PHP,
+        "count{$upperMany}" => <<<PHP
+            /**
+             * How many {$manyWords} the record reaches through its {$through}.
+             */
+            public function count{$upperMany}(): int
+            {
+                return \$this->{$method}()->distinct()->count('{$key}');
+            }
+        PHP,
+    ]);
+
+    if ($methods === []) {
+        return null;
+    }
+
+    $reflection = new ReflectionClass($class);
+    $name = $reflection->getShortName().$type.'Api';
+
+    return [
+        'path' => dirname((string) $reflection->getFileName())."/Concerns/Api/{$name}.php",
+        'namespace' => $reflection->getNamespaceName().'\Concerns\Api',
+        'name' => $name,
+        'imports' => [$root, 'Illuminate\Database\Eloquent\Collection'],
+        'methods' => $methods,
+    ];
 }
 
 /**
@@ -101,8 +363,9 @@ function rootModelIn(string $path): string|null
     $class = $namespace[1].'\\'.$name[1];
 
     $isRoot = is_subclass_of($class, Model::class) && is_subclass_of($class, RootModel::class);
+    $isOwnTable = $isRoot && ! in_array(IsReadOnly::class, class_uses_recursive($class), true);
 
-    return $isRoot && ! new ReflectionClass($class)->isAbstract() ? $class : null;
+    return $isOwnTable && ! new ReflectionClass($class)->isAbstract() ? $class : null;
 }
 
 /**
@@ -177,14 +440,14 @@ function traitFor(string $class, string $method, Relation $relation): array|null
     }
 
     $reflection = new ReflectionClass($class);
-    $folder = dirname((string) $reflection->getFileName()).'/Concerns/Relations';
-    $name = $reflection->getShortName().ucfirst($method).'Relation';
+    $folder = dirname((string) $reflection->getFileName()).'/Concerns/Api';
+    $name = $reflection->getShortName().ucfirst($method).'Api';
     $imports = array_values(array_unique([$related, 'Illuminate\Database\Eloquent\Collection', ...actorImports($related)]));
     sort($imports);
 
     return [
         'path' => "{$folder}/{$name}.php",
-        'namespace' => $reflection->getNamespaceName().'\Concerns\Relations',
+        'namespace' => $reflection->getNamespaceName().'\Concerns\Api',
         'name' => $name,
         'imports' => $imports,
         'methods' => $methods,
@@ -208,10 +471,10 @@ function manyMethods(string $class, string $method, string $related): array
     }
 
     $type = class_basename($related);
-    $upperOne = ucfirst($one);
-    $oneWords = wordsOf($one);
-    $manyWords = wordsOf($method);
-    $upperMany = ucfirst($method);
+    $upperOne = recordNameOf($method, $related);
+    $upperMany = Str::plural($upperOne);
+    $oneWords = wordsOf($upperOne);
+    $manyWords = wordsOf($upperMany);
     $methods = [
         "get{$upperOne}" => <<<PHP
             /**
@@ -298,9 +561,9 @@ function manyMethods(string $class, string $method, string $related): array
  */
 function oneMethods(string $class, string $method, string $related): array
 {
-    $upper = ucfirst($method);
+    $upper = recordNameOf($method, $related);
     $type = class_basename($related);
-    $words = wordsOf($method);
+    $words = wordsOf($upper);
 
     return freeMethods($class, [
         "get{$upper}" => <<<PHP
@@ -329,7 +592,7 @@ function oneMethods(string $class, string $method, string $related): array
  *
  * @param  class-string<Model>  $class
  * @param  array<string, string>  $methods
- * @return list<string>
+ * @return array<string, string>
  */
 function freeMethods(string $class, array $methods): array
 {
@@ -337,7 +600,7 @@ function freeMethods(string $class, array $methods): array
 
     foreach ($methods as $name => $code) {
         if (! method_exists($class, $name) || isGenerated($class, $name)) {
-            $free[] = $code;
+            $free[$name] = $code;
         }
     }
 
@@ -353,7 +616,20 @@ function isGenerated(string $class, string $name): bool
 {
     $file = (string) new ReflectionMethod($class, $name)->getFileName();
 
-    return str_contains($file, '/Concerns/Relations/');
+    return str_contains($file, '/Concerns/Api/');
+}
+
+/**
+ * The name the methods give one record of a relation: the related model's name, with the words the relation adds in
+ * front, so members of InboxMember is InboxMember and activeMembers is ActiveInboxMember.
+ */
+function recordNameOf(string $relation, string $related): string
+{
+    $type = class_basename($related);
+    $typeWords = explode(' ', wordsOf($type));
+    $extra = array_diff(explode(' ', wordsOf(Str::singular($relation))), $typeWords);
+
+    return implode('', array_map(ucfirst(...), $extra)).$type;
 }
 
 /**

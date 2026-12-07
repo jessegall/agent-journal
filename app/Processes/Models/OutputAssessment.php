@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Data\OutputProblem;
 use App\Processes\Data\ResultSource;
@@ -24,6 +23,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use PhpOption\Option;
 use Spatie\LaravelData\DataCollection;
 
@@ -106,16 +106,6 @@ final class OutputAssessment extends JournalModel implements ProjectOwned
     // ----------[ Getters ]----------
 
     /**
-     * The rule revision the output was assessed under.
-     *
-     * @return BelongsTo<RuleRevision, $this>
-     */
-    public function ruleRevision(): BelongsTo
-    {
-        return $this->belongsTo(RuleRevision::class);
-    }
-
-    /**
      * The row as its one Resource, the value it is sent out as.
      */
     public function asResource(): OutputAssessmentResource
@@ -133,6 +123,18 @@ final class OutputAssessment extends JournalModel implements ProjectOwned
             $this->reader_revision_id,
             $this->rule_revision_id,
         ));
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The rule revision the output was assessed under.
+     *
+     * @return BelongsTo<RuleRevision, $this>
+     */
+    public function ruleRevision(): BelongsTo
+    {
+        return $this->belongsTo(RuleRevision::class);
     }
 
     // ----------[ Asserts ]----------
@@ -205,5 +207,35 @@ final class OutputAssessment extends JournalModel implements ProjectOwned
     protected function ofSegment(Builder $query, SegmentRun $segment): void
     {
         $query->where('segment_run_id', $segment->id);
+    }
+
+    /**
+     * The reader revision the record belongs to.
+     *
+     * @return BelongsTo<ReaderRevision, $this>
+     */
+    public function readerRevision(): BelongsTo
+    {
+        return $this->belongsTo(ReaderRevision::class, 'reader_revision_id');
+    }
+
+    /**
+     * The replaces assessment the record belongs to.
+     *
+     * @return BelongsTo<OutputAssessment, $this>
+     */
+    public function replacesAssessment(): BelongsTo
+    {
+        return $this->belongsTo(OutputAssessment::class, 'replaces_assessment_id');
+    }
+
+    /**
+     * The segment run the record belongs to.
+     *
+     * @return BelongsTo<SegmentRun, $this>
+     */
+    public function segmentRun(): BelongsTo
+    {
+        return $this->belongsTo(SegmentRun::class, 'segment_run_id');
     }
 }

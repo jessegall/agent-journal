@@ -17,6 +17,7 @@ use App\Support\Eloquent\HasUlidKey;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -49,17 +50,6 @@ final class RoutineAttempt extends Model implements Identifiable, LockingModel, 
             'dispatch_state' => AttemptStatus::class,
             'send_state' => SendStatus::class,
         ];
-    }
-
-    // ----------[ Constructors ]----------
-
-    public static function ready(AttemptSelection $selection, string $resourceKey): self
-    {
-        $attempt = new self();
-        $attempt->fillRequest($selection, $resourceKey);
-        $attempt->save();
-
-        return $attempt;
     }
 
     // ----------[ Mutations ]----------
@@ -97,6 +87,17 @@ final class RoutineAttempt extends Model implements Identifiable, LockingModel, 
         $this->send_state = SendStatus::Unsent;
     }
 
+    // ----------[ Queries ]----------
+
+    public static function ready(AttemptSelection $selection, string $resourceKey): self
+    {
+        $attempt = new self();
+        $attempt->fillRequest($selection, $resourceKey);
+        $attempt->save();
+
+        return $attempt;
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -117,5 +118,15 @@ final class RoutineAttempt extends Model implements Identifiable, LockingModel, 
     protected function unresolvedFor(Builder $query, string $entryId): void
     {
         $query->where('entry_id', $entryId)->whereIn('dispatch_state', [AttemptStatus::Ready, AttemptStatus::Claimed]);
+    }
+
+    /**
+     * The entry the record belongs to.
+     *
+     * @return BelongsTo<RoutineEntry, $this>
+     */
+    public function entry(): BelongsTo
+    {
+        return $this->belongsTo(RoutineEntry::class, 'entry_id');
     }
 }

@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Inboxes\Events\InboxMemberSetDetached;
 use App\Inboxes\Exceptions\InboxAddressTaken;
 use App\Inboxes\Resources\InboxMemberSetResource;
 use App\Mcp\Concerns\Linkable;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * The address of one exact current member set: the inbox those members reach when they open an inbox together.
@@ -104,5 +105,15 @@ final class InboxMemberSet extends JournalModel implements RootModel
     protected function inboxIdOf(Builder $query, string $memberKey): void
     {
         $query->whereKey($memberKey)->select('inbox_id');
+    }
+
+    /**
+     * The inbox the record belongs to.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function inbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class, 'inbox_id');
     }
 }

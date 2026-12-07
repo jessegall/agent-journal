@@ -20,6 +20,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Spatie\LaravelData\DataCollection;
 
 /**
@@ -201,5 +202,15 @@ final class SkillRevision extends JournalModel
     protected function newestRevisionFirst(Builder $query): void
     {
         $query->orderByDesc('revision');
+    }
+
+    /**
+     * The skill the record belongs to.
+     *
+     * @return BelongsTo<Skill, $this>
+     */
+    public function skill(): BelongsTo
+    {
+        return $this->belongsTo(Skill::class, 'skill_id');
     }
 }

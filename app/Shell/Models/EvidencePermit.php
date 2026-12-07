@@ -21,6 +21,7 @@ use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Spatie\LaravelData\DataCollection;
 
 /**
@@ -219,5 +220,25 @@ final class EvidencePermit extends JournalModel implements ProjectOwned
     {
         $query->orderByDesc('consumed_at');
         $query->orderByDesc('id');
+    }
+
+    /**
+     * The process run the record belongs to.
+     *
+     * @return BelongsTo<ProcessRun, $this>
+     */
+    public function processRun(): BelongsTo
+    {
+        return $this->belongsTo(ProcessRun::class, 'process_run_id');
+    }
+
+    /**
+     * The shell request the record belongs to.
+     *
+     * @return BelongsTo<ShellRequest, $this>
+     */
+    public function shellRequest(): BelongsTo
+    {
+        return $this->belongsTo(ShellRequest::class, 'shell_request_id');
     }
 }

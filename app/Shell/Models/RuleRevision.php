@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shell\Models;
 
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Actors\ActorReference;
 use App\Actors\Concerns\HasApprover;
 use App\Mcp\Concerns\Linkable;
@@ -24,6 +23,7 @@ use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Spatie\LaravelData\DataCollection;
 
 /**
@@ -125,6 +125,16 @@ final class RuleRevision extends JournalModel implements ProjectOwned
     // ----------[ Getters ]----------
 
     /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): RuleRevisionResource
+    {
+        return RuleRevisionResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
      * The proposal revision the owner approved.
      *
      * @return BelongsTo<RuleProposalRevision, $this>
@@ -132,14 +142,6 @@ final class RuleRevision extends JournalModel implements ProjectOwned
     public function proposalRevision(): BelongsTo
     {
         return $this->belongsTo(RuleProposalRevision::class, 'rule_proposal_revision_id');
-    }
-
-    /**
-     * The row as its one Resource, the value it is sent out as.
-     */
-    public function asResource(): RuleRevisionResource
-    {
-        return RuleRevisionResource::from($this);
     }
 
     // ----------[ Asserts ]----------

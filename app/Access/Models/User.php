@@ -4,17 +4,18 @@ declare(strict_types=1);
 
 namespace App\Access\Models;
 
-use App\Access\Models\Concerns\Relations\UserInboxMembershipsRelation;
-use App\Access\Models\Concerns\Relations\UserPresenceRelation;
+use App\Access\Models\Concerns\Api\UserRelationApi;
 use App\Actors\Concerns\HasDefaultInbox;
 use App\Actors\Contracts\DefaultInboxHolder;
 use App\Actors\Contracts\RecipientActor;
 use App\Actors\PresenceWindow;
 use App\Assignments\Contracts\Assignee;
+use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
+use App\Profiles\Models\ScriptEditorBinding;
 use App\Sessions\Models\UserPresence;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\ParticipatesInMessages;
@@ -32,6 +33,8 @@ use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\DatabaseNotification;
@@ -85,21 +88,20 @@ class User extends Authenticatable implements
 {
     use BuildsJournalQueries;
     use HasDefaultInbox;
-
     /**
      * @use HasFactory<UserFactory>
      */
     use HasFactory;
 
     use HasUlidKey;
+
     use InsertsAbsentRecords;
     use Linkable;
     use Notifiable;
     use ParticipatesInMessages;
     use PasskeyAuthenticatable;
     use TwoFactorAuthenticatable;
-    use UserInboxMembershipsRelation;
-    use UserPresenceRelation;
+    use UserRelationApi;
 
     /**
      * Get the attributes that should be cast.
@@ -197,14 +199,6 @@ class User extends Authenticatable implements
 
     // ----------[ Getters ]----------
 
-    /**
-     * @return HasOne<UserPresence, $this>
-     */
-    public function presence(): HasOne
-    {
-        return $this->hasOne(UserPresence::class);
-    }
-
     public function assigneeIdentity(): AssigneeIdentity
     {
         return AssigneeIdentity::of($this);
@@ -218,6 +212,16 @@ class User extends Authenticatable implements
     public function actorId(): string
     {
         return $this->id;
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return HasOne<UserPresence, $this>
+     */
+    public function presence(): HasOne
+    {
+        return $this->hasOne(UserPresence::class);
     }
 
     // ----------[ Queries ]----------
@@ -288,5 +292,25 @@ class User extends Authenticatable implements
     protected function byId(Builder $query): void
     {
         $query->orderBy('id');
+    }
+
+    /**
+     * The default inbox the record belongs to.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function defaultInbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class, 'default_inbox_id');
+    }
+
+    /**
+     * The script editor bindings of the record.
+     *
+     * @return HasMany<ScriptEditorBinding, $this>
+     */
+    public function scriptEditorBindings(): HasMany
+    {
+        return $this->hasMany(ScriptEditorBinding::class, 'owner_id');
     }
 }

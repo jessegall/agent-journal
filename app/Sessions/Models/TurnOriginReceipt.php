@@ -12,6 +12,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * One origin a turn answers, such as a message or a notice, kept once per turn: the exact batch the turn was decided
@@ -79,5 +80,15 @@ final class TurnOriginReceipt extends JournalModel
             "origin_key = encode(sha256(convert_to(concat(?::text, messages.id, ?::text), 'UTF8')), 'hex')",
             [$prefix, $suffix],
         );
+    }
+
+    /**
+     * The turn the record belongs to.
+     *
+     * @return BelongsTo<SessionTurn, $this>
+     */
+    public function turn(): BelongsTo
+    {
+        return $this->belongsTo(SessionTurn::class, 'turn_id');
     }
 }

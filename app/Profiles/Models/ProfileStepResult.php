@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -88,5 +89,15 @@ final class ProfileStepResult extends JournalModel
     protected function forStep(Builder $query, string $reference): void
     {
         $query->where('step_reference', $reference);
+    }
+
+    /**
+     * The profile run the record belongs to.
+     *
+     * @return BelongsTo<ProfileRun, $this>
+     */
+    public function profileRun(): BelongsTo
+    {
+        return $this->belongsTo(ProfileRun::class, 'profile_run_id');
     }
 }

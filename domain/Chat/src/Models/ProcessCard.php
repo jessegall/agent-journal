@@ -4,17 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
+use App\Inboxes\Models\Inbox;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Models\ProcessRun;
 use App\States\Data\ChangeOrigin;
 use App\States\Data\FactAddress;
 use App\Support\Data\RecordIdentity;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Enums\RunPresentation;
 use Domain\Chat\Events\RunPresentationChanged;
 use Domain\Chat\Resources\ProcessCardResource;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
 /**
@@ -111,5 +113,15 @@ final class ProcessCard extends JournalModel implements RootModel
         $source = RecordIdentity::of($run);
 
         return ChangeOrigin::of((string) Str::ulid(), $source, $now, $owner, $address);
+    }
+
+    /**
+     * The inbox the record belongs to.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function inbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class, 'inbox_id');
     }
 }

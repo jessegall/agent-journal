@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Contracts\AuthoredModel;
 use App\Records\Contracts\Numbered;
+use App\Records\Models\NumberGroup;
 use App\States\Data\StackTarget;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\BelongsToOneActor;
@@ -324,5 +325,15 @@ final class SequenceRun extends JournalModel implements AuthoredModel, Numbered,
     protected function onePerFollower(Builder $query): void
     {
         $query->whereNotNull('actor_id')->select(['actor_type', 'actor_id'])->groupBy('actor_type', 'actor_id');
+    }
+
+    /**
+     * The number group the record belongs to.
+     *
+     * @return BelongsTo<NumberGroup, $this>
+     */
+    public function numberGroup(): BelongsTo
+    {
+        return $this->belongsTo(NumberGroup::class, 'number_group_id');
     }
 }

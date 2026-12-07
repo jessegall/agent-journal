@@ -13,6 +13,7 @@ use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\Numbered;
 use App\Records\Contracts\Shareable;
+use App\Records\Models\NumberGroup;
 use App\Records\Reads\Contracts\TextContent;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;
@@ -45,6 +46,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -268,5 +270,15 @@ final class Report extends JournalModel implements
     protected function withAnyNumber(Builder $query, array|Builder|Closure $numbers): void
     {
         $query->whereIn('number', $numbers);
+    }
+
+    /**
+     * The number group the record belongs to.
+     *
+     * @return BelongsTo<NumberGroup, $this>
+     */
+    public function numberGroup(): BelongsTo
+    {
+        return $this->belongsTo(NumberGroup::class, 'number_group_id');
     }
 }

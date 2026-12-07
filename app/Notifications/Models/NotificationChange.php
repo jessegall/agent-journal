@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -140,5 +141,15 @@ final class NotificationChange extends JournalModel
     protected function createdBefore(Builder $query, CarbonImmutable $moment): void
     {
         $query->where('created_at', '<', $moment);
+    }
+
+    /**
+     * The scope the record belongs to.
+     *
+     * @return BelongsTo<NotificationScope, $this>
+     */
+    public function scope(): BelongsTo
+    {
+        return $this->belongsTo(NotificationScope::class, 'scope_id');
     }
 }

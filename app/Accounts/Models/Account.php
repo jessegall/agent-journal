@@ -11,9 +11,11 @@ use App\Accounts\Events\AccountRemoved;
 use App\Accounts\Events\AccountRenamed;
 use App\Accounts\Events\AccountSignedIn;
 use App\Accounts\Events\AccountStartDefaultsChanged;
+use App\Accounts\Models\Concerns\Api\AccountRelationApi;
 use App\Accounts\Resources\AccountResource;
 use App\Drivers\DriverKey;
 use App\Mcp\Concerns\Linkable;
+use App\Sessions\Models\SessionSwitch;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\Contracts\EventSource;
@@ -23,6 +25,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * An account of one driver that agents run on: its login is a file in the account's folder on the accounts volume,
@@ -45,6 +48,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  */
 final class Account extends JournalModel implements EventSource, RootModel
 {
+    use AccountRelationApi;
     use Linkable;
 
     protected $attributes = [
@@ -231,5 +235,15 @@ final class Account extends JournalModel implements EventSource, RootModel
     protected function resultOfOuterAttempt(Builder $query): void
     {
         $query->select('id')->whereColumn('accounts.id', 'sign_in_attempts.result_account_id');
+    }
+
+    /**
+     * The session switches of the record.
+     *
+     * @return HasMany<SessionSwitch, $this>
+     */
+    public function sessionSwitches(): HasMany
+    {
+        return $this->hasMany(SessionSwitch::class, 'account_id');
     }
 }

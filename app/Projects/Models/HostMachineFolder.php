@@ -13,6 +13,7 @@ use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -182,5 +183,15 @@ final class HostMachineFolder extends JournalModel
     protected function removedProjectIds(Builder $query): void
     {
         $query->select('project_id')->whereNotNull('removed_at');
+    }
+
+    /**
+     * The project the record belongs to.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
     }
 }

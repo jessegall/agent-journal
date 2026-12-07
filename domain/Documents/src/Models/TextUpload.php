@@ -20,7 +20,7 @@ use Domain\Documents\Exceptions\UploadChunkConflict;
 use Domain\Documents\Exceptions\UploadExpired;
 use Domain\Documents\Exceptions\UploadIncomplete;
 use Domain\Documents\Exceptions\UploadInvalid;
-use Domain\Documents\Models\Concerns\Relations\TextUploadChunksRelation;
+use Domain\Documents\Models\Concerns\Api\TextUploadRelationApi;
 use Domain\Documents\Resources\TextUploadResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -47,7 +47,7 @@ final class TextUpload extends JournalModel implements ProjectOwned, RootModel
 {
     use Linkable;
     use ProjectMembership;
-    use TextUploadChunksRelation;
+    use TextUploadRelationApi;
 
     public const string SESSION_SCOPE = 'upload_session';
 
@@ -177,19 +177,21 @@ final class TextUpload extends JournalModel implements ProjectOwned, RootModel
     }
 
     /**
-     * @return HasMany<TextUploadChunk, $this>
-     */
-    public function chunks(): HasMany
-    {
-        return $this->hasMany(TextUploadChunk::class, 'upload_id');
-    }
-
-    /**
      * The row as its one Resource, the value it is sent out as.
      */
     public function asResource(): TextUploadResource
     {
         return TextUploadResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return HasMany<TextUploadChunk, $this>
+     */
+    public function chunks(): HasMany
+    {
+        return $this->hasMany(TextUploadChunk::class, 'upload_id');
     }
 
     // ----------[ Asserts ]----------

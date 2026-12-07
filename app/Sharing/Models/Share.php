@@ -10,6 +10,7 @@ use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\Numbered;
 use App\Records\Models\Link;
+use App\Records\Models\NumberGroup;
 use App\Sharing\Concerns\BelongsToOneRoot;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Events\ShareActivated;
@@ -24,7 +25,7 @@ use App\Sharing\Events\ShareScopeChanged;
 use App\Sharing\Exceptions\ShareEndInvalid;
 use App\Sharing\Exceptions\ShareGatewayUnavailable;
 use App\Sharing\Exceptions\ShareRetryRefused;
-use App\Sharing\Models\Concerns\Relations\ShareMembersRelation;
+use App\Sharing\Models\Concerns\Api\ShareRelationApi;
 use App\Sharing\Policies\SharingPolicy;
 use App\Sharing\Resources\ShareResource;
 use App\Sharing\Support\Share\ShareGrant;
@@ -48,6 +49,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 use PhpOption\None;
@@ -94,7 +96,7 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
     use Linkable;
     use OrdersById;
     use ProjectOrGlobalMembership;
-    use ShareMembersRelation;
+    use ShareRelationApi;
 
     /**
      * The most live, unexpired shares an installation holds at once.
@@ -301,6 +303,16 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
         return $this->owner_user_id !== null && in_array($this->owner_user_id, $userIds, true);
     }
 
+    /**
+     * Whether a member approved under the current scope joins the source to the target over a link that still exists.
+     */
+    public function isApprovedOverLiveLink(RecordIdentity $source, RecordIdentity $target): bool
+    {
+        $linkIds = $this->currentMembers()->fromSource($source)->targeting($target)->limit(1)->pluck('link_id')->all();
+
+        return $linkIds !== [] && Link::query()->whereKey($linkIds)->exists();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -338,8 +350,6 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
         return $this->share_gateway_configuration_id;
     }
 
-    // ----------[ Members ]----------
-
     /**
      * The members approved under the share's current scope, oldest first.
      *
@@ -361,16 +371,6 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
     }
 
     /**
-     * Whether a member approved under the current scope joins the source to the target over a link that still exists.
-     */
-    public function isApprovedOverLiveLink(RecordIdentity $source, RecordIdentity $target): bool
-    {
-        $linkIds = $this->currentMembers()->fromSource($source)->targeting($target)->limit(1)->pluck('link_id')->all();
-
-        return $linkIds !== [] && Link::query()->whereKey($linkIds)->exists();
-    }
-
-    /**
      * The targets the approved members reach from the source, grouped by type.
      *
      * @return array<string, list<RecordIdentity>>
@@ -384,22 +384,6 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
         }
 
         return $grouped;
-    }
-
-    /**
-     * @return HasMany<ShareMember, $this>
-     */
-    public function members(): HasMany
-    {
-        return $this->hasMany(ShareMember::class);
-    }
-
-    /**
-     * @return HasMany<ShareMember, $this>
-     */
-    private function currentMembers(): HasMany
-    {
-        return $this->members()->where('scope_version', $this->scope_version)->stillApproved();
     }
 
     // ----------[ Accessors ]----------
@@ -440,6 +424,24 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
     protected function root(): Attribute
     {
         return Accessor::get(fn () => new RecordIdentity($this->root_type, $this->root_id));
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return HasMany<ShareMember, $this>
+     */
+    public function members(): HasMany
+    {
+        return $this->hasMany(ShareMember::class);
+    }
+
+    /**
+     * @return HasMany<ShareMember, $this>
+     */
+    private function currentMembers(): HasMany
+    {
+        return $this->members()->where('scope_version', $this->scope_version)->stillApproved();
     }
 
     // ----------[ Asserts ]----------
@@ -729,5 +731,35 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
     protected function endedBefore(Builder $query, CarbonImmutable $cutoff): void
     {
         $query->endedBy($cutoff)->select('id');
+    }
+
+    /**
+     * The number group the record belongs to.
+     *
+     * @return BelongsTo<NumberGroup, $this>
+     */
+    public function numberGroup(): BelongsTo
+    {
+        return $this->belongsTo(NumberGroup::class, 'number_group_id');
+    }
+
+    /**
+     * The share gateway configuration the record belongs to.
+     *
+     * @return BelongsTo<ShareGatewayConfiguration, $this>
+     */
+    public function shareGatewayConfiguration(): BelongsTo
+    {
+        return $this->belongsTo(ShareGatewayConfiguration::class, 'share_gateway_configuration_id');
+    }
+
+    /**
+     * The audits of the record.
+     *
+     * @return HasMany<ShareAudit, $this>
+     */
+    public function audits(): HasMany
+    {
+        return $this->hasMany(ShareAudit::class, 'share_id');
     }
 }

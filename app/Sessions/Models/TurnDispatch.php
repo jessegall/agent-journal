@@ -9,7 +9,7 @@ use App\Sessions\Data\TurnRequest;
 use App\Sessions\Events\TurnDispatchClaimed;
 use App\Sessions\Events\TurnDispatchFinished;
 use App\Sessions\Events\TurnDispatchPostponed;
-use App\Sessions\Models\Concerns\Relations\TurnDispatchTurnRelation;
+use App\Sessions\Models\Concerns\Api\TurnDispatchRelationApi;
 use App\Sessions\Resources\TurnDispatchResource;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\Contracts\RootModel;
@@ -40,7 +40,7 @@ final class TurnDispatch extends JournalModel implements RootModel
 {
     use InsertsAbsentRecords;
     use Linkable;
-    use TurnDispatchTurnRelation;
+    use TurnDispatchRelationApi;
 
     /**
      * How long a claim holds a dispatch before the dispatcher may take it again: longer than any start, image builds
@@ -111,6 +111,13 @@ final class TurnDispatch extends JournalModel implements RootModel
 
     // ----------[ Getters ]----------
 
+    public function asResource(): TurnDispatchResource
+    {
+        return TurnDispatchResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
     /**
      * The row as its one Resource, the value it is sent out as.
      */
@@ -122,11 +129,6 @@ final class TurnDispatch extends JournalModel implements RootModel
     public function turn(): HasOne
     {
         return $this->hasOne(SessionTurn::class, 'id', 'id');
-    }
-
-    public function asResource(): TurnDispatchResource
-    {
-        return TurnDispatchResource::from($this);
     }
 
     // ----------[ Scopes ]----------

@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Agents\Dtos\EvidenceRange;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Models\ProcessRun;
+use App\Processes\Models\SegmentRun;
 use App\Projects\Contracts\ProjectOwned;
 use App\Shell\Enums\EvidenceSource;
 use App\Shell\Resources\EvidenceReadResource;
@@ -17,6 +18,7 @@ use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -106,5 +108,25 @@ final class EvidenceRead extends JournalModel implements ProjectOwned
         $query->where('process_run_id', $run->id)
             ->where('actor_type', $reader->type)
             ->where('actor_id', $reader->id);
+    }
+
+    /**
+     * The process run the record belongs to.
+     *
+     * @return BelongsTo<ProcessRun, $this>
+     */
+    public function processRun(): BelongsTo
+    {
+        return $this->belongsTo(ProcessRun::class, 'process_run_id');
+    }
+
+    /**
+     * The segment run the record belongs to.
+     *
+     * @return BelongsTo<SegmentRun, $this>
+     */
+    public function segmentRun(): BelongsTo
+    {
+        return $this->belongsTo(SegmentRun::class, 'segment_run_id');
     }
 }

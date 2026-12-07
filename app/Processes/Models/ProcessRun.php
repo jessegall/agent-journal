@@ -35,14 +35,12 @@ use App\Processes\Events\ProcessRunWatched;
 use App\Processes\Events\UnknownShellCommandAdmitted;
 use App\Processes\Exceptions\RetryRefused;
 use App\Processes\Exceptions\RunNotWatched;
-use App\Processes\Models\Concerns\Relations\ProcessRunAttemptOutcomeRelation;
-use App\Processes\Models\Concerns\Relations\ProcessRunEventsRelation;
-use App\Processes\Models\Concerns\Relations\ProcessRunOutcomesRelation;
-use App\Processes\Models\Concerns\Relations\ProcessRunSegmentsRelation;
+use App\Processes\Models\Concerns\Api\ProcessRunRelationApi;
 use App\Processes\Resources\ProcessRunResource;
 use App\Projects\Contracts\ProjectOwned;
 use App\Records\Contracts\AuthoredModel;
 use App\Shell\Enums\WaitPolicy;
+use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\EvidenceRead;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\BelongsToOneActor;
@@ -117,10 +115,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
 {
     use BelongsToOneActor;
     use Linkable;
-    use ProcessRunAttemptOutcomeRelation;
-    use ProcessRunEventsRelation;
-    use ProcessRunOutcomesRelation;
-    use ProcessRunSegmentsRelation;
+    use ProcessRunRelationApi;
     use ProjectMembership;
 
     /**
@@ -901,5 +896,55 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
             ->orWhere(fn (Builder $never) => $never
                 ->whereNull('heartbeat_at')
                 ->where('consumed_at', '<', $moment));
+    }
+
+    /**
+     * The evidence permits of the record.
+     *
+     * @return HasMany<EvidencePermit, $this>
+     */
+    public function evidencePermits(): HasMany
+    {
+        return $this->hasMany(EvidencePermit::class, 'process_run_id');
+    }
+
+    /**
+     * The evidence reads of the record.
+     *
+     * @return HasMany<EvidenceRead, $this>
+     */
+    public function evidenceReads(): HasMany
+    {
+        return $this->hasMany(EvidenceRead::class, 'process_run_id');
+    }
+
+    /**
+     * The process outputs of the record.
+     *
+     * @return HasMany<ProcessOutput, $this>
+     */
+    public function processOutputs(): HasMany
+    {
+        return $this->hasMany(ProcessOutput::class, 'process_run_id');
+    }
+
+    /**
+     * The result receipts of the record.
+     *
+     * @return HasMany<ResultReceipt, $this>
+     */
+    public function resultReceipts(): HasMany
+    {
+        return $this->hasMany(ResultReceipt::class, 'process_run_id');
+    }
+
+    /**
+     * The run result conflicts of the record.
+     *
+     * @return HasMany<RunResultConflict, $this>
+     */
+    public function runResultConflicts(): HasMany
+    {
+        return $this->hasMany(RunResultConflict::class, 'run_id');
     }
 }

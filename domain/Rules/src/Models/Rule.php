@@ -10,6 +10,7 @@ use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Exceptions\CrossProjectEdge;
 use App\Records\Contracts\Numbered;
+use App\Records\Models\NumberGroup;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Concerns\HasNumber;
 use App\Support\Eloquent\Contracts\RootModel;
@@ -27,6 +28,7 @@ use Domain\Rules\Exceptions\RuleSelfApproval;
 use Domain\Rules\Resources\RuleResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -286,5 +288,15 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned, RootMod
     protected function active(Builder $query): void
     {
         $query->where('status', RuleStatus::Active->value);
+    }
+
+    /**
+     * The number group the record belongs to.
+     *
+     * @return BelongsTo<NumberGroup, $this>
+     */
+    public function numberGroup(): BelongsTo
+    {
+        return $this->belongsTo(NumberGroup::class, 'number_group_id');
     }
 }

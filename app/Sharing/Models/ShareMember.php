@@ -16,6 +16,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -153,5 +154,15 @@ final class ShareMember extends JournalModel
     protected function ofScope(Builder $query, Share $share): void
     {
         $query->where('share_id', $share->id)->where('scope_version', $share->scope_version);
+    }
+
+    /**
+     * The share the record belongs to.
+     *
+     * @return BelongsTo<Share, $this>
+     */
+    public function share(): BelongsTo
+    {
+        return $this->belongsTo(Share::class, 'share_id');
     }
 }

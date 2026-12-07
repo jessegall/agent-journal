@@ -7,8 +7,8 @@ namespace App\Processes\Models;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Exceptions\RevisionImmutable;
+use App\Processes\Models\Concerns\Api\ReaderRevisionRelationApi;
 use App\Processes\Models\Concerns\HasReaderRequest;
-use App\Processes\Models\Concerns\Relations\ReaderRevisionProofsRelation;
 use App\Processes\Resources\ReaderRevisionResource;
 use App\Projects\Contracts\ProjectOwned;
 use App\Shell\Data\ReaderDefinition;
@@ -45,7 +45,7 @@ final class ReaderRevision extends JournalModel implements ProjectOwned, RootMod
     use HasReaderRequest;
     use Linkable;
     use ProjectMembership;
-    use ReaderRevisionProofsRelation;
+    use ReaderRevisionRelationApi;
 
     public const null UPDATED_AT = null;
 
@@ -159,5 +159,35 @@ final class ReaderRevision extends JournalModel implements ProjectOwned, RootMod
     protected function ofShellRequest(Builder $query, string $requestId): void
     {
         $query->where('shell_request_id', $requestId);
+    }
+
+    /**
+     * The output assessments of the record.
+     *
+     * @return HasMany<OutputAssessment, $this>
+     */
+    public function outputAssessments(): HasMany
+    {
+        return $this->hasMany(OutputAssessment::class, 'reader_revision_id');
+    }
+
+    /**
+     * The reader positions of the record.
+     *
+     * @return HasMany<ReaderPosition, $this>
+     */
+    public function readerPositions(): HasMany
+    {
+        return $this->hasMany(ReaderPosition::class, 'reader_revision_id');
+    }
+
+    /**
+     * The result receipts of the record.
+     *
+     * @return HasMany<ResultReceipt, $this>
+     */
+    public function resultReceipts(): HasMany
+    {
+        return $this->hasMany(ResultReceipt::class, 'reader_revision_id');
     }
 }

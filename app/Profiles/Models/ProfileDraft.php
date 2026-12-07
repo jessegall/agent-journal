@@ -4,23 +4,25 @@ declare(strict_types=1);
 
 namespace App\Profiles\Models;
 
-use Illuminate\Database\Eloquent\Collection;
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\ProfileSettingsData;
 use App\Profiles\Dtos\DraftReplacement;
 use App\Profiles\Events\ProfileDraftChanged;
 use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Profiles\Models\Concerns\Api\ProfileDraftRelationApi;
 use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ProfileDraftResource;
 use App\Scripts\Data\ScriptSource;
 use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 /**
@@ -43,6 +45,7 @@ final class ProfileDraft extends JournalModel implements RootModel
 {
     use InsertsAbsentRecords;
     use Linkable;
+    use ProfileDraftRelationApi;
 
     protected function casts(): array
     {
@@ -318,5 +321,25 @@ final class ProfileDraft extends JournalModel implements RootModel
     protected function inProfileOrder(Builder $query): void
     {
         $query->orderBy('profile_key');
+    }
+
+    /**
+     * The edits of the record.
+     *
+     * @return HasMany<ProfileDraftEdit, $this>
+     */
+    public function edits(): HasMany
+    {
+        return $this->hasMany(ProfileDraftEdit::class, 'draft_id');
+    }
+
+    /**
+     * The revisions of the record.
+     *
+     * @return HasMany<ProfileDraftRevision, $this>
+     */
+    public function revisions(): HasMany
+    {
+        return $this->hasMany(ProfileDraftRevision::class, 'profile_key');
     }
 }

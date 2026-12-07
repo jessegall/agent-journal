@@ -4,21 +4,23 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
-use App\Projects\Dtos\ProjectWorkspace;
-use App\Projects\Exceptions\ProjectFolderRefused;
-use App\Projects\Models\ProjectFolder;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use App\Agents\Data\AgentProjectChoiceData;
 use App\Agents\Events\AgentProjectKept;
 use App\Agents\Events\AgentProjectLeft;
 use App\Agents\Models\Concerns\HasProjectChoice;
 use App\Agents\Resources\AgentProjectResource;
 use App\Mcp\Concerns\Linkable;
+use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Enums\WorkspaceMode;
+use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Projects\Models\Project;
+use App\Projects\Models\ProjectFolder;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * One project an agent works in, in its mode; one of an agent's projects is its main one, the one it starts in.
@@ -64,30 +66,6 @@ final class AgentProject extends JournalModel
         return $record;
     }
 
-    // ----------[ Relations ]----------
-
-    /**
-     * The project's folder while it is ready to work in.
-     *
-     * @return HasOne<ProjectFolder, $this>
-     */
-    public function readyFolder(): HasOne
-    {
-        return $this->hasOne(ProjectFolder::class, 'project_id', 'project_id')->ready();
-    }
-
-    /**
-     * The workspace the agent works in for this project, in its mode.
-     *
-     * @throws ProjectFolderRefused when the project's folder is not ready
-     */
-    public function workspace(): ProjectWorkspace
-    {
-        $folder = $this->readyFolder ?? throw ProjectFolderRefused::notReady($this->project_id);
-
-        return $folder->resolveWorkspace($this->mode);
-    }
-
     // ----------[ Mutations ]----------
 
     /**
@@ -117,6 +95,30 @@ final class AgentProject extends JournalModel
         return AgentProjectResource::from($this);
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * The project's folder while it is ready to work in.
+     *
+     * @return HasOne<ProjectFolder, $this>
+     */
+    public function readyFolder(): HasOne
+    {
+        return $this->hasOne(ProjectFolder::class, 'project_id', 'project_id')->ready();
+    }
+
+    /**
+     * The workspace the agent works in for this project, in its mode.
+     *
+     * @throws ProjectFolderRefused when the project's folder is not ready
+     */
+    public function workspace(): ProjectWorkspace
+    {
+        $folder = $this->readyFolder ?? throw ProjectFolderRefused::notReady($this->project_id);
+
+        return $folder->resolveWorkspace($this->mode);
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -135,5 +137,25 @@ final class AgentProject extends JournalModel
     protected function mainFirst(Builder $query): void
     {
         $query->orderByDesc('is_main')->orderBy('created_at')->orderBy('id');
+    }
+
+    /**
+     * The agent the record belongs to.
+     *
+     * @return BelongsTo<Agent, $this>
+     */
+    public function agent(): BelongsTo
+    {
+        return $this->belongsTo(Agent::class, 'agent_id');
+    }
+
+    /**
+     * The project the record belongs to.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
     }
 }

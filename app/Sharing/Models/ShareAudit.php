@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sharing\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Sharing\Enums\ShareAuditActor;
@@ -13,12 +12,14 @@ use App\Sharing\Resources\ShareAuditResource;
 use App\Sharing\Support\ShareAuditEntry;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -196,5 +197,15 @@ final class ShareAudit extends JournalModel implements RootModel
         $query
             ->where(fn (Builder $read) => $read->whereIn('type', $reads)->where('created_at', '<', $readCutoff))
             ->orWhere(fn (Builder $step) => $step->whereNotIn('type', $reads)->whereIn('share_id', $endedLongAgo));
+    }
+
+    /**
+     * The share the record belongs to.
+     *
+     * @return BelongsTo<Share, $this>
+     */
+    public function share(): BelongsTo
+    {
+        return $this->belongsTo(Share::class, 'share_id');
     }
 }

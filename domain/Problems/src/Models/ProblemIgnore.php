@@ -13,6 +13,7 @@ use Domain\Problems\Events\ProblemPreferencesChanged;
 use Domain\Problems\Resources\ProblemIgnoreResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * An owner hid one problem as it was when they saw it: the ignore holds while the problem keeps that fingerprint.
@@ -119,5 +120,15 @@ final class ProblemIgnore extends JournalModel
     protected function forProblem(Builder $query, Problem $problem): void
     {
         $query->where('problem_id', $problem->id);
+    }
+
+    /**
+     * The problem the record belongs to.
+     *
+     * @return BelongsTo<Problem, $this>
+     */
+    public function problem(): BelongsTo
+    {
+        return $this->belongsTo(Problem::class, 'problem_id');
     }
 }

@@ -10,6 +10,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Projects\Data\GitObservationReceiptData;
 use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Enums\WorkspaceMode;
+use App\Projects\Models\Project;
 use App\Sessions\Concerns\BelongsToSession;
 use App\Sessions\Contracts\SessionRecord;
 use App\Sessions\Data\SessionProjectVersion;
@@ -25,6 +26,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * One project a session works in, fixed when the session opens: its folder and mode, the agent's own worktree folder
@@ -234,5 +236,15 @@ final class SessionProject extends JournalModel implements SessionRecord
     protected function atRevision(Builder $query, int $revision): void
     {
         $query->where('revision', $revision);
+    }
+
+    /**
+     * The project the record belongs to.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
     }
 }

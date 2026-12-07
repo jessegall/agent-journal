@@ -12,7 +12,7 @@ use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Events\StopCheckCertified;
 use App\Sessions\Events\StopCheckOpened;
 use App\Sessions\Events\StopCheckSettled;
-use App\Sessions\Models\Concerns\Relations\StopCheckResultsRelation;
+use App\Sessions\Models\Concerns\Api\StopCheckRelationApi;
 use App\Sessions\Resources\StopCheckResource;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;
@@ -50,7 +50,7 @@ final class StopCheck extends JournalModel implements RootModel
 {
     use Linkable;
     use OrdersById;
-    use StopCheckResultsRelation;
+    use StopCheckRelationApi;
 
     /**
      * The workspace generation every attempt is asked under until the host counts the changes it admits.

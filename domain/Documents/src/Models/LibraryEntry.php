@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Domain\Documents\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Projects\Models\Project;
+use App\Records\Models\NumberGroup;
 use App\Support\Eloquent\JournalModel;
 use Domain\Documents\Resources\LibraryEntryResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * One published document or report in the library, read from both tables at once so the library searches, filters and
@@ -75,5 +78,25 @@ final class LibraryEntry extends JournalModel
     protected function newestFirst(Builder $query): void
     {
         $query->orderByDesc('created_at')->orderByDesc('id');
+    }
+
+    /**
+     * The number group the record belongs to.
+     *
+     * @return BelongsTo<NumberGroup, $this>
+     */
+    public function numberGroup(): BelongsTo
+    {
+        return $this->belongsTo(NumberGroup::class, 'number_group_id');
+    }
+
+    /**
+     * The project the record belongs to.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
     }
 }

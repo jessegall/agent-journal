@@ -18,6 +18,7 @@ use Domain\Tasks\Resources\TaskLogEntryResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -169,5 +170,25 @@ final class TaskLogEntry extends JournalModel
     {
         $query->where('task_id', '>', $taskId)
             ->orWhere(fn (Builder $same) => $same->where('task_id', $taskId)->where('id', '>', $entryId));
+    }
+
+    /**
+     * The task the record belongs to.
+     *
+     * @return BelongsTo<Task, $this>
+     */
+    public function task(): BelongsTo
+    {
+        return $this->belongsTo(Task::class, 'task_id');
+    }
+
+    /**
+     * The task run the record belongs to.
+     *
+     * @return BelongsTo<TaskRun, $this>
+     */
+    public function taskRun(): BelongsTo
+    {
+        return $this->belongsTo(TaskRun::class, 'task_run_id');
     }
 }

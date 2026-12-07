@@ -25,7 +25,7 @@ final readonly class FrameTimeWriter
         $stackIds = array_unique(array_map(static fn (FrameSettlement $settlement) => $settlement->stackId, $settlements));
 
         foreach ($stackIds as $stackId) {
-            EngineDiagnostics::openFor($stackId);
+            EngineDiagnostics::create($stackId);
         }
 
         $records = array_map(self::recordOf(...), $settlements);

@@ -22,7 +22,6 @@ use App\Records\Exceptions\RecordUnavailable;
 use App\Records\MorphAliasMap;
 use App\Setups\SetupProviderRegistry;
 use App\Support\Eloquent\ChildChangeGuard;
-use App\Support\Eloquent\Enums\ChildChangeCheck;
 use App\Support\Eloquent\HandlerQueryGuard;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver as ResolverBase;
@@ -31,7 +30,6 @@ use App\Support\WorkerHeartbeat;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Container\Container;
-use Illuminate\Contracts\Config\Repository;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Exceptions\Handler;
@@ -124,14 +122,11 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * The guard over child rows, as the configuration sets it.
+     * The guard over child rows, on in development and in tests.
      */
     private function childChangeGuard(): ChildChangeGuard
     {
-        $config = $this->app->make(Repository::class);
-        $check = ChildChangeCheck::from($config->string('journal.child_changes.check'));
-
-        return new ChildChangeGuard($check, $config->string('journal.child_changes.allowed'), $config->string('journal.child_changes.log'));
+        return new ChildChangeGuard($this->app->environment('local', 'testing'));
     }
 
     /**

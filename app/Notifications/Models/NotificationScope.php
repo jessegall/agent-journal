@@ -11,8 +11,7 @@ use App\Messages\Events\NotificationsChanged;
 use App\Notifications\Events\NotificationsMarkAllAdvanced;
 use App\Notifications\Events\NotificationsMarkAllFinished;
 use App\Notifications\Events\NotificationsMarkAllStarted;
-use App\Notifications\Models\Concerns\Relations\NotificationScopeChangesRelation;
-use App\Notifications\Models\Concerns\Relations\NotificationScopeReceiptsRelation;
+use App\Notifications\Models\Concerns\Api\NotificationScopeRelationApi;
 use App\Notifications\Resources\NotificationScopeResource;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
@@ -43,8 +42,7 @@ use PhpOption\Option;
 final class NotificationScope extends JournalModel implements RootModel
 {
     use Linkable;
-    use NotificationScopeChangesRelation;
-    use NotificationScopeReceiptsRelation;
+    use NotificationScopeRelationApi;
 
     /**
      * @return array<string, mixed>
@@ -152,8 +150,6 @@ final class NotificationScope extends JournalModel implements RootModel
 
     // ----------[ Getters ]----------
 
-    // ----------[ Receipts ]----------
-
     /**
      * The visible receipts older than the sequence, newest first, with their occurrences, at most this many.
      *
@@ -232,8 +228,6 @@ final class NotificationScope extends JournalModel implements RootModel
         return $this->receipts()->whereKey($ids)->with('occurrence')->get()->keyBy('id')->all();
     }
 
-    // ----------[ Changes ]----------
-
     /**
      * The changes after one version and up to another, in version order, at most this many.
      *
@@ -257,6 +251,16 @@ final class NotificationScope extends JournalModel implements RootModel
     }
 
     /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): NotificationScopeResource
+    {
+        return NotificationScopeResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
      * @return HasMany<NotificationChange, $this>
      */
     public function changes(): HasMany
@@ -270,14 +274,6 @@ final class NotificationScope extends JournalModel implements RootModel
     public function receipts(): HasMany
     {
         return $this->hasMany(NotificationReceipt::class, 'scope_id');
-    }
-
-    /**
-     * The row as its one Resource, the value it is sent out as.
-     */
-    public function asResource(): NotificationScopeResource
-    {
-        return NotificationScopeResource::from($this);
     }
 
     // ----------[ Internals ]----------

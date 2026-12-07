@@ -16,6 +16,7 @@ use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -227,5 +228,15 @@ final class InboxMember extends JournalModel
     protected function actorInboxIds(Builder $query): void
     {
         $query->select(['actor_id', 'inbox_id']);
+    }
+
+    /**
+     * The inbox the record belongs to.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function inbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class, 'inbox_id');
     }
 }

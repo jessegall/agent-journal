@@ -14,12 +14,6 @@ use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Concerns\IsReadOnly;
 use App\Support\Eloquent\Contracts\RootModel;
 use Domain\Chat\Exceptions\ChatUnavailable;
-use Domain\Chat\Models\Concerns\Relations\ChatDockEntriesRelation;
-use Domain\Chat\Models\Concerns\Relations\ChatInboxRelation;
-use Domain\Chat\Models\Concerns\Relations\ChatMarksRelation;
-use Domain\Chat\Models\Concerns\Relations\ChatMessagesRelation;
-use Domain\Chat\Models\Concerns\Relations\ChatPinsRelation;
-use Domain\Chat\Models\Concerns\Relations\ChatScriptEditorRelation;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Exceptions\MessageMissing;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -39,15 +33,19 @@ use PhpOption\Option;
  */
 final class Chat extends Inbox implements RootModel
 {
-    use ChatDockEntriesRelation;
-    use ChatInboxRelation;
-    use ChatMarksRelation;
-    use ChatMessagesRelation;
-    use ChatPinsRelation;
-    use ChatScriptEditorRelation;
     use IsReadOnly;
 
     protected $table = 'inboxes';
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * The inbox seen as a chat: the same record, read from what the inbox already holds, with no query.
+     */
+    public static function createFromInbox(Inbox $inbox): self
+    {
+        return new self()->newFromBuilder($inbox->getRawOriginal());
+    }
 
     // ----------[ Getters ]----------
 
@@ -122,14 +120,6 @@ final class Chat extends Inbox implements RootModel
     }
 
     /**
-     * @return HasMany<Message, $this>
-     */
-    public function messages(): HasMany
-    {
-        return $this->hasMany(Message::class, 'inbox_id');
-    }
-
-    /**
      * @return HasMany<MessagePin, $this>
      */
     public function pins(): HasMany
@@ -187,16 +177,6 @@ final class Chat extends Inbox implements RootModel
         if ($this->scriptEditor !== null || ! $this->hasActiveMember($actor)) {
             throw ChatUnavailable::notAttached($this->id);
         }
-    }
-
-    // ----------[ Queries ]----------
-
-    /**
-     * The inbox seen as a chat: the same record, read from what the inbox already holds, with no query.
-     */
-    public static function of(Inbox $inbox): self
-    {
-        return new self()->newFromBuilder($inbox->getRawOriginal());
     }
 
     // ----------[ Scopes ]----------

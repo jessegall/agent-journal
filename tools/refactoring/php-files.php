@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use Tests\Support\ScanCache\DomainFileReader;
 
 /*
  * The PHP files under the given files and folders, shared by the line-width scripts in this folder.
@@ -26,7 +27,7 @@ function phpFiles(array $paths): array
         $entries = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS));
 
         foreach ($entries as $entry) {
-            if ($entry->isFile() && str_ends_with($entry->getFilename(), '.php')) {
+            if ($entry->isFile() && DomainFileReader::isHandWrittenPhp($entry->getPathname())) {
                 $files[] = $entry->getPathname();
             }
         }

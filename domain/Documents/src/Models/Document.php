@@ -13,6 +13,7 @@ use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\Commentable;
 use App\Records\Contracts\Numbered;
 use App\Records\Contracts\Shareable;
+use App\Records\Models\NumberGroup;
 use App\Records\Reads\Contracts\TextContent;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;
@@ -33,9 +34,8 @@ use Domain\Documents\Events\DocumentCreated;
 use Domain\Documents\Events\DocumentFirstRevisionSet;
 use Domain\Documents\Events\DocumentPublished;
 use Domain\Documents\Exceptions\DocumentMissing;
+use Domain\Documents\Models\Concerns\Api\DocumentRelationApi;
 use Domain\Documents\Models\Concerns\CreatedWithAttention;
-use Domain\Documents\Models\Concerns\Relations\DocumentDraftRelation;
-use Domain\Documents\Models\Concerns\Relations\DocumentRevisionsRelation;
 use Domain\Documents\Models\Concerns\Settles;
 use Domain\Documents\Models\Concerns\SharedWithComments;
 use Domain\Documents\Policies\DocumentPolicy;
@@ -85,8 +85,7 @@ final class Document extends JournalModel implements
     TextContent
 {
     use CreatedWithAttention;
-    use DocumentDraftRelation;
-    use DocumentRevisionsRelation;
+    use DocumentRelationApi;
     use FindsChangedRecords;
     use HasCreator;
     use HasNumber;
@@ -470,5 +469,35 @@ final class Document extends JournalModel implements
         }
 
         return $this->revisions->sortByDesc('number')->first();
+    }
+
+    /**
+     * The number group the record belongs to.
+     *
+     * @return BelongsTo<NumberGroup, $this>
+     */
+    public function numberGroup(): BelongsTo
+    {
+        return $this->belongsTo(NumberGroup::class, 'number_group_id');
+    }
+
+    /**
+     * The closes of the record.
+     *
+     * @return HasMany<DocumentClose, $this>
+     */
+    public function closes(): HasMany
+    {
+        return $this->hasMany(DocumentClose::class, 'document_id');
+    }
+
+    /**
+     * The retained drafts of the record.
+     *
+     * @return HasMany<RetainedDraft, $this>
+     */
+    public function retainedDrafts(): HasMany
+    {
+        return $this->hasMany(RetainedDraft::class, 'document_id');
     }
 }

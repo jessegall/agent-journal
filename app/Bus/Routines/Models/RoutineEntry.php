@@ -6,6 +6,7 @@ namespace App\Bus\Routines\Models;
 
 use App\Bus\Routines\EntryStatus;
 use App\Bus\Routines\HistoryPosition;
+use App\Bus\Routines\Models\Concerns\Api\RoutineEntryRelationApi;
 use App\Bus\Routines\OutcomeTag;
 use App\Bus\Routines\RequestDescription;
 use App\Bus\Routines\RoutineType;
@@ -21,6 +22,8 @@ use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property string $id
@@ -47,6 +50,7 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel, Ro
     use BuildsJournalQueries;
     use HasUlidKey;
     use Linkable;
+    use RoutineEntryRelationApi;
 
     public $timestamps = false;
 
@@ -70,20 +74,6 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel, Ro
             'inverse_input' => 'array',
             'inverse_status' => EntryStatus::class,
         ];
-    }
-
-    // ----------[ Constructors ]----------
-
-    public static function intend(
-        HistoryPosition $position,
-        RequestDescription $request,
-        DateTimeImmutable|null $deadline,
-    ): self {
-        $entry = new self();
-        $entry->fillRequest($position, $request, $deadline);
-        $entry->save();
-
-        return $entry;
     }
 
     // ----------[ Mutations ]----------
@@ -194,6 +184,20 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel, Ro
         $this->inverse_status = EntryStatus::Pending;
     }
 
+    // ----------[ Queries ]----------
+
+    public static function intend(
+        HistoryPosition $position,
+        RequestDescription $request,
+        DateTimeImmutable|null $deadline,
+    ): self {
+        $entry = new self();
+        $entry->fillRequest($position, $request, $deadline);
+        $entry->save();
+
+        return $entry;
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -233,5 +237,65 @@ final class RoutineEntry extends Model implements Identifiable, LockingModel, Ro
             ->where('completion_sequence', '<', $selection->beforeSequence)
             ->whereIn('inverse_status', $statuses)
             ->orderByDesc('completion_sequence');
+    }
+
+    /**
+     * The dependency entry the record belongs to.
+     *
+     * @return BelongsTo<RoutineEntry, $this>
+     */
+    public function dependencyEntry(): BelongsTo
+    {
+        return $this->belongsTo(RoutineEntry::class, 'dependency_entry_id');
+    }
+
+    /**
+     * The discharge entry the record belongs to.
+     *
+     * @return BelongsTo<RoutineEntry, $this>
+     */
+    public function dischargeEntry(): BelongsTo
+    {
+        return $this->belongsTo(RoutineEntry::class, 'discharge_entry_id');
+    }
+
+    /**
+     * The workflow the record belongs to.
+     *
+     * @return BelongsTo<RoutineRun, $this>
+     */
+    public function workflow(): BelongsTo
+    {
+        return $this->belongsTo(RoutineRun::class, 'workflow_id');
+    }
+
+    /**
+     * The routine attempts of the record.
+     *
+     * @return HasMany<RoutineAttempt, $this>
+     */
+    public function routineAttempts(): HasMany
+    {
+        return $this->hasMany(RoutineAttempt::class, 'entry_id');
+    }
+
+    /**
+     * The routine command receipts of the record.
+     *
+     * @return HasMany<RoutineCommandReceipt, $this>
+     */
+    public function routineCommandReceipts(): HasMany
+    {
+        return $this->hasMany(RoutineCommandReceipt::class, 'entry_id');
+    }
+
+    /**
+     * The routine updates of the record.
+     *
+     * @return HasMany<RoutineUpdate, $this>
+     */
+    public function routineUpdates(): HasMany
+    {
+        return $this->hasMany(RoutineUpdate::class, 'suspended_entry_id');
     }
 }

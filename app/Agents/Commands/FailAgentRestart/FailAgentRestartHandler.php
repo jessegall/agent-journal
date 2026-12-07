@@ -35,7 +35,7 @@ final readonly class FailAgentRestartHandler implements CommandHandler
     public function handle(FailAgentRestartCommand $command): void
     {
         $agent = $this->agent->resolve();
-        $restart = $agent->getRestart($command->restartId);
+        $restart = $agent->getAgentRestart($command->restartId);
 
         if ($restart->stage->isOpen()) {
             $change = $restart->project_change;

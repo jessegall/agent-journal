@@ -10,7 +10,7 @@ use App\Profiles\Enums\ProfileRunStatus;
 use App\Profiles\Events\ProfileRunFinished;
 use App\Profiles\Events\ProfileRunStarted;
 use App\Profiles\Events\ProfileRunSuspended;
-use App\Profiles\Models\Concerns\Relations\ProfileRunResultsRelation;
+use App\Profiles\Models\Concerns\Api\ProfileRunRelationApi;
 use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ProfileRunResource;
 use App\States\Dtos\WorkReference;
@@ -58,7 +58,7 @@ final class ProfileRun extends JournalModel implements RootModel
     use BelongsToOneActor;
     use HasActorColumns;
     use Linkable;
-    use ProfileRunResultsRelation;
+    use ProfileRunRelationApi;
 
     /**
      * @return array<string, string>

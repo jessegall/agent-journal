@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shell\Models;
 
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Exceptions\RevisionImmutable;
@@ -19,6 +18,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Spatie\LaravelData\DataCollection;
 
 /**
@@ -76,16 +76,6 @@ final class RuleProposalRevision extends JournalModel
     // ----------[ Getters ]----------
 
     /**
-     * The rule revision the approval of this proposal revision made.
-     *
-     * @return HasOne<RuleRevision, $this>
-     */
-    public function ruleRevision(): HasOne
-    {
-        return $this->hasOne(RuleRevision::class, 'rule_proposal_revision_id');
-    }
-
-    /**
      * The row as its one Resource, the value it is sent out as.
      */
     public function asResource(): RuleProposalRevisionResource
@@ -104,6 +94,16 @@ final class RuleProposalRevision extends JournalModel
     }
 
     // ----------[ Relations ]----------
+
+    /**
+     * The rule revision the approval of this proposal revision made.
+     *
+     * @return HasOne<RuleRevision, $this>
+     */
+    public function ruleRevision(): HasOne
+    {
+        return $this->hasOne(RuleRevision::class, 'rule_proposal_revision_id');
+    }
 
     /**
      * @return BelongsTo<RuleProposal, $this>

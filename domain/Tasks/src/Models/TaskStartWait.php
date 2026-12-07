@@ -15,6 +15,7 @@ use Domain\Tasks\Events\StartWaitReviewed;
 use Domain\Tasks\Resources\TaskStartWaitResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * An agent's wait to start a task it was refused on unfinished prerequisites. It stays open until the task is started
@@ -124,5 +125,15 @@ final class TaskStartWait extends JournalModel
     protected function open(Builder $query): void
     {
         $query->whereNull('ended_at');
+    }
+
+    /**
+     * The task the record belongs to.
+     *
+     * @return BelongsTo<Task, $this>
+     */
+    public function task(): BelongsTo
+    {
+        return $this->belongsTo(Task::class, 'task_id');
     }
 }

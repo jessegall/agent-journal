@@ -14,6 +14,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -150,5 +151,15 @@ final class RunOutcome extends JournalModel
     protected function ofAttempt(Builder $query, string $attemptId): void
     {
         $query->where('attempt_id', $attemptId);
+    }
+
+    /**
+     * The run the record belongs to.
+     *
+     * @return BelongsTo<ProcessRun, $this>
+     */
+    public function run(): BelongsTo
+    {
+        return $this->belongsTo(ProcessRun::class, 'run_id');
     }
 }

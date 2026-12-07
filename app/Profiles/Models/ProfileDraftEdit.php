@@ -13,6 +13,7 @@ use App\Support\Eloquent\JournalModel;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -94,5 +95,15 @@ final class ProfileDraftEdit extends JournalModel
     protected function afterVersion(Builder $query, ProfileDraft $draft, int $version): void
     {
         $query->where('draft_id', $draft->id)->where('version', '>', $version)->orderBy('version');
+    }
+
+    /**
+     * The draft the record belongs to.
+     *
+     * @return BelongsTo<ProfileDraft, $this>
+     */
+    public function draft(): BelongsTo
+    {
+        return $this->belongsTo(ProfileDraft::class, 'draft_id');
     }
 }

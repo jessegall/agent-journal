@@ -11,7 +11,7 @@ use App\Projects\Enums\ProjectExportAttemptStatus;
 use App\Projects\Events\ProjectExportAttemptChanged;
 use App\Projects\Exceptions\FolderReportRefused;
 use App\Projects\Exceptions\ProjectFolderRefused;
-use App\Projects\Models\Concerns\Relations\ProjectExportAttemptLinkedFolderRelation;
+use App\Projects\Models\Concerns\Api\ProjectExportAttemptRelationApi;
 use App\Projects\Resources\ProjectExportAttemptResource;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\BelongsToOneActor;
@@ -49,7 +49,7 @@ final class ProjectExportAttempt extends JournalModel implements RootModel
 {
     use BelongsToOneActor;
     use Linkable;
-    use ProjectExportAttemptLinkedFolderRelation;
+    use ProjectExportAttemptRelationApi;
 
     /**
      * How long the script may take to report, and then the owner to confirm what it reported.
@@ -158,16 +158,6 @@ final class ProjectExportAttempt extends JournalModel implements RootModel
     // ----------[ Getters ]----------
 
     /**
-     * The linked folder, of any actor, whose folder key this attempt reported.
-     *
-     * @return HasOne<HostMachineFolder, $this>
-     */
-    public function linkedFolder(): HasOne
-    {
-        return $this->hasOne(HostMachineFolder::class, 'key_digest', 'folder_key_digest')->acrossActors()->linked();
-    }
-
-    /**
      * The row as its one Resource, the value it is sent out as.
      */
     public function asResource(): ProjectExportAttemptResource
@@ -183,6 +173,18 @@ final class ProjectExportAttempt extends JournalModel implements RootModel
     protected function reportStatus(): Attribute
     {
         return Accessor::get($this->reportStatusNow(...));
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The linked folder, of any actor, whose folder key this attempt reported.
+     *
+     * @return HasOne<HostMachineFolder, $this>
+     */
+    public function linkedFolder(): HasOne
+    {
+        return $this->hasOne(HostMachineFolder::class, 'key_digest', 'folder_key_digest')->acrossActors()->linked();
     }
 
     // ----------[ Asserts ]----------

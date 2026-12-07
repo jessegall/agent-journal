@@ -28,6 +28,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -198,5 +199,15 @@ final class ProfileRevision extends JournalModel
     {
         $profiles = Profile::query()->currentRevisionsOf($keys);
         $query->joinSub($profiles, 'profiles', 'profiles.current_revision_id', '=', 'profile_revisions.id');
+    }
+
+    /**
+     * The profile the record belongs to.
+     *
+     * @return BelongsTo<Profile, $this>
+     */
+    public function profile(): BelongsTo
+    {
+        return $this->belongsTo(Profile::class, 'profile_id');
     }
 }

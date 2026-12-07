@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\ActorReference;
 use App\Agents\Enums\StackStatus;
 use App\Agents\Events\AgentStackClosed;
 use App\Agents\Events\AgentStackFramesSaved;
 use App\Agents\Events\AgentStackStarted;
 use App\Agents\Exceptions\StackAlreadyClosed;
+use App\Agents\Models\Concerns\Api\AgentStackRecordRelationApi;
 use App\Agents\Resources\AgentStackRecordResource;
 use App\Agents\Storage\Data\StoredFrameList;
 use App\Agents\Storage\FrameRecordsCast;
@@ -20,6 +20,7 @@ use App\States\Data\StackTarget;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\AgentSessionScope;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Storage\FrameRecordList;
@@ -28,6 +29,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property string $id
@@ -47,6 +49,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  */
 final class AgentStackRecord extends JournalModel implements RootModel
 {
+    use AgentStackRecordRelationApi;
     use Linkable;
     use OrdersById;
 
@@ -338,5 +341,15 @@ final class AgentStackRecord extends JournalModel implements RootModel
             ->whereColumn('agent_stacks.agent_id', 'hook_calls.agent_id')
             ->whereColumn('agent_stacks.session_id', 'hook_calls.session_id')
             ->whereNotNull('agent_stacks.held_at');
+    }
+
+    /**
+     * The engine frame times of the record.
+     *
+     * @return HasMany<EngineFrameTime, $this>
+     */
+    public function engineFrameTimes(): HasMany
+    {
+        return $this->hasMany(EngineFrameTime::class, 'stack_id');
     }
 }

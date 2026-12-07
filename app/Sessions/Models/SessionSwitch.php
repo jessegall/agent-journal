@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Models;
 
+use App\Accounts\Models\Account;
 use App\Agents\Models\AgentSession;
 use App\Drivers\DriverKey;
 use App\Mcp\Concerns\Linkable;
@@ -16,6 +17,7 @@ use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\JournalModel;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $session_id
@@ -95,5 +97,15 @@ final class SessionSwitch extends JournalModel implements SessionRecord
     protected function ofAgent(Builder $query, string $agentId): void
     {
         $query->whereRelation('session', 'agent_id', $agentId);
+    }
+
+    /**
+     * The account the record belongs to.
+     *
+     * @return BelongsTo<Account, $this>
+     */
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(Account::class, 'account_id');
     }
 }

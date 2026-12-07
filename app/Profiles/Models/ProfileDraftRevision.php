@@ -13,6 +13,7 @@ use App\Scripts\Data\ScriptSource;
 use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -64,5 +65,17 @@ final class ProfileDraftRevision extends JournalModel
     public function asResource(): ProfileDraftRevisionResource
     {
         return ProfileDraftRevisionResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The profile the record belongs to.
+     *
+     * @return BelongsTo<ProfileDraft, $this>
+     */
+    public function profile(): BelongsTo
+    {
+        return $this->belongsTo(ProfileDraft::class, 'profile_key');
     }
 }

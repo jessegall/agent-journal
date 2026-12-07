@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sharing\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Sharing\Concerns\BelongsToOneRoot;
 use App\Sharing\Events\SharePreviewConsumed;
@@ -15,11 +14,13 @@ use App\Sharing\Support\Share\ShareCandidateReader;
 use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Accessor;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Spatie\LaravelData\DataCollection;
 
 /**
@@ -237,5 +238,15 @@ final class SharePreview extends JournalModel implements RootModel
     protected function stillOpen(Builder $query): void
     {
         $query->whereNull('consumed_at')->where('expires_at', '>', CarbonImmutable::now());
+    }
+
+    /**
+     * The share gateway configuration the record belongs to.
+     *
+     * @return BelongsTo<ShareGatewayConfiguration, $this>
+     */
+    public function shareGatewayConfiguration(): BelongsTo
+    {
+        return $this->belongsTo(ShareGatewayConfiguration::class, 'share_gateway_configuration_id');
     }
 }

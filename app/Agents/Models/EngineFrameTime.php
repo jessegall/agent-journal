@@ -10,6 +10,7 @@ use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -57,5 +58,15 @@ final class EngineFrameTime extends JournalModel
     protected function ofFrames(Builder $query, array $ids): void
     {
         $query->whereIn('frame_id', $ids);
+    }
+
+    /**
+     * The stack the record belongs to.
+     *
+     * @return BelongsTo<AgentStackRecord, $this>
+     */
+    public function stack(): BelongsTo
+    {
+        return $this->belongsTo(AgentStackRecord::class, 'stack_id');
     }
 }

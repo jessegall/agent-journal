@@ -4,17 +4,18 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Events\ProcessOutputMoved;
 use App\Processes\Events\ProcessOutputNumbered;
 use App\Processes\Resources\ProcessOutputResource;
 use App\Projects\Contracts\ProjectOwned;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * The number a run goes on under once it outlasted its agent's wait; a run has one at most, and a number is never
@@ -177,5 +178,15 @@ final class ProcessOutput extends JournalModel implements ProjectOwned, RootMode
     protected function numbered(Builder $query, int $number): void
     {
         $query->where('number', $number);
+    }
+
+    /**
+     * The process run the record belongs to.
+     *
+     * @return BelongsTo<ProcessRun, $this>
+     */
+    public function processRun(): BelongsTo
+    {
+        return $this->belongsTo(ProcessRun::class, 'process_run_id');
     }
 }

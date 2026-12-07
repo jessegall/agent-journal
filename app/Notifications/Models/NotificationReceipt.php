@@ -246,4 +246,14 @@ final class NotificationReceipt extends JournalModel
     {
         $query->whereIn('occurrence_id', $occurrences->select('id'));
     }
+
+    /**
+     * The scope the record belongs to.
+     *
+     * @return BelongsTo<NotificationScope, $this>
+     */
+    public function scope(): BelongsTo
+    {
+        return $this->belongsTo(NotificationScope::class, 'scope_id');
+    }
 }

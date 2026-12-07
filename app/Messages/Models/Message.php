@@ -15,8 +15,7 @@ use App\Messages\Enums\MessagePurpose;
 use App\Messages\Events\MessageDeliveryChanged;
 use App\Messages\Events\MessageHandlingAdvanced;
 use App\Messages\Events\MessageSent;
-use App\Messages\Models\Concerns\Relations\MessageReadsRelation;
-use App\Messages\Models\Concerns\Relations\MessageUploadsRelation;
+use App\Messages\Models\Concerns\Api\MessageRelationApi;
 use App\Messages\Policies\MessagePolicy;
 use App\Messages\Resources\MessageResource;
 use App\Records\Contracts\AuthoredModel;
@@ -26,6 +25,7 @@ use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
+use Domain\Chat\Models\MessagePin;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
@@ -65,8 +65,7 @@ use PhpOption\Option;
 final class Message extends JournalModel implements AuthoredModel, RootModel
 {
     use Linkable;
-    use MessageReadsRelation;
-    use MessageUploadsRelation;
+    use MessageRelationApi;
 
     /**
      * @return array<string, string>
@@ -643,5 +642,25 @@ final class Message extends JournalModel implements AuthoredModel, RootModel
     protected function countUnreadPerInbox(Builder $query): void
     {
         $query->reorder()->groupBy('inbox_id')->selectRaw('inbox_id, count(*) as unread_count');
+    }
+
+    /**
+     * The handlings of the record.
+     *
+     * @return HasMany<MessageHandling, $this>
+     */
+    public function handlings(): HasMany
+    {
+        return $this->hasMany(MessageHandling::class, 'message_id');
+    }
+
+    /**
+     * The pins of the record.
+     *
+     * @return HasMany<MessagePin, $this>
+     */
+    public function pins(): HasMany
+    {
+        return $this->hasMany(MessagePin::class, 'message_id');
     }
 }

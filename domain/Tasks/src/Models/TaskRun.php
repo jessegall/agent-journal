@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -168,5 +169,15 @@ final class TaskRun extends JournalModel
         foreach ($pairs as [$taskId, $runNumber]) {
             $query->orWhere(fn (Builder $pair) => $pair->where('task_id', $taskId)->numbered($runNumber));
         }
+    }
+
+    /**
+     * The task the record belongs to.
+     *
+     * @return BelongsTo<Task, $this>
+     */
+    public function task(): BelongsTo
+    {
+        return $this->belongsTo(Task::class, 'task_id');
     }
 }

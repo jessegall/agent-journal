@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Questions\Models;
 
 use App\Actors\ActorReference;
+use App\Inboxes\Models\Inbox;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
@@ -19,12 +20,13 @@ use Domain\Questions\Enums\QuestionType;
 use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Events\QuestionRequested;
 use Domain\Questions\Exceptions\QuestionRefused;
-use Domain\Questions\Models\Concerns\Relations\QuestionAnswerNoticeRelation;
+use Domain\Questions\Models\Concerns\Api\QuestionRelationApi;
 use Domain\Questions\Resources\QuestionResource;
 use Domain\Questions\Support\ShownQuestion;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use PhpOption\Option;
 
@@ -55,7 +57,7 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
 {
     use Linkable;
     use ProjectMembership;
-    use QuestionAnswerNoticeRelation;
+    use QuestionRelationApi;
 
     /**
      * @return array<string, string>
@@ -326,5 +328,15 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
     protected function forInbox(Builder $query, string $inboxId): void
     {
         $query->where('inbox_id', $inboxId);
+    }
+
+    /**
+     * The inbox the record belongs to.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function inbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class, 'inbox_id');
     }
 }

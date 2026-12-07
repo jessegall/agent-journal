@@ -30,10 +30,19 @@ final class DomainFileReader
     public static function in(array $folders): array
     {
         $files = array_merge(...array_map(self::allIn(...), array_values(array_filter($folders, is_dir(...)))));
-        $files = array_filter($files, fn (string $file) => pathinfo($file, PATHINFO_EXTENSION) === 'php');
+        $files = array_filter($files, self::isHandWrittenPhp(...));
         sort($files);
 
         return $files;
+    }
+
+    /**
+     * Whether the file is PHP a person wrote: the relation API that tools/refactoring/relation-traits.php writes into
+     * Models/Concerns/Api is left to PHPStan alone.
+     */
+    public static function isHandWrittenPhp(string $file): bool
+    {
+        return pathinfo($file, PATHINFO_EXTENSION) === 'php' && ! str_contains($file, '/Models/Concerns/Api/');
     }
 
     /**

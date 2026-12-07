@@ -16,6 +16,7 @@ use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -167,5 +168,25 @@ final class ReaderPosition extends JournalModel
     protected function newestUpdatedFirst(Builder $query): void
     {
         $query->orderByDesc('updated_at');
+    }
+
+    /**
+     * The reader revision the record belongs to.
+     *
+     * @return BelongsTo<ReaderRevision, $this>
+     */
+    public function readerRevision(): BelongsTo
+    {
+        return $this->belongsTo(ReaderRevision::class, 'reader_revision_id');
+    }
+
+    /**
+     * The segment run the record belongs to.
+     *
+     * @return BelongsTo<SegmentRun, $this>
+     */
+    public function segmentRun(): BelongsTo
+    {
+        return $this->belongsTo(SegmentRun::class, 'segment_run_id');
     }
 }

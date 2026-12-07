@@ -17,6 +17,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -211,5 +212,15 @@ final class ShareGatewayEndpoint extends JournalModel
     protected function atVersion(Builder $query, int $version): void
     {
         $query->where('endpoint_version', $version);
+    }
+
+    /**
+     * The share gateway configuration the record belongs to.
+     *
+     * @return BelongsTo<ShareGatewayConfiguration, $this>
+     */
+    public function shareGatewayConfiguration(): BelongsTo
+    {
+        return $this->belongsTo(ShareGatewayConfiguration::class, 'share_gateway_configuration_id');
     }
 }

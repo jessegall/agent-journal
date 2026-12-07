@@ -17,6 +17,7 @@ use App\Support\Eloquent\HasUlidKey;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -51,20 +52,6 @@ final class RoutineCommandReceipt extends Model implements Identifiable, Locking
         ];
     }
 
-    // ----------[ Constructors ]----------
-
-    /**
-     * @param  array<string, mixed>|null  $result
-     */
-    public static function record(ReceiptKey $key, OutcomeTag $tag, array|null $result, string|null $failure): self
-    {
-        $receipt = new self();
-        $receipt->fillOutcome($key, $tag, $result, $failure);
-        $receipt->save();
-
-        return $receipt;
-    }
-
     // ----------[ Internals ]----------
 
     /**
@@ -81,6 +68,20 @@ final class RoutineCommandReceipt extends Model implements Identifiable, Locking
         $this->failure_code = $failure;
     }
 
+    // ----------[ Queries ]----------
+
+    /**
+     * @param  array<string, mixed>|null  $result
+     */
+    public static function record(ReceiptKey $key, OutcomeTag $tag, array|null $result, string|null $failure): self
+    {
+        $receipt = new self();
+        $receipt->fillOutcome($key, $tag, $result, $failure);
+        $receipt->save();
+
+        return $receipt;
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -90,5 +91,15 @@ final class RoutineCommandReceipt extends Model implements Identifiable, Locking
     protected function forIdentity(Builder $query, ActionIdentity $identity): void
     {
         $query->where('entry_id', $identity->entryId)->where('direction', $identity->direction);
+    }
+
+    /**
+     * The entry the record belongs to.
+     *
+     * @return BelongsTo<RoutineEntry, $this>
+     */
+    public function entry(): BelongsTo
+    {
+        return $this->belongsTo(RoutineEntry::class, 'entry_id');
     }
 }

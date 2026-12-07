@@ -19,19 +19,11 @@ use App\Agents\Events\AgentRenamed;
 use App\Agents\Events\AgentRetired;
 use App\Agents\Events\AgentRuntimeAdopted;
 use App\Agents\Exceptions\DispatchSettingRefused;
-use App\Agents\Models\Concerns\Relations\AgentFocusRelation;
-use App\Agents\Models\Concerns\Relations\AgentInboxMembershipsRelation;
-use App\Agents\Models\Concerns\Relations\AgentLatestSessionRelation;
-use App\Agents\Models\Concerns\Relations\AgentOpenRestartRelation;
-use App\Agents\Models\Concerns\Relations\AgentProjectRecordsRelation;
-use App\Agents\Models\Concerns\Relations\AgentRestartsRelation;
-use App\Agents\Models\Concerns\Relations\AgentRunningToolRelation;
-use App\Agents\Models\Concerns\Relations\AgentScriptEditorBindingsRelation;
-use App\Agents\Models\Concerns\Relations\AgentSkillReadsRelation;
-use App\Agents\Models\Concerns\Relations\AgentStartChoiceRelation;
+use App\Agents\Models\Concerns\Api\AgentRelationApi;
 use App\Agents\Policies\AgentPolicy;
 use App\Agents\Resources\AgentResource;
 use App\Assignments\Contracts\Assignee;
+use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMember;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageReceiver;
@@ -46,6 +38,7 @@ use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ModelMissing;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\Project;
+use App\Projects\Models\ProjectWorktree;
 use App\Sessions\Exceptions\AgentNotAvailable;
 use App\Skills\Models\SkillReadEntry;
 use App\Support\Assign\AssigneeIdentity;
@@ -64,6 +57,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Override;
@@ -108,16 +102,7 @@ final class Agent extends JournalModel implements
     RecipientActor,
     RootModel
 {
-    use AgentFocusRelation;
-    use AgentInboxMembershipsRelation;
-    use AgentLatestSessionRelation;
-    use AgentOpenRestartRelation;
-    use AgentProjectRecordsRelation;
-    use AgentRestartsRelation;
-    use AgentRunningToolRelation;
-    use AgentScriptEditorBindingsRelation;
-    use AgentSkillReadsRelation;
-    use AgentStartChoiceRelation;
+    use AgentRelationApi;
     use HasDefaultInbox;
     use HasProjectColumn;
     use Linkable;
@@ -312,6 +297,11 @@ final class Agent extends JournalModel implements
         return $this->parent_agent_id !== null;
     }
 
+    public function hasSkillRead(string $entryId): bool
+    {
+        return $this->skillReads()->whereKey($entryId)->exists();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -371,43 +361,6 @@ final class Agent extends JournalModel implements
         return $this->skillReads()->limit($limit)->get();
     }
 
-    public function hasSkillRead(string $entryId): bool
-    {
-        return $this->skillReads()->whereKey($entryId)->exists();
-    }
-
-    /**
-     * @return HasMany<SkillReadEntry, $this>
-     */
-    public function skillReads(): HasMany
-    {
-        return $this->hasMany(SkillReadEntry::class);
-    }
-
-    /**
-     * @return HasOne<AgentStartChoice, $this>
-     */
-    public function startChoice(): HasOne
-    {
-        return $this->hasOne(AgentStartChoice::class);
-    }
-
-    /**
-     * @return HasOne<AgentRunningTool, $this>
-     */
-    public function runningTool(): HasOne
-    {
-        return $this->hasOne(AgentRunningTool::class);
-    }
-
-    /**
-     * @return HasOne<AgentFocus, $this>
-     */
-    public function focus(): HasOne
-    {
-        return $this->hasOne(AgentFocus::class);
-    }
-
     /**
      * The row as its one Resource, the value it is sent out as.
      */
@@ -440,6 +393,38 @@ final class Agent extends JournalModel implements
     }
 
     // ----------[ Relations ]----------
+
+    /**
+     * @return HasMany<SkillReadEntry, $this>
+     */
+    public function skillReads(): HasMany
+    {
+        return $this->hasMany(SkillReadEntry::class);
+    }
+
+    /**
+     * @return HasOne<AgentStartChoice, $this>
+     */
+    public function startChoice(): HasOne
+    {
+        return $this->hasOne(AgentStartChoice::class);
+    }
+
+    /**
+     * @return HasOne<AgentRunningTool, $this>
+     */
+    public function runningTool(): HasOne
+    {
+        return $this->hasOne(AgentRunningTool::class);
+    }
+
+    /**
+     * @return HasOne<AgentFocus, $this>
+     */
+    public function focus(): HasOne
+    {
+        return $this->hasOne(AgentFocus::class);
+    }
 
     /**
      * The restarts asked of the agent.
@@ -756,5 +741,45 @@ final class Agent extends JournalModel implements
     protected function listedWithProject(Builder $query, string $projectId): void
     {
         $query->where(fn (Builder $listed) => $listed->where('project_id', $projectId)->orWhere->workingIn($projectId));
+    }
+
+    /**
+     * The default inbox the record belongs to.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function defaultInbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class, 'default_inbox_id');
+    }
+
+    /**
+     * The parent agent the record belongs to.
+     *
+     * @return BelongsTo<Agent, $this>
+     */
+    public function parentAgent(): BelongsTo
+    {
+        return $this->belongsTo(Agent::class, 'parent_agent_id');
+    }
+
+    /**
+     * The project worktrees of the record.
+     *
+     * @return HasMany<ProjectWorktree, $this>
+     */
+    public function projectWorktrees(): HasMany
+    {
+        return $this->hasMany(ProjectWorktree::class, 'agent_id');
+    }
+
+    /**
+     * The stops of the record.
+     *
+     * @return HasMany<AgentStop, $this>
+     */
+    public function stops(): HasMany
+    {
+        return $this->hasMany(AgentStop::class, 'agent_id');
     }
 }

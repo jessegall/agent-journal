@@ -27,9 +27,14 @@ final readonly class RelationQueryScan implements FileScan
         'MorphTo', 'MorphMany', 'MorphOne', 'MorphToMany', 'MorphedByMany',
     ];
 
+    /**
+     * The calls that build or run a query on what a relation call gives.
+     */
+    private const string QUERY_CALL = '/^(where\w*|orWhere\w*|find\w*|first\w*|get|sole|exists|doesntExist|count|sum|max|min|avg|value|pluck|select|latest|oldest|orderBy\w*|limit|take|skip|with\w*|has\w*|create\w*|update\w*|delete|insert\w*|save\w*|lock\w*|locked|cursor|chunk\w*|each\w*|paginate|keys)$/';
+
     public function key(): string
     {
-        return 'relation-queries-1';
+        return 'relation-queries-2';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -79,7 +84,9 @@ final readonly class RelationQueryScan implements FileScan
             $inner = $call->var;
             $isBareCall = ($inner instanceof MethodCall || $inner instanceof NullsafeMethodCall) && $inner->args === [];
 
-            if ($isBareCall && $inner->name instanceof Identifier) {
+            $isQuery = $call->name instanceof Identifier && preg_match(self::QUERY_CALL, $call->name->toString()) === 1;
+
+            if ($isBareCall && $isQuery && $inner->name instanceof Identifier) {
                 $queries[] = 'query:'.$inner->name->toString();
             }
         }

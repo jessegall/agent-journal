@@ -4,18 +4,22 @@ declare(strict_types=1);
 
 namespace App\Profiles\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
+use App\Access\Models\User;
 use App\Actors\ActorReference;
+use App\Agents\Models\Agent;
+use App\Inboxes\Models\Inbox;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Events\ScriptEditorBindingChanged;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ScriptEditorBindingResource;
 use App\Support\Eloquent\Casts\StringValueCast;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -250,5 +254,35 @@ final class ScriptEditorBinding extends JournalModel implements RootModel
     protected function dueAt(Builder $query, CarbonImmutable $now): void
     {
         $query->where('due_at', '<=', $now);
+    }
+
+    /**
+     * The agent the record belongs to.
+     *
+     * @return BelongsTo<Agent, $this>
+     */
+    public function agent(): BelongsTo
+    {
+        return $this->belongsTo(Agent::class, 'agent_id');
+    }
+
+    /**
+     * The chat the record belongs to.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function chat(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class, 'chat_id');
+    }
+
+    /**
+     * The owner the record belongs to.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'owner_id');
     }
 }

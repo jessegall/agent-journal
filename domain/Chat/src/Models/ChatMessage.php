@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use PhpOption\Option;
 
@@ -392,5 +393,15 @@ final class ChatMessage extends JournalModel implements RootModel
     protected function olderThanCursor(Builder $query, ChatMessage|null $cursor): void
     {
         $query->where(fn (Builder $before) => $before->beforeCursor($cursor));
+    }
+
+    /**
+     * The inbox the record belongs to.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function inbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class, 'inbox_id');
     }
 }

@@ -17,6 +17,7 @@ use App\States\AgentState;
 use App\Support\Reflection\Reflector;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use PhpParser\Node;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Namespace_;
@@ -276,7 +277,22 @@ function codeOnlyTestsUse(array $scanned, array $testFiles, array $files, array 
  */
 function isWrittenByHand(string $file): bool
 {
-    return ! str_contains($file, '/Concerns/Relations/');
+    return ! str_contains($file, '/Concerns/Api/');
+}
+
+/**
+ * Whether the method is a relation of a model: tools/refactoring/relation-traits.php builds each model's relation API
+ * from its relations, so a relation is used even when no code calls it by name.
+ */
+function isRelationOf(string $owner, string $method): bool
+{
+    if (! is_subclass_of($owner, Model::class) || ! method_exists($owner, $method)) {
+        return false;
+    }
+
+    $type = Reflector::of($owner)->method($method)->returnType();
+
+    return $type->isDefined() && Reflector::extendsType($type->get()->name(), Relation::class);
 }
 
 /** @param list<string> $users */
@@ -284,6 +300,10 @@ function frameworkCalls(string $owner, string $method, array $users): bool
 {
     if ($owner === '') {
         return false;
+    }
+
+    if (isRelationOf($owner, $method)) {
+        return true;
     }
 
     if (str_starts_with($method, 'on') && is_a($owner, AgentState::class, true)) {

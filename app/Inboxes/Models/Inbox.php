@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Models;
 
+use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\StoredActor;
+use App\Agents\Models\Agent;
 use App\Assignments\Contracts\Assignee;
 use App\Inboxes\Contracts\LabelledInbox;
 use App\Inboxes\Dtos\InboxMemberGroup;
@@ -15,16 +17,19 @@ use App\Inboxes\Events\InboxNameBound;
 use App\Inboxes\Events\InboxOpened;
 use App\Inboxes\Events\InboxRemovalRequested;
 use App\Inboxes\Events\InboxRenamed;
-use App\Inboxes\Models\Concerns\Relations\InboxActiveMembersRelation;
-use App\Inboxes\Models\Concerns\Relations\InboxMemberSetRelation;
-use App\Inboxes\Models\Concerns\Relations\InboxMembersRelation;
+use App\Inboxes\Models\Concerns\Api\InboxRelationApi;
 use App\Inboxes\Resources\InboxResource;
 use App\Mcp\Concerns\Linkable;
+use App\Messages\Models\Message;
+use App\Profiles\Models\ScriptEditorBinding;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
+use Domain\Chat\Models\ChatMessage;
+use Domain\Chat\Models\ProcessCard;
+use Domain\Questions\Models\Question;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -53,9 +58,7 @@ use PhpOption\Option;
 #[Table('inboxes')]
 class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
 {
-    use InboxActiveMembersRelation;
-    use InboxMemberSetRelation;
-    use InboxMembersRelation;
+    use InboxRelationApi;
     use Linkable;
     use OrdersById;
 
@@ -352,5 +355,75 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
         $pattern = "%{$words}%";
 
         $query->whereLike('label', $pattern, caseSensitive: false);
+    }
+
+    /**
+     * The agents of the record.
+     *
+     * @return HasMany<Agent, $this>
+     */
+    public function agents(): HasMany
+    {
+        return $this->hasMany(Agent::class, 'default_inbox_id');
+    }
+
+    /**
+     * The chat messages of the record.
+     *
+     * @return HasMany<ChatMessage, $this>
+     */
+    public function chatMessages(): HasMany
+    {
+        return $this->hasMany(ChatMessage::class, 'inbox_id');
+    }
+
+    /**
+     * The messages of the record.
+     *
+     * @return HasMany<Message, $this>
+     */
+    public function messages(): HasMany
+    {
+        return $this->hasMany(Message::class, 'inbox_id');
+    }
+
+    /**
+     * The process cards of the record.
+     *
+     * @return HasMany<ProcessCard, $this>
+     */
+    public function processCards(): HasMany
+    {
+        return $this->hasMany(ProcessCard::class, 'inbox_id');
+    }
+
+    /**
+     * The questions of the record.
+     *
+     * @return HasMany<Question, $this>
+     */
+    public function questions(): HasMany
+    {
+        return $this->hasMany(Question::class, 'inbox_id');
+    }
+
+    /**
+     * The script editor bindings of the record.
+     *
+     * @return HasMany<ScriptEditorBinding, $this>
+     */
+    public function scriptEditorBindings(): HasMany
+    {
+        return $this->hasMany(ScriptEditorBinding::class, 'chat_id');
+    }
+
+    /**
+     * The users of the record.
+     *
+     * @return HasMany<User, $this>
+     */
+    public function users(): HasMany
+    {
+        return $this->hasMany(User::class, 'default_inbox_id');
     }
 }

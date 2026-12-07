@@ -17,6 +17,7 @@ use Domain\Plans\Exceptions\PlanReviewRefused;
 use Domain\Plans\Resources\PlanReviewEditionResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -214,5 +215,15 @@ final class PlanReviewEdition extends JournalModel
     protected function newestNumberFirst(Builder $query): void
     {
         $query->orderByDesc('number');
+    }
+
+    /**
+     * The plan the record belongs to.
+     *
+     * @return BelongsTo<Plan, $this>
+     */
+    public function plan(): BelongsTo
+    {
+        return $this->belongsTo(Plan::class, 'plan_id');
     }
 }

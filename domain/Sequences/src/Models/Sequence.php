@@ -15,7 +15,7 @@ use Domain\Sequences\Data\SequenceStepData;
 use Domain\Sequences\Data\SequenceStepScriptPair;
 use Domain\Sequences\Events\SequenceChanged;
 use Domain\Sequences\Events\SequenceDefined;
-use Domain\Sequences\Models\Concerns\Relations\SequenceRunsRelation;
+use Domain\Sequences\Models\Concerns\Api\SequenceRelationApi;
 use Domain\Sequences\Resources\SequenceResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -42,7 +42,7 @@ final class Sequence extends JournalModel implements ProjectOwned, RootModel
 {
     use Linkable;
     use ProjectOrGlobalMembership;
-    use SequenceRunsRelation;
+    use SequenceRelationApi;
 
     /**
      * @var array<string, mixed>

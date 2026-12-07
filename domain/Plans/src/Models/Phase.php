@@ -9,6 +9,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Records\Concerns\HasProjectRecordMetadata;
 use App\Records\Contracts\Numbered;
+use App\Records\Models\NumberGroup;
 use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Accessor;
@@ -23,8 +24,7 @@ use Domain\Plans\Dtos\PlanProgress;
 use Domain\Plans\Events\PhaseProgressRecorded;
 use Domain\Plans\Events\PhaseRevisionAdvanced;
 use Domain\Plans\Exceptions\PhaseRevisionChanged;
-use Domain\Plans\Models\Concerns\Relations\PhaseChecksRelation;
-use Domain\Plans\Models\Concerns\Relations\PhasePhaseTasksRelation;
+use Domain\Plans\Models\Concerns\Api\PhaseRelationApi;
 use Domain\Plans\Resources\PhaseResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -62,8 +62,7 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
     use HasProjectRecordMetadata;
     use Linkable;
     use OrdersById;
-    use PhaseChecksRelation;
-    use PhasePhaseTasksRelation;
+    use PhaseRelationApi;
     use ProjectMembership;
 
     /**
@@ -382,5 +381,15 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
     protected function afterNumber(Builder $query, int $number): void
     {
         $query->where('number', '>', $number);
+    }
+
+    /**
+     * The number group the record belongs to.
+     *
+     * @return BelongsTo<NumberGroup, $this>
+     */
+    public function numberGroup(): BelongsTo
+    {
+        return $this->belongsTo(NumberGroup::class, 'number_group_id');
     }
 }
