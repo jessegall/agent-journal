@@ -45,12 +45,13 @@ final readonly class GiveProjectToAgentHandler implements CommandHandler
     {
         $agent = $this->agent->resolve();
 
-        $projects = AgentProjectSetData::ofAgent($agent->id)->withProject($command->projectId, $command->mode);
+        $agentId = $agent->id;
+        $projects = AgentProjectSetData::ofAgent($agentId)->withProject($command->projectId, $command->mode);
 
-        $isChanged = yield from Child::result(new SetAgentProjectsCommand($agent->id, $projects));
+        $isChanged = yield from Child::result(new SetAgentProjectsCommand($agentId, $projects));
 
         if ($isChanged) {
-            yield new RestartAgentCommand($agent->id, [RestartSetting::Projects]);
+            yield new RestartAgentCommand($agentId, [RestartSetting::Projects]);
         }
     }
 }

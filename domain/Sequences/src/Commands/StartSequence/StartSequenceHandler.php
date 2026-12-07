@@ -38,6 +38,8 @@ final readonly class StartSequenceHandler extends SequenceCommandHandler
         #[Resolver]
         private SequenceRunResolver $run,
 
+        // ----------[ Dependencies ]----------
+
         private SequenceScriptRunner $scripts,
 
     ) {}

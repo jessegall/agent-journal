@@ -71,7 +71,7 @@ final readonly class RaiseCallerScan
             $relative = substr($path, strlen($this->projectRoot) + 1);
 
             foreach ($calls as $call) {
-                $transition = $this->transitionOf($call);
+                $transition = TransitionCallScan::transitionOf($call, $this->transitions);
                 $caller = $transition === null ? null : $this->outsideUnit($relative, $call['type']);
 
                 if ($transition !== null && $caller !== null) {
@@ -81,37 +81,6 @@ final readonly class RaiseCallerScan
         }
 
         return $violations;
-    }
-
-    /**
-     * The migrated transition the call runs, read from the receiver's class; a receiver whose class the code does not
-     * show runs none, since a method name alone is shared by many classes.
-     *
-     * @param  TransitionCall  $call
-     */
-    private function transitionOf(array $call): string|null
-    {
-        if ($call['receiver'] === null || $this->isNoModel($call['receiver'])) {
-            return null;
-        }
-
-        $receiver = ModelWriteScan::shortName($call['receiver']);
-
-        foreach ($this->transitions as $transition) {
-            [$class, $method] = explode('::', $transition) + [1 => ''];
-
-            if ($method === $call['method'] && $receiver === $class) {
-                return $transition;
-            }
-        }
-
-        return null;
-    }
-
-    /** A receiver whose class is no Eloquent model, such as a page named like one, runs no transition. */
-    private function isNoModel(string $receiver): bool
-    {
-        return Reflector::exists($receiver) && ! Reflector::of($receiver)->isSubclassOf(Model::class);
     }
 
     /**

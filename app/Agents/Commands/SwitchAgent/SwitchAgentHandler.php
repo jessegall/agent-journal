@@ -79,7 +79,12 @@ final readonly class SwitchAgentHandler implements CommandHandler
         $session = $this->changeableSession();
 
         if ($session !== null && self::isModelChange($session, $options)) {
-            yield new ChangeAgentRunSettingsCommand($session->agent_id, $session->id, $command->model, null);
+            yield new ChangeAgentRunSettingsCommand(
+                $session->agent_id,
+                $session->id,
+                $command->model,
+                null,
+            );
 
             return;
         }
@@ -130,8 +135,10 @@ final readonly class SwitchAgentHandler implements CommandHandler
             throw StartRefused::accountOfOtherDriver($account->label, $driver->label());
         }
 
-        if (! in_array($command->model, $driver->models(), true)) {
-            throw SessionSettingRefused::notOffered('model', $command->model, $driver->label());
+        $model = $command->model;
+
+        if (! in_array($model, $driver->models(), true)) {
+            throw SessionSettingRefused::notOffered('model', $model, $driver->label());
         }
 
         return $account;

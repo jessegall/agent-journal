@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Tests\Architecture\Support\ResolverConstructorFormat;
 use Tests\Architecture\Support\ResolverConstructorScan;
 use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -24,7 +26,17 @@ final class ResolverConstructorTest extends TestCase
         $found = ScanCache::findingsInFolders(new ResolverConstructorScan(), [base_path(self::FIXTURES)]);
         $files = array_map(basename(...), array_keys(array_filter($found)));
 
-        $this->assertSame(['UnformattedNoteHandler.php'], $files);
+        $this->assertSame(['UnformattedBindHandler.php', 'UnformattedNoteHandler.php'], $files);
+    }
+
+    public function test_a_shortened_property_behind_a_bare_bind_keeps_the_id_it_binds(): void
+    {
+        $fixture = base_path(self::FIXTURES.'/UnformattedBindHandler.php');
+
+        $formatted = ResolverConstructorFormat::formatted(ParsedFile::fromPath($fixture));
+
+        $this->assertStringContainsString("#[Bind('noteRecordId')]", $formatted);
+        $this->assertStringContainsString('private NoteRecordResolver $record,', $formatted);
     }
 
     public function test_every_constructor_that_injects_resolvers_is_formatted(): void

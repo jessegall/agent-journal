@@ -32,8 +32,6 @@ final readonly class ProposeReaderHandler implements CommandHandler
         #[Bind('shellRequestId'), Lock, Load('project')]
         private ShellRequestResolver $request,
 
-        // ----------[ Dependencies ]----------
-
     ) {}
 
     /**
@@ -50,13 +48,15 @@ final readonly class ProposeReaderHandler implements CommandHandler
         $declaration = $this->declarationWithContract($request, $command->declarationRevision);
         $contracts = $declaration->payload->contracts;
 
-        if ($contracts[0]->output->isSummaryRequired() && ! $command->definition->hasRole(RecordRole::Summary)) {
+        $definition = $command->definition;
+
+        if ($contracts[0]->output->isSummaryRequired() && ! $definition->hasRole(RecordRole::Summary)) {
             throw ReaderDefinitionInvalid::summaryMissing();
         }
 
         $label = $contracts[0]->output->label();
 
-        return $request->createReaderRevision($declaration->revision, $label, $command->definition, $actor);
+        return $request->createReaderRevision($declaration->revision, $label, $definition, $actor);
     }
 
     private function assertOpen(ShellRequest $request): void
@@ -68,13 +68,14 @@ final readonly class ProposeReaderHandler implements CommandHandler
 
     private function declarationWithContract(ShellRequest $request, int $revision): RuleProposalRevision
     {
-        $missing = ReaderProposalRefused::declarationMissing($request->id, $revision);
+        $requestId = $request->id;
+        $missing = ReaderProposalRefused::declarationMissing($requestId, $revision);
         $declaration = $request->proposalRevisionReplying($revision)->getOrThrow($missing);
 
         $contracts = $declaration->payload->contracts;
 
         if ($contracts === []) {
-            throw ReaderProposalRefused::noContract($request->id, $revision);
+            throw ReaderProposalRefused::noContract($requestId, $revision);
         }
 
         return $declaration;

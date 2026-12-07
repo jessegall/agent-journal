@@ -23,14 +23,14 @@ use App\Support\Resolver\Attributes\Lock;
 final readonly class ReassessSegmentOutputHandler implements CommandHandler
 {
     /**
-     * @param  SegmentRunResolver<SegmentRun>  $segmentRun
+     * @param  SegmentRunResolver<SegmentRun>  $run
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock, Load('run')]
-        private SegmentRunResolver $segmentRun,
+        #[Bind('segmentRunId'), Lock, Load('run')]
+        private SegmentRunResolver $run,
 
         // ----------[ Dependencies ]----------
 
@@ -43,7 +43,7 @@ final readonly class ReassessSegmentOutputHandler implements CommandHandler
      */
     public function handle(ReassessSegmentOutputCommand $command): string
     {
-        $segment = $this->segmentRun->resolve();
+        $segment = $this->run->resolve();
         $this->assertReplayable($segment);
 
         $pairs = $this->assessments->pairOf($segment);
@@ -80,11 +80,13 @@ final readonly class ReassessSegmentOutputHandler implements CommandHandler
     private function assertReplayable(SegmentRun $segment): void
     {
         if ($segment->run->mode !== RunMode::Normal) {
-            throw ReplayRefused::evidenceRun($segment->id);
+            $segmentId = $segment->id;
+
+            throw ReplayRefused::evidenceRun($segmentId);
         }
 
         if ($segment->lifecycle !== LifecycleStatus::Ended) {
-            throw ReplayRefused::notEnded($segment->id);
+            throw ReplayRefused::notEnded($segmentId);
         }
     }
 }

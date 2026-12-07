@@ -2820,6 +2820,12 @@
         "module": "generated/types/settings/index.ts"
     },
     {
+        "class": "App\\Settings\\Enums\\GroupSwitch",
+        "owner": "core",
+        "symbol": "GroupSwitch",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Settings\\Enums\\SettingAvailability",
         "owner": "settings",
         "symbol": "SettingAvailability",
@@ -3375,6 +3381,12 @@
         "class": "App\\Skills\\Enums\\SkillStateFilter",
         "owner": "core",
         "symbol": "SkillStateFilter",
+        "module": "generated/types/core/index.ts"
+    },
+    {
+        "class": "App\\Skills\\Enums\\SkillSwitch",
+        "owner": "core",
+        "symbol": "SkillSwitch",
         "module": "generated/types/core/index.ts"
     },
     {

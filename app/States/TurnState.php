@@ -186,7 +186,6 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         $offered = $this->pending;
 
         yield $this->continueWith($this->claimed, $offered);
-
         yield $this->denyWhileWorkWaits($offered);
     }
 

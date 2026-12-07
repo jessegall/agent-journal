@@ -89,12 +89,15 @@ final readonly class ChangeAgentRunSettingsHandler implements CommandHandler
         $driver = $this->drivers->get($session->driver_key);
         $driver->assertChangeableByJournal();
 
-        if ($command->model !== null && ! in_array($command->model, $driver->models(), true)) {
-            throw SessionSettingRefused::notOffered('model', $command->model, $driver->label());
+        $model = $command->model;
+        $effort = $command->effort;
+
+        if ($model !== null && ! in_array($model, $driver->models(), true)) {
+            throw SessionSettingRefused::notOffered('model', $model, $driver->label());
         }
 
-        if ($command->effort !== null && ! in_array($command->effort, $driver->efforts(), true)) {
-            throw SessionSettingRefused::notOffered('effort', $command->effort, $driver->label());
+        if ($effort !== null && ! in_array($effort, $driver->efforts(), true)) {
+            throw SessionSettingRefused::notOffered('effort', $effort, $driver->label());
         }
     }
 

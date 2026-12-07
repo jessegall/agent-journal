@@ -93,8 +93,10 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
     {
         $editor->admitMessage($this->clock->now());
 
-        if ($command->editorSaveVersion !== null) {
-            $editor->allowSave($command->editorSaveVersion, $messageId);
+        $editorSaveVersion = $command->editorSaveVersion;
+
+        if ($editorSaveVersion !== null) {
+            $editor->allowSave($editorSaveVersion, $messageId);
         }
     }
 

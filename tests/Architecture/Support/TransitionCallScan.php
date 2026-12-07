@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Support\Reflection\Reflector;
+use Illuminate\Database\Eloquent\Model;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
@@ -36,6 +38,34 @@ final readonly class TransitionCallScan implements FileScan
      * @param  list<string>  $transitions  each transition as Class::method
      */
     public function __construct(private array $transitions) {}
+
+    /**
+     * The transition of the list the call runs, read from the receiver's class; a receiver whose class the code does
+     * not show runs none, since a method name alone is shared by many classes.
+     *
+     * @param  TransitionCall  $call
+     * @param  list<string>  $transitions
+     */
+    public static function transitionOf(array $call, array $transitions): string|null
+    {
+        $receiver = $call['receiver'];
+
+        if ($receiver === null || self::isNoModel($receiver)) {
+            return null;
+        }
+
+        $receiverName = ModelWriteScan::shortName($receiver);
+
+        foreach ($transitions as $transition) {
+            [$class, $method] = explode('::', $transition) + [1 => ''];
+
+            if ($method === $call['method'] && $receiverName === $class) {
+                return $transition;
+            }
+        }
+
+        return null;
+    }
 
     public function key(): string
     {
@@ -105,5 +135,13 @@ final readonly class TransitionCallScan implements FileScan
         $receiver = $receivers->receiverOf($call->var);
 
         return in_array($receiver->origin, self::SHOWN_CLASSES, true) ? $receiver->class : null;
+    }
+
+    /**
+     * Whether the receiver is a class that is no Eloquent model, such as a page named like one.
+     */
+    private static function isNoModel(string $receiver): bool
+    {
+        return Reflector::exists($receiver) && ! Reflector::of($receiver)->isSubclassOf(Model::class);
     }
 }

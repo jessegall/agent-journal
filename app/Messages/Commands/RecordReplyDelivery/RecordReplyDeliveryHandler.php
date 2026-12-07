@@ -41,10 +41,11 @@ final readonly class RecordReplyDeliveryHandler implements CommandHandler
     public function handle(RecordReplyDeliveryCommand $command): void
     {
         $message = $this->inbox->resolve()->getMessage($command->messageId);
-        $found = $message->handlingBy($command->reader);
+        $reader = $command->reader;
+        $found = $message->handlingBy($reader);
         $undelivered = $found->filter(static fn (MessageHandling $handling) => $handling->delivered_at === null);
 
-        if ($undelivered->isEmpty() || ! $message->isAwaitingReplyFrom($command->reader)) {
+        if ($undelivered->isEmpty() || ! $message->isAwaitingReplyFrom($reader)) {
             return;
         }
 

@@ -29,6 +29,7 @@ final readonly class BroadcastRunningCommand implements Listener
         }
 
         $running = RunningCommandData::from($change);
+
         yield new RunningCommandChanged($userIds, $running);
     }
 

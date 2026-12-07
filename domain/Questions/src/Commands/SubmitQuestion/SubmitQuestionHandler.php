@@ -91,7 +91,9 @@ final readonly class SubmitQuestionHandler extends QuestionCommandHandler
     {
         $options = array_map(trim(...), $command->options);
 
-        if ($command->type === QuestionType::Open && $options !== []) {
+        $type = $command->type;
+
+        if ($type === QuestionType::Open && $options !== []) {
             throw QuestionRefused::openTakesNoOptions();
         }
 
@@ -102,7 +104,7 @@ final readonly class SubmitQuestionHandler extends QuestionCommandHandler
             && count($uniqueOptions) === $optionCount
             && ! in_array('', $options, true);
 
-        if ($command->type === QuestionType::Choice && ! $isEveryOptionUsable) {
+        if ($type === QuestionType::Choice && ! $isEveryOptionUsable) {
             throw QuestionRefused::choiceNeedsOptions();
         }
 

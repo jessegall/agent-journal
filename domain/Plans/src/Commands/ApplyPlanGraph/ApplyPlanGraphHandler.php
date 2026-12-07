@@ -57,7 +57,9 @@ final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
         $id = $plan->id;
 
         $apply = $this->dependencyChange($plan, $actorId);
+
         $graph = yield from Child::result($apply);
+
         $this->changes->keepUndo($id, $actorId, new PlanGraphUndo($graph->version, $apply->removed, $apply->added));
     }
 

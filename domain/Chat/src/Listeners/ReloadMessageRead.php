@@ -14,8 +14,6 @@ use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Resolvers\ChatResolver;
 use PhpOption\Option;
 
-// ----------[ Attributes ]----------
-
 #[InCommandTransaction]
 
 /**

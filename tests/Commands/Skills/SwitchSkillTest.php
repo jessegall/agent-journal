@@ -32,8 +32,8 @@ final class SwitchSkillTest extends TestCase
 
     public function test_a_skill_switched_off_twice_is_off_once(): void
     {
-        $this->journal->asOwner(new SwitchSkillCommand('journal-shell', SkillSwitch::Off));
-        $this->journal->asOwner(new SwitchSkillCommand('journal-shell', SkillSwitch::Off));
+        $this->journal->asOwner(new SwitchSkillCommand(skill: 'journal-shell', switch: SkillSwitch::Off));
+        $this->journal->asOwner(new SwitchSkillCommand(skill: 'journal-shell', switch: SkillSwitch::Off));
 
         $this->assertSame(['journal-shell'], DisabledSkillResolver::keys()->resolve());
     }
@@ -42,19 +42,19 @@ final class SwitchSkillTest extends TestCase
     {
         $this->expectException(SkillAlwaysOn::class);
 
-        $this->journal->asOwner(new SwitchSkillCommand('journal', SkillSwitch::Off));
+        $this->journal->asOwner(new SwitchSkillCommand(skill: 'journal', switch: SkillSwitch::Off));
     }
 
     public function test_an_unknown_skill_is_refused(): void
     {
         $this->expectException(SkillMissing::class);
 
-        $this->journal->asOwner(new SwitchSkillCommand('no-such-skill', SkillSwitch::Off));
+        $this->journal->asOwner(new SwitchSkillCommand(skill: 'no-such-skill', switch: SkillSwitch::Off));
     }
 
     public function test_the_switched_off_skill_is_found_by_its_key(): void
     {
-        $this->journal->asOwner(new SwitchSkillCommand('journal-shell', SkillSwitch::Off));
+        $this->journal->asOwner(new SwitchSkillCommand(skill: 'journal-shell', switch: SkillSwitch::Off));
 
         $this->assertNotNull(
             DisabledSkillResolver::of(SkillKey::fromString('journal-shell'))->optional()->resolve()->getOrElse(null),
@@ -63,15 +63,15 @@ final class SwitchSkillTest extends TestCase
 
     public function test_a_switched_off_skill_is_on_again(): void
     {
-        $this->journal->asOwner(new SwitchSkillCommand('journal-shell', SkillSwitch::Off));
-        $this->journal->asOwner(new SwitchSkillCommand('journal-shell', SkillSwitch::On));
+        $this->journal->asOwner(new SwitchSkillCommand(skill: 'journal-shell', switch: SkillSwitch::Off));
+        $this->journal->asOwner(new SwitchSkillCommand(skill: 'journal-shell', switch: SkillSwitch::On));
 
         $this->assertSame([], DisabledSkillResolver::keys()->resolve());
     }
 
     public function test_a_skill_that_is_on_stays_on(): void
     {
-        $this->journal->asOwner(new SwitchSkillCommand('journal-shell', SkillSwitch::On));
+        $this->journal->asOwner(new SwitchSkillCommand(skill: 'journal-shell', switch: SkillSwitch::On));
 
         $this->assertSame([], DisabledSkillResolver::keys()->resolve());
     }
@@ -80,6 +80,6 @@ final class SwitchSkillTest extends TestCase
     {
         $this->expectException(SkillMissing::class);
 
-        $this->journal->asOwner(new SwitchSkillCommand('no-such-skill', SkillSwitch::On));
+        $this->journal->asOwner(new SwitchSkillCommand(skill: 'no-such-skill', switch: SkillSwitch::On));
     }
 }

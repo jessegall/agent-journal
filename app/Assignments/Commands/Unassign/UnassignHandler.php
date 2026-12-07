@@ -40,12 +40,13 @@ final readonly class UnassignHandler extends AssignmentCommandHandler
     private function unassigned(UnassignCommand $command): AssignmentResult
     {
         $selection = $command->selection;
+        $expected = $command->expected;
 
         if ($selection instanceof RecordIdentity) {
-            return $this->taken($selection, $command->expected);
+            return $this->taken($selection, $expected);
         }
 
-        [$group, $finished] = $this->expectedGroup($selection, $command->expected);
+        [$group, $finished] = $this->expectedGroup($selection, $expected);
 
         return $this->groupCleared($group, $finished);
     }

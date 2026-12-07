@@ -33,7 +33,7 @@ final class SkillsControllerSkillGetTest extends GuardedRouteEntryTestCase
                 access: SkillAccess::Mandatory,
             ),
         );
-        $journal->asOwner(new SwitchSkillCommand('journal-shell', SkillSwitch::Off));
+        $journal->asOwner(new SwitchSkillCommand(skill: 'journal-shell', switch: SkillSwitch::Off));
 
         $this->actingAs($journal->ownerUser())->get(
             route('accounts.skill', ['skill' => 'journal-shell']),

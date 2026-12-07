@@ -270,7 +270,7 @@ final class Task extends JournalModel implements
     {
         $this->loadMissing('assignment');
         $assignment = Option::fromValue($this->assignment);
-        $holder = $assignment->map(static fn (AssignmentRecord $record) => $record->toAssignment->holder());
+        $holder = $assignment->map(static fn (AssignmentRecord $record) => $record->to_assignment->holder());
 
         return $holder
             ->filterNot(static fn (AssigneeIdentity $identity): bool => $identity->type === Inbox::ASSIGNEE_TYPE)
@@ -286,7 +286,7 @@ final class Task extends JournalModel implements
     {
         $this->loadMissing('assignment');
         $assignment = Option::fromValue($this->assignment);
-        $holder = $assignment->map(static fn (AssignmentRecord $record) => $record->toAssignment->holder());
+        $holder = $assignment->map(static fn (AssignmentRecord $record) => $record->to_assignment->holder());
 
         return $holder
             ->filter(static fn (AssigneeIdentity $identity): bool => $identity->type === Inbox::ASSIGNEE_TYPE)

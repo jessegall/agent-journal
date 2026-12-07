@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Commands\CreateSkill;
 
+use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Skills\SkillResolver;
 use App\Skills\Contracts\SkillRepository;
@@ -59,11 +60,17 @@ final readonly class CreateSkillHandler implements CommandHandler
      */
     private function inputDigest(CreateSkillCommand $command, SkillKey $key): string
     {
-        if ($command->draft instanceof SkillDraft) {
-            return hash('sha256', $key->key.'|'.$command->draft->digest());
+        $draft = $command->draft;
+
+        if ($draft instanceof SkillDraft) {
+            $draftInput = "{$key->key}|{$draft->digest()}";
+
+            return hash('sha256', $draftInput);
         }
 
-        return hash('sha256', "copy|{$command->sourceKey}|{$key->key}");
+        $copyInput = "copy|{$command->sourceKey}|{$key->key}";
+
+        return hash('sha256', $copyInput);
     }
 
     private function createOnce(SkillKey $key, CreateSkillCommand $command): mixed
@@ -77,15 +84,24 @@ final readonly class CreateSkillHandler implements CommandHandler
         }
 
         $author = $this->writes->author();
+        $draft = $command->draft;
 
-        if ($command->draft instanceof SkillDraft) {
-            $condition = $this->writes->checkedCondition($key->key, $command->draft);
-            $skill = Skill::create($key, $author, SkillRecipient::ENVIRONMENT);
-
-            return $this->writes->appendRevision($skill, $command->draft, $condition, $author);
+        if (! $draft instanceof SkillDraft) {
+            return $this->copied($key, $author, (string) $command->sourceKey);
         }
 
-        $source = $this->skills->find(SkillKey::fromString((string) $command->sourceKey));
+        $condition = $this->writes->checkedCondition($key->key, $draft);
+        $skill = Skill::create($key, $author, SkillRecipient::ENVIRONMENT);
+
+        return $this->writes->appendRevision($skill, $draft, $condition, $author);
+    }
+
+    /**
+     * The new skill as a snapshot of the source skill, which its first revision names.
+     */
+    private function copied(SkillKey $key, ActorReference $author, string $sourceKey): mixed
+    {
+        $source = $this->skills->find(SkillKey::fromString($sourceKey));
         $draft = $source->copyDraft();
         $skill = Skill::create($key, $author, SkillRecipient::ENVIRONMENT);
         $condition = $this->writes->checkedCondition($key->key, $draft);
