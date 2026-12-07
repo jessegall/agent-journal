@@ -136,7 +136,7 @@ final class PostQuestionTest extends TestCase
             text: 'Which database?',
             type: QuestionType::Open,
             projectId: $projectA->id,
-        ))->get();
+        ))->get()->id;
 
         $this->journal->actAs('Owner')->selectProject('B');
         $question = Question::query()->whereKey($questionId)->exists();

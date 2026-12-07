@@ -12,7 +12,7 @@ use App\Messages\Exceptions\InboxUnavailable;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
-use Domain\Questions\Commands\NotifyQuestionTarget\NotifyQuestionTargetCommand;
+use Domain\Questions\Commands\DeliverQuestion\DeliverQuestionCommand;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Enums\QuestionType;
 use Domain\Questions\Exceptions\QuestionRefused;
@@ -46,7 +46,7 @@ final readonly class PostQuestionHandler extends QuestionCommandHandler
     ) {}
 
     /**
-     * @return Generator<int, NotifyQuestionTargetCommand, null, string>
+     * @return Generator<int, DeliverQuestionCommand, null, Question>
      *
      * @throws InboxUnavailable
      * @throws QuestionRefused
@@ -59,7 +59,7 @@ final readonly class PostQuestionHandler extends QuestionCommandHandler
 
         $options = $this->optionsFor($command);
 
-        $questionId = Question::create(
+        $question = Question::create(
             $command->owner(),
             $command->inboxId,
             $sender,
@@ -67,11 +67,11 @@ final readonly class PostQuestionHandler extends QuestionCommandHandler
             $command->text,
             $command->type,
             $options,
-        )->getKey();
+        );
 
-        yield new NotifyQuestionTargetCommand($questionId);
+        yield new DeliverQuestionCommand($question->id);
 
-        return $questionId;
+        return $question;
     }
 
     private function assertParticipants(PostQuestionCommand $command): void

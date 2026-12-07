@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\PostQuestion;
 
+use App\Support\Data\RecordIdentity;
 use App\Actors\ActorReference;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
@@ -21,7 +22,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  * Asks an actor attached to the inbox a question of the asker's project, open or a choice between options; returns the
  * question's id. The sender and target memberships and the target's ability to answer are read without row locks.
  *
- * @extends QuestionCommand<string>
+ * @extends QuestionCommand<RecordIdentity>
  */
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]

@@ -160,7 +160,7 @@
     "domain/Plans/src/Commands/UndoPlanGraph/UndoPlanGraphHandler.php: handle() $plan->id": 1,
     "domain/Problems/src/Commands/ReconcileProblem/ReconcileProblemHandler.php: handle() $command->scan": 1,
     "domain/Questions/src/Commands/AnswerQuestion/AnswerQuestionHandler.php: handle() $question->inbox_id": 1,
-    "domain/Questions/src/Commands/NotifyQuestionTarget/NotifyQuestionTargetHandler.php: handle() $command->questionId": 1,
+    "domain/Questions/src/Commands/DeliverQuestion/DeliverQuestionHandler.php: handle() $command->questionId": 1,
     "domain/Questions/src/Commands/PostQuestion/PostQuestionHandler.php: assertParticipants() $command->target": 2,
     "domain/Questions/src/Commands/PostQuestion/PostQuestionHandler.php: optionsFor() $command->type": 1,
     "domain/Questions/src/Commands/ReadQuestion/ReadQuestionHandler.php: handle() $question->sender": 1,

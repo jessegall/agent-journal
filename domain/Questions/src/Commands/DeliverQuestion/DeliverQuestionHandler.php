@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Questions\Commands\NotifyQuestionTarget;
+namespace Domain\Questions\Commands\DeliverQuestion;
 
 use App\Notifications\Contracts\NotificationDelivery;
 use App\Notifications\Dtos\NotificationTarget;
@@ -15,7 +15,7 @@ use Domain\Questions\Resolvers\QuestionResolver;
 /**
  * The question becomes one notification for its target alone.
  */
-final readonly class NotifyQuestionTargetHandler extends QuestionTargetHandler
+final readonly class DeliverQuestionHandler extends QuestionTargetHandler
 {
     /**
      * @param  QuestionResolver<Question>  $question
@@ -32,7 +32,7 @@ final readonly class NotifyQuestionTargetHandler extends QuestionTargetHandler
 
     ) {}
 
-    public function handle(NotifyQuestionTargetCommand $command): void
+    public function handle(DeliverQuestionCommand $command): void
     {
         $question = $this->question->resolve();
         $occurrenceKey = QuestionNotificationKey::occurrenceKey($command->questionId);

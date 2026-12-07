@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Questions\Tests\Commands;
 
 use App\Notifications\Models\NotificationOccurrence;
-use Domain\Questions\Commands\NotifyQuestionTarget\NotifyQuestionTargetCommand;
+use Domain\Questions\Commands\DeliverQuestion\DeliverQuestionCommand;
 use Domain\Questions\Tests\Fixtures\QuestionFixtureBuilder;
 use Domain\Questions\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
@@ -14,8 +14,8 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 /**
  * A question becomes one notification of its target, and notifying again makes no second one.
  */
-#[TestsCommand(NotifyQuestionTargetCommand::class)]
-final class NotifyQuestionTargetTest extends TestCase
+#[TestsCommand(DeliverQuestionCommand::class)]
+final class DeliverQuestionTest extends TestCase
 {
     use CommitsHookRecords;
 
@@ -27,8 +27,8 @@ final class NotifyQuestionTargetTest extends TestCase
         $question = $this->journal->fixtures(QuestionFixtureBuilder::class)
             ->createQuestion('Database', $this->journal->sharedInboxOf('Owner', 'Planner'), 'Planner', 'Owner');
 
-        $this->journal->run(new NotifyQuestionTargetCommand($question->id));
-        $this->journal->run(new NotifyQuestionTargetCommand($question->id));
+        $this->journal->run(new DeliverQuestionCommand($question->id));
+        $this->journal->run(new DeliverQuestionCommand($question->id));
 
         $this->assertSame(1, NotificationOccurrence::query()->where('target_id', $question->id)->count());
     }

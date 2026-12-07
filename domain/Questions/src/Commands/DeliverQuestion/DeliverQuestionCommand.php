@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Questions\Commands\NotifyQuestionTarget;
+namespace Domain\Questions\Commands\DeliverQuestion;
 
 use Domain\Questions\QuestionCommand;
 
@@ -11,7 +11,7 @@ use Domain\Questions\QuestionCommand;
  *
  * @extends QuestionCommand<null>
  */
-final readonly class NotifyQuestionTargetCommand extends QuestionCommand
+final readonly class DeliverQuestionCommand extends QuestionCommand
 {
     public function __construct(public string $questionId) {}
 }
