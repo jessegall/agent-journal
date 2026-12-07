@@ -20,7 +20,8 @@ use Domain\Tasks\Resolvers\TaskResolver;
 use Generator;
 
 /**
- * Assigns the task to the acting actor, keeps it when they hold it already, takes it from the inbox that holds it, and says the task is held once that is saved.
+ * Assigns the task to the acting actor, keeps it when they hold it already, takes it from the inbox that holds it,
+ * and says the task is held once that is saved.
  */
 #[Atomic]
 final readonly class TakeTaskHandler extends TaskCommandHandler
@@ -62,8 +63,8 @@ final readonly class TakeTaskHandler extends TaskCommandHandler
     }
 
     /**
-     * The assignment of the task to the recipient: new when nobody holds it, kept when the recipient does, taken over from
-     * the inbox that holds it; a task another actor holds is refused.
+     * The assignment of the task to the recipient: new when nobody holds it, kept when the recipient does, taken over
+     * from the inbox that holds it; a task another actor holds is refused.
      *
      * @throws TaskRunTaken
      */
