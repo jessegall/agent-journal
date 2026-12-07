@@ -1635,8 +1635,8 @@
     {
       "owner": "Profiles",
       "stem": "ActivateProfiles",
-      "command": "Domain\\Profiles\\Commands\\ActivateProfiles\\ActivateProfilesCommand",
-      "handler": "Domain\\Profiles\\Commands\\ActivateProfiles\\ActivateProfilesHandler",
+      "command": "App\\Profiles\\Commands\\ActivateProfiles\\ActivateProfilesCommand",
+      "handler": "App\\Profiles\\Commands\\ActivateProfiles\\ActivateProfilesHandler",
       "class": "paired Core area"
     },
     {
@@ -1733,8 +1733,8 @@
     {
       "owner": "Profiles",
       "stem": "InstallBuiltInProfiles",
-      "command": "Domain\\Profiles\\Commands\\InstallBuiltInProfiles\\InstallBuiltInProfilesCommand",
-      "handler": "Domain\\Profiles\\Commands\\InstallBuiltInProfiles\\InstallBuiltInProfilesHandler",
+      "command": "App\\Profiles\\Commands\\InstallBuiltInProfiles\\InstallBuiltInProfilesCommand",
+      "handler": "App\\Profiles\\Commands\\InstallBuiltInProfiles\\InstallBuiltInProfilesHandler",
       "class": "paired Core area"
     },
     {
@@ -1859,15 +1859,15 @@
     {
       "owner": "Profiles",
       "stem": "RevokeProfiles",
-      "command": "Domain\\Profiles\\Commands\\RevokeProfiles\\RevokeProfilesCommand",
-      "handler": "Domain\\Profiles\\Commands\\RevokeProfiles\\RevokeProfilesHandler",
+      "command": "App\\Profiles\\Commands\\RevokeProfiles\\RevokeProfilesCommand",
+      "handler": "App\\Profiles\\Commands\\RevokeProfiles\\RevokeProfilesHandler",
       "class": "paired Core area"
     },
     {
       "owner": "Profiles",
       "stem": "SaveProfileDraft",
-      "command": "Domain\\Profiles\\Commands\\SaveProfileDraft\\SaveProfileDraftCommand",
-      "handler": "Domain\\Profiles\\Commands\\SaveProfileDraft\\SaveProfileDraftHandler",
+      "command": "App\\Profiles\\Commands\\SaveProfileDraft\\SaveProfileDraftCommand",
+      "handler": "App\\Profiles\\Commands\\SaveProfileDraft\\SaveProfileDraftHandler",
       "class": "paired Core area"
     },
     {

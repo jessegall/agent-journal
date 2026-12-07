@@ -1400,8 +1400,8 @@
     [
         "Profiles",
         "ActivateProfiles",
-        "Domain\\Profiles\\Commands\\ActivateProfiles\\ActivateProfilesCommand",
-        "Domain\\Profiles\\Commands\\ActivateProfiles\\ActivateProfilesHandler"
+        "App\\Profiles\\Commands\\ActivateProfiles\\ActivateProfilesCommand",
+        "App\\Profiles\\Commands\\ActivateProfiles\\ActivateProfilesHandler"
     ],
     [
         "Profiles",
@@ -1484,8 +1484,8 @@
     [
         "Profiles",
         "InstallBuiltInProfiles",
-        "Domain\\Profiles\\Commands\\InstallBuiltInProfiles\\InstallBuiltInProfilesCommand",
-        "Domain\\Profiles\\Commands\\InstallBuiltInProfiles\\InstallBuiltInProfilesHandler"
+        "App\\Profiles\\Commands\\InstallBuiltInProfiles\\InstallBuiltInProfilesCommand",
+        "App\\Profiles\\Commands\\InstallBuiltInProfiles\\InstallBuiltInProfilesHandler"
     ],
     [
         "Profiles",
@@ -1592,14 +1592,14 @@
     [
         "Profiles",
         "RevokeProfiles",
-        "Domain\\Profiles\\Commands\\RevokeProfiles\\RevokeProfilesCommand",
-        "Domain\\Profiles\\Commands\\RevokeProfiles\\RevokeProfilesHandler"
+        "App\\Profiles\\Commands\\RevokeProfiles\\RevokeProfilesCommand",
+        "App\\Profiles\\Commands\\RevokeProfiles\\RevokeProfilesHandler"
     ],
     [
         "Profiles",
         "SaveProfileDraft",
-        "Domain\\Profiles\\Commands\\SaveProfileDraft\\SaveProfileDraftCommand",
-        "Domain\\Profiles\\Commands\\SaveProfileDraft\\SaveProfileDraftHandler"
+        "App\\Profiles\\Commands\\SaveProfileDraft\\SaveProfileDraftCommand",
+        "App\\Profiles\\Commands\\SaveProfileDraft\\SaveProfileDraftHandler"
     ],
     [
         "Profiles",

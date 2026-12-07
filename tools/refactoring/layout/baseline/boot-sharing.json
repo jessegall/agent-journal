@@ -24,7 +24,7 @@
         "App\\Providers\\ReadsServiceProvider",
         "App\\Providers\\RecordsServiceProvider",
         "App\\Providers\\ReflectionServiceProvider",
-        "Domain\\Scripts\\Providers\\ScriptsServiceProvider",
+        "App\\Providers\\ScriptsServiceProvider",
         "App\\Providers\\SettingsServiceProvider",
         "App\\Providers\\SharingServiceProvider",
         "App\\Providers\\SkillsServiceProvider",

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\ReassessSegmentOutputPageController::__invoke
-* @see app/Http/Controllers/ReassessSegmentOutputPageController.php:16
+* @see Http/Controllers/ReassessSegmentOutputPageController.php:16
 * @route '/processes/segments/{segment}/result/replay'
 */
 const ReassessSegmentOutputPageController = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ReassessSegmentOutputPageController.definition = {
 
 /**
 * @see \App\Http\Controllers\ReassessSegmentOutputPageController::__invoke
-* @see app/Http/Controllers/ReassessSegmentOutputPageController.php:16
+* @see Http/Controllers/ReassessSegmentOutputPageController.php:16
 * @route '/processes/segments/{segment}/result/replay'
 */
 ReassessSegmentOutputPageController.url = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ ReassessSegmentOutputPageController.url = (args: { segment: string | number } | 
 
 /**
 * @see \App\Http\Controllers\ReassessSegmentOutputPageController::__invoke
-* @see app/Http/Controllers/ReassessSegmentOutputPageController.php:16
+* @see Http/Controllers/ReassessSegmentOutputPageController.php:16
 * @route '/processes/segments/{segment}/result/replay'
 */
 ReassessSegmentOutputPageController.post = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ ReassessSegmentOutputPageController.post = (args: { segment: string | number } |
 
 /**
 * @see \App\Http\Controllers\ReassessSegmentOutputPageController::__invoke
-* @see app/Http/Controllers/ReassessSegmentOutputPageController.php:16
+* @see Http/Controllers/ReassessSegmentOutputPageController.php:16
 * @route '/processes/segments/{segment}/result/replay'
 */
 const ReassessSegmentOutputPageControllerForm = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const ReassessSegmentOutputPageControllerForm = (args: { segment: string | numbe
 
 /**
 * @see \App\Http\Controllers\ReassessSegmentOutputPageController::__invoke
-* @see app/Http/Controllers/ReassessSegmentOutputPageController.php:16
+* @see Http/Controllers/ReassessSegmentOutputPageController.php:16
 * @route '/processes/segments/{segment}/result/replay'
 */
 ReassessSegmentOutputPageControllerForm.post = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Communication\MarkAllNotificationsReadController::__invoke
-* @see app/Http/Controllers/Communication/MarkAllNotificationsReadController.php:20
+* @see Http/Controllers/Communication/MarkAllNotificationsReadController.php:20
 * @route '/communication/notifications/read-all'
 */
 const MarkAllNotificationsReadController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ MarkAllNotificationsReadController.definition = {
 
 /**
 * @see \App\Http\Controllers\Communication\MarkAllNotificationsReadController::__invoke
-* @see app/Http/Controllers/Communication/MarkAllNotificationsReadController.php:20
+* @see Http/Controllers/Communication/MarkAllNotificationsReadController.php:20
 * @route '/communication/notifications/read-all'
 */
 MarkAllNotificationsReadController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ MarkAllNotificationsReadController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Communication\MarkAllNotificationsReadController::__invoke
-* @see app/Http/Controllers/Communication/MarkAllNotificationsReadController.php:20
+* @see Http/Controllers/Communication/MarkAllNotificationsReadController.php:20
 * @route '/communication/notifications/read-all'
 */
 MarkAllNotificationsReadController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ MarkAllNotificationsReadController.post = (options?: RouteQueryOptions): RouteDe
 
 /**
 * @see \App\Http\Controllers\Communication\MarkAllNotificationsReadController::__invoke
-* @see app/Http/Controllers/Communication/MarkAllNotificationsReadController.php:20
+* @see Http/Controllers/Communication/MarkAllNotificationsReadController.php:20
 * @route '/communication/notifications/read-all'
 */
 const MarkAllNotificationsReadControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const MarkAllNotificationsReadControllerForm = (options?: RouteQueryOptions): Ro
 
 /**
 * @see \App\Http\Controllers\Communication\MarkAllNotificationsReadController::__invoke
-* @see app/Http/Controllers/Communication/MarkAllNotificationsReadController.php:20
+* @see Http/Controllers/Communication/MarkAllNotificationsReadController.php:20
 * @route '/communication/notifications/read-all'
 */
 MarkAllNotificationsReadControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

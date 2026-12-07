@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings'
 */
 const SettingsController4b87d2df7e3aa853f6720faea796e36c = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ SettingsController4b87d2df7e3aa853f6720faea796e36c.definition = {
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings'
 */
 SettingsController4b87d2df7e3aa853f6720faea796e36c.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ SettingsController4b87d2df7e3aa853f6720faea796e36c.url = (options?: RouteQueryOp
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings'
 */
 SettingsController4b87d2df7e3aa853f6720faea796e36c.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ SettingsController4b87d2df7e3aa853f6720faea796e36c.get = (options?: RouteQueryOp
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings'
 */
 SettingsController4b87d2df7e3aa853f6720faea796e36c.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ SettingsController4b87d2df7e3aa853f6720faea796e36c.head = (options?: RouteQueryO
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings'
 */
 const SettingsController4b87d2df7e3aa853f6720faea796e36cForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const SettingsController4b87d2df7e3aa853f6720faea796e36cForm = (options?: RouteQ
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings'
 */
 SettingsController4b87d2df7e3aa853f6720faea796e36cForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ SettingsController4b87d2df7e3aa853f6720faea796e36cForm.get = (options?: RouteQue
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings'
 */
 SettingsController4b87d2df7e3aa853f6720faea796e36cForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -81,7 +81,7 @@ SettingsController4b87d2df7e3aa853f6720faea796e36cForm.head = (options?: RouteQu
 SettingsController4b87d2df7e3aa853f6720faea796e36c.form = SettingsController4b87d2df7e3aa853f6720faea796e36cForm
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/services/{group}'
 */
 const SettingsController4ec945e2988981c9d2e53fda970196ef = (args: { group: string | number } | [group: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -96,7 +96,7 @@ SettingsController4ec945e2988981c9d2e53fda970196ef.definition = {
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/services/{group}'
 */
 SettingsController4ec945e2988981c9d2e53fda970196ef.url = (args: { group: string | number } | [group: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -123,7 +123,7 @@ SettingsController4ec945e2988981c9d2e53fda970196ef.url = (args: { group: string 
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/services/{group}'
 */
 SettingsController4ec945e2988981c9d2e53fda970196ef.get = (args: { group: string | number } | [group: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -133,7 +133,7 @@ SettingsController4ec945e2988981c9d2e53fda970196ef.get = (args: { group: string 
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/services/{group}'
 */
 SettingsController4ec945e2988981c9d2e53fda970196ef.head = (args: { group: string | number } | [group: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -143,7 +143,7 @@ SettingsController4ec945e2988981c9d2e53fda970196ef.head = (args: { group: string
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/services/{group}'
 */
 const SettingsController4ec945e2988981c9d2e53fda970196efForm = (args: { group: string | number } | [group: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -153,7 +153,7 @@ const SettingsController4ec945e2988981c9d2e53fda970196efForm = (args: { group: s
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/services/{group}'
 */
 SettingsController4ec945e2988981c9d2e53fda970196efForm.get = (args: { group: string | number } | [group: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -163,7 +163,7 @@ SettingsController4ec945e2988981c9d2e53fda970196efForm.get = (args: { group: str
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/services/{group}'
 */
 SettingsController4ec945e2988981c9d2e53fda970196efForm.head = (args: { group: string | number } | [group: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -179,7 +179,7 @@ SettingsController4ec945e2988981c9d2e53fda970196efForm.head = (args: { group: st
 SettingsController4ec945e2988981c9d2e53fda970196ef.form = SettingsController4ec945e2988981c9d2e53fda970196efForm
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/services/{group}/{service}'
 */
 const SettingsController783a20f520d2339cdec36f8291eb8ee1 = (args: { group: string | number, service: string | number } | [group: string | number, service: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -194,7 +194,7 @@ SettingsController783a20f520d2339cdec36f8291eb8ee1.definition = {
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/services/{group}/{service}'
 */
 SettingsController783a20f520d2339cdec36f8291eb8ee1.url = (args: { group: string | number, service: string | number } | [group: string | number, service: string | number ], options?: RouteQueryOptions) => {
@@ -220,7 +220,7 @@ SettingsController783a20f520d2339cdec36f8291eb8ee1.url = (args: { group: string 
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/services/{group}/{service}'
 */
 SettingsController783a20f520d2339cdec36f8291eb8ee1.get = (args: { group: string | number, service: string | number } | [group: string | number, service: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -230,7 +230,7 @@ SettingsController783a20f520d2339cdec36f8291eb8ee1.get = (args: { group: string 
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/services/{group}/{service}'
 */
 SettingsController783a20f520d2339cdec36f8291eb8ee1.head = (args: { group: string | number, service: string | number } | [group: string | number, service: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -240,7 +240,7 @@ SettingsController783a20f520d2339cdec36f8291eb8ee1.head = (args: { group: string
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/services/{group}/{service}'
 */
 const SettingsController783a20f520d2339cdec36f8291eb8ee1Form = (args: { group: string | number, service: string | number } | [group: string | number, service: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -250,7 +250,7 @@ const SettingsController783a20f520d2339cdec36f8291eb8ee1Form = (args: { group: s
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/services/{group}/{service}'
 */
 SettingsController783a20f520d2339cdec36f8291eb8ee1Form.get = (args: { group: string | number, service: string | number } | [group: string | number, service: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -260,7 +260,7 @@ SettingsController783a20f520d2339cdec36f8291eb8ee1Form.get = (args: { group: str
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/services/{group}/{service}'
 */
 SettingsController783a20f520d2339cdec36f8291eb8ee1Form.head = (args: { group: string | number, service: string | number } | [group: string | number, service: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -276,7 +276,7 @@ SettingsController783a20f520d2339cdec36f8291eb8ee1Form.head = (args: { group: st
 SettingsController783a20f520d2339cdec36f8291eb8ee1.form = SettingsController783a20f520d2339cdec36f8291eb8ee1Form
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/services'
 */
 const SettingsController576b9eb552441ad33548067b8fe839f1 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -291,7 +291,7 @@ SettingsController576b9eb552441ad33548067b8fe839f1.definition = {
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/services'
 */
 SettingsController576b9eb552441ad33548067b8fe839f1.url = (options?: RouteQueryOptions) => {
@@ -300,7 +300,7 @@ SettingsController576b9eb552441ad33548067b8fe839f1.url = (options?: RouteQueryOp
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/services'
 */
 SettingsController576b9eb552441ad33548067b8fe839f1.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -310,7 +310,7 @@ SettingsController576b9eb552441ad33548067b8fe839f1.get = (options?: RouteQueryOp
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/services'
 */
 SettingsController576b9eb552441ad33548067b8fe839f1.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -320,7 +320,7 @@ SettingsController576b9eb552441ad33548067b8fe839f1.head = (options?: RouteQueryO
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/services'
 */
 const SettingsController576b9eb552441ad33548067b8fe839f1Form = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -330,7 +330,7 @@ const SettingsController576b9eb552441ad33548067b8fe839f1Form = (options?: RouteQ
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/services'
 */
 SettingsController576b9eb552441ad33548067b8fe839f1Form.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -340,7 +340,7 @@ SettingsController576b9eb552441ad33548067b8fe839f1Form.get = (options?: RouteQue
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/services'
 */
 SettingsController576b9eb552441ad33548067b8fe839f1Form.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -356,7 +356,7 @@ SettingsController576b9eb552441ad33548067b8fe839f1Form.head = (options?: RouteQu
 SettingsController576b9eb552441ad33548067b8fe839f1.form = SettingsController576b9eb552441ad33548067b8fe839f1Form
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/request-log'
 */
 const SettingsController0b380b80ad0d3f1c79b61e65696d86b1 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -371,7 +371,7 @@ SettingsController0b380b80ad0d3f1c79b61e65696d86b1.definition = {
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/request-log'
 */
 SettingsController0b380b80ad0d3f1c79b61e65696d86b1.url = (options?: RouteQueryOptions) => {
@@ -380,7 +380,7 @@ SettingsController0b380b80ad0d3f1c79b61e65696d86b1.url = (options?: RouteQueryOp
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/request-log'
 */
 SettingsController0b380b80ad0d3f1c79b61e65696d86b1.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -390,7 +390,7 @@ SettingsController0b380b80ad0d3f1c79b61e65696d86b1.get = (options?: RouteQueryOp
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/request-log'
 */
 SettingsController0b380b80ad0d3f1c79b61e65696d86b1.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -400,7 +400,7 @@ SettingsController0b380b80ad0d3f1c79b61e65696d86b1.head = (options?: RouteQueryO
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/request-log'
 */
 const SettingsController0b380b80ad0d3f1c79b61e65696d86b1Form = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -410,7 +410,7 @@ const SettingsController0b380b80ad0d3f1c79b61e65696d86b1Form = (options?: RouteQ
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/request-log'
 */
 SettingsController0b380b80ad0d3f1c79b61e65696d86b1Form.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -420,7 +420,7 @@ SettingsController0b380b80ad0d3f1c79b61e65696d86b1Form.get = (options?: RouteQue
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/request-log'
 */
 SettingsController0b380b80ad0d3f1c79b61e65696d86b1Form.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -436,7 +436,7 @@ SettingsController0b380b80ad0d3f1c79b61e65696d86b1Form.head = (options?: RouteQu
 SettingsController0b380b80ad0d3f1c79b61e65696d86b1.form = SettingsController0b380b80ad0d3f1c79b61e65696d86b1Form
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/system'
 */
 const SettingsController9a128578f6fbfe36bdcc725ad90f9e9a = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -451,7 +451,7 @@ SettingsController9a128578f6fbfe36bdcc725ad90f9e9a.definition = {
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/system'
 */
 SettingsController9a128578f6fbfe36bdcc725ad90f9e9a.url = (options?: RouteQueryOptions) => {
@@ -460,7 +460,7 @@ SettingsController9a128578f6fbfe36bdcc725ad90f9e9a.url = (options?: RouteQueryOp
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/system'
 */
 SettingsController9a128578f6fbfe36bdcc725ad90f9e9a.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -470,7 +470,7 @@ SettingsController9a128578f6fbfe36bdcc725ad90f9e9a.get = (options?: RouteQueryOp
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/system'
 */
 SettingsController9a128578f6fbfe36bdcc725ad90f9e9a.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -480,7 +480,7 @@ SettingsController9a128578f6fbfe36bdcc725ad90f9e9a.head = (options?: RouteQueryO
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/system'
 */
 const SettingsController9a128578f6fbfe36bdcc725ad90f9e9aForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -490,7 +490,7 @@ const SettingsController9a128578f6fbfe36bdcc725ad90f9e9aForm = (options?: RouteQ
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/system'
 */
 SettingsController9a128578f6fbfe36bdcc725ad90f9e9aForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -500,7 +500,7 @@ SettingsController9a128578f6fbfe36bdcc725ad90f9e9aForm.get = (options?: RouteQue
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/system'
 */
 SettingsController9a128578f6fbfe36bdcc725ad90f9e9aForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -516,7 +516,7 @@ SettingsController9a128578f6fbfe36bdcc725ad90f9e9aForm.head = (options?: RouteQu
 SettingsController9a128578f6fbfe36bdcc725ad90f9e9a.form = SettingsController9a128578f6fbfe36bdcc725ad90f9e9aForm
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/{settingGroup}'
 */
 const SettingsControllerdf185d80dba8ee7422d9a286668b1188 = (args: { settingGroup: string | number } | [settingGroup: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -531,7 +531,7 @@ SettingsControllerdf185d80dba8ee7422d9a286668b1188.definition = {
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/{settingGroup}'
 */
 SettingsControllerdf185d80dba8ee7422d9a286668b1188.url = (args: { settingGroup: string | number } | [settingGroup: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -558,7 +558,7 @@ SettingsControllerdf185d80dba8ee7422d9a286668b1188.url = (args: { settingGroup: 
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/{settingGroup}'
 */
 SettingsControllerdf185d80dba8ee7422d9a286668b1188.get = (args: { settingGroup: string | number } | [settingGroup: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -568,7 +568,7 @@ SettingsControllerdf185d80dba8ee7422d9a286668b1188.get = (args: { settingGroup: 
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/{settingGroup}'
 */
 SettingsControllerdf185d80dba8ee7422d9a286668b1188.head = (args: { settingGroup: string | number } | [settingGroup: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -578,7 +578,7 @@ SettingsControllerdf185d80dba8ee7422d9a286668b1188.head = (args: { settingGroup:
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/{settingGroup}'
 */
 const SettingsControllerdf185d80dba8ee7422d9a286668b1188Form = (args: { settingGroup: string | number } | [settingGroup: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -588,7 +588,7 @@ const SettingsControllerdf185d80dba8ee7422d9a286668b1188Form = (args: { settingG
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/{settingGroup}'
 */
 SettingsControllerdf185d80dba8ee7422d9a286668b1188Form.get = (args: { settingGroup: string | number } | [settingGroup: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -598,7 +598,7 @@ SettingsControllerdf185d80dba8ee7422d9a286668b1188Form.get = (args: { settingGro
 
 /**
 * @see \App\Http\Controllers\SettingsController::__invoke
-* @see app/Http/Controllers/SettingsController.php:15
+* @see Http/Controllers/SettingsController.php:15
 * @route '/settings/{settingGroup}'
 */
 SettingsControllerdf185d80dba8ee7422d9a286668b1188Form.head = (args: { settingGroup: string | number } | [settingGroup: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

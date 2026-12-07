@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Hooks\StackInspectionController::__invoke
-* @see app/Http/Controllers/Hooks/StackInspectionController.php:18
+* @see Http/Controllers/Hooks/StackInspectionController.php:18
 * @route '/hooks/stacks/{agentId}/{sessionId}'
 */
 export const show = (args: { agentId: string | number, sessionId: string | number } | [agentId: string | number, sessionId: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\Hooks\StackInspectionController::__invoke
-* @see app/Http/Controllers/Hooks/StackInspectionController.php:18
+* @see Http/Controllers/Hooks/StackInspectionController.php:18
 * @route '/hooks/stacks/{agentId}/{sessionId}'
 */
 show.url = (args: { agentId: string | number, sessionId: string | number } | [agentId: string | number, sessionId: string | number ], options?: RouteQueryOptions) => {
@@ -42,7 +42,7 @@ show.url = (args: { agentId: string | number, sessionId: string | number } | [ag
 
 /**
 * @see \App\Http\Controllers\Hooks\StackInspectionController::__invoke
-* @see app/Http/Controllers/Hooks/StackInspectionController.php:18
+* @see Http/Controllers/Hooks/StackInspectionController.php:18
 * @route '/hooks/stacks/{agentId}/{sessionId}'
 */
 show.get = (args: { agentId: string | number, sessionId: string | number } | [agentId: string | number, sessionId: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -52,7 +52,7 @@ show.get = (args: { agentId: string | number, sessionId: string | number } | [ag
 
 /**
 * @see \App\Http\Controllers\Hooks\StackInspectionController::__invoke
-* @see app/Http/Controllers/Hooks/StackInspectionController.php:18
+* @see Http/Controllers/Hooks/StackInspectionController.php:18
 * @route '/hooks/stacks/{agentId}/{sessionId}'
 */
 show.head = (args: { agentId: string | number, sessionId: string | number } | [agentId: string | number, sessionId: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -62,7 +62,7 @@ show.head = (args: { agentId: string | number, sessionId: string | number } | [a
 
 /**
 * @see \App\Http\Controllers\Hooks\StackInspectionController::__invoke
-* @see app/Http/Controllers/Hooks/StackInspectionController.php:18
+* @see Http/Controllers/Hooks/StackInspectionController.php:18
 * @route '/hooks/stacks/{agentId}/{sessionId}'
 */
 const showForm = (args: { agentId: string | number, sessionId: string | number } | [agentId: string | number, sessionId: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -72,7 +72,7 @@ const showForm = (args: { agentId: string | number, sessionId: string | number }
 
 /**
 * @see \App\Http\Controllers\Hooks\StackInspectionController::__invoke
-* @see app/Http/Controllers/Hooks/StackInspectionController.php:18
+* @see Http/Controllers/Hooks/StackInspectionController.php:18
 * @route '/hooks/stacks/{agentId}/{sessionId}'
 */
 showForm.get = (args: { agentId: string | number, sessionId: string | number } | [agentId: string | number, sessionId: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ showForm.get = (args: { agentId: string | number, sessionId: string | number } |
 
 /**
 * @see \App\Http\Controllers\Hooks\StackInspectionController::__invoke
-* @see app/Http/Controllers/Hooks/StackInspectionController.php:18
+* @see Http/Controllers/Hooks/StackInspectionController.php:18
 * @route '/hooks/stacks/{agentId}/{sessionId}'
 */
 showForm.head = (args: { agentId: string | number, sessionId: string | number } | [agentId: string | number, sessionId: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

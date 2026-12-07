@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\RevokeShellPermissionsPageController::__invoke
-* @see app/Http/Controllers/RevokeShellPermissionsPageController.php:16
+* @see Http/Controllers/RevokeShellPermissionsPageController.php:16
 * @route '/processes/permissions/revocation'
 */
 const RevokeShellPermissionsPageController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ RevokeShellPermissionsPageController.definition = {
 
 /**
 * @see \App\Http\Controllers\RevokeShellPermissionsPageController::__invoke
-* @see app/Http/Controllers/RevokeShellPermissionsPageController.php:16
+* @see Http/Controllers/RevokeShellPermissionsPageController.php:16
 * @route '/processes/permissions/revocation'
 */
 RevokeShellPermissionsPageController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ RevokeShellPermissionsPageController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\RevokeShellPermissionsPageController::__invoke
-* @see app/Http/Controllers/RevokeShellPermissionsPageController.php:16
+* @see Http/Controllers/RevokeShellPermissionsPageController.php:16
 * @route '/processes/permissions/revocation'
 */
 RevokeShellPermissionsPageController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ RevokeShellPermissionsPageController.post = (options?: RouteQueryOptions): Route
 
 /**
 * @see \App\Http\Controllers\RevokeShellPermissionsPageController::__invoke
-* @see app/Http/Controllers/RevokeShellPermissionsPageController.php:16
+* @see Http/Controllers/RevokeShellPermissionsPageController.php:16
 * @route '/processes/permissions/revocation'
 */
 const RevokeShellPermissionsPageControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const RevokeShellPermissionsPageControllerForm = (options?: RouteQueryOptions): 
 
 /**
 * @see \App\Http\Controllers\RevokeShellPermissionsPageController::__invoke
-* @see app/Http/Controllers/RevokeShellPermissionsPageController.php:16
+* @see Http/Controllers/RevokeShellPermissionsPageController.php:16
 * @route '/processes/permissions/revocation'
 */
 RevokeShellPermissionsPageControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

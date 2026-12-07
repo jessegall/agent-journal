@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\RequestLogEntryPageController::__invoke
-* @see app/Http/Controllers/RequestLogEntryPageController.php:15
+* @see Http/Controllers/RequestLogEntryPageController.php:15
 * @route '/settings/request-log/{entry}'
 */
 const RequestLogEntryPageController = (args: { entry: string | number } | [entry: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ RequestLogEntryPageController.definition = {
 
 /**
 * @see \App\Http\Controllers\RequestLogEntryPageController::__invoke
-* @see app/Http/Controllers/RequestLogEntryPageController.php:15
+* @see Http/Controllers/RequestLogEntryPageController.php:15
 * @route '/settings/request-log/{entry}'
 */
 RequestLogEntryPageController.url = (args: { entry: string | number } | [entry: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ RequestLogEntryPageController.url = (args: { entry: string | number } | [entry: 
 
 /**
 * @see \App\Http\Controllers\RequestLogEntryPageController::__invoke
-* @see app/Http/Controllers/RequestLogEntryPageController.php:15
+* @see Http/Controllers/RequestLogEntryPageController.php:15
 * @route '/settings/request-log/{entry}'
 */
 RequestLogEntryPageController.get = (args: { entry: string | number } | [entry: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ RequestLogEntryPageController.get = (args: { entry: string | number } | [entry: 
 
 /**
 * @see \App\Http\Controllers\RequestLogEntryPageController::__invoke
-* @see app/Http/Controllers/RequestLogEntryPageController.php:15
+* @see Http/Controllers/RequestLogEntryPageController.php:15
 * @route '/settings/request-log/{entry}'
 */
 RequestLogEntryPageController.head = (args: { entry: string | number } | [entry: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ RequestLogEntryPageController.head = (args: { entry: string | number } | [entry:
 
 /**
 * @see \App\Http\Controllers\RequestLogEntryPageController::__invoke
-* @see app/Http/Controllers/RequestLogEntryPageController.php:15
+* @see Http/Controllers/RequestLogEntryPageController.php:15
 * @route '/settings/request-log/{entry}'
 */
 const RequestLogEntryPageControllerForm = (args: { entry: string | number } | [entry: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const RequestLogEntryPageControllerForm = (args: { entry: string | number } | [e
 
 /**
 * @see \App\Http\Controllers\RequestLogEntryPageController::__invoke
-* @see app/Http/Controllers/RequestLogEntryPageController.php:15
+* @see Http/Controllers/RequestLogEntryPageController.php:15
 * @route '/settings/request-log/{entry}'
 */
 RequestLogEntryPageControllerForm.get = (args: { entry: string | number } | [entry: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ RequestLogEntryPageControllerForm.get = (args: { entry: string | number } | [ent
 
 /**
 * @see \App\Http\Controllers\RequestLogEntryPageController::__invoke
-* @see app/Http/Controllers/RequestLogEntryPageController.php:15
+* @see Http/Controllers/RequestLogEntryPageController.php:15
 * @route '/settings/request-log/{entry}'
 */
 RequestLogEntryPageControllerForm.head = (args: { entry: string | number } | [entry: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\CancelRuleProposalPageController::__invoke
-* @see app/Http/Controllers/CancelRuleProposalPageController.php:16
+* @see Http/Controllers/CancelRuleProposalPageController.php:16
 * @route '/processes/proposals/{proposal}/cancellation'
 */
 const CancelRuleProposalPageController = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CancelRuleProposalPageController.definition = {
 
 /**
 * @see \App\Http\Controllers\CancelRuleProposalPageController::__invoke
-* @see app/Http/Controllers/CancelRuleProposalPageController.php:16
+* @see Http/Controllers/CancelRuleProposalPageController.php:16
 * @route '/processes/proposals/{proposal}/cancellation'
 */
 CancelRuleProposalPageController.url = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ CancelRuleProposalPageController.url = (args: { proposal: string | number } | [p
 
 /**
 * @see \App\Http\Controllers\CancelRuleProposalPageController::__invoke
-* @see app/Http/Controllers/CancelRuleProposalPageController.php:16
+* @see Http/Controllers/CancelRuleProposalPageController.php:16
 * @route '/processes/proposals/{proposal}/cancellation'
 */
 CancelRuleProposalPageController.post = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ CancelRuleProposalPageController.post = (args: { proposal: string | number } | [
 
 /**
 * @see \App\Http\Controllers\CancelRuleProposalPageController::__invoke
-* @see app/Http/Controllers/CancelRuleProposalPageController.php:16
+* @see Http/Controllers/CancelRuleProposalPageController.php:16
 * @route '/processes/proposals/{proposal}/cancellation'
 */
 const CancelRuleProposalPageControllerForm = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const CancelRuleProposalPageControllerForm = (args: { proposal: string | number 
 
 /**
 * @see \App\Http\Controllers\CancelRuleProposalPageController::__invoke
-* @see app/Http/Controllers/CancelRuleProposalPageController.php:16
+* @see Http/Controllers/CancelRuleProposalPageController.php:16
 * @route '/processes/proposals/{proposal}/cancellation'
 */
 CancelRuleProposalPageControllerForm.post = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

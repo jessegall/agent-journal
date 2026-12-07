@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\CleanRunPageController::__invoke
-* @see app/Http/Controllers/CleanRunPageController.php:19
+* @see Http/Controllers/CleanRunPageController.php:19
 * @route '/processes/runs/{run}/clean'
 */
 const CleanRunPageController = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CleanRunPageController.definition = {
 
 /**
 * @see \App\Http\Controllers\CleanRunPageController::__invoke
-* @see app/Http/Controllers/CleanRunPageController.php:19
+* @see Http/Controllers/CleanRunPageController.php:19
 * @route '/processes/runs/{run}/clean'
 */
 CleanRunPageController.url = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ CleanRunPageController.url = (args: { run: string | number } | [run: string | nu
 
 /**
 * @see \App\Http\Controllers\CleanRunPageController::__invoke
-* @see app/Http/Controllers/CleanRunPageController.php:19
+* @see Http/Controllers/CleanRunPageController.php:19
 * @route '/processes/runs/{run}/clean'
 */
 CleanRunPageController.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ CleanRunPageController.post = (args: { run: string | number } | [run: string | n
 
 /**
 * @see \App\Http\Controllers\CleanRunPageController::__invoke
-* @see app/Http/Controllers/CleanRunPageController.php:19
+* @see Http/Controllers/CleanRunPageController.php:19
 * @route '/processes/runs/{run}/clean'
 */
 const CleanRunPageControllerForm = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const CleanRunPageControllerForm = (args: { run: string | number } | [run: strin
 
 /**
 * @see \App\Http\Controllers\CleanRunPageController::__invoke
-* @see app/Http/Controllers/CleanRunPageController.php:19
+* @see Http/Controllers/CleanRunPageController.php:19
 * @route '/processes/runs/{run}/clean'
 */
 CleanRunPageControllerForm.post = (args: { run: string | number } | [run: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

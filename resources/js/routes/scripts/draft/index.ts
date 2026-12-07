@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../wayfinder'
 /**
-* @see \Domain\Profiles\Http\Controllers\ShowProfileDraftController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ShowProfileDraftController.php:16
+* @see \App\Http\Controllers\ShowProfileDraftController::__invoke
+* @see Http/Controllers/ShowProfileDraftController.php:16
 * @route '/profiles/draft/show'
 */
 export const show = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -15,8 +15,8 @@ show.definition = {
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \Domain\Profiles\Http\Controllers\ShowProfileDraftController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ShowProfileDraftController.php:16
+* @see \App\Http\Controllers\ShowProfileDraftController::__invoke
+* @see Http/Controllers/ShowProfileDraftController.php:16
 * @route '/profiles/draft/show'
 */
 show.url = (options?: RouteQueryOptions) => {
@@ -24,8 +24,8 @@ show.url = (options?: RouteQueryOptions) => {
 }
 
 /**
-* @see \Domain\Profiles\Http\Controllers\ShowProfileDraftController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ShowProfileDraftController.php:16
+* @see \App\Http\Controllers\ShowProfileDraftController::__invoke
+* @see Http/Controllers/ShowProfileDraftController.php:16
 * @route '/profiles/draft/show'
 */
 show.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -34,8 +34,8 @@ show.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 })
 
 /**
-* @see \Domain\Profiles\Http\Controllers\ShowProfileDraftController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ShowProfileDraftController.php:16
+* @see \App\Http\Controllers\ShowProfileDraftController::__invoke
+* @see Http/Controllers/ShowProfileDraftController.php:16
 * @route '/profiles/draft/show'
 */
 const showForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -44,8 +44,8 @@ const showForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => (
 })
 
 /**
-* @see \Domain\Profiles\Http\Controllers\ShowProfileDraftController::__invoke
-* @see domain/Profiles/src/Http/Controllers/ShowProfileDraftController.php:16
+* @see \App\Http\Controllers\ShowProfileDraftController::__invoke
+* @see Http/Controllers/ShowProfileDraftController.php:16
 * @route '/profiles/draft/show'
 */
 showForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\IssueEvidencePermitPageController::__invoke
-* @see app/Http/Controllers/IssueEvidencePermitPageController.php:17
+* @see Http/Controllers/IssueEvidencePermitPageController.php:17
 * @route '/processes/evidence/permits'
 */
 const IssueEvidencePermitPageController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ IssueEvidencePermitPageController.definition = {
 
 /**
 * @see \App\Http\Controllers\IssueEvidencePermitPageController::__invoke
-* @see app/Http/Controllers/IssueEvidencePermitPageController.php:17
+* @see Http/Controllers/IssueEvidencePermitPageController.php:17
 * @route '/processes/evidence/permits'
 */
 IssueEvidencePermitPageController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ IssueEvidencePermitPageController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\IssueEvidencePermitPageController::__invoke
-* @see app/Http/Controllers/IssueEvidencePermitPageController.php:17
+* @see Http/Controllers/IssueEvidencePermitPageController.php:17
 * @route '/processes/evidence/permits'
 */
 IssueEvidencePermitPageController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ IssueEvidencePermitPageController.post = (options?: RouteQueryOptions): RouteDef
 
 /**
 * @see \App\Http\Controllers\IssueEvidencePermitPageController::__invoke
-* @see app/Http/Controllers/IssueEvidencePermitPageController.php:17
+* @see Http/Controllers/IssueEvidencePermitPageController.php:17
 * @route '/processes/evidence/permits'
 */
 const IssueEvidencePermitPageControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const IssueEvidencePermitPageControllerForm = (options?: RouteQueryOptions): Rou
 
 /**
 * @see \App\Http\Controllers\IssueEvidencePermitPageController::__invoke
-* @see app/Http/Controllers/IssueEvidencePermitPageController.php:17
+* @see Http/Controllers/IssueEvidencePermitPageController.php:17
 * @route '/processes/evidence/permits'
 */
 IssueEvidencePermitPageControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
