@@ -45,7 +45,8 @@ final class ProfilePageTargetResolver extends PageDataResolver
     private function activeTarget(Profile $profile, ProfileKey $key): ProfilePageTargetData
     {
         $snapshot = $this->profiles->snapshotFor($key);
-        $script = $profile->revision()->script_source;
+        $profile->assertHasRevision();
+        $script = $profile->currentRevision->script_source;
 
         $tier = $snapshot->preferredTier->label();
         $tierDescription = $snapshot->preferredTier->description();

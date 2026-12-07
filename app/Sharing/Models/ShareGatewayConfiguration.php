@@ -9,7 +9,6 @@ use App\Sharing\Enums\GatewayEndpointStatus;
 use App\Sharing\Events\ShareGatewayChanged;
 use App\Sharing\Events\ShareGatewayDefaultLost;
 use App\Sharing\Events\ShareGatewayMadeDefault;
-use App\Sharing\Exceptions\GatewayLeaseRefused;
 use App\Sharing\Models\Concerns\Api\ShareGatewayConfigurationRelationApi;
 use App\Sharing\Resources\ShareGatewayConfigurationResource;
 use App\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
@@ -172,19 +171,6 @@ final class ShareGatewayConfiguration extends JournalModel implements RootModel
         return $this->runningEndpoints->reject(static fn (ShareGatewayEndpoint $endpoint) => $endpoint->run_id === $runId)->values();
     }
 
-    /**
-     * The endpoint of that version the run started.
-     *
-     * @throws GatewayLeaseRefused when the run started no such endpoint
-     */
-    public function endpointOf(int $version, string $runId): ShareGatewayEndpoint
-    {
-        $found = $this->endpoints->first(static fn (ShareGatewayEndpoint $endpoint) => $endpoint->endpoint_version === $version
-            && $endpoint->run_id === $runId);
-
-        return Option::fromValue($found)->getOrThrow(GatewayLeaseRefused::forEndpoint($this->id, $version));
-    }
-
     // ----------[ Accessors ]----------
 
     /**
@@ -236,6 +222,16 @@ final class ShareGatewayConfiguration extends JournalModel implements RootModel
     public function endpoints(): HasMany
     {
         return $this->hasMany(ShareGatewayEndpoint::class);
+    }
+
+    /**
+     * The endpoint of that version the run started.
+     *
+     * @return HasMany<ShareGatewayEndpoint, $this>
+     */
+    public function endpointOf(int $version, string $runId): HasMany
+    {
+        return $this->endpoints()->atVersion($version)->ofRun($runId);
     }
 
     /**

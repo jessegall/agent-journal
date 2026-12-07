@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\RecordGatewayHealth;
 
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
-use App\Sharing\Models\ShareGatewayConfiguration;
-use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Load;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Concerns\RefusesStaleGatewayRuns;
-use App\Sharing\Models\ShareGatewayEndpoint;
+use App\Sharing\Exceptions\GatewayLeaseRefused;
+use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareInstallation;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 
 /**
@@ -40,7 +40,11 @@ final readonly class RecordGatewayHealthHandler extends SharingCommandHandler
         $this->assertCurrentGatewayRun($installation, $command->runId);
         $installation->pauseFor($command->runId);
 
-        $endpoint = $this->configuration->resolve()->endpointOf($command->endpointVersion, $command->runId);
+        $configuration = $this->configuration->resolve();
+        $version = $command->endpointVersion;
+        $endpoint = $configuration->endpointOf($version, $command->runId)->firstOr(
+            static fn () => throw GatewayLeaseRefused::forEndpoint($configuration->id, $version),
+        );
 
         if ($command->isHealthy) {
             $endpoint->recordHealthy();

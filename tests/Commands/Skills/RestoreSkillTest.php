@@ -57,7 +57,7 @@ final class RestoreSkillTest extends TestCase
 
         $this->assertSame(3, $restored->revision);
         $this->assertSame('First.', $skill->currentRevision()->firstOrFail()->sections[0]->content);
-        $this->assertSame('Second.', $skill->revisionNumbered(2)->sections[0]->content);
+        $this->assertSame('Second.', $skill->revisions()->atRevision(2)->firstOrFail()->sections[0]->content);
     }
 
     private function draft(string $text): SkillDraft

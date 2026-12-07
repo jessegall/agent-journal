@@ -71,7 +71,8 @@ final readonly class ProfileSettingsService
     private function activeSnapshot(Profile $profile): ProfileSnapshot
     {
         $key = $profile->key;
-        $revision = $profile->revision();
+        $profile->assertHasRevision();
+        $revision = $profile->currentRevision;
 
         return $revision->snapshot($key);
     }

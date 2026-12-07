@@ -48,7 +48,7 @@ final class ProfileStateTest extends TestCase
 
     public function test_a_retired_revision_refuses_every_tool(): void
     {
-        $revision = $this->journal->profileCalled(ProfileKey::fromString('agent'))->revision();
+        $revision = $this->journal->profileCalled(ProfileKey::fromString('agent'))->currentRevision;
         $revoked = new ProfileRevisionRevoked(ProfileKey::fromString('agent'), $revision->revision, $revision->id);
 
         $this->journal->stateOn('Writer', $this->profileState(), fn (StateHandle $profile) => $profile

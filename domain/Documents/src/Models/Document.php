@@ -257,11 +257,11 @@ final class Document extends JournalModel implements
     /**
      * The closes of the document, the last first.
      *
-     * @return Collection<int, DocumentClose>
+     * @return HasMany<DocumentClose, $this>
      */
-    public function closesLastFirst(): Collection
+    public function closesLastFirst(): HasMany
     {
-        return $this->closes()->lastClosedFirst()->get();
+        return $this->closes()->lastClosedFirst();
     }
 
     /**
@@ -274,22 +274,6 @@ final class Document extends JournalModel implements
         $close = $this->closes()->withToken($token)->first();
 
         return Option::fromValue($close);
-    }
-
-    /**
-     * The size of the current revision's body in bytes.
-     */
-    public function currentBodyBytes(): int
-    {
-        return (int) $this->currentRevision()->withBodyBytes()->value('body_bytes');
-    }
-
-    /**
-     * The current revision's body.
-     */
-    public function currentBody(): string
-    {
-        return (string) $this->currentRevision()->value('body');
     }
 
     /**

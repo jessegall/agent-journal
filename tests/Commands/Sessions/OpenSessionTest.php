@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Sessions;
 
-use App\Resolvers\Agents\AgentSessionResolver;
 use App\Agents\Exceptions\StartRefused;
 use App\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
 use App\Profiles\ProfileKey;
 use App\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectFolderRefused;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\OpenSession\OpenSessionCommand;
 use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Models\SessionProject;
@@ -31,7 +31,7 @@ final class OpenSessionTest extends TestCase
     public function test_a_start_freezes_its_profile_revisions_policy(): void
     {
         $session = $this->journal->owner()->createAgent('Main')->latestSession()->sole();
-        $current = $this->journal->profileCalled(ProfileKey::fromString('agent'))->revision()->revision;
+        $current = $this->journal->profileCalled(ProfileKey::fromString('agent'))->currentRevision->revision;
 
         $policy = $this->app->make(SessionPolicyReader::class)->policyFor($session->id);
 

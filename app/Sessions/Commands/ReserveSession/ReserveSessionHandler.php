@@ -57,7 +57,8 @@ final readonly class ReserveSessionHandler implements CommandHandler
     private function reserve(Agent $agent, SessionOptions $options): AgentSession
     {
         $profile = $this->profile->byKey($agent->profile_key)->one()->resolve();
-        $revision = $profile->revision();
+        $profile->assertHasRevision();
+        $revision = $profile->currentRevision;
 
         if ($profile->isRevisionRetired($revision->revision)) {
             throw StartRefused::retiredProfileRevision($profile->key, $revision->revision);

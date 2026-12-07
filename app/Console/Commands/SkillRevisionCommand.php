@@ -34,7 +34,7 @@ final class SkillRevisionCommand extends Command
     {
         $skill = $console->storedSkill($this->skillNumber());
 
-        $revision = $skill->revisionNumbered((int) $this->argument('revision'));
+        $revision = $skill->revisions()->atRevision((int) $this->argument('revision'))->firstOrFail();
 
         return [
             "Revision {$revision->revision}: {$revision->name}",

@@ -261,14 +261,6 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
     }
 
     /**
-     * The permit of the newest sample that was taken.
-     */
-    public function newestConsumedSamplingPermit(): EvidencePermit
-    {
-        return $this->evidencePermits()->sampling($this)->newestConsumedFirst()->firstOrFail();
-    }
-
-    /**
      * The proposal revision that replies to this revision of the request, none when no proposal replies to it.
      *
      * @return Option<RuleProposalRevision>
@@ -446,6 +438,16 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
     public function evidencePermits(): HasMany
     {
         return $this->hasMany(EvidencePermit::class, 'shell_request_id');
+    }
+
+    /**
+     * The permits of the samples that were taken, the newest first.
+     *
+     * @return HasMany<EvidencePermit, $this>
+     */
+    public function consumedSamplingPermitsNewestFirst(): HasMany
+    {
+        return $this->evidencePermits()->sampling($this)->newestConsumedFirst();
     }
 
     /**

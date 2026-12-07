@@ -32,7 +32,9 @@ final readonly class ProfileRepository implements ProfileRepositoryContract, Pro
 
     public function snapshotFor(ProfileKey $key): ProfileSnapshot
     {
-        $profileRevision = $this->admitted($key)->revision();
+        $profile = $this->admitted($key);
+        $profile->assertHasRevision();
+        $profileRevision = $profile->currentRevision;
 
         return $profileRevision->snapshot($key);
     }
@@ -53,7 +55,7 @@ final readonly class ProfileRepository implements ProfileRepositoryContract, Pro
     {
         $profile = $this->admitted($key);
 
-        $profileRevision = $profile->revisionNumbered($revision);
+        $profileRevision = $profile->revisions()->atRevision($revision)->firstOrFail();
 
         return $profileRevision->snapshot($key);
     }
@@ -70,7 +72,7 @@ final readonly class ProfileRepository implements ProfileRepositoryContract, Pro
     {
         $profile = $this->profile->withScope(new ProfileKeyScope($key))->one()->resolve();
 
-        return $profile->revisionNumbered($revision);
+        return $profile->revisions()->atRevision($revision)->firstOrFail();
     }
 
     /**

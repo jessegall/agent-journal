@@ -10,6 +10,7 @@ use App\Records\Contracts\Numbered;
 use App\Records\Models\NumberGroup;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Events\SkillsChanged;
+use App\Skills\Exceptions\SkillMissing;
 use App\Skills\Exceptions\SkillOwnerRequired;
 use App\Skills\Exceptions\SkillRetired;
 use App\Skills\Exceptions\SkillRevisionConflict;
@@ -126,22 +127,6 @@ final class Skill extends JournalModel implements Numbered, RootModel
     }
 
     /**
-     * The revision the skill is delivered from now.
-     */
-    public function revision(): SkillRevision
-    {
-        return $this->currentRevision()->firstOrFail();
-    }
-
-    /**
-     * The skill's revision with this number.
-     */
-    public function revisionNumbered(int $number): SkillRevision
-    {
-        return $this->revisions()->atRevision($number)->firstOrFail();
-    }
-
-    /**
      * The newest revisions, newest first, at most this many.
      *
      * @return Collection<int, SkillRevision>
@@ -190,6 +175,20 @@ final class Skill extends JournalModel implements Numbered, RootModel
     }
 
     // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a skill that has no revision yet.
+     *
+     * @phpstan-assert !null $this->currentRevision
+     *
+     * @throws SkillMissing
+     */
+    public function assertHasRevision(): void
+    {
+        if ($this->currentRevision === null) {
+            throw SkillMissing::for($this->skill_key);
+        }
+    }
 
     /**
      * Refuses a write to a retired skill, or one made against a revision that is no longer current.

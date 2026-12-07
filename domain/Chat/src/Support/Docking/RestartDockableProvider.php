@@ -48,7 +48,7 @@ final readonly class RestartDockableProvider implements DockableProvider
 
         $agent = AgentResolver::holdingRestart($id)->optional()->resolve()->getOrThrow($unavailable);
 
-        return $agent->restart($id);
+        return $agent->restarts()->findOrFail($id);
     }
 
     /**

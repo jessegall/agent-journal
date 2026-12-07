@@ -66,7 +66,8 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
             RecordUnavailable::throwing()->forActor($read->record),
         );
 
-        $bytes = $document->currentBodyBytes();
+        $revisionBody = $document->currentRevision->body;
+        $bytes = strlen($revisionBody);
 
         if ($bytes > MarkdownText::BODY_BYTES) {
             throw ContentTooLarge::field("body of doc {$document->number}", '1 MiB');
@@ -75,7 +76,6 @@ final readonly class DocumentShareProvider implements ShareRecordProvider
         $budget->chargeText($bytes);
 
         $card = $document->share_card;
-        $revisionBody = $document->currentBody();
 
         return new SharedContent(
             $card,

@@ -60,7 +60,7 @@ final readonly class LiveReader
 
         $reader->createReaderPosition($segment, PositionPurpose::Live, new ReaderCheckpoint());
 
-        $position = $segment->positionFor($reader, PositionPurpose::Live);
+        $position = $segment->positionFor($reader, PositionPurpose::Live)->sole();
 
         if ($position->hasFailed()) {
             return $position->interpretation->value;

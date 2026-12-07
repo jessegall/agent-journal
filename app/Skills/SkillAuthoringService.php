@@ -215,7 +215,8 @@ final readonly class SkillAuthoringService
      */
     public function statusLines(Skill $skill): array
     {
-        $current = $skill->revision();
+        $skill->assertHasRevision();
+        $current = $skill->currentRevision;
 
         return [
             'Source: stored',
@@ -231,7 +232,8 @@ final readonly class SkillAuthoringService
      */
     public function currentDraft(Skill $skill): SkillDraft
     {
-        $current = $skill->revision();
+        $skill->assertHasRevision();
+        $current = $skill->currentRevision;
 
         return $current->draft;
     }
@@ -241,7 +243,7 @@ final readonly class SkillAuthoringService
      */
     public function revisionView(Skill $skill, int $number): SkillRevisionView
     {
-        $revision = $skill->revisionNumbered($number);
+        $revision = $skill->revisions()->atRevision($number)->firstOrFail();
 
         return SkillRevisionView::from([
             'revision' => $revision->revision,

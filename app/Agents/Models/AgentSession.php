@@ -474,16 +474,6 @@ final class AgentSession extends JournalModel implements RootModel
         return $this->hasOne(SessionPolicy::class, 'session_id');
     }
 
-    /**
-     * The session's frozen policy.
-     *
-     * @throws StartRefused when the session started before its policy was frozen
-     */
-    public function frozenPolicy(): SessionPolicy
-    {
-        return Option::fromValue($this->policy)->getOrThrow(StartRefused::withoutFrozenPolicy($this->id));
-    }
-
     public function hasFrozenPolicy(): bool
     {
         return $this->policy()->exists();
@@ -545,6 +535,22 @@ final class AgentSession extends JournalModel implements RootModel
     public function agent(): BelongsTo
     {
         return $this->belongsTo(Agent::class);
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a session that started before its policy was frozen.
+     *
+     * @phpstan-assert !null $this->policy
+     *
+     * @throws StartRefused
+     */
+    public function assertPolicyFrozen(): void
+    {
+        if ($this->policy === null) {
+            throw StartRefused::withoutFrozenPolicy($this->id);
+        }
     }
 
     // ----------[ Internals ]----------

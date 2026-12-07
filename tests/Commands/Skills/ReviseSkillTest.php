@@ -68,7 +68,7 @@ final class ReviseSkillTest extends TestCase
         $this->assertTrue($revised->isPublicationPending);
         $this->assertSame(
             'First.',
-            Skill::query()->whereKey($created->skillId)->firstOrFail()->revisionNumbered(1)->sections[0]->content,
+            Skill::query()->whereKey($created->skillId)->firstOrFail()->revisions()->atRevision(1)->firstOrFail()->sections[0]->content,
         );
     }
 

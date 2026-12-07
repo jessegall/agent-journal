@@ -98,7 +98,7 @@ final class CommandTypesCommand extends Command
      */
     private static function leavingTypeOf(string $type): string
     {
-        if (is_subclass_of($type, Model::class)) {
+        if (Reflector::extendsType($type, Model::class)) {
             return RecordIdentity::class;
         }
 

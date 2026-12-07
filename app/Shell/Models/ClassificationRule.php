@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property string $id
@@ -129,14 +130,6 @@ final class ClassificationRule extends JournalModel implements ProjectOwned, Roo
     }
 
     // ----------[ Getters ]----------
-
-    /**
-     * The rule's approved revision with this number.
-     */
-    public function revisionNumbered(int $number): RuleRevision
-    {
-        return $this->project->ruleRevisions()->ofRule($this->scope, $this->rule_id)->withRevision($number)->firstOrFail();
-    }
 
     /**
      * The row as its one Resource, the value it is sent out as.
@@ -264,5 +257,15 @@ final class ClassificationRule extends JournalModel implements ProjectOwned, Roo
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
+    }
+
+    /**
+     * The rule's approved revision with this number.
+     *
+     * @return HasMany<RuleRevision, Project>
+     */
+    public function revisionNumbered(int $number): HasMany
+    {
+        return $this->project->ruleRevisions()->ofRule($this->scope, $this->rule_id)->withRevision($number);
     }
 }

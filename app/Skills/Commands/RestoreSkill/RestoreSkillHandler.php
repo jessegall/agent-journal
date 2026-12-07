@@ -41,7 +41,7 @@ final readonly class RestoreSkillHandler implements CommandHandler
         $revision = $skill->currentRevision()->firstOrFail();
         $skill->assertWritableAt($revision, $command->expectedRevision);
 
-        $earlier = $skill->revisionNumbered($command->revision);
+        $earlier = $skill->revisions()->atRevision($command->revision)->firstOrFail();
 
         $condition = $this->writes->checkedCondition($skill->key, $earlier->draft);
 

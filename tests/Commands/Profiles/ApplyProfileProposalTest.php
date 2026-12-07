@@ -85,6 +85,6 @@ final class ApplyProfileProposalTest extends TestCase
     {
         $profile = ProfileResolver::byKey($key)->one()->resolve();
 
-        return $profile->revision()->authorization;
+        return $profile->currentRevision->authorization;
     }
 }

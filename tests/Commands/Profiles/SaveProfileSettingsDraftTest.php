@@ -24,7 +24,7 @@ final class SaveProfileSettingsDraftTest extends TestCase
     {
         $this->journal->owner()->installProfiles();
         $key = ProfileKey::fromString('agent');
-        $active = ProfileResolver::byKey($key)->one()->resolve()->revision()->revision;
+        $active = ProfileResolver::byKey($key)->one()->resolve()->currentRevision->revision;
         $settings = new ProfileSettingsData('Writer', '', new ProfileDriverDefaultSet(), [], []);
 
         $command = new SaveProfileSettingsDraftCommand(

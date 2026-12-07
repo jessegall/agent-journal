@@ -125,24 +125,6 @@ final class Profile extends JournalModel implements RootModel
     // ----------[ Getters ]----------
 
     /**
-     * The revision the profile runs on now.
-     *
-     * @throws ProfileMissing when the profile has no revision yet
-     */
-    public function revision(): ProfileRevision
-    {
-        return Option::fromValue($this->currentRevision)->getOrThrow(ProfileMissing::for($this->key));
-    }
-
-    /**
-     * The profile's revision with this number, retired or not.
-     */
-    public function revisionNumbered(int $number): ProfileRevision
-    {
-        return $this->revisions()->atRevision($number)->firstOrFail();
-    }
-
-    /**
      * The access the profile gives each skill it sets one for, by skill key; a skill not listed has the usual access.
      *
      * @return array<string, SkillAccess>
@@ -206,6 +188,22 @@ final class Profile extends JournalModel implements RootModel
     public function currentRevision(): BelongsTo
     {
         return $this->belongsTo(ProfileRevision::class, 'current_revision_id');
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a profile that has no revision yet.
+     *
+     * @phpstan-assert !null $this->currentRevision
+     *
+     * @throws ProfileMissing
+     */
+    public function assertHasRevision(): void
+    {
+        if ($this->currentRevision === null) {
+            throw ProfileMissing::for($this->key);
+        }
     }
 
     // ----------[ Scopes ]----------

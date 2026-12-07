@@ -14,6 +14,7 @@ use App\Bus\Results\ResultWork;
 use App\States\Contracts\Events\Event;
 use App\States\Engine\Enums\ListenerLane;
 use App\Support\ActiveEventUnitRegistry;
+use App\Support\Reflection\Reflector;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverContextStack;
 use App\Support\Resolver\ResolverFactory;
@@ -120,7 +121,7 @@ final readonly class TransactionListenerRunner
      */
     private function readersOf(string $class, ResolverContext $context): array
     {
-        if (class_exists($class)) {
+        if (Reflector::isExistingClass($class)) {
             return ResolverFactory::readersFor($class, $context);
         }
 

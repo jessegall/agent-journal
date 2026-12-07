@@ -161,7 +161,7 @@ final class JournalModelRelationApiTest extends TestCase
         $imports = implode('', $lines);
         $found = preg_match('/^use ([\w\\\\]+\\\\'.$call[1].');/m', $imports, $import) === 1;
 
-        return $found && method_exists($import[1], $call[2]) ? '' : "calls {$call[1]}::{$call[2]}, which does not exist";
+        return $found && self::hasMethod($import[1], $call[2]) ? '' : "calls {$call[1]}::{$call[2]}, which does not exist";
     }
 
     /**
@@ -229,5 +229,10 @@ final class JournalModelRelationApiTest extends TestCase
     private static function isGenerated(ReflectedMethod $method): bool
     {
         return $method->isPublic() && str_contains($method->fileName()->getOrElse(''), '/Models/Concerns/Api/');
+    }
+
+    private static function hasMethod(string $class, string $method): bool
+    {
+        return Reflector::isExistingClass($class) && Reflector::of($class)->hasMethod($method);
     }
 }

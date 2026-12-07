@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Skills;
 
-use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use App\Skills\ConditionTree;
 use App\Skills\Models\Skill;
 use App\Skills\Models\SkillRevision;
 use App\Skills\StoredSkill;
 use App\Support\Resolver\AbstractResolver;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
 /**
@@ -45,11 +45,18 @@ final class StoredSkillsOfSkillsResolver extends AbstractResolver
         EloquentCollection::make($this->skills->all())->load('currentRevision');
         $revised = $this->skills->filter(static fn (Skill $skill) => $skill->currentRevision !== null);
 
-        return $revised->map(fn (Skill $skill) => $this->storedSkillOf($skill, $skill->revision()))->values();
+        return $revised->map(fn (Skill $skill) => $this->storedSkillOf($skill, self::currentRevisionOf($skill)))->values();
     }
 
     private function storedSkillOf(Skill $skill, SkillRevision $revision): StoredSkill
     {
         return new StoredSkill($skill->key, $revision, $revision->conditionThrough($this->conditions));
+    }
+
+    private static function currentRevisionOf(Skill $skill): SkillRevision
+    {
+        $skill->assertHasRevision();
+
+        return $skill->currentRevision;
     }
 }

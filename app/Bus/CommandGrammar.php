@@ -151,7 +151,7 @@ final readonly class CommandGrammar
 
         $name = $type->name();
 
-        return is_subclass_of($name, Model::class) && is_subclass_of($name, Identifiable::class);
+        return Reflector::extendsType($name, Model::class) && Reflector::extendsType($name, Identifiable::class);
     }
 
     /**

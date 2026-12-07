@@ -85,7 +85,8 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
     private function amend(ProfileSettingsAmendment $amendment, ActorReference $author): ProfileActivation
     {
         $profile = $this->profile->withScope(new ProfileKeyScope($amendment->profile))->locked()->one()->resolve();
-        $revision = $profile->revision();
+        $profile->assertHasRevision();
+        $revision = $profile->currentRevision;
         $active = $revision->snapshot($amendment->profile);
 
         if ($profile->isRetired() || $active->revision !== $amendment->expectedRevision) {
@@ -146,7 +147,8 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
     private function keptAsItIs(ProfileDefinition $definition, ScriptDiff $diff): ActivatedProfile
     {
         $profile = $this->profile->withScope(new ProfileKeyScope($definition->key))->one()->resolve();
-        $current = $profile->revision();
+        $profile->assertHasRevision();
+        $current = $profile->currentRevision;
 
         return new ActivatedProfile($definition->key, $current->revision, ProfileChangeType::Unchanged, $diff);
     }

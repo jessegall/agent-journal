@@ -411,14 +411,6 @@ final class Agent extends JournalModel implements
     }
 
     /**
-     * The agent's restart with this id.
-     */
-    public function restart(string $id): AgentRestart
-    {
-        return $this->restarts()->findOrFail($id);
-    }
-
-    /**
      * The projects the agent works in, each in its mode.
      *
      * @return HasMany<AgentProject, $this>

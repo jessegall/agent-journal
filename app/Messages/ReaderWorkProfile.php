@@ -61,7 +61,7 @@ final class ReaderWorkProfile
 
         $profile = $this->profile->byKey($session->profile_key)->one()->resolve();
 
-        return $profile->revisionNumbered($session->profile_revision)->message_work
+        return $profile->revisions()->atRevision($session->profile_revision)->firstOrFail()->message_work
             ?? ReaderAction::Participate;
     }
 }

@@ -108,7 +108,7 @@ final readonly class SegmentAssessor
     private function rewindReader(SegmentRun $segment, ApprovedPair $pair, ReaderCheckpoint $checkpoint): void
     {
         $segment->createReaderPosition($pair->reader, PositionPurpose::Replay, $checkpoint);
-        $readerPosition = $segment->positionFor($pair->reader, PositionPurpose::Replay);
+        $readerPosition = $segment->positionFor($pair->reader, PositionPurpose::Replay)->sole();
         $readerPosition->rewindTo($checkpoint);
     }
 

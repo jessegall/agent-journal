@@ -288,7 +288,7 @@ final readonly class DocumentRepository implements DocumentResolverContract
      */
     private static function closeCardsOf(string $documentId): array
     {
-        $closes = DocumentResolver::one($documentId)->resolve()->closesLastFirst();
+        $closes = DocumentResolver::one($documentId)->resolve()->closesLastFirst;
 
         return [...$closes->map(static fn (DocumentClose $close) => $close->card)];
     }

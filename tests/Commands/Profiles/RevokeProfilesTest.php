@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Profiles;
 
-use App\Resolvers\Profiles\ProfileResolver;
 use App\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
 use App\Profiles\Models\ProfileRevisionRetirement;
 use App\Profiles\ProfileKey;
+use App\Resolvers\Profiles\ProfileResolver;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -25,7 +25,7 @@ final class RevokeProfilesTest extends TestCase
     {
         $key = ProfileKey::fromString('agent');
         $this->journal->owner()->installProfiles();
-        $current = $this->journal->profileCalled($key)->revision()->revision;
+        $current = $this->journal->profileCalled($key)->currentRevision->revision;
 
         $this->journal->asOwner(new RevokeProfilesCommand([$key]));
 

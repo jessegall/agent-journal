@@ -54,10 +54,12 @@ final class ProfileShowCommand extends Command
     private function revision(Profile $profile): ProfileRevision
     {
         if ($this->option('revision') === null) {
-            return $profile->revision();
+            $profile->assertHasRevision();
+
+            return $profile->currentRevision;
         }
 
-        return $profile->revisionNumbered((int) $this->option('revision'));
+        return $profile->revisions()->atRevision((int) $this->option('revision'))->firstOrFail();
     }
 
     private function printDetails(Profile $profile, ProfileRevision $revision): void

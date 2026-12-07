@@ -385,19 +385,21 @@ final class SegmentRun extends JournalModel implements RootModel
     }
 
     /**
-     * The reader's position on the segment for this purpose.
-     */
-    public function positionFor(ReaderRevision $revision, PositionPurpose $purpose): ReaderPosition
-    {
-        return $this->positions()->forPurpose($this, $revision, $purpose)->sole();
-    }
-
-    /**
      * @return HasMany<ReaderPosition, $this>
      */
     public function positions(): HasMany
     {
         return $this->hasMany(ReaderPosition::class);
+    }
+
+    /**
+     * The reader's position on the segment for this purpose.
+     *
+     * @return HasMany<ReaderPosition, $this>
+     */
+    public function positionFor(ReaderRevision $revision, PositionPurpose $purpose): HasMany
+    {
+        return $this->positions()->forPurpose($this, $revision, $purpose);
     }
 
     /**

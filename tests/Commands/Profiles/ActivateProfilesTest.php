@@ -39,7 +39,7 @@ final class ActivateProfilesTest extends TestCase
 
         $scribe = ProfileResolver::byKey(ProfileKey::fromString('scribe'))->one()->resolve();
         $this->assertNotSame('', $activation->configurationDigest);
-        $this->assertSame(1, $scribe->revision()->revision);
+        $this->assertSame(1, $scribe->currentRevision->revision);
     }
 
     public function test_a_proposal_with_a_refused_profile_changes_nothing(): void
