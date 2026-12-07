@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Fixtures;
 
-use Domain\Chat\Models\Chat;
 use App\Actors\ActorReference;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use App\Inboxes\Models\InboxMemberSet;
 use App\Messages\Models\Message;
 use Domain\Chat\Commands\PinMessage\PinMessageCommand;
+use Domain\Chat\Models\Chat;
 use Domain\Chat\Models\MessagePin;
 use PHPUnit\Framework\Assert;
 use Tests\Support\Seeding\TestJournal;

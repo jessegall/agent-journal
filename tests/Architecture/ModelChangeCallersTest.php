@@ -27,7 +27,7 @@ final class ModelChangeCallersTest extends TestCase
         ], new ModelChangeCallerCheck([base_path(self::FIXTURES)])->findings());
     }
 
-    public function test_only_handlers_and_models_change_rows(): void
+    public function test_only_handlers_and_models_change_records(): void
     {
         $findings = new ModelChangeCallerCheck([app_path(), ...DomainFileReader::domainCode()])->findings();
 

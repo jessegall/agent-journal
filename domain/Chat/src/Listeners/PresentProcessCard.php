@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Listeners;
 
 use App\Bus\Attributes\Listeners\InCommandTransaction;
-use App\Bus\Contracts\Events\Listener;
+use App\Bus\Contracts\TransactionResultListener;
 use App\Processes\Events\ProcessRunAdmitted;
 use App\Processes\Events\ProcessRunHeartbeatRecorded;
 use App\Processes\Events\ProcessRunLost;
@@ -15,14 +15,16 @@ use App\Processes\Events\RunOutcomeRecorded;
 use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
+use Domain\Chat\Commands\OpenProcessCard\OpenProcessCardCommand;
+use Domain\Chat\Commands\PresentProcessCard\PresentProcessCardCommand;
 use Domain\Chat\Enums\RunPresentation;
 use Domain\Chat\Models\ProcessCard;
 use Domain\Chat\Resolvers\ProcessCardResolver;
+use Generator;
 use PhpOption\Option;
 
 // ----------[ Scopes ]----------
@@ -33,7 +35,7 @@ use PhpOption\Option;
 
 #[InCommandTransaction]
 
-final readonly class PresentProcessCard implements Listener
+final readonly class PresentProcessCard implements TransactionResultListener
 {
     public const int QUICK_RUN_SECONDS_LIMIT = 10;
 
@@ -45,7 +47,7 @@ final readonly class PresentProcessCard implements Listener
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind('runId'), Lock]
+        #[Optional, Bind('runId')]
         private ProcessCardResolver $card,
 
         #[Bind]
@@ -53,79 +55,78 @@ final readonly class PresentProcessCard implements Listener
 
     ) {}
 
-    public function handle(ProcessRunAdmitted $event): void
+    public function handle(ProcessRunAdmitted $event): OpenProcessCardCommand
     {
-        ProcessCard::create($event->runId, $event->inboxAddress);
+        return new OpenProcessCardCommand($event->runId, $event->inboxAddress);
     }
 
-    public function handleWatched(ProcessRunWatched $event): void
+    /**
+     * @return Generator<int, PresentProcessCardCommand, mixed, void>
+     */
+    public function handleWatched(ProcessRunWatched $event): Generator
     {
-        $this->present(RunPresentation::Starting);
-    }
-
-    public function handleSpawn(ProcessRunSpawned $event): void
-    {
-        $this->presentIfShown(RunPresentation::Running);
-    }
-
-    public function handleHeartbeat(ProcessRunHeartbeatRecorded $event): void
-    {
-        $foundCard = $this->card->resolve();
-
-        if ($foundCard->isEmpty()) {
-            return;
+        if ($this->card->exists()) {
+            yield new PresentProcessCardCommand($event->runId, RunPresentation::Starting);
         }
-
-        $card = $foundCard->get();
-
-        if ($card->hasShown()) {
-            return;
-        }
-
-        $this->presentRunningProcess($card);
     }
 
-    public function handleLost(ProcessRunLost $event): void
+    /**
+     * @return Generator<int, PresentProcessCardCommand, mixed, void>
+     */
+    public function handleSpawn(ProcessRunSpawned $event): Generator
     {
-        $this->presentIfShown(RunPresentation::Lost);
+        if ($this->isShown()) {
+            yield new PresentProcessCardCommand($event->runId, RunPresentation::Running);
+        }
     }
 
-    public function handleOutcome(RunOutcomeRecorded $event): void
+    /**
+     * A run still unseen shows once it has run past the quick-run limit.
+     *
+     * @return Generator<int, PresentProcessCardCommand, mixed, void>
+     */
+    public function handleHeartbeat(ProcessRunHeartbeatRecorded $event): Generator
+    {
+        $isHidden = $this->card->exists() && ! $this->isShown();
+        $visibleAt = $this->run->resolve()->started_at?->addSeconds(self::QUICK_RUN_SECONDS_LIMIT);
+
+        $isDue = $isHidden && $this->isVisibleNow($visibleAt);
+
+        if ($isDue) {
+            yield new PresentProcessCardCommand($event->runId, RunPresentation::Running);
+        }
+    }
+
+    /**
+     * @return Generator<int, PresentProcessCardCommand, mixed, void>
+     */
+    public function handleLost(ProcessRunLost $event): Generator
+    {
+        if ($this->isShown()) {
+            yield new PresentProcessCardCommand($event->runId, RunPresentation::Lost);
+        }
+    }
+
+    /**
+     * @return Generator<int, PresentProcessCardCommand, mixed, void>
+     */
+    public function handleOutcome(RunOutcomeRecorded $event): Generator
     {
         $next = RunPresentation::ofResult($event->result);
-        $this->presentIfShown($next);
-    }
 
-    private function present(RunPresentation $next): void
-    {
-        $found = $this->card->resolve();
-
-        if ($found->isDefined()) {
-            $card = $found->get();
-            $this->presentRun($card, $next);
+        if ($this->isShown()) {
+            yield new PresentProcessCardCommand($event->runId, $next);
         }
     }
 
-    private function presentIfShown(RunPresentation $next): void
+    private function isShown(): bool
     {
-        $card = $this->card->resolve();
-        $shown = $card->filter(static fn (ProcessCard $found) => $found->hasShown());
-        $shown->forAll(fn (ProcessCard $found) => $this->presentRun($found, $next));
+        return $this->card->resolve()->filter(self::hasShown(...))->isDefined();
     }
 
-    private function presentRun(ProcessCard $card, RunPresentation $next): void
+    private static function hasShown(ProcessCard $card): bool
     {
-        $card->present($this->run->resolve(), $next);
-    }
-
-    private function presentRunningProcess(ProcessCard $card): void
-    {
-        $run = $this->run->resolve();
-        $visibleAt = $run->started_at?->addSeconds(self::QUICK_RUN_SECONDS_LIMIT);
-
-        if ($this->isVisibleNow($visibleAt)) {
-            $card->present($run, RunPresentation::Running);
-        }
+        return $card->hasShown();
     }
 
     /** @phpstan-assert-if-true !=null $visibleAt */

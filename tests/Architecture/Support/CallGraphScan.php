@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Bus\Contracts\CommandHandler;
+use App\Models\Support\Concerns\IsReadOnly;
 use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use PhpParser\Node;
@@ -37,7 +38,7 @@ final readonly class CallGraphScan implements FileScan
      */
     public function key(): string
     {
-        return 'call-graph-4-'.ModelFileList::digest();
+        return 'call-graph-5-'.ModelFileList::digest();
     }
 
     /**
@@ -167,11 +168,13 @@ final readonly class CallGraphScan implements FileScan
     }
 
     /**
-     * Whether a public method of a model writes its own rows, itself or through a private method of its class.
+     * Whether a public method of a model writes its own rows, itself or through a private method of its class; a
+     * read-only model, a view over another model's table, writes none.
      */
     private static function isChange(string $class, Stmt\ClassMethod $method, ParsedFile $file): bool
     {
-        $isModel = class_exists($class) && is_subclass_of($class, Model::class);
+        $isModel = class_exists($class) && is_subclass_of($class, Model::class)
+            && ! in_array(IsReadOnly::class, class_uses_recursive($class), true);
 
         if (! $isModel || ! $method->isPublic()) {
             return false;

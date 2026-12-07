@@ -7,7 +7,6 @@ namespace Tests\Architecture;
 use App\Models\Support\Contracts\RootModel;
 use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
-use ReflectionMethod;
 use Tests\Architecture\Support\StaticModelCallScan;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
@@ -104,15 +103,15 @@ final class ChildConstructorsTest extends TestCase
             return true;
         }
 
-        if (! method_exists($class, $method)) {
+        if (! Reflector::of($class)->hasMethod($method)) {
             return false;
         }
 
-        $reflected = new ReflectionMethod($class, $method);
-        $isDeclaredInApp = ! str_starts_with($reflected->getDeclaringClass()->getName(), 'Illuminate\\');
-        $lines = file((string) $reflected->getFileName()) ?: [];
-        $start = (int) $reflected->getStartLine();
-        $length = (int) $reflected->getEndLine() - $start;
+        $reflected = Reflector::of($class)->method($method);
+        $isDeclaredInApp = ! str_starts_with($reflected->declaringClass()->name(), 'Illuminate\\');
+        $lines = file($reflected->fileName()->getOrElse('')) ?: [];
+        $start = $reflected->startLine();
+        $length = $reflected->endLine() - $start;
         $body = implode('', array_slice($lines, $start, $length));
 
         return $reflected->isStatic() && $isDeclaredInApp && preg_match('/new (self|static)\b/', $body) === 1;

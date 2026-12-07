@@ -66,7 +66,7 @@ final class ModelChangeCallerCheck
         $findings = [];
 
         foreach ($this->edges as $edge) {
-            if ($this->isChange($edge['to']) && ! self::mayChange(self::classOf($edge['from']))) {
+            if ($this->isChange($edge['to']) && ! self::isAllowedToChange(self::classOf($edge['from']))) {
                 $findings[] = "{$edge['from']} calls ".self::shortNameOf($edge['to']);
             }
         }
@@ -122,13 +122,13 @@ final class ModelChangeCallerCheck
             return false;
         }
 
-        $isEloquent = is_a($class, Model::class, true) || is_a($class, Builder::class, true)
-            || is_a($class, QueryBuilder::class, true);
+        $isEloquent = Reflector::matchesType($class, Model::class) || Reflector::matchesType($class, Builder::class)
+            || Reflector::matchesType($class, QueryBuilder::class);
 
         return $isEloquent && in_array(self::nameOf($method), self::ELOQUENT_WRITES, true);
     }
 
-    private static function mayChange(string $class): bool
+    private static function isAllowedToChange(string $class): bool
     {
         foreach (self::MACHINERY as $prefix) {
             if (str_starts_with($class, $prefix)) {
@@ -159,8 +159,8 @@ final class ModelChangeCallerCheck
 
     private static function shortNameOf(string $method): string
     {
-        $parts = explode('\\', $method);
+        $names = explode('\\', $method);
 
-        return end($parts);
+        return end($names);
     }
 }
