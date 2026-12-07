@@ -10,7 +10,6 @@ use App\Projects\Models\ProjectExportAttempt;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecordSelection;
 use Exception;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -27,7 +26,6 @@ use PhpOption\Option;
  * @method ProjectExportAttemptResolver option(string $id)
  * @method ProjectExportAttemptResolver collection(string ...$ids)
  * @method ProjectExportAttemptResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection openForActor()
  * @method ProjectExportAttemptResolver isWaitingFor(string $codeDigest)
  * @method ProjectExportAttemptResolver folderReportStatus(string $codeDigest)
  * @method ProjectExportAttemptResolver liveForActor()
@@ -48,16 +46,6 @@ class ProjectExportAttemptResolver extends ModelResolver
     protected static function missing(string $id): Exception
     {
         return ProjectFolderRefused::attemptEnded();
-    }
-
-    /**
-     * The acting owner's requests that still wait, which a new request replaces.
-     *
-     * @return ScopedRecordSelection<ProjectExportAttempt>
-     */
-    protected static function scopeOpenForActor(): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->open()->limit(50));
     }
 
     /**

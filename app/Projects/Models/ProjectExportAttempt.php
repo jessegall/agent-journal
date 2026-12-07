@@ -56,6 +56,11 @@ final class ProjectExportAttempt extends JournalModel implements RootModel
      */
     public const int MINUTE_LIMIT = 10;
 
+    /**
+     * The most open requests of an actor that a new request cancels at once.
+     */
+    public const int OPEN_LIMIT = 50;
+
     protected function casts(): array
     {
         return [
@@ -286,6 +291,17 @@ final class ProjectExportAttempt extends JournalModel implements RootModel
     protected function waitingOnCodeOfAnyActor(Builder $query, string $digest): void
     {
         $query->acrossActors()->waitingOn($digest);
+    }
+
+    /**
+     * The open requests a new request cancels, at most as many as it cancels at once.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function openBatch(Builder $query): void
+    {
+        $query->open()->limit(self::OPEN_LIMIT);
     }
 
     /**

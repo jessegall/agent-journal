@@ -29,7 +29,6 @@ use PhpOption\Option;
  * @method ScopedRecordSelection withKey(string $key)
  * @method ProjectResolver localWhenMade()
  * @method ProjectResolver labelsFor(list $ids)
- * @method ProjectResolver existsWithKey(string $key)
  */
 class ProjectResolver extends ModelResolver
 {
@@ -129,23 +128,5 @@ class ProjectResolver extends ModelResolver
     private static function readLabelsFor(JournalBuilder $query, array $ids): array
     {
         return $query->whereKey($ids)->limit(max(count($ids), 1))->pluck('label', 'id')->all();
-    }
-
-    /**
-     * Whether a project with this key exists.
-     *
-     * @return ProjectResolver<bool>
-     */
-    protected static function scopeExistsWithKey(string $key): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readExistsWithKey($query, $key));
-    }
-
-    /**
-     * @param  JournalBuilder<Project>  $query
-     */
-    private static function readExistsWithKey(JournalBuilder $query, string $key): bool
-    {
-        return $query->withKey($key)->exists();
     }
 }

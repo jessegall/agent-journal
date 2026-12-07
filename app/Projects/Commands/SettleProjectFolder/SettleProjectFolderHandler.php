@@ -7,6 +7,7 @@ namespace App\Projects\Commands\SettleProjectFolder;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Models\ProjectFolder;
 use App\Resolvers\Projects\ProjectFolderResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 
 final readonly class SettleProjectFolderHandler implements CommandHandler
@@ -18,7 +19,7 @@ final readonly class SettleProjectFolderHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Bind('receipt.folderId'), Lock]
         private ProjectFolderResolver $folder,
 
     ) {}
@@ -26,7 +27,7 @@ final readonly class SettleProjectFolderHandler implements CommandHandler
     public function handle(SettleProjectFolderCommand $command): void
     {
         $receipt = $command->receipt;
-        $folder = $this->folder->one($receipt->folderId)->resolve();
+        $folder = $this->folder->resolve();
 
         if ($receipt->identity === null || ! $receipt->capabilities->allowsDirectRead) {
             $folder->fail($receipt->operationId, $receipt->generation, $receipt->diagnostic ?? 'direct_read_refused');
