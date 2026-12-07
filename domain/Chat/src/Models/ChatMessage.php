@@ -18,6 +18,7 @@ use Carbon\CarbonImmutable;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Chat\Events\ChatMessageChanged;
 use Domain\Chat\Resources\ChatMessageResource;
+use Domain\Questions\Dtos\QuestionNotificationKey;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -259,6 +260,28 @@ final class ChatMessage extends JournalModel implements RootModel
     protected function forSourceKey(Builder $query, string $sourceType, string $sourceId): void
     {
         $query->where('source_type', $sourceType)->where('source_id', $sourceId);
+    }
+
+    /**
+     * The entry that shows this message.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forMessage(Builder $query, string $messageId): void
+    {
+        $query->forSourceKey(Message::linkType(), $messageId);
+    }
+
+    /**
+     * The entry that shows this question.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forQuestion(Builder $query, string $questionId): void
+    {
+        $query->forSourceKey(QuestionNotificationKey::target(), $questionId);
     }
 
     /**
