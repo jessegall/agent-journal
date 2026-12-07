@@ -204,6 +204,17 @@ domain's resolvers, such as `Domain\Questions\Resolvers\Scopes\QuestionScope` an
 - A listener that runs inside the command's transaction is built with its event, so its scopes read the event the
   way a handler's scopes read its command.
 
+## No repository and no reading helper
+
+- A class that only reads records for others has no place: no repository, no catalogue, no eligibility class, no
+  reader service. Each read goes to one of these, in this order:
+  1. A record that belongs to one the class holds: a relation on the model (`$phase->tasks`).
+  2. A question a record can answer from its own row and loaded relations: a method on the model.
+  3. Records read by an id or a scope of what the method is handed: a resolver property.
+  4. Records read by values the class was handed: a resolver built for a selection, as below.
+  5. A change: the command that already makes it.
+- Behaviour that several models or commands share is a trait or a base class method, never a helper class.
+
 ## A class handed its values
 
 A class that gets its values as method arguments, such as a page list given an agent id and the words searched, or a
