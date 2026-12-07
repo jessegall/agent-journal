@@ -19,6 +19,7 @@ use App\Records\Contracts\Numbered;
 use App\Records\Models\AssignmentRecord;
 use App\Records\Models\NumberGroup;
 use App\Records\WorkCard;
+use App\Resolvers\Inboxes\InboxResolver;
 use App\States\Contracts\Work\Focusable;
 use App\Support\ActorNameRegistry;
 use App\Support\Assign\AssigneeIdentity;
@@ -274,6 +275,22 @@ final class Task extends JournalModel implements
         return $holder
             ->filterNot(static fn (AssigneeIdentity $identity): bool => $identity->type === Inbox::ASSIGNEE_TYPE)
             ->map(static fn (AssigneeIdentity $identity) => ActorReference::fromStored($identity->type, $identity->id));
+    }
+
+    /**
+     * The inbox the task is assigned to; none when nobody holds it or an actor holds it.
+     *
+     * @return Option<Inbox>
+     */
+    public function holdingInbox(): Option
+    {
+        $this->loadMissing('assignment');
+        $assignment = Option::fromValue($this->assignment);
+        $holder = $assignment->map(static fn (AssignmentRecord $record) => $record->toAssignment->holder());
+
+        return $holder
+            ->filter(static fn (AssigneeIdentity $identity): bool => $identity->type === Inbox::ASSIGNEE_TYPE)
+            ->map(static fn (AssigneeIdentity $identity) => InboxResolver::one($identity->id)->resolve());
     }
 
     /**

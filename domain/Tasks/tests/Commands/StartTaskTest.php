@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands;
 
+use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\ActorReference;
 use App\Agents\Exceptions\StackAlreadyClosed;
 use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentStackRecord;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\ListenerRegistry;
+use App\Records\Models\AssignmentRecord;
 use App\States\Contracts\StateBuilder;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -131,6 +133,19 @@ final class StartTaskTest extends TestCase
 
         $this->tasks->assertStarted('Draft', holderName: 'First')->withTask('Draft', fn (TestTask $task) => $task
             ->assertRunCount(1));
+    }
+
+    public function test_an_agent_outside_the_inbox_that_holds_the_task_is_refused(): void
+    {
+        $this->journal->sharedInbox('Owner', 'First');
+        $task = $this->tasks->taskCalled(self::OWNED_TASK);
+        $inbox = $this->journal->sharedInboxOf('Owner', 'First');
+        AssignmentRecord::create($task->assignmentIdentity(), $inbox->assigneeIdentity());
+
+        $this->journal->actAs('Second')->assertRefused(
+            ActorNotAllowed::class,
+            fn () => $this->journal->run(new StartTaskCommand($task->id)),
+        );
     }
 
     public function test_a_task_that_ended_is_not_started_again(): void
