@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Commands\OpenInbox;
 
+use App\Access\Contracts\JournalAdmission;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorRepository;
 use App\Actors\Enums\ActorAbility;
 use App\Actors\Exceptions\ActorUnavailable;
 use App\Bus\Contracts\CommandHandler;
-use App\Inboxes\Contracts\InboxEligibility;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Exceptions\InvalidInboxMemberGroup;
 use App\Inboxes\Models\Inbox;
@@ -47,7 +47,7 @@ final readonly class OpenInboxHandler implements CommandHandler
         // ----------[ Dependencies ]----------
 
         private ActorRepository $actors,
-        private InboxEligibility $eligibility,
+        private JournalAdmission $admission,
         private ServerClock $clock,
 
     ) {}
@@ -112,7 +112,7 @@ final readonly class OpenInboxHandler implements CommandHandler
      */
     private function assertAdmitted(ActorReference $member): void
     {
-        if (ActorAbility::UsesInboxInBrowser->isHeldBy($member) && ! $this->eligibility->isAdmitted($member)) {
+        if (ActorAbility::UsesInboxInBrowser->isHeldBy($member) && ! $this->admission->admitsToInboxes($member)) {
             throw InvalidInboxMemberGroup::unknownMember($member->text());
         }
     }

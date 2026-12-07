@@ -1,5 +1,4 @@
 [
-    "App\\Access\\InboxEligibility: caller-refused",
     "App\\Access\\Repositories\\Support\\AgentAuthority: access-checked",
     "App\\Access\\StateEvents\\StateEventScope: caller-refused",
     "App\\Accounts\\Eloquent\\AccountOwnerScope: access-checked",

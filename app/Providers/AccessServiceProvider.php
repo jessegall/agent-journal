@@ -12,7 +12,6 @@ use App\Access\Contracts\AuthorizerProviderRegistry;
 use App\Access\Contracts\JournalAdmission as JournalAdmissionContract;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Dtos\PolicyDefinition;
-use App\Access\InboxEligibility;
 use App\Access\InboxMemberRouteRegistry;
 use App\Access\JournalAdmission;
 use App\Access\Models\Passkey;
@@ -29,7 +28,6 @@ use App\Agents\Enums\AccessType;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignmentRegistration;
 use App\Http\Responses\SignOutResponse;
-use App\Inboxes\Contracts\InboxEligibility as InboxEligibilityContract;
 use App\Inboxes\Contracts\InboxMemberRouteRegistry as InboxMemberRoutesContract;
 use App\Messages\Contracts\AdmittedAudience as AdmittedRecipientsContract;
 use App\Resolvers\Access\UserResolver;
@@ -52,7 +50,6 @@ class AccessServiceProvider extends ServiceProvider
     {
         $this->app->bind(JournalAdmissionContract::class, JournalAdmission::class);
         $this->app->bind(AdmittedRecipientsContract::class, AdmittedAudience::class);
-        $this->app->bind(InboxEligibilityContract::class, InboxEligibility::class);
         $this->app->singleton(InboxMemberRoutesContract::class, InboxMemberRouteRegistry::class);
         $this->app->bind(LogoutResponse::class, SignOutResponse::class);
 

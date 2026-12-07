@@ -39,7 +39,7 @@ final readonly class PermissionCheckScan implements FileScan
 
     public const string CALLER_ASSERTED = 'caller-asserted';
 
-    private const string PERMISSION_ENUM = '/^(AccessType|\\w*Access|InboxPermission)$/';
+    private const string PERMISSION_ENUM = '/^(AccessType|\\w*Access)$/';
 
     private const string CHECK_METHOD = '/^(is|has|can|may|allows|authorize|grants|check|require|assert)/';
 
@@ -55,7 +55,7 @@ final readonly class PermissionCheckScan implements FileScan
 
     public function key(): string
     {
-        return 'permission-checks-4';
+        return 'permission-checks-5';
     }
 
     public function resultsIn(ParsedFile $file): array

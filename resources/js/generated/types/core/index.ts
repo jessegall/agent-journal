@@ -502,7 +502,6 @@ export type InboxMemberSetResource = {
 readonly memberKey: string,
 readonly inboxId: string,
 };
-export type InboxPermission = 'open_inboxes' | 'manage_members' | 'receive_invitations';
 export type InboxResource = {
 readonly id: string,
 readonly name: string | null,

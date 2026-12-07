@@ -19,6 +19,11 @@ interface JournalAdmission
     public function admits(Actor $actor): bool;
 
     /**
+     * Whether the actor is a user whose account is enabled, so it takes part in the inboxes it is in.
+     */
+    public function admitsToInboxes(Actor $actor): bool;
+
+    /**
      * Whether the actor is the configured owner; a journal with no owner yet has none.
      */
     public function isOwner(ActorReference $actor): bool;

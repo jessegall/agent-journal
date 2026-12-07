@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Http;
 
 use App\Access\Contracts\JournalAdmission;
-use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
-use App\Inboxes\Contracts\InboxEligibility;
 
 /**
  * The private channel of one user: only that signed-in user joins it, and only while Access lets them use the
@@ -17,7 +15,7 @@ final readonly class UserChannel
 {
     public const string PATTERN = 'journal.user.{userId}';
 
-    public function __construct(private JournalAdmission $admission, private InboxEligibility $inboxes) {}
+    public function __construct(private JournalAdmission $admission) {}
 
     public static function nameFor(string $userId): string
     {
@@ -27,6 +25,6 @@ final readonly class UserChannel
     public function join(Actor $user, string $userId): bool
     {
         return (string) $user->actorId() === $userId
-            && ($this->admission->admits($user) || $this->inboxes->isAdmitted(ActorReference::of($user)));
+            && ($this->admission->admits($user) || $this->admission->admitsToInboxes($user));
     }
 }

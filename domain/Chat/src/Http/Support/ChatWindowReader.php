@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Support;
 
+use App\Access\Contracts\JournalAdmission;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
@@ -11,10 +12,8 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRunningTool;
 use App\Http\Data\RunningCommandData;
 use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
-use App\Inboxes\Contracts\InboxEligibility;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Contracts\MessageParticipant;
-use App\Messages\Enums\InboxPermission;
 use App\Messages\Message\MessageParticipantSource;
 use App\Messages\Models\Message;
 use App\Resolvers\Actors\ActorNameResolver;
@@ -69,7 +68,7 @@ final readonly class ChatWindowReader
 
         private CurrentActor $actors,
         private DockPageReader $dock,
-        private InboxEligibility $eligibility,
+        private JournalAdmission $admission,
         private MessageParticipantSource $participants,
         private QuestionSummaryReader $questions,
 
@@ -400,7 +399,7 @@ final readonly class ChatWindowReader
      */
     private function capabilitiesOf(ActorReference $viewer, int $memberCount): ChatCapabilitiesData
     {
-        $edits = $this->eligibility->holds($viewer, InboxPermission::EditMembers);
+        $edits = $this->admission->isOwner($viewer);
 
         return ChatCapabilitiesData::from([
             'canAdd' => $edits,
