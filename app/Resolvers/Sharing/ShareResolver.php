@@ -31,7 +31,6 @@ use PhpOption\Option;
  * @method ShareResolver option(string $id)
  * @method ShareResolver collection(string ...$ids)
  * @method ShareResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection pastDeadline(int $most)
  * @method ScopedRecordSelection proposedWithId(string $id)
  * @method ScopedRecordSelection liveFor(RecordIdentity $root)
  * @method ScopedRecordSelection filteredNewestFirst(ShareListSelection $filters, int $records)
@@ -56,19 +55,6 @@ class ShareResolver extends ModelResolver
     public static function modelClass(): string
     {
         return Share::class;
-    }
-
-    /**
-     * The proposals and live shares whose deadline has passed but whose state has not caught up, oldest first and locked, at most the given number.
-     *
-     * @return ScopedRecordSelection<Share>
-     */
-    protected static function scopePastDeadline(int $most): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->pastDeadline()
-            ->oldestFirst()
-            ->limit($most));
     }
 
     /**

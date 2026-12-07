@@ -10,20 +10,29 @@ use App\Sharing\Models\Share;
 use App\Sharing\Support\ShareEnding;
 use App\Sharing\Support\ShareExpiry;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
+use Illuminate\Database\Eloquent\Collection;
 
+// ----------[ Scopes ]----------
+
+#[Scoped(Share::class, new PredicateScope('expiryBatch'))]
+
+/**
+ * Ends a batch of the shares past their deadline, and answers how many it ended and whether more wait.
+ */
 final readonly class ExpireSharesHandler extends SharingCommandHandler
 {
-    private const int MOST_PER_RUN = 100;
-
     /**
-     * @param  ShareResolver<Share>  $share
+     * @param  ShareResolver<Collection<int, Share>>  $due
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
-        private ShareResolver $share,
+        #[Resolve(Resolve::COLLECTION), Lock]
+        private ShareResolver $due,
 
         // ----------[ Dependencies ]----------
 
@@ -33,13 +42,13 @@ final readonly class ExpireSharesHandler extends SharingCommandHandler
 
     public function handle(ExpireSharesCommand $command): ShareExpiry
     {
-        $due = $this->share->pastDeadline(self::MOST_PER_RUN + 1)->many()->resolve()->values();
-        $batch = $due->take(self::MOST_PER_RUN);
+        $due = $this->due->resolve()->values();
+        $batch = $due->take(Share::EXPIRY_BATCH);
 
         foreach ($batch as $share) {
             $this->endings->expire($share);
         }
 
-        return new ShareExpiry(count($batch), count($due) > self::MOST_PER_RUN);
+        return new ShareExpiry(count($batch), count($due) > Share::EXPIRY_BATCH);
     }
 }

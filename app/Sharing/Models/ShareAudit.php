@@ -51,6 +51,11 @@ final class ShareAudit extends JournalModel implements RootModel
     private const int LIFECYCLE_DAYS = 365;
 
     /**
+     * The most audit rows one pruning run removes.
+     */
+    public const int PRUNE_BATCH = 100;
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -160,6 +165,18 @@ final class ShareAudit extends JournalModel implements RootModel
     protected function olderThanWhenNamed(Builder $query, string|null $after): void
     {
         $query->when($after, fn (Builder $older, string $id) => $older->olderThan($id));
+    }
+
+    /**
+     * The audit rows past their retention now, oldest first: one more than a pruning run removes, so it knows whether
+     * more wait.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function pruneBatch(Builder $query): void
+    {
+        $query->pastRetentionAt(CarbonImmutable::now())->oldestFirst()->limit(self::PRUNE_BATCH + 1);
     }
 
     /**

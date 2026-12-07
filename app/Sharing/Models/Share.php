@@ -104,6 +104,11 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
     public const int LIVE_LIMIT = 100;
 
     /**
+     * The most shares one expiry run ends.
+     */
+    public const int EXPIRY_BATCH = 100;
+
+    /**
      * The scope version of a grant's first approved member list; a proposal has none yet, at 0.
      */
     public const int FIRST_SCOPE_VERSION = 1;
@@ -597,6 +602,17 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
     protected function olderThan(Builder $query, string $id): void
     {
         $query->where('id', '<', $id);
+    }
+
+    /**
+     * The shares past their deadline, oldest first: one more than an expiry run ends, so it knows whether more wait.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function expiryBatch(Builder $query): void
+    {
+        $query->pastDeadline()->oldestFirst()->limit(self::EXPIRY_BATCH + 1);
     }
 
     /**

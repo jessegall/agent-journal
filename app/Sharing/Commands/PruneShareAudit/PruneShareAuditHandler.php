@@ -12,8 +12,15 @@ use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareAudit;
 use App\Sharing\Support\AuditPruning;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(ShareAudit::class, new PredicateScope('pruneBatch'))]
 
 /**
  * Locks the shares of the rows past retention by id, adds each share's removed reads, denials and life steps to its
@@ -22,25 +29,23 @@ use Illuminate\Support\Collection;
  */
 final readonly class PruneShareAuditHandler extends SharingCommandHandler
 {
-    private const int MOST_PER_RUN = 100;
-
     /**
-     * @param  ShareAuditResolver<ShareAudit>  $audit
+     * @param  ShareAuditResolver<Collection<int, ShareAudit>>  $due
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
-        private ShareAuditResolver $audit,
+        #[Resolve(Resolve::COLLECTION), Lock]
+        private ShareAuditResolver $due,
 
     ) {}
 
     public function handle(PruneShareAuditCommand $command): AuditPruning
     {
         $now = CarbonImmutable::now();
-        $due = $this->audit->pastRetention($now, self::MOST_PER_RUN + 1)->many()->resolve()->values();
-        $batch = $due->take(self::MOST_PER_RUN);
+        $due = $this->due->resolve()->values();
+        $batch = $due->take(ShareAudit::PRUNE_BATCH);
 
         if ($batch->isEmpty()) {
             return new AuditPruning(0, false);
@@ -54,7 +59,7 @@ final readonly class PruneShareAuditHandler extends SharingCommandHandler
 
         ShareAudit::createForSetup(ShareAuditType::AuditPruned, ActorReference::system(), (string) count($batch));
 
-        return new AuditPruning(count($batch), count($due) > self::MOST_PER_RUN);
+        return new AuditPruning(count($batch), count($due) > ShareAudit::PRUNE_BATCH);
     }
 
     /** @param Collection<int, ShareAudit> $batch */
