@@ -32,6 +32,23 @@ final readonly class BroadcastRunningCommand implements Listener
 
     public function handle(RunningToolChanged $change): void
     {
+        $userIds = $this->watchingUserIds($change);
+
+        if ($userIds === []) {
+            return;
+        }
+
+        $running = RunningCommandData::from($change);
+        $this->events->dispatch(new RunningCommandChanged($userIds, $running));
+    }
+
+    /**
+     * The users who watch a chat the agent is in, each once.
+     *
+     * @return list<string>
+     */
+    private function watchingUserIds(RunningToolChanged $change): array
+    {
         $agent = ActorReference::forAgent($change->agentId);
         $inboxes = InboxResolver::attachedTo($agent)->many()->resolve();
         $users = $inboxes->flatMap(static fn (Inbox $inbox) => $inbox->activeActorsOfType(User::class));
@@ -41,12 +58,6 @@ final readonly class BroadcastRunningCommand implements Listener
             $byId[$user->id] = $user->id;
         }
 
-        $userIds = array_keys($byId);
-
-        if ($userIds === []) {
-            return;
-        }
-
-        $this->events->dispatch(new RunningCommandChanged($userIds, RunningCommandData::from($change)));
+        return array_keys($byId);
     }
 }

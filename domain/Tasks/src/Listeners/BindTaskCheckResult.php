@@ -16,6 +16,7 @@ use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Tasks\Commands\BindTaskCheck\BindTaskCheckCommand;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Models\TaskCheck;
 use Domain\Tasks\Resolvers\TaskResolver;
 use PhpOption\Option;
 
@@ -36,6 +37,20 @@ final readonly class BindTaskCheckResult implements Listener
     public const string ENTRY = 'task checks';
 
     /**
+     * The task's check on the run that changed, when it has no result bound yet.
+     *
+     * @return Option<TaskCheck>
+     */
+    private function unboundCheckOf(RunChanged $event): Option
+    {
+        $runId = $event->runId;
+        $task = $this->task->resolve();
+        $check = $task->flatMap(static fn (Task $task) => $task->checkOfProcessRun($runId));
+
+        return $check->filterNot(static fn (TaskCheck $found): bool => $found->isBound());
+    }
+
+    /**
      * @param  TaskResolver<Option<Task>>  $task
      */
     public function __construct(
@@ -54,16 +69,7 @@ final readonly class BindTaskCheckResult implements Listener
 
     public function handle(RunChanged $event): void
     {
-        $task = $this->task->resolve();
-        $foundCheck = $task->flatMap(static fn (Task $task) => $task->checkOfProcessRun($event->runId));
-
-        if ($foundCheck->isEmpty()) {
-            return;
-        }
-
-        $check = $foundCheck->get();
-
-        if ($check->isBound()) {
+        if ($this->unboundCheckOf($event)->isEmpty()) {
             return;
         }
 

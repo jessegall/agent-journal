@@ -122,21 +122,25 @@ final readonly class CommandGrammar
     {
         $type = $handle->returnType();
 
-        foreach (self::REPLIED_IN_PIECES as $name) {
-            if ($type->isDefined() && $type->get()->isNamedAs($name)) {
-                return null;
-            }
-        }
-
-        if ($type->isDefined() && $type->get()->isNamedAs(Option::class)) {
-            return null;
-        }
-
-        if ($type->isDefined() && self::namesRecord($type->get())) {
+        if ($type->filter(self::isAnsweredWithoutProblem(...))->isDefined()) {
             return null;
         }
 
         return $this->problemWithType($type, null, []);
+    }
+
+    /**
+     * Whether a handler that answers with this type needs no further check: a reply in pieces, an option or a record.
+     */
+    private static function isAnsweredWithoutProblem(DeclaredType $type): bool
+    {
+        foreach (self::REPLIED_IN_PIECES as $name) {
+            if ($type->isNamedAs($name)) {
+                return true;
+            }
+        }
+
+        return $type->isNamedAs(Option::class) || self::namesRecord($type);
     }
 
     /**

@@ -53,10 +53,7 @@ final readonly class EndAgentSessionHandler implements CommandHandler
 
         $successor = $this->successorOptions($session);
 
-        if ($session->switch !== null) {
-            $session->deleteSessionSwitch();
-        }
-        $session->liveTurn?->exit();
+        $this->stopWaitingWork($session);
 
         yield new ReleaseSessionProjectsCommand($session->id);
         yield new CloseSessionStackCommand($session->id);
@@ -66,6 +63,18 @@ final readonly class EndAgentSessionHandler implements CommandHandler
         if ($successor->isDefined()) {
             yield new OpenSessionCommand($session->agent_id, $successor->get());
         }
+    }
+
+    /**
+     * Drops the switch that waited for the session and exits its live turn.
+     */
+    private function stopWaitingWork(AgentSession $session): void
+    {
+        if ($session->switch !== null) {
+            $session->deleteSessionSwitch();
+        }
+
+        $session->liveTurn?->exit();
     }
 
     /**

@@ -78,16 +78,13 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
         $project = $this->project->resolve();
         $folder = $this->linkedFolderOf($project);
 
-        $driver = $this->offeredDriver($command);
-        $account = $this->terminalAccountOf($driver, $folder->host_machine_name);
-        $agent = Agent::create($command->agentName, ProfileBase::agent()->key, $project);
-
+        $agent = $this->newAgent($command, $project);
         $agentActor = ActorReference::of($agent);
 
         yield new ProvisionActorInboxCommand($agentActor, $agent->name);
         yield new OpenInboxCommand([$agentActor, $folder->owningActor()]);
 
-        $options = new SessionOptions($driver->key(), $account->id, $command->model, $command->effort);
+        $options = $this->sessionOptions($command, $folder);
 
         $sessionId = yield from Child::result(new OpenSessionCommand($agent->id, $options));
 
@@ -108,6 +105,29 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
         if (! in_array($command->effort, $driver->efforts(), true)) {
             throw SessionSettingRefused::notOffered('effort', $command->effort, $driver->label());
         }
+    }
+
+    /**
+     * The agent the terminal session runs, on the base agent profile, in the project.
+     */
+    private function newAgent(RegisterTerminalSessionCommand $command, Project $project): Agent
+    {
+        $profileKey = ProfileBase::agent()->key;
+        $agent = Agent::create($command->agentName, $profileKey, $project);
+
+        return $agent;
+    }
+
+    /**
+     * What the session runs on: the offered driver, its account on the folder's host, and the model and effort asked.
+     */
+    private function sessionOptions(RegisterTerminalSessionCommand $command, HostMachineFolder $folder): SessionOptions
+    {
+        $driver = $this->offeredDriver($command);
+        $account = $this->terminalAccountOf($driver, $folder->host_machine_name);
+        $driverKey = $driver->key();
+
+        return new SessionOptions($driverKey, $account->id, $command->model, $command->effort);
     }
 
     /**

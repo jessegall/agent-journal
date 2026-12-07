@@ -205,7 +205,6 @@
     "app/Shell/ShellRuleRegistry.php match": 1,
     "app/Skills/ConditionRegistry.php of": 1,
     "app/Skills/Dtos/ConditionNode.php read": 1,
-    "app/Skills/Models/ProfileSkill.php changeAccess": 1,
     "app/Skills/Repositories/Support/SkillCatalogue.php build": 1,
     "app/Skills/SelectedSkillList.php select": 1,
     "app/Skills/SkillAuthoringService.php conditionOf": 1,
@@ -248,8 +247,6 @@
     "domain/Chat/src/Commands/DockSource/DockSourceHandler.php handle": 1,
     "domain/Chat/src/Commands/PostChatMessage/PostChatMessageHandler.php handle": 1,
     "domain/Chat/src/Commands/UpdateChatMark/UpdateChatMarkHandler.php handle": 1,
-    "domain/Chat/src/Commands/UndockSource/UndockSourceHandler.php handle": 1,
-    "domain/Chat/src/Http/Loaders/AgentProjectsLoader.php __invoke": 1,
     "domain/Chat/src/Http/Support/AgentSubagentReader.php of": 1,
     "domain/Chat/src/Http/Support/ChatScrollReader.php scopes": 1,
     "domain/Chat/src/Listeners/PresentProcessCard.php handleHeartbeat": 1,
@@ -266,7 +263,6 @@
     "domain/Documents/src/Models/Concerns/Settles.php settle": 1,
     "domain/Documents/src/Queries/ReportNotificationTargetQuery.php linksFor": 1,
     "domain/Documents/src/Repositories/DraftRepository.php stateOf": 1,
-    "domain/Documents/src/Support/DocumentShareProvider.php content": 1,
     "domain/Documents/src/Support/DraftCloser.php closeEnded": 1,
     "domain/Documents/src/Support/DraftEditor.php saveEdit": 1,
     "domain/Documents/src/Support/MarkdownBlockParser.php of": 1,
@@ -293,7 +289,7 @@
     "domain/Tasks/src/Commands/ResumeTaskRun/ResumeTaskRunHandler.php handle": 1,
     "domain/Tasks/src/Commands/StartTask/StartTaskHandler.php handle": 1,
     "domain/Tasks/src/Repositories/TaskDependencyRepository.php readyAmong": 1,
-    "domain/Tasks/src/Support/TaskLogSearchProvider.php search": 1,
     "domain/Tasks/src/Support/TaskDependencyGuard.php assertCanAdd": 1,
-    "domain/Tasks/src/Support/TaskDependencyGuard.php assertNoCycle": 1
+    "domain/Tasks/src/Support/TaskDependencyGuard.php assertNoCycle": 1,
+    "domain/Tasks/src/Support/TaskLogSearchProvider.php search": 1
 }

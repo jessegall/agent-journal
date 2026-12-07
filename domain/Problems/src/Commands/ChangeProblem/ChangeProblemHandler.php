@@ -55,6 +55,14 @@ final readonly class ChangeProblemHandler extends ProblemCommandHandler
             return;
         }
 
+        $this->changeItem($change, $owner);
+    }
+
+    /**
+     * Hides the problem from the owner, or shows it again, once its version is still the current one.
+     */
+    private function changeItem(ProblemItemAction $change, ActorReference $owner): void
+    {
         $problem = $this->problem->resolve();
         $problem->assertCurrent($change->version->version);
         $ignore = $problem->ignoreOf($owner);
