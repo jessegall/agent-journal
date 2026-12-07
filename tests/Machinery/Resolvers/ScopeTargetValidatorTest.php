@@ -6,6 +6,7 @@ namespace Tests\Machinery\Resolvers;
 
 use App\Support\Resolver\Exceptions\ScopeRefused;
 use App\Support\Resolver\Scopes\AuthenticatedActor;
+use App\Support\Resolver\Scopes\PredicateScope;
 use App\Support\Resolver\Scopes\ProjectScope;
 use App\Support\Resolver\Scopes\ProjectTargetScope;
 use App\Support\Resolver\Scopes\ScopeTargetValidator;
@@ -40,7 +41,7 @@ final class ScopeTargetValidatorTest extends TestCase
     public function test_a_scope_that_takes_arguments_is_refused_by_its_class_name(): void
     {
         $this->assertThrows(
-            fn () => new ScopeTargetValidator(FolderRecordReader::class)->validate([ProjectScope::class]),
+            fn () => new ScopeTargetValidator(FolderRecordReader::class)->validate([PredicateScope::class]),
             ScopeRefused::class,
         );
     }

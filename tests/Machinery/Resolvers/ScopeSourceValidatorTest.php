@@ -6,6 +6,7 @@ namespace Tests\Machinery\Resolvers;
 
 use App\Resolvers\Access\UserResolver;
 use App\Resolvers\Projects\ProjectResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Authentication;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
 use App\Support\Resolver\Scopes\ActorScope;
@@ -44,17 +45,17 @@ final class ScopeSourceValidatorTest extends TestCase
 
         $this->assertThrows(
             fn () => new ScopeSourceValidator(self::COMMAND_ENTRY)->validate($scopes),
-            self::refusedAs(EntryValueRefused::unknownWord('command.version.number', 'number')),
+            self::refusedAs(EntryValueRefused::unknownWord('version.number', 'number')),
         );
     }
 
     public function test_a_command_value_on_an_entry_with_no_command_is_refused(): void
     {
-        $scopes = [new ProjectScope('projectId')];
+        $scopes = [new ProjectScope(Bind::inEntry('command', 'projectId'))];
 
         $this->assertThrows(
             fn () => new ScopeSourceValidator(['page' => FolderMove::class])->validate($scopes),
-            self::refusedAs(EntryValueRefused::unknownWord('command.projectId', 'command')),
+            self::refusedAs(EntryValueRefused::unknownWord('projectId', 'command')),
         );
     }
 
