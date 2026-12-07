@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Bus\ConsoleOwner;
+use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\ConsoleOwnerMissing;
 use App\Console\Concerns\ReadsProjectOption;
+use App\Projects\CurrentProject;
+use App\Projects\Dtos\ProjectSelection;
+use App\Shell\Commands\InstallShippedReader\InstallShippedReaderCommand;
 use App\Shell\Dtos\ToolVersionReader;
-use App\Shell\ShippedReaderInstaller;
+use App\Shell\Rules\ShippedReaderCatalogue;
 use Illuminate\Console\Command;
 
 /**
@@ -26,16 +30,15 @@ final class InstallShippedReadersCommand extends Command
     /**
      * @throws ConsoleOwnerMissing
      */
-    public function handle(ConsoleOwner $owner, ShippedReaderInstaller $installer): int
+    public function handle(ConsoleOwner $owner, ShippedReaderCatalogue $readers, CommandBus $commands, CurrentProject $projects): int
     {
-        return $owner->within(fn (): int => $this->installReaders($installer));
+        return $owner->within(fn (): int => $this->installReaders($readers, $commands, $projects));
     }
 
-    private function installReaders(ShippedReaderInstaller $installer): int
+    private function installReaders(ShippedReaderCatalogue $readers, CommandBus $commands, CurrentProject $projects): int
     {
-        $project = $this->project();
-
-        $installed = $installer->install(ToolVersionReader::forProject(base_path()), base_path(), $project);
+        $selection = ProjectSelection::of($this->project()->id);
+        $installed = $projects->within($selection, fn () => $this->installMatching($readers, $commands));
 
         if ($installed === []) {
             $this->line('No installed tool matches a shipped reader.');
@@ -46,5 +49,29 @@ final class InstallShippedReadersCommand extends Command
         $this->line('Approved: '.implode(', ', $installed).'.');
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Approves each shipped reader whose tool is installed at the version it was proven on; one install failing
+     * leaves the others in place.
+     *
+     * @return list<string>
+     */
+    private function installMatching(ShippedReaderCatalogue $readers, CommandBus $commands): array
+    {
+        $installed = ToolVersionReader::forProject(base_path());
+        $done = [];
+
+        foreach ($readers->all() as $reader) {
+            if (! $installed->hasInstalled($reader->versionSource, $reader->version)) {
+                continue;
+            }
+
+            if ($commands->run(new InstallShippedReaderCommand($reader, base_path()))->get()) {
+                $done[] = $reader->tool;
+            }
+        }
+
+        return $done;
     }
 }
