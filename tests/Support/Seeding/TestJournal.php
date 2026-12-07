@@ -1028,7 +1028,8 @@ final class TestJournal
     }
 
     /**
-     * The start's session heartbeats now, as a running agent's does, so a signed call of it sends no heartbeat of its own.
+     * The start's session heartbeats now, as a running agent's does, so a signed call of it sends no heartbeat of its
+     * own.
      */
     public function heartbeatOf(TestStart|string $start): self
     {

@@ -107,8 +107,12 @@ final readonly class OpenSessionHandler implements CommandHandler
     /**
      * Opens the session with its policy and the projects it works in, and makes it the agent's current one.
      */
-    private function opened(Agent $agent, SessionOptions $options, StartProfilePin $pin, StartPolicy $policy): AgentSession
-    {
+    private function opened(
+        Agent $agent,
+        SessionOptions $options,
+        StartProfilePin $pin,
+        StartPolicy $policy,
+    ): AgentSession {
         $session = $agent->createAgentSession($options, $pin);
         $session->createSessionPolicy($policy);
 
