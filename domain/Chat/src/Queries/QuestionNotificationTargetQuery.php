@@ -8,7 +8,7 @@ use App\Actors\Contracts\CurrentActor;
 use App\Http\Navigation\Contracts\DeclaredPageCatalogue;
 use App\Notifications\Contracts\NotificationTargetQuery;
 use App\Notifications\Dtos\NotificationLink;
-use App\Resolvers\Inboxes\InboxMemberResolver;
+use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Questions\Contracts\QuestionSummaryReader;
 use Domain\Questions\Dtos\QuestionSummary;
@@ -24,8 +24,6 @@ final readonly class QuestionNotificationTargetQuery implements NotificationTarg
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private InboxMemberResolver $member,
 
         // ----------[ Dependencies ]----------
 
@@ -46,7 +44,7 @@ final readonly class QuestionNotificationTargetQuery implements NotificationTarg
         $unique = array_unique($questionInboxes);
         $inboxIds = array_values($unique);
 
-        $attached = $this->member->activeInboxIdsAmong($this->actors->actor(), $inboxIds)->resolve();
+        $attached = InboxResolver::attachedIdsAmong($this->actors->actor(), $inboxIds)->resolve();
 
         $links = [];
 

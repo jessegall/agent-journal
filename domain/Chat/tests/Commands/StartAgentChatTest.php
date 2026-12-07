@@ -14,7 +14,6 @@ use App\Profiles\Data\ProfileBase;
 use App\Profiles\ProfileKey;
 use App\Projects\Enums\WorkspaceMode;
 use App\Resolvers\Agents\AgentProjectResolver;
-use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Eloquent\JournalBuilder;
 use Domain\Chat\Commands\StartAgentChat\StartAgentChatCommand;
@@ -55,8 +54,8 @@ final class StartAgentChatTest extends TestCase
         $this->assertSame(NumberedName::Chat->withNumber($chatNumber + 1), InboxResolver::one($next)->resolve()->label);
         $second = Agent::query()->where('name_number', $agentNumber + 1)->sole();
         $this->assertSame(NumberedName::Agent->withNumber($agentNumber + 1), $second->name);
-        $this->assertTrue(InboxMemberResolver::isAttached($inboxId, ActorReference::forAgent($agent->id))->resolve());
-        $this->assertTrue(InboxMemberResolver::isAttached($inboxId, $this->journal->actorCalled('Owner'))->resolve());
+        $this->assertTrue(InboxResolver::one($inboxId)->resolve()->hasActiveMember(ActorReference::forAgent($agent->id)));
+        $this->assertTrue(InboxResolver::one($inboxId)->resolve()->hasActiveMember($this->journal->actorCalled('Owner')));
     }
 
     public function test_the_new_agent_starts_in_the_main_project_and_keeps_its_other_workspace(): void

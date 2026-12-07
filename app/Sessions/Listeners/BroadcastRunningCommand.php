@@ -10,7 +10,8 @@ use App\Agents\Events\RunningToolChanged;
 use App\Bus\Contracts\Events\Listener;
 use App\Http\Data\RunningCommandData;
 use App\Http\Events\RunningCommandChanged;
-use App\Resolvers\Inboxes\InboxMemberResolver;
+use App\Inboxes\Models\Inbox;
+use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Events\Dispatcher;
 
@@ -24,8 +25,6 @@ final readonly class BroadcastRunningCommand implements Listener
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private InboxMemberResolver $member,
 
         // ----------[ Dependencies ]----------
 
@@ -36,14 +35,9 @@ final readonly class BroadcastRunningCommand implements Listener
     public function handle(RunningToolChanged $change): void
     {
         $agent = ActorReference::forAgent($change->agentId);
-        $inboxIds = $this->member->activeInboxIdsFor($agent)->resolve();
-
-        $resolveAttachedTo = $this->member->attachedTo($inboxIds, User::class)->resolve();
-
-        $userIds = array_map(
-            fn (ActorReference $user) => $user->id,
-            $resolveAttachedTo,
-        );
+        $inboxes = InboxResolver::attachedTo($agent)->many()->resolve();
+        $users = $inboxes->flatMap(static fn (Inbox $inbox) => $inbox->activeActorsOfType(User::class));
+        $userIds = array_values(array_unique($users->map(static fn (ActorReference $user) => $user->id)->all()));
 
         if ($userIds === []) {
             return;

@@ -14,7 +14,6 @@ use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Enums\InboxPermission;
 use App\Messages\Exceptions\InboxUnavailable;
-use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Support\Eloquent\JournalBuilder;
@@ -90,7 +89,7 @@ final readonly class ChatCatalogue
         $viewer = $this->actors->actor();
 
         if (! ScriptEditorBindingResolver::hasCurrentInbox($position, $viewer->id, $inbox)->resolve()
-            || ! InboxMemberResolver::isAttached($inbox, $viewer)->resolve()) {
+            || ! InboxResolver::one($inbox)->resolve()->hasActiveMember($viewer)) {
             throw ChatUnavailable::notAttached($inbox);
         }
     }

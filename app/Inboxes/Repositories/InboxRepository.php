@@ -11,7 +11,6 @@ use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Enums\InboxPermission;
 use App\Messages\Exceptions\InboxUnavailable;
-use App\Resolvers\Inboxes\InboxMemberResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Resolver;
 
@@ -27,8 +26,6 @@ final readonly class InboxRepository implements InboxRepositoryContract
         #[Resolver]
         private InboxResolver $inbox,
 
-        #[Resolver]
-        private InboxMemberResolver $member,
 
         // ----------[ Dependencies ]----------
 
@@ -63,7 +60,7 @@ final readonly class InboxRepository implements InboxRepositoryContract
     {
         $this->assertAttached($inboxId);
 
-        return $this->member->activeActorsFor($inboxId)->resolve();
+        return InboxResolver::one($inboxId)->resolve()->activeActors();
     }
 
     public function assertCanEdit(string $inboxId): void
@@ -80,7 +77,7 @@ final readonly class InboxRepository implements InboxRepositoryContract
      */
     private function assertAttached(string $inboxId): void
     {
-        if (! $this->member->isAttached($inboxId, $this->actors->actor())->resolve()) {
+        if (! InboxResolver::one($inboxId)->resolve()->hasActiveMember($this->actors->actor())) {
             throw InboxUnavailable::forId($inboxId);
         }
     }

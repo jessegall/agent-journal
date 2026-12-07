@@ -7,25 +7,17 @@ namespace Domain\Questions\Commands\PostQuestion;
 use App\Actors\Contracts\ActorRepository;
 use App\Actors\Contracts\RecipientActor;
 use App\Bus\Attributes\Atomic;
-use App\Inboxes\Models\InboxMember;
+use App\Inboxes\Models\Inbox;
 use App\Messages\Exceptions\InboxUnavailable;
-use App\Resolvers\Inboxes\InboxMemberResolver;
-use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Scopes\ActorScope;
-use App\Support\Resolver\Scopes\AuthenticatedActor;
-use App\Support\Resolver\Scopes\InboxScope;
+use App\Resolvers\Inboxes\InboxResolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use Domain\Questions\Commands\NotifyQuestionTarget\NotifyQuestionTargetCommand;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Enums\QuestionType;
 use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Models\Question;
 use Generator;
-use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(InboxMember::class, [AuthenticatedActor::class, new InboxScope()])]
 
 // ----------[ Attributes ]----------
 
@@ -38,18 +30,14 @@ use PhpOption\Option;
 final readonly class PostQuestionHandler extends QuestionCommandHandler
 {
     /**
-     * @param  InboxMemberResolver<Option<InboxMember>>  $senderMembership
-     * @param  InboxMemberResolver<Option<InboxMember>>  $targetMembership
+     * @param  InboxResolver<Inbox>  $inbox
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Optional]
-        private InboxMemberResolver $senderMembership,
-
-        #[Optional, Scoped([new ActorScope('target'), new InboxScope()])]
-        private InboxMemberResolver $targetMembership,
+        #[Bind, Load('activeMembers')]
+        private InboxResolver $inbox,
 
         // ----------[ Dependencies ]----------
 
@@ -88,7 +76,9 @@ final readonly class PostQuestionHandler extends QuestionCommandHandler
 
     private function assertParticipants(PostQuestionCommand $command): void
     {
-        if (! $this->senderMembership->active()->exists()) {
+        $inbox = $this->inbox->resolve();
+
+        if (! $inbox->hasActiveMember($command->actor())) {
             throw InboxUnavailable::forActor($command->inboxId);
         }
 
@@ -96,7 +86,7 @@ final readonly class PostQuestionHandler extends QuestionCommandHandler
             throw QuestionRefused::targetCannotAnswer($command->target);
         }
 
-        if (! $this->targetMembership->active()->exists()) {
+        if (! $inbox->hasActiveMember($command->target)) {
             throw QuestionRefused::targetNotInInbox($command->target);
         }
     }

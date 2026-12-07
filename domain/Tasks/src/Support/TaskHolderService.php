@@ -9,7 +9,7 @@ use App\Actors\Enums\ActorAbility;
 use App\Assignments\Contracts\AssignmentStorage;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Inboxes\InboxMemberResolver;
+use App\Resolvers\Inboxes\InboxResolver;
 use App\Resolvers\Records\AssignmentRecordResolver;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\Assignment;
@@ -34,8 +34,6 @@ final readonly class TaskHolderService
         #[Resolver]
         private AssignmentRecordResolver $record,
 
-        #[Resolver]
-        private InboxMemberResolver $member,
 
         // ----------[ Dependencies ]----------
 
@@ -109,7 +107,7 @@ final readonly class TaskHolderService
             return false;
         }
 
-        return $this->member->activeFor($held->holder()->id, $actor)->optional()->resolve()->isDefined();
+        return InboxResolver::one($held->holder()->id)->resolve()->hasActiveMember($actor);
     }
 
     /**

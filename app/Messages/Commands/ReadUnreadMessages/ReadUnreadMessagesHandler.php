@@ -13,7 +13,7 @@ use App\Messages\Models\Message;
 use App\Messages\Models\MessageReadEntry;
 use App\Messages\ShownMessage;
 use App\Messages\ShownMessageList;
-use App\Resolvers\Inboxes\InboxMemberResolver;
+use App\Resolvers\Inboxes\InboxResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
@@ -35,8 +35,6 @@ final readonly class ReadUnreadMessagesHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private InboxMemberResolver $member,
 
         #[Resolver]
         private MessageResolver $messageResolver,
@@ -83,10 +81,7 @@ final readonly class ReadUnreadMessagesHandler implements CommandHandler
         $uniqueIds = array_unique($inboxIds);
         $ids = array_values($uniqueIds);
 
-        $attached = $this->member->attachedInboxIdsAmong(
-            $actor,
-            $ids,
-        )->resolve();
+        $attached = InboxResolver::attachedIdsAmong($actor, $ids)->resolve();
 
         return $unread->filter(fn (Message $message) => in_array($message->inbox_id, $attached, true))->values();
     }
