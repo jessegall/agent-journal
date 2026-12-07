@@ -2,18 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Domain\Profiles\Tests\States;
+namespace Tests\States;
 
 use App\Drivers\Hooks\DriverCapability;
 use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\Models\Message;
-use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Dtos\DraftExpectation;
 use App\Profiles\ProfileKey;
-use Domain\Scripts\Contracts\ScriptChecker;
-use Domain\Scripts\Data\ScriptSource;
 use App\States\ScriptState;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
@@ -23,10 +20,10 @@ use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\Seeding\SessionHook;
 use Tests\Support\Seeding\StateHandle;
-use Domain\Profiles\Tests\TestCase;
+use Tests\TestCase;
 
 #[TestsState(ScriptState::class)]
-final class ProfileScriptStateTest extends TestCase
+final class ScriptStateTest extends TestCase
 {
     use CommitsHookRecords;
 
@@ -34,13 +31,18 @@ final class ProfileScriptStateTest extends TestCase
         'agent_stacks', 'activity_entries', 'messages', 'message_reads', 'message_handlings', 'profile_revisions', 'profile_drafts', 'profile_draft_revisions',
     ];
 
+    protected static function bootedDomains(): array
+    {
+        return \Tests\Fixtures\Profiles\BootsProfiles::alongside();
+    }
+
     public function test_a_hook_and_a_fact_dispatch_commands_as_the_session_agent(): void
     {
         $profile = ProfileKey::fromString('scripted-writer');
         $this->journal->owner()->installProfiles()->idleAgent('Writer', 'scripted-writer')
             ->sharedInbox('Owner', 'Writer');
         $inbox = $this->journal->sharedInboxOf('Owner', 'Writer');
-        $source = new ScriptSource(<<<SCRIPT
+        $source = <<<SCRIPT
             ON EVENT Core.Messages.Events.MessageRead
                 IF event.reader.type == "agent"
                     DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: event.inboxId, body: "Read")
@@ -50,13 +52,11 @@ final class ProfileScriptStateTest extends TestCase
                 CHECK hook.text != ""
                 DISPATCH Core.Messages.Commands.SendMessage.SendMessageCommand(inboxId: "{$inbox->id}", body: hook.text)
             END
-            SCRIPT);
-        $check = $this->app->make(ScriptChecker::class)->check($source);
-        $this->assertSame([], $check->diagnostics);
+            SCRIPT;
 
         $proposal = TestProposal::of(TestProposal::profile('scripted-writer', ProfileBase::agent()));
-        $this->journal->actAs('Owner')->savedProfileDraft($profile, $source);
-        $this->journal->run(new ActivateProfilesCommand($proposal, DraftExpectation::fromOptions(['scripted-writer=1'])));
+        $this->journal->actAs('Owner')->savedProfileScript($profile, $source);
+        $this->journal->activatedProfile($proposal, DraftExpectation::fromOptions(['scripted-writer=1']));
         $this->journal->startSession('Writer', 'Writer');
         $start = $this->journal->testStartCalled('Writer');
         $session = $this->journal->sessionCalled('Writer');

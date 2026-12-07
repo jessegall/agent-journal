@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Commands\Sessions;
 
 use App\Agents\Exceptions\StartRefused;
-use Domain\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
 use App\Profiles\ProfileKey;
 use App\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
 use App\Projects\Enums\WorkspaceMode;
@@ -13,6 +12,7 @@ use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\OpenSession\OpenSessionCommand;
 use App\Sessions\Models\SessionProject;
+use Tests\Fixtures\Profiles\BootsProfiles;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -29,7 +29,7 @@ final class OpenSessionTest extends TestCase
 
     public function test_a_start_freezes_its_profile_revisions_policy(): void
     {
-        $session = $this->journal->owner()->createAgent('Main')->latestSession()->sole();
+        $session = $this->journal->owner()->installProfiles()->createAgent('Main')->latestSession()->sole();
         $current = $this->journal->profileCalled(ProfileKey::fromString('agent'))->currentRevision->revision;
 
         $policy = AgentSessionResolver::one($session->id)->resolve()->frozen_policy->get();
@@ -39,7 +39,7 @@ final class OpenSessionTest extends TestCase
 
     public function test_a_session_opens_in_every_project_its_agent_works_in_the_main_one_first(): void
     {
-        $this->journal->owner()->exportFolders(['orchard' => '/srv/orchard', 'books' => '/srv/books'])->idleAgent('Main');
+        $this->journal->owner()->installProfiles()->exportFolders(['orchard' => '/srv/orchard', 'books' => '/srv/books'])->idleAgent('Main');
         $orchard = $this->journal->readyFolder('orchard', 'Orchard')->project_id;
         $books = $this->journal->readyFolder('books', 'Books')->project_id;
         $agentId = $this->journal->agentCalled('Main')->id;
@@ -57,7 +57,7 @@ final class OpenSessionTest extends TestCase
 
     public function test_an_agent_whose_project_folder_is_not_ready_starts_no_session(): void
     {
-        $this->journal->owner()->exportFolders(['orchard' => '/srv/orchard'])->idleAgent('Main');
+        $this->journal->owner()->installProfiles()->exportFolders(['orchard' => '/srv/orchard'])->idleAgent('Main');
         $folder = $this->journal->readyFolder('orchard', 'Orchard');
         $agentId = $this->journal->agentCalled('Main')->id;
         $this->journal->asOwner(new GiveProjectToAgentCommand($folder->project_id, $agentId, WorkspaceMode::Direct));
@@ -69,10 +69,15 @@ final class OpenSessionTest extends TestCase
 
     public function test_a_retired_revision_starts_no_session(): void
     {
-        $this->journal->owner()->idleAgent('Main')->openSession('Main', 'First');
-        $this->journal->asOwner(new RevokeProfilesCommand([ProfileKey::fromString('agent')]));
+        $this->journal->owner()->installProfiles()->idleAgent('Main')->openSession('Main', 'First');
+        $this->journal->retireProfile(ProfileKey::fromString('agent'));
         $this->expectException(StartRefused::class);
 
         $this->journal->openSession('Main', 'Second');
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return BootsProfiles::alongside(...parent::bootedDomains());
     }
 }

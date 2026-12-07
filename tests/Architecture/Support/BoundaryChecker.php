@@ -102,11 +102,7 @@ final readonly class BoundaryChecker
 
         $violations = $isStateListenerUse ? [] : $this->eventViolations($use, $user, $owner);
 
-        if ($user !== null && $user->requiresDomain($owner)) {
-            return $violations;
-        }
-
-        if ($user !== null && self::declaresOptionalRequirement($use, $user, $owner)) {
+        if ($user !== null && ($user->requiresDomain($owner) || $user->optionallyRequiresDomain($owner))) {
             return $violations;
         }
 
@@ -114,16 +110,6 @@ final readonly class BoundaryChecker
             ...$violations,
             new Violation($use->file, $use->line, $use->name, $userName, $owner->name, ViolationType::UndeclaredDomain),
         ];
-    }
-
-    private static function declaresOptionalRequirement(NameUse $use, DomainEntry $user, DomainEntry $owner): bool
-    {
-        $requirement = $owner->className();
-
-        return $use->name === $requirement
-            && in_array($requirement, $user->optionalRequires, true)
-            && ($use->type === NameType::OptionalRequirement
-                || ($use->type === NameType::Import && basename($use->file) === "{$user->name}Domain.php"));
     }
 
     /**

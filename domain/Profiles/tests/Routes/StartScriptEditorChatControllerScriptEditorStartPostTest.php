@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Routes;
 
-use Domain\Chat\ChatDomain;
 use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
 use Inertia\Testing\AssertableInertia;
-use Tests\Support\DomainBoot;
+use Tests\Fixtures\Profiles\BootsProfiles;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -19,7 +18,7 @@ final class StartScriptEditorChatControllerScriptEditorStartPostTest extends Gua
 {
     protected static function bootedDomains(): array
     {
-        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...DomainBoot::withRequirements(ChatDomain::class));
+        return BootsProfiles::withChat();
     }
 
     public function test_the_script_editor_offers_the_installed_panel(): void

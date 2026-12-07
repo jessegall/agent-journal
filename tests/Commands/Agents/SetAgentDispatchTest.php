@@ -4,16 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Agents;
 
+use App\Access\Data\SessionAuthorization;
 use App\Agents\Commands\SetAgentDispatch\SetAgentDispatchCommand;
 use App\Agents\Enums\DispatchSetting;
 use App\Agents\Exceptions\DispatchSettingRefused;
 use App\Agents\Models\Agent;
 use App\Bus\Exceptions\CommandNotRegistered;
-use App\Access\Data\SessionAuthorization;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Contracts\ProfileRepository;
 use Illuminate\Support\Str;
+use Tests\Fixtures\Profiles\BootsProfiles;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -107,6 +108,6 @@ final class SetAgentDispatchTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+        return BootsProfiles::alongside(...parent::bootedDomains());
     }
 }

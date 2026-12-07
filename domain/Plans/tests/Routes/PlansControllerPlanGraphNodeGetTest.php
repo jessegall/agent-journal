@@ -7,6 +7,7 @@ namespace Domain\Plans\Tests\Routes;
 use Domain\Plans\PlansDomain;
 use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\BootsProfiles;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -36,7 +37,7 @@ final class PlansControllerPlanGraphNodeGetTest extends GuardedRouteEntryTestCas
 
     protected static function bootedDomains(): array
     {
-        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...DomainBoot::withRequirements(PlansDomain::class));
+        return BootsProfiles::alongside(...DomainBoot::withRequirements(PlansDomain::class));
     }
 
     protected function arrange(TestJournal $journal): RouteCall

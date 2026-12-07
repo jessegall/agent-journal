@@ -7,9 +7,9 @@ namespace Tests\Routes\Skills;
 use App\Http\Layouts\Skills\SkillsPageLayout;
 use App\Profiles\ProfileKey;
 use App\Skills\Commands\DisableSkill\DisableSkillCommand;
-use Domain\Profiles\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use App\Skills\Enums\SkillAccess;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\BootsProfiles;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -25,9 +25,7 @@ final class SkillsControllerSkillGetTest extends GuardedRouteEntryTestCase
     public function test_the_skill_named_is_read_with_each_profile_s_access(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $journal->asOwner(
-            new SetProfileSkillAccessCommand(ProfileKey::fromString('agent'), skill: 'journal-shell', access: SkillAccess::Mandatory),
-        );
+        $journal->setProfileSkillAccess(ProfileKey::fromString('agent'), 'journal-shell', SkillAccess::Mandatory);
         $journal->asOwner(new DisableSkillCommand('journal-shell'));
 
         $this->actingAs($journal->ownerUser())->get(
@@ -52,6 +50,6 @@ final class SkillsControllerSkillGetTest extends GuardedRouteEntryTestCase
 
     protected static function bootedDomains(): array
     {
-        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+        return BootsProfiles::alongside(...parent::bootedDomains());
     }
 }

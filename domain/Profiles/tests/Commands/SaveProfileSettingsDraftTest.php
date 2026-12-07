@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use Domain\Profiles\Commands\SaveProfileSettingsDraft\SaveProfileSettingsDraftCommand;
 use App\Profiles\Data\ProfileDriverDefaultSet;
 use App\Profiles\Data\ProfileSettingsData;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\ProfileKey;
+use Domain\Profiles\Commands\SaveProfileSettingsDraft\SaveProfileSettingsDraftCommand;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;
+use Tests\Fixtures\Profiles\BootsProfiles;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -47,6 +48,6 @@ final class SaveProfileSettingsDraftTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+        return BootsProfiles::alongside(...parent::bootedDomains());
     }
 }

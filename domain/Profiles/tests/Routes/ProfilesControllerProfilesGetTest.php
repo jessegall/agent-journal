@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Routes;
 
-use Domain\Profiles\Http\Layouts\Profiles\ProfilesPageLayout;
 use App\Http\Navigation\Enums\Icon;
 use App\Profiles\Data\ProfileBase;
+use Domain\Profiles\Http\Layouts\Profiles\ProfilesPageLayout;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\BootsProfiles;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -56,6 +57,6 @@ final class ProfilesControllerProfilesGetTest extends GuardedRouteEntryTestCase
 
     protected static function bootedDomains(): array
     {
-        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+        return BootsProfiles::alongside(...parent::bootedDomains());
     }
 }

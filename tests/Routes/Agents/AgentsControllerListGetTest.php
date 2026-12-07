@@ -10,6 +10,7 @@ use App\Agents\Enums\AgentListFilter;
 use App\Http\Layouts\Agents\AgentsPageLayout;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\BootsProfiles;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -81,6 +82,6 @@ final class AgentsControllerListGetTest extends GuardedRouteEntryTestCase
 
     protected static function bootedDomains(): array
     {
-        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+        return BootsProfiles::alongside(...parent::bootedDomains());
     }
 }

@@ -7,6 +7,7 @@ namespace Domain\Tasks\Tests\Routes;
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\BootsProfiles;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -39,7 +40,7 @@ final class TasksControllerProofsGetTest extends GuardedRouteEntryTestCase
 
     protected static function bootedDomains(): array
     {
-        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...DomainBoot::withRequirements(TasksDomain::class));
+        return BootsProfiles::alongside(...DomainBoot::withRequirements(TasksDomain::class));
     }
 
     protected function arrange(TestJournal $journal): RouteCall

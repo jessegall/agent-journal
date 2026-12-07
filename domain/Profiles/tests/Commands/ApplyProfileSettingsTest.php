@@ -4,17 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use Domain\Profiles\Commands\ApplyProfileSettings\ApplyProfileSettingsCommand;
-use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
-use Domain\Profiles\Commands\SaveProfileSettingsDraft\SaveProfileSettingsDraftCommand;
 use App\Profiles\Data\ProfileDriverDefaultSet;
 use App\Profiles\Data\ProfileDriverPreference;
 use App\Profiles\Data\ProfileSettingsData;
-use Domain\Profiles\Dtos\DraftReplacement;
 use App\Profiles\Enums\ModelTier;
 use App\Profiles\ProfileKey;
+use Domain\Profiles\Commands\ApplyProfileSettings\ApplyProfileSettingsCommand;
+use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
+use Domain\Profiles\Commands\SaveProfileSettingsDraft\SaveProfileSettingsDraftCommand;
+use Domain\Profiles\Dtos\DraftReplacement;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;
+use Tests\Fixtures\Profiles\BootsProfiles;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -58,6 +59,6 @@ final class ApplyProfileSettingsTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+        return BootsProfiles::alongside(...parent::bootedDomains());
     }
 }

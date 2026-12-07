@@ -15,7 +15,6 @@ enum NameType: string
     case Type = 'type';
     case StateEventParameter = 'state-event-parameter';
     case ClassName = 'class-name';
-    case OptionalRequirement = 'optional-requirement';
     case Instantiation = 'instantiation';
     case StaticAccess = 'static-access';
     case Function = 'function';
@@ -30,8 +29,7 @@ enum NameType: string
     {
         return match ($this) {
             self::Import, self::Type, self::ClassName, self::StateEventParameter => true,
-            self::Instantiation, self::StaticAccess, self::Function, self::Constant, self::String,
-            self::OptionalRequirement, self::Other => false,
+            self::Instantiation, self::StaticAccess, self::Function, self::Constant, self::String, self::Other => false,
         };
     }
 

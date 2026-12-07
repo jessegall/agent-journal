@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Commands\Sessions;
 
 use App\Agents\Exceptions\StartRefused;
-use Domain\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Agents\AgentStackRecordResolver;
 use App\Sessions\Commands\ReserveSession\ReserveSessionCommand;
 use App\Sessions\Dtos\SessionOptions;
+use Tests\Fixtures\Profiles\BootsProfiles;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -37,7 +37,7 @@ final class ReserveSessionTest extends TestCase
     public function test_it_refuses_a_retired_profile_revision(): void
     {
         $command = $this->reservation();
-        $this->journal->asOwner(new RevokeProfilesCommand([ProfileKey::fromString('agent')]));
+        $this->journal->retireProfile(ProfileKey::fromString('agent'));
 
         $this->expectException(StartRefused::class);
 
@@ -46,12 +46,17 @@ final class ReserveSessionTest extends TestCase
 
     private function reservation(): ReserveSessionCommand
     {
-        $this->journal->owner()->idleAgent('Writer');
+        $this->journal->owner()->installProfiles()->idleAgent('Writer');
         $account = $this->journal->createAccount('Start');
 
         return new ReserveSessionCommand(
             $this->journal->agentCalled('Writer')->id,
             new SessionOptions($account->driver, $account->id, 'haiku', 'low'),
         );
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return BootsProfiles::alongside(...parent::bootedDomains());
     }
 }

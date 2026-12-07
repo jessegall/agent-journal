@@ -7,6 +7,7 @@ namespace Domain\Sequences\Tests\Routes;
 use Domain\Sequences\Http\Pages\Sequences\SequencesPage;
 use Domain\Sequences\SequencesDomain;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\BootsProfiles;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -37,7 +38,7 @@ final class SequencesControllerNewGetTest extends GuardedRouteEntryTestCase
 
     protected static function bootedDomains(): array
     {
-        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...DomainBoot::withRequirements(SequencesDomain::class));
+        return BootsProfiles::alongside(...DomainBoot::withRequirements(SequencesDomain::class));
     }
 
     protected function arrange(TestJournal $journal): RouteCall

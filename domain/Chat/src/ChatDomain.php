@@ -83,7 +83,6 @@ final class ChatDomain extends Domain implements
     public function requires(): array
     {
         return [
-            SequencesDomain::class,
             QuestionsDomain::class,
             MemoryDomain::class,
             ProblemsDomain::class,
@@ -92,7 +91,7 @@ final class ChatDomain extends Domain implements
 
     public function optionalRequires(): array
     {
-        return [ScriptsDomain::class];
+        return [ScriptsDomain::class, SequencesDomain::class];
     }
 
     public function policies(): array

@@ -7,6 +7,7 @@ namespace Tests\Machinery\Seeding;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Enums\SessionStatus;
+use Tests\Fixtures\Profiles\BootsProfiles;
 use Tests\Support\Agents\TestAgent;
 use Tests\Support\Agents\TestSession;
 use Tests\Support\Assertions\Assert;
@@ -112,6 +113,6 @@ final class TestJournalAgentsTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+        return BootsProfiles::alongside(...parent::bootedDomains());
     }
 }

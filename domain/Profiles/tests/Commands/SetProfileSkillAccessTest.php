@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Commands;
 
 use App\Profiles\Exceptions\ProfileMissing;
-use Domain\Profiles\Models\Profile;
 use App\Profiles\ProfileKey;
-use Domain\Profiles\Resolvers\ProfileResolver;
-use Domain\Profiles\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Exceptions\SkillAlwaysOn;
+use Domain\Profiles\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
+use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Resolvers\ProfileResolver;
+use Tests\Fixtures\Profiles\BootsProfiles;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -93,6 +94,6 @@ final class SetProfileSkillAccessTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+        return BootsProfiles::alongside(...parent::bootedDomains());
     }
 }

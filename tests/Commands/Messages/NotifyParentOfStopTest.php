@@ -10,6 +10,7 @@ use App\Agents\Dtos\AgentText;
 use App\Bus\Enums\CommandEntry;
 use App\Messages\Commands\NotifyParentOfStop\NotifyParentOfStopCommand;
 use App\Messages\Models\Message;
+use Tests\Fixtures\Profiles\BootsProfiles;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -49,6 +50,6 @@ final class NotifyParentOfStopTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+        return BootsProfiles::alongside(...parent::bootedDomains());
     }
 }

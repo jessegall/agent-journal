@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use Domain\Scripts\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
-use Domain\Chat\ChatDomain;
 use Domain\Profiles\Commands\ReplaceScriptEditorChat\ReplaceScriptEditorChatCommand;
 use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
+use Domain\Scripts\Models\ScriptEditorBinding;
+use Tests\Fixtures\Profiles\BootsProfiles;
 use Tests\Support\CommitsHookRecords;
-use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
@@ -23,7 +22,7 @@ final class ReplaceScriptEditorChatTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...DomainBoot::withRequirements(ChatDomain::class));
+        return BootsProfiles::withChat();
     }
 
     public function test_replacing_a_dock_entry_retires_its_old_inbox(): void

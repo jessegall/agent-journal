@@ -14,6 +14,7 @@ use Domain\Problems\Exceptions\ProblemRefused;
 use Domain\Problems\Support\ProblemHelp;
 use Domain\Problems\Support\UnavailableProblemHandoff;
 use Illuminate\Http\Request;
+use Tests\Fixtures\Profiles\BootsProfiles;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
@@ -35,7 +36,7 @@ final class ProblemHelpTest extends TestCase
      */
     protected static function bootedDomains(): array
     {
-        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...DomainBoot::withRequirements(ChatDomain::class));
+        return BootsProfiles::alongside(...DomainBoot::withRequirements(ChatDomain::class));
     }
 
     protected function setUp(): void

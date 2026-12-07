@@ -2,16 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Tests\Commands\Profiles;
+namespace Domain\Scripts\Tests\Commands;
 
 use App\Bus\Enums\CommandEntry;
 use Domain\Scripts\Commands\StopIdleScriptEditor\StopIdleScriptEditorCommand;
 use Domain\Scripts\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
-use Domain\Chat\ChatDomain;
-use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
 use Tests\Support\CommitsHookRecords;
-use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
 
@@ -24,14 +21,14 @@ final class StopIdleScriptEditorTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...DomainBoot::withRequirements(ChatDomain::class));
+        return \Tests\Fixtures\Profiles\BootsProfiles::alongside();
     }
 
     public function test_a_stale_timer_does_not_stop_the_current_dock_entry(): void
     {
         $this->journal->owner()->installProfiles()->account('Editor account')->signInAccount('Editor account');
         $profile = ProfileKey::fromString('agent');
-        $id = $this->journal->asOwner(new StartScriptEditorChatCommand($profile))->get()->id;
+        $id = $this->journal->openScriptEditor($profile);
 
         $this->journal->runAsJournal(
             CommandEntry::DriverWorker,

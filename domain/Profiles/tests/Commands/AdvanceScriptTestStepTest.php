@@ -7,23 +7,22 @@ namespace Domain\Profiles\Tests\Commands;
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use App\Profiles\ProfileKey;
-use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
-use Domain\Scripts\Resolvers\ScriptTestRunResolver;
-use Domain\Scripts\Commands\AdvanceScriptTestStep\AdvanceScriptTestStepCommand;
+use Domain\Profiles\Commands\RemoveScriptEditorChat\RemoveScriptEditorChatCommand;
 use Domain\Profiles\Commands\RunScriptTest\RunScriptTestCommand;
+use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
+use Domain\Profiles\Tests\TestCase;
+use Domain\Scripts\Commands\AdvanceScriptTestStep\AdvanceScriptTestStepCommand;
 use Domain\Scripts\Data\ScriptScenario;
 use Domain\Scripts\Data\ScriptScenarioStep;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Jobs\AdvanceScriptTest;
 use Domain\Scripts\Models\ScriptTestRun;
-use Domain\Chat\ChatDomain;
-use Domain\Profiles\Commands\RemoveScriptEditorChat\RemoveScriptEditorChatCommand;
-use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
+use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
+use Domain\Scripts\Resolvers\ScriptTestRunResolver;
 use Illuminate\Support\Facades\Queue;
+use Tests\Fixtures\Profiles\BootsProfiles;
 use Tests\Support\CommitsHookRecords;
-use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Domain\Profiles\Tests\TestCase;
 
 #[TestsCommand(AdvanceScriptTestStepCommand::class)]
 final class AdvanceScriptTestStepTest extends TestCase
@@ -37,7 +36,7 @@ final class AdvanceScriptTestStepTest extends TestCase
      */
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(ChatDomain::class, \Domain\Profiles\ProfilesDomain::class);
+        return BootsProfiles::withChat();
     }
 
     public function test_it_commits_one_recorded_hook_and_stops_at_the_end(): void

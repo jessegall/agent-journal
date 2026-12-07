@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Bus\Exceptions\InvalidListener;
+use App\Domains\Attributes\DependsOn;
 use App\Domains\DomainEntry;
 use App\Domains\DomainRegistry;
 use App\States\Contracts\Events\Event;
@@ -48,9 +49,40 @@ final readonly class ListenerOwnership
             throw InvalidListener::privateEvent($listener, $method, $event, $owner->name);
         }
 
-        if (! $domain->requiresDomain($owner)) {
+        if (! $domain->requiresDomain($owner) && $this->optionalEventOwner($event, $listener) !== $owner->className()) {
             throw InvalidListener::notRequired($listener, $event, $owner->name);
         }
+    }
+
+    public function isOptionalEventMissing(string $event, string $listener): bool
+    {
+        $owner = $this->optionalEventOwner($event, $listener);
+
+        return $owner !== null && ! $this->registry->has(DomainEntry::nameOf($owner));
+    }
+
+    private function optionalEventOwner(string $event, string $listener): string|null
+    {
+        $class = Str::before($listener, '@');
+        $reflected = $this->reflectors->find($class);
+
+        if ($reflected->isEmpty()) {
+            return null;
+        }
+
+        $file = $reflected->get()->fileName()->getOrElse('');
+        $owner = $this->domainHoldingListener($file);
+
+        foreach ($reflected->get()->attributes(DependsOn::class) as $dependency) {
+            $prefix = Str::beforeLast($dependency->domain, '\\').'\\';
+
+            if ($owner !== null && in_array($dependency->domain, $owner->optionalRequires, true)
+                && str_starts_with($event, $prefix)) {
+                return $dependency->domain;
+            }
+        }
+
+        return null;
     }
 
     /**

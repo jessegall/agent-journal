@@ -8,6 +8,7 @@ use App\Domains\DomainRegistry;
 use App\Http\Pages\Settings\SettingsPage;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\BootsProfiles;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -22,7 +23,7 @@ final class SettingsControllerSettingsGetTest extends GuardedRouteEntryTestCase
 {
     protected static function bootedDomains(): array
     {
-        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...DomainRegistry::installedClasses(dirname(__DIR__, 3)));
+        return BootsProfiles::alongside(...DomainRegistry::installedClasses(dirname(__DIR__, 3)));
     }
 
     public function test_settings_sends_every_group_in_order_with_no_section_selected(): void

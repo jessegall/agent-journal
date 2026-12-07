@@ -9,6 +9,7 @@ use Domain\Reminders\Http\Pages\Reminders\RemindersPage;
 use Domain\Reminders\RemindersDomain;
 use Domain\Reminders\Tests\Fixtures\ReminderFixtureBuilder;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\BootsProfiles;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -43,7 +44,7 @@ final class RemindersControllerListGetTest extends GuardedRouteEntryTestCase
 
     protected static function bootedDomains(): array
     {
-        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...DomainBoot::withRequirements(RemindersDomain::class));
+        return BootsProfiles::alongside(...DomainBoot::withRequirements(RemindersDomain::class));
     }
 
     protected function arrange(TestJournal $journal): RouteCall

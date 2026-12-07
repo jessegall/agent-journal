@@ -19,6 +19,7 @@ use Domain\Problems\Enums\ProblemSeverity;
 use Domain\Problems\Enums\ProblemType;
 use Domain\Problems\Exceptions\ProblemRefused;
 use Domain\Problems\Models\Problem;
+use Tests\Fixtures\Profiles\BootsProfiles;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -52,7 +53,7 @@ final class RequestProblemHelpTest extends TestCase
      */
     protected static function bootedDomains(): array
     {
-        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...DomainBoot::withRequirements(ChatDomain::class));
+        return BootsProfiles::alongside(...DomainBoot::withRequirements(ChatDomain::class));
     }
 
     protected function setUp(): void

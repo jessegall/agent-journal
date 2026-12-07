@@ -6,15 +6,18 @@ namespace Domain\Chat\Listeners;
 
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\Events\Listener;
+use App\Domains\Attributes\DependsOn;
 use App\Resolvers\Actors\DefaultInboxHolderResolver;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Enums\ChatMessageType;
 use Domain\Sequences\Events\SequenceStarted;
+use Domain\Sequences\SequencesDomain;
 
 /**
  * Once a sequence run's start is committed, it shows once in the follower's own chat, as an event whose card reads
  * the run.
  */
+#[DependsOn(SequencesDomain::class)]
 final readonly class RecordSequenceEvent implements Listener
 {
     public function __construct(private CommandBus $commands) {}

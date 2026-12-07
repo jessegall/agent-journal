@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use Domain\Profiles\Commands\ApplyProfileProposal\ApplyProfileProposalCommand;
 use App\Access\Data\SessionAuthorization;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Exceptions\ProfilePolicyRefused;
-use Domain\Profiles\Models\Profile;
-use Domain\Profiles\Models\ProfileRevision;
 use App\Profiles\ProfileKey;
 use App\Profiles\ProfileProposal;
+use Domain\Profiles\Commands\ApplyProfileProposal\ApplyProfileProposalCommand;
+use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Models\ProfileRevision;
 use Domain\Profiles\Resolvers\ProfileResolver;
+use Tests\Fixtures\Profiles\BootsProfiles;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -90,6 +91,6 @@ final class ApplyProfileProposalTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+        return BootsProfiles::alongside(...parent::bootedDomains());
     }
 }

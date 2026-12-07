@@ -17,6 +17,7 @@ use App\Mcp\Contracts\McpToolProvider;
 use App\Records\Contracts\BaseStateProvider;
 use App\Records\Contracts\StateProvider;
 use App\Skills\Contracts\SkillProvider;
+use Domain\Scripts\ScriptsDomain;
 use Domain\Sequences\Policies\SequencePolicy;
 use Domain\Sequences\Policies\SequenceRunPolicy;
 use Domain\Sequences\Support\SequenceDraftBuilder;
@@ -64,7 +65,7 @@ final class SequencesDomain extends Domain implements
      */
     public function requires(): array
     {
-        return [];
+        return [ScriptsDomain::class];
     }
 
     public function navigation(): array

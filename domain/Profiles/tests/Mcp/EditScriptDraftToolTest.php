@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Mcp;
 
-use Domain\Profiles\Mcp\Tools\EditScriptDraftTool;
+use App\Profiles\ProfileKey;
 use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
 use Domain\Profiles\Data\ProfileDraftData;
-use App\Profiles\ProfileKey;
+use Domain\Profiles\Mcp\Tools\EditScriptDraftTool;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Dtos\ScriptCheck;
+use Tests\Fixtures\Profiles\BootsProfiles;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
 use Tests\Support\Entries\ToolCall;
@@ -20,7 +21,7 @@ final class EditScriptDraftToolTest extends McpToolEntryTestCase
 {
     protected static function bootedDomains(): array
     {
-        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class);
+        return BootsProfiles::alongside();
     }
 
     protected function arrange(TestJournal $journal): ToolCall

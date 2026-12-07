@@ -5,13 +5,19 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Profiles;
 
 use App\Bus\Enums\CommandEntry;
+use Domain\Chat\Commands\PostChatMessage\PostChatMessageCommand;
 use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use Domain\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
+use Domain\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
 use Domain\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
+use Domain\Profiles\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
+use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileDraft;
 use App\Profiles\ProfileKey;
 use App\Profiles\ProfileProposal;
+use App\Profiles\Dtos\DraftExpectation;
+use App\Skills\Enums\SkillAccess;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Scripts\Data\ScriptSource;
@@ -37,11 +43,42 @@ trait ArrangesProfiles
         return $this;
     }
 
-    public function activatedProfile(ProfileProposal $proposal): self
+    public function activatedProfile(ProfileProposal $proposal, DraftExpectation|null $expectation = null): self
     {
-        $this->run(new ActivateProfilesCommand($proposal));
+        $this->run(new ActivateProfilesCommand($proposal, $expectation ?? new DraftExpectation()));
 
         return $this;
+    }
+
+    public function retireProfile(ProfileKey $key): void
+    {
+        $this->asOwner(new RevokeProfilesCommand([$key]));
+    }
+
+    /** @return list<string> */
+    public function activeProfileKeys(): array
+    {
+        return ProfileResolver::current()->many()->resolve()->pluck('key.key')->all();
+    }
+
+    public function listedProfileCount(): int
+    {
+        return Profile::query()->listed()->count();
+    }
+
+    public function setProfileSkillAccess(ProfileKey $profile, string $skill, SkillAccess $access): void
+    {
+        $this->asOwner(new SetProfileSkillAccessCommand($profile, skill: $skill, access: $access));
+    }
+
+    public function openScriptEditor(ProfileKey $profile): string
+    {
+        return $this->asOwner(new StartScriptEditorChatCommand($profile))->get()->id;
+    }
+
+    public function postScriptEditorSave(string $inbox, string $message, int $version): void
+    {
+        $this->asOwner(new PostChatMessageCommand($inbox, $message, editorSaveVersion: $version));
     }
 
     /**
@@ -54,6 +91,11 @@ trait ArrangesProfiles
         );
 
         return $this;
+    }
+
+    public function savedProfileScript(ProfileKey $key, string $source): self
+    {
+        return $this->savedProfileDraft($key, new ScriptSource($source));
     }
 
     public function profileCalled(ProfileKey $key): Profile

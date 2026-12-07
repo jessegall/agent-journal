@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Routes\Skills;
 
 use App\Http\Layouts\Skills\SkillsPageLayout;
-use Domain\Profiles\Models\Profile;
 use App\Skills\Shipped\JournalSkill;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\BootsProfiles;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -24,7 +24,7 @@ final class SkillsControllerSkillsGetTest extends GuardedRouteEntryTestCase
     public function test_every_skill_is_listed_on_and_given_to_every_profile_with_none_read(): void
     {
         $journal = $this->journal->owner()->installProfiles();
-        $profiles = Profile::query()->listed()->count();
+        $profiles = $journal->listedProfileCount();
 
         $this->actingAs($journal->ownerUser())->get(route('accounts.skills'))->assertInertia(
             fn (AssertableInertia $page) => $page->component(SkillsPageLayout::COMPONENT)
@@ -74,6 +74,6 @@ final class SkillsControllerSkillsGetTest extends GuardedRouteEntryTestCase
 
     protected static function bootedDomains(): array
     {
-        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+        return BootsProfiles::alongside(...parent::bootedDomains());
     }
 }

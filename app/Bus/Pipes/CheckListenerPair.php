@@ -22,13 +22,25 @@ final readonly class CheckListenerPair implements Pipe
 {
     public function handle(ListenerDeclarationSet $declarations): ListenerDeclarationSet
     {
+        $checked = [];
+
         foreach ($declarations->events as $event => $listeners) {
             foreach ($listeners as $listener) {
+                if ($declarations->ownership->isOptionalEventMissing($event, $listener)) {
+                    continue;
+                }
+
                 $this->assertPair($declarations->ownership, $event, $listener);
+                $checked[$event][] = $listener;
             }
         }
 
-        return $declarations;
+        return new ListenerDeclarationSet(
+            $checked,
+            $declarations->ownership,
+            $declarations->inCommandTransaction,
+            $declarations->durable,
+        );
     }
 
     private function assertPair(ListenerOwnership $ownership, string $event, string $listener): void

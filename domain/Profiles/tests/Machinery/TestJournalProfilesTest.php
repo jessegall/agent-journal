@@ -7,10 +7,11 @@ namespace Domain\Profiles\Tests\Machinery;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Records\SettingsRecordResolver;
-use Domain\Scripts\Data\ScriptSource;
 use App\Settings\CoreSettingCatalogue;
 use App\Settings\Exceptions\SettingsDocumentInvalid;
 use App\Settings\Setting\SettingRegistry;
+use Domain\Scripts\Data\ScriptSource;
+use Tests\Fixtures\Profiles\BootsProfiles;
 use Tests\Fixtures\Profiles\TestProposal;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -81,6 +82,6 @@ final class TestJournalProfilesTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+        return BootsProfiles::alongside(...parent::bootedDomains());
     }
 }

@@ -8,6 +8,7 @@ use Domain\Rules\Http\Layouts\Rules\RulesPageLayout;
 use Domain\Rules\RulesDomain;
 use Domain\Rules\Tests\Fixtures\RuleFixtureBuilder;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\BootsProfiles;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -45,7 +46,7 @@ final class RulesControllerListGetTest extends GuardedRouteEntryTestCase
 
     protected static function bootedDomains(): array
     {
-        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...DomainBoot::withRequirements(RulesDomain::class));
+        return BootsProfiles::alongside(...DomainBoot::withRequirements(RulesDomain::class));
     }
 
     protected function arrange(TestJournal $journal): RouteCall

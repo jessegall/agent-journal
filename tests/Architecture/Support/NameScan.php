@@ -129,10 +129,6 @@ final class NameScan
     private static function classConstantType(Expr\ClassConstFetch $constantAccess): NameType
     {
         if ($constantAccess->name instanceof Identifier && $constantAccess->name->toLowerString() === 'class') {
-            if (self::declaresOptionalRequirement($constantAccess)) {
-                return NameType::OptionalRequirement;
-            }
-
             return NameType::ClassName;
         }
 

@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Commands;
 
 use App\Bus\Exceptions\CommandAdmissionRefused;
-use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use App\Profiles\Exceptions\ProfilePolicyRefused;
-use Domain\Profiles\Models\Profile;
-use Domain\Profiles\Models\ProfileRevision;
 use App\Profiles\ProfileKey;
 use App\Profiles\ProfileProposal;
+use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
+use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Models\ProfileRevision;
 use Domain\Profiles\Resolvers\ProfileResolver;
+use Tests\Fixtures\Profiles\BootsProfiles;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -73,6 +74,6 @@ final class ActivateProfilesTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+        return BootsProfiles::alongside(...parent::bootedDomains());
     }
 }

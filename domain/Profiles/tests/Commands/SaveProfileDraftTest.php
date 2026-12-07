@@ -6,29 +6,27 @@ namespace Domain\Profiles\Tests\Commands;
 
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandAdmissionRefused;
+use App\Profiles\Dtos\DraftExpectation;
+use App\Profiles\Exceptions\ProfileDraftRefused;
+use App\Profiles\ProfileKey;
+use App\Profiles\ProfileProposal;
 use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use Domain\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
-use App\Profiles\Dtos\DraftExpectation;
-use Domain\Scripts\Enums\CommandFolder;
-use App\Profiles\Exceptions\ProfileDraftRefused;
-use Domain\Scripts\Exceptions\ScriptEditorRefused;
-use Domain\Scripts\Exceptions\ScriptInputRefused;
+use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
 use Domain\Profiles\Models\ProfileDraft;
 use Domain\Profiles\Models\ProfileDraftRevision;
 use Domain\Profiles\Models\ProfileRevision;
-use App\Profiles\ProfileKey;
-use App\Profiles\ProfileProposal;
-use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
+use Domain\Profiles\Tests\TestCase;
 use Domain\Scripts\Data\ScriptSource;
+use Domain\Scripts\Enums\CommandFolder;
 use Domain\Scripts\Exceptions\InvalidScript;
-use Domain\Chat\ChatDomain;
-use Domain\Chat\Commands\PostChatMessage\PostChatMessageCommand;
-use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
+use Domain\Scripts\Exceptions\ScriptEditorRefused;
+use Domain\Scripts\Exceptions\ScriptInputRefused;
+use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
+use Tests\Fixtures\Profiles\BootsProfiles;
 use Tests\Support\CommitsHookRecords;
-use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestId;
-use Domain\Profiles\Tests\TestCase;
 
 #[TestsCommand(SaveProfileDraftCommand::class)]
 final class SaveProfileDraftTest extends TestCase
@@ -56,7 +54,7 @@ final class SaveProfileDraftTest extends TestCase
      */
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(ChatDomain::class, \Domain\Profiles\ProfilesDomain::class);
+        return BootsProfiles::withChat();
     }
 
     public function test_numbered_saves_keep_one_revision_counter_and_refuse_invalid_source(): void
@@ -109,7 +107,7 @@ final class SaveProfileDraftTest extends TestCase
         $profile = ProfileKey::fromString('agent');
         $bindingId = $this->journal->asOwner(new StartScriptEditorChatCommand($profile))->get()->id;
         $binding = ScriptEditorBindingResolver::one($bindingId)->resolve();
-        $this->journal->asOwner(new PostChatMessageCommand($binding->chat_id, 'Save it.', editorSaveVersion: 0));
+        $this->journal->postScriptEditorSave($binding->chat_id, 'Save it.', 0);
         $this->journal->actAsAgentIds($binding->agent_id, $binding->agent->latestSession->id);
         $save = new SaveProfileDraftCommand($profile, ScriptSource::none(), expectedRevision: 0, expectedWorkingVersion: 0);
 

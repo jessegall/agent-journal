@@ -9,6 +9,7 @@ use App\Http\Events\PageDataChanged;
 use App\Http\Pages\Settings\SettingsPage;
 use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia;
+use Tests\Fixtures\Profiles\BootsProfiles;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -93,6 +94,6 @@ final class SettingsControllerRequestLogGetTest extends GuardedRouteEntryTestCas
 
     protected static function bootedDomains(): array
     {
-        return \Tests\Support\DomainBoot::withRequirements(\Domain\Profiles\ProfilesDomain::class, ...parent::bootedDomains());
+        return BootsProfiles::alongside(...parent::bootedDomains());
     }
 }

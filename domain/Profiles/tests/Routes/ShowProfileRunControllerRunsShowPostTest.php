@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Scripts\Tests\Routes;
+namespace Domain\Profiles\Tests\Routes;
 
 use App\Actors\ActorReference;
 use Domain\Profiles\Models\ProfileRun;
@@ -22,7 +22,7 @@ final class ShowProfileRunControllerRunsShowPostTest extends GuardedRouteEntryTe
 {
     protected static function bootedDomains(): array
     {
-        return [\Domain\Scripts\ScriptsDomain::class];
+        return \Tests\Fixtures\Profiles\BootsProfiles::alongside();
     }
 
     protected function arrange(TestJournal $journal): RouteCall
