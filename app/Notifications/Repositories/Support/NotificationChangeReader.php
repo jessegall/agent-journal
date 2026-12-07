@@ -14,8 +14,6 @@ use App\Notifications\Models\NotificationScope;
 use App\Notifications\NotificationChangeCursor;
 use App\Notifications\NotificationScopeKeyFactory;
 use App\Notifications\Resources\NotificationScopeResource;
-use App\Resolvers\Notifications\NotificationChangeResolver;
-use App\Resolvers\Notifications\NotificationReceiptResolver;
 use App\Resolvers\Notifications\NotificationScopeResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\Option;
@@ -35,11 +33,7 @@ final readonly class NotificationChangeReader
         #[Resolver]
         private NotificationScopeResolver $scope,
 
-        #[Resolver]
-        private NotificationChangeResolver $change,
 
-        #[Resolver]
-        private NotificationReceiptResolver $receipt,
 
         // ----------[ Dependencies ]----------
 
@@ -63,9 +57,7 @@ final readonly class NotificationChangeReader
             return $this->reset($scope);
         }
 
-        $resource = $scope->asResource();
-
-        return $this->readPage($resource, $read, $upper);
+        return $this->readPage($scope, $read, $upper);
     }
 
     /**
@@ -82,7 +74,7 @@ final readonly class NotificationChangeReader
             return false;
         }
 
-        return $this->change->oldestVersionFor($scope->id)->resolve()
+        return $scope->oldestChangeVersion()
             ->map(fn (int $oldest) => $oldest > $afterVersion + 1)
             ->getOrElse(true);
     }
@@ -105,11 +97,10 @@ final readonly class NotificationChangeReader
      * @param  list<NotificationChange>  $changes
      * @return list<NotificationChangeItem>
      */
-    private function itemsOf(array $changes): array
+    private function itemsOf(NotificationScope $scope, array $changes): array
     {
-        $receipts = $this->receipt->amongWithOccurrences(
-            array_values(array_unique(array_map(fn (NotificationChange $change) => $change->receipt_id, $changes))),
-        )->resolve();
+        $receiptIds = array_values(array_unique(array_map(static fn (NotificationChange $change) => $change->receipt_id, $changes)));
+        $receipts = $scope->receiptsAmong($receiptIds);
 
         $items = $this->feed->itemsOf(array_values($receipts));
 
@@ -147,19 +138,10 @@ final readonly class NotificationChangeReader
         return NotificationChangeCursor::at($scope->id, $after, $upper)->text();
     }
 
-    private function readPage(
-        NotificationScopeResource $scope,
-        NotificationChangeCursor $read,
-        int $upper,
-    ): NotificationChangePage {
-        $changes = $this->change->between(
-            $scope->id,
-            $read->afterVersion,
-            $upper,
-            NotificationChangePage::SIZE,
-        );
-
-        $examined = [...$changes->many()->resolve()];
+    private function readPage(NotificationScope $record, NotificationChangeCursor $read, int $upper): NotificationChangePage
+    {
+        $scope = $record->asResource();
+        $examined = array_values($record->changesBetween($read->afterVersion, $upper, NotificationChangePage::SIZE)->all());
 
         $last = $this->last($examined, $upper);
         $isDone = $examined === [] || $last >= $upper || count($examined) < NotificationChangePage::SIZE;
@@ -171,7 +153,7 @@ final readonly class NotificationChangeReader
             'unread' => $scope->unreadCount,
             'nextCursor' => $this->nextCursor($isDone, $scope, $after, $upper),
             'cursor' => NotificationChangeCursor::at($scope->id, $after, $isDone ? $after : $upper)->text(),
-            'changes' => $this->itemsOf($examined),
+            'changes' => $this->itemsOf($record, $examined),
         ]);
     }
 }

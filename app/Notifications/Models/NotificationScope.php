@@ -18,6 +18,9 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use PhpOption\Option;
 
 /**
  * @property string $id
@@ -144,6 +147,126 @@ final class NotificationScope extends JournalModel implements RootModel
     }
 
     // ----------[ Getters ]----------
+
+    // ----------[ Receipts ]----------
+
+    /**
+     * The visible receipts older than the sequence, newest first, with their occurrences, at most this many.
+     *
+     * @return Collection<int, NotificationReceipt>
+     */
+    public function visibleReceiptsBefore(int|null $beforeSequence, int $limit): Collection
+    {
+        return $this->receipts()->visible()->beforeSequence($beforeSequence)->newestSequenceFirst()->with('occurrence')
+            ->limit($limit)->get();
+    }
+
+    /**
+     * The visible unread receipts after one sequence and up to another, in sequence order, at most this many.
+     *
+     * @return Collection<int, NotificationReceipt>
+     */
+    public function unreadReceiptsThrough(int $afterSequence, int $through, int $limit): Collection
+    {
+        return $this->receipts()->unread()->visible()->inSequenceRange($afterSequence, $through)->inSequenceOrder()
+            ->limit($limit)->get();
+    }
+
+    /**
+     * The receipt with this id, none when the scope holds no such receipt.
+     *
+     * @return Option<NotificationReceipt>
+     */
+    public function receiptWithId(string $id): Option
+    {
+        return Option::fromValue($this->receipts()->find($id));
+    }
+
+    /**
+     * The receipts of occurrences about this subject, at most this many.
+     *
+     * @return Collection<int, NotificationReceipt>
+     */
+    public function receiptsAbout(string $targetKey, string $targetId, int $limit): Collection
+    {
+        $occurrences = NotificationOccurrence::query()->subjectTarget($targetKey, $targetId);
+
+        return $this->receipts()->ofOccurrences($occurrences)->limit($limit)->get();
+    }
+
+    /**
+     * The receipt of an occurrence about this subject, none when the scope holds none.
+     *
+     * @return Option<NotificationReceipt>
+     */
+    public function receiptAbout(string $targetKey, string $targetId): Option
+    {
+        return Option::fromValue($this->receiptsAbout($targetKey, $targetId, 1)->first());
+    }
+
+    /**
+     * The visible receipts of occurrences that target one of these records, at most this many.
+     *
+     * @param  Builder<\Illuminate\Database\Eloquent\Model>  $ids
+     * @return list<NotificationReceipt>
+     */
+    public function visibleReceiptsTargeting(string $targetKey, Builder $ids, int $limit): array
+    {
+        $occurrences = NotificationOccurrence::query()->targeting($targetKey, $ids);
+
+        return array_values($this->receipts()->visible()->ofOccurrences($occurrences)->limit($limit)->get()->all());
+    }
+
+    /**
+     * The scope's receipts among these ids, with their occurrences, by id.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, NotificationReceipt>
+     */
+    public function receiptsAmong(array $ids): array
+    {
+        return $this->receipts()->whereKey($ids)->with('occurrence')->get()->keyBy('id')->all();
+    }
+
+    // ----------[ Changes ]----------
+
+    /**
+     * The changes after one version and up to another, in version order, at most this many.
+     *
+     * @return Collection<int, NotificationChange>
+     */
+    public function changesBetween(int $afterVersion, int $throughVersion, int $limit): Collection
+    {
+        return $this->changes()->versionedBetween($afterVersion, $throughVersion)->inVersionOrder()->limit($limit)->get();
+    }
+
+    /**
+     * The version of the oldest change still kept, none when no change is kept.
+     *
+     * @return Option<int>
+     */
+    public function oldestChangeVersion(): Option
+    {
+        $version = $this->changes()->min('version');
+
+        return Option::fromValue($version)->map(intval(...));
+    }
+
+    /**
+     * @return HasMany<NotificationChange, $this>
+     */
+    public function changes(): HasMany
+    {
+        return $this->hasMany(NotificationChange::class, 'scope_id');
+    }
+
+    /**
+     * @return HasMany<NotificationReceipt, $this>
+     */
+    public function receipts(): HasMany
+    {
+        return $this->hasMany(NotificationReceipt::class, 'scope_id');
+    }
 
     /**
      * The row as its one Resource, the value it is sent out as.

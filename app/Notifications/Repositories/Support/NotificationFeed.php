@@ -15,7 +15,6 @@ use App\Notifications\Models\NotificationScope;
 use App\Notifications\NotificationCursor;
 use App\Notifications\NotificationScopeKeyFactory;
 use App\Notifications\NotificationTargetRegistry;
-use App\Resolvers\Notifications\NotificationReceiptResolver;
 use App\Resolvers\Notifications\NotificationScopeResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\None;
@@ -36,8 +35,6 @@ final readonly class NotificationFeed
         #[Resolver]
         private NotificationScopeResolver $scope,
 
-        #[Resolver]
-        private NotificationReceiptResolver $receipt,
 
         // ----------[ Dependencies ]----------
 
@@ -68,7 +65,7 @@ final readonly class NotificationFeed
         $scopeResource = $scope->asResource();
 
         $before = $this->before($cursor, $scope);
-        $examined = $this->receipt->visibleInScope($scope->id, $before, NotificationPage::SIZE + 1)->many()->resolve()->values();
+        $examined = $scope->visibleReceiptsBefore($before, NotificationPage::SIZE + 1)->values();
         $receipts = [...$examined->take(NotificationPage::SIZE)->values()];
         $last = end($receipts);
         $hasOlder = count($examined) > NotificationPage::SIZE && $last !== false;

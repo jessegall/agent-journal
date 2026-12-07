@@ -12,7 +12,6 @@ use App\Notifications\Dtos\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
 use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
-use App\Resolvers\Notifications\NotificationReceiptResolver;
 use App\Resolvers\Notifications\NotificationScopeResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
@@ -36,8 +35,6 @@ final readonly class NotificationService implements NotificationServiceContract
         #[Resolver]
         private NotificationScopeResolver $scope,
 
-        #[Resolver]
-        private NotificationReceiptResolver $receipt,
 
         // ----------[ Dependencies ]----------
 
@@ -79,7 +76,7 @@ final readonly class NotificationService implements NotificationServiceContract
             return 0;
         }
 
-        $receipts = $this->receipt->visibleWithTargetIn($scope->get()->id, $targetType, $ids, $limit)->resolve();
+        $receipts = $scope->get()->visibleReceiptsTargeting($targetType, $ids, $limit);
         $at = CarbonImmutable::now();
 
         foreach ($receipts as $receipt) {
@@ -118,13 +115,8 @@ final readonly class NotificationService implements NotificationServiceContract
      */
     private function receiptsInScope(NotificationScope $scope, NotificationTarget $target): array
     {
-        $receipts = $this->receipt->allForTarget(
-            $scope->id,
-            $target->key,
-            $target->id,
-            self::RECEIPTS_PER_TARGET_LIMIT,
-        );
+        $receipts = $scope->receiptsAbout($target->key, $target->id, self::RECEIPTS_PER_TARGET_LIMIT);
 
-        return [...$receipts->many()->resolve()];
+        return array_values($receipts->all());
     }
 }

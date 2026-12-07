@@ -11,7 +11,6 @@ use App\Notifications\Jobs\ContinueNotificationRead;
 use App\Notifications\Models\NotificationChange;
 use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
-use App\Resolvers\Notifications\NotificationReceiptResolver;
 use App\Resolvers\Notifications\NotificationScopeResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
@@ -37,8 +36,6 @@ final readonly class NotificationReceiptService
         #[Resolver]
         private NotificationScopeResolver $scope,
 
-        #[Resolver]
-        private NotificationReceiptResolver $receipt,
 
         // ----------[ Dependencies ]----------
 
@@ -51,14 +48,14 @@ final readonly class NotificationReceiptService
      * The actor's own receipt that the finder picks from its scope; a receipt of another scope, or none, is refused
      * as unavailable either way.
      *
-     * @param  Closure(string): Option<NotificationReceipt>  $find  given the actor's scope id
+     * @param  Closure(NotificationScope): Option<NotificationReceipt>  $find  given the actor's scope
      *
      * @throws NotificationUnavailable
      */
     public function ownedBy(ActorReference $actor, Closure $find): NotificationReceipt
     {
         return $this->scope->for($this->scopes->keyFor($actor), $actor)->optional()->resolve()
-            ->flatMap(fn (NotificationScope $scope) => $find($scope->id))
+            ->flatMap($find)
             ->getOrThrow(NotificationUnavailable::create());
     }
 
@@ -110,14 +107,7 @@ final readonly class NotificationReceiptService
             return true;
         }
 
-        $unread = $this->receipt->unreadThrough(
-            $scope->id,
-            $scope->mark_all_after,
-            $through,
-            self::MARK_ALL_BATCH,
-        );
-
-        $batch = [...$unread->many()->resolve()];
+        $batch = array_values($scope->unreadReceiptsThrough($scope->mark_all_after, $through, self::MARK_ALL_BATCH)->all());
 
         foreach ($batch as $receipt) {
             if (! $receipt->markRead($at)) {
@@ -156,7 +146,7 @@ final readonly class NotificationReceiptService
     private function change(NotificationReceipt $receipt, callable $mutation): bool
     {
         $scope = NotificationScopeResolver::ofId($receipt->scope_id)->locked()->one()->resolve();
-        $locked = NotificationReceiptResolver::ofId($receipt->id)->locked()->one()->resolve();
+        $locked = $scope->receipts()->findOrFail($receipt->id);
         $wasCounted = $locked->isCounted();
 
         if (! $mutation($locked)) {
