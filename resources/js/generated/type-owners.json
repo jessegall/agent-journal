@@ -1962,12 +1962,6 @@
         "module": "generated/types/accounts/index.ts"
     },
     {
-        "class": "Domain\\Profiles\\Enums\\ProfileRunStatus",
-        "owner": "profiles",
-        "symbol": "ProfileRunStatus",
-        "module": "generated/types/profiles/index.ts"
-    },
-    {
         "class": "App\\Profiles\\Enums\\ReadEntitlementType",
         "owner": "core",
         "symbol": "ReadEntitlementType",
@@ -2013,18 +2007,6 @@
         "class": "App\\Profiles\\Resources\\ProfileRevisionRetirementResource",
         "owner": "core",
         "symbol": "ProfileRevisionRetirementResource",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "Domain\\Profiles\\Resources\\ProfileRunResource",
-        "owner": "core",
-        "symbol": "ProfileRunResource",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "Domain\\Profiles\\Resources\\ProfileStepResultResource",
-        "owner": "core",
-        "symbol": "ProfileStepResultResource",
         "module": "generated/types/core/index.ts"
     },
     {
@@ -4668,6 +4650,12 @@
         "module": "generated/types/profiles/index.ts"
     },
     {
+        "class": "Domain\\Profiles\\Enums\\ProfileRunStatus",
+        "owner": "profiles",
+        "symbol": "ProfileRunStatus",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
         "class": "Domain\\Profiles\\Http\\Layouts\\Profiles\\ProfilesPageLayout",
         "owner": "profiles",
         "symbol": "ProfilesPageLayout",
@@ -4689,6 +4677,18 @@
         "class": "Domain\\Profiles\\Http\\Pages\\Profiles\\Script\\ProfileScriptPage",
         "owner": "profiles",
         "symbol": "ProfileScriptPage",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Resources\\ProfileRunResource",
+        "owner": "profiles",
+        "symbol": "ProfileRunResource",
+        "module": "generated/types/profiles/index.ts"
+    },
+    {
+        "class": "Domain\\Profiles\\Resources\\ProfileStepResultResource",
+        "owner": "profiles",
+        "symbol": "ProfileStepResultResource",
         "module": "generated/types/profiles/index.ts"
     },
     {

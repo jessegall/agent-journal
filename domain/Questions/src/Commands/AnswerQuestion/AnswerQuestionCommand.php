@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\AnswerQuestion;
 
+use App\Agents\Enums\AccessType;
+use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
+use Domain\Questions\Policies\QuestionPolicy;
 use Domain\Questions\QuestionCommand;
 use Spatie\LaravelData\Attributes\Validation\Required;
 
@@ -15,6 +18,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  *
  * @extends QuestionCommand<null>
  */
+#[Authorize(QuestionPolicy::class, AccessType::AnswerQuestion)]
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
 final readonly class AnswerQuestionCommand extends QuestionCommand

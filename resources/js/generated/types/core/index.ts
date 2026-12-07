@@ -6,10 +6,8 @@ import { RequestLogListItemData, StringChoiceOptionData, ServiceGroup, ServiceLo
 import { RecordMenuTargetData } from '../shell';
 import { SetupOptionData } from '../setups';
 import { LoginInput } from '../web';
-import { ProfileRunStatus } from '../profiles';
-import { StepStatus } from '../scripts';
 export type AccessRuleType = 'explicit_denial' | 'protected_path' | 'unclassified' | 'operation_grant' | 'scope_grant' | 'not_granted';
-export type AccessType = 'read' | 'search' | 'create' | 'edit' | 'delete' | 'execute' | 'test' | 'build' | 'network' | 'publish' | 'delegate' | 'admin' | 'inspect_agent_cleanup' | 'create_agent_cleanup' | 'change_agent_cleanup' | 'run_agent_cleanup' | 'control_agent_terminal' | 'configure_agent_dispatch' | 'take_assignment' | 'administer_documents' | 'read_messages' | 'send_messages' | 'mark_messages_read' | 'pin_messages' | 'change_dock' | 'record_presence' | 'change_start_waits' | 'read_all_messages' | 'administer_messages' | 'configure_agent_start' | 'administer_profiles' | 'request_share' | 'create_shares' | 'edit_shares' | 'configure_processes' | 'administer_processes' | 'verify_restored_output' | 'create_skills' | 'edit_skills' | 'start_task_run' | 'change_task_run';
+export type AccessType = 'read' | 'search' | 'create' | 'edit' | 'delete' | 'execute' | 'test' | 'build' | 'network' | 'publish' | 'delegate' | 'admin' | 'inspect_agent_cleanup' | 'create_agent_cleanup' | 'change_agent_cleanup' | 'run_agent_cleanup' | 'control_agent_terminal' | 'configure_agent_dispatch' | 'take_assignment' | 'administer_documents' | 'read_messages' | 'send_messages' | 'mark_messages_read' | 'pin_messages' | 'change_dock' | 'record_presence' | 'change_start_waits' | 'read_all_messages' | 'administer_messages' | 'configure_agent_start' | 'administer_profiles' | 'request_share' | 'create_shares' | 'edit_shares' | 'configure_processes' | 'administer_processes' | 'verify_restored_output' | 'create_skills' | 'edit_skills' | 'start_task_run' | 'change_task_run' | 'change_shell_request' | 'answer_question';
 export type AccountListItemData = {
 readonly account: AccountSummaryData,
 readonly key: string,
@@ -977,23 +975,6 @@ export type ProfileRuleGroupResult = {
 readonly groups: ProfileRuleGroup[],
 readonly isRead: boolean,
 };
-export type ProfileRunResource = {
-readonly work: string,
-readonly profileKey: string,
-readonly profileRevision: number,
-readonly triggerReference: string,
-readonly status: ProfileRunStatus,
-readonly cursor: number,
-readonly generation: number | null,
-readonly unchangedReturns: number,
-readonly message: string | null,
-readonly sequence: number,
-actorType: string,
-actorId: string,
-id: string,
-createdAt: string | null,
-updatedAt: string | null,
-};
 export type ProfileSettingsData = {
 readonly label: string,
 readonly description: string,
@@ -1035,16 +1016,6 @@ actorId: string,
 id: string,
 createdAt: string | null,
 updatedAt: string | null,
-};
-export type ProfileStepResultResource = {
-readonly id: string,
-readonly profileRunId: string,
-readonly stepReference: string,
-readonly status: StepStatus,
-readonly port: string | null,
-readonly evidence: string | null,
-readonly createdAt: string | null,
-readonly updatedAt: string | null,
 };
 export type ProjectAgentItem = {
 readonly id: string,

@@ -33,11 +33,6 @@ final class QuestionRefused extends RuntimeException implements CommandRefusal
         return new self('An open question takes no options.');
     }
 
-    public static function notTheTarget(string $questionId): self
-    {
-        return new self("Only the actor question {$questionId} was asked of may answer it.");
-    }
-
     public static function alreadyAnswered(string $questionId): self
     {
         return new self("Question {$questionId} is already answered.");

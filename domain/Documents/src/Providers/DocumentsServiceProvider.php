@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Providers;
 
-use App\Domains\ScriptClassRegistry;
-use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
-use Domain\Documents\Commands\CreateReport\CreateReportCommand;
-use Domain\Documents\Events\DocumentPublished;
 use App\Access\Contracts\ReadEntitlementRegistry;
 use App\Access\Dtos\ReadEntitlement;
 use App\Agents\Enums\AccessType;
+use App\Domains\ScriptClassRegistry;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Notifications\Contracts\NotificationTargetRegistry as NotificationTargetRegistryContract;
 use App\Records\Contracts\ChangeFeed;
@@ -18,6 +15,8 @@ use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract
 use App\Sessions\Contracts\CurrentSession;
 use App\Sessions\Contracts\SessionProvenance;
 use App\Support\ProjectCode;
+use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\Commands\CreateReport\CreateReportCommand;
 use Domain\Documents\Contracts\Attachments\AttachmentReader as AttachmentReaderContract;
 use Domain\Documents\Contracts\Documents\DocumentReader as DocumentReaderContract;
 use Domain\Documents\Contracts\Documents\DocumentRepository as DocumentResolverContract;
@@ -25,6 +24,7 @@ use Domain\Documents\Contracts\Drafts\DraftReader as DraftReaderContract;
 use Domain\Documents\Contracts\Drafts\DraftRepository as DraftResolverContract;
 use Domain\Documents\Contracts\Reports\ReportReader as ReportReaderContract;
 use Domain\Documents\Contracts\Reports\ReportRepository as ReportResolverContract;
+use Domain\Documents\Events\DocumentPublished;
 use Domain\Documents\Http\Layouts\Documents\DocumentShowPageLayout;
 use Domain\Documents\Http\Layouts\Documents\ReportShowPageLayout;
 use Domain\Documents\Http\Pages\Documents\DocumentDetailsPage;
@@ -93,16 +93,17 @@ final class DocumentsServiceProvider extends ServiceProvider
         $this->registerRecordReaders($notificationTargets, $summaries);
         $reads->declare('retained_drafts_read', ReadEntitlement::grant(DocumentPolicy::class, AccessType::Edit));
 
-        $this->registerUploadScopes();
-
-        $this->callAfterResolving(
-            Schedule::class,
-            $this->pruneUploadsDaily(...),
-        );
+        $this->registerUploads();
 
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
         $this->registerChildPages($children);
         $this->commands(ProjectCode::consoleCommandsBeside(__DIR__));
+    }
+
+    private function registerUploads(): void
+    {
+        $this->registerUploadScopes();
+        $this->callAfterResolving(Schedule::class, $this->pruneUploadsDaily(...));
     }
 
     /**

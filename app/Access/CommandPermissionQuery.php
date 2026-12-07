@@ -8,12 +8,13 @@ use App\Access\Dtos\StartProfileAuthority;
 use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandPermissionQuery as CommandPermissionResolverContract;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Exceptions\ProfileMissing;
+use App\Resolvers\Access\PermissionRevocationResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Agents\Scopes\LiveSessionScope;
-use App\Resolvers\Access\PermissionRevocationResolver;
 use App\Sessions\Contracts\ProfileRepository;
 use App\Sessions\Data\ProcessGrant;
 use App\Sessions\Exceptions\ProfileRetired;
@@ -71,10 +72,17 @@ final readonly class CommandPermissionQuery implements CommandPermissionResolver
         $session = $this->session->withScope(new LiveSessionScope($actor->id))
             ->resolveOrThrow($withoutSession);
 
+        $profile = $this->admittedProfile($session);
+
+        return $this->grantedBy($profile);
+    }
+
+    private function admittedProfile(AgentSession $session): ProfileSnapshot
+    {
         try {
             $profileKey = $session->profile_key;
 
-            $profile = $this->profiles->admittedPin(
+            return $this->profiles->admittedPin(
                 $profileKey,
                 $session->profile_revision,
             );
@@ -85,7 +93,6 @@ final readonly class CommandPermissionQuery implements CommandPermissionResolver
             );
         }
 
-        return $this->grantedBy($profile);
     }
 
     private function grantedBy(ProfileSnapshot $profile): ShellPermission

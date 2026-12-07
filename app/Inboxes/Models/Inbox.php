@@ -49,6 +49,7 @@ use PhpOption\Option;
  * @property-read Collection<int, InboxMember> $activeMembers
  * @property-read InboxMemberSet|null $memberSet
  * @property-read int|null $members_count
+ *
  * @method HasOne<JournalModel, $this> scriptEditor()
  *
  * @mixin \Eloquent
@@ -367,19 +368,6 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
     protected function attachedTo(Builder $query, ActorReference $actor): void
     {
         $query->whereIn('id', InboxMember::query()->active()->ownedBy($actor)->inboxIds());
-    }
-
-    /**
-     * The inboxes the actor may write in: every inbox for the journal, else the ones the actor is in.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function writableBy(Builder $query, ActorReference $writer): void
-    {
-        $isJournal = $writer->isSameAs(ActorReference::system());
-
-        $query->unless($isJournal, fn (Builder $inboxes) => $inboxes->attachedTo($writer));
     }
 
     /**

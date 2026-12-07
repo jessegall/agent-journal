@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands\Messages;
 
+use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\ActorReference;
 use App\Agents\Enums\ActivityType;
 use App\Agents\Models\ActivityEntry;
@@ -139,9 +140,11 @@ final class SendMessageTest extends TestCase
 
     public function test_an_inbox_the_sender_is_not_attached_to_refuses_and_leaves_no_message(): void
     {
+        $this->journal->agent('Planner')->actAs('Planner');
+
         $this->assertThrows(
             fn () => $this->journal->run(new SendMessageCommand($this->builderInboxId, 'Not mine to send.')),
-            InboxUnavailable::class,
+            ActorNotAllowed::class,
         );
 
         $this->assertThrows(

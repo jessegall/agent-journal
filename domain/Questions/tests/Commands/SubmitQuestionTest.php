@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Commands;
 
+use App\Access\Exceptions\ActorNotAllowed;
 use App\Bus\Exceptions\CommandInputInvalid;
-use App\Messages\Exceptions\InboxUnavailable;
 use Domain\Questions\Commands\SubmitQuestion\SubmitQuestionCommand;
 use Domain\Questions\Enums\QuestionType;
 use Domain\Questions\Exceptions\QuestionRefused;
@@ -118,7 +118,7 @@ final class SubmitQuestionTest extends TestCase
 
         $this->assertThrows(
             fn () => $this->journal->run($this->questionCommand('Which?', QuestionType::Open)),
-            InboxUnavailable::class,
+            ActorNotAllowed::class,
         );
 
         $question = Question::query()->count();

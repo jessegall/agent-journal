@@ -21,9 +21,11 @@ use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Events\QuestionRequested;
 use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Models\Concerns\Api\QuestionRelationApi;
+use Domain\Questions\Policies\QuestionPolicy;
 use Domain\Questions\Resources\QuestionResource;
 use Domain\Questions\Support\ShownQuestion;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -53,6 +55,7 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
+#[UsePolicy(QuestionPolicy::class)]
 final class Question extends JournalModel implements AuthoredModel, ProjectOwned, RootModel
 {
     use Linkable;
@@ -107,7 +110,7 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
      */
     public function answer(ActorReference $answeredBy, string $answer, CarbonImmutable $at): void
     {
-        $this->assertAnswerable($answeredBy, $answer);
+        $this->assertAnswerable($answer);
 
         $this->answer = $answer;
         $this->answered_at = $at;
@@ -222,12 +225,8 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
      *
      * @throws QuestionRefused
      */
-    private function assertAnswerable(ActorReference $answeredBy, string $answer): void
+    private function assertAnswerable(string $answer): void
     {
-        if (! $this->target->isSameAs($answeredBy)) {
-            throw QuestionRefused::notTheTarget($this->id);
-        }
-
         if ($this->isAnswered()) {
             throw QuestionRefused::alreadyAnswered($this->id);
         }

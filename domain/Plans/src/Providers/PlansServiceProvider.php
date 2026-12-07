@@ -4,13 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Providers;
 
-use App\Domains\ScriptClassRegistry;
-use Domain\Plans\Events\PlanCancelled;
-use Domain\Plans\Events\PlanFinished;
-use Domain\Plans\Events\PlanReviewRequested;
-use Domain\Plans\Events\PlanStarted;
 use App\Access\Contracts\ReadEntitlementRegistry;
 use App\Access\Dtos\ReadEntitlement;
+use App\Domains\ScriptClassRegistry;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Contracts\RecordHolderLabel;
 use App\Records\Contracts\ChangeFeed;
@@ -18,6 +14,10 @@ use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract
 use App\Support\ProjectCode;
 use App\Support\Time\Contracts\VerificationTiming;
 use Domain\Plans\Contracts\PlanRepository as PlanResolverContract;
+use Domain\Plans\Events\PlanCancelled;
+use Domain\Plans\Events\PlanFinished;
+use Domain\Plans\Events\PlanReviewRequested;
+use Domain\Plans\Events\PlanStarted;
 use Domain\Plans\Exceptions\PlanMissing;
 use Domain\Plans\Exceptions\StartRefused;
 use Domain\Plans\Http\Layouts\Plans\PlanShowPageLayout;
@@ -65,10 +65,8 @@ final class PlansServiceProvider extends ServiceProvider
 
         $changes->register(PlanChangeReader::class);
 
-        $readGrant = ReadEntitlement::grant(PlanPolicy::class);
-
         $summaries->register(Plan::linkType(), PlanSummaryReader::class);
-        $this->declareReads($reads, $readGrant);
+        $this->declareReads($reads);
 
         $this->registerExceptionResponses($exceptions);
 
@@ -77,8 +75,10 @@ final class PlansServiceProvider extends ServiceProvider
         $this->registerChildPages($children);
     }
 
-    private function declareReads(ReadEntitlementRegistry $reads, ReadEntitlement $grant): void
+    private function declareReads(ReadEntitlementRegistry $reads): void
     {
+        $grant = ReadEntitlement::grant(PlanPolicy::class);
+
         $reads->declare('plans_read', $grant);
         $reads->declare('plans_list', $grant);
         $reads->declare('plans_assigned', $grant);

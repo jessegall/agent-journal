@@ -39960,10 +39960,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "c6853039ce6eabc14f3eff833bf4969aba865188",
-        "old_path": "domain/Profiles/src/Exceptions/ProfileDraftRefused.php",
-        "old_class": "Domain\\Profiles\\Exceptions\\ProfileDraftRefused",
-        "final_path": "domain/Profiles/src/Exceptions/ProfileDraftRefused.php",
-        "final_class": "Domain\\Profiles\\Exceptions\\ProfileDraftRefused",
+        "old_path": "app/Profiles/Exceptions/ProfileDraftRefused.php",
+        "old_class": "App\\Profiles\\Exceptions\\ProfileDraftRefused",
+        "final_path": "app/Profiles/Exceptions/ProfileDraftRefused.php",
+        "final_class": "App\\Profiles\\Exceptions\\ProfileDraftRefused",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -84965,10 +84965,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "54c897437174a598267f35d4bc5ac22fceda9f37",
-        "old_path": "domain/Profiles/src/Queries/PolicyQuery.php",
-        "old_class": "Domain\\Profiles\\Queries\\PolicyQuery",
-        "final_path": "domain/Profiles/src/Queries/PolicyQuery.php",
-        "final_class": "Domain\\Profiles\\Queries\\PolicyQuery",
+        "old_path": "app/Profiles/Queries/PolicyQuery.php",
+        "old_class": "App\\Profiles\\Queries\\PolicyQuery",
+        "final_path": "app/Profiles/Queries/PolicyQuery.php",
+        "final_class": "App\\Profiles\\Queries\\PolicyQuery",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -85383,10 +85383,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "b1baac8265df7292d6fa8d6e4a8f7320d9719efa",
-        "old_path": "domain/Profiles/src/Support/ProfileProposal.php",
-        "old_class": "Domain\\Profiles\\Support\\ProfileProposal",
-        "final_path": "domain/Profiles/src/Support/ProfileProposal.php",
-        "final_class": "Domain\\Profiles\\Support\\ProfileProposal",
+        "old_path": "app/Profiles/ProfileProposal.php",
+        "old_class": "App\\Profiles\\ProfileProposal",
+        "final_path": "app/Profiles/ProfileProposal.php",
+        "final_class": "App\\Profiles\\ProfileProposal",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -96983,10 +96983,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "32d468b9f76c3c8ff2f379c3a73b0500e844b9bb",
-        "old_path": "domain/Profiles/src/Dtos/DraftExpectation.php",
-        "old_class": "Domain\\Profiles\\Dtos\\DraftExpectation",
-        "final_path": "domain/Profiles/src/Dtos/DraftExpectation.php",
-        "final_class": "Domain\\Profiles\\Dtos\\DraftExpectation",
+        "old_path": "app/Profiles/Dtos/DraftExpectation.php",
+        "old_class": "App\\Profiles\\Dtos\\DraftExpectation",
+        "final_path": "app/Profiles/Dtos/DraftExpectation.php",
+        "final_class": "App\\Profiles\\Dtos\\DraftExpectation",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -97458,10 +97458,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "9047255b3a01039877467d59dd48cdecfd848b10",
-        "old_path": "domain/Profiles/src/Dtos/ExpectedDraftRevision.php",
-        "old_class": "Domain\\Profiles\\Dtos\\ExpectedDraftRevision",
-        "final_path": "domain/Profiles/src/Dtos/ExpectedDraftRevision.php",
-        "final_class": "Domain\\Profiles\\Dtos\\ExpectedDraftRevision",
+        "old_path": "app/Profiles/Dtos/ExpectedDraftRevision.php",
+        "old_class": "App\\Profiles\\Dtos\\ExpectedDraftRevision",
+        "final_path": "app/Profiles/Dtos/ExpectedDraftRevision.php",
+        "final_class": "App\\Profiles\\Dtos\\ExpectedDraftRevision",
         "status": "stay",
         "kind": "class",
         "generator": {
@@ -99168,10 +99168,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "26cce74a03c199c0fbbebcaaf290898724e4912c",
-        "old_path": "domain/Profiles/src/Dtos/ProfileDefinition.php",
-        "old_class": "Domain\\Profiles\\Dtos\\ProfileDefinition",
-        "final_path": "domain/Profiles/src/Dtos/ProfileDefinition.php",
-        "final_class": "Domain\\Profiles\\Dtos\\ProfileDefinition",
+        "old_path": "app/Profiles/Dtos/ProfileDefinition.php",
+        "old_class": "App\\Profiles\\Dtos\\ProfileDefinition",
+        "final_path": "app/Profiles/Dtos/ProfileDefinition.php",
+        "final_class": "App\\Profiles\\Dtos\\ProfileDefinition",
         "status": "stay",
         "kind": "class",
         "generator": {

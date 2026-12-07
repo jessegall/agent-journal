@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace App\Agents\Commands\DeliverClosingWords;
 
 use App\Agents\AgentCommand;
-use App\Agents\Enums\AccessType;
-use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Contracts\AgentStackCommand;
-use App\Inboxes\Policies\InboxPolicy;
 use App\States\Data\StackTarget;
 
 /**
@@ -19,7 +16,6 @@ use App\States\Data\StackTarget;
  * @extends AgentCommand<null>
  */
 #[ReadsOneSnapshot]
-#[Authorize(InboxPolicy::class, AccessType::SendMessages)]
 final readonly class DeliverClosingWordsCommand extends AgentCommand implements AgentStackCommand
 {
     public function __construct(public StackTarget $stack, public string $closingWords) {}

@@ -52,8 +52,8 @@ final readonly class TakeTaskHandler extends TaskCommandHandler
 
         $actor = $command->actor();
 
-        $taker = AssigneeIdentity::ofActorReference($actor);
-        $assignment = $this->taken($task, $taker);
+        $recipient = AssigneeIdentity::ofActorReference($actor);
+        $assignment = $this->taken($task, $recipient);
 
         yield new TaskHeld(
             $task->id,
@@ -64,23 +64,23 @@ final readonly class TakeTaskHandler extends TaskCommandHandler
     }
 
     /**
-     * The assignment of the task to the taker: new when nobody holds it, kept when the taker does, taken over from
+     * The assignment of the task to the recipient: new when nobody holds it, kept when the recipient does, taken over from
      * the inbox that holds it; a task another actor holds is refused.
      *
      * @throws TaskRunTaken
      */
-    private function taken(Task $task, AssigneeIdentity $taker): Assignment
+    private function taken(Task $task, AssigneeIdentity $recipient): Assignment
     {
         $record = $task->assignmentIdentity();
         $current = $this->store->lockCurrent($record);
 
         if ($current->isEmpty()) {
-            return $this->store->assignIfUnassigned($record, $taker);
+            return $this->store->assignIfUnassigned($record, $recipient);
         }
 
         $held = $current->get();
 
-        if ($held->holder()->isSameAs($taker)) {
+        if ($held->holder()->isSameAs($recipient)) {
             return $held;
         }
 
@@ -88,6 +88,6 @@ final readonly class TakeTaskHandler extends TaskCommandHandler
             throw TaskRunTaken::forTask($task);
         }
 
-        return $this->store->replace($held, $taker);
+        return $this->store->replace($held, $recipient);
     }
 }
