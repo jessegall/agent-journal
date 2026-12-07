@@ -87,7 +87,7 @@ final readonly class DockPageReader
      */
     public function cardsOf(array $sources): array
     {
-        $composed = $this->composedSources(array_values($sources), $this->gate->contextFor($this->actors->actor()));
+        $composed = $this->composedSources(array_values($sources), $this->gate->context());
         $cards = [];
 
         foreach ($sources as $key => $source) {
@@ -209,7 +209,7 @@ final readonly class DockPageReader
         ActorReference $actor,
         int $limit,
     ): DockPageData {
-        $context = $this->gate->contextFor($actor);
+        $context = $this->gate->context();
         $cards = [];
         $bytes = strlen(json_encode(new DockPageData([], $end->token($this->encrypter), true), JSON_THROW_ON_ERROR));
         $scanned = 0;

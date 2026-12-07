@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Contracts\Docking;
 
-use App\Actors\Contracts\Actor;
 use Domain\Chat\Support\Cards\DockDestination;
 
 /**
@@ -13,12 +12,12 @@ use Domain\Chat\Support\Cards\DockDestination;
 interface DestinationGate
 {
     /**
-     * Whether the viewer may see cards placed at the destination.
+     * Whether the destination is a page some domain declared, so a card may open it.
      */
-    public function permits(Actor $viewer, DockDestination $destination): bool;
+    public function isDeclared(DockDestination $destination): bool;
 
     /**
-     * The context a viewer's cards are composed in, offering the pages this gate permits.
+     * The context cards are composed in, offering the pages this gate knows.
      */
-    public function contextFor(Actor $viewer): CardContext;
+    public function context(): CardContext;
 }

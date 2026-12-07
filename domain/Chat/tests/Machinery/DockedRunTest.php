@@ -35,7 +35,7 @@ final class DockedRunTest extends TestCase
     private function stateOf(ProcessRun $run): StateLabel|null
     {
         $run = ProcessRun::query()->acrossActors()->withAllSegments()->whereKey($run->id)->sole();
-        $context = new OpenGate()->contextFor($this->journal->actorCalled('Owner'));
+        $context = new OpenGate()->context();
 
         return new DockedRun($run)->composeDockCard($context)->header->state;
     }
