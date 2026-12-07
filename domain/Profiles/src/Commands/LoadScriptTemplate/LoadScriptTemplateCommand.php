@@ -10,17 +10,17 @@ use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Data\ProfileDraftData;
+use Domain\Profiles\ProfileCommand;
 use Domain\Scripts\Dtos\ScriptTemplateLoad;
 use Domain\Scripts\Policies\ScriptTemplatePolicy;
-use Domain\Scripts\ScriptCommand;
 
 /**
- * @extends ScriptCommand<ProfileDraftData>
+ * @extends ProfileCommand<ProfileDraftData>
  */
-#[HandledBy(LoadScriptTemplateHandler::class)]
 #[RetainedActorRequestKey]
+#[HandledBy(LoadScriptTemplateHandler::class)]
 #[Authorize(ScriptTemplatePolicy::class, AccessType::Edit)]
-final readonly class LoadScriptTemplateCommand extends ScriptCommand
+final readonly class LoadScriptTemplateCommand extends ProfileCommand
 {
     public function __construct(public StartProfileKey $profile, public ScriptTemplateLoad $load) {}
 }

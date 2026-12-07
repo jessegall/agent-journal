@@ -10,15 +10,15 @@ use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Policies\ProfilePolicy;
-use Domain\Scripts\ScriptCommand;
+use Domain\Profiles\ProfileCommand;
 
 /**
- * @extends ScriptCommand<null>
+ * @extends ProfileCommand<null>
  */
-#[HandledBy(CancelScriptTestHandler::class)]
 #[RetainedActorRequestKey]
+#[HandledBy(CancelScriptTestHandler::class)]
 #[Authorize(ProfilePolicy::class, AccessType::AdministerProfiles)]
-final readonly class CancelScriptTestCommand extends ScriptCommand
+final readonly class CancelScriptTestCommand extends ProfileCommand
 {
     public function __construct(public string $runId, public StartProfileKey $profile) {}
 }

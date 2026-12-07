@@ -7,9 +7,11 @@ namespace App\Projects\Commands\GiveProjectToAgent;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\HandledBy;
+use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Policies\ConnectionsPolicy;
 use App\Projects\ProjectCommand;
+use App\Projects\ProjectTarget;
 
 /**
  * The owner gives an agent a project's verified folder to work in, directly or in its own worktree, from its next
@@ -19,11 +21,16 @@ use App\Projects\ProjectCommand;
  */
 #[HandledBy(GiveProjectToAgentHandler::class)]
 #[Authorize(ConnectionsPolicy::class, AccessType::Edit)]
-final readonly class GiveProjectToAgentCommand extends ProjectCommand
+final readonly class GiveProjectToAgentCommand extends ProjectCommand implements ProjectTarget
 {
     public function __construct(
         public string $projectId,
         public string $agentId,
         public WorkspaceMode $mode,
     ) {}
+
+    public function owner(): ProjectOwner
+    {
+        return ProjectOwner::forProject($this->projectId);
+    }
 }

@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use App\Bus\Attributes\HandledBy;
 use App\Bus\CommandEntity;
 use App\Entity;
 use App\Projects\ProjectTarget;
 use App\Support\Reflection\Reflector;
 use Illuminate\Support\Str;
+use PhpOption\Option;
 use Tests\Architecture\Support\CommandDeclarationScan;
 use Tests\Fixtures\CommandGroups\Notes\Commands\DropNote\DropNoteCommand;
 use Tests\Fixtures\CommandGroups\Notes\Commands\MoveNote\MoveNoteCommand;
+use Tests\Fixtures\CommandGroups\Notes\Commands\RenameNote\RenameNoteHandler;
+use Tests\Fixtures\CommandGroups\Notes\Commands\Support\NoteCommandHandler;
 use Tests\Fixtures\CommandGroups\Notes\Commands\TagNote\TagNoteCommand;
 use Tests\Fixtures\CommandGroups\Notes\NoteCommand;
 use Tests\Fixtures\CommandGroups\Pins\PinCommand;
@@ -22,7 +26,8 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * Every command implements its domain's group, which extends the domain's entity, and no other domain's entity; a
- * command that carries a projectId implements ProjectTarget. It fails on every place it finds.
+ * command that carries a projectId implements ProjectTarget, and its handler extends the domain's handler base when
+ * the domain has one. It fails on every place it finds.
  */
 #[TimeLimit(seconds: 30, reason: 'It parses every PHP file of the app and the domains.')]
 final class CommandGroupTest extends TestCase
@@ -36,6 +41,7 @@ final class CommandGroupTest extends TestCase
         $this->assertSame([
             self::groupFault(DropNoteCommand::class, NoteCommand::class),
             self::projectFault(MoveNoteCommand::class),
+            self::handlerFault(RenameNoteHandler::class, NoteCommandHandler::class),
             self::foreignEntityFault(TagNoteCommand::class, TagEntity::class),
             self::entityFault(PinCommand::class, 'Tests\\Fixtures\\CommandGroups\\Pins\\PinEntity'),
         ], $faults);
@@ -98,7 +104,66 @@ final class CommandGroupTest extends TestCase
             $faults[] = self::projectFault($command);
         }
 
+        $handlerBase = self::handlerBaseOf($subject);
+
+        foreach (self::handlersOf($command) as $handler) {
+            if (Reflector::exists($handlerBase) && ! Reflector::extendsType($handler, $handlerBase)) {
+                $faults[] = self::handlerFault($handler, $handlerBase);
+            }
+        }
+
         return $faults;
+    }
+
+    private static function handlerFault(string $handler, string $base): string
+    {
+        return "{$handler} extends no {$base}";
+    }
+
+    /**
+     * The handler base of a subject, such as Domain\\Chat\\Commands\\Support\\ChatCommandHandler; not every subject has one.
+     */
+    private static function handlerBaseOf(string $subject): string
+    {
+        $singular = Str::singular(class_basename($subject));
+
+        return "{$subject}\\Commands\\Support\\{$singular}CommandHandler";
+    }
+
+    /**
+     * The handler the command names in HandledBy, when it names one.
+     *
+     * @return list<string>
+     */
+    private static function handlersOf(string $command): array
+    {
+        return Reflector::find($command)
+            ->flatMap(self::handledByOf(...))
+            ->map(self::handlerNameOf(...))
+            ->map(self::listOf(...))
+            ->getOrElse([]);
+    }
+
+    /**
+     * @param  Reflector<object>  $command
+     * @return Option<HandledBy>
+     */
+    private static function handledByOf(Reflector $command): Option
+    {
+        return $command->attributes(HandledBy::class)->first();
+    }
+
+    private static function handlerNameOf(HandledBy $attribute): string
+    {
+        return $attribute->handler;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function listOf(string $handler): array
+    {
+        return [$handler];
     }
 
     private static function groupFault(string $command, string $group): string

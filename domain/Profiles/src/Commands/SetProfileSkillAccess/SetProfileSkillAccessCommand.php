@@ -10,17 +10,17 @@ use App\Bus\Attributes\HandledBy;
 use App\Sessions\Support\StartProfileKey;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Policies\SkillPolicy;
-use App\Skills\SkillCommand;
+use Domain\Profiles\ProfileCommand;
 
 /**
  * The owner sets what a profile's agents get of a skill: none, access, or mandatory at the start of a session. The
  * skills page and the profile page both send it.
  *
- * @extends SkillCommand<null>
+ * @extends ProfileCommand<null>
  */
 #[HandledBy(SetProfileSkillAccessHandler::class)]
 #[Authorize(SkillPolicy::class, AccessType::EditSkills)]
-final readonly class SetProfileSkillAccessCommand extends SkillCommand
+final readonly class SetProfileSkillAccessCommand extends ProfileCommand
 {
     public function __construct(
         public StartProfileKey $profile,

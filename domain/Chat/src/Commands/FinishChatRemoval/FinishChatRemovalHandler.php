@@ -6,7 +6,6 @@ namespace Domain\Chat\Commands\FinishChatRemoval;
 
 use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\RunContext;
-use App\Bus\Contracts\CommandHandler;
 use App\Bus\Enums\CommandEntry;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Models\Upload;
@@ -21,6 +20,7 @@ use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Many;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
+use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Exceptions\ChatRemovalUnfinished;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -38,7 +38,7 @@ use Illuminate\Database\Eloquent\Collection;
  * Deletes each inbox of a removed chat with its messages and their uploaded files, and refuses while one of the
  * chat's agents still has a running session, so the job runs again later.
  */
-final readonly class FinishChatRemovalHandler implements CommandHandler
+final readonly class FinishChatRemovalHandler extends ChatCommandHandler
 {
     /**
      * @param  InboxResolver<Collection<int, Inbox>>  $inboxes

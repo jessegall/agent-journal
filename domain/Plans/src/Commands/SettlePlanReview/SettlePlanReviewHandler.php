@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\SettlePlanReview;
 
-use App\Bus\Contracts\CommandHandler;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PlanResolver;
 
 /**
  * Makes the one change of the plan its command names.
  */
-final readonly class SettlePlanReviewHandler implements CommandHandler
+final readonly class SettlePlanReviewHandler extends PlanCommandHandler
 {
     /**
      * @param  PlanResolver<Plan>  $plan

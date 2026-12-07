@@ -10,17 +10,17 @@ use App\Bus\Attributes\HandledBy;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Policies\ProfilePolicy;
+use Domain\Profiles\ProfileCommand;
 use Domain\Scripts\Data\ScriptScenario;
 use Domain\Scripts\Data\ScriptTestRunReceipt;
-use Domain\Scripts\ScriptCommand;
 
 /**
- * @extends ScriptCommand<ScriptTestRunReceipt>
+ * @extends ProfileCommand<ScriptTestRunReceipt>
  */
-#[HandledBy(RunScriptTestHandler::class)]
 #[RetainedActorRequestKey]
+#[HandledBy(RunScriptTestHandler::class)]
 #[Authorize(ProfilePolicy::class, AccessType::Test)]
-final readonly class RunScriptTestCommand extends ScriptCommand
+final readonly class RunScriptTestCommand extends ProfileCommand
 {
     public function __construct(
         public StartProfileKey $profile,
