@@ -232,8 +232,6 @@
     "app/Messages/Commands/SendMessage/SendMessageHandler.php: shape 2: #[Resolver] on MessageResolver $message": 1,
     "app/Messages/Commands/SendMessage/SendMessageHandler.php: shape 6: AgentResolver->holdingDefaultInbox() is a maker": 1,
     "app/Messages/Commands/SendMessage/SendMessageHandler.php: shape 6: AgentResolver->optional() is a maker": 1,
-    "app/Messages/Commands/SendMessage/SendMessageHandler.php: shape 6: AgentSessionResolver->liveFor() is a maker": 1,
-    "app/Messages/Commands/SendMessage/SendMessageHandler.php: shape 6: AgentSessionResolver->optional() is a maker": 1,
     "app/Messages/Commands/SendMessage/SendMessageHandler.php: shape 6: AgentSessionResolver->runningAgentIds() is a maker": 1,
     "app/Messages/Commands/SendMessage/SendMessageHandler.php: shape 6: MessageResolver->numberedIn() is a maker": 1,
     "app/Messages/Commands/SendMessage/SendMessageHandler.php: shape 6: MessageResolver->one() is a maker": 1,

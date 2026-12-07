@@ -148,8 +148,17 @@ final readonly class SendMessageHandler implements CommandHandler
      */
     private function senderDriverKey(ActorReference $sender): Option
     {
-        $session = $this->session->liveFor($sender->id)->optional()->resolve();
+        $agent = AgentResolver::option($sender->id)->resolve();
+        $session = $agent->flatMap(self::liveSessionOf(...));
 
         return $session->map(static fn (AgentSession $running) => $running->driver_key);
+    }
+
+    /**
+     * @return Option<AgentSession>
+     */
+    private static function liveSessionOf(Agent $agent): Option
+    {
+        return Option::fromValue($agent->liveSession);
     }
 }
