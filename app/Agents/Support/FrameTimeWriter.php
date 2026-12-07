@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Support;
 
 use App\Agents\Dtos\FrameSettlement;
+use App\Agents\Models\EngineDiagnostics;
 use App\Agents\Models\EngineFrameTime;
 use Illuminate\Support\Str;
 
@@ -21,6 +22,12 @@ final readonly class FrameTimeWriter
      */
     public function write(array $settlements): void
     {
+        $stackIds = array_unique(array_map(static fn (FrameSettlement $settlement) => $settlement->stackId, $settlements));
+
+        foreach ($stackIds as $stackId) {
+            EngineDiagnostics::openFor($stackId);
+        }
+
         $records = array_map(self::recordOf(...), $settlements);
 
         EngineFrameTime::query()->upsert($records, ['frame_id'], ['stack_id', 'settled_at']);

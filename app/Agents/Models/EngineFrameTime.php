@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Agents\Resources\EngineFrameTimeResource;
 use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\JournalModel;
@@ -22,7 +21,7 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class EngineFrameTime extends JournalModel implements RootModel
+final class EngineFrameTime extends JournalModel
 {
     use Linkable;
 

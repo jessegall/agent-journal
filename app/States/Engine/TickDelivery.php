@@ -11,7 +11,8 @@ use App\Bus\CommandEntrance;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Enums\CommandEntry;
-use App\Resolvers\Agents\EngineFrameTimeResolver;
+use App\Resolvers\Agents\EngineDiagnosticsResolver;
+use App\Agents\Models\EngineDiagnostics;
 use App\States\Engine\Dtos\TickBatch;
 use App\States\Engine\Dtos\TickCandidate;
 use App\States\Engine\Dtos\WorkLockSet;
@@ -210,9 +211,7 @@ final readonly class TickDelivery
         $passNow = $this->serverClock->now();
         $passClockNanoseconds = $this->clock->nanoseconds();
 
-        $checkpoints = EngineFrameTimeResolver::settledAtFor(
-            array_map(fn (TickCandidate $candidate) => $candidate->frameId, $batch->candidates),
-        )->resolve();
+        $checkpoints = $this->frameSettlementsOf($batch);
 
         $anyTicked = false;
         $settled = [];
@@ -248,5 +247,24 @@ final readonly class TickDelivery
         }
 
         return $settled;
+    }
+
+    /**
+     * When each frame of the batch's stacks settled, by frame id.
+     *
+     * @return array<string, CarbonImmutable>
+     */
+    private function frameSettlementsOf(TickBatch $batch): array
+    {
+        $stackIds = array_values(array_unique(array_map(static fn (TickCandidate $candidate) => $candidate->stackId, $batch->candidates)));
+        $diagnostics = EngineDiagnosticsResolver::ofStacks($stackIds)->many()->resolve();
+
+        $settlements = [];
+
+        foreach ($diagnostics as $stack) {
+            $settlements += $stack->frameSettlements();
+        }
+
+        return $settlements;
     }
 }
