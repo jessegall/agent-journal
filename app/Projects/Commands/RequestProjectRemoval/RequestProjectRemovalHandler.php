@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\RequestProjectRemoval;
 
-use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Events\ProjectRemovalRequested;
@@ -79,7 +78,11 @@ final readonly class RequestProjectRemovalHandler implements CommandHandler
 
         if ($blocking !== []) {
             $agents = AgentResolver::collection(...$blocking)->resolve()->sortBy('id');
-            $names = $agents->map(static fn (Agent $agent): string => $agent->name_with_id)->values()->all();
+            $names = [];
+
+            foreach ($agents as $agent) {
+                $names[] = $agent->name_with_id;
+            }
 
             throw ProjectInUse::forAgents($request->projectId, $names);
         }
