@@ -61,7 +61,7 @@ final readonly class RemoveScriptEditorChatHandler extends ChatCommandHandler
     ) {}
 
     /**
-     * @return Generator<int, RetireAgentCommand|RemoveInboxMembersCommand, AssignmentResult|null, null>
+     * @return Generator<int, RetireAgentCommand|RemoveInboxMembersCommand, AssignmentResult|null, void>
      */
     public function handle(RemoveScriptEditorChatCommand $command): Generator
     {
@@ -73,8 +73,6 @@ final readonly class RemoveScriptEditorChatHandler extends ChatCommandHandler
         yield new RemoveInboxMembersCommand($binding->chat_id, [$owner, ActorReference::forAgent($binding->agent_id)]);
 
         $binding->remove($this->clock->now());
-
-        return null;
     }
 
     /**

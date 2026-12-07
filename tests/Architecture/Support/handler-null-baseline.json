@@ -1,15 +1,1 @@
-[
-    "App\\Access\\Commands\\DisableUser\\DisableUserHandler",
-    "App\\Agents\\Commands\\AcceptTurnPrompt\\AcceptTurnPromptHandler",
-    "App\\Agents\\Commands\\DeleteAgent\\DeleteAgentHandler",
-    "App\\Inboxes\\Commands\\EndActorInboxParticipation\\EndActorInboxParticipationHandler",
-    "App\\Messages\\Commands\\AssignFirstReadWork\\AssignFirstReadWorkHandler",
-    "App\\Profiles\\Commands\\StopIdleScriptEditor\\StopIdleScriptEditorHandler",
-    "App\\Sharing\\Commands\\MakeShareGatewayDefault\\MakeShareGatewayDefaultHandler",
-    "Domain\\Chat\\Commands\\DockRestart\\DockRestartHandler",
-    "Domain\\Chat\\Commands\\MarkContextStart\\MarkContextStartHandler",
-    "Domain\\Chat\\Commands\\ReadShownMessages\\ReadShownMessagesHandler",
-    "Domain\\Chat\\Commands\\RemoveScriptEditorChat\\RemoveScriptEditorChatHandler",
-    "Domain\\Questions\\Commands\\AnswerQuestion\\AnswerQuestionHandler",
-    "Domain\\Reporting\\Commands\\FinishUpdateReport\\FinishUpdateReportHandler"
-]
+[]

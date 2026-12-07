@@ -16,14 +16,12 @@ use Generator;
 final readonly class ReadShownMessagesHandler extends ChatCommandHandler
 {
     /**
-     * @return Generator<int, ReadMessageCommand, mixed, null>
+     * @return Generator<int, ReadMessageCommand, mixed, void>
      */
     public function handle(ReadShownMessagesCommand $command): Generator
     {
         foreach (array_unique($command->messageIds) as $messageId) {
             yield new ReadMessageCommand($messageId);
         }
-
-        return null;
     }
 }

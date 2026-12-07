@@ -49,7 +49,7 @@ final readonly class AnswerQuestionHandler extends QuestionCommandHandler implem
     ) {}
 
     /**
-     * @return Generator<int, RecordQuestionAnswerNoticeCommand, null, null>
+     * @return Generator<int, RecordQuestionAnswerNoticeCommand, null, void>
      *
      * @throws QuestionRefused
      */
@@ -61,7 +61,5 @@ final readonly class AnswerQuestionHandler extends QuestionCommandHandler implem
         $question->answer($answeredBy, trim($command->answer), $this->clock->now());
 
         yield new RecordQuestionAnswerNoticeCommand($question->id);
-
-        return null;
     }
 }

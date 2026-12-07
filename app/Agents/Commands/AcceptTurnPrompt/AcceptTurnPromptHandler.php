@@ -47,20 +47,20 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, ReadMessageCommand, ShownMessage, null>
+     * @return Generator<int, ReadMessageCommand, ShownMessage, void>
      */
     public function handle(AcceptTurnPromptCommand $command): Generator
     {
         $foundTurn = $this->session->resolve()->turnOf($command->turnId);
 
         if ($foundTurn->isEmpty()) {
-            return null;
+            return;
         }
 
         $turn = $foundTurn->get();
 
         if ($turn->prompt_accepted_at !== null) {
-            return null;
+            return;
         }
 
         $turn->acceptPrompt($command->prompt);
@@ -69,8 +69,6 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
         if ($turn->prompt_accepted_at !== null && ActorAbility::WorksInSessions->isHeldBy($actor)) {
             yield from $this->acknowledgeEditorMessages($turn, $actor);
         }
-
-        return null;
     }
 
     /**

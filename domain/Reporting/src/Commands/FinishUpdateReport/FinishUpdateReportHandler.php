@@ -40,14 +40,14 @@ final readonly class FinishUpdateReportHandler extends ReportingCommandHandler
     ) {}
 
     /**
-     * @return Generator<int, StopAgentCommand, mixed, null>
+     * @return Generator<int, StopAgentCommand, mixed, void>
      */
     public function handle(FinishUpdateReportCommand $command): Generator
     {
         $found = $this->run->resolve();
 
         if ($found->isEmpty()) {
-            return null;
+            return;
         }
 
         $run = $found->get();
@@ -55,7 +55,5 @@ final readonly class FinishUpdateReportHandler extends ReportingCommandHandler
         $run->fileReport($command->reportId);
 
         yield new StopAgentCommand($command->author->actorId());
-
-        return null;
     }
 }

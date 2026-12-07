@@ -21,7 +21,7 @@ final readonly class AssignFirstReadWorkHandler implements CommandHandler
     public function __construct(private MessageReaderPolicy $policy) {}
 
     /**
-     * @return Generator<int, GrantMessageWorkCommand, mixed, null>
+     * @return Generator<int, GrantMessageWorkCommand, mixed, void>
      */
     public function handle(AssignFirstReadWorkCommand $command): Generator
     {
@@ -30,7 +30,5 @@ final readonly class AssignFirstReadWorkHandler implements CommandHandler
         if ($action === ReaderAction::Participate) {
             yield new GrantMessageWorkCommand($command->messageId);
         }
-
-        return null;
     }
 }

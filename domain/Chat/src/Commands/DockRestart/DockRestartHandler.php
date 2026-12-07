@@ -53,7 +53,7 @@ final readonly class DockRestartHandler extends ChatCommandHandler
     ) {}
 
     /**
-     * @return Generator<int, DockSourceCommand|CreateChatMessageCommand, mixed, null>
+     * @return Generator<int, DockSourceCommand|CreateChatMessageCommand, mixed, void>
      */
     public function handle(DockRestartCommand $command): Generator
     {
@@ -61,14 +61,12 @@ final readonly class DockRestartHandler extends ChatCommandHandler
         $existing = $this->chat->resolve();
 
         if ($existing->isEmpty()) {
-            return null;
+            return;
         }
 
         $chat = $existing->get()->id;
 
         yield new DockSourceCommand($chat, $restart);
         yield CreateChatMessageCommand::of($chat, $restart, ChatMessageType::Event);
-
-        return null;
     }
 }

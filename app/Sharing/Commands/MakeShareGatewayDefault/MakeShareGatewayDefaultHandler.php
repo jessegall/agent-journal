@@ -18,13 +18,11 @@ use Generator;
 final readonly class MakeShareGatewayDefaultHandler extends SharingCommandHandler
 {
     /**
-     * @return Generator<int, SetDefaultShareGatewayCommand|RecordShareAuditCommand, null, null>
+     * @return Generator<int, SetDefaultShareGatewayCommand|RecordShareAuditCommand, null, void>
      */
     public function handle(MakeShareGatewayDefaultCommand $command): Generator
     {
         yield new SetDefaultShareGatewayCommand($command->configurationId);
         yield new RecordShareAuditCommand(ShareAuditType::GatewayChanged, 'default');
-
-        return null;
     }
 }

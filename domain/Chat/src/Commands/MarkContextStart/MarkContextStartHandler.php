@@ -58,7 +58,7 @@ final readonly class MarkContextStartHandler extends ChatCommandHandler
      * Shows the start as one mark in each chat the agent takes part in: a session start or resume as a check line, a
      * compaction or clear as a line across the whole chat.
      *
-     * @return Generator<int, UpdateChatMarkCommand, RecordIdentity|null, null>
+     * @return Generator<int, UpdateChatMarkCommand, RecordIdentity|null, void>
      */
     public function handle(MarkContextStartCommand $command): Generator
     {
@@ -72,8 +72,6 @@ final readonly class MarkContextStartHandler extends ChatCommandHandler
 
             yield new UpdateChatMarkCommand(MarkChange::occurrence($origin, $address, $snapshot));
         }
-
-        return null;
     }
 
     private function snapshotOf(ContextStartType $type): MarkSnapshot

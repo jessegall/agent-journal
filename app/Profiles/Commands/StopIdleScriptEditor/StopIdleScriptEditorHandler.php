@@ -35,7 +35,7 @@ final readonly class StopIdleScriptEditorHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, StopAgentCommand, null, null>
+     * @return Generator<int, StopAgentCommand, null, void>
      */
     public function handle(StopIdleScriptEditorCommand $command): Generator
     {
@@ -44,7 +44,7 @@ final readonly class StopIdleScriptEditorHandler implements CommandHandler
         $now = $this->clock->now();
 
         if (! $binding->isDue($command->generation, $now)) {
-            return null;
+            return;
         }
 
         if ($binding->agent->hasRunningAgentSessions()) {
@@ -52,7 +52,5 @@ final readonly class StopIdleScriptEditorHandler implements CommandHandler
         }
 
         $binding->stop($now);
-
-        return null;
     }
 }

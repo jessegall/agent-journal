@@ -34,7 +34,7 @@ final readonly class DisableUserHandler extends AccessCommandHandler
     ) {}
 
     /**
-     * @return Generator<int, EndActorInboxParticipationCommand, null, null>
+     * @return Generator<int, EndActorInboxParticipationCommand, null, void>
      */
     public function handle(DisableUserCommand $command): Generator
     {
@@ -42,7 +42,5 @@ final readonly class DisableUserHandler extends AccessCommandHandler
         $user->disable(CarbonImmutable::now());
 
         yield new EndActorInboxParticipationCommand(ActorReference::of($user));
-
-        return null;
     }
 }

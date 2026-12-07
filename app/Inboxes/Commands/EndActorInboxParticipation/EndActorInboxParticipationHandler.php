@@ -19,14 +19,12 @@ final readonly class EndActorInboxParticipationHandler implements CommandHandler
     public function __construct(private DepartingInboxSource $departures) {}
 
     /**
-     * @return Generator<int, RemoveInboxMembersCommand, null, null>
+     * @return Generator<int, RemoveInboxMembersCommand, null, void>
      */
     public function handle(EndActorInboxParticipationCommand $command): Generator
     {
         foreach ($this->departures->inboxesOf($command->actor) as $inboxId) {
             yield new RemoveInboxMembersCommand($inboxId, [$command->actor]);
         }
-
-        return null;
     }
 }

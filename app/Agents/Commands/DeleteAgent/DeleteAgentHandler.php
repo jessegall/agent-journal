@@ -30,7 +30,7 @@ final readonly class DeleteAgentHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, RetireAgentCommand, mixed, null>
+     * @return Generator<int, RetireAgentCommand, mixed, void>
      */
     public function handle(DeleteAgentCommand $command): Generator
     {
@@ -41,7 +41,5 @@ final readonly class DeleteAgentHandler implements CommandHandler
         if (! $agent->isDeleted()) {
             $agent->deleteAt(CarbonImmutable::now());
         }
-
-        return null;
     }
 }
