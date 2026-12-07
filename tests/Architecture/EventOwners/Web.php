@@ -73,7 +73,8 @@ return [
         'role' => EventRole::Projection,
         'migrated' => false,
         'builders' => [
-            'app/Http/ProtectedViewInvalidator.php',
+            'app/Messages/Listeners/NotifyReceiptsCancelled.php',
+            'app/Sharing/Listeners/BroadcastProtectedViewInvalidation.php',
         ],
     ],
     RunningCommandChanged::class => [

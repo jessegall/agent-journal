@@ -14,7 +14,6 @@ use App\CorePageCatalogue;
 use App\Domains\DomainRegistry;
 use App\Http\Contracts\InstalledVersion as InstalledVersionContract;
 use App\Http\Contracts\LiveValueMarker as LivePagePropsContract;
-use App\Http\Contracts\ProtectedViewInvalidator as ProtectedViewsContract;
 use App\Http\InstallationChangePublisher;
 use App\Http\InstallationFaultReader;
 use App\Http\InstalledVersion;
@@ -31,7 +30,6 @@ use App\Http\Navigation\Support\ClientOwnerAvailability;
 use App\Http\Navigation\Support\DraftBuilderRegistry;
 use App\Http\Navigation\Support\NavigationBuilder;
 use App\Http\Navigation\Support\RecordMenuBuilder;
-use App\Http\ProtectedViewInvalidator;
 use App\Http\Responses\PageActionResponder;
 use App\Http\Sharing\ShellPropsRegistry;
 use App\Http\Sharing\WebPanelReader;
@@ -291,7 +289,6 @@ final class WebServiceProvider extends ServiceProvider
         $this->app->singleton(DraftBuilderRegistry::class);
         $this->app->alias(DraftBuilderRegistry::class, DraftProducersContract::class);
         $this->app->bind(InstalledVersionContract::class, InstalledVersion::class);
-        $this->app->bind(ProtectedViewsContract::class, ProtectedViewInvalidator::class);
         $this->app->bind(LivePagePropsContract::class, LiveValueMarker::class);
     }
 

@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Messages\Listeners;
 
 use App\Bus\Contracts\Events\Listener;
-use App\Http\Contracts\ProtectedViewInvalidator;
+use App\Http\Events\ProtectedViewInvalidated;
 use App\Messages\Events\NotificationsCancelled;
+use Illuminate\Contracts\Events\Dispatcher;
 
 /**
  * Notifies a user's open tabs that receipts were taken from them, so they drop what they show before reading again; an
@@ -14,7 +15,7 @@ use App\Messages\Events\NotificationsCancelled;
  */
 final readonly class NotifyReceiptsCancelled implements Listener
 {
-    public function __construct(private ProtectedViewInvalidator $views) {}
+    public function __construct(private Dispatcher $events) {}
 
     /**
      * Signals the recipient's own view channel; only a signed-in browser joins one, so a recipient without a view
@@ -22,6 +23,6 @@ final readonly class NotifyReceiptsCancelled implements Listener
      */
     public function handle(NotificationsCancelled $fact): void
     {
-        $this->views->invalidateFor([$fact->recipient->id]);
+        $this->events->dispatch(new ProtectedViewInvalidated([$fact->recipient->id]));
     }
 }
