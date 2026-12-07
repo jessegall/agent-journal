@@ -40,6 +40,8 @@ final readonly class AccountOwnerScope implements Scope
 
     private function canRead(): bool
     {
-        return ($this->gate)()->allows(AccessType::Read->ability(), Account::class);
+        $gate = ($this->gate)();
+
+        return $gate->allows(AccessType::Read->ability(), Account::class);
     }
 }
