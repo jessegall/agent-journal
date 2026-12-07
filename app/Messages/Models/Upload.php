@@ -69,6 +69,14 @@ final class Upload extends JournalModel implements RootModel
     // ----------[ Mutations ]----------
 
     /**
+     * Deletes this upload; its file is deleted by whoever removes it.
+     */
+    public function remove(): void
+    {
+        $this->delete();
+    }
+
+    /**
      * The message the upload was sent with carries it from now on.
      */
     public function attachTo(string $messageId): void

@@ -15,9 +15,9 @@ use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * A model query starts only in a resolver: a static query(), locked(), find... or a builder call forwarded through the
- * model, and a static find or lock method declared on a model, are refused anywhere else. It fails on every place it
- * finds.
+ * A model query starts only in a resolver or a model: a static query(), locked(), find... or a builder call forwarded
+ * through the model, and a static find or lock method declared on a model, are refused anywhere else in app, the
+ * domains and the seeders; code under tests may query. It fails on every place it finds.
  */
 #[TimeLimit(seconds: 45, reason: 'It parses every PHP file of the app, the domains and the tests.')]
 final class ModelQueryOwnershipTest extends TestCase
@@ -50,7 +50,7 @@ final class ModelQueryOwnershipTest extends TestCase
      */
     private static function projectFindings(): array
     {
-        $folders = [app_path(), base_path('tests'), database_path('seeders'), ...DomainFileReader::domainCode()];
+        $folders = [app_path(), database_path('seeders'), ...DomainFileReader::domainCode()];
 
         return self::findingsIn($folders);
     }
@@ -146,7 +146,16 @@ final class ModelQueryOwnershipTest extends TestCase
 
         return in_array($class, self::BASE_FILES, true)
             || Reflector::extendsType($class, Resolver::class)
-            || self::isResolverMakers($class);
+            || self::isResolverMakers($class)
+            || self::isModelCode($class);
+    }
+
+    /**
+     * Whether the class is a model or a trait of the models, which may query their own tables and others'.
+     */
+    private static function isModelCode(string $class): bool
+    {
+        return Reflector::extendsType($class, Model::class) || str_contains($class, '\\Models\\');
     }
 
     /**

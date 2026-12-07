@@ -15,4 +15,9 @@ final readonly class OrderPacker
     {
         $order->unpack();
     }
+
+    public function discard(Order $order): void
+    {
+        $order->delete();
+    }
 }

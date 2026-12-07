@@ -48,6 +48,10 @@ final class RemoveChatTest extends TestCase
             $this->assertTrue($this->journal->sessionOf($name)->refresh()->isDeparting());
         }
 
+        foreach (Queue::pushed(StopDepartingSession::class) as $stop) {
+            $this->app->call([$stop, 'handle']);
+        }
+
         $removal = Queue::pushed(FinishChatRemoval::class)->sole();
         $this->app->call([$removal, 'handle']);
 

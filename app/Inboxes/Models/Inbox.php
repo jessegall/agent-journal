@@ -21,6 +21,7 @@ use App\Inboxes\Policies\InboxPolicy;
 use App\Inboxes\Resources\InboxResource;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Models\Message;
+use App\Messages\Models\Upload;
 use App\Models\Support\Contracts\RootModel;
 use App\Models\Support\JournalModel;
 use App\Support\Assign\AssigneeIdentity;
@@ -33,6 +34,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use PhpOption\Option;
 
@@ -106,6 +108,14 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
         $this->is_removing = true;
         $this->saveAndAssert();
         $this->raise(new InboxRemovalRequested($this->id));
+    }
+
+    /**
+     * Deletes this inbox once its removal has emptied it.
+     */
+    public function remove(): void
+    {
+        $this->delete();
     }
 
     /**
@@ -313,6 +323,18 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
     }
 
     /**
+     * The inboxes with these ids.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function withIds(Builder $query, array $ids): void
+    {
+        $query->whereKey($ids);
+    }
+
+    /**
      * The inboxes whose ids the query of ids does not hold.
      *
      * @param  Builder<self>  $query
@@ -403,5 +425,15 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
     public function messages(): HasMany
     {
         return $this->hasMany(Message::class, 'inbox_id');
+    }
+
+    /**
+     * The files uploaded with the record's messages, whoever uploaded them.
+     *
+     * @return HasManyThrough<Upload, Message, $this>
+     */
+    public function uploads(): HasManyThrough
+    {
+        return $this->hasManyThrough(Upload::class, Message::class, 'inbox_id', 'message_id')->acrossActors();
     }
 }
