@@ -10,6 +10,7 @@ use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Messages\Dtos\IncomingFile;
 use App\Messages\Policies\MessagePolicy;
+use App\Support\Data\RecordIdentity;
 use Domain\Chat\ChatCommand;
 use Spatie\LaravelData\Attributes\Validation\Required;
 
@@ -18,7 +19,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  * answers; the answer is the new message's id. Sending the message reads the sender's membership, reply target and
  * recipients without locking them.
  *
- * @extends ChatCommand<string>
+ * @extends ChatCommand<RecordIdentity>
  */
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]

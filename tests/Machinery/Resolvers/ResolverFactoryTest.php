@@ -5,24 +5,25 @@ declare(strict_types=1);
 namespace Tests\Machinery\Resolvers;
 
 use App\Support\Resolver\Enums\ReadLock;
-use App\Support\Resolver\Exceptions\CheckedRecordNotRead;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
+use App\Support\Resolver\Exceptions\RequiredRecordNotRead;
 use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
-use App\Support\Resolver\Exceptions\ScopedModelMissing;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Resolvers\AgentPick;
-use Tests\Fixtures\Resolvers\AssertedUserReader;
 use Tests\Fixtures\Resolvers\BoundUserReader;
+use Tests\Fixtures\Resolvers\CallingUserReader;
 use Tests\Fixtures\Resolvers\EveryUserReader;
 use Tests\Fixtures\Resolvers\LoadedAgentReader;
 use Tests\Fixtures\Resolvers\MisloadedAgentReader;
+use Tests\Fixtures\Resolvers\PickedUserMissing;
 use Tests\Fixtures\Resolvers\PickedUserReader;
-use Tests\Fixtures\Resolvers\UncheckedModelReader;
+use Tests\Fixtures\Resolvers\RequiringUserReader;
+use Tests\Fixtures\Resolvers\ThrowingUserReader;
+use Tests\Fixtures\Resolvers\UnreadModelRequirer;
 use Tests\Fixtures\Resolvers\UserPick;
-use Tests\Fixtures\Resolvers\WhenUserReader;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -52,31 +53,29 @@ final class ResolverFactoryTest extends TestCase
         $this->assertSame([$ada->id], $reader->pickedIds());
     }
 
-    public function test_a_class_passes_its_checks_when_the_record_they_name_is_there(): void
+    public function test_a_class_meets_its_requirements_when_the_record_it_requires_is_there(): void
     {
         $ada = $this->journal->createUser('Ada');
         $entry = ResolverContext::of(['command' => new UserPick($ada->id)]);
 
-        $this->assertTrue(ResolverFactory::passesChecks(AssertedUserReader::class, $entry));
-        $this->assertTrue(ResolverFactory::passesChecks(WhenUserReader::class, $entry));
+        $this->assertTrue(ResolverFactory::meetsRequirements(RequiringUserReader::class, $entry));
+        $this->assertTrue(ResolverFactory::meetsRequirements(ThrowingUserReader::class, $entry));
     }
 
-    public function test_a_missing_record_is_refused_by_an_assert_and_only_stops_a_when(): void
+    public function test_a_missing_record_fails_the_requirement_and_throws_what_it_names(): void
     {
         $entry = ResolverContext::of(['command' => new UserPick(strtolower((string) Str::ulid()))]);
 
-        $this->assertFalse(ResolverFactory::passesChecks(WhenUserReader::class, $entry));
-        $this->assertThrows(
-            static fn () => ResolverFactory::passesChecks(AssertedUserReader::class, $entry),
-            ScopedModelMissing::class,
-        );
+        $this->assertFalse(ResolverFactory::meetsRequirements(RequiringUserReader::class, $entry));
+        $this->assertThrows(static fn () => ResolverFactory::meetsRequirements(ThrowingUserReader::class, $entry), PickedUserMissing::class);
+        $this->assertThrows(static fn () => ResolverFactory::meetsRequirements(CallingUserReader::class, $entry), PickedUserMissing::class);
     }
 
-    public function test_a_check_on_a_model_the_class_has_no_resolver_for_is_refused(): void
+    public function test_a_requirement_of_a_model_the_class_has_no_resolver_for_is_refused(): void
     {
         $this->assertThrows(
-            static fn () => ResolverFactory::passesChecks(UncheckedModelReader::class, ResolverContext::of([])),
-            CheckedRecordNotRead::class,
+            static fn () => ResolverFactory::meetsRequirements(UnreadModelRequirer::class, ResolverContext::of([])),
+            RequiredRecordNotRead::class,
         );
     }
 
@@ -142,7 +141,7 @@ final class ResolverFactoryTest extends TestCase
         ResolverFactory::checkScopes(PickedUserReader::class, ['command' => UserPick::class]);
 
         $this->assertThrows(
-            fn () => ResolverFactory::checkScopes(PickedUserReader::class, ['command' => UserPick::class]),
+            fn () => ResolverFactory::checkScopes(PickedUserReader::class, ['command' => AgentPick::class]),
             EntryValueRefused::class,
         );
     }

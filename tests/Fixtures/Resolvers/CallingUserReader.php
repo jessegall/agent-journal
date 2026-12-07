@@ -6,22 +6,22 @@ namespace Tests\Fixtures\Resolvers;
 
 use App\Access\Models\User;
 use App\Resolvers\Access\UserResolver;
-use App\Support\Resolver\Attributes\When;
 use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Attributes\Requires;
 use App\Support\Resolver\Scopes\IdScope;
 
 // ----------[ Scopes ]----------
 
 #[Scoped(User::class, [new IdScope('userId')])]
 
-// ----------[ Checks ]----------
+// ----------[ Requirements ]----------
 
-#[When(User::class)]
+#[Requires(User::class, PickedUserMissing::create(...))]
 
 /**
- * A class that runs only when the user its entry picks is there.
+ * A class whose callable makes the exception thrown when the user its entry picks is missing.
  */
-final readonly class WhenUserReader
+final readonly class CallingUserReader
 {
     /**
      * @param  UserResolver<User>  $user

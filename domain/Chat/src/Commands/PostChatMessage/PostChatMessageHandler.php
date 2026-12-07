@@ -13,6 +13,7 @@ use App\Messages\Commands\StoreUpload\StoreUploadCommand;
 use App\Profiles\Jobs\StopIdleScriptEditor;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
+use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
@@ -52,7 +53,7 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
     ) {}
 
     /**
-     * @return Generator<int, StoreUploadCommand|SendMessageCommand|AttachUploadsCommand|AfterCommit, string, string>
+     * @return Generator<int, StoreUploadCommand|SendMessageCommand|AttachUploadsCommand|AfterCommit, mixed, RecordIdentity>
      */
     public function handle(PostChatMessageCommand $command): Generator
     {
@@ -68,19 +69,19 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
             $uploadIds[] = yield from Child::result(new StoreUploadCommand($file));
         }
 
-        $messageId = yield from Child::result(new SendMessageCommand($command->inboxId, $command->body, $command->targetMessageNumber));
+        $message = yield from Child::result(new SendMessageCommand($command->inboxId, $command->body, $command->targetMessageNumber));
 
         if ($uploadIds !== []) {
-            yield new AttachUploadsCommand($messageId, $uploadIds);
+            yield new AttachUploadsCommand($message->id, $uploadIds);
         }
 
         if ($editor->isDefined()) {
-            $this->admit($editor->get(), $command, $messageId);
+            $this->admit($editor->get(), $command, $message->id);
 
             yield AfterCommit::job($this->idleStopOf($editor->get()));
         }
 
-        return $messageId;
+        return $message;
     }
 
     /**

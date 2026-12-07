@@ -20,6 +20,6 @@ final readonly class ReviewRequest
      */
     public function post(string $inboxId, string $request): string
     {
-        return $this->commands->run(new SendMessageCommand($inboxId, $request))->get();
+        return $this->commands->run(new SendMessageCommand($inboxId, $request))->get()->id;
     }
 }

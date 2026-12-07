@@ -60,7 +60,7 @@ final readonly class SendMessageHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, AfterCommit, null, string>
+     * @return Generator<int, AfterCommit, null, Message>
      *
      * @throws InboxUnavailable
      * @throws CrossProjectEdge when an agent writes to the default inbox of an agent of another project
@@ -69,15 +69,15 @@ final readonly class SendMessageHandler implements CommandHandler
     {
         $sender = $command->actor();
         $inbox = $this->inboxFor($command->inboxId, $sender);
-        $messageId = $this->newMessage($command, $inbox, $sender)->getKey();
+        $message = $this->newMessage($command, $inbox, $sender);
 
         if (! $command->purpose->wakesReaders()) {
-            return $messageId;
+            return $message;
         }
 
-        yield from $this->attentionRequests($inbox, $sender, $messageId);
+        yield from $this->attentionRequests($inbox, $sender, $message->id);
 
-        return $messageId;
+        return $message;
     }
 
     /**

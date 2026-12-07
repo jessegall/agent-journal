@@ -77,10 +77,10 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
         $problem->handOff($recipient->actor, $inboxId, $key);
         $text = $this->help->text($problem, $command->note);
 
-        $messageId = yield from Child::result(new SendMessageCommand($inboxId, $text));
+        $message = yield from Child::result(new SendMessageCommand($inboxId, $text));
         yield new LinkRecordsCommand(
             new RecordIdentity(Problem::linkType(), $problem->id),
-            new RecordIdentity(Message::linkType(), $messageId),
+            $message,
         );
 
         return $this->handoff->authorizedUrl($inboxId);

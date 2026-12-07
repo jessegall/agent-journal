@@ -468,7 +468,7 @@ final class FolderReportScriptTest extends TestCase
     private function terminalWithWaitingMessage(string $body): array
     {
         [$headers, $agent, $inbox] = $this->terminalForWake(0);
-        $message = $this->journal->asOwner(new SendMessageCommand($inbox, $body))->get();
+        $message = $this->journal->asOwner(new SendMessageCommand($inbox, $body))->get()->id;
 
         return [$headers, $agent, $message];
     }

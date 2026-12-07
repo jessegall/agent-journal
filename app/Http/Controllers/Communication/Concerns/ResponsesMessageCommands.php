@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Communication\Concerns;
 use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\MessageCommand;
+use App\Support\Data\RecordIdentity;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -16,11 +17,13 @@ use Illuminate\Http\JsonResponse;
 trait ResponsesMessageCommands
 {
     /**
-     * @param  Command<string>  $command
+     * @param  Command<RecordIdentity>  $command
      */
     private function respondWithNewMessage(CommandBus $commands, Command $command): JsonResponse
     {
-        return new JsonResponse(['messageId' => $commands->run($command)]);
+        $message = $commands->run($command)->get();
+
+        return new JsonResponse(['messageId' => $message->id]);
     }
 
     /**
