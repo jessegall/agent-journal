@@ -15,7 +15,7 @@ use App\Projects\Models\ProjectFolder;
 use App\Projects\Project\Routines\ProjectCommandService;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Resolvers\Projects\ProjectResolver;
-use App\Resolvers\Sessions\SessionProjectResolver;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Models\SessionProject;
 use App\Support\Resolver\Attributes\Resolver;
 
@@ -29,8 +29,6 @@ final readonly class ProjectService
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private SessionProjectResolver $project,
 
         #[Resolver]
         private ProjectFolderResolver $folder,
@@ -58,7 +56,7 @@ final readonly class ProjectService
      */
     public function mountsOf(AgentSession $session): array
     {
-        $records = $this->project->forSession($session->id)->many()->resolve()->values();
+        $records = $session->projects->values();
 
         return [...$records->map(fn (SessionProject $record) => $this->mountsOfRecord($session, $record))];
     }
@@ -118,7 +116,7 @@ final readonly class ProjectService
         ProjectFolder $folder,
         GitObservationReceiptData $observed,
     ): SessionProject {
-        $winner = SessionProjectResolver::locking()->one($record->id)->resolve();
+        $winner = AgentSessionResolver::locking()->one($record->session_id)->resolve()->projects()->findOrFail($record->id);
 
         if ($winner->hasRecordedGitStart()) {
             return $winner;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use App\Sessions\Data\SessionProjectVersion;
 use App\Sessions\Models\SessionProject;
 use App\Agents\Exceptions\StartRefused;
 use App\Sessions\Models\SessionPolicy;
@@ -421,6 +422,22 @@ final class AgentSession extends JournalModel implements RootModel
     public function projects(): HasMany
     {
         return $this->hasMany(SessionProject::class, 'session_id');
+    }
+
+    /**
+     * Whether the session holds the project now: admitted and not released.
+     */
+    public function holdsProject(string $projectId): bool
+    {
+        return $this->projects()->holding($projectId)->exists();
+    }
+
+    /**
+     * Whether the session still holds the project at exactly this version of its record.
+     */
+    public function holdsProjectVersion(SessionProjectVersion $version): bool
+    {
+        return $this->projects()->holding($version->projectId)->whereKey($version->recordId)->atRevision($version->revision)->exists();
     }
 
     /**

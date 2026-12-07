@@ -16,7 +16,6 @@ use App\Projects\Events\ProjectRemovalRequested;
 use App\Projects\Exceptions\ProjectInUse;
 use App\Projects\Exceptions\ProjectOccupancyUncertain;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Sessions\SessionProjectResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Events\Dispatcher;
 

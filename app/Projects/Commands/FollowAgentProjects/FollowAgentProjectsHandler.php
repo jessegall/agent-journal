@@ -11,7 +11,6 @@ use App\Projects\Dtos\ProjectWorkspace;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Projects\ProjectResolver;
-use App\Resolvers\Sessions\SessionProjectResolver;
 use App\Sessions\Contracts\SessionRecord;
 use App\Sessions\Models\SessionProject;
 use App\Support\Resolver\Attributes\Bind;
