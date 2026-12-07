@@ -5,30 +5,32 @@ declare(strict_types=1);
 namespace App\Profiles\Commands\SaveProfileSettingsDraft;
 
 use App\Bus\Contracts\CommandHandler;
+use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileDraft;
 use App\Profiles\ProfileSettingsService;
 use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\Scopes\ProfileDraftScope;
-use App\Resolvers\Profiles\Scopes\ProfileKeyScope;
+use App\Resolvers\Profiles\Scopes\ProfileScope;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\Scoped;
 
 // ----------[ Scopes ]----------
 
 #[Scoped(ProfileDraft::class, new ProfileDraftScope())]
+#[Scoped(Profile::class, new ProfileScope())]
 
 final readonly class SaveProfileSettingsDraftHandler implements CommandHandler
 {
     /**
+     * @param  ProfileResolver<Profile>  $profile
      * @param  ProfileDraftResolver<ProfileDraft>  $draft
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
+        #[Lock]
         private ProfileResolver $profile,
 
         #[Lock]
@@ -44,7 +46,7 @@ final readonly class SaveProfileSettingsDraftHandler implements CommandHandler
     {
         ProfileDraft::createForKeys([$command->profile->key]);
         $draft = $this->draft->resolve();
-        $profile = $this->profile->withScope(new ProfileKeyScope($command->profile))->locked()->one()->resolve();
+        $profile = $this->profile->resolve();
         $this->settings->assertCanSave($profile, $command->activeRevision, $command->settings);
 
         return $draft->stageSettings($command->settings, $command->settingsVersion, $command->activeRevision);
