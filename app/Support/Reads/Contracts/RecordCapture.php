@@ -22,6 +22,9 @@ interface RecordCapture
      */
     public function persisted(Model&EventSource $record): void;
 
+    /**
+     * Takes note that the record was deleted.
+     */
     public function deleted(Model&EventSource $record): void;
 
     /**

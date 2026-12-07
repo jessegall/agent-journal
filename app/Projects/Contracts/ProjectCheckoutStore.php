@@ -18,7 +18,13 @@ interface ProjectCheckoutStore
      */
     public function isBound(string $exportId): bool;
 
+    /**
+     * Starts cloning the repository into the project folder and answers the id of the run that clones it.
+     */
     public function cloneInto(ProjectCloneRequest $request): string;
 
+    /**
+     * How the clone run of the operation ended, or where it stands.
+     */
     public function cloneResult(string $operationId, string $runId): ProjectCloneReceiptData;
 }

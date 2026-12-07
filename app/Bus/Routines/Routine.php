@@ -14,6 +14,9 @@ use Spatie\LaravelData\Data;
  */
 abstract class Routine
 {
+    /**
+     * A step that runs the action and waits for its result.
+     */
     final public static function execute(object $action): Action
     {
         return new Action($action);
@@ -27,21 +30,33 @@ abstract class Routine
         return new Await($condition, $subject, $ready);
     }
 
+    /**
+     * A step that waits this many seconds.
+     */
     final public static function timer(int $seconds): Timer
     {
         return new Timer($seconds);
     }
 
+    /**
+     * A step that waits until this moment.
+     */
     final public static function until(DateTimeImmutable $at): Until
     {
         return new Until($at);
     }
 
+    /**
+     * A wait that gives up at this moment.
+     */
     final public static function timeoutAt(DateTimeImmutable $deadlineAt, Await $request): TimeoutAt
     {
         return new TimeoutAt($deadlineAt, $request);
     }
 
+    /**
+     * A step or wait that gives up after this many seconds.
+     */
     final public static function timeout(int $seconds, Action|Await $request): Timeout
     {
         return new Timeout($seconds, $request);

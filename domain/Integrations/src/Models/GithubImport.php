@@ -99,6 +99,7 @@ final class GithubImport extends JournalModel implements RootModel
         $this->clone_run_id = $runId;
         $this->credential_generation = $generation;
         $this->saveAndAssert();
+        $this->raise(new GithubImportChanged($this->id, $this->status));
     }
 
     /**

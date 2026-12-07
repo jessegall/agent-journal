@@ -18,10 +18,16 @@ abstract class RenameRequest extends FormRequest
         ]];
     }
 
+    /**
+     * The new name, as sent.
+     */
     final public function name(): string
     {
         return $this->string('name')->toString();
     }
 
+    /**
+     * The most characters the name may hold.
+     */
     abstract protected function characterLimit(): int;
 }

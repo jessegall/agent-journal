@@ -11,6 +11,7 @@ use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
+use Domain\Chat\Events\MessagePinRemoved;
 use Domain\Chat\Models\Concerns\BelongsToChat;
 use Domain\Chat\Resources\MessagePinResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -70,7 +71,8 @@ final class MessagePin extends JournalModel implements RootModel
      */
     public function remove(): void
     {
-        $this->delete();
+        $this->deleteAndAssert();
+        $this->raise(new MessagePinRemoved($this->id, $this->message_id));
     }
 
     // ----------[ Getters ]----------

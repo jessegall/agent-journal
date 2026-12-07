@@ -134,6 +134,9 @@ abstract class ModelResolverDelegate extends AbstractResolver
         return $this->query;
     }
 
+    /**
+     * Whether the read is by id alone, with no scope.
+     */
     final protected function isById(): bool
     {
         return $this->scope->isEmpty();

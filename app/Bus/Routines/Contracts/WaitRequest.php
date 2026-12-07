@@ -9,5 +9,8 @@ use App\Bus\Routines\WaitDefinition;
 
 interface WaitRequest
 {
+    /**
+     * What the routine waits for and until when, worked out from where the routine stands.
+     */
     public function plan(WaitContext $context): WaitDefinition;
 }

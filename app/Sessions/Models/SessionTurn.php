@@ -12,7 +12,9 @@ use App\Sessions\Concerns\BelongsToSession;
 use App\Sessions\Contracts\SessionRecord;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
+use App\Sessions\Events\AgentContainerBound;
 use App\Sessions\Events\AgentContainerReserved;
+use App\Sessions\Events\AgentContainerStartClaimed;
 use App\Sessions\Events\SessionTurnPromptAccepted;
 use App\Sessions\Events\SessionTurnRecorded;
 use App\Sessions\Events\SessionTurnStartClaimed;
@@ -125,6 +127,7 @@ final class SessionTurn extends JournalModel implements SessionRecord
 
         $this->container_id = $containerId;
         $this->saveAndAssert();
+        $this->raise(new AgentContainerBound($this->id, $this->session_id));
 
         return true;
     }
@@ -140,6 +143,7 @@ final class SessionTurn extends JournalModel implements SessionRecord
 
         $this->start_claimed_at = CarbonImmutable::now();
         $this->saveAndAssert();
+        $this->raise(new AgentContainerStartClaimed($this->id, $this->session_id));
 
         return true;
     }

@@ -26,6 +26,7 @@ use App\Sessions\Events\SessionOpened;
 use App\Sessions\Events\SessionSettingsChanged;
 use App\Sessions\Events\SessionSkillsHanded;
 use App\Sessions\Events\SessionTurnChanged;
+use App\Sessions\Events\SessionWorkContainerRecorded;
 use App\Sessions\Events\TerminalSessionRegistered;
 use App\Sessions\Models\SessionPolicy;
 use App\Sessions\Models\SessionProject;
@@ -233,6 +234,7 @@ final class AgentSession extends JournalModel implements RootModel
         $this->work_container_id = $containerId;
         $this->work_container_generation++;
         $this->saveAndAssert();
+        $this->raise(new SessionWorkContainerRecorded($this->id, $containerId));
     }
 
     /**

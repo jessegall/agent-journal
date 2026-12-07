@@ -19,6 +19,7 @@ use App\Shell\Enums\EvidenceSource;
 use App\Shell\Enums\ProposalStatus;
 use App\Shell\Enums\RequestPauseReason;
 use App\Shell\Enums\RequestStatus;
+use App\Shell\Events\ShellRequestStatusChanged;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Models\Concerns\Api\ShellRequestRelationApi;
 use App\Shell\Resources\ShellRequestResource;
@@ -322,7 +323,8 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
         $this->assertMoveAllowed($next);
 
         $this->status = $next;
-        $this->save();
+        $this->saveAndAssert();
+        $this->raise(new ShellRequestStatusChanged($this->id, $next));
     }
 
     private function refusal(RequestStatus $next): RequestTransitionRefused

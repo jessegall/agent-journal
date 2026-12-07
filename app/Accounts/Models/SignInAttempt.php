@@ -186,6 +186,7 @@ final class SignInAttempt extends JournalModel implements EventSource, RootModel
     {
         $this->uid_probe_run_id = $runId;
         $this->saveAndAssert();
+        $this->raise(new SignInAttemptChanged($this->id, $this->driver, $this->status));
     }
 
     /**
@@ -214,6 +215,7 @@ final class SignInAttempt extends JournalModel implements EventSource, RootModel
     {
         $this->container_run_id = $runId;
         $this->saveAndAssert();
+        $this->raise(new SignInAttemptChanged($this->id, $this->driver, $this->status));
     }
 
     /**
@@ -223,6 +225,7 @@ final class SignInAttempt extends JournalModel implements EventSource, RootModel
     {
         $this->observation_digest = $digest;
         $this->saveAndAssert();
+        $this->raise(new SignInAttemptChanged($this->id, $this->driver, $this->status));
     }
 
     /**
@@ -232,6 +235,7 @@ final class SignInAttempt extends JournalModel implements EventSource, RootModel
     {
         $this->status = SignInStatus::Checking;
         $this->saveAndAssert();
+        $this->raise(new SignInAttemptChanged($this->id, $this->driver, $this->status));
     }
 
     // ----------[ Predicates ]----------

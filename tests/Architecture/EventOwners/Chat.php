@@ -12,6 +12,7 @@ use Domain\Chat\Events\ActivityMarkShown;
 use Domain\Chat\Events\ChatMessageChanged;
 use Domain\Chat\Events\DockChanged;
 use Domain\Chat\Events\DockedSourceChanged;
+use Domain\Chat\Events\MessagePinRemoved;
 use Domain\Chat\Events\RunPresentationChanged;
 use Tests\Architecture\Support\EventRole;
 
@@ -67,5 +68,12 @@ return [
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new ActivityMarkShown('inbox', 'mark'),
+    ],
+    MessagePinRemoved::class => [
+        'role' => EventRole::RecordFact,
+        'owner' => 'MessagePin::remove',
+        'migrated' => true,
+        'builders' => [],
+        'sample' => fn () => new MessagePinRemoved('pin', 'message'),
     ],
 ];

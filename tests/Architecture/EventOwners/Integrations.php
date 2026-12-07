@@ -19,7 +19,7 @@ return [
         'role' => EventRole::RecordFact,
         'owner' => [
             'GithubImport::create', 'GithubImport::startCloning', 'GithubImport::finish', 'GithubImport::fail',
-            'GithubImport::cancel', 'GithubImport::recordProgress',
+            'GithubImport::cancel', 'GithubImport::recordProgress', 'GithubImport::followClone',
         ],
         'migrated' => true,
         'builders' => [],

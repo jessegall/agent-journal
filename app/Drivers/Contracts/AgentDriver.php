@@ -106,6 +106,9 @@ interface AgentDriver
      */
     public function start(AgentSession $session, SessionTurn $turn, AgentContainerAccess $access): string;
 
+    /**
+     * A digest of everything the turn's container would start with, so an unchanged start is recognised.
+     */
     public function startDigest(AgentSession $session, SessionTurn $turn): string;
 
     /**

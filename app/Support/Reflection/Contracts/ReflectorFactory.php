@@ -28,6 +28,9 @@ interface ReflectorFactory
      */
     public function make(string|object $type): Reflector;
 
+    /**
+     * The closure's parameters and return type.
+     */
     public function closureSignature(Closure $closure): ReflectedClosure;
 
     /**

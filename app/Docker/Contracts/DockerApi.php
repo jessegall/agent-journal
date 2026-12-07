@@ -95,8 +95,14 @@ interface DockerApi
      */
     public function removeStopped(string $containerId): void;
 
+    /**
+     * The container's current processor and memory use.
+     */
     public function containerUsage(string $containerId): ContainerUsage;
 
+    /**
+     * The processors and memory of the machine Docker runs on.
+     */
     public function machineCapacity(): MachineCapacity;
 
     /**

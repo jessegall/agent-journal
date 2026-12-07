@@ -39,6 +39,7 @@ use App\Processes\Events\SegmentRunSpawnFailed;
 use App\Processes\Events\SegmentRunStarted;
 use App\Processes\Events\SegmentRunStopped;
 use App\Processes\Events\UnknownShellCommandAdmitted;
+use App\Shell\Enums\RequestStatus;
 use App\Shell\Enums\ShellCommandGroup;
 use App\Shell\Events\BundleActivated;
 use App\Shell\Events\ClassificationRuleActivated;
@@ -55,6 +56,7 @@ use App\Shell\Events\RuleProposalRefusedByOwner;
 use App\Shell\Events\RuleRetired;
 use App\Shell\Events\ShellCommandClassified;
 use App\Shell\Events\ShellCommandReaderWritten;
+use App\Shell\Events\ShellRequestStatusChanged;
 use App\States\Data\FactAddress;
 use Tests\Architecture\Support\EventRole;
 
@@ -292,6 +294,13 @@ return [
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new EvidencePermitExpired('permit'),
+    ],
+    ShellRequestStatusChanged::class => [
+        'role' => EventRole::RecordFact,
+        'owner' => 'ShellRequest::moveTo',
+        'migrated' => true,
+        'builders' => [],
+        'sample' => fn () => new ShellRequestStatusChanged('request', RequestStatus::Active),
     ],
     RuleProposalCancelled::class => [
         'role' => EventRole::RecordFact,
