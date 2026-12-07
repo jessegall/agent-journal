@@ -7,15 +7,28 @@ namespace App\Shell\Commands\WriteShellCommandReader;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Shell\ShellCommandClassificationResolver;
 use App\Shell\Exceptions\ShellCommandUnclassified;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Shell\Models\ShellCommandClassification;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
+use PhpOption\Option;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(ShellCommandClassification::class, new PredicateScope('ofProgram', new Bind('program')))]
 
 final readonly class WriteShellCommandReaderHandler implements CommandHandler
 {
+    /**
+     * @param  ShellCommandClassificationResolver<Option<ShellCommandClassification>>  $classification
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
+        #[Optional, Lock]
         private ShellCommandClassificationResolver $classification,
 
     ) {}
@@ -27,8 +40,13 @@ final readonly class WriteShellCommandReaderHandler implements CommandHandler
      */
     public function handle(WriteShellCommandReaderCommand $command): string
     {
-        $refusal = ShellCommandUnclassified::program($command->program);
-        $classification = $this->classification->forProgram($command->program)->resolveOrThrow($refusal);
+        $found = $this->classification->resolve();
+
+        if ($found->isEmpty()) {
+            throw ShellCommandUnclassified::program($command->program);
+        }
+
+        $classification = $found->get();
 
         $classification->writeReader($command->reader, $command->actor());
 

@@ -9,16 +9,27 @@ use App\Projects\CurrentProject;
 use App\Projects\SelectedProject;
 use App\Resolvers\Shell\ShellCommandClassificationResolver;
 use App\Shell\Models\ShellCommandClassification;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use PhpOption\Option;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(ShellCommandClassification::class, new PredicateScope('ofProgram', new Bind('program')))]
 
 final readonly class ClassifyShellCommandHandler implements CommandHandler
 {
+    /**
+     * @param  ShellCommandClassificationResolver<Option<ShellCommandClassification>>  $classification
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
+        #[Optional, Lock]
         private ShellCommandClassificationResolver $classification,
 
         // ----------[ Dependencies ]----------
@@ -34,7 +45,7 @@ final readonly class ClassifyShellCommandHandler implements CommandHandler
      */
     public function handle(ClassifyShellCommandCommand $command): string
     {
-        $found = $this->classification->forProgram($command->program)->optional()->resolve();
+        $found = $this->classification->resolve();
 
         if ($found->isDefined()) {
             return $this->movedId($found, $command);

@@ -9,7 +9,6 @@ use App\Shell\Models\ShellCommandClassification;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
-use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -25,7 +24,6 @@ use PhpOption\Option;
  * @method ShellCommandClassificationResolver option(string $id)
  * @method ShellCommandClassificationResolver collection(string ...$ids)
  * @method ShellCommandClassificationResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection forProgram(string $program)
  * @method ShellCommandClassificationResolver classifiedAmong(list $programs)
  */
 class ShellCommandClassificationResolver extends ModelResolver
@@ -36,16 +34,6 @@ class ShellCommandClassificationResolver extends ModelResolver
     public static function modelClass(): string
     {
         return ShellCommandClassification::class;
-    }
-
-    /**
-     * The current project's classification of the program, or none.
-     *
-     * @return ScopedRecordSelection<ShellCommandClassification>
-     */
-    protected static function scopeForProgram(string $program): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofProgram($program));
     }
 
     /**
