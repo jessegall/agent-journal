@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\SwitchAgent;
 
 use App\Accounts\Models\Account;
-use App\Agents\Commands\ChangeAgentModel\ChangeAgentModelCommand;
+use App\Agents\Commands\ChangeAgentRunSettings\ChangeAgentRunSettingsCommand;
 use App\Agents\Exceptions\SessionSettingRefused;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
@@ -66,7 +66,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
     /**
      * The agent runs on the driver, account and model; on its own driver and account this is a change of model.
      *
-     * @return Generator<int, ChangeAgentModelCommand|OpenSessionCommand, mixed, void>
+     * @return Generator<int, ChangeAgentRunSettingsCommand|OpenSessionCommand, mixed, void>
      *
      * @throws SessionSettingRefused
      * @throws StartRefused
@@ -79,7 +79,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
         $session = $this->changeableSession();
 
         if ($session !== null && self::isModelChange($session, $options)) {
-            yield new ChangeAgentModelCommand($session->agent_id, $session->id, $command->model);
+            yield new ChangeAgentRunSettingsCommand($session->agent_id, $session->id, $command->model, null);
 
             return;
         }
@@ -108,7 +108,8 @@ final readonly class SwitchAgentHandler implements CommandHandler
     }
 
     /**
-     * The journal changes a live session only on a driver it runs; a terminal session's driver is chosen in its terminal.
+     * The journal changes a live session only on a driver it runs; a terminal session's driver is chosen in its
+     * terminal.
      *
      * @throws CommandRefusal
      */

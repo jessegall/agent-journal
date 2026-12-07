@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Wire\Drivers;
 
-use App\Agents\Commands\ChangeAgentEffort\ChangeAgentEffortCommand;
-use App\Agents\Commands\ChangeAgentModel\ChangeAgentModelCommand;
+use App\Agents\Commands\ChangeAgentRunSettings\ChangeAgentRunSettingsCommand;
 use App\Drivers\Dtos\AgentRun;
 use App\Drivers\Scenario\ScenarioDriver;
 use App\Messages\Models\Message;
@@ -56,12 +55,16 @@ final class ScenarioDriverTest extends TestCase
         config(['journal.processes.runner' => true]);
         $drivers = [...config('journal.drivers'), ScenarioDriver::class];
         config(['journal.drivers' => $drivers]);
-        $this->journal->owner()->holdSupervisorStarts()->idleAgent('Scenario')->startSession('Scenario', 'Scenario', 'scenario');
+        $this->journal->owner()->holdSupervisorStarts()->idleAgent('Scenario')->startSession(
+            'Scenario',
+            'Scenario',
+            'scenario',
+        );
         $start = $this->journal->testStartCalled('Scenario');
         $sessionId = $start->session->id;
         $agentId = $start->agent->id;
         $this->useRecordedDockerExec($sessionId);
-        $this->journal->asOwner(new ChangeAgentModelCommand($agentId, $sessionId, 'scenario-standard'));
+        $this->journal->asOwner(new ChangeAgentRunSettingsCommand($agentId, $sessionId, 'scenario-standard', null));
         $this->journal->refreshSkills();
         $this->app->make(SessionSkillService::class)->hand($start->session);
         self::assertTrue($start->session->hasSkill(self::SKILL));
@@ -70,8 +73,8 @@ final class ScenarioDriverTest extends TestCase
         $message = $this->journal->postMessage('Owner', $inbox, 'Check the scenario');
 
         $first = $this->replay($start, 'scenario-standard', 'low', continues: false);
-        $this->journal->asOwner(new ChangeAgentModelCommand($agentId, $sessionId, 'scenario-detailed'));
-        $this->journal->asOwner(new ChangeAgentEffortCommand($agentId, $sessionId, 'high'));
+        $this->journal->asOwner(new ChangeAgentRunSettingsCommand($agentId, $sessionId, 'scenario-detailed', null));
+        $this->journal->asOwner(new ChangeAgentRunSettingsCommand($agentId, $sessionId, null, 'high'));
         $settings = $start->session->refresh();
         $followUp = $this->journal->postMessage('Owner', $inbox, 'Check the resumed scenario');
         $second = $this->replay($start, $settings->model, $settings->effort, continues: true);
@@ -92,7 +95,15 @@ final class ScenarioDriverTest extends TestCase
     private function replay(TestStart $start, string $model, string $effort, bool $continues): string
     {
         $driver = $this->app->make(ScenarioDriver::class);
-        $native = new AgentRun($model, $effort, 'Check the chat', 'scenario', $start->agent->id, $continues, $start->session->id);
+        $native = new AgentRun(
+            $model,
+            $effort,
+            'Check the chat',
+            'scenario',
+            $start->agent->id,
+            $continues,
+            $start->session->id,
+        );
         $arguments = array_slice($driver->command($native), 1);
         $wire = new ScenarioWire($this->journal, $start);
 

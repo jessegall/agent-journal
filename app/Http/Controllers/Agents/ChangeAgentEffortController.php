@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Agents;
 
-use App\Agents\Commands\ChangeAgentEffort\ChangeAgentEffortCommand;
+use App\Agents\Commands\ChangeAgentRunSettings\ChangeAgentRunSettingsCommand;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Agents\ChangeAgentEffortRequest;
@@ -16,7 +16,7 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class ChangeAgentEffortController
 {
-    #[DispatchesCommand(ChangeAgentEffortCommand::class)]
+    #[DispatchesCommand(ChangeAgentRunSettingsCommand::class)]
     public function __invoke(
         ChangeAgentEffortRequest $request,
         string $agent,
