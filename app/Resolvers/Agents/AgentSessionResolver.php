@@ -7,7 +7,6 @@ namespace App\Resolvers\Agents;
 use App\Actors\PresenceWindow;
 use App\Agents\Models\AgentSession;
 use App\Agents\Resources\AgentSessionResource;
-use App\Profiles\ProfileKey;
 use App\Sessions\Models\SessionTurn;
 use App\States\Data\StackTarget;
 use App\Support\Eloquent\JournalBuilder;
@@ -31,7 +30,6 @@ use PhpOption\Option;
  * @method AgentSessionResolver option(string $id)
  * @method AgentSessionResolver collection(string ...$ids)
  * @method AgentSessionResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection runningFromRevision(ProfileKey $key, int $revision, int $limit)
  * @method ScopedRecordSelection liveFor(string $agentId)
  * @method ScopedRecordSelection latestFor(string $agentId)
  * @method AgentSessionResolver recentForAccounts(list $ids, int $limit)
@@ -72,19 +70,6 @@ class AgentSessionResolver extends ModelResolver
     public function running(): static
     {
         return $this->within(new PredicateScope('running'));
-    }
-
-    /**
-     * The running sessions started from one profile revision.
-     *
-     * @return ScopedRecordSelection<AgentSession>
-     */
-    protected static function scopeRunningFromRevision(ProfileKey $key, int $revision, int $limit): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->running()
-            ->fromProfileRevision($key, $revision)
-            ->limit($limit));
     }
 
     /**

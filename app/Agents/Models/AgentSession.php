@@ -102,6 +102,11 @@ final class AgentSession extends JournalModel implements RootModel
     private const int TURN_FAILURE_LIMIT = 500;
 
     /**
+     * The most sessions one revocation stops at once; a later revocation fact stops the rest.
+     */
+    public const int REVOCATION_BATCH = 100;
+
+    /**
      * A session's skills are none until its start records the keys it handed.
      *
      * @var array<string, mixed>
@@ -794,6 +799,17 @@ final class AgentSession extends JournalModel implements RootModel
     protected function fromProfileRevision(Builder $query, ProfileKey $key, int $revision): void
     {
         $query->where('profile_key', $key->key)->where('profile_revision', $revision);
+    }
+
+    /**
+     * A batch of the running sessions started from that revision of the profile.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function revocationBatch(Builder $query, ProfileKey $key, int $revision): void
+    {
+        $query->running()->fromProfileRevision($key, $revision)->limit(self::REVOCATION_BATCH);
     }
 
     /**

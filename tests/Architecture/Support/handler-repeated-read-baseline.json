@@ -82,8 +82,6 @@
     "app/Sessions/Commands/ReserveSession/ReserveSessionHandler.php: lockForStart() $agent->id": 2,
     "app/Sessions/Commands/ReserveSession/ReserveSessionHandler.php: reserve() $profile->key": 3,
     "app/Sessions/Commands/ReserveSession/ReserveSessionHandler.php: reserve() $revision->revision": 3,
-    "app/Sessions/Commands/StopRevokedSessions/StopRevokedSessionsHandler.php: handle() $command->profileKey": 1,
-    "app/Sessions/Commands/StopRevokedSessions/StopRevokedSessionsHandler.php: handle() $command->revision": 1,
     "app/Settings/Commands/SetDecimalSetting/SetDecimalSettingHandler.php: handle() $command->setting": 1,
     "app/Settings/Commands/SetIntegerSetting/SetIntegerSettingHandler.php: handle() $command->setting": 1,
     "app/Settings/Commands/SetStringSetting/SetStringSettingHandler.php: handle() $command->setting": 1,

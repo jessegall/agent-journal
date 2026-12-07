@@ -4,46 +4,55 @@ declare(strict_types=1);
 
 namespace App\Sessions\Commands\StopRevokedSessions;
 
+use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
+use App\Profiles\Models\Profile;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Profiles\ProfileResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 
+// ----------[ Scopes ]----------
+
+#[Scoped(Profile::class, new PredicateScope('withKey', new Bind('profileKey')))]
+#[Scoped(AgentSession::class, new PredicateScope('revocationBatch', new Bind('profileKey'), new Bind('revision')))]
+
+/**
+ * Stops a batch of the running sessions started from a retired profile revision.
+ */
 final readonly class StopRevokedSessionsHandler implements CommandHandler
 {
     /**
-     * The most sessions one revocation stops at once; a later revocation fact stops the rest.
+     * @param  ProfileResolver<Profile>  $profile
+     * @param  AgentSessionResolver<Collection<int, AgentSession>>  $sessions
      */
-    private const int SESSION_LIMIT = 100;
-
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private AgentSessionResolver $session,
+        private ProfileResolver $profile,
+
+        #[Resolve(Resolve::COLLECTION)]
+        private AgentSessionResolver $sessions,
 
     ) {}
 
     public function handle(StopRevokedSessionsCommand $command): int
     {
-        if (! ProfileResolver::byKey($command->profileKey)->one()->resolve()->isRevisionRetired($command->revision)) {
+        if (! $this->profile->resolve()->isRevisionRetired($command->revision)) {
             return 0;
         }
 
-        $running = $this->session->runningFromRevision(
-            $command->profileKey,
-            $command->revision,
-            self::SESSION_LIMIT,
-        );
-
-        $sessions = [...$running->many()->resolve()];
+        $sessions = $this->sessions->resolve();
 
         foreach ($sessions as $session) {
             $session->requestDeparture(CarbonImmutable::now());
         }
 
-        return count($sessions);
+        return $sessions->count();
     }
 }
