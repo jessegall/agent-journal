@@ -10,11 +10,15 @@ use App\Access\Contracts\CurrentAuthorizer;
 use App\Access\Contracts\Policy;
 use App\Access\Contracts\TargetAuthorizer;
 use App\Bus\Contracts\CommandMiddleware;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Reflection\Reflector;
 use Tests\Architecture\Support\PermissionCheckScan;
 use Tests\Fixtures\PermissionChecks\AccessAskingHandler;
 use Tests\Fixtures\PermissionChecks\CallerAssertingHandler;
 use Tests\Fixtures\PermissionChecks\CallerRefusingHandler;
+use Tests\Fixtures\PermissionChecks\InboxAdmission;
+use Tests\Fixtures\PermissionChecks\MemberPolicy;
+use Tests\Fixtures\PermissionChecks\MemberRowPolicy;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -48,6 +52,7 @@ final class PermissionChecksTest extends TestCase
             self::entryOf(CallerAssertingHandler::class, PermissionCheckScan::CALLER_REFUSED),
             self::entryOf(CallerRefusingHandler::class, PermissionCheckScan::CALLER_REFUSED),
             self::entryOf(CallerRefusingHandler::class, PermissionCheckScan::CALLER_REFUSED),
+            self::entryOf(InboxAdmission::class, PermissionCheckScan::PERMISSION_ANSWERED),
         ], $found);
     }
 
@@ -56,6 +61,61 @@ final class PermissionChecksTest extends TestCase
         $folders = [app_path(), ...DomainFileReader::domainCode()];
 
         $this->assertNoResults(self::checksIn($folders));
+    }
+
+    public function test_a_policy_on_a_child_model_is_found_and_one_on_a_root_is_not(): void
+    {
+        $this->assertSame([MemberRowPolicy::class], self::childPoliciesAmong([MemberPolicy::class, MemberRowPolicy::class]));
+    }
+
+    public function test_every_policy_guards_a_root_model(): void
+    {
+        $this->assertNoResults(self::childPoliciesAmong(self::projectPolicies()));
+    }
+
+    /**
+     * The policies among these whose model is not a root: only a root has a policy, and it covers its children.
+     *
+     * @param  list<class-string>  $policies
+     * @return list<string>
+     */
+    private static function childPoliciesAmong(array $policies): array
+    {
+        return array_values(array_filter($policies, self::guardsChild(...)));
+    }
+
+    /**
+     * @param  class-string  $policy
+     */
+    private static function guardsChild(string $policy): bool
+    {
+        return ! Reflector::extendsType($policy::model(), RootModel::class);
+    }
+
+    /**
+     * Every policy class in a Policies folder of the app or a domain.
+     *
+     * @return list<class-string>
+     */
+    private static function projectPolicies(): array
+    {
+        $files = [...glob(app_path('*/Policies/*.php')) ?: [], ...glob(base_path('domain/*/src/Policies/*.php')) ?: []];
+        $classes = array_map(self::classOfFile(...), $files);
+
+        return array_values(array_filter($classes, self::isPolicy(...)));
+    }
+
+    private static function classOfFile(string $file): string
+    {
+        $relative = str_replace(base_path().'/', '', substr($file, 0, -4));
+        $namespaced = preg_replace(['#^app/#', '#^domain/(\w+)/src/#'], ['App/', 'Domain/$1/'], $relative);
+
+        return str_replace('/', '\\', (string) $namespaced);
+    }
+
+    private static function isPolicy(string $class): bool
+    {
+        return Reflector::exists($class) && Reflector::extendsType($class, Policy::class) && ! Reflector::of($class)->isAbstract();
     }
 
     /**

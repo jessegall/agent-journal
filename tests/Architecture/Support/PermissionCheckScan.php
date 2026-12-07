@@ -42,6 +42,13 @@ final readonly class PermissionCheckScan implements FileScan
 
     public const string CALLER_ASSERTED = 'caller-asserted';
 
+    public const string PERMISSION_ANSWERED = 'permission-answered';
+
+    /**
+     * A method that answers whether someone may act: admits, allows, may, can, permits or grants.
+     */
+    private const string PERMISSION_QUESTION = '/^(admits|allows|may|can|permits|grants)([A-Z]|$)/';
+
     private const string PERMISSION_ENUM = '/^(AccessType|\\w*Access)$/';
 
     private const string CHECK_METHOD = '/^(is|has|can|may|allows|authorize|grants|check|require|assert)/';
@@ -60,7 +67,7 @@ final readonly class PermissionCheckScan implements FileScan
 
     public function key(): string
     {
-        return 'permission-checks-6';
+        return 'permission-checks-7';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -92,6 +99,10 @@ final readonly class PermissionCheckScan implements FileScan
         $callers = self::callerNamesIn($method);
         $findings = [];
 
+        if (self::answersPermission($method)) {
+            $findings[] = ['line' => $method->getStartLine(), 'class' => $class, 'shape' => self::PERMISSION_ANSWERED];
+        }
+
         /** @var list<MethodCall|NullsafeMethodCall|StaticCall> $calls */
         $calls = new NodeFinder()->find($statements, self::isCall(...));
 
@@ -112,6 +123,21 @@ final readonly class PermissionCheckScan implements FileScan
         }
 
         return $findings;
+    }
+
+    /**
+     * Whether the method is public, named as a permission question and given an actor.
+     */
+    private static function answersPermission(ClassMethod $method): bool
+    {
+        $isQuestion = preg_match(self::PERMISSION_QUESTION, $method->name->toString()) === 1;
+
+        return $method->isPublic() && $isQuestion && array_any($method->params, self::hasCallerType(...));
+    }
+
+    private static function hasCallerType(Node\Param $parameter): bool
+    {
+        return self::isCallerType($parameter->type);
     }
 
     private static function isCall(Node $node): bool
