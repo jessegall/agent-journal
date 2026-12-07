@@ -13,6 +13,7 @@ use App\Http\Navigation\Contracts\DraftBuilderProvider;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
+use App\Mcp\Contracts\McpToolProvider;
 use App\Records\Contracts\BaseStateProvider;
 use App\Records\Contracts\StateProvider;
 use App\Skills\Contracts\SkillProvider;
@@ -26,6 +27,7 @@ use Domain\Sequences\Support\States\SequenceRootState;
 final class SequencesDomain extends Domain implements
     BaseStateProvider,
     DraftBuilderProvider,
+    McpToolProvider,
     NavigationProvider,
     PolicyProvider,
     SkillProvider,
@@ -68,6 +70,16 @@ final class SequencesDomain extends Domain implements
     public function navigation(): array
     {
         return [NavigationItem::link('index', 'Sequences', 'sequences.index', Icon::Sequence, position: 40)];
+    }
+
+    public function mcpResources(): array
+    {
+        return [];
+    }
+
+    public function overviewContributions(): array
+    {
+        return [];
     }
 
     public function baseStates(): array

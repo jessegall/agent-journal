@@ -8,6 +8,9 @@ Use a task to track a specific piece of work.
   If you have several started tasks, choose one with `tasks_focus`. Use `tasks_log` for significant progress
   and `tasks_edit` for an agreed change to the brief.
 
+- Use `tasks_abandon_wait` when you no longer want to wait to start a task.
+- Use `tasks_resume_run` to take up an unfinished run and keep its work history.
+
 ## Waiting
 
 Use `tasks_block` when you cannot continue. Say what prevents progress.
