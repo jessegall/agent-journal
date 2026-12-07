@@ -11,6 +11,7 @@ use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Resolvers\Actors\DefaultInboxHolderResolver;
+use App\Support\Data\RecordIdentity;
 use Generator;
 
 final readonly class NotifyParentOfStopHandler implements CommandHandler
@@ -18,7 +19,7 @@ final readonly class NotifyParentOfStopHandler implements CommandHandler
     public function __construct(private AgentTextRendererContract $texts) {}
 
     /**
-     * @return Generator<int, SendMessageCommand, string, string>
+     * @return Generator<int, SendMessageCommand, mixed, RecordIdentity>
      */
     public function handle(NotifyParentOfStopCommand $command): Generator
     {

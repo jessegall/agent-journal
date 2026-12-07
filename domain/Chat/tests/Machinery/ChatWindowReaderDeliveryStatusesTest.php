@@ -91,7 +91,7 @@ final class ChatWindowReaderDeliveryStatusesTest extends TestCase
         $chat = $this->journal->fixtures(ChatFixtureBuilder::class)->pairChatBetween('Owner', 'Planner')
             ->pairChatOf('Owner', 'Planner');
 
-        $id = $this->journal->runAs('Owner', new SendMessageCommand($chat->id, $text))->get();
+        $id = $this->journal->runAs('Owner', new SendMessageCommand($chat->id, $text))->get()->id;
         $this->journal->actAs('Owner');
 
         return [

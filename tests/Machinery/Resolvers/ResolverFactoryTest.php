@@ -6,8 +6,8 @@ namespace Tests\Machinery\Resolvers;
 
 use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
+use App\Support\Resolver\Exceptions\RequiredRecordNotRead;
 use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
-use App\Support\Resolver\Exceptions\ValidatedRecordNotRead;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Facades\DB;
@@ -20,10 +20,10 @@ use Tests\Fixtures\Resolvers\LoadedAgentReader;
 use Tests\Fixtures\Resolvers\MisloadedAgentReader;
 use Tests\Fixtures\Resolvers\PickedUserMissing;
 use Tests\Fixtures\Resolvers\PickedUserReader;
+use Tests\Fixtures\Resolvers\RequiringUserReader;
 use Tests\Fixtures\Resolvers\ThrowingUserReader;
-use Tests\Fixtures\Resolvers\UnreadModelValidator;
+use Tests\Fixtures\Resolvers\UnreadModelRequirer;
 use Tests\Fixtures\Resolvers\UserPick;
-use Tests\Fixtures\Resolvers\ValidatedUserReader;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -53,29 +53,29 @@ final class ResolverFactoryTest extends TestCase
         $this->assertSame([$ada->id], $reader->pickedIds());
     }
 
-    public function test_a_class_is_valid_when_the_record_it_validates_is_there(): void
+    public function test_a_class_meets_its_requirements_when_the_record_it_requires_is_there(): void
     {
         $ada = $this->journal->createUser('Ada');
         $entry = ResolverContext::of(['command' => new UserPick($ada->id)]);
 
-        $this->assertTrue(ResolverFactory::isValid(ValidatedUserReader::class, $entry));
-        $this->assertTrue(ResolverFactory::isValid(ThrowingUserReader::class, $entry));
+        $this->assertTrue(ResolverFactory::meetsRequirements(RequiringUserReader::class, $entry));
+        $this->assertTrue(ResolverFactory::meetsRequirements(ThrowingUserReader::class, $entry));
     }
 
-    public function test_a_missing_record_makes_a_class_not_valid_and_throws_what_its_validation_names(): void
+    public function test_a_missing_record_fails_the_requirement_and_throws_what_it_names(): void
     {
         $entry = ResolverContext::of(['command' => new UserPick(strtolower((string) Str::ulid()))]);
 
-        $this->assertFalse(ResolverFactory::isValid(ValidatedUserReader::class, $entry));
-        $this->assertThrows(static fn () => ResolverFactory::isValid(ThrowingUserReader::class, $entry), PickedUserMissing::class);
-        $this->assertThrows(static fn () => ResolverFactory::isValid(CallingUserReader::class, $entry), PickedUserMissing::class);
+        $this->assertFalse(ResolverFactory::meetsRequirements(RequiringUserReader::class, $entry));
+        $this->assertThrows(static fn () => ResolverFactory::meetsRequirements(ThrowingUserReader::class, $entry), PickedUserMissing::class);
+        $this->assertThrows(static fn () => ResolverFactory::meetsRequirements(CallingUserReader::class, $entry), PickedUserMissing::class);
     }
 
-    public function test_a_validation_of_a_model_the_class_has_no_resolver_for_is_refused(): void
+    public function test_a_requirement_of_a_model_the_class_has_no_resolver_for_is_refused(): void
     {
         $this->assertThrows(
-            static fn () => ResolverFactory::isValid(UnreadModelValidator::class, ResolverContext::of([])),
-            ValidatedRecordNotRead::class,
+            static fn () => ResolverFactory::meetsRequirements(UnreadModelRequirer::class, ResolverContext::of([])),
+            RequiredRecordNotRead::class,
         );
     }
 

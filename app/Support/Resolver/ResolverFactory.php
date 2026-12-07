@@ -8,17 +8,17 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\Attributes\Requires;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Attributes\Validate;
 use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\Delegates\ModelResolverDelegate;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
+use App\Support\Resolver\Exceptions\RequiredRecordNotRead;
 use App\Support\Resolver\Exceptions\ScopeRefused;
-use App\Support\Resolver\Exceptions\ValidatedRecordNotRead;
 use App\Support\Resolver\Scopes\ScopeSourceValidator;
 use App\Support\Resolver\Scopes\ScopeTargetValidator;
 use Illuminate\Container\Container;
@@ -92,18 +92,18 @@ final class ResolverFactory
     }
 
     /**
-     * Whether the class may run: each record a #[Validate] of it names is there inside the class's scopes. A missing
-     * record answers no, after throwing what that #[Validate] names when it names something.
+     * Whether the class may run: each record a #[Requires] of it names is there inside the class's scopes. A missing
+     * record answers no, after throwing what that #[Requires] names when it names something.
      *
      * @param  class-string  $class
      */
-    public static function isValid(string $class, ResolverContext $context): bool
+    public static function meetsRequirements(string $class, ResolverContext $context): bool
     {
         $declaration = Reflector::of($class);
 
-        foreach (self::validationsOf($declaration) as $validation) {
-            if (! self::findsRecord($declaration, $validation, $context)) {
-                $validation->fail();
+        foreach (self::requirementsOf($declaration) as $requirement) {
+            if (! self::findsRecord($declaration, $requirement, $context)) {
+                $requirement->fail();
 
                 return false;
             }
@@ -113,33 +113,33 @@ final class ResolverFactory
     }
 
     /**
-     * The validations that hold for a class: its own, those of each class it extends and of each interface it
+     * The requirements that hold for a class: its own, those of each class it extends and of each interface it
      * implements.
      *
      * @param  Reflector<object>  $class
-     * @return list<Validate>
+     * @return list<Requires>
      */
-    private static function validationsOf(Reflector $class): array
+    private static function requirementsOf(Reflector $class): array
     {
-        $validations = [];
+        $requirements = [];
 
         foreach ([
             ...$class->lineage(),
             ...$class->interfaces(),
         ] as $type) {
-            array_push($validations, ...$type->attributes(Validate::class));
+            array_push($requirements, ...$type->attributes(Requires::class));
         }
 
-        return $validations;
+        return $requirements;
     }
 
     /**
-     * Whether a record of the validated model is there, read as the class's own resolver of that model reads it and
-     * inside the validation's own scopes.
+     * Whether a record of the required model is there, read as the class's own resolver of that model reads it and
+     * inside the requirement's own scopes.
      *
      * @param  Reflector<object>  $class
      */
-    private static function findsRecord(Reflector $class, Validate $check, ResolverContext $context): bool
+    private static function findsRecord(Reflector $class, Requires $check, ResolverContext $context): bool
     {
         $scopes = ClassScopeDeclaration::of($class);
 
@@ -157,7 +157,7 @@ final class ResolverFactory
             return $target->get()::delegateTo($delegate)->carrying($options)->exists();
         }
 
-        throw ValidatedRecordNotRead::for($class->name(), $check->model);
+        throw RequiredRecordNotRead::for($class->name(), $check->model);
     }
 
     /**

@@ -9,13 +9,14 @@ use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use App\Messages\Policies\MessagePolicy;
+use App\Support\Data\RecordIdentity;
 use Domain\Chat\ChatCommand;
 
 /**
  * Reacts to a message with one emoji: an ordinary reply to it whose whole body is that emoji. The reacted-to message
  * and the sender's membership of its inbox are read without locks.
  *
- * @extends ChatCommand<string>
+ * @extends ChatCommand<RecordIdentity>
  */
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]

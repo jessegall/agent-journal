@@ -15,7 +15,7 @@ use Throwable;
  * or throws what its second argument names: an exception class, or a callable that throws or returns one.
  */
 #[Attribute(Attribute::TARGET_CLASS | Attribute::IS_REPEATABLE)]
-final readonly class Validate
+final readonly class Requires
 {
     /**
      * @var list<Scope>

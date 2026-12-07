@@ -8,13 +8,14 @@ use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Enums\CommandEntry;
 use App\Messages\MessageCommand;
+use App\Support\Data\RecordIdentity;
 
 /**
  * The journal notifies a parent agent, in its own inbox, that its child stopped: one message, written by the journal so
  * it never reads as the child's own words. The parent's personal inbox and the members who receive the notice are read
  * without locks.
  *
- * @extends MessageCommand<string>
+ * @extends MessageCommand<RecordIdentity>
  */
 #[ReadsOneSnapshot]
 #[CommandEntryAttribute(CommandEntry::DriverWorker)]

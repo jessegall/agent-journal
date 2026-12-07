@@ -48,7 +48,7 @@ trait OpensTeamInboxMessage
             'Team',
         ))->get()->id);
 
-        $this->messageId = $this->journal->run(new SendMessageCommand($this->team->id, 'Pin me.'))->get();
+        $this->messageId = $this->journal->run(new SendMessageCommand($this->team->id, 'Pin me.'))->get()->id;
     }
 
     /**

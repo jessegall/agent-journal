@@ -12,6 +12,7 @@ use App\Messages\Enums\MessagePurpose;
 use App\Messages\MessageCommand;
 use App\Messages\Policies\MessagePolicy;
 use App\Scripts\Contracts\ScriptAvailable;
+use App\Support\Data\RecordIdentity;
 use Spatie\LaravelData\Attributes\Validation\Required;
 
 /**
@@ -19,7 +20,7 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  * message when one is given; a message wakes its readers, a reaction wakes no one. The answer is the new message's id.
  * Sender membership, the target message and the recipients are read without locking those rows.
  *
- * @extends MessageCommand<string>
+ * @extends MessageCommand<RecordIdentity>
  */
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]

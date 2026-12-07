@@ -9,6 +9,7 @@ use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Enums\MessagePurpose;
 use App\Messages\Models\Message;
 use App\Resolvers\Messages\MessageResolver;
+use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Bind;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
 use Domain\Chat\Exceptions\ReactionRefused;
@@ -30,7 +31,7 @@ final readonly class ReactHandler extends ChatCommandHandler
     ) {}
 
     /**
-     * @return Generator<int, SendMessageCommand, string, string>
+     * @return Generator<int, SendMessageCommand, mixed, RecordIdentity>
      *
      * @throws ReactionRefused
      */

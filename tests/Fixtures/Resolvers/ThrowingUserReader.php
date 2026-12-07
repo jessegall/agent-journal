@@ -7,16 +7,16 @@ namespace Tests\Fixtures\Resolvers;
 use App\Access\Models\User;
 use App\Resolvers\Access\UserResolver;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Attributes\Validate;
+use App\Support\Resolver\Attributes\Requires;
 use App\Support\Resolver\Scopes\IdScope;
 
 // ----------[ Scopes ]----------
 
 #[Scoped(User::class, [new IdScope('userId')])]
 
-// ----------[ Validation ]----------
+// ----------[ Requirements ]----------
 
-#[Validate(User::class, PickedUserMissing::class)]
+#[Requires(User::class, PickedUserMissing::class)]
 
 /**
  * A class that throws a named exception when the user its entry picks is missing.
