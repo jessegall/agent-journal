@@ -27,6 +27,7 @@ final readonly class RemoveScriptTemplateHandler implements CommandHandler
     public function handle(RemoveScriptTemplateCommand $command): void
     {
         $template = $this->template->resolve();
+
         $template->remove();
     }
 }

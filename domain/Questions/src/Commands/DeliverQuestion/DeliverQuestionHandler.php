@@ -36,6 +36,7 @@ final readonly class DeliverQuestionHandler extends QuestionCommandHandler imple
     public function handle(DeliverQuestionCommand $command): void
     {
         $question = $this->question->resolve();
+
         $questionId = $command->questionId;
 
         $occurrenceKey = QuestionNotificationKey::occurrenceKey($questionId);

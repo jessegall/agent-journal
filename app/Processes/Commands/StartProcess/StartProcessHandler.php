@@ -57,7 +57,6 @@ final readonly class StartProcessHandler implements CommandHandler
     public function handle(StartProcessCommand $command): Generator
     {
         $session = $this->sessionWithContainer();
-
         $requestKey = $this->requestKey->requireFor(StartProcessCommand::class);
         $watched = $this->watchedLine($command->line);
         $parsed = $this->parser->parse($watched->line, ShellDialect::Bash);

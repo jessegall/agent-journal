@@ -39,6 +39,7 @@ final readonly class SetProfileSkillAccessHandler implements CommandHandler
     public function handle(SetProfileSkillAccessCommand $command): void
     {
         $key = $this->switchableKey($command);
+
         $this->profile->resolve()->setSkillAccess($key, $command->access, $command->actor());
     }
 

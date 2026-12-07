@@ -64,8 +64,8 @@ final readonly class ResumeTaskRunHandler extends TaskCommandHandler
     public function handle(ResumeTaskRunCommand $command): Generator
     {
         $task = $this->task->resolve();
-        $run = $this->currentRunOf($task, $command->runId);
 
+        $run = $this->currentRunOf($task, $command->runId);
         $id = $task->id;
 
         yield new TakeTaskCommand($id, $run->run_number);

@@ -64,6 +64,7 @@ final readonly class RecordRunEventsHandler implements CommandHandler
     public function handle(RecordRunEventsCommand $command): Generator
     {
         $processRun = $this->run->resolve();
+
         $events = new RunEventSink($processRun, $this->recorder);
         $batch = $this->decodedEvents($command->events);
 

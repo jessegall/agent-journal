@@ -145,6 +145,7 @@ final class CommunicationServiceProvider extends ServiceProvider
             MessagePolicy::class,
             [...MessagePolicy::MEMBER_ACCESSES, AccessType::ReadAllMessages, AccessType::AdministerMessages],
         ));
+
         $policies->register('Core', new PolicyDefinition(InboxPolicy::class, InboxPolicy::ACCESSES));
 
     }

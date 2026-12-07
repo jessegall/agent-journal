@@ -27,6 +27,7 @@ final readonly class SettleProjectFolderHandler implements CommandHandler
     public function handle(SettleProjectFolderCommand $command): void
     {
         $receipt = $command->receipt;
+
         $folder = $this->folder->resolve();
 
         if ($receipt->identity === null || ! $receipt->capabilities->allowsDirectRead) {
@@ -38,7 +39,6 @@ final readonly class SettleProjectFolderHandler implements CommandHandler
         $writeDiagnostic = $receipt->capabilities->allowsDirectWrite
             ? null
             : $receipt->writeDiagnostic ?? 'direct_write_refused';
-
         $worktreeDiagnostic = $receipt->capabilities->allowsLinkedRead
             ? null
             : $receipt->worktreeDiagnostic ?? 'worktrees_refused';

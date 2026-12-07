@@ -34,7 +34,9 @@ final readonly class RecoverDraftHandler extends DocumentCommandHandler
     public function handle(RecoverDraftCommand $command): Generator
     {
         $draft = $this->drafts->requireReadable($command->draftId);
+
         $document = DocumentResolver::one($draft->document_id)->locked()->resolve();
+
         $open = $document->open_draft;
 
         if ($open->isDefined()) {

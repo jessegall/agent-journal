@@ -40,6 +40,7 @@ final readonly class KillAgentRunHandler implements CommandHandler
     public function handle(KillAgentRunCommand $command): void
     {
         $agent = $this->agent->resolve();
+
         $restart = $agent->getAgentRestart($command->restartId);
         $live = $this->liveTurn($restart);
 

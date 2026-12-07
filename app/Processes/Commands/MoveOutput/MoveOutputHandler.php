@@ -21,9 +21,9 @@ use PhpOption\Some;
 
 // ----------[ Scopes ]----------
 
-#[Scoped(ProcessRun::class, [new PredicateScope('acrossActors'), new PredicateScope('acrossProjects')])]
-
 #[Scoped(ProcessRun::class, new ActorScope('actor'))]
+
+#[Scoped(ProcessRun::class, [new PredicateScope('acrossActors'), new PredicateScope('acrossProjects')])]
 
 /**
  * Under the run's lock: a run already numbered answers its number again, a run that ended first answers none, and
@@ -53,7 +53,6 @@ final readonly class MoveOutputHandler implements CommandHandler
         $run = $this->run->resolve();
 
         $numbered = $this->numberedOutput($run);
-
         $movedOn = $numbered->filter(static fn (ProcessOutput $output) => $output->hasMovedOn());
 
         if ($movedOn->isDefined()) {

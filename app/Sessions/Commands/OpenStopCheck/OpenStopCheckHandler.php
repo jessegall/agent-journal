@@ -40,9 +40,13 @@ final readonly class OpenStopCheckHandler implements CommandHandler
     public function handle(OpenStopCheckCommand $command): void
     {
         $session = $this->session->resolve();
+
         $session->assertPolicyFrozen();
+
         $policy = $session->frozen_policy->get();
+
         StopCheck::create($command->stop(), $policy);
+
         $attempt = $this->check->resolve();
 
         // A stop with no conditions has nothing to wait on: it passes as it opens.

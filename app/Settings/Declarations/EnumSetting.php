@@ -178,8 +178,10 @@ final readonly class EnumSetting implements OptionSetting
             throw SettingDeclarationInvalid::defaultNotAnOption($key);
         }
 
-        return $type->backingType()->get() === 'int'
-            ? SettingType::Integer
-            : SettingType::String;
+        if ($type->backingType()->get() === 'int') {
+            return SettingType::Integer;
+        }
+
+        return SettingType::String;
     }
 }

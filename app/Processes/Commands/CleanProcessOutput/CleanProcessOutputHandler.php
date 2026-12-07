@@ -60,6 +60,7 @@ final readonly class CleanProcessOutputHandler implements CommandHandler
         $this->assertRunsEnded($runs);
 
         $segments = $this->segments->resolve();
+
         $chunks = $this->chunksOf($segments);
 
         return $this->cleanCapture($command, $runs, $segments, $chunks);

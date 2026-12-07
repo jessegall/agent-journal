@@ -103,6 +103,7 @@ final readonly class BroadcastPageChange implements Listener
         $eventName = $fact instanceof PageDataChanged
             ? $fact->eventName()
             : PageData::ScriptTests->eventName();
+
         $this->events->dispatch(new LiveValueInvalidated($eventName, $userIds));
     }
 }

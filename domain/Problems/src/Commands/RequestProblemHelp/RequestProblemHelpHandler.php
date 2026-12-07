@@ -54,8 +54,11 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
     public function handle(RequestProblemHelpCommand $command): Generator
     {
         $this->handoff->assertAvailable();
+
         $key = $this->keys->requireFor(RequestProblemHelpCommand::class);
+
         $problem = $this->problem->resolve();
+
         $handedTo = $problem->handoffInboxFor($key, $command->problem->version);
 
         if ($handedTo !== null) {

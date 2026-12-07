@@ -75,7 +75,9 @@ final readonly class RemoveProjectHandler implements CommandHandler
     public function handle(RemoveProjectCommand $command): \Generator
     {
         $folder = $this->folder->resolve();
+
         $linked = $this->linkedFolder();
+
         $projectId = $command->projectId;
 
         if ($folder->isEmpty() && $linked->isEmpty()) {

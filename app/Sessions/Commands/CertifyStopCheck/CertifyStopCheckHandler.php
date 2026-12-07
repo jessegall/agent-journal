@@ -31,6 +31,7 @@ final readonly class CertifyStopCheckHandler implements CommandHandler
     public function handle(CertifyStopCheckCommand $command): void
     {
         $stopCheck = $this->check->resolve();
+
         $stopCheck->certify();
     }
 }

@@ -60,7 +60,9 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
     public function handle(ClaimGatewayOperationCommand $command): Option
     {
         $runId = $command->runId;
+
         $this->runs->hold($runId);
+
         $found = $this->operationOf($command);
 
         if ($found->isEmpty()) {

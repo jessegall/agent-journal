@@ -45,9 +45,11 @@ final readonly class RestoreShellRuleHandler implements CommandHandler
     public function handle(RestoreShellRuleCommand $command): ProposalReceipt
     {
         $rule = $this->rule->resolve();
+
         self::assertCurrent($rule, $command);
 
         $proposed = $this->proposalForRevision($rule, $command->fromRevision);
+
         $owner = $command->actor();
 
         $proposal = $this->proposals->open($rule->project, $owner, $command->requestId, $proposed, null);

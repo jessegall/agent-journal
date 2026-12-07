@@ -38,6 +38,7 @@ final readonly class WatchTurnHandler implements CommandHandler
     public function handle(WatchTurnCommand $command): bool
     {
         $session = $this->session->resolve();
+
         $found = $session->turnOf($command->turnId);
 
         if ($found->isEmpty()) {

@@ -32,6 +32,7 @@ final readonly class AdvanceScriptTestStepHandler implements CommandHandler
     public function handle(AdvanceScriptTestStepCommand $command): bool
     {
         $run = $this->run->resolve();
+
         $next = $run->frame->nextOrdinal - 1;
 
         if ($run->cancelled || ! isset($run->scenario->steps[$next])) {

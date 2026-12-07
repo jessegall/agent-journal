@@ -97,7 +97,11 @@ class AccessServiceProvider extends ServiceProvider
     {
         $actors = $app->make(CurrentActor::class);
 
-        return $actors->hasActor() ? $actors->actor() : null;
+        if ($actors->hasActor()) {
+            return $actors->actor();
+        }
+
+        return null;
     }
 
     /**
@@ -156,7 +160,11 @@ class AccessServiceProvider extends ServiceProvider
             return false;
         }
 
-        return method_exists($policy, $access->ability()) ? null : true;
+        if (method_exists($policy, $access->ability())) {
+            return null;
+        }
+
+        return true;
     }
 
     /**

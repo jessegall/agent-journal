@@ -33,7 +33,6 @@ final readonly class CommentOnDocumentHandler extends DocumentCommandHandler
     {
         $reference = RecordReference::idOrNumber($command->documentId);
         $id = $this->id($reference);
-
         $comment = $this->comments->commentOn(
             new RecordIdentity(Document::linkType(), $id),
             $command->body,

@@ -235,8 +235,6 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
         return $this->hasOne(InboxMemberSet::class);
     }
 
-    // ----------[ Asserts ]----------
-
     // ----------[ Scopes ]----------
 
     /**

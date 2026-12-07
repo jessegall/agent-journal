@@ -200,14 +200,7 @@ final readonly class NgrokGateway implements ShareGateway
     {
         return $this->processes->newPendingProcess()->timeout(0)->env(['HOME' => $this->configFolder])
             ->start(
-                [
-                    $this->binary,
-                    'http',
-                    $upstream,
-                    "--url={$publicOrigin}",
-                    "--config={$configFile}",
-                    '--log=false',
-                ],
+                [$this->binary, 'http', $upstream, "--url={$publicOrigin}", "--config={$configFile}", '--log=false'],
             );
     }
 

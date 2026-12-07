@@ -29,8 +29,10 @@ final readonly class ReviseRuleProposalHandler implements CommandHandler
     public function handle(ReviseRuleProposalCommand $command): ProposalReceipt
     {
         $actor = $command->actor();
+
         $proposal = RuleProposal::ownedForUpdate($command->proposalId);
         $request = $proposal->lockedShellRequest;
+
         $proposed = $command->proposed;
 
         $this->reviseProposal($proposal, $proposed, $request, $command->expectedRevision, $actor);

@@ -54,6 +54,7 @@ final readonly class RetryProcessRunHandler implements CommandHandler
     public function handle(RetryProcessRunCommand $command): Generator
     {
         $lost = $this->run->resolve();
+
         $this->assertCanRetry($command, $lost);
 
         $result = yield from Child::result(new RecordProcessRunCommand(

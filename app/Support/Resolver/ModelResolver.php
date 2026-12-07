@@ -115,7 +115,12 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
         $valid = new ScopeTargetValidator(static::class)->validate([$scope]);
 
         $options = $this->options;
-        $scopes = [...$options->scopes, $valid[0]];
+
+        $scopes = [
+            ...$options->scopes,
+            $valid[0],
+        ];
+
         $scoped = new ModelResolverConfiguration($options->lock, $scopes, $options->context);
 
         return $this->carrying($scoped);

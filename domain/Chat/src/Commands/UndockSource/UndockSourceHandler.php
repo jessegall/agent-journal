@@ -47,7 +47,9 @@ final readonly class UndockSourceHandler extends ChatCommandHandler implements A
     public function handle(UndockSourceCommand $command): DockResult
     {
         $chat = $this->chat->resolve();
+
         $entryId = $command->entryId;
+
         $docked = $this->readableEntry($chat, $command);
 
         if ($docked->isEmpty() || $docked->get()->id !== $entryId) {

@@ -69,9 +69,11 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
     public function handle(RemoveChatCommand $command): Generator
     {
         $inbox = $this->chat->resolve()->inbox;
+
         $inbox->beginRemoval();
 
         $agents = $this->agents->resolve();
+
         $inboxes = $this->inboxesRemovedWith($inbox, $agents);
 
         foreach ($agents as $agent) {

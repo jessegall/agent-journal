@@ -40,8 +40,8 @@ final readonly class FinishPlanHandler extends PlanCommandHandler
     public function handle(FinishPlanCommand $command): void
     {
         $plan = $this->plan->resolve();
-        $plan->assertEditableAtRevision($command->expectedRevision);
 
+        $plan->assertEditableAtRevision($command->expectedRevision);
         $plan->assertStartedForFinish();
         $plan->assertTasksFinished(PlanProgressCount::of($this->progress->progressOf($plan->taskIds())));
         $plan->finish($command->note, $command->actor());

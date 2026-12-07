@@ -42,6 +42,7 @@ final readonly class AttachUploadsHandler implements CommandHandler
     public function handle(AttachUploadsCommand $command): void
     {
         $uploads = $this->uploads->resolve();
+
         $found = $uploads->map(fn (Upload $upload) => $upload->id);
 
         foreach (collect($command->uploadIds)->diff($found) as $missing) {

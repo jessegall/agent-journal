@@ -53,7 +53,9 @@ final readonly class ReadMessageHandler implements CommandHandler
     public function handle(ReadMessageCommand $command): Generator
     {
         $actor = $command->actor();
+
         $reader = $this->participants->reader($actor);
+
         $message = $this->message->resolve();
 
         $this->assertActiveMember($message, $reader);

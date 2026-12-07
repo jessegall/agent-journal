@@ -107,6 +107,7 @@ final readonly class CheckCommandHandler implements Pipe
 
         $ability = $authorize->access->ability();
         $declaration = Reflector::of($policy);
+
         $decidesOnRecord = $declaration->hasPublicInstanceMethod($ability)
             && $declaration->method($ability)->requiredParameterCount() > 1;
 
@@ -139,7 +140,10 @@ final readonly class CheckCommandHandler implements Pipe
             $method->parameters(),
         );
 
-        $fits = $types === [Actor::class, $model] && self::textOf($method->returnType()) === Response::class;
+        $fits = $types === [
+            Actor::class,
+            $model,
+        ] && self::textOf($method->returnType()) === Response::class;
 
         if (! $fits) {
             throw CommandAuthorizationInvalid::recordMethodInvalid($command, $policy, $model);

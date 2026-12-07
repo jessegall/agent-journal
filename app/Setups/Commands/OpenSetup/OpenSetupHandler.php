@@ -27,6 +27,7 @@ final readonly class OpenSetupHandler implements CommandHandler
     public function handle(OpenSetupCommand $command): void
     {
         $run = $this->run->resolve();
+
         $run->assertRevision($command->revision);
         $run->open();
     }

@@ -30,6 +30,7 @@ final readonly class CloseTerminalTurnHandler implements CommandHandler
     public function handle(CloseTerminalTurnCommand $command): void
     {
         $session = $this->session->resolve();
+
         $found = $session->turnOf($command->turnId);
 
         if ($found->isEmpty()) {
@@ -37,6 +38,7 @@ final readonly class CloseTerminalTurnHandler implements CommandHandler
         }
 
         $turn = $found->get();
+
         $turn->exit();
         $session->endTurn(true);
     }

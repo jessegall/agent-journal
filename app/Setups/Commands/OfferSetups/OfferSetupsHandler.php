@@ -41,6 +41,7 @@ final readonly class OfferSetupsHandler implements CommandHandler
     public function handle(OfferSetupsCommand $command): void
     {
         $runs = $this->runs->resolve();
+
         $offered = $runs->pluck('setup_key')->all();
 
         foreach ($this->setups->all() as $setup) {

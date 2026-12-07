@@ -76,8 +76,8 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
     public function handle(RegisterTerminalSessionCommand $command): Generator
     {
         $project = $this->project->resolve();
-        $folder = $this->linkedFolderOf($project);
 
+        $folder = $this->linkedFolderOf($project);
         $agent = $this->newAgent($command, $project);
         $agentActor = ActorReference::of($agent);
 

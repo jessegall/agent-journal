@@ -32,6 +32,7 @@ final readonly class ChooseNextSessionOptionsHandler implements CommandHandler
     public function handle(ChooseNextSessionOptionsCommand $command): void
     {
         $agent = $this->agent->resolve();
+
         $this->chooseFor($agent, $command);
     }
 

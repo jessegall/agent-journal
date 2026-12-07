@@ -24,7 +24,9 @@ final readonly class UnassignRecordHandler extends AssignmentCommandHandler
     {
         $this->transaction->assertOpen();
         $this->assertCanUnassign();
+
         $actor = $command->actor();
+
         $change = $this->taken($command->record, $command->expected);
         $fact = self::changeFact($actor, AssignmentReason::Unassigned, $change);
 

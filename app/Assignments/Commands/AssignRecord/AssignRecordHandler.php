@@ -23,7 +23,9 @@ final readonly class AssignRecordHandler extends AssignmentCommandHandler
     public function handle(AssignRecordCommand $command): Generator
     {
         $this->transaction->assertOpen();
+
         $actor = $command->actor();
+
         $admitted = $this->admitted($command->record, $command->recipient, $actor);
         $change = $this->given($admitted);
         $fact = self::changeFact($actor, AssignmentReason::Assigned, $change);

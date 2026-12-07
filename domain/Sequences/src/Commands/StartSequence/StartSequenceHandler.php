@@ -54,7 +54,9 @@ final readonly class StartSequenceHandler extends SequenceCommandHandler
     public function handle(StartSequenceCommand $command): Generator
     {
         $target = $this->target($command);
+
         $sequenceRun = $this->run->lockedById($command->sequenceRunId)->resolve();
+
         $sequenceRun->startFor($target->actorReference(), $target->sessionId);
 
         yield from $this->scripts->runCurrentStep($sequenceRun);

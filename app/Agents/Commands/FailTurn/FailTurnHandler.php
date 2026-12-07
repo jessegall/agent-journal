@@ -37,6 +37,7 @@ final readonly class FailTurnHandler implements CommandHandler
     public function handle(FailTurnCommand $command): Generator
     {
         $session = $this->session->resolve();
+
         $reserved = $session->turnOf($command->turnId)->filter(static fn (SessionTurn $turn) => $turn->isReserved());
 
         if ($reserved->isEmpty() || $session->isDeparting()) {

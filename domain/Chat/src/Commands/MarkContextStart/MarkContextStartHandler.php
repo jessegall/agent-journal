@@ -67,6 +67,7 @@ final readonly class MarkContextStartHandler extends ChatCommandHandler
 
         foreach ($this->chats->resolve() as $chat) {
             $occurrence = new RecordIdentity(MarkChange::OCCURRENCE_TYPE, (string) Str::ulid());
+
             $agent = $command->agent;
 
             $address = FactAddress::agentIn($agent->actorId(), $chat->id);

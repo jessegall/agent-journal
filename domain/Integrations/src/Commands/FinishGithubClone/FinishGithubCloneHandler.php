@@ -48,6 +48,7 @@ final readonly class FinishGithubCloneHandler extends IntegrationCommandHandler
         $import = $this->import->resolve();
 
         $import->finish();
+
         $label = basename($import->full_name);
 
         yield new ConnectProjectFolderCommand($import->export_id, $label);

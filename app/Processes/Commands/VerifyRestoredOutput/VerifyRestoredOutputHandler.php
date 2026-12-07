@@ -43,10 +43,12 @@ final readonly class VerifyRestoredOutputHandler implements CommandHandler
     public function handle(VerifyRestoredOutputCommand $command): RestoredCaptureState
     {
         $run = $this->run->resolve();
+
         $captures = [];
 
         foreach ($run->segmentsAtMost(ProcessRun::SEGMENT_LIMIT) as $segment) {
             $segment->markCapture($this->manifests->stateOf($segment));
+
             $captures[] = new SegmentCapture($segment->id, $segment->capture_state);
         }
 

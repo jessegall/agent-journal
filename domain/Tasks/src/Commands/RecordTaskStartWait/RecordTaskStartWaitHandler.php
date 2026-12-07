@@ -43,7 +43,6 @@ final readonly class RecordTaskStartWaitHandler extends TaskCommandHandler
 
         $task = $this->lock->lockForStart($task);
         $unmet = $this->waits->waitsOf($task->id)->unmetTaskIds();
-
         $status = $task->status;
 
         if ($status === TaskStatus::Started || $status->hasEnded() || $unmet === []) {
@@ -51,7 +50,6 @@ final readonly class RecordTaskStartWaitHandler extends TaskCommandHandler
         }
 
         $this->supersedeOpenWaits($task);
-
         $task->createTaskStartWait($command->actor(), $unmet);
     }
 

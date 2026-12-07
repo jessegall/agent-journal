@@ -51,6 +51,7 @@ final readonly class RefreshTaskDependencyHandler extends TaskCommandHandler
     public function handle(RefreshTaskDependencyCommand $command): void
     {
         $found = $this->task->resolve();
+
         $waitId = $command->waitId;
 
         $missing = ModelMissing::for(TaskStartWait::class, $waitId);

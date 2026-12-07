@@ -33,8 +33,8 @@ final readonly class RecordQuestionAnswerNoticeHandler extends QuestionCommandHa
     public function handle(RecordQuestionAnswerNoticeCommand $command): void
     {
         $question = $this->question->resolve();
-        $sender = $question->sender;
 
+        $sender = $question->sender;
         $written = $question->notice;
 
         if (ActorAbility::WorksInSessions->isHeldBy($sender) && $written->isEmpty()) {

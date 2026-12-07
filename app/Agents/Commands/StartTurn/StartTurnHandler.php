@@ -70,6 +70,7 @@ final readonly class StartTurnHandler implements CommandHandler
         }
 
         $request = $command->request;
+
         $isNewTurn = $session->turnOf($request->id)->isEmpty();
         $admission = $this->reserveTurn($request, $session);
 

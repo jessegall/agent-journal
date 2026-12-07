@@ -42,7 +42,9 @@ final readonly class ReassessSegmentOutputHandler implements CommandHandler
     public function handle(ReassessSegmentOutputCommand $command): string
     {
         $segment = SegmentRun::ownedForUpdate($command->segmentRunId);
+
         $run = $this->run->forAnyoneWithId($segment->process_run_id)->one()->resolve();
+
         $this->assertReplayable($command, $segment, $run);
 
         $pairs = $this->assessments->pairOf($segment);

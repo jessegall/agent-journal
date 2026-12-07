@@ -53,8 +53,8 @@ final readonly class ApproveSampleHandler implements CommandHandler
         }
 
         $declaration = $this->declarationFor($request, $command->expectedRevision);
-
         $permit = $this->evidence->issueForRequest($request, $declaration->payload);
+
         $request->approveSample();
 
         return $permit;

@@ -48,6 +48,7 @@ final readonly class ReconcileProblemHandler extends ProblemCommandHandler
     public function handle(ReconcileProblemCommand $command): void
     {
         $check = $this->installation->lockSubject($command->subject, $command->scan);
+
         $problem = $this->problem->resolve();
 
         if ($check->type === ProblemCheckType::Unavailable) {

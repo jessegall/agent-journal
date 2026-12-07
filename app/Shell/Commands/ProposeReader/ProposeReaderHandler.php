@@ -47,6 +47,7 @@ final readonly class ProposeReaderHandler implements CommandHandler
     public function handle(ProposeReaderCommand $command): ReaderRevision
     {
         $actor = $command->actor();
+
         $request = $this->request->resolve();
 
         $this->assertCanPropose($request, $actor);

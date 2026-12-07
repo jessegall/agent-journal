@@ -13,6 +13,7 @@ declare(strict_types=1);
  *       writes only files where a relationship read moves into Load.
  */
 
+use Tests\Architecture\Support\HandlerStepSpacing;
 use Tests\Architecture\Support\ResolverConstructorFormat;
 use Tests\Architecture\Support\ResolverRelationshipLayout;
 use Tests\Architecture\Support\YieldedCommandLayout;
@@ -47,7 +48,8 @@ function main(array $arguments): void
 
         $loaded = ParsedFile::fromCode($file, $withRelationships);
         $laidOut = YieldedCommandLayout::wrapped(ResolverConstructorFormat::formatted($loaded));
-        $formatted = YieldSpacing::spaced($laidOut);
+        $spaced = YieldSpacing::spaced($laidOut);
+        $formatted = HandlerStepSpacing::formatted(ParsedFile::fromCode($file, $spaced));
 
         if ($formatted === $parsed->code) {
             continue;

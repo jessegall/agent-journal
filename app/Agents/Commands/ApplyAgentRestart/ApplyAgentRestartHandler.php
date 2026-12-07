@@ -63,7 +63,6 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
         }
 
         $notice = $this->wakeNotice($restart);
-
         $isWoken = $restart->turn_id === null || (yield from Child::result($notice));
 
         if ($this->settle($restart, $isWoken)) {

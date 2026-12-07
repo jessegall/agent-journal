@@ -28,7 +28,6 @@ final readonly class SetBooleanSettingHandler implements CommandHandler
     public function handle(SetBooleanSettingCommand $command): SettingsChange
     {
         $setting = $this->targets->setting($command->setting, BooleanSetting::class, SettingType::Boolean);
-
         $encodedSetting = $this->codec->encodeBoolean($command->isEnabled);
 
         return $this->writer->setValue(

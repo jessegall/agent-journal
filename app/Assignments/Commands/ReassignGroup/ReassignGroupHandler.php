@@ -23,7 +23,9 @@ final readonly class ReassignGroupHandler extends AssignmentCommandHandler
     public function handle(ReassignGroupCommand $command): Generator
     {
         $this->transaction->assertOpen();
+
         $actor = $command->actor();
+
         [$group, $finished] = $this->expectedGroup($command->group, $command->expectedRoot);
         $admitted = $this->admitted($group->root, $command->recipient, $actor);
         $change = $this->groupGiven($group, $finished, $admitted->resolved);

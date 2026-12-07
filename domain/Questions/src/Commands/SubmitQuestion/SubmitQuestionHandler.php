@@ -56,7 +56,6 @@ final readonly class SubmitQuestionHandler extends QuestionCommandHandler
         $this->assertParticipants($command);
 
         $options = $this->optionsFor($command);
-
         $question = Question::create(
             $command->owner(),
             $command->inboxId,

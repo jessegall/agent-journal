@@ -44,7 +44,9 @@ final readonly class SetAgentProjectsHandler implements CommandHandler
     public function handle(SetAgentProjectsCommand $command): bool
     {
         $agent = $this->agent->resolve();
+
         self::assertNotInTerminal($agent);
+
         $before = AgentProjectSetData::ofAgent($agent->id);
 
         if ($before->equals($command->projects)) {

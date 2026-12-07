@@ -24,7 +24,9 @@ final readonly class UnassignGroupHandler extends AssignmentCommandHandler
     {
         $this->transaction->assertOpen();
         $this->assertCanUnassign();
+
         $actor = $command->actor();
+
         [$group, $finished] = $this->expectedGroup($command->group, $command->expectedRoot);
         $change = $this->groupCleared($group, $finished);
         $fact = self::changeFact($actor, AssignmentReason::Unassigned, $change);

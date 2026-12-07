@@ -51,7 +51,9 @@ final readonly class SetDefaultShareGatewayHandler extends SharingCommandHandler
     public function handle(SetDefaultShareGatewayCommand $command): void
     {
         ShareInstallation::create();
+
         $configuration = $this->configuration->resolve();
+
         $setupCheck = $this->gateways->setupCheckOf($configuration);
 
         if (! $setupCheck->isComplete()) {

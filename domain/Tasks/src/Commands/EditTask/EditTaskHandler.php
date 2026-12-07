@@ -35,7 +35,6 @@ final readonly class EditTaskHandler extends TaskCommandHandler implements TaskT
         $task = $this->task->resolve();
 
         $this->assertRevision($task, $command->expectedRevision);
-
         $task->describe($command->title ?? $task->title, $command->brief ?? $task->brief);
 
         return $task->revision;

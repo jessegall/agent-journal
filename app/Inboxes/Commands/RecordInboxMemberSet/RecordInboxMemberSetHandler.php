@@ -34,7 +34,9 @@ final readonly class RecordInboxMemberSetHandler implements CommandHandler
     public function handle(RecordInboxMemberSetCommand $command): void
     {
         $inbox = $this->inbox->resolve();
+
         $inbox->memberSet?->detach();
+
         $actors = $inbox->activeActors();
 
         if ($actors === []) {

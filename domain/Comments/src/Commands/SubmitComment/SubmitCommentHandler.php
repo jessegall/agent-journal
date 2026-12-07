@@ -49,6 +49,7 @@ final readonly class SubmitCommentHandler extends CommentCommandHandler
     public function handle(SubmitCommentCommand $command): Comment
     {
         $submission = self::submissionOf($command);
+
         $submitted = $this->comment->resolve();
 
         if ($submitted->isDefined()) {
@@ -57,6 +58,7 @@ final readonly class SubmitCommentHandler extends CommentCommandHandler
 
         $target = $this->commentable($command);
         $comment = Comment::create($target, $command->actor(), $submission, $command->submissionKey);
+
         $this->anchor($comment, $target, $command);
 
         return $comment;

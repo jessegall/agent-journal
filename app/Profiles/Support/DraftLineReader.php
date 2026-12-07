@@ -38,6 +38,10 @@ final readonly class DraftLineReader
 
         $previousBreak = strrpos($before, "\n");
 
-        return $previousBreak === false ? 0 : $previousBreak + 1;
+        if ($previousBreak === false) {
+            return 0;
+        }
+
+        return $previousBreak + 1;
     }
 }

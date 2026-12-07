@@ -54,6 +54,7 @@ final readonly class InstallShippedReaderHandler implements CommandHandler
     public function handle(InstallShippedReaderCommand $command): Generator
     {
         $reader = $command->reader;
+
         $core = $reader->coreRuleIn($this->coreRules);
 
         if ($this->rules->approvedFor($core->operation()) !== []) {

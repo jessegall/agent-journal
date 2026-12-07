@@ -30,6 +30,7 @@ final readonly class ReplaceSessionTokenHandler implements CommandHandler
     public function handle(ReplaceSessionTokenCommand $command): void
     {
         $session = $this->session->resolve();
+
         $credential = $session->sessionToken;
 
         $digest = $command->digest;

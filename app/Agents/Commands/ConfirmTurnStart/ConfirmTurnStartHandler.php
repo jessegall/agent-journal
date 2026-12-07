@@ -29,8 +29,8 @@ final readonly class ConfirmTurnStartHandler implements CommandHandler
             $command->turnId,
             fn (SessionTurn $turn, AgentSession $session) => $this->confirm($turn, $session, $command->containerId),
         );
-
         $isAccepted = $confirmed !== false;
+
         $this->routine->recordDecision($command, $isAccepted);
 
         if ($confirmed instanceof WatchTurn) {

@@ -68,9 +68,11 @@ final readonly class ApplyProfileSettingsHandler implements CommandHandler
         $profileKey = $command->profile;
 
         $draft = $this->draftFor($profileKey);
+
         $activeRevision = $command->activeRevision;
 
         $settings = $draft->settingsAt($command->settingsVersion, $activeRevision);
+
         $this->assertCanSaveSettings($activeRevision, $settings);
 
         $proposal = ProfileProposal::amendSettings(new ProfileSettingsAmendment(

@@ -36,9 +36,11 @@ final readonly class RecordGatewayHealthHandler extends SharingCommandHandler
     public function handle(RecordGatewayHealthCommand $command): void
     {
         $runId = $command->runId;
+
         $this->pauseInstallation($runId);
 
         $configuration = $this->configuration->resolve();
+
         $version = $command->endpointVersion;
 
         $endpoint = $configuration->endpointOf($version, $runId)->firstOr(

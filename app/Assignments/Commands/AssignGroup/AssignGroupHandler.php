@@ -23,7 +23,9 @@ final readonly class AssignGroupHandler extends AssignmentCommandHandler
     public function handle(AssignGroupCommand $command): Generator
     {
         $this->transaction->assertOpen();
+
         $actor = $command->actor();
+
         [$group, $finished] = $this->checkedGroup($command->group);
         $admitted = $this->admittedToFreeRoot($group->root, $command->recipient, $actor);
         $change = $this->groupGiven($group, $finished, $admitted->resolved);

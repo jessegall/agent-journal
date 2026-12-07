@@ -30,6 +30,7 @@ final readonly class ApproveRuleHandler extends RuleCommandHandler
     public function handle(ApproveRuleCommand $command): void
     {
         $rule = $this->rule->resolve();
+
         $rule->approveBy($command->actor(), $command->owner());
     }
 }

@@ -48,6 +48,7 @@ final readonly class RevokeRunOutcomeAccessHandler implements CommandHandler
         }
 
         $user = ActorReference::ofClass(User::class, $run->outcome_user_id);
+
         $run->revokeOutcomeUser();
         $this->notifications->cancel(new NotificationTarget(RunNotificationTargetQuery::KEY, $run->id), $user);
     }

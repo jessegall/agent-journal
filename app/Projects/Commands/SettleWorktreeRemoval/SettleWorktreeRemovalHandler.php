@@ -27,6 +27,7 @@ final readonly class SettleWorktreeRemovalHandler implements CommandHandler
     public function handle(SettleWorktreeRemovalCommand $command): void
     {
         $tree = $this->worktree->resolve();
+
         $tree->settleRemoval($command->operationId, $command->isRemoved, $command->diagnostic);
     }
 }

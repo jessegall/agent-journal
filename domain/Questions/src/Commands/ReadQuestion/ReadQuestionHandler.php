@@ -45,6 +45,7 @@ final readonly class ReadQuestionHandler extends QuestionCommandHandler implemen
     public function handle(ReadQuestionCommand $command): ShownQuestion
     {
         $reader = $command->actor();
+
         $question = $this->question->resolve();
 
         // Only the asker's own read of the answered question counts as the answer reaching it.
@@ -52,6 +53,7 @@ final readonly class ReadQuestionHandler extends QuestionCommandHandler implemen
 
         if ($question->sender->isSameAs($reader) && $question->answered_at !== null) {
             $now = CarbonImmutable::now();
+
             $notice->forAll(static fn (QuestionAnswerNotice $answered) => $answered->markRead($now));
         }
 

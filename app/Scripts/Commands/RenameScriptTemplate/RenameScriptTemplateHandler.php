@@ -27,6 +27,7 @@ final readonly class RenameScriptTemplateHandler implements CommandHandler
     public function handle(RenameScriptTemplateCommand $command): void
     {
         $template = $this->template->resolve();
+
         $template->rename($command->name);
     }
 }

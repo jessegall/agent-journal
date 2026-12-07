@@ -36,7 +36,6 @@ final readonly class CancelTaskHandler extends TaskCommandHandler
         $task = $this->task->resolve();
 
         $this->assertCancellable($task, $command);
-
         $task->cancel($command->reason);
     }
 

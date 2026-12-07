@@ -30,6 +30,7 @@ final readonly class RemoveRuleHandler extends RuleCommandHandler
     public function handle(RemoveRuleCommand $command): void
     {
         $rule = $this->rule->resolve();
+
         $rule->remove();
     }
 }

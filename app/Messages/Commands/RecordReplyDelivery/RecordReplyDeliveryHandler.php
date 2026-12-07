@@ -48,6 +48,7 @@ final readonly class RecordReplyDeliveryHandler implements CommandHandler
     public function handle(RecordReplyDeliveryCommand $command): void
     {
         $message = $this->message->resolve();
+
         $found = $message->handlingBy($command->reader);
         $undelivered = $found->filter(static fn (MessageHandling $handling) => $handling->delivered_at === null);
 

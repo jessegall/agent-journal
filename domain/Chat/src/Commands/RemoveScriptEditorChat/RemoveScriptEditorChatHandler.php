@@ -66,7 +66,9 @@ final readonly class RemoveScriptEditorChatHandler extends ChatCommandHandler
     public function handle(RemoveScriptEditorChatCommand $command): Generator
     {
         $this->profile->resolve();
+
         $owner = $command->actor();
+
         $binding = $this->boundEditorAt($command);
 
         yield new RetireAgentCommand($binding->agent_id);

@@ -52,10 +52,11 @@ final readonly class AddTaskDependencyHandler extends TaskCommandHandler
         $prerequisiteTaskId = $command->prerequisiteTaskId;
 
         $this->assertDistinctTasks($dependentTaskId, $prerequisiteTaskId);
-
         $this->tasks->requireVisible($prerequisiteTaskId);
+
         [$dependent, $locked] = $this->lock->lock($dependentTaskId, $prerequisiteTaskId);
         $prerequisite = $this->prerequisiteFor($dependent, $locked, $prerequisiteTaskId);
+
         $actor = $command->actor();
 
         return $this->recordWait($dependent, $prerequisite, $actor);

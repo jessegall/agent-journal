@@ -230,7 +230,11 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
         $eventKey = hash_hmac('sha256', $this->id.$requestKey, $appKey);
 
         if ($this->consumed_at !== null) {
-            return $this->canReuseEventKey($keyDigest) ? $eventKey : null;
+            if ($this->canReuseEventKey($keyDigest)) {
+                return $eventKey;
+            }
+
+            return null;
         }
 
         $this->beginConsumption($keyDigest, $eventKey);

@@ -33,6 +33,7 @@ final readonly class FactoryResetHandler implements CommandHandler
     public function handle(FactoryResetCommand $command): void
     {
         $user = $this->user->resolve();
+
         $this->account->request($user, $this->session);
     }
 }

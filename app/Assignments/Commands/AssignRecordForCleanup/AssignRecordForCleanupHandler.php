@@ -23,7 +23,9 @@ final readonly class AssignRecordForCleanupHandler extends AssignmentCommandHand
     public function handle(AssignRecordForCleanupCommand $command): Generator
     {
         $this->transaction->assertOpen();
+
         $actor = $command->actor();
+
         $admitted = $this->admittedForCleanup($command->record, $command->recipient);
         $change = $this->given($admitted);
         $fact = self::changeFact($actor, AssignmentReason::Assigned, $change);

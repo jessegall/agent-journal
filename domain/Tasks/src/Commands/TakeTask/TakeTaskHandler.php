@@ -59,9 +59,13 @@ final readonly class TakeTaskHandler extends TaskCommandHandler
     public function handle(TakeTaskCommand $command): Generator
     {
         $task = $this->task->resolve();
+
         $actor = $command->actor();
+
         $record = $task->assignmentIdentity();
+
         $this->assertAgentCanJoin($actor, $record);
+
         $assignment = $this->taken($task, $record, $actor);
 
         yield new TaskHeld(

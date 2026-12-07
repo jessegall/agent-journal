@@ -47,7 +47,10 @@ final readonly class DockRestartHandler extends ChatCommandHandler
         private AgentResolver $agent,
 
         #[Optional]
-        #[Scoped([new PredicateScope('addressedTo', new Bind('memberGroup')), new PredicateScope('withoutScriptEditor')])]
+        #[Scoped([
+            new PredicateScope('addressedTo', new Bind('memberGroup')),
+            new PredicateScope('withoutScriptEditor'),
+        ])]
         private ChatResolver $chat,
 
     ) {}
@@ -58,6 +61,7 @@ final readonly class DockRestartHandler extends ChatCommandHandler
     public function handle(DockRestartCommand $command): Generator
     {
         $restart = $this->agent->resolve()->restarts->findOrFail($command->restartId);
+
         $existing = $this->chat->resolve();
 
         if ($existing->isEmpty()) {

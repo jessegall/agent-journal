@@ -38,9 +38,12 @@ final readonly class StartAgentChatHandler extends ChatCommandHandler
     public function handle(StartAgentChatCommand $command): Generator
     {
         $journal = $this->group->journal()->resolve();
+
         $agentNumber = self::nextNumber($journal, NumberedName::Agent);
         $chatNumber = self::nextNumber($journal, NumberedName::Chat);
+
         $start = $command->start->numberedAgent($agentNumber);
+
         $title = self::titleOf($command, $chatNumber);
 
         $agent = yield from Child::result(new StartAgentCommand($start));

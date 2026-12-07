@@ -32,8 +32,11 @@ final readonly class RestartSetupHandler implements CommandHandler
     public function handle(RestartSetupCommand $command): void
     {
         $run = $this->run->resolve();
+
         $run->assertRevision($command->revision);
+
         $firstStep = $this->setups->find($run->setup_key)->firstStep();
+
         $run->restart($firstStep->key);
     }
 }

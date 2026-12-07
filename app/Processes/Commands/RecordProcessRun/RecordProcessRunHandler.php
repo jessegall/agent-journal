@@ -22,7 +22,6 @@ final readonly class RecordProcessRunHandler implements CommandHandler
         $folder = $command->folder;
 
         $context = new ExecutionContext($command->dialect, $folder, $folder);
-
         $admission = $this->admissions->admit($command->line, $context->dialect, $context, $command->requestKey);
         $decision = $admission->decision;
 

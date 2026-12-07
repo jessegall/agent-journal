@@ -30,7 +30,6 @@ final readonly class SetDecimalSettingHandler implements CommandHandler
         $address = $command->setting;
 
         $setting = $this->targets->setting($address, DecimalSetting::class, SettingType::Decimal);
-
         $encodedSetting = $this->codec->encodeDecimal($address->owner, $setting, $command->settingDecimal);
 
         return $this->writer->setValue(

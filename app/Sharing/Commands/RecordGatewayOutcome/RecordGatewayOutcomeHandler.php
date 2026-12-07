@@ -46,11 +46,11 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
     public function handle(RecordGatewayOutcomeCommand $command): void
     {
         $this->assertCurrentGatewayRun(ShareInstallation::create(), $command->runId);
+
         $claimed = $this->operation->resolve();
+
         $configuration = self::lockedConfigurationOf($claimed);
-
         $endpoint = self::startedEndpoint($configuration, $command);
-
         $opens = $claimed->type === GatewayOperationType::Open;
         $shares = self::shares($opens, $configuration);
         $operation = $configuration->getShareGatewayOperation($command->operationId);

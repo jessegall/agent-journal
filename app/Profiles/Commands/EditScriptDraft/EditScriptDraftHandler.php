@@ -50,8 +50,11 @@ final readonly class EditScriptDraftHandler implements CommandHandler
     {
         $this->profile->resolve();
         ProfileDraft::createForKeys([$command->profile->key]);
+
         $draft = $this->draft->resolve();
+
         $change = $draft->rebase($command->change);
+
         $draft->edit($change);
         $draft->createProfileDraftEdit($change, $command->actor());
 

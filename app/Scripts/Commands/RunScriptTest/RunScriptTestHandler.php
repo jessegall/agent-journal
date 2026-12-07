@@ -62,8 +62,11 @@ final readonly class RunScriptTestHandler implements CommandHandler
     {
         $this->profile->resolve();
         ProfileDraft::createForKeys([$command->profile->key]);
+
         $draft = $this->draft->resolve();
+
         $draft->assertWorkingVersion($command->workingVersion);
+
         $snapshot = $this->profiles->snapshotFor($command->profile);
         $source = $this->sourceFor($draft, $command);
 

@@ -31,6 +31,7 @@ final readonly class CancelPlanHandler extends PlanCommandHandler
     public function handle(CancelPlanCommand $command): void
     {
         $plan = $this->plan->resolve();
+
         $plan->assertEditableAtRevision($command->expectedRevision);
 
         $expectedState = $command->expectedState;

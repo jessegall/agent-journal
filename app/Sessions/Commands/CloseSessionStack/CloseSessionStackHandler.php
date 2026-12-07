@@ -21,8 +21,11 @@ final readonly class CloseSessionStackHandler implements CommandHandler
     public function handle(CloseSessionStackCommand $command): void
     {
         $target = AgentSessionResolver::one($command->sessionId)->resolve()->target;
+
         $this->transaction->assertOpen($target);
+
         $closedAt = CarbonImmutable::now();
+
         $stack = AgentStackRecordResolver::activeAuthorizedFor($target)->locked()->resolve();
 
         $stack->forAll(static fn (AgentStackRecord $open) => $open->closeAt($closedAt));

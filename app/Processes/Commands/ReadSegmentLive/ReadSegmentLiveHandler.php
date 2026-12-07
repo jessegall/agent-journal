@@ -16,7 +16,6 @@ final readonly class ReadSegmentLiveHandler implements CommandHandler
     public function handle(ReadSegmentLiveCommand $command): SegmentText
     {
         $segment = SegmentRun::ownedForUpdate($command->segmentRunId);
-
         $text = $this->reader->read($segment);
 
         return SegmentText::from(['text' => $text]);

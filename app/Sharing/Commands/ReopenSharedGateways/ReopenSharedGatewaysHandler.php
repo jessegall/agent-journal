@@ -46,6 +46,7 @@ final readonly class ReopenSharedGatewaysHandler extends SharingCommandHandler
     public function handle(ReopenSharedGatewaysCommand $command): int
     {
         $this->runs->hold($command->runId);
+
         $reopenable = array_values($this->configurations->resolve()->all());
 
         ShareGatewayOperation::createManyForConfigurations($reopenable, GatewayOperationType::Open);

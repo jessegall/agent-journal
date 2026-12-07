@@ -60,6 +60,7 @@ final readonly class RequestProjectRemovalHandler implements CommandHandler
 
         $request = new ProjectRemovalRequested($projectId);
         $expected = $this->sessions->resolve()->pluck('id')->all();
+
         $this->events->dispatch($request);
 
         if (array_diff($expected, $request->repliedSessionIds()) !== []) {

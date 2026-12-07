@@ -28,6 +28,7 @@ final readonly class UserStack implements UserStackContract
         if ($this->authorizer->denies(AccessType::ChangeAgentCleanup->ability(), Agent::class)) {
             throw ActorNotAllowed::to(AccessType::ChangeAgentCleanup, 'agent');
         }
+
         $this->addressed->push($target, $state);
     }
 }

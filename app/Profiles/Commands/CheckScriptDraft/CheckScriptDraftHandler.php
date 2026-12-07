@@ -50,7 +50,9 @@ final readonly class CheckScriptDraftHandler implements CommandHandler
     {
         $this->profile->resolve();
         ProfileDraft::createForKeys([$command->profile->key]);
+
         $draft = $this->draft->resolve();
+
         $draft->assertWorkingVersion($command->workingVersion);
 
         return $this->drafts->workingCopy($draft);

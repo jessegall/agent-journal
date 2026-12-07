@@ -18,7 +18,9 @@ final readonly class RevokeShareHandler extends SharingCommandHandler
     public function handle(RevokeShareCommand $command): ShareSummary
     {
         $owner = $command->actor();
+
         $share = Share::ownedForUpdate($command->shareId);
+
         $this->endings->revoke($share, $owner);
 
         return $share->summary;

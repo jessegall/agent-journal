@@ -32,6 +32,7 @@ final readonly class CancelProjectExportAttemptHandler implements CommandHandler
 
         if ($found->isDefined()) {
             $attempt = $found->get();
+
             $attempt->cancel();
         }
     }

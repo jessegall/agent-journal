@@ -40,7 +40,9 @@ final readonly class RequestSkillReadHandler implements CommandHandler
     public function handle(RequestSkillReadCommand $command): Generator
     {
         $session = $this->session->resolve();
+
         $keys = $command->skillKeys;
+
         self::assertReadable($session, $keys);
 
         if ($keys !== []) {

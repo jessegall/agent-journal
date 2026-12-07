@@ -30,6 +30,7 @@ final readonly class DockActivitySourceHandler extends ChatCommandHandler
     public function handle(DockActivitySourceCommand $command): DockEntry
     {
         $source = $command->source;
+
         $chat = $this->chat->resolve();
 
         return $chat->dockEntryOf($source)->getOrCall(

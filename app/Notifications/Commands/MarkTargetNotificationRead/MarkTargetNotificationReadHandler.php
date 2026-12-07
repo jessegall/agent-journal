@@ -28,6 +28,7 @@ final readonly class MarkTargetNotificationReadHandler implements CommandHandler
     public function handle(MarkTargetNotificationReadCommand $command): void
     {
         $target = $command->target;
+
         $receipt = $this->receipts->ownedBy(
             $command->actor(),
             static fn (NotificationScope $scope) => $scope->receiptForSubject($target->key, $target->id),

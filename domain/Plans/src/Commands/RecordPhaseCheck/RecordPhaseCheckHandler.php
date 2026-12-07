@@ -47,7 +47,9 @@ final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
     public function handle(RecordPhaseCheckCommand $command): PhaseCheck
     {
         $phase = $this->phase->resolve();
+
         $receipt = $this->availableReceipt($command->receiptId);
+
         $this->assertCurrentFor($phase, $receipt);
 
         $check = $phase->checkFromReceipt($receipt->receiptId);

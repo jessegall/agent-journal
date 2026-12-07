@@ -22,9 +22,10 @@ final readonly class RetryShareHandler extends SharingCommandHandler
     public function handle(RetryShareCommand $command): ShareSummary
     {
         $owner = $command->actor();
-        $share = Share::ownedForUpdate($command->shareId);
-        $share->retryOpening();
 
+        $share = Share::ownedForUpdate($command->shareId);
+
+        $share->retryOpening();
         $this->queueOpen($share);
         $share->createShareAudit(ShareAuditType::Retried, $owner, null);
 

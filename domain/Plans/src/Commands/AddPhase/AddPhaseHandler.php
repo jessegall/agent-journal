@@ -31,6 +31,7 @@ final readonly class AddPhaseHandler extends PlanCommandHandler
     public function handle(AddPhaseCommand $command): Phase
     {
         $plan = $this->plan->resolve();
+
         $plan->assertNotUnderReview();
         $plan->currentApproval?->markHistorical();
 

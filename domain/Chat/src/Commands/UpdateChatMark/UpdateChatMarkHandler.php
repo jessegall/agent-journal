@@ -69,6 +69,7 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
     public function handle(UpdateChatMarkCommand $command): Generator
     {
         $change = $command->change;
+
         $mark = $this->markFor($change);
 
         if (! $mark->show($change)) {

@@ -30,7 +30,6 @@ final readonly class SetStringSettingHandler implements CommandHandler
         $address = $command->setting;
 
         $setting = $this->targets->setting($address, StringSetting::class, SettingType::String);
-
         $encodedSetting = $this->codec->encodeString($address->owner, $setting, $command->settingText);
 
         return $this->writer->setValue(

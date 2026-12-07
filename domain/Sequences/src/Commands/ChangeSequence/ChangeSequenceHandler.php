@@ -49,6 +49,7 @@ final readonly class ChangeSequenceHandler extends SequenceCommandHandler
         $sequence = $this->sequence->resolve();
 
         $openedVersion = $command->openedVersion;
+
         $version = $sequence->version;
 
         if ($version !== $openedVersion) {
@@ -58,6 +59,7 @@ final readonly class ChangeSequenceHandler extends SequenceCommandHandler
         $steps = $command->steps;
 
         $scripts = $this->scripts->capture($steps, $this->templates->resolve());
+
         $sequence->change($command->name, $sequence->summary, $steps, $scripts);
     }
 }

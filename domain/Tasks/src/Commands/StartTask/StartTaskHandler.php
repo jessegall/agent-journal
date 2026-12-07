@@ -68,7 +68,9 @@ final readonly class StartTaskHandler extends TaskCommandHandler
         $targetTask = $this->task->resolve();
 
         $task = $this->graphLock->lockForStart($targetTask);
+
         $actor = $command->actor();
+
         $this->assertRunNotTaken($task, $actor);
 
         if ($task->status !== TaskStatus::Started) {
@@ -76,7 +78,6 @@ final readonly class StartTaskHandler extends TaskCommandHandler
         }
 
         $this->facts->holdUntilReturn(fn (): Generator => $this->startAndTake($task, $actor));
-
         $this->facts->runTransactionListeners();
 
         foreach ($this->targets->ofCaller() as $target) {

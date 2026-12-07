@@ -49,10 +49,10 @@ final readonly class StartAgentHandler implements CommandHandler
     public function handle(StartAgentCommand $command): Generator
     {
         $start = $command->start;
+
         $driver = $this->startableDriver($start);
         $parent = $this->parentFor($start, $driver, $command->actor());
         $profile = $this->startableProfile($start, $parent);
-
         $agent = $this->agentStartedBy($parent, $start, $profile->key);
 
         yield new SetAgentProjectsCommand($agent->id, $start->projectSet());

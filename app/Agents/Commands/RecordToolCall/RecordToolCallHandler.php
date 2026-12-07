@@ -37,6 +37,7 @@ final readonly class RecordToolCallHandler implements CommandHandler
     public function handle(RecordToolCallCommand $command): Generator
     {
         $agent = $this->agent->resolve();
+
         $agent->createAgentToolCall($command->call);
 
         foreach ($agent->tool_calls_past_limit as $older) {

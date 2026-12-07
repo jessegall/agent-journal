@@ -48,7 +48,10 @@ final class ProposedRule extends Dto
 
         $missingExits = $this->missingContractExits();
 
-        return [...$missing, ...$missingExits];
+        return [
+            ...$missing,
+            ...$missingExits,
+        ];
     }
 
     /**

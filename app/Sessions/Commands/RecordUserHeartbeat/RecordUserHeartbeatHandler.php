@@ -23,8 +23,11 @@ final readonly class RecordUserHeartbeatHandler implements CommandHandler
     public function handle(RecordUserHeartbeatCommand $command): void
     {
         $now = $this->clock->now();
+
         $userId = $command->actor()->id;
+
         $user = UserResolver::one($userId)->locked()->resolve();
+
         $user->createUserPresence($now);
         $user->getUserPresence()->heartbeatAt($now);
     }

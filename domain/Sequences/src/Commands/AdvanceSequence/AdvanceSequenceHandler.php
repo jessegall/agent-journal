@@ -33,6 +33,7 @@ final readonly class AdvanceSequenceHandler extends SequenceCommandHandler
     public function handle(AdvanceSequenceCommand $command): Generator
     {
         $sequenceRun = $this->run->lockedById($command->sequenceRunId)->resolve();
+
         $sequenceRun->advance();
 
         yield from $this->scripts->runCurrentStep($sequenceRun);
