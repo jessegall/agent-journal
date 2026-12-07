@@ -106,7 +106,7 @@ final readonly class PermissionCheckScan implements FileScan
         }
 
         foreach (new NodeFinder()->findInstanceOf($statements, If_::class) as $branch) {
-            if (self::asksAboutCaller($branch->cond, $callers) && self::exitsAtOnce($branch)) {
+            if (self::questionsCaller($branch->cond, $callers) && self::exitsAtOnce($branch)) {
                 $findings[] = ['line' => $branch->getStartLine(), 'class' => $class, 'shape' => self::CALLER_REFUSED];
             }
         }
@@ -214,9 +214,9 @@ final readonly class PermissionCheckScan implements FileScan
      *
      * @param  list<string>  $callers
      */
-    private static function asksAboutCaller(Node $condition, array $callers): bool
+    private static function questionsCaller(Node $condition, array $callers): bool
     {
-        $question = new NodeFinder()->findFirst([$condition], static fn (Node $child) => self::isQuestionAbout($child, $callers));
+        $question = new NodeFinder()->findFirst([$condition], static fn (Node $child) => self::isQuestionOfCaller($child, $callers));
 
         return $question !== null;
     }
@@ -224,7 +224,7 @@ final readonly class PermissionCheckScan implements FileScan
     /**
      * @param  list<string>  $callers
      */
-    private static function isQuestionAbout(Node $node, array $callers): bool
+    private static function isQuestionOfCaller(Node $node, array $callers): bool
     {
         if ($node instanceof Instanceof_) {
             return self::mentionsCaller($node->expr, $callers);
