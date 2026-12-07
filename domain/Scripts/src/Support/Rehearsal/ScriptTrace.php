@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Scripts\Support\Rehearsal;
 
 use App\Bus\Contracts\Command;
+use App\Domains\ScriptCatalogue;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use Domain\Scripts\Data\Instruction;
 use Domain\Scripts\Data\ScriptStageEffect;
 use Domain\Scripts\Data\ScriptTraceStep;
 use Domain\Scripts\Enums\ScriptEffectType;
-use App\Domains\ScriptCatalogue;
 
 final class ScriptTrace
 {

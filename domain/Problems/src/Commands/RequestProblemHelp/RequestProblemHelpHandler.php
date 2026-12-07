@@ -69,6 +69,7 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
         $inbox = yield from Child::result(new OpenInboxCommand([$command->actor(), $recipient->actor]));
 
         $text = $this->recordHandoff($problem, $command, $recipient, $inbox->id, $key);
+
         $message = yield from Child::result(new SendMessageCommand($inbox->id, $text));
         yield new LinkRecordsCommand(
             new RecordIdentity(Problem::linkType(), $problem->id),

@@ -6,12 +6,8 @@ namespace Domain\Profiles\Commands\RemoveScriptEditorChat;
 
 use App\Agents\Commands\RetireAgent\RetireAgentCommand;
 use App\Bus\Attributes\Atomic;
+use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
-use Domain\Profiles\Exceptions\ProfileDraftRefused;
-use Domain\Profiles\Models\Profile;
-use Domain\Scripts\Models\ScriptEditorBinding;
-use Domain\Profiles\Resolvers\ProfileResolver;
-use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
 use App\Support\AssignmentResult;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
@@ -19,7 +15,11 @@ use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use App\Support\Time\Contracts\ServerClock;
-use App\Bus\Contracts\CommandHandler;
+use Domain\Profiles\Exceptions\ProfileDraftRefused;
+use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Resolvers\ProfileResolver;
+use Domain\Scripts\Models\ScriptEditorBinding;
+use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
 use Generator;
 use PhpOption\Option;
 

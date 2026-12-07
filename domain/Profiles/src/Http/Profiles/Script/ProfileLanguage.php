@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Profiles\Script;
 
+use App\Domains\ScriptCatalogue;
+use App\Support\Reflection\Contracts\ReflectorFactory;
+use App\Support\Reflection\ReflectedParameter;
 use Domain\Profiles\Data\ProfileLanguageData;
 use Domain\Scripts\Data\ScriptKeywordData;
 use Domain\Scripts\Data\ScriptObjectData;
 use Domain\Scripts\Dtos\ObjectDefinition;
 use Domain\Scripts\Dtos\RegisteredKeyword;
 use Domain\Scripts\Dtos\ScriptKeywordDefinition;
-use App\Domains\ScriptCatalogue;
 use Domain\Scripts\Support\ScriptChecker;
 use Domain\Scripts\Support\ScriptKeywordRegistry;
 use Domain\Scripts\Support\ScriptObjectRegistry;
-use App\Support\Reflection\Contracts\ReflectorFactory;
-use App\Support\Reflection\ReflectedParameter;
 
 /**
  * Reads the script language from the registered keywords and objects, so a new keyword or object reaches every

@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Commands;
 
 use App\Access\Data\SessionAuthorization;
-use App\Sessions\Data\ProfileBase;
 use App\Access\Exceptions\ProfilePolicyRefused;
+use App\Sessions\Data\ProfileBase;
 use App\Sessions\Support\StartProfileKey;
-use Domain\Profiles\Support\ProfileProposal;
 use Domain\Profiles\Commands\ApplyProfileProposal\ApplyProfileProposalCommand;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileRevision;
 use Domain\Profiles\Resolvers\ProfileResolver;
+use Domain\Profiles\Support\ProfileProposal;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;

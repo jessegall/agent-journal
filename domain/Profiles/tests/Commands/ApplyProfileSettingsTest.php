@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
+use App\Agents\Enums\ModelTier;
 use App\Sessions\Data\ProfileDriverDefaultSet;
 use App\Sessions\Data\ProfileDriverPreference;
-use Domain\Profiles\Data\ProfileSettingsData;
-use App\Agents\Enums\ModelTier;
 use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\ApplyProfileSettings\ApplyProfileSettingsCommand;
 use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
 use Domain\Profiles\Commands\SaveProfileSettingsDraft\SaveProfileSettingsDraftCommand;
+use Domain\Profiles\Data\ProfileSettingsData;
 use Domain\Profiles\Dtos\DraftReplacement;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;

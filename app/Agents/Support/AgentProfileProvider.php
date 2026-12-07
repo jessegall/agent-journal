@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Agents\Support;
 
-use App\Agents\Models\Agent;
 use App\Access\Data\SessionAuthorization;
+use App\Agents\Models\Agent;
 use App\Sessions\Contracts\AgentProfileReader;
 use PhpOption\Option;
 

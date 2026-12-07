@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Routes;
 
 use App\Actors\ActorReference;
-use Domain\Profiles\Models\ProfileRun;
 use App\Sessions\Support\StartProfileKey;
 use App\States\Dtos\WorkReference;
+use Domain\Profiles\Models\ProfileRun;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -22,7 +23,7 @@ final class ShowProfileRunControllerRunsShowPostTest extends GuardedRouteEntryTe
 {
     protected static function bootedDomains(): array
     {
-        return \Tests\Fixtures\Profiles\ProfileFixtureBoot::alongside();
+        return ProfileFixtureBoot::alongside();
     }
 
     protected function arrange(TestJournal $journal): RouteCall

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Profiles\Commands\RevokeProfiles;
 
 use App\Bus\Contracts\CommandHandler;
+use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Time\Contracts\ServerClock;
 use Domain\Profiles\Models\ProfileRevisionRetirement;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Profiles\Resolvers\Scopes\ProfileKeyScope;
-use App\Support\Resolver\Attributes\Resolver;
-use App\Support\Time\Contracts\ServerClock;
 
 /**
  * Retires each profile under its lock and its current revision exactly, in one transaction: sessions started from that

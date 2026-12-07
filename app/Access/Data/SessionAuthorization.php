@@ -7,8 +7,13 @@ namespace App\Access\Data;
 use App\Access\Contracts\Policy;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Dtos\AccessDecision;
+use App\Access\Dtos\RefusedGrant;
+use App\Access\Enums\AccessRuleType;
+use App\Access\Enums\AuthorizationType;
 use App\Access\Exceptions\ActorNotAllowed;
+use App\Access\Exceptions\GrantNotRefused;
 use App\Access\Exceptions\GrantNotRegistered;
+use App\Access\Exceptions\ProfilePolicyRefused;
 use App\Agents\Commands\DispatchSubagent\DispatchSubagentCommand;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Agents\Dtos\AgentText;
@@ -16,11 +21,6 @@ use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\Command;
-use App\Access\Dtos\RefusedGrant;
-use App\Access\Enums\AccessRuleType;
-use App\Access\Enums\AuthorizationType;
-use App\Access\Exceptions\GrantNotRefused;
-use App\Access\Exceptions\ProfilePolicyRefused;
 use App\Sessions\Support\StartProfileKey;
 use App\Shell\Dtos\AllowedNameList;
 use App\Support\Reflection\Reflector;
@@ -28,8 +28,6 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
-use App\Access\Data\PolicyGrant;
-use App\Access\Data\ScopedRead;
 
 /**
  * A profile's authorization: its strategy, the policy accesses it grants and the commands it denies outright. A pair

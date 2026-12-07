@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Profiles\Http\Controllers\Pages;
 
 use App\Http\Responses\PageActionResponder;
-use Domain\Profiles\Processes\Readers\ProfileDraftReader;
-use Domain\Profiles\Dtos\CheckProfileScriptPayload;
-use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use App\Support\Resolver\Attributes\Resolver;
+use Domain\Profiles\Dtos\CheckProfileScriptPayload;
+use Domain\Profiles\Processes\Readers\ProfileDraftReader;
+use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Illuminate\Http\RedirectResponse;
 
 /**

@@ -15,7 +15,7 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
-use Illuminate\Contracts\Events\Dispatcher;
+use Generator;
 use Illuminate\Support\Collection;
 
 // ----------[ Scopes ]----------
@@ -41,10 +41,6 @@ final readonly class RequestProjectRemovalHandler implements CommandHandler
         #[Resolve(Resolve::COLLECTION)]
         private AgentSessionResolver $sessions,
 
-        // ----------[ Dependencies ]----------
-
-        private Dispatcher $events,
-
     ) {}
 
     /**
@@ -54,14 +50,14 @@ final readonly class RequestProjectRemovalHandler implements CommandHandler
      * @throws ProjectOccupancyUncertain when a holding session did not answer
      * @throws ProjectInUse when an agent still works in the project
      */
-    public function handle(RequestProjectRemovalCommand $command): void
+    public function handle(RequestProjectRemovalCommand $command): Generator
     {
         $projectId = $command->projectId;
 
         $request = new ProjectRemovalRequested($projectId);
         $expected = $this->sessions->resolve()->pluck('id')->all();
 
-        $this->events->dispatch($request);
+        yield $request;
 
         if (array_diff($expected, $request->repliedSessionIds()) !== []) {
             throw ProjectOccupancyUncertain::forProject($projectId);

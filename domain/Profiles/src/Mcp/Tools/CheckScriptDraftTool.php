@@ -7,11 +7,11 @@ namespace Domain\Profiles\Mcp\Tools;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\Command;
 use App\Mcp\Support\ToolArgumentSet;
+use App\Mcp\Tools\ScriptTool;
 use Domain\Profiles\Commands\CheckScriptDraft\CheckScriptDraftCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
-use App\Mcp\Tools\ScriptTool;
 
 #[Name('script_drafts_check')]
 #[DispatchesCommand(CheckScriptDraftCommand::class)]

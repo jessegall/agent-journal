@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Profiles\Resolvers;
 
 use App\Sessions\Exceptions\ProfileMissing;
-use Domain\Profiles\Models\Profile;
 use App\Sessions\Support\StartProfileKey;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
@@ -13,6 +12,7 @@ use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
+use Domain\Profiles\Models\Profile;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 

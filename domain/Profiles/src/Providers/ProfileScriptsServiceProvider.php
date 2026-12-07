@@ -12,20 +12,20 @@ use App\Sessions\Contracts\AgentProfileReader;
 use App\Sessions\Contracts\ProfileSettingsReader;
 use App\Sessions\DefaultAgentProfile;
 use App\Sessions\DefaultProfileSettings;
-use Domain\Profiles\Policies\ProfilePolicy;
-use Domain\Profiles\Support\StoredAgentProfileReader;
-use Domain\Profiles\Contracts\ProfileScriptReader;
-use Domain\Profiles\ProfilesDomain;
 use Domain\Profiles\Console\Commands\ImportProfileDraftCommand;
 use Domain\Profiles\Console\Commands\ProfileActivateCommand;
 use Domain\Profiles\Console\Commands\ProfileListCommand;
 use Domain\Profiles\Console\Commands\ProfileShowCommand;
 use Domain\Profiles\Console\Commands\SkillAccessCommand;
-use Domain\Profiles\Scripts\ProfileSessionScriptReader;
+use Domain\Profiles\Contracts\ProfileScriptReader;
+use Domain\Profiles\Policies\ProfilePolicy;
+use Domain\Profiles\ProfilesDomain;
 use Domain\Profiles\Scripts\ProfileScriptRevisionStatus;
+use Domain\Profiles\Scripts\ProfileSessionScriptReader;
 use Domain\Profiles\Scripts\ProfileStopPreparation;
-use Domain\Scripts\Contracts\SessionScriptReader;
+use Domain\Profiles\Support\StoredAgentProfileReader;
 use Domain\Scripts\Contracts\ScriptRevisionStatus;
+use Domain\Scripts\Contracts\SessionScriptReader;
 use Domain\Scripts\Support\EmptySessionScriptReader;
 use Domain\Scripts\Support\UnretiredScriptStatus;
 use Illuminate\Contracts\Container\Container;
@@ -37,14 +37,19 @@ final class ProfileScriptsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(ProfileScriptReader::class, StoredAgentProfileReader::class);
+
         $this->app->bind(AgentProfileReader::class, static fn (Container $app) => $app->make(DomainServiceSelection::class)
             ->choose(ProfilesDomain::class, StoredAgentProfileReader::class, DefaultAgentProfile::class));
+
         $this->app->bind(ProfileSettingsReader::class, static fn (Container $app) => $app->make(DomainServiceSelection::class)
             ->choose(ProfilesDomain::class, StoredAgentProfileReader::class, DefaultProfileSettings::class));
+
         $this->app->bind(SessionScriptReader::class, static fn (Container $app) => $app->make(DomainServiceSelection::class)
             ->choose(ProfilesDomain::class, ProfileSessionScriptReader::class, EmptySessionScriptReader::class));
+
         $this->app->bind(ScriptRevisionStatus::class, static fn (Container $app) => $app->make(DomainServiceSelection::class)
             ->choose(ProfilesDomain::class, ProfileScriptRevisionStatus::class, UnretiredScriptStatus::class));
+
         $this->app->bind(StopPlanner::class, static fn (Container $app) => $app->make(DomainServiceSelection::class)
             ->choose(ProfilesDomain::class, ProfileStopPreparation::class, NoStopPreparation::class));
 

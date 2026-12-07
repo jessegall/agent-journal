@@ -6,8 +6,8 @@ namespace Domain\Profiles\Console\Commands;
 
 use App\Bus\ConsoleOwner;
 use App\Bus\Contracts\CommandBus;
-use Domain\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
 use App\Sessions\Support\StartProfileKey;
+use Domain\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
 use Illuminate\Console\Command;
 
 /**

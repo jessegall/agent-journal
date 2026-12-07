@@ -7,10 +7,10 @@ namespace Domain\Scripts\Commands\SaveScriptTemplate;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
+use App\Support\Data\RecordIdentity;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Policies\ScriptTemplatePolicy;
 use Domain\Scripts\ScriptCommand;
-use App\Support\Data\RecordIdentity;
 
 /**
  * @extends ScriptCommand<RecordIdentity>

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Scripts\Support;
 
 use App\Domains\ScriptCatalogue;
+use App\Support\Registry;
 use Domain\Scripts\Contracts\ScriptObjectRegistry as ScriptObjectRegistryContract;
 use Domain\Scripts\Dtos\ObjectDefinition;
 use Domain\Scripts\Dtos\ScriptContext;
 use Domain\Scripts\Exceptions\ScriptDefinitionRefused;
-use App\Support\Registry;
 use Illuminate\Container\Container;
 use PhpOption\Option;
 
@@ -23,8 +23,7 @@ final readonly class ScriptObjectRegistry implements ScriptObjectRegistryContrac
     public function __construct(
         private ObjectReflection $reflection,
         private Container $container,
-    )
-    {
+    ) {
         $this->objects = Registry::once(ScriptDefinitionRefused::unknown(...), ScriptDefinitionRefused::duplicate(...));
     }
 

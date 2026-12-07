@@ -9,21 +9,21 @@ use App\Agents\Dtos\AgentText;
 use App\Processes\Contracts\StopPlanner;
 use App\Processes\Dtos\StopPreparation;
 use App\Processes\Dtos\StopPreparationRequest;
-use Domain\Scripts\Data\CompiledSource;
+use App\States\Engine\Dtos\StepOutcome;
+use App\Support\Files\Dtos\WorkspaceReadReference;
+use Domain\Profiles\Contracts\ProfileScriptReader;
 use Domain\Profiles\Enums\ProfileRunStatus;
 use Domain\Profiles\Models\ProfileRun;
-use Domain\Profiles\Contracts\ProfileScriptReader;
 use Domain\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use Domain\Scripts\Data\CompiledScript;
+use Domain\Scripts\Data\CompiledSource;
 use Domain\Scripts\Data\Instruction;
 use Domain\Scripts\Dtos\RunContext;
 use Domain\Scripts\Dtos\ScriptContext;
-use App\Support\Files\Dtos\WorkspaceReadReference;
-use App\States\Engine\Dtos\StepOutcome;
-use PhpOption\Option;
 use Domain\Scripts\Support\ObjectReader;
 use Domain\Scripts\Support\ScriptExecution;
 use Domain\Scripts\Support\ScriptKeywordRegistry;
+use PhpOption\Option;
 
 /**
  * Prepares a stop by the STOP handler of the profile's script, one run per stop, replaying the steps it recorded so

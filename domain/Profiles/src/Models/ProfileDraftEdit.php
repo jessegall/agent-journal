@@ -6,10 +6,10 @@ namespace Domain\Profiles\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
-use Domain\Profiles\Dtos\DraftReplacement;
-use Domain\Profiles\Resources\ProfileDraftEditResource;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\JournalModel;
+use Domain\Profiles\Dtos\DraftReplacement;
+use Domain\Profiles\Resources\ProfileDraftEditResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;

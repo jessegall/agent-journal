@@ -6,12 +6,12 @@ namespace Domain\Scripts\Support\Rehearsal;
 
 use App\Access\Data\SessionAuthorization;
 use App\Bus\Contracts\Command;
+use App\Domains\ScriptCatalogue;
+use App\Support\CommandRegistry;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptScenarioStep;
 use Domain\Scripts\Data\ScriptTestReceipt;
 use Domain\Scripts\Dtos\RehearsedEffectList;
-use App\Domains\ScriptCatalogue;
-use App\Support\CommandRegistry;
 use Domain\Scripts\Support\ScriptMomentExecution;
 
 final readonly class ScriptRehearsal

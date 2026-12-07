@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Http\View\Skills;
 
 use App\Resolvers\Skills\DisabledSkillResolver;
+use App\Sessions\Contracts\ProfileSettingsReader;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillEntry;
 use App\Skills\Enums\SkillAccess;
-use App\Skills\Support\ProfileSkillChoiceList;
-use App\Sessions\Contracts\ProfileSettingsReader;
 use App\Skills\Enums\SkillOrigin;
 use App\Skills\Shipped\JournalSkill;
+use App\Skills\Support\ProfileSkillChoiceList;
 use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\Option;
 

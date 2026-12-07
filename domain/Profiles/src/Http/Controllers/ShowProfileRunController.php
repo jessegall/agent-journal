@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Controllers;
 
-use Domain\Profiles\Http\Resolvers\ProfileRunResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Profiles\Data\ProfileRunData;
 use Domain\Profiles\Dtos\ShowProfileRunPayload;
-use App\Support\Resolver\Attributes\Resolver;
+use Domain\Profiles\Http\Resolvers\ProfileRunResolver;
 
 /**
  * Answers one of the caller's own profile runs with its recorded steps; another actor's run is not found.

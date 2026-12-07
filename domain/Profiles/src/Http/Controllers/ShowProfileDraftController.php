@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Controllers;
 
-use Domain\Profiles\Processes\Readers\ProfileDraftReader;
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Profiles\Dtos\ShowProfileDraftPayload;
+use Domain\Profiles\Processes\Readers\ProfileDraftReader;
 
 /**
  * Answers a profile's shared draft with what checking it finds now.

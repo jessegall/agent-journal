@@ -99,7 +99,8 @@
             "Tests\\Fixtures\\Modules\\Notes\\Tests\\": "tests/Fixtures/Modules/Notes/tests/",
             "Tests\\": "tests/",
             "Tools\\CodeStyle\\": "tools/code-style/",
-            "Tools\\ModelDocs\\": "tools/model-docs/"
+            "Tools\\ModelDocs\\": "tools/model-docs/",
+            "Tools\\Refactoring\\": "tools/refactoring/Support/"
         }
     },
     "scripts": {

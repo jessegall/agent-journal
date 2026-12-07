@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Skills;
 
-use App\Sessions\Support\StartProfileKey;
 use App\Sessions\Contracts\ProfileSettingsReader;
+use App\Sessions\Support\StartProfileKey;
 use App\Skills\Data\SkillAvailability;
 use App\Support\Resolver\AbstractResolver;
 use Illuminate\Container\Attributes\Scoped;

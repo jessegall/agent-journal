@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use Domain\Profiles\Commands\ReadScriptDraft\ReadScriptDraftCommand;
 use App\Sessions\Support\StartProfileKey;
+use Domain\Profiles\Commands\ReadScriptDraft\ReadScriptDraftCommand;
+use Domain\Profiles\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Domain\Profiles\Tests\TestCase;
 
 #[TestsCommand(ReadScriptDraftCommand::class)]
 final class ReadScriptDraftTest extends TestCase

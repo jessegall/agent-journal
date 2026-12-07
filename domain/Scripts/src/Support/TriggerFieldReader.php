@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support;
 
+use App\Domains\ScriptCatalogue;
+use App\Support\Reflection\DeclaredType;
 use Domain\Scripts\Data\BooleanOperand;
 use Domain\Scripts\Dtos\ObjectRead;
-use App\Support\Reflection\DeclaredType;
 use Spatie\LaravelData\Optional;
-use App\Domains\ScriptCatalogue;
 
 final readonly class TriggerFieldReader
 {

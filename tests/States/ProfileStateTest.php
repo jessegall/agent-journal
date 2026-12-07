@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Tests\States;
 
 use App\Drivers\Hooks\Enums\ReplyType;
-use App\Sessions\Support\StartProfileKey;
 use App\Sessions\States\ProfileState;
+use App\Sessions\Support\StartProfileKey;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
@@ -31,7 +32,7 @@ final class ProfileStateTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return \Tests\Fixtures\Profiles\ProfileFixtureBoot::alongside();
+        return ProfileFixtureBoot::alongside();
     }
 
     protected function setUp(): void

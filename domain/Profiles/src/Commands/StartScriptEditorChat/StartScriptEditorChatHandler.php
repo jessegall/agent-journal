@@ -11,24 +11,24 @@ use App\Agents\Dtos\AgentStart;
 use App\Agents\Dtos\AgentStartConfiguration;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
+use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
 use App\Drivers\DriverService;
+use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Sessions\Data\ProfileBase;
-use Domain\Profiles\Exceptions\ProfileDraftRefused;
-use Domain\Scripts\Jobs\StopIdleScriptEditor;
-use Domain\Profiles\Models\Profile;
-use Domain\Scripts\Models\ScriptEditorBinding;
 use App\Sessions\Support\StartProfileKey;
-use Domain\Profiles\Resolvers\ProfileResolver;
-use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use App\Support\Time\Contracts\ServerClock;
-use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
-use App\Bus\Contracts\CommandHandler;
+use Domain\Profiles\Exceptions\ProfileDraftRefused;
+use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Resolvers\ProfileResolver;
+use Domain\Scripts\Jobs\StopIdleScriptEditor;
+use Domain\Scripts\Models\ScriptEditorBinding;
+use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
 use Generator;
 use PhpOption\Option;
 
@@ -83,6 +83,7 @@ final readonly class StartScriptEditorChatHandler implements CommandHandler
 
         $agent = yield from Child::result(new StartAgentCommand($this->startFor($command->profile)));
         $inbox = yield from Child::result($this->openEditorInbox($command, $agent->id));
+
         $binding = $this->bindEditor($command, $agent->id, $inbox->id);
 
         yield $this->scheduleIdleStop($binding);

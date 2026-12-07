@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Routes;
 
 use App\Http\Responses\PageActionResponder;
+use Domain\Profiles\Tests\TestCase;
 use Domain\Scripts\Commands\SaveScriptTemplate\SaveScriptTemplateCommand;
 use Domain\Scripts\Data\ScriptSource;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsRoute;
-use Domain\Profiles\Tests\TestCase;
 
 #[TestsRoute('POST', 'scripts.load-template')]
 final class LoadScriptTemplateControllerLoadTemplatePostTest extends TestCase

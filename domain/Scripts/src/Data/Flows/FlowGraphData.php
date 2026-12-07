@@ -6,7 +6,7 @@ namespace Domain\Scripts\Data\Flows;
 
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\Instruction;
-use Domain\Scripts\Dtos\FlowPaths;
+use Domain\Scripts\Dtos\Support\FlowGraphDraft;
 use Domain\Scripts\Enums\FlowNodeType;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
@@ -136,7 +136,7 @@ final class FlowGraphData extends Data
         return (string) preg_replace('/[^A-Za-z0-9_]/', '_', $id);
     }
 
-    private static function handlerPaths(CompiledScript $compiled): FlowPaths
+    private static function handlerPaths(CompiledScript $compiled): FlowGraphDraft
     {
         $nodes = [];
         $edges = [];
@@ -175,10 +175,10 @@ final class FlowGraphData extends Data
             );
         }
 
-        return new FlowPaths($nodes, $edges);
+        return new FlowGraphDraft($nodes, $edges);
     }
 
-    private static function withInstructionPaths(CompiledScript $compiled, FlowPaths $paths): FlowPaths
+    private static function withInstructionPaths(CompiledScript $compiled, FlowGraphDraft $paths): FlowGraphDraft
     {
         $nodes = $paths->nodes;
         $edges = $paths->edges;
@@ -197,6 +197,6 @@ final class FlowGraphData extends Data
             }
         }
 
-        return new FlowPaths($nodes, $edges);
+        return new FlowGraphDraft($nodes, $edges);
     }
 }

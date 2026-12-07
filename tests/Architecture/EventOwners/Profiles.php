@@ -9,24 +9,24 @@ use App\Accounts\Events\AccountRenamed;
 use App\Accounts\Events\AccountsChanged;
 use App\Accounts\Events\AccountSignedIn;
 use App\Accounts\Events\AccountStartDefaultsChanged;
-use Domain\Profiles\Events\ProfileRetired;
-use Domain\Profiles\Events\ProfileRevisionRevoked;
 use App\Accounts\Events\SignInAttemptChanged;
 use App\Drivers\DriverKey;
+use App\Sessions\Support\StartProfileKey;
+use App\Support\Data\RecordIdentity;
 use Domain\Profiles\Enums\ProfileRunStatus;
 use Domain\Profiles\Events\ProfileActivated;
 use Domain\Profiles\Events\ProfileDraftChanged;
+use Domain\Profiles\Events\ProfileRetired;
+use Domain\Profiles\Events\ProfileRevisionRevoked;
 use Domain\Profiles\Events\ProfileRevisionUsed;
 use Domain\Profiles\Events\ProfileRunFinished;
 use Domain\Profiles\Events\ProfileRunStarted;
 use Domain\Profiles\Events\ProfileRunSuspended;
 use Domain\Scripts\Events\ScriptEditorBindingChanged;
-use App\Sessions\Support\StartProfileKey;
 use Domain\Scripts\Events\ScriptTemplateChanged;
 use Domain\Scripts\Events\ScriptTestProgressed;
 use Domain\Scripts\Events\ScriptTestQueued;
 use Domain\Scripts\Models\ScriptTemplate;
-use App\Support\Data\RecordIdentity;
 use Tests\Architecture\Support\EventRole;
 
 /**

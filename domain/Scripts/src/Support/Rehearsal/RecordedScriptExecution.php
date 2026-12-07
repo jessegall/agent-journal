@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Support\Rehearsal;
 
 use App\Access\Data\AccessPolicy;
+use App\States\Engine\Dtos\StepOutcome;
 use Domain\Scripts\Contracts\ScriptExecution;
 use Domain\Scripts\Data\BooleanOperand;
 use Domain\Scripts\Data\NamedCommand;
@@ -13,7 +14,6 @@ use Domain\Scripts\Data\ScriptScenarioStep;
 use Domain\Scripts\Data\ScriptTestReceipt;
 use Domain\Scripts\Dtos\ObjectRead;
 use Domain\Scripts\Support\ScriptExecution as ProductionExecution;
-use App\States\Engine\Dtos\StepOutcome;
 
 final class RecordedScriptExecution implements ScriptExecution
 {

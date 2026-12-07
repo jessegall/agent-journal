@@ -6,8 +6,8 @@ namespace Domain\Profiles\Support;
 
 use App\Access\Data\AccessPolicy;
 use App\Access\Data\ResourceRequest;
-use App\Agents\Enums\AccessType;
 use App\Access\Enums\ResourceType;
+use App\Agents\Enums\AccessType;
 use Domain\Profiles\Exceptions\ProfileProposalRefused;
 use ValueError;
 

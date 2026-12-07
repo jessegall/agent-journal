@@ -22,7 +22,6 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Resolvers\TaskResolver;
 use Generator;
-use Illuminate\Contracts\Events\Dispatcher;
 
 // ----------[ Scopes ]----------
 
@@ -47,7 +46,6 @@ final readonly class ResumeTaskRunHandler extends TaskCommandHandler
         // ----------[ Dependencies ]----------
 
         private CallerStackTargetReader $targets,
-        private Dispatcher $events,
 
     ) {}
 
@@ -55,7 +53,7 @@ final readonly class ResumeTaskRunHandler extends TaskCommandHandler
      * Assigns the task of its current started run to the actor and puts that exact run on the stacks of the actor's
      * admitted sessions. The run and any held frame keep their identity.
      *
-     * @return Generator<int, TakeTaskCommand, null, int>
+     * @return Generator<int, TakeTaskCommand|TaskRunResumeRequested, null, int>
      *
      * @throws TaskRunFinished
      * @throws TaskRunStale
@@ -71,7 +69,7 @@ final readonly class ResumeTaskRunHandler extends TaskCommandHandler
         yield new TakeTaskCommand($taskId, $run->run_number);
 
         foreach ($this->targets->ofCaller() as $target) {
-            $this->events->dispatch(new TaskRunResumeRequested($target, $taskId));
+            yield new TaskRunResumeRequested($target, $taskId);
         }
 
         return $run->run_number;

@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace Domain\Scripts\Support;
 
 use App\Access\Contracts\OperationNameCatalogue;
-use Domain\Scripts\Dtos\ObjectMember;
 use App\Access\Dtos\OperationKey;
-use Domain\Scripts\Attributes\ScriptMember;
-use Domain\Scripts\Attributes\ScriptObject;
-use Domain\Scripts\Dtos\ObjectDefinition;
-use Domain\Scripts\Dtos\ScriptContext;
-use Domain\Scripts\Exceptions\ScriptDefinitionRefused;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedProperty;
 use App\Support\Reflection\Reflector;
+use Domain\Scripts\Attributes\ScriptMember;
+use Domain\Scripts\Attributes\ScriptObject;
+use Domain\Scripts\Dtos\ObjectDefinition;
+use Domain\Scripts\Dtos\ObjectMember;
+use Domain\Scripts\Dtos\ScriptContext;
+use Domain\Scripts\Exceptions\ScriptDefinitionRefused;
 
 final readonly class ObjectReflection
 {

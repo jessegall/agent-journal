@@ -26,9 +26,9 @@ use App\Agents\AgentSessionCounter;
 use App\Agents\AgentStopService;
 use App\Agents\AgentVisibility;
 use App\Agents\Commands\WatchUnwatchedTurns\WatchUnwatchedTurnsCommand;
+use App\Agents\Contracts\EditorInboxReader;
 use App\Agents\Enums\AccessType;
 use App\Agents\Models\Agent;
-use App\Agents\Contracts\EditorInboxReader;
 use App\Agents\NoEditorInboxReader;
 use App\Agents\Policies\ActivityPolicy;
 use App\Agents\Policies\AgentPolicy;
@@ -219,10 +219,12 @@ final class AgentsServiceProvider extends ServiceProvider
     private function allowSystemEntries(GrantRegistry $entries): void
     {
         $entries->allowAccesses('account reconciliation', AgentPolicy::class, AgentPolicy::CLEANUP_ACCESSES);
+
         $entries->allowAccesses('driver switch', AgentPolicy::class, [
             ...AgentPolicy::AGENT_ACCESSES,
             AccessType::ConfigureAgentStart,
         ]);
+
         $entries->allowAccesses('terminal registration', AgentPolicy::class, AgentPolicy::AGENT_ACCESSES);
         $entries->allow(TurnStartService::CLAIM_ENTRY, AccountPolicy::class);
     }

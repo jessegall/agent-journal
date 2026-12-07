@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Routes;
 
 use App\Sessions\Support\StartProfileKey;
-use Domain\Profiles\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use App\Skills\Enums\SkillAccess;
+use Domain\Profiles\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;

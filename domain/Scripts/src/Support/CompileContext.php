@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support;
 
-use Domain\Scripts\Enums\DiagnosticCode;
+use App\Support\Reflection\DeclaredType;
 use Domain\Scripts\Contracts\ScriptStatement;
 use Domain\Scripts\Data\BooleanOperand;
 use Domain\Scripts\Data\DispatchOperand;
@@ -15,8 +15,8 @@ use Domain\Scripts\Data\TextOperand;
 use Domain\Scripts\Data\TriggerPolicy;
 use Domain\Scripts\Dtos\BlockOperand;
 use Domain\Scripts\Dtos\ParsedStatement;
+use Domain\Scripts\Enums\DiagnosticCode;
 use Domain\Scripts\Exceptions\ScriptSyntaxError;
-use App\Support\Reflection\DeclaredType;
 
 final readonly class CompileContext
 {

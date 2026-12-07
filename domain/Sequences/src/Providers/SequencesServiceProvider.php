@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Sequences\Providers;
 
 use App\Domains\ScriptClassRegistry;
+use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use Domain\Sequences\Events\SequenceStarted;
 use Domain\Sequences\Events\SequenceStepReached;
-use App\Records\Contracts\RecordSummaryRegistry as RecordSummaryRegistryContract;
 use Domain\Sequences\Http\Pages\Sequences\Resolvers\NamedSequenceResolver;
 use Domain\Sequences\Http\Pages\Sequences\Runs\Resolvers\SequenceRunResolver;
 use Domain\Sequences\Models\SequenceRun;

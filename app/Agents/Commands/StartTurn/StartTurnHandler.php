@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\StartTurn;
 
+use App\Agents\Contracts\EditorInboxReader;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
-use App\Agents\Contracts\EditorInboxReader;
 use App\Projects\Commands\AdmitSessionProjects\AdmitSessionProjectsCommand;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\TurnRequest;
@@ -20,8 +20,6 @@ use Generator;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
-
-// ----------[ Attributes ]----------
 
 #[Atomic]
 

@@ -6,10 +6,10 @@ namespace Domain\Profiles\Http\Controllers\Pages;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use Domain\Profiles\Http\Requests\Scripts\LoadScriptTemplateRequest;
 use App\Http\Responses\PageActionResponder;
 use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\LoadScriptTemplate\LoadScriptTemplateCommand;
+use Domain\Profiles\Http\Requests\Scripts\LoadScriptTemplateRequest;
 use Illuminate\Http\RedirectResponse;
 
 final readonly class LoadScriptTemplateController

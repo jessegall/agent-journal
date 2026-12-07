@@ -6,8 +6,8 @@ namespace Domain\Profiles\Resources;
 
 use App\Actors\ActorReference;
 use App\Actors\Concerns\IncludesAuthorFields;
-use App\Messages\Enums\ReaderAction;
 use App\Agents\Enums\ModelTier;
+use App\Messages\Enums\ReaderAction;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;

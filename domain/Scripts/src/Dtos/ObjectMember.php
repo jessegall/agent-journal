@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Dtos;
 
-use Spatie\LaravelData\Dto;
 use App\Access\Dtos\OperationKey;
+use Spatie\LaravelData\Dto;
 
 final class ObjectMember extends Dto
 {

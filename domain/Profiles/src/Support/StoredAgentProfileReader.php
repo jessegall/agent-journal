@@ -4,23 +4,23 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Support;
 
-use App\Messages\Enums\ReaderAction;
-use App\Sessions\Data\ProfileSnapshot;
-use Domain\Scripts\Data\CompiledSource;
-use Domain\Profiles\Models\Profile;
-use Domain\Profiles\Models\ProfileRevision;
-use App\Sessions\Support\StartProfileKey;
 use App\Agents\Resources\ProfileResource;
-use App\Skills\Support\ProfileSkillChoiceList;
-use App\Skills\Enums\SkillAccess;
-use Illuminate\Support\Collection;
-use Domain\Profiles\Resolvers\ProfileResolver;
-use Domain\Profiles\Resolvers\Scopes\ProfileKeyScope;
-use Domain\Profiles\Contracts\ProfileScriptReader;
+use App\Messages\Enums\ReaderAction;
 use App\Sessions\Contracts\AgentProfileReader;
 use App\Sessions\Contracts\ProfileSettingsReader;
+use App\Sessions\Data\ProfileSnapshot;
 use App\Sessions\Exceptions\ProfileRetired;
+use App\Sessions\Support\StartProfileKey;
+use App\Skills\Enums\SkillAccess;
+use App\Skills\Support\ProfileSkillChoiceList;
 use App\Support\Resolver\Attributes\Resolver;
+use Domain\Profiles\Contracts\ProfileScriptReader;
+use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Models\ProfileRevision;
+use Domain\Profiles\Resolvers\ProfileResolver;
+use Domain\Profiles\Resolvers\Scopes\ProfileKeyScope;
+use Domain\Scripts\Data\CompiledSource;
+use Illuminate\Support\Collection;
 
 /**
  * Reads profiles from their stored revisions: the current revision of a profile that is not retired.

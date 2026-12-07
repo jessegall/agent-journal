@@ -51,6 +51,7 @@ final readonly class SignInReceiptQuery
         if (! $identity instanceof RecordIdentity) {
             throw new UnexpectedValueException('A completed sign-in receipt must hold a sign-in attempt identity.');
         }
+
         $found = SignInAttemptResolver::option($identity->id)->resolve();
 
         if ($found->isEmpty()) {

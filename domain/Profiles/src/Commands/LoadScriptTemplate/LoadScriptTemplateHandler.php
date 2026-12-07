@@ -5,20 +5,20 @@ declare(strict_types=1);
 namespace Domain\Profiles\Commands\LoadScriptTemplate;
 
 use App\Bus\Contracts\CommandHandler;
-use Domain\Profiles\Processes\Readers\ProfileDraftReader;
+use App\Support\Resolver\Attributes\Load;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Profiles\Dtos\DraftReplacement;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\ProfileDraft;
+use Domain\Profiles\Processes\Readers\ProfileDraftReader;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Resolvers\Scopes\ProfileDraftScope;
-use Domain\Scripts\Resolvers\ScriptTemplateResolver;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Enums\TemplateInsertion;
+use Domain\Scripts\Resolvers\ScriptTemplateResolver;
 use Domain\Scripts\Support\ScriptExampleLibrary;
-use App\Support\Resolver\Attributes\Load;
-use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
 use Illuminate\Support\Str;
 
 // ----------[ Scopes ]----------

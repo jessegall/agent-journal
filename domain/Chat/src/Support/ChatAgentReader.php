@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Access\Data\SessionAuthorization;
 use App\Agents\Dtos\AgentSessionDisplay;
 use App\Agents\Enums\AgentPresence;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentStartChoice;
 use App\Drivers\DriverService;
-use App\Access\Data\SessionAuthorization;
-use App\Sessions\Data\ProfileSnapshot;
-use App\Sessions\Support\StartProfileKey;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Contracts\AgentCatalogue;
 use App\Sessions\Contracts\AgentProfileReader;
+use App\Sessions\Data\ProfileSnapshot;
 use App\Sessions\Enums\SessionActivityStatus;
+use App\Sessions\Support\StartProfileKey;
 use App\States\Exceptions\StackTargetRefused;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Dtos\Support\ChatAgent;

@@ -316,6 +316,10 @@ export type CommandEntry = 'application' | 'host_control' | 'share_gateway' | 's
 export type CommandOriginStatus = 'eligible' | 'stale' | 'target_unavailable';
 export type CommandScopeType = 'all' | 'command' | 'owner';
 export type ConditionOutcome = 'match' | 'no_match' | 'unavailable';
+export type ConfirmedProjectExport = {
+readonly exportKey: string | null,
+readonly projectId: string | null,
+};
 export type ContainerUsage = {
 readonly cpuPercent: number | null,
 readonly memoryBytes: number,

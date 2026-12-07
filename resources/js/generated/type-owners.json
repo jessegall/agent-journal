@@ -1908,6 +1908,12 @@
         "module": "generated/types/connections/index.ts"
     },
     {
+        "class": "App\\Projects\\Data\\ConfirmedProjectExport",
+        "owner": "core",
+        "symbol": "ConfirmedProjectExport",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Projects\\Data\\ProjectChoiceData",
         "owner": "core",
         "symbol": "ProjectChoiceData",

@@ -6,9 +6,9 @@ namespace Domain\Scripts\Http\Controllers\Pages;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use Domain\Scripts\Http\Requests\Scripts\SaveScriptTemplateRequest;
 use App\Http\Responses\PageActionResponder;
 use Domain\Scripts\Commands\SaveScriptTemplate\SaveScriptTemplateCommand;
+use Domain\Scripts\Http\Requests\Scripts\SaveScriptTemplateRequest;
 use Illuminate\Http\RedirectResponse;
 
 final readonly class SaveScriptTemplateController

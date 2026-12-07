@@ -12,7 +12,7 @@ use App\Http\Events\PageDataChanged;
 use App\Resolvers\Shell\ShellReceiptResolver;
 use App\States\Engine\Contracts\Work\CommandReceiptEvent;
 use App\Support\Resolver\Attributes\Resolver;
-use Illuminate\Contracts\Events\Dispatcher;
+use Generator;
 
 /**
  * Notifies the page following a sign-in start, by its request key, when the start succeeds or is refused.
@@ -26,20 +26,16 @@ final readonly class NotifySignInReceipt implements Listener
         #[Resolver]
         private ShellReceiptResolver $receipt,
 
-        // ----------[ Dependencies ]----------
-
-        private Dispatcher $events,
-
     ) {}
 
-    public function handle(CommandReceiptEvent $receipt): void
+    public function handle(CommandReceiptEvent $receipt): Generator
     {
         if (! in_array($receipt->command, [StartSignInCommand::class, SignInAgainCommand::class], true)) {
             return;
         }
 
         foreach ($this->receipt->readableKeysFor([$receipt->receiptId])->resolve() as $requestKey) {
-            $this->events->dispatch(new PageDataChanged(PageData::SignInReceipts, $requestKey));
+            yield new PageDataChanged(PageData::SignInReceipts, $requestKey);
         }
     }
 }

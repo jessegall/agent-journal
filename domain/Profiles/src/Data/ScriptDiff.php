@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Data;
 
-use Domain\Scripts\Data\ScriptSource;
 use App\Support\Reflection\Reflector;
+use Domain\Scripts\Data\ScriptSource;
 use Spatie\LaravelData\Data;
 
 final class ScriptDiff extends Data

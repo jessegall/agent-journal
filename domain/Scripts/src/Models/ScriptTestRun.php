@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Domain\Scripts\Models;
 
 use App\Access\Data\AccessPolicy;
+use App\Access\Data\SessionAuthorization;
 use App\Actors\ActorReference;
 use App\Actors\Enums\ActorAbility;
 use App\Agents\Models\Agent;
-use App\Access\Data\SessionAuthorization;
-use Domain\Scripts\Support\ScriptTestStart;
 use App\Mcp\Concerns\Linkable;
+use App\Support\Eloquent\Contracts\RootModel;
+use App\Support\Eloquent\JournalModel;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptScenario;
 use Domain\Scripts\Data\ScriptSource;
@@ -20,8 +21,7 @@ use Domain\Scripts\Events\ScriptTestProgressed;
 use Domain\Scripts\Events\ScriptTestQueued;
 use Domain\Scripts\Models\Concerns\Api\ScriptTestRunRelationApi;
 use Domain\Scripts\Resources\ScriptTestRunResource;
-use App\Support\Eloquent\Contracts\RootModel;
-use App\Support\Eloquent\JournalModel;
+use Domain\Scripts\Support\ScriptTestStart;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -192,5 +192,4 @@ final class ScriptTestRun extends JournalModel implements RootModel
     {
         $query->latest('id');
     }
-
 }

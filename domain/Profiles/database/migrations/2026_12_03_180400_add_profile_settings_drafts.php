@@ -25,7 +25,16 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('profile_revisions', fn (Blueprint $table) => $table->dropColumn(['driver_defaults', 'label', 'description']));
-        Schema::table('profile_drafts', fn (Blueprint $table) => $table->dropColumn(['settings_draft', 'settings_version', 'base_active_revision']));
+        Schema::table('profile_revisions', fn (Blueprint $table) => $table->dropColumn([
+            'driver_defaults',
+            'label',
+            'description',
+        ]));
+
+        Schema::table('profile_drafts', fn (Blueprint $table) => $table->dropColumn([
+            'settings_draft',
+            'settings_version',
+            'base_active_revision',
+        ]));
     }
 };

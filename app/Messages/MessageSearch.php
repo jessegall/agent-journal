@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Messages;
 
 use App\Actors\ActorReference;
-use App\Messages\Models\Message;
 use App\Agents\Contracts\EditorInboxReader;
+use App\Messages\Models\Message;
 use App\Search\Contracts\MessageSearch as MessageSearchContract;
 use App\Search\Dtos\AdmittedConstraint;
 use App\Search\Dtos\RefreshCandidateQuery;

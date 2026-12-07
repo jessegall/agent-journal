@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Data;
 
-use Domain\Scripts\Exceptions\ScriptInputRefused;
 use Domain\Scripts\Dtos\ScriptScenarioPayload;
+use Domain\Scripts\Exceptions\ScriptInputRefused;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Present;
 use Spatie\LaravelData\Attributes\Validation\Sometimes;

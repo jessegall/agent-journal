@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace Domain\Scripts\Support;
 
 use App\Domains\ScriptCatalogue;
-use Domain\Scripts\Enums\KeywordCategory;
+use App\Support\Reflection\Contracts\ReflectorFactory;
+use App\Support\Registry;
 use Domain\Scripts\Contracts\ScriptKeywordDefinition as ScriptKeywordDefinitionContract;
 use Domain\Scripts\Contracts\ScriptKeywordRegistry as ScriptKeywordRegistryContract;
 use Domain\Scripts\Contracts\ScriptStatement;
 use Domain\Scripts\Contracts\ScriptTrigger;
 use Domain\Scripts\Dtos\RegisteredKeyword;
 use Domain\Scripts\Dtos\ScriptKeywordDefinition;
+use Domain\Scripts\Enums\KeywordCategory;
 use Domain\Scripts\Exceptions\ScriptDefinitionRefused;
-use App\Support\Reflection\Contracts\ReflectorFactory;
-use App\Support\Registry;
 use Illuminate\Contracts\Container\Container;
 use PhpOption\Option;
 

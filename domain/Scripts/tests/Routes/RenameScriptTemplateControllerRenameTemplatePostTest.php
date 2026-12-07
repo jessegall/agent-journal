@@ -7,10 +7,10 @@ namespace Domain\Scripts\Tests\Routes;
 use Domain\Scripts\Commands\SaveScriptTemplate\SaveScriptTemplateCommand;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Models\ScriptTemplate;
+use Domain\Scripts\Tests\TestCase;
 use Illuminate\Support\Str;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsRoute;
-use Domain\Scripts\Tests\TestCase;
 
 #[TestsRoute('POST', 'scripts.rename-template')]
 final class RenameScriptTemplateControllerRenameTemplatePostTest extends TestCase

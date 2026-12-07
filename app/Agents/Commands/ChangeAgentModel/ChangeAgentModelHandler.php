@@ -59,6 +59,7 @@ final readonly class ChangeAgentModelHandler implements CommandHandler
         $model = $command->model;
 
         $driver = $this->drivers->get($session->driver_key);
+
         $driver->assertChangeableByJournal();
         $driver->assertOffersModel($model);
 

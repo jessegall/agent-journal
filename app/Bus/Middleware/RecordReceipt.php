@@ -65,7 +65,7 @@ final readonly class RecordReceipt implements CommandMiddleware
     private function key(ReceiptPartition|null $partition, CommandCall $call): string|null
     {
         if ($partition === null) {
-            return $this->key->keyOfCurrentCommand();
+            return $this->key->receiptKeyOfCurrentCommand();
         }
 
         return $this->key->partitionKeyFor($partition->of($call->command()));

@@ -6,9 +6,9 @@ namespace App\States\Declarations;
 
 use App\Agents\Events\StateTypesRequested;
 use App\Bus\Contracts\Command;
-use App\States\Contracts\ScriptedMomentRunner;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
+use App\States\Contracts\ScriptedMomentRunner;
 use App\States\Decisions\Contracts\ReplyPiece;
 use App\States\Decisions\RecoveryOfferList;
 use App\States\Decisions\WorkPush;

@@ -4,30 +4,30 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Queries;
 
+use App\Access\BuiltInAuthorizationCatalogue;
 use App\Access\Contracts\OperationNameCatalogue;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Data\AccessPolicy;
+use App\Access\Data\HostAccess;
 use App\Access\Data\OperationGrant;
+use App\Access\Exceptions\ProfilePolicyRefused;
 use App\Agents\Enums\ExecutionModeType;
 use App\Bus\Contracts\Command;
-use App\Access\BuiltInAuthorizationCatalogue;
-use App\Access\Data\HostAccess;
+use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Data\ProfileProvenance;
 use App\Sessions\Data\ProfileStartPolicy;
-use Domain\Profiles\Dtos\ProfileDefinition;
+use App\Sessions\Data\StopCondition;
+use App\Sessions\Data\StopConditionList;
 use App\Sessions\Enums\PolicyOriginType;
-use App\Access\Exceptions\ProfilePolicyRefused;
+use App\Sessions\Support\StartProfileKey;
+use App\Support\AgentImage;
+use App\Support\CommandRegistry;
+use Domain\Profiles\Dtos\ProfileDefinition;
 use Domain\Profiles\Support\OperationRule;
 use Domain\Profiles\Support\PolicyOverride;
-use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Support\ProfileProposal;
 use Domain\Profiles\Support\ProposedProfile;
 use Domain\Profiles\Support\RootRule;
-use App\Sessions\Data\StopCondition;
-use App\Sessions\Data\ExecutionPolicy;
-use App\Sessions\Data\StopConditionList;
-use App\Support\AgentImage;
-use App\Support\CommandRegistry;
 
 /**
  * Resolves one proposed profile into the definition an activation stores: the type's defaults, the project's override,

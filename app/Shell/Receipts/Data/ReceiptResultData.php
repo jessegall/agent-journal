@@ -21,8 +21,8 @@ final class ReceiptResultData extends Data
 
     public static function of(mixed $reply): self
     {
-        $answer = $reply instanceof Option ? $reply->getOrElse(null) : $reply;
-        $value = PlainValue::of($answer);
+        $result = $reply instanceof Option ? $reply->getOrElse(null) : $reply;
+        $value = PlainValue::of($result);
         $serialized = serialize($reply);
 
         return new self($value, base64_encode($serialized));

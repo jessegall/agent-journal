@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\LoadScriptTemplate\LoadScriptTemplateCommand;
+use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Dtos\ScriptTemplateLoad;

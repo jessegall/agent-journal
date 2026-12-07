@@ -168,12 +168,16 @@ final readonly class CheckCommandHandler implements Pipe
     private static function assertDecidesOnArgument(string $command, string $policy, string $argument, ReflectedMethod $method): void
     {
         $property = Reflector::of($command)->property($argument);
+
         $types = array_map(
             fn (ReflectedParameter $parameter) => self::textOf($parameter->type()),
             $method->parameters(),
         );
 
-        $fits = $types === [Actor::class, self::textOf($property->type())]
+        $fits = $types === [
+            Actor::class,
+            self::textOf($property->type()),
+        ]
             && self::textOf($method->returnType()) === Response::class;
 
         if (! $fits) {

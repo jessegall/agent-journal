@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Commands\Sessions;
 
 use App\Agents\Exceptions\StartRefused;
-use App\Sessions\Support\StartProfileKey;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Agents\AgentStackRecordResolver;
 use App\Sessions\Commands\ReserveSession\ReserveSessionCommand;
 use App\Sessions\Dtos\SessionOptions;
+use App\Sessions\Support\StartProfileKey;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;

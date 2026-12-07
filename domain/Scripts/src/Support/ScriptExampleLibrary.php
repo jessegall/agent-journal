@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support;
 
-use Domain\Scripts\Exceptions\ScriptInputRefused;
-use Domain\Scripts\Data\ScriptExample;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
+use Domain\Scripts\Data\ScriptExample;
+use Domain\Scripts\Exceptions\ScriptInputRefused;
 
 final readonly class ScriptExampleLibrary
 {

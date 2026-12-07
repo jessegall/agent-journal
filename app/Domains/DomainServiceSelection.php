@@ -14,6 +14,7 @@ final readonly class DomainServiceSelection
 
     /**
      * @template T of object
+     *
      * @param  class-string<Domain>  $domain
      * @param  class-string<T>  $service
      * @param  class-string<T>  $fallback

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Resolvers;
 
-use Domain\Profiles\Models\ProfileDraft;
 use App\Sessions\Support\StartProfileKey;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
@@ -12,6 +11,7 @@ use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
+use Domain\Profiles\Models\ProfileDraft;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 

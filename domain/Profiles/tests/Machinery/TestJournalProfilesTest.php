@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Machinery;
 
+use App\Resolvers\Records\SettingsRecordResolver;
 use App\Sessions\Data\ProfileBase;
 use App\Sessions\Support\StartProfileKey;
-use App\Resolvers\Records\SettingsRecordResolver;
 use App\Settings\CoreSettingCatalogue;
 use App\Settings\Exceptions\SettingsDocumentInvalid;
 use App\Settings\Setting\SettingRegistry;
+use Domain\Profiles\Tests\TestCase;
 use Domain\Scripts\Data\ScriptSource;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Fixtures\Profiles\TestProposal;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\Seeding\TestJournal;
-use Domain\Profiles\Tests\TestCase;
 
 /**
  * The journal installs the built-in profiles only when a test asks, saves drafts and activates profiles through

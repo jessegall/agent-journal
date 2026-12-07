@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Tests\Commands\Sessions;
 
 use App\Agents\Exceptions\StartRefused;
-use App\Sessions\Support\StartProfileKey;
 use App\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\OpenSession\OpenSessionCommand;
 use App\Sessions\Models\SessionProject;
+use App\Sessions\Support\StartProfileKey;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;

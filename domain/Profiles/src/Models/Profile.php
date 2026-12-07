@@ -4,26 +4,26 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Models;
 
-use Domain\Profiles\Events\ProfileRetired;
 use App\Actors\ActorReference;
 use App\Actors\Enums\ActorAbility;
+use App\Agents\Resources\ProfileResource;
 use App\Mcp\Concerns\Linkable;
 use App\Sessions\Data\ProfileBase;
-use Domain\Profiles\Events\ProfileActivated;
-use Domain\Profiles\Events\ProfileRevisionUsed;
 use App\Sessions\Exceptions\ProfileMissing;
-use Domain\Profiles\Models\Concerns\Api\ProfileRelationApi;
-use Domain\Profiles\Policies\ProfilePolicy;
 use App\Sessions\Support\StartProfileKey;
-use App\Agents\Resources\ProfileResource;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillAccess;
-use Domain\Profiles\Models\ProfileSkill;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
+use Domain\Profiles\Events\ProfileActivated;
+use Domain\Profiles\Events\ProfileRetired;
+use Domain\Profiles\Events\ProfileRevisionUsed;
+use Domain\Profiles\Models\Concerns\Api\ProfileRelationApi;
+use Domain\Profiles\Policies\ProfilePolicy;
+use Domain\Scripts\Models\ScriptEditorBinding;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
@@ -31,8 +31,6 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use PhpOption\Option;
-use Domain\Profiles\Models\ProfileRevisionRetirement;
-use Domain\Scripts\Models\ScriptEditorBinding;
 
 /**
  * @property string $id

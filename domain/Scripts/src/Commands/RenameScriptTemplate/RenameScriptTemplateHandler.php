@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Scripts\Commands\RenameScriptTemplate;
 
 use App\Bus\Contracts\CommandHandler;
-use Domain\Scripts\Resolvers\ScriptTemplateResolver;
-use Domain\Scripts\Models\ScriptTemplate;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use Domain\Scripts\Models\ScriptTemplate;
+use Domain\Scripts\Resolvers\ScriptTemplateResolver;
 
 final readonly class RenameScriptTemplateHandler implements CommandHandler
 {

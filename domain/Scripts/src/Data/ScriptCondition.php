@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Data;
 
-use Domain\Scripts\Dtos\ObjectRead;
 use App\States\Engine\Dtos\StepOutcome;
+use Domain\Scripts\Dtos\ObjectRead;
 
 abstract class ScriptCondition extends ScriptOperand
 {

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Processes\Readers;
 
+use App\Sessions\Support\StartProfileKey;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Profiles\Models\ProfileDraft;
-use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use Domain\Scripts\Data\ScriptSource;
-use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Reads a profile's shared draft with what checking it finds now, the same for the editor, the CLI and MCP.

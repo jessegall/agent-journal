@@ -8,9 +8,9 @@ use App\Agents\Contracts\EditorInboxReader;
 use App\Domains\ScriptCatalogue;
 use App\Sessions\Contracts\AgentProfileReader;
 use App\States\Contracts\ScriptMomentRunner;
-use Tests\TestCase;
 use Illuminate\Support\Facades\Route;
 use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\TestCase;
 
 #[TestsMachinery(ScriptCatalogue::class)]
 final class ScriptCatalogueTest extends TestCase

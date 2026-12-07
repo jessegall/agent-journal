@@ -6,11 +6,11 @@ namespace Domain\Profiles\Http\Pages\Profiles\Resolvers;
 
 use App\Agents\Enums\AccessType;
 use App\Http\Pages\PageDataResolver;
-use Domain\Profiles\Http\Requests\ProfilesRequest;
 use Domain\Profiles\Data\ProfileSettingsEditorData;
+use Domain\Profiles\Http\Requests\ProfilesRequest;
 use Domain\Profiles\Models\Profile;
-use Domain\Profiles\Support\ProfileSettingsService;
 use Domain\Profiles\Resolvers\ProfileResolver;
+use Domain\Profiles\Support\ProfileSettingsService;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Spatie\LaravelData\Optional;

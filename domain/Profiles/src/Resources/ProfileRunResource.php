@@ -6,10 +6,10 @@ namespace Domain\Profiles\Resources;
 
 use App\Actors\ActorReference;
 use App\Actors\Concerns\IncludesActorFields;
-use Domain\Profiles\Enums\ProfileRunStatus;
-use App\Sessions\Support\StartProfileKey;
 use App\Records\Concerns\IncludesRecordMetadata;
 use App\Records\RecordMetadata;
+use App\Sessions\Support\StartProfileKey;
+use Domain\Profiles\Enums\ProfileRunStatus;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

@@ -7,18 +7,24 @@ namespace Domain\Scripts\Commands\StopIdleScriptEditor;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
-use Domain\Scripts\Models\ScriptEditorBinding;
-use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use App\Support\Time\Contracts\ServerClock;
+use Domain\Scripts\Models\ScriptEditorBinding;
+use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
 use Generator;
 
+// ----------[ Scopes ]----------
+
 #[Scoped(ScriptEditorBinding::class, new PredicateScope('acrossActors'))]
+
+// ----------[ Attributes ]----------
+
 #[Atomic]
+
 final readonly class StopIdleScriptEditorHandler implements CommandHandler
 {
     /**

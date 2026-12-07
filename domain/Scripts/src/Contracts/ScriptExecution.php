@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Contracts;
 
+use App\States\Engine\Dtos\StepOutcome;
 use Domain\Scripts\Data\NamedCommand;
 use Domain\Scripts\Data\ScriptCondition;
-use App\States\Engine\Dtos\StepOutcome;
 
 interface ScriptExecution
 {

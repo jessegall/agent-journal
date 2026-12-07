@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Dtos;
 
-use Domain\Scripts\Enums\DiagnosticCode;
 use Domain\Scripts\Data\ScriptRange;
+use Domain\Scripts\Enums\DiagnosticCode;
 use Domain\Scripts\Exceptions\ScriptSyntaxError;
 use Spatie\LaravelData\Dto;
 

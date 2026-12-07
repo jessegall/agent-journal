@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Scripts\Commands\AdvanceScriptTestStep;
 
 use App\Bus\Contracts\CommandHandler;
-use Domain\Scripts\Contracts\ScriptRevisionStatus;
-use Domain\Scripts\Drivers\ScriptTest\ScriptTestDriver;
-use Domain\Scripts\Resolvers\ScriptTestRunResolver;
-use Domain\Scripts\Models\ScriptTestRun;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use Domain\Scripts\Contracts\ScriptRevisionStatus;
+use Domain\Scripts\Drivers\ScriptTest\ScriptTestDriver;
+use Domain\Scripts\Models\ScriptTestRun;
+use Domain\Scripts\Resolvers\ScriptTestRunResolver;
 
 final readonly class AdvanceScriptTestStepHandler implements CommandHandler
 {

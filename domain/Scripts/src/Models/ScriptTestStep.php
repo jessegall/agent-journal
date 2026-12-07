@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Scripts\Models;
 
 use App\Mcp\Concerns\Linkable;
+use App\Support\Eloquent\JournalModel;
 use Domain\Scripts\Data\ScriptTestResult;
 use Domain\Scripts\Resources\ScriptTestStepResource;
-use App\Support\Eloquent\JournalModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**

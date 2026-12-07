@@ -31,6 +31,10 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('profile_draft_edits');
-        Schema::table('profile_drafts', fn (Blueprint $table) => $table->dropColumn(['working_source', 'working_version']));
+
+        Schema::table('profile_drafts', fn (Blueprint $table) => $table->dropColumn([
+            'working_source',
+            'working_version',
+        ]));
     }
 };

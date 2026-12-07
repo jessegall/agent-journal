@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support;
 
-use Domain\Scripts\Enums\DiagnosticCode;
 use Domain\Scripts\Data\ScriptRange;
 use Domain\Scripts\Dtos\ScriptLine;
+use Domain\Scripts\Enums\DiagnosticCode;
 use Domain\Scripts\Exceptions\ScriptCursorPastEnd;
 use Domain\Scripts\Exceptions\ScriptSyntaxError;
 

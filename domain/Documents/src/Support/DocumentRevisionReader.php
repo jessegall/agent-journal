@@ -34,7 +34,7 @@ final readonly class DocumentRevisionReader
     private static function findPublished(Document $document, string|null $version): Option
     {
         if ($version === null) {
-            return $document->currentPublishedRevision;
+            return Option::fromValue($document->currentPublishedRevision);
         }
 
         return $document->publishedRevisionAt((int) $version);

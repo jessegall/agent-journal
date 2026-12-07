@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Profiles\Http\Pages\Profiles\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
-use Domain\Profiles\Http\Requests\ProfilesRequest;
+use App\Http\View\Skills\SkillItemBuilder;
+use App\Skills\Enums\SkillAccess;
 use Domain\Profiles\Data\GivenSkill;
 use Domain\Profiles\Data\ProfileSkillList;
-use App\Http\View\Skills\SkillItemBuilder;
+use Domain\Profiles\Http\Requests\ProfilesRequest;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resolvers\ProfileResolver;
-use App\Skills\Enums\SkillAccess;
 use Illuminate\Container\Attributes\Scoped;
 
 /**

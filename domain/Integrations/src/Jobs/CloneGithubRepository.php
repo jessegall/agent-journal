@@ -159,8 +159,7 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
         GithubImport $import,
         GithubRepositoryReader $repositories,
         JournalCommandDispatcher $commands,
-    ): bool
-    {
+    ): bool {
         try {
             $repositories->picked($import->owningActor(), $import->repository_id, $import->full_name);
         } catch (GithubTokenRefused|IntegrationNotConnected|CredentialUnreadable) {

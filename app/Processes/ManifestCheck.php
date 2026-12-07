@@ -72,6 +72,10 @@ final readonly class ManifestCheck
 
     private static function incomplete(CaptureStatus $status): CaptureStatus
     {
-        return $status === CaptureStatus::Corrupt ? $status : CaptureStatus::Incomplete;
+        if ($status === CaptureStatus::Corrupt) {
+            return $status;
+        }
+
+        return CaptureStatus::Incomplete;
     }
 }

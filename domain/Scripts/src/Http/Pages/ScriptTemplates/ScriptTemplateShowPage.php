@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Scripts\Http\Pages\ScriptTemplates;
 
 use App\Http\Attributes\Resolver;
-use Domain\Scripts\Http\Layouts\ScriptTemplates\ScriptTemplatesPageLayout;
 use App\Http\Pages\ListPage\Data\PageComponentData;
+use Domain\Scripts\Http\Layouts\ScriptTemplates\ScriptTemplatesPageLayout;
 use Domain\Scripts\Http\Requests\Scripts\ScriptTemplatePageRequest;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;

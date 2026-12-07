@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Profiles\Support;
 
 use App\Sessions\Data\ProfileSnapshot;
-use Domain\Profiles\Models\ProfileRevision;
 use App\Sessions\Support\StartProfileKey;
+use Domain\Profiles\Models\ProfileRevision;
 
 /**
  * How a profile revision becomes the snapshot of its profile; kept out of the exported value.

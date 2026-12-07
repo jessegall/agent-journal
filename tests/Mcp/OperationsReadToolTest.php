@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Mcp;
 
+use App\Bus\CommandName;
 use App\Mcp\Tools\OperationsReadTool;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
+use App\Messages\Models\Message;
+use App\Shell\Enums\ReceiptStatus;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
 use Tests\Support\Entries\ToolCall;
@@ -24,11 +27,20 @@ final class OperationsReadToolTest extends McpToolEntryTestCase
         $this->journal->sharedInbox('Owner', 'Writer');
         $inbox = $this->journal->sharedInboxOf('Owner', 'Writer');
 
-        $command = new SendMessageCommand($inbox->id, 'Draft ready.');
-        $reply = $this->journal->actAsAgentIds($start->agent->id, $start->session->id)->run($command, $key)->get();
-        $response = $this->journal->mcpTool($start, 'operations_read', ['request_key' => $key]);
+        $sent = $this->journal->mcpTool($start, 'messages_send', [
+            'inbox_id' => $inbox->id,
+            'body' => 'Draft ready.',
+            'request_key' => $key,
+        ]);
+        $messageId = $sent->assertOk()->json('result.structuredContent.message_id');
+        $this->assertIsString($messageId);
 
-        $response->assertOk()->assertJsonPath('result.structuredContent.result', $reply->toArray());
+        $read = $this->journal->mcpTool($start, 'operations_read', ['request_key' => $key]);
+
+        $read->assertOk()
+            ->assertJsonPath('result.structuredContent.command', CommandName::of(SendMessageCommand::class))
+            ->assertJsonPath('result.structuredContent.state', ReceiptStatus::Completed->value)
+            ->assertJsonPath('result.structuredContent.result', ['type' => Message::linkType(), 'id' => $messageId]);
     }
 
     protected function arrange(TestJournal $journal): ToolCall

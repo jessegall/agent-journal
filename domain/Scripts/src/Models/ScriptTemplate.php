@@ -6,14 +6,14 @@ namespace Domain\Scripts\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
-use Domain\Scripts\Data\ScriptSource;
-use Domain\Scripts\Events\ScriptTemplateChanged;
-use Domain\Scripts\Policies\ScriptTemplatePolicy;
-use Domain\Scripts\Resources\ScriptTemplateResource;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
+use Domain\Scripts\Data\ScriptSource;
+use Domain\Scripts\Events\ScriptTemplateChanged;
+use Domain\Scripts\Policies\ScriptTemplatePolicy;
+use Domain\Scripts\Resources\ScriptTemplateResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;

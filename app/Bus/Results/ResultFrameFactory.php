@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Bus\Results;
 
+use App\Bus\Contracts\Events\FactStaging;
 use App\Bus\Contracts\ResultOrigin;
 use App\Bus\EventUnit;
 use App\Bus\Exceptions\EventUnitRefused;
@@ -29,6 +30,7 @@ final readonly class ResultFrameFactory
         private OutsideCommandAllowance $outsideCommands,
         private Dispatcher $events,
         private ReflectorFactory $reflectors,
+        private FactStaging $staging,
     ) {}
 
     public function forHandler(object $handler): ResultFrame
@@ -43,7 +45,7 @@ final readonly class ResultFrameFactory
      */
     public function forOrigin(ResultOrigin $origin): ResultFrame
     {
-        $work = $this->units->workFor($this->database)->getOrCall(ResultWork::outsideUnit(...));
+        $work = $this->units->workFor($this->database)->getOrCall(fn () => ResultWork::outsideUnit($this->staging));
 
         return new ResultFrame($origin, $work);
     }

@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Data;
 
-use App\Bus\Support\Validation\ValidationOnRead;
+use App\Access\Data\PolicyGrant;
 use App\Agents\Enums\ModelTier;
+use App\Bus\Support\Validation\ValidationOnRead;
+use App\Sessions\Data\ProfileDriverDefaultSet;
+use App\Sessions\Data\ProfileDriverPreference;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use App\Access\Data\PolicyGrant;
-use App\Sessions\Data\ProfileDriverDefaultSet;
-use App\Sessions\Data\ProfileDriverPreference;
 
 #[TypeScript]
 #[ValidationOnRead]

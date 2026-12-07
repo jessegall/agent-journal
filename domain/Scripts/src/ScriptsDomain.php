@@ -6,9 +6,9 @@ namespace Domain\Scripts;
 
 use App\Access\Contracts\PolicyProvider;
 use App\Access\Dtos\PolicyDefinition;
+use App\Accounts\Models\Account;
 use App\Agents\Enums\AccessType;
 use App\Domains\Domain;
-use App\Accounts\Models\Account;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;

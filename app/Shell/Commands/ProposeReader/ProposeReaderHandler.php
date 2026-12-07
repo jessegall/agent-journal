@@ -32,8 +32,6 @@ final readonly class ProposeReaderHandler implements CommandHandler
         #[Bind('shellRequestId'), Lock, Load('project')]
         private ShellRequestResolver $request,
 
-        // ----------[ Dependencies ]----------
-
     ) {}
 
     /**

@@ -6,6 +6,7 @@ namespace Domain\Chat\Http\Pages\NewChat;
 
 use App\Accounts\Data\AccountListData;
 use App\Accounts\Data\SignInReceiptData;
+use App\Agents\Resources\ProfileResource;
 use App\Http\Attributes\Resolver;
 use App\Http\Enums\PageData;
 use App\Http\LiveEventList;
@@ -13,9 +14,8 @@ use App\Http\Pages\Accounts\Resolvers\AccountAddFormResolver;
 use App\Http\Pages\Accounts\Resolvers\SignInReceiptResolver;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Projects\Resolvers\ProjectChoicesResolver;
-use App\Sessions\Support\StartProfileKey;
-use App\Agents\Resources\ProfileResource;
 use App\Projects\Data\ProjectChoiceData;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Chat\Data\ChatData;
 use Domain\Chat\Http\Pages\Chat\HasChatScroll;
 use Domain\Chat\Http\Pages\Chat\Resolvers\ChatWindowResolver;

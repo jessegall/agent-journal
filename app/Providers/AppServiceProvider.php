@@ -252,6 +252,10 @@ class AppServiceProvider extends ServiceProvider
     {
         $actors = $app->make(CurrentActor::class);
 
-        return $actors->hasActor() ? $actors->actor() : null;
+        if ($actors->hasActor()) {
+            return $actors->actor();
+        }
+
+        return null;
     }
 }

@@ -67,6 +67,7 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
         $run = ProcessRunResolver::one($started->id)->resolve();
 
         $bytes = $command->reader->outputOf($command->sample);
+
         $segment = $this->recordSegment($run, $command, $bytes);
         $ranges = $this->readRanges($segment, $bytes);
 

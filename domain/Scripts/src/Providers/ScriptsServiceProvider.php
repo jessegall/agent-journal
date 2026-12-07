@@ -4,46 +4,46 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Providers;
 
-use App\Domains\ScriptClassRegistry;
-use App\Domains\DomainRegistry;
-use App\Domains\DomainServiceSelection;
+use App\Access\Contracts\GrantRegistry;
 use App\Agents\Contracts\EditorInboxReader;
 use App\Agents\Models\Agent;
-use App\Inboxes\Models\Inbox;
-use Domain\Scripts\Models\ScriptEditorBinding;
-use Domain\Scripts\Support\ScriptEditorInboxReader;
-use App\Access\Contracts\GrantRegistry;
 use App\Agents\Policies\AgentPolicy;
-use Illuminate\Console\Scheduling\Schedule;
+use App\Domains\DomainRegistry;
+use App\Domains\DomainServiceSelection;
+use App\Domains\ScriptClassRegistry;
+use App\Inboxes\Models\Inbox;
+use App\Shell\Enums\SyntaxForm;
+use App\States\Contracts\ScriptMomentRunner;
+use App\States\NoScriptMomentRunner;
 use Domain\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use Domain\Scripts\Contracts\ScriptCompilation as ScriptCompilationContract;
 use Domain\Scripts\Contracts\ScriptKeywordRegistry as ScriptKeywordRegistryContract;
 use Domain\Scripts\Contracts\ScriptObjectRegistry as ScriptObjectRegistryContract;
 use Domain\Scripts\Contracts\ScriptRevisionStatus;
 use Domain\Scripts\Contracts\SessionScriptReader;
-use Domain\Scripts\Support\EmptySessionScriptReader;
-use Domain\Scripts\Support\UnretiredScriptStatus;
-use Domain\Scripts\ScriptsDomain;
 use Domain\Scripts\Dtos\ScriptKeywordDefinition;
+use Domain\Scripts\Jobs\StopIdleScriptEditor;
+use Domain\Scripts\Models\ScriptEditorBinding;
+use Domain\Scripts\Providers\Support\ScriptDefinitionsBootstrapper;
+use Domain\Scripts\ScriptsDomain;
+use Domain\Scripts\Support\EmptySessionScriptReader;
 use Domain\Scripts\Support\Keywords\CheckKeyword;
 use Domain\Scripts\Support\Keywords\ConditionalKeyword;
 use Domain\Scripts\Support\Keywords\DispatchKeyword;
 use Domain\Scripts\Support\Keywords\RunKeyword;
 use Domain\Scripts\Support\Keywords\ScriptTrigger;
 use Domain\Scripts\Support\Keywords\YieldKeyword;
-use Domain\Scripts\Jobs\StopIdleScriptEditor;
+use Domain\Scripts\Support\Objects\WorkspaceScriptObject;
 use Domain\Scripts\Support\ScriptChecker;
 use Domain\Scripts\Support\ScriptCompilation;
+use Domain\Scripts\Support\ScriptEditorInboxReader;
 use Domain\Scripts\Support\ScriptKeywordRegistry;
-use Domain\Scripts\Support\ScriptObjectRegistry;
-use App\Shell\Enums\SyntaxForm;
-use Domain\Scripts\Support\Objects\WorkspaceScriptObject;
 use Domain\Scripts\Support\ScriptMomentExecution;
-use App\States\Contracts\ScriptMomentRunner;
-use App\States\NoScriptMomentRunner;
+use Domain\Scripts\Support\ScriptObjectRegistry;
+use Domain\Scripts\Support\UnretiredScriptStatus;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\ServiceProvider;
-use Domain\Scripts\Providers\Support\ScriptDefinitionsBootstrapper;
 
 final class ScriptsServiceProvider extends ServiceProvider
 {
@@ -62,6 +62,7 @@ final class ScriptsServiceProvider extends ServiceProvider
     {
         $this->app->bind(ScriptMomentRunner::class, static fn (Container $app) => $app->make(DomainServiceSelection::class)
             ->choose(ScriptsDomain::class, ScriptMomentExecution::class, NoScriptMomentRunner::class));
+
         $this->app->bind(EditorInboxReader::class, ScriptEditorInboxReader::class);
         $this->app->bindIf(SessionScriptReader::class, EmptySessionScriptReader::class);
         $this->app->bindIf(ScriptRevisionStatus::class, UnretiredScriptStatus::class);
@@ -91,6 +92,7 @@ final class ScriptsServiceProvider extends ServiceProvider
             'scriptEditor',
             static fn (Inbox $inbox) => $inbox->hasOne(ScriptEditorBinding::class, 'chat_id')->acrossActors(),
         );
+
         Agent::resolveRelationUsing(
             'scriptEditorBindings',
             static fn (Agent $agent) => $agent->hasMany(ScriptEditorBinding::class, 'actor_id')

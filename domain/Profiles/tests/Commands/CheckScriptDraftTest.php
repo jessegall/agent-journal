@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\CheckScriptDraft\CheckScriptDraftCommand;
 use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
 use Domain\Profiles\Dtos\DraftReplacement;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
-use App\Sessions\Support\StartProfileKey;
+use Domain\Profiles\Tests\TestCase;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
-use Domain\Profiles\Tests\TestCase;
 
 #[TestsCommand(CheckScriptDraftCommand::class)]
 final class CheckScriptDraftTest extends TestCase

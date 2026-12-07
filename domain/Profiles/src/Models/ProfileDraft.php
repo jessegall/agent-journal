@@ -5,27 +5,26 @@ declare(strict_types=1);
 namespace Domain\Profiles\Models;
 
 use App\Mcp\Concerns\Linkable;
-use Domain\Profiles\Data\ProfileSettingsData;
-use Domain\Profiles\Dtos\DraftReplacement;
-use Domain\Profiles\Events\ProfileDraftChanged;
-use Domain\Profiles\Exceptions\ProfileDraftRefused;
-use Domain\Profiles\Models\Concerns\Api\ProfileDraftRelationApi;
 use App\Sessions\Support\StartProfileKey;
-use Domain\Profiles\Resources\ProfileDraftResource;
-use Domain\Profiles\Support\DraftLineReader;
-use Domain\Scripts\Data\ScriptSource;
 use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
+use Domain\Profiles\Data\ProfileSettingsData;
+use Domain\Profiles\Dtos\DraftReplacement;
+use Domain\Profiles\Events\ProfileDraftChanged;
+use Domain\Profiles\Exceptions\ProfileDraftRefused;
+use Domain\Profiles\Models\Concerns\Api\ProfileDraftRelationApi;
+use Domain\Profiles\Resources\ProfileDraftResource;
+use Domain\Profiles\Support\DraftLineReader;
+use Domain\Scripts\Data\ScriptSource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
-use Domain\Profiles\Models\ProfileDraftEdit;
 
 /**
  * @property string $id

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Resolvers;
 
-use Domain\Scripts\Exceptions\ScriptEditorRefused;
-use Domain\Scripts\Models\ScriptEditorBinding;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
+use Domain\Scripts\Exceptions\ScriptEditorRefused;
+use Domain\Scripts\Models\ScriptEditorBinding;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;

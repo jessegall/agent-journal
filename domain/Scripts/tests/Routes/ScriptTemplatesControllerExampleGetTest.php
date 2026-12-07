@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Routes;
 
+use Domain\Scripts\Tests\TestCase;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsRoute;
-use Domain\Scripts\Tests\TestCase;
 
 /**
  * The owner opens a built-in script example beside the list by its own address.

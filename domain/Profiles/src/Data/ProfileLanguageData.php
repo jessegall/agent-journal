@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Data;
 
+use Domain\Scripts\Data\ScriptKeywordData;
+use Domain\Scripts\Data\ScriptObjectData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use Domain\Scripts\Data\ScriptKeywordData;
-use Domain\Scripts\Data\ScriptObjectData;
 
 /**
  * The script language as it stands now, for editors to highlight and complete from: its keywords, its objects and

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Models;
 
-use Domain\Profiles\Events\ProfileRevisionRevoked;
 use App\Mcp\Concerns\Linkable;
 use App\Sessions\Support\StartProfileKey;
-use Domain\Profiles\Resources\ProfileRevisionRetirementResource;
 use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
+use Domain\Profiles\Events\ProfileRevisionRevoked;
+use Domain\Profiles\Resources\ProfileRevisionRetirementResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;

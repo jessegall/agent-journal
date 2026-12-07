@@ -6,8 +6,11 @@ namespace Domain\Profiles\Commands\ApplyProfileProposal;
 
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Exceptions\GrantNotRegistered;
+use App\Access\Exceptions\ProfilePolicyRefused;
 use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
+use App\Sessions\Contracts\AgentProfileReader;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Profiles\Data\ActivatedProfile;
 use Domain\Profiles\Data\ProfileActivation;
 use Domain\Profiles\Data\ScriptDiff;
@@ -16,21 +19,18 @@ use Domain\Profiles\Dtos\ProfileDefinition;
 use Domain\Profiles\Dtos\ProfileSettingsAmendment;
 use Domain\Profiles\Enums\ProfileChangeType;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
-use App\Access\Exceptions\ProfilePolicyRefused;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileDraft;
 use Domain\Profiles\Models\ProfileRevision;
-use Domain\Profiles\Support\ProfileProposal;
-use Domain\Profiles\Support\ProposedProfile;
 use Domain\Profiles\Queries\PolicyQuery;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Profiles\Resolvers\Scopes\ProfileKeyScope;
 use Domain\Profiles\Scripts\ProfileScriptCompiler;
+use Domain\Profiles\Support\ProfileProposal;
+use Domain\Profiles\Support\ProposedProfile;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptSource;
-use App\Sessions\Contracts\AgentProfileReader;
-use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\Option;
 
 /**

@@ -6,9 +6,9 @@ namespace Domain\Profiles\Commands\RevokeProfiles;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Policies\ProfilePolicy;
 use Domain\Profiles\ProfileCommand;
-use App\Sessions\Support\StartProfileKey;
 
 /**
  * The owner retires profiles: new starts can no longer choose them, while their keys and revisions stay readable.

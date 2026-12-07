@@ -6,10 +6,10 @@ namespace Domain\Profiles\Http\Controllers\Pages;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use Domain\Profiles\Http\Requests\Scripts\RunScriptTestRequest;
 use App\Http\Responses\PageActionResponder;
 use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\RunScriptTest\RunScriptTestCommand;
+use Domain\Profiles\Http\Requests\Scripts\RunScriptTestRequest;
 use Illuminate\Http\RedirectResponse;
 
 final readonly class RunScriptTestController

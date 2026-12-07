@@ -6,10 +6,10 @@ namespace App\Search;
 
 use App\Bus\Contracts\BatchOutcome;
 use App\Search\Dtos\BufferedHit;
-use App\Search\Dtos\MatchedSearchHits;
 use App\Search\Dtos\SearchBatch;
 use App\Search\Dtos\SearchResult;
 use App\Search\Dtos\SourcePosition;
+use App\Search\Dtos\Support\BufferedSearchMatch;
 
 /**
  * Where one source of a search stands: the position to ask it from next, whether its range is exhausted, the
@@ -110,7 +110,7 @@ final class SourceProgress
         return $this->advancePosition($outcome);
     }
 
-    private function matchingHits(SearchBatch $current): MatchedSearchHits
+    private function matchingHits(SearchBatch $current): BufferedSearchMatch
     {
         $kept = [];
         $fresh = [];
@@ -124,7 +124,7 @@ final class SourceProgress
             }
         }
 
-        return new MatchedSearchHits($kept, $fresh);
+        return new BufferedSearchMatch($kept, $fresh);
     }
 
     private function advancePosition(BatchOutcome $outcome): bool

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Scripts\Commands\SaveScriptTemplate;
 
 use App\Bus\Contracts\CommandHandler;
-use Domain\Scripts\Models\ScriptTemplate;
 use App\Support\Data\RecordIdentity;
+use Domain\Scripts\Models\ScriptTemplate;
 
 final readonly class SaveScriptTemplateHandler implements CommandHandler
 {

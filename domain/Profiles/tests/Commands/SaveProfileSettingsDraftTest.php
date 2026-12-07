@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Commands;
 
 use App\Sessions\Data\ProfileDriverDefaultSet;
-use Domain\Profiles\Data\ProfileSettingsData;
-use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\SaveProfileSettingsDraft\SaveProfileSettingsDraftCommand;
+use Domain\Profiles\Data\ProfileSettingsData;
+use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;

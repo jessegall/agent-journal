@@ -20,8 +20,6 @@ use Domain\Documents\Resolvers\RetainedDraftResolver;
 use Generator;
 
 /**
-// ----------[ Scopes ]----------
-
 #[Scoped(RetainedDraft::class, new PredicateScope('forRecovery'))]
 
 /**

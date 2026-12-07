@@ -6,10 +6,10 @@ namespace Domain\Profiles\Commands\ReplaceScriptEditorChat;
 
 use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
+use App\Bus\Contracts\CommandHandler;
 use App\Support\Data\RecordIdentity;
 use Domain\Profiles\Commands\RemoveScriptEditorChat\RemoveScriptEditorChatCommand;
 use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
-use App\Bus\Contracts\CommandHandler;
 use Generator;
 
 #[Atomic]

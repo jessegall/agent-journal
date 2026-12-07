@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Bus\Results;
 
 use App\Bus\Contracts\ChildOperation;
+use App\Bus\Contracts\Events\FactStaging;
+use App\Bus\Contracts\Events\RepliedAtOnce;
 use App\Bus\Contracts\ResultOrigin;
 use App\Bus\Contracts\StatePushOwner;
 use App\Bus\Dtos\QueuedCommand;
@@ -57,6 +59,7 @@ final class ResultWork
         private readonly EventUnit|null $unit,
         private readonly bool $isKeptByOrigin,
         EffectStack $effects,
+        private readonly FactStaging|null $outsideDelivery = null,
     ) {
         $this->attempt = bin2hex(random_bytes(8));
         $this->effects = $effects;
@@ -68,11 +71,11 @@ final class ResultWork
     }
 
     /**
-     * Work with no transaction around it: a plain result passes, a fact or later work is refused.
+     * Work with no transaction around it: a plain result passes, a fact goes out at once, later work is refused.
      */
-    public static function outsideUnit(): self
+    public static function outsideUnit(FactStaging $delivery): self
     {
-        return new self(null, false, new EffectStack());
+        return new self(null, false, new EffectStack(), $delivery);
     }
 
     /**
@@ -144,7 +147,21 @@ final class ResultWork
             return;
         }
 
+        if ($this->unit === null && $this->outsideDelivery !== null) {
+            $origin->during(fn () => $this->outsideDelivery->deliver($event, null));
+
+            return;
+        }
+
         $unit = $this->unitFor($origin);
+
+        // A fact its listeners answer at once is delivered now, so the yield that gave it resumes with the answer.
+        if ($event instanceof RepliedAtOnce) {
+            $origin->during(fn () => $unit->deliverAtOnce($event));
+
+            return;
+        }
+
         $origin->during(fn () => $unit->stage($event));
     }
 

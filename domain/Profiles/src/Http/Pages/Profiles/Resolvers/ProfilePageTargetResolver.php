@@ -6,12 +6,12 @@ namespace Domain\Profiles\Http\Pages\Profiles\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
 use App\Http\Pages\Profiles\Contracts\ProfileRuleSource;
-use Domain\Profiles\Http\Requests\ProfilesRequest;
-use Domain\Profiles\Data\ProfilePageTargetData;
-use Domain\Profiles\Models\Profile;
-use App\Sessions\Support\StartProfileKey;
-use Domain\Profiles\Resolvers\ProfileResolver;
 use App\Sessions\Contracts\AgentProfileReader;
+use App\Sessions\Support\StartProfileKey;
+use Domain\Profiles\Data\ProfilePageTargetData;
+use Domain\Profiles\Http\Requests\ProfilesRequest;
+use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Resolvers\ProfileResolver;
 use Illuminate\Container\Attributes\Scoped;
 
 /**

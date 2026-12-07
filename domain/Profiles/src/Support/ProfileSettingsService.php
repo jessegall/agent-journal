@@ -4,24 +4,24 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Support;
 
+use App\Access\BuiltInAuthorizationCatalogue;
 use App\Access\Contracts\PolicyCatalogue;
+use App\Access\Data\PolicyGrant;
+use App\Agents\Enums\ModelTier;
+use App\Agents\Resources\ProfileResource;
 use App\Drivers\DriverService;
 use App\Http\Pages\ListPage\Data\FormData;
-use App\Access\Data\PolicyGrant;
-use Domain\Profiles\Data\ProfileSettingsData;
-use Domain\Profiles\Data\ProfileSettingsEditorData;
 use App\Sessions\Data\ProfileSnapshot;
-use App\Agents\Enums\ModelTier;
-use Domain\Profiles\Exceptions\ProfileDraftRefused;
-use Domain\Profiles\Models\Profile;
-use Domain\Profiles\Resources\ProfileDraftResource;
-use App\Agents\Resources\ProfileResource;
-use Domain\Profiles\Resolvers\ProfileDraftResolver;
+use App\Sessions\Support\StartProfileKey;
 use App\Skills\Enums\SkillAccess;
 use App\Support\Resolver\Attributes\Resolver;
+use Domain\Profiles\Data\ProfileSettingsData;
+use Domain\Profiles\Data\ProfileSettingsEditorData;
+use Domain\Profiles\Exceptions\ProfileDraftRefused;
+use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Resolvers\ProfileDraftResolver;
+use Domain\Profiles\Resources\ProfileDraftResource;
 use Illuminate\Contracts\Routing\UrlGenerator;
-use App\Access\BuiltInAuthorizationCatalogue;
-use App\Sessions\Support\StartProfileKey;
 
 final readonly class ProfileSettingsService
 {

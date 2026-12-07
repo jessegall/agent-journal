@@ -31,6 +31,7 @@ final readonly class CancelRuleProposalHandler implements CommandHandler
     public function handle(CancelRuleProposalCommand $command): RuleProposal
     {
         $proposal = $this->proposal->resolve();
+
         $proposal->cancelEdition();
 
         return $proposal;

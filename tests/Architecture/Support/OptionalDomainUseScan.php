@@ -6,6 +6,7 @@ namespace Tests\Architecture\Support;
 
 use App\Domains\Attributes\DependsOn;
 use PhpParser\Node\Expr\ClassConstFetch;
+use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\NodeFinder;
@@ -49,9 +50,10 @@ final readonly class OptionalDomainUseScan implements FileScan
                 $domain = $this->optionalDomainOf($name->toString());
 
                 $constant = $name->getAttribute('parent');
+
                 if ($domain === $name->toString()
                     && $constant instanceof ClassConstFetch
-                    && $constant->name instanceof \PhpParser\Node\Identifier
+                    && $constant->name instanceof Identifier
                     && $constant->name->toLowerString() === 'class'
                     && NameScan::declaresOptionalRequirement($constant)) {
                     continue;

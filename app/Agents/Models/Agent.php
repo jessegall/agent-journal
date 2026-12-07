@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use App\Access\Data\SessionAuthorization;
 use App\Actors\ActorReference;
 use App\Actors\Concerns\HasDefaultInbox;
 use App\Actors\Contracts\DefaultInboxHolder;
@@ -30,8 +31,6 @@ use App\Inboxes\Models\InboxMember;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
-use App\Access\Data\SessionAuthorization;
-use App\Sessions\Support\StartProfileKey;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectSelection;
 use App\Projects\Dtos\ProjectWorkspace;
@@ -40,6 +39,7 @@ use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Models\Project;
 use App\Projects\Models\ProjectWorktree;
 use App\Sessions\Exceptions\AgentNotAvailable;
+use App\Sessions\Support\StartProfileKey;
 use App\Skills\Models\SkillReadEntry;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\OrdersByCreation;
@@ -90,6 +90,7 @@ use PhpOption\Option;
  * @property-read Project|null $project
  * @property-read Collection<int, InboxMember> $inboxMemberships
  * @property-read int|null $inbox_memberships_count
+ *
  * @method HasMany<JournalModel, $this> scriptEditorBindings()
  *
  * @mixin \Eloquent

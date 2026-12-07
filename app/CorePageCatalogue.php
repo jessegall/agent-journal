@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App;
 
+use App\Http\Declarations\AccountPageCatalogue;
 use App\Http\Declarations\AgentPageCatalogue;
 use App\Http\Declarations\ConnectionPageCatalogue;
 use App\Http\Declarations\ProcessPageCatalogue;
-use App\Http\Declarations\AccountPageCatalogue;
 use App\Http\Declarations\SettingPageCatalogue;
 use App\Http\Declarations\SetupPageCatalogue;
 use App\Http\Declarations\SharingPageCatalogue;

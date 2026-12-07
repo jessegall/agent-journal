@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Resolvers;
 
-use Domain\Scripts\Models\ScriptTestRun;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
+use Domain\Scripts\Models\ScriptTestRun;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 

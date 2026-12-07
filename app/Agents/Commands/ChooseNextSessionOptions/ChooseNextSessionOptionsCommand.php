@@ -7,9 +7,9 @@ namespace App\Agents\Commands\ChooseNextSessionOptions;
 use App\Agents\AgentCommand;
 use App\Agents\Dtos\SelectedAccount;
 use App\Agents\Enums\AccessType;
+use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
 use App\Drivers\DriverKey;
-use App\Agents\Policies\AgentPolicy;
 
 /**
  * The owner switches the driver of an agent that runs no session: nothing starts now, and the agent's next message

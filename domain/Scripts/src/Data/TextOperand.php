@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Data;
 
-use Domain\Scripts\Enums\ScriptOperandType;
 use Domain\Scripts\Contracts\InstructionRefusalCheck;
+use Domain\Scripts\Enums\ScriptOperandType;
 
 /**
  * A text an instruction says.

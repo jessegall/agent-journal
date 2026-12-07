@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace App\Agents\Contracts;
 
 use App\Actors\ActorReference;
-use App\Agents\Support\ClosingWordsAdmission;
 use App\Agents\Dtos\AgentText;
-use App\Messages\Models\Message;
-use App\Agents\Support\EditorInbox;
 use App\Agents\Models\Agent;
+use App\Agents\Support\ClosingWordsAdmission;
+use App\Agents\Support\EditorInbox;
+use App\Bus\Results\AfterCommit;
+use App\Messages\Models\Message;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -23,7 +24,7 @@ interface EditorInboxReader
 
     public function currentForSubject(string $subjectKey, ActorReference $owner): EditorInbox|null;
 
-    /** @return (Closure(string): \App\Bus\Results\AfterCommit)|null */
+    /** @return (Closure(string): AfterCommit)|null */
     public function admitPost(string $inboxId, ActorReference $sender, int|null $saveVersion): Closure|null;
 
     public function admitClosingWords(string $inboxId, Agent $agent): ClosingWordsAdmission;

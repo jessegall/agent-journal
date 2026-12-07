@@ -59,6 +59,7 @@ final readonly class ChangeAgentEffortHandler implements CommandHandler
         $effort = $command->effort;
 
         $driver = $this->drivers->get($session->driver_key);
+
         $driver->assertChangeableByJournal();
         $driver->assertOffersEffort($effort);
 

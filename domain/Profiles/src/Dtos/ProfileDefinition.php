@@ -6,10 +6,10 @@ namespace Domain\Profiles\Dtos;
 
 use App\Sessions\Concerns\IncludesProfileContent;
 use App\Sessions\Data\ProfileSnapshot;
+use App\Sessions\Dtos\ProfileContent;
 use App\Sessions\Support\StartProfileKey;
 use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Dto;
-use App\Sessions\Dtos\ProfileContent;
 
 /**
  * What an owner activates for one profile: its stable key, label and the content of its next revision, its start

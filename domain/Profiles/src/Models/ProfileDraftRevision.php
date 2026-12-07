@@ -6,13 +6,13 @@ namespace Domain\Profiles\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
-use Domain\Profiles\Concerns\PreventsRevisionUpdates;
 use App\Sessions\Support\StartProfileKey;
-use Domain\Profiles\Resources\ProfileDraftRevisionResource;
-use Domain\Scripts\Data\ScriptSource;
 use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
+use Domain\Profiles\Concerns\PreventsRevisionUpdates;
+use Domain\Profiles\Resources\ProfileDraftRevisionResource;
+use Domain\Scripts\Data\ScriptSource;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**

@@ -48,6 +48,7 @@ final readonly class GrantMessageWorkHandler implements CommandHandler
     public function handle(GrantMessageWorkCommand $command): bool
     {
         $message = $this->inbox->resolve()->getMessage($command->messageId);
+
         $reader = $command->actor();
 
         if (! $this->canParticipate($message, $reader)) {

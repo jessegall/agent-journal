@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support;
 
-use App\Agents\Contracts\EditorInboxReader;
 use App\Actors\ActorReference;
-use App\Agents\Support\ClosingWordsAdmission;
+use App\Agents\Contracts\EditorInboxReader;
 use App\Agents\Dtos\AgentText;
-use App\Messages\Models\Message;
-use App\Agents\Support\EditorInbox;
 use App\Agents\Models\Agent;
-use Closure;
+use App\Agents\Support\ClosingWordsAdmission;
+use App\Agents\Support\EditorInbox;
 use App\Bus\Results\AfterCommit;
+use App\Messages\Models\Message;
 use App\Support\Time\Contracts\ServerClock;
+use Closure;
 use Domain\Scripts\Jobs\StopIdleScriptEditor;
 use Domain\Scripts\Models\ScriptEditorBinding;
 use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;

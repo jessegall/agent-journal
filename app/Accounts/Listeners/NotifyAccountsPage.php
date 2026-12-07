@@ -7,7 +7,7 @@ namespace App\Accounts\Listeners;
 use App\Accounts\Contracts\AccountsPageFact;
 use App\Accounts\Events\AccountsChanged;
 use App\Bus\Contracts\Events\Listener;
-use Illuminate\Contracts\Events\Dispatcher;
+use Generator;
 
 /**
  * Notifies the owner's Accounts page to reread when a committed Profiles fact it shows arrives, naming the driver and
@@ -15,10 +15,8 @@ use Illuminate\Contracts\Events\Dispatcher;
  */
 final readonly class NotifyAccountsPage implements Listener
 {
-    public function __construct(private Dispatcher $events) {}
-
-    public function handle(AccountsPageFact $fact): void
+    public function handle(AccountsPageFact $fact): Generator
     {
-        $this->events->dispatch(new AccountsChanged($fact->driver, $fact->subjectId()));
+        yield new AccountsChanged($fact->driver, $fact->subjectId());
     }
 }

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Dtos;
 
+use App\Access\Casts\PolicyNameCast;
 use App\Access\Contracts\Policy;
+use App\Access\Dtos\RefusedGrant;
 use App\Access\StoredPolicyGrant;
 use App\Agents\Enums\AccessType;
-use App\Access\Casts\PolicyNameCast;
 use Spatie\LaravelData\Attributes\WithCast;
 use Spatie\LaravelData\Dto;
-use App\Access\Dtos\RefusedGrant;
 
 /**
  * One refused grant as a proposal writes it: the policy class and the access.

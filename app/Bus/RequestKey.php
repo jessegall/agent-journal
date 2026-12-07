@@ -52,11 +52,6 @@ final class RequestKey implements RequestKeyContract
         $this->isReceiptTaken = true;
     }
 
-    public function wasReceiptTaken(): bool
-    {
-        return $this->isReceiptTaken;
-    }
-
     /**
      * The key of this request's write, or null when the call carries none.
      */
@@ -166,6 +161,12 @@ final class RequestKey implements RequestKeyContract
         }
 
         return null;
+    }
+
+    /** The key a command may still take for a receipt, before the request’s write takes it. */
+    public function receiptKeyOfCurrentCommand(): string|null
+    {
+        return $this->isReceiptTaken ? null : $this->keyOfCurrentCommand();
     }
 
     /**

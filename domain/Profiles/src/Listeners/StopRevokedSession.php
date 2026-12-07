@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Listeners;
 
-use Domain\Profiles\Events\ProfileRevisionRevoked;
 use App\Bus\Contracts\Events\Listener;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommandDispatcher;
 use App\Sessions\Commands\StopRevokedSessions\StopRevokedSessionsCommand;
+use Domain\Profiles\Events\ProfileRevisionRevoked;
 
 /**
  * Once a profile revision's retirement commits, the sessions started from it stop.

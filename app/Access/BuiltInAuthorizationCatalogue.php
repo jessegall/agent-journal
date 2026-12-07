@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace App\Access;
 
 use App\Access\Contracts\ScriptEditorPolicy;
+use App\Access\Data\PolicyGrant;
+use App\Access\Data\ScopedRead;
+use App\Access\Data\SessionAuthorization;
 use App\Access\Dtos\PolicyDefinition;
+use App\Access\Enums\AuthorizationType;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
 use App\Inboxes\Policies\InboxPolicy;
@@ -13,11 +17,7 @@ use App\Mcp\Tools\MessageReadUnreadTool;
 use App\Mcp\Tools\MessageSendTool;
 use App\Mcp\Tools\OverviewReadTool;
 use App\Mcp\Tools\ScriptTool;
-use App\Access\Data\PolicyGrant;
-use App\Access\Data\SessionAuthorization;
 use App\Sessions\Data\ProfileBase;
-use App\Access\Data\ScopedRead;
-use App\Access\Enums\AuthorizationType;
 
 /**
  * The grants of each built-in kind of profile: every pair a registered policy accepts, its definition's owner,

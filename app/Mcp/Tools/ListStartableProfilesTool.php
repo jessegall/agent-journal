@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Mcp\Tools;
 
 use App\Mcp\Data\DispatchOptionsData;
-use App\Sessions\Contracts\AgentProfileReader;
 use App\Mcp\Data\NextAction;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\ToolArgumentSet;
+use App\Sessions\Contracts\AgentProfileReader;
 use App\Sessions\Contracts\CurrentSession;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;

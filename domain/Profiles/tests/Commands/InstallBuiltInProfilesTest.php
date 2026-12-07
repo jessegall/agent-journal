@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Commands;
 
 use App\Bus\Enums\CommandEntry;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
 use Domain\Profiles\Models\Profile;
-use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Resolvers\ProfileResolver;
+use Domain\Profiles\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
-use Domain\Profiles\Tests\TestCase;
 
 /**
  * The journal installs its built-in profiles, the main agent's among them, which may delegate to each subagent

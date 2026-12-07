@@ -26,7 +26,6 @@ use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use App\Installation\Contracts\AppContext;
 use App\Messages\Models\Message;
-use App\Sessions\Support\StartProfileKey;
 use App\Projects\Commands\ConfirmProjectExportAttempt\ConfirmProjectExportAttemptCommand;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
 use App\Projects\Commands\RecordProjectExportPath\RecordProjectExportPathCommand;
@@ -44,6 +43,7 @@ use App\Sessions\Commands\ReserveSession\ReserveSessionCommand;
 use App\Sessions\Dtos\SessionOptions;
 use App\Sessions\Models\SessionToken;
 use App\Sessions\SessionDriverLock;
+use App\Sessions\Support\StartProfileKey;
 use App\Setups\Commands\ChooseSetupAction\ChooseSetupActionCommand;
 use App\Setups\Commands\ConfirmSetupFolder\ConfirmSetupFolderCommand;
 use App\Setups\Commands\DismissSetup\DismissSetupCommand;
@@ -65,6 +65,7 @@ use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Str;
 use PhpOption\Option;
 use Tests\Fixtures\Agents\TestStart;
+use Tests\Fixtures\Profiles\ArrangesProfiles;
 use Tests\Fixtures\Projects\LocalAgentProjectSource;
 use Tests\Support\Agents\TestAgent;
 use Tests\Support\Assertions\Assert;
@@ -74,7 +75,6 @@ use Tests\Support\FakeServerClock;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 use Tests\Support\Storage\TestStorage;
 use Tests\Support\TestProjectFactory;
-use Tests\Fixtures\Profiles\ArrangesProfiles;
 
 /**
  * The start position of a test, written as the journal it needs: its owner, other users and agents, each with the

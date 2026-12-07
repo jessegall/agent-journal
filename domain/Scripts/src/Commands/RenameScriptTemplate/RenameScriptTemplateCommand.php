@@ -6,9 +6,9 @@ namespace Domain\Scripts\Commands\RenameScriptTemplate;
 
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
+use App\Support\Data\RecordIdentity;
 use Domain\Scripts\Policies\ScriptTemplatePolicy;
 use Domain\Scripts\ScriptCommand;
-use App\Support\Data\RecordIdentity;
 
 /**
  * @extends ScriptCommand<null>

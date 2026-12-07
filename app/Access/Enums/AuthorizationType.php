@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Access\Enums;
 
 use App\Access\Contracts\Policy;
-use App\Agents\Enums\AccessType;
 use App\Access\Data\PolicyGrant;
+use App\Agents\Enums\AccessType;
 
 /**
  * How a profile decides what its actors may do: everything, or only the pairs its grants name.

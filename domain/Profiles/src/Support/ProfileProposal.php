@@ -5,24 +5,20 @@ declare(strict_types=1);
 namespace Domain\Profiles\Support;
 
 use App\Agents\Enums\ExecutionModeType;
-use Domain\Profiles\Support\BaseOverride;
+use App\Agents\Enums\ModelTier;
 use App\Sessions\Data\ProfileBase;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Dtos\ProfileConfiguration;
 use Domain\Profiles\Dtos\ProfileSettingsAmendment;
 use Domain\Profiles\Dtos\ProposedPolicyOverride;
 use Domain\Profiles\Dtos\ProposedProfileFieldSet;
 use Domain\Profiles\Dtos\ProposedRefusedGrant;
 use Domain\Profiles\Dtos\ProposedStopCondition;
-use App\Agents\Enums\ModelTier;
 use Domain\Profiles\Exceptions\ProfileProposalRefused;
 use Spatie\LaravelData\Exceptions\CannotCastEnum;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
 use TypeError;
 use ValueError;
-use Domain\Profiles\Support\BuiltInProfileCatalogue;
-use Domain\Profiles\Support\PolicyOverride;
-use App\Sessions\Support\StartProfileKey;
-use Domain\Profiles\Support\ProposedProfile;
 
 /**
  * The validated, typed form of a proposed profile configuration such as config/journal.php (profiles): its revision, the

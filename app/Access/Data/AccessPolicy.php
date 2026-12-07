@@ -6,10 +6,9 @@ namespace App\Access\Data;
 
 use App\Access\Dtos\AccessDecision;
 use App\Access\Dtos\AccessOperationDeclaration;
-use App\Agents\Dtos\AgentText;
-use App\Access\Data\HostAccess;
 use App\Access\Enums\AccessRuleType;
 use App\Access\Enums\ResourceType;
+use App\Agents\Dtos\AgentText;
 use App\Sessions\Data\ProcessGrant;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;

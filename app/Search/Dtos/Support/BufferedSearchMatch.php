@@ -2,10 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Search\Dtos;
+namespace App\Search\Dtos\Support;
+
+use App\Search\Dtos\BufferedHit;
+use App\Search\Dtos\SearchResult;
 
 /** The buffered hits a refresh kept, with their current search results by identity. */
-final readonly class MatchedSearchHits
+final readonly class BufferedSearchMatch
 {
     /**
      * @param  list<BufferedHit>  $buffer

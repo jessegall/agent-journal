@@ -103,6 +103,7 @@ final readonly class RunScriptTestHandler implements CommandHandler
         }
 
         $draftResource = $draft->asResource();
+
         $start = new ScriptTestStart(
             $snapshot->key->key,
             $snapshot->revision,
@@ -114,6 +115,7 @@ final readonly class RunScriptTestHandler implements CommandHandler
             $snapshot->authorization,
             $snapshot->start->access,
         );
+
         $run = ScriptTestRun::create($start);
 
         $resource = $run->asResource();

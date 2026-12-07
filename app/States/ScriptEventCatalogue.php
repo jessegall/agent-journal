@@ -6,10 +6,10 @@ namespace App\States;
 
 use App\Bus\Contracts\Events\RepliedAtOnce;
 use App\Bus\ListenerOwnership;
+use App\Domains\ScriptCatalogue;
 use App\Domains\ScriptClassRegistry;
 use App\States\Contracts\Events\Event;
 use App\Support\Reflection\Reflector;
-use App\Domains\ScriptCatalogue;
 
 /**
  * The events a script may listen to: every event made for scripts, except the requests answered at once.

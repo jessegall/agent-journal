@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Sessions\Concerns;
 
 use App\Access\Data\SessionAuthorization;
+use App\Agents\Enums\ModelTier;
 use App\Sessions\Data\ProfileBase;
 use App\Sessions\Data\ProfileDriverDefaultSet;
 use App\Sessions\Data\ProfileStartPolicy;
-use App\Agents\Enums\ModelTier;
 use Spatie\LaravelData\Attributes\Computed;
 
 trait IncludesProfileContent

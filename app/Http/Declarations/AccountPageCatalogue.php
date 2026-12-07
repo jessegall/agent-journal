@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Declarations;
 
+use App\Access\Enums\AuthorizationType;
 use App\Accounts\Data\AccountListData;
 use App\Accounts\Data\AccountMonthCostData;
 use App\Accounts\Data\AccountNoticeData;
@@ -33,9 +34,8 @@ use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
-use App\Access\Enums\AuthorizationType;
-use App\Sessions\Enums\PolicyOriginType;
 use App\Records\Contracts\TypeProvider;
+use App\Sessions\Enums\PolicyOriginType;
 
 /**
  * The owner reads the saved Claude Code and Codex accounts under /accounts,

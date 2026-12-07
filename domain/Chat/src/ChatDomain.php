@@ -91,7 +91,10 @@ final class ChatDomain extends Domain implements
 
     public function optionalRequires(): array
     {
-        return [ScriptsDomain::class, SequencesDomain::class];
+        return [
+            ScriptsDomain::class,
+            SequencesDomain::class,
+        ];
     }
 
     public function policies(): array

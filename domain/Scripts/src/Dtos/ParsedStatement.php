@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Dtos;
 
-use Domain\Scripts\Enums\DiagnosticCode;
 use Domain\Scripts\Data\DispatchOperand;
 use Domain\Scripts\Data\ScriptCondition;
 use Domain\Scripts\Data\ScriptRange;
 use Domain\Scripts\Data\TextOperand;
+use Domain\Scripts\Enums\DiagnosticCode;
 use Domain\Scripts\Exceptions\ScriptSyntaxError;
 use Spatie\LaravelData\Dto;
 

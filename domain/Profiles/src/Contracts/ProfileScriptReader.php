@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Contracts;
 
-use Domain\Scripts\Data\CompiledSource;
 use App\Sessions\Exceptions\ProfileMissing;
 use App\Sessions\Support\StartProfileKey;
+use Domain\Scripts\Data\CompiledSource;
 
 /**
  * Reads the script a profile revision runs, for the Core areas that run it.

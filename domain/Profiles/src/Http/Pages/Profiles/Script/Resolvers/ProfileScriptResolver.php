@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Profiles\Http\Pages\Profiles\Script\Resolvers;
 
 use App\Http\Pages\PageDataResolver;
+use Domain\Profiles\Data\ProfileScriptData;
 use Domain\Profiles\Http\Profiles\Script\ProfileLanguage;
 use Domain\Profiles\Http\Requests\Scripts\ProfileScriptRequest;
 use Domain\Profiles\Processes\Readers\ProfileDraftReader;
-use Domain\Profiles\Data\ProfileScriptData;
 use Illuminate\Container\Attributes\Scoped;
 
 /**

@@ -6,12 +6,12 @@ namespace Domain\Scripts\Jobs;
 
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
-use Domain\Scripts\Commands\StopIdleScriptEditor\StopIdleScriptEditorCommand;
-use Domain\Scripts\Models\ScriptEditorBinding;
-use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Time\Contracts\ServerClock;
 use Carbon\CarbonImmutable;
+use Domain\Scripts\Commands\StopIdleScriptEditor\StopIdleScriptEditorCommand;
+use Domain\Scripts\Models\ScriptEditorBinding;
+use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Foundation\Queue\Queueable;

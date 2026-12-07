@@ -7,10 +7,10 @@ namespace App\Http\Agents;
 use App\Access\Contracts\AuthoritySource;
 use App\Access\Dtos\StartProfileAuthority;
 use App\Agents\Exceptions\CredentialRefused;
-use App\Sessions\Exceptions\ProfileMissing;
-use App\Sessions\Support\StartProfileKey;
 use App\Sessions\Contracts\AgentProfileReader;
+use App\Sessions\Exceptions\ProfileMissing;
 use App\Sessions\Exceptions\ProfileRetired;
+use App\Sessions\Support\StartProfileKey;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 /**

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Profiles\Data;
 
 use App\Drivers\DriverKey;
-use App\Sessions\Support\StartProfileKey;
 use App\Sessions\Data\ProfileRuleGroupResult;
+use App\Sessions\Support\StartProfileKey;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

@@ -11,8 +11,6 @@ use App\Processes\Enums\ProblemCode;
 use App\Processes\Enums\ResultOutcome;
 use App\Processes\Enums\RunMode;
 use App\Processes\Events\EvidenceFoundInvalid;
-use App\Processes\Models\OutputAssessment;
-use App\Processes\Models\ResultReceipt;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\ResultReceiptResolver;
 use Illuminate\Support\Facades\Event;
@@ -40,7 +38,7 @@ final class AssessSegmentOutputTest extends TestCase
             $this->start->session->id,
         )->runUnkeyed(new AssessSegmentOutputCommand($segment->id))->get()->id;
 
-        $receipt = ResultReceipt::query()->findOrFail($receiptId);
+        $receipt = ResultReceiptResolver::one($receiptId)->resolve();
         $this->assertSame(ResultOutcome::Passed, $receipt->outcome);
         $this->assertSame($segment->id, $receipt->segment_run_id);
         $this->assertSame($receiptId, $this->app->make(ResultReceiptGate::class)->forSegment($segment->id)->get()->receiptId);
@@ -56,7 +54,7 @@ final class AssessSegmentOutputTest extends TestCase
         $this->assertTrue($reply->isEmpty());
 
         $this->assertContains(ProblemCode::OutputUnrecognized, $this->codesOf($segment));
-        $this->assertSame(0, ResultReceipt::query()->count());
+        $this->assertFalse($segment->resultReceipts()->exists());
         Event::assertDispatched(EvidenceFoundInvalid::class);
     }
 
@@ -82,7 +80,7 @@ final class AssessSegmentOutputTest extends TestCase
         )->runUnkeyed(new AssessSegmentOutputCommand($segment->id));
 
         $this->assertContains(ProblemCode::ExecutionError, $this->codesOf($segment));
-        $result = OutputAssessment::query()->where('segment_run_id', $segment->id)->sole();
+        $result = $segment->assessments()->sole();
         $this->assertSame(ResultOutcome::Unavailable, $result->outcome);
     }
 
@@ -96,7 +94,7 @@ final class AssessSegmentOutputTest extends TestCase
         )->runUnkeyed(new AssessSegmentOutputCommand($segment->id));
 
         $this->assertContains(ProblemCode::NotNormalRun, $this->codesOf($segment));
-        $this->assertSame(0, ResultReceipt::query()->count());
+        $this->assertFalse($segment->resultReceipts()->exists());
     }
 
     public function test_a_replay_appends_an_result_and_supersedes_the_previous_receipt(): void
@@ -123,7 +121,7 @@ final class AssessSegmentOutputTest extends TestCase
      */
     private function codesOf(SegmentRun $segment): array
     {
-        $result = OutputAssessment::query()->where('segment_run_id', $segment->id)->latest('created_at')->firstOrFail();
+        $result = $segment->currentAssessment()->get();
 
         return array_map(fn (OutputProblem $problem): ProblemCode => $problem->code, $result->problems->items());
     }

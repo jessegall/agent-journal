@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Scripts\Exceptions;
 
 use Domain\Scripts\Data\ScriptDiagnostic;
-use Domain\Scripts\Enums\DiagnosticCode;
 use Domain\Scripts\Data\ScriptRange;
+use Domain\Scripts\Enums\DiagnosticCode;
 use RuntimeException;
 use Throwable;
 

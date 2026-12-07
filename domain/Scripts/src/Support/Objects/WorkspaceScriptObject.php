@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support\Objects;
 
+use App\Support\Files\Contracts\WorkspaceReader;
+use App\Support\Files\Dtos\WorkspaceFact;
 use Domain\Scripts\Attributes\ScriptMember;
 use Domain\Scripts\Attributes\ScriptObject;
 use Domain\Scripts\Dtos\ScriptContext;
-use App\Support\Files\Contracts\WorkspaceReader;
-use App\Support\Files\Dtos\WorkspaceFact;
 
 #[ScriptObject('workspace')]
 final class WorkspaceScriptObject

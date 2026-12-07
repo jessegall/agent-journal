@@ -82,6 +82,7 @@ final readonly class StateListenerDeclarationCollector
     private function declarationsOf(RegisteredStateType $type, StateMethodRegistry $methods): array
     {
         $declarations = [];
+
         $receivers = [
             $type->stateClass,
             ...$this->behaviours->of($type->stateClass),

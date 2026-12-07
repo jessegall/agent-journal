@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Sequences\Commands\ChangeSequence;
 
-use Domain\Scripts\Resolvers\ScriptTemplateResolver;
-use Domain\Scripts\Models\ScriptTemplate;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\AuthenticatedActor;
+use Domain\Scripts\Models\ScriptTemplate;
+use Domain\Scripts\Resolvers\ScriptTemplateResolver;
 use Domain\Sequences\Commands\Support\SequenceCommandHandler;
 use Domain\Sequences\Exceptions\SequenceChangedMeanwhile;
 use Domain\Sequences\Models\Sequence;

@@ -64,7 +64,7 @@ use PhpOption\Option;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read mixed $card
- * @property-read Option<DocumentRevision> $currentPublishedRevision
+ * @property-read DocumentRevision|null $currentPublishedRevision
  * @property-read DocumentRevision|null $currentRevision
  * @property-read mixed $dock_card
  * @property-read DocumentDraft|null $draft
@@ -318,20 +318,18 @@ final class Document extends JournalModel implements
         return $this->belongsTo(DocumentRevision::class, 'current_revision_id');
     }
 
+    /** @return BelongsTo<DocumentRevision, $this> */
+    public function currentPublishedRevision(): BelongsTo
+    {
+        return $this->currentRevision()->closed();
+    }
+
     /** @return Option<DocumentRevision> */
     public function publishedRevisionAt(int $version): Option
     {
         $revision = $this->revisions()->closed()->numbered($version)->first();
 
         return Option::fromValue($revision);
-    }
-
-    // ----------[ Accessors ]----------
-
-    /** @return Attribute<Option<DocumentRevision>, never> */
-    protected function currentPublishedRevision(): Attribute
-    {
-        return Accessor::get(fn () => Option::fromValue($this->currentRevision()->closed()->first()));
     }
 
     // ----------[ Asserts ]----------

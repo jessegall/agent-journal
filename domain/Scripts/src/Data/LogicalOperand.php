@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Data;
 
-use Domain\Scripts\Enums\ScriptOperandType;
 use Domain\Scripts\Contracts\InstructionRefusalCheck;
 use Domain\Scripts\Dtos\ObjectRead;
 use Domain\Scripts\Enums\LogicOperator;
+use Domain\Scripts\Enums\ScriptOperandType;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 final class LogicalOperand extends ScriptCondition

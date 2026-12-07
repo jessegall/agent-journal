@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Support;
 
 use App\Accounts\Models\Account;
-use App\Agents\Support\EditorInbox;
 use App\Agents\Enums\AccessType;
+use App\Agents\Support\EditorInbox;
 use App\Sessions\Contracts\ProfileSettingsReader;
 use Domain\Chat\Data\ScriptEditorChatData;
 use Illuminate\Contracts\Auth\Access\Gate;

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Commands;
 
+use App\Support\Data\RecordIdentity;
 use Domain\Scripts\Commands\SaveScriptTemplate\SaveScriptTemplateCommand;
 use Domain\Scripts\Data\ScriptSource;
-use App\Support\Data\RecordIdentity;
-use Tests\Support\CommitsHookRecords;
 use Domain\Scripts\Tests\TestCase;
+use Tests\Support\CommitsHookRecords;
 
 abstract class ScriptTemplateTestCase extends TestCase
 {

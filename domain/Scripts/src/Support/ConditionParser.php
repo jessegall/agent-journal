@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support;
 
-use Domain\Scripts\Enums\DiagnosticCode;
+use App\Shell\Attributes\DecodesAnyJson;
+use ArrayIterator;
 use Domain\Scripts\Data\BooleanOperand;
 use Domain\Scripts\Data\LogicalOperand;
 use Domain\Scripts\Data\ScriptCondition;
 use Domain\Scripts\Dtos\ScriptLine;
 use Domain\Scripts\Enums\ComparisonOperator;
+use Domain\Scripts\Enums\DiagnosticCode;
 use Domain\Scripts\Enums\LogicOperator;
 use Domain\Scripts\Exceptions\ScriptSyntaxError;
-use App\Shell\Attributes\DecodesAnyJson;
-use ArrayIterator;
 
 final class ConditionParser
 {

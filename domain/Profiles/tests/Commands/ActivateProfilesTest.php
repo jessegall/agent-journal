@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Access\Exceptions\ProfilePolicyRefused;
+use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Sessions\Support\StartProfileKey;
-use Domain\Profiles\Support\ProfileProposal;
 use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileRevision;
 use Domain\Profiles\Resolvers\ProfileResolver;
+use Domain\Profiles\Support\ProfileProposal;
 use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;

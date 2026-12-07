@@ -6,12 +6,12 @@ namespace Domain\Scripts\Drivers\ScriptTest;
 
 use App\Drivers\Contracts\DriverAdapterRegistry;
 use App\Drivers\Hooks\Dtos\HookPayload;
-use Domain\Scripts\Exceptions\ScriptInputRefused;
-use Domain\Scripts\Data\ScriptScenario;
-use Domain\Scripts\Data\ScriptScenarioStep;
 use App\Support\Files\Contracts\FileService;
 use App\Support\Files\Dtos\FilePath;
 use App\Support\Files\Enums\RootFolder;
+use Domain\Scripts\Data\ScriptScenario;
+use Domain\Scripts\Data\ScriptScenarioStep;
+use Domain\Scripts\Exceptions\ScriptInputRefused;
 
 final readonly class ScriptRecordingStore
 {

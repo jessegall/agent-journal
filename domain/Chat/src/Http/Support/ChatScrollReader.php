@@ -278,7 +278,11 @@ final readonly class ChatScrollReader
 
         $chat = ChatResolver::option($inbox->get())->resolve()->filter($this->isViewersChat(...));
 
-        return $chat->isDefined() ? new ChatScrollSubject($inbox->get(), null) : null;
+        if ($chat->isDefined()) {
+            return new ChatScrollSubject($inbox->get(), null);
+        }
+
+        return null;
     }
 
     private function isViewersChat(Chat $chat): bool

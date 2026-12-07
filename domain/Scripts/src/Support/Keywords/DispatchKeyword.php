@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support\Keywords;
 
-use Domain\Scripts\Enums\DiagnosticCode;
-use Domain\Scripts\Support\CompileContext;
+use App\Shell\Enums\SyntaxForm;
+use App\States\Engine\Dtos\StepOutcome;
 use Domain\Scripts\Contracts\ScriptStatement;
 use Domain\Scripts\Data\Instruction;
 use Domain\Scripts\Dtos\FlowShape;
 use Domain\Scripts\Dtos\ParsedStatement;
 use Domain\Scripts\Dtos\RunContext;
 use Domain\Scripts\Dtos\ScriptKeywordDefinition;
+use Domain\Scripts\Enums\DiagnosticCode;
 use Domain\Scripts\Exceptions\ScriptSyntaxError;
-use App\Shell\Enums\SyntaxForm;
-use App\States\Engine\Dtos\StepOutcome;
+use Domain\Scripts\Support\CompileContext;
 
 final readonly class DispatchKeyword implements ScriptStatement
 {

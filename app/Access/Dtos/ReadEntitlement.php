@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Access\Dtos;
 
 use App\Access\Contracts\Policy;
-use App\Agents\Enums\AccessType;
 use App\Access\Enums\ReadEntitlementType;
+use App\Agents\Enums\AccessType;
 use Closure;
 use Spatie\LaravelData\Dto;
 

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Access\BuiltInAuthorizationCatalogue;
 use App\Access\CommandAdmissionService;
+use App\Access\CommandPermissionQuery;
 use App\Access\Contracts\GrantRegistry;
 use App\Access\Contracts\OperationNameCatalogue as OperationNamesContract;
 use App\Access\Contracts\PolicyCatalogue;
@@ -12,23 +14,20 @@ use App\Access\Contracts\ReadAdmission as ReadAdmissionContract;
 use App\Access\Contracts\ReadEntitlementRegistry;
 use App\Access\Dtos\PolicyDefinition;
 use App\Access\Dtos\ReadEntitlement;
+use App\Access\OperationNameCatalogue;
 use App\Access\ReadAdmission;
 use App\Accounts\Eloquent\AccountOwnerScope;
 use App\Accounts\Models\Account;
 use App\Accounts\Policies\AccountPolicy;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
-use App\Agents\Policies\AgentPolicy;
 use App\Bus\Contracts\CommandAdmission as CommandAdmissionContract;
 use App\Bus\Contracts\CommandPermissionQuery as CommandPermissionResolverContract;
 use App\Http\Pages\Profiles\Contracts\ProfileRuleSource;
 use App\Http\Profiles\UnreadProfileRuleSource;
-use App\Access\BuiltInAuthorizationCatalogue;
-use App\Access\OperationNameCatalogue;
-use App\Access\CommandPermissionQuery;
-use App\Sessions\DefaultAgentProfile;
 use App\Sessions\Contracts\AgentProfileReader;
 use App\Sessions\Contracts\ProfileSettingsReader;
+use App\Sessions\DefaultAgentProfile;
 use App\Sessions\DefaultProfileSettings;
 use App\Support\AgentImage;
 use Illuminate\Container\Container;
@@ -45,6 +44,7 @@ final class StartPolicyServiceProvider extends ServiceProvider
     {
         $this->bindProfileAdmission();
         $this->bindProfileReads();
+
         $this->app->singleton(AgentImage::class, fn () => AgentImage::fromConfig(
             $this->app->make('config')->string('journal.agents.agent_image'),
         ));

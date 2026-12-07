@@ -7,9 +7,9 @@ namespace Domain\Scripts\Http\Controllers\Pages;
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponder;
+use App\Support\Data\RecordIdentity;
 use Domain\Scripts\Commands\RemoveScriptTemplate\RemoveScriptTemplateCommand;
 use Domain\Scripts\Models\ScriptTemplate;
-use App\Support\Data\RecordIdentity;
 use Illuminate\Http\RedirectResponse;
 
 final readonly class RemoveScriptTemplateController

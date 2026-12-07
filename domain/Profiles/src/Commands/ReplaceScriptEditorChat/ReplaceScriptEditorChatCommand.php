@@ -8,9 +8,9 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
-use Domain\Profiles\Policies\ProfilePolicy;
 use App\Sessions\Support\StartProfileKey;
 use App\Support\Data\RecordIdentity;
+use Domain\Profiles\Policies\ProfilePolicy;
 use Domain\Profiles\ProfileCommand;
 
 /**

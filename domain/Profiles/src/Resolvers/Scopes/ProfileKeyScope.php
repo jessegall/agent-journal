@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Profiles\Resolvers\Scopes;
 
 use App\Sessions\Exceptions\ProfileMissing;
-use Domain\Profiles\Models\Profile;
 use App\Sessions\Support\StartProfileKey;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Contracts\RefusingScope;
+use Domain\Profiles\Models\Profile;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
 

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support;
 
-use Domain\Scripts\Enums\DiagnosticCode;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\DispatchOperand;
 use Domain\Scripts\Data\Instruction;
 use Domain\Scripts\Data\ScriptHandler;
+use Domain\Scripts\Enums\DiagnosticCode;
 use Domain\Scripts\Exceptions\ScriptSyntaxError;
 
 final class ScriptGraph

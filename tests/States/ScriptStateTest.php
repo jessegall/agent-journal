@@ -13,6 +13,7 @@ use App\Sessions\Support\StartProfileKey;
 use App\States\ScriptState;
 use App\States\StartPayloads\SessionStart;
 use App\States\StateBuilder;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Fixtures\Profiles\TestProposal;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRecords;
@@ -32,7 +33,7 @@ final class ScriptStateTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return \Tests\Fixtures\Profiles\ProfileFixtureBoot::alongside();
+        return ProfileFixtureBoot::alongside();
     }
 
     public function test_a_hook_and_a_fact_dispatch_commands_as_the_session_agent(): void

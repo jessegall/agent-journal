@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Domain\Profiles\Commands\SaveProfileSettingsDraft;
 
 use App\Bus\Contracts\CommandHandler;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileDraft;
-use Domain\Profiles\Support\ProfileSettingsService;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Profiles\Resolvers\Scopes\ProfileDraftScope;
 use Domain\Profiles\Resolvers\Scopes\ProfileScope;
-use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
+use Domain\Profiles\Support\ProfileSettingsService;
 
 // ----------[ Scopes ]----------
 

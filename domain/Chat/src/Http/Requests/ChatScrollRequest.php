@@ -148,7 +148,11 @@ final class ChatScrollRequest extends FormRequest
     {
         $profile = $this->route('profile');
 
-        return is_string($profile) ? $profile : null;
+        if (is_string($profile)) {
+            return $profile;
+        }
+
+        return null;
     }
 
     public function registration(): int

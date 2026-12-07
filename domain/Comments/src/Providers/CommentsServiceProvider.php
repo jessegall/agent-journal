@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Comments\Providers;
 
 use App\Domains\ScriptClassRegistry;
-use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use App\Support\ProjectCode;
+use Domain\Comments\Commands\PostComment\PostCommentCommand;
 use Domain\Comments\Contracts\CommentRepository as CommentResolverContract;
 use Domain\Comments\Repositories\CommentRepository;
 use Illuminate\Support\ServiceProvider;

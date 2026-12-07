@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use App\Sessions\Support\StartProfileKey;
 use App\Resolvers\Inboxes\InboxResolver;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\RemoveScriptEditorChat\RemoveScriptEditorChatCommand;
 use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
 use Domain\Scripts\Models\ScriptEditorBinding;

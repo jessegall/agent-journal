@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Access\Models;
 
-use App\Actors\ActorReference;
-use App\Mcp\Concerns\Linkable;
 use App\Access\Data\RevokedPatternData;
 use App\Access\Resources\PermissionRevocationResource;
+use App\Actors\ActorReference;
+use App\Mcp\Concerns\Linkable;
 use App\Shell\Data\ShellClassSet;
 use App\Shell\Data\ShellPattern;
 use App\Shell\Data\ShellPatternSet;

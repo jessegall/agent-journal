@@ -5,18 +5,18 @@ declare(strict_types=1);
 namespace Domain\Profiles\Commands\CheckScriptDraft;
 
 use App\Bus\Contracts\CommandHandler;
-use Domain\Profiles\Processes\Readers\ProfileDraftReader;
-use Domain\Profiles\Data\ProfileDraftData;
-use Domain\Profiles\Models\Profile;
-use Domain\Profiles\Models\ProfileDraft;
-use Domain\Profiles\Resolvers\ProfileDraftResolver;
-use Domain\Profiles\Resolvers\ProfileResolver;
-use Domain\Profiles\Resolvers\Scopes\ProfileDraftScope;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
+use Domain\Profiles\Data\ProfileDraftData;
+use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Models\ProfileDraft;
+use Domain\Profiles\Processes\Readers\ProfileDraftReader;
+use Domain\Profiles\Resolvers\ProfileDraftResolver;
+use Domain\Profiles\Resolvers\ProfileResolver;
+use Domain\Profiles\Resolvers\Scopes\ProfileDraftScope;
 
 // ----------[ Scopes ]----------
 

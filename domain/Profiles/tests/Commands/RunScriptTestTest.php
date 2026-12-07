@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use Domain\Scripts\Drivers\ScriptTest\ScriptTestDriver;
 use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\RunScriptTest\RunScriptTestCommand;
+use Domain\Profiles\Tests\TestCase;
 use Domain\Scripts\Data\ScriptScenario;
 use Domain\Scripts\Data\ScriptScenarioResponse;
 use Domain\Scripts\Data\ScriptScenarioStep;
 use Domain\Scripts\Data\ScriptTestReceipt;
 use Domain\Scripts\Data\ScriptTestResult;
+use Domain\Scripts\Drivers\ScriptTest\ScriptTestDriver;
 use Domain\Scripts\Enums\ScriptEffectType;
 use Domain\Scripts\Jobs\AdvanceScriptTest;
 use Domain\Scripts\Models\ScriptTestRun;
@@ -20,7 +21,6 @@ use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\TimeLimits\TimeLimit;
-use Domain\Profiles\Tests\TestCase;
 
 #[TestsCommand(RunScriptTestCommand::class)]
 final class RunScriptTestTest extends TestCase

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Access\Data;
 
+use App\Access\Casts\PolicyNameCast;
 use App\Access\Contracts\Policy;
 use App\Access\StoredPolicyGrant;
-use App\Agents\Enums\AccessType;
-use App\Access\Casts\PolicyNameCast;
 use App\Access\Transformers\PolicyNameTransformer;
+use App\Agents\Enums\AccessType;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Attributes\WithCast;
 use Spatie\LaravelData\Attributes\WithTransformer;

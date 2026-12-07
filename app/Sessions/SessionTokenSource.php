@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Sessions;
 
-use App\Sessions\Support\StartProfileKey;
-use App\Sessions\Support\StartProfilePin;
 use App\Sessions\Contracts\SessionTokenSource as SessionTokenSourceContract;
 use App\Sessions\Exceptions\SessionTokenRefused;
 use App\Sessions\Exceptions\StartSettingMissing;
+use App\Sessions\Support\StartProfileKey;
+use App\Sessions\Support\StartProfilePin;
 use Illuminate\Container\Attributes\Config;
 
 /**

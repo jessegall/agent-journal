@@ -8,13 +8,13 @@ use App\Access\Data\AccessPolicy;
 use App\Access\Data\ResourceRequest;
 use App\Access\Dtos\AccessOperationDeclaration;
 use App\Actors\Contracts\AgentTextRenderer;
+use App\States\Engine\Dtos\StepOutcome;
 use Domain\Scripts\Contracts\ScriptExecution as ScriptExecutionContract;
 use Domain\Scripts\Data\BooleanOperand;
 use Domain\Scripts\Data\NamedCommand;
 use Domain\Scripts\Data\ScriptCondition;
 use Domain\Scripts\Dtos\ObjectRead;
 use Domain\Scripts\Dtos\ScriptContext;
-use App\States\Engine\Dtos\StepOutcome;
 
 /**
  * Takes one step of a profile run: a condition is read through the run's objects, a command waits for the host to

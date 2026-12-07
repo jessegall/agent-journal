@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Rules\Http\Support;
 
 use App\Http\Pages\Profiles\Contracts\ProfileRuleSource;
-use App\Sessions\Support\StartProfileKey;
 use App\Sessions\Data\ProfileRule;
 use App\Sessions\Data\ProfileRuleGroup;
 use App\Sessions\Data\ProfileRuleGroupResult;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Rules\Models\Rule;
 
 /**

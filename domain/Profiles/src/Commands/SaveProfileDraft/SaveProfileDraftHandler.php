@@ -7,19 +7,19 @@ namespace Domain\Profiles\Commands\SaveProfileDraft;
 use App\Actors\ActorReference;
 use App\Actors\Enums\ActorAbility;
 use App\Bus\Contracts\CommandHandler;
-use Domain\Profiles\Exceptions\ProfileDraftRefused;
-use Domain\Profiles\Models\ProfileDraft;
-use Domain\Scripts\Exceptions\ScriptEditorRefused;
-use Domain\Scripts\Models\ScriptEditorBinding;
-use Domain\Profiles\Resolvers\ProfileDraftResolver;
-use Domain\Profiles\Resolvers\Scopes\ProfileDraftScope;
-use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
-use Domain\Scripts\Contracts\ScriptCompilation;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
+use Domain\Profiles\Exceptions\ProfileDraftRefused;
+use Domain\Profiles\Models\ProfileDraft;
+use Domain\Profiles\Resolvers\ProfileDraftResolver;
+use Domain\Profiles\Resolvers\Scopes\ProfileDraftScope;
+use Domain\Scripts\Contracts\ScriptCompilation;
+use Domain\Scripts\Exceptions\ScriptEditorRefused;
+use Domain\Scripts\Models\ScriptEditorBinding;
+use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
 
 // ----------[ Scopes ]----------
 

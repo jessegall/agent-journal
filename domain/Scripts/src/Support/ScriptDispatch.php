@@ -5,24 +5,24 @@ declare(strict_types=1);
 namespace Domain\Scripts\Support;
 
 use App\Bus\Contracts\Command;
-use Domain\Scripts\Enums\DiagnosticCode;
-use Domain\Scripts\Data\DispatchArgument;
-use Domain\Scripts\Data\DispatchOperand;
-use Domain\Scripts\Data\ScriptRange;
-use Domain\Scripts\Dtos\ScriptLine;
-use Domain\Scripts\Dtos\ScriptLiteral;
-use Domain\Scripts\Exceptions\ScriptSyntaxError;
+use App\Domains\ScriptCatalogue;
 use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Reflection\DeclaredType;
 use App\Support\Reflection\ReflectedParameter;
 use App\Support\Reflection\Reflector;
 use BackedEnum;
+use Domain\Scripts\Data\DispatchArgument;
+use Domain\Scripts\Data\DispatchOperand;
+use Domain\Scripts\Data\ScriptRange;
+use Domain\Scripts\Dtos\ScriptLine;
+use Domain\Scripts\Dtos\ScriptLiteral;
+use Domain\Scripts\Enums\DiagnosticCode;
+use Domain\Scripts\Exceptions\ScriptSyntaxError;
 use PhpOption\Option;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Dto;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
 use Throwable;
-use App\Domains\ScriptCatalogue;
 
 final readonly class ScriptDispatch
 {

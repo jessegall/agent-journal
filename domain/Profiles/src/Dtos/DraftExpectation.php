@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Dtos;
 
-use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use App\Sessions\Support\StartProfileKey;
+use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use PhpOption\Option;
 use Spatie\LaravelData\Dto;
 

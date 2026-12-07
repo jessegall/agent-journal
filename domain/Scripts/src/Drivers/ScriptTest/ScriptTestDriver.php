@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Drivers\ScriptTest;
 
 use App\Access\Data\AccessPolicy;
+use App\Access\Data\SessionAuthorization;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Agents\Contracts\HookInput;
 use App\Agents\Dtos\AgentText;
@@ -16,7 +17,13 @@ use App\Drivers\Hooks\DriverReply;
 use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Drivers\Hooks\GuardedFileCheck;
 use App\Drivers\Hooks\NativeHookObservation;
-use App\Access\Data\SessionAuthorization;
+use App\States\AgentStack;
+use App\States\Contracts\FrameFactory;
+use App\States\Data\StackTarget;
+use App\States\Decisions\StateReplyDecision;
+use App\States\HookReply;
+use App\Support\Inputs\Data\HookIdentity;
+use Closure;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptScenarioStep;
 use Domain\Scripts\Data\ScriptTestReceipt;
@@ -28,13 +35,6 @@ use Domain\Scripts\Support\Rehearsal\ScriptRehearsal;
 use Domain\Scripts\Support\Rehearsal\ScriptStopRehearsal;
 use Domain\Scripts\Support\Rehearsal\ScriptTrace;
 use Domain\Scripts\Support\ScriptMomentExecution;
-use App\States\AgentStack;
-use App\States\Contracts\FrameFactory;
-use App\States\Data\StackTarget;
-use App\States\Decisions\StateReplyDecision;
-use App\States\HookReply;
-use App\Support\Inputs\Data\HookIdentity;
-use Closure;
 
 final readonly class ScriptTestDriver implements HookResponder
 {

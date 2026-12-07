@@ -6,10 +6,10 @@ namespace Domain\Profiles\Http\Controllers\Pages;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use Domain\Profiles\Http\Requests\Scripts\SaveScriptRevisionRequest;
 use App\Http\Responses\PageActionResponder;
-use Domain\Profiles\Commands\SaveScriptRevision\SaveScriptRevisionCommand;
 use App\Sessions\Support\StartProfileKey;
+use Domain\Profiles\Commands\SaveScriptRevision\SaveScriptRevisionCommand;
+use Domain\Profiles\Http\Requests\Scripts\SaveScriptRevisionRequest;
 use Illuminate\Http\RedirectResponse;
 
 final readonly class SaveScriptRevisionPageController

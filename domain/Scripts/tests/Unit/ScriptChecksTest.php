@@ -6,6 +6,7 @@ namespace Domain\Scripts\Tests\Unit;
 
 use App\Actors\ActorReference;
 use App\Domains\Contracts\DomainAvailability;
+use App\Domains\ScriptCatalogue;
 use App\Messages\Events\MessageDeliveryChanged;
 use App\Messages\Events\MessageRead;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
@@ -15,12 +16,11 @@ use Domain\Scripts\Data\ScriptScenarioStep;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Data\TextOperand;
 use Domain\Scripts\Support\Rehearsal\ScriptEventFactory;
-use App\Domains\ScriptCatalogue;
 use Domain\Scripts\Support\ScriptKeywordRegistry;
 use Domain\Scripts\Support\ScriptMomentExecution;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Domain\Scripts\Tests\Fixtures\ExampleScriptKeyword;
 use Domain\Scripts\Tests\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class ScriptChecksTest extends TestCase
 {

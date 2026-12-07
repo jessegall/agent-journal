@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support;
 
-use Domain\Scripts\Enums\DiagnosticCode;
 use Domain\Scripts\Contracts\InstructionRefusalCheck;
 use Domain\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use Domain\Scripts\Contracts\ScriptCompilation as ScriptCompilationContract;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptSource;
+use Domain\Scripts\Enums\DiagnosticCode;
 use Domain\Scripts\Exceptions\InvalidScript;
 use Domain\Scripts\Exceptions\ScriptSyntaxError;
 
@@ -44,5 +44,4 @@ final readonly class ScriptCompilation implements ScriptCompilationContract
 
         return $compiled;
     }
-
 }

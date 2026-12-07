@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Data;
 
-use Domain\Profiles\Enums\ProfileChangeType;
 use App\Sessions\Support\StartProfileKey;
+use Domain\Profiles\Enums\ProfileChangeType;
 use Spatie\LaravelData\Data;
 
 /**

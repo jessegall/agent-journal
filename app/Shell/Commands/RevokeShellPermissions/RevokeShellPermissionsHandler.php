@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\RevokeShellPermissions;
 
-use App\Bus\Contracts\CommandHandler;
 use App\Access\Models\PermissionRevocation;
+use App\Bus\Contracts\CommandHandler;
 use App\Shell\Data\ShellClassSet;
 use App\Shell\Data\ShellPatternSet;
 

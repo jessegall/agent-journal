@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Data;
 
+use App\Access\Data\PolicyGrant;
 use App\Http\Pages\ListPage\Data\FormData;
+use App\Sessions\Data\ProfileDriverChoice;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use App\Access\Data\PolicyGrant;
-use App\Sessions\Data\ProfileDriverChoice;
 
 #[TypeScript]
 final class ProfileSettingsEditorData extends Data

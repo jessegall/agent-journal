@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace App\Sessions;
 
-use App\Access\Contracts\PolicyCatalogue;
 use App\Access\BuiltInAuthorizationCatalogue;
+use App\Access\Contracts\PolicyCatalogue;
+use App\Agents\Resources\ProfileResource;
+use App\Sessions\Contracts\AgentProfileReader;
+use App\Sessions\Data\ExecutionPolicy;
 use App\Sessions\Data\ProfileBase;
 use App\Sessions\Data\ProfileProvenance;
 use App\Sessions\Data\ProfileSnapshot;
 use App\Sessions\Data\ProfileStartPolicy;
+use App\Sessions\Data\StopConditionList;
 use App\Sessions\Dtos\ProfileContent;
 use App\Sessions\Exceptions\ProfileMissing;
 use App\Sessions\Support\StartProfileKey;
-use App\Agents\Resources\ProfileResource;
-use App\Sessions\Contracts\AgentProfileReader;
-use App\Sessions\Data\ExecutionPolicy;
-use App\Sessions\Data\StopConditionList;
 use Illuminate\Support\Collection;
 
 /** The built-in main agent can start even when no stored profiles are available. */

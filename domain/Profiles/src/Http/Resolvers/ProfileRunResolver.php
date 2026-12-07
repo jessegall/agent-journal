@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Resolvers;
 
-use Domain\Profiles\Models\ProfileRun;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
+use Domain\Profiles\Models\ProfileRun;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 

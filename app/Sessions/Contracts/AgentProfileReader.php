@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Sessions\Contracts;
 
+use App\Agents\Resources\ProfileResource;
 use App\Sessions\Data\ProfileSnapshot;
 use App\Sessions\Exceptions\ProfileMissing;
-use App\Sessions\Support\StartProfileKey;
-use App\Agents\Resources\ProfileResource;
-use Illuminate\Support\Collection;
 use App\Sessions\Exceptions\ProfileRetired;
+use App\Sessions\Support\StartProfileKey;
+use Illuminate\Support\Collection;
 
 /**
  * Gives an agent the configuration of its selected start profile, current or pinned to a saved revision.

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Dtos;
 
-use Domain\Profiles\Support\BaseOverride;
 use App\Sessions\Data\ProfileBase;
 use App\Sessions\Support\StartProfileKey;
+use Domain\Profiles\Support\BaseOverride;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Dto;

@@ -13,10 +13,9 @@ use App\Projects\Data\ConfirmedProjectExport;
 use App\Projects\Dtos\ProjectExport;
 use App\Projects\Enums\ProjectExportAttemptStatus;
 use App\Projects\Exceptions\ProjectFolderRefused;
-use App\Projects\Models\HostMachineFolder;
-use App\Projects\Models\Project;
-use App\Projects\Models\ProjectExportAttempt;
 use App\Projects\Project\ProjectExportCatalogue;
+use App\Resolvers\Projects\ProjectExportAttemptResolver;
+use App\Resolvers\Projects\ProjectResolver;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -52,7 +51,7 @@ final class ConfirmProjectExportAttemptTest extends TestCase
         $this->assertContains(['my-shop-2', $folder], $waiting);
         $this->assertSame(
             ProjectExportAttemptStatus::Confirmed,
-            ProjectExportAttempt::query()->acrossActors()->findOrFail($attemptId)->status,
+            ProjectExportAttemptResolver::one($attemptId)->resolve()->status,
         );
     }
 
@@ -60,11 +59,13 @@ final class ConfirmProjectExportAttemptTest extends TestCase
     {
         $attemptId = $this->reported('/Users/lee/tunler', 'lees-mac');
 
-        $project = $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attemptId))->get();
-        $folder = HostMachineFolder::query()->acrossActors()->sole();
-        $this->assertEquals(ConfirmedProjectExport::linked($folder->project_id), $project);
+        $confirmation = $this->journal->asOwner(new ConfirmProjectExportAttemptCommand($attemptId))->get();
+        $this->assertNotNull($confirmation->projectId);
+        $project = ProjectResolver::one($confirmation->projectId)->resolve();
+        $folder = $project->linkedFolder()->sole();
+        $this->assertEquals(ConfirmedProjectExport::linked($folder->project_id), $confirmation);
         $this->assertSame(['lees-mac', '/Users/lee/tunler'], [$folder->host_machine_name, $folder->path]);
-        $this->assertSame('tunler', Project::query()->findOrFail($folder->project_id)->label);
+        $this->assertSame('tunler', $project->label);
         $waiting = $this->app->make(ProjectExportCatalogue::class)->waiting();
         $this->assertNotContains('/Users/lee/tunler', array_column($waiting, 'hostPath'));
     }

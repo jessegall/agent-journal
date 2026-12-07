@@ -6,23 +6,23 @@ namespace Domain\Profiles\Commands\ApplyProfileSettings;
 
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
+use App\Sessions\Support\StartProfileKey;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
 use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
+use Domain\Profiles\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use Domain\Profiles\Data\ProfileActivation;
 use Domain\Profiles\Data\ProfileSettingsData;
 use Domain\Profiles\Data\ProfileSkillChange;
 use Domain\Profiles\Dtos\ProfileSettingsAmendment;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileDraft;
-use App\Sessions\Support\StartProfileKey;
-use Domain\Profiles\Support\ProfileProposal;
-use Domain\Profiles\Support\ProfileSettingsService;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Domain\Profiles\Resolvers\Scopes\ProfileDraftScope;
 use Domain\Profiles\Resolvers\Scopes\ProfileScope;
-use Domain\Profiles\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
-use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Scoped;
+use Domain\Profiles\Support\ProfileProposal;
+use Domain\Profiles\Support\ProfileSettingsService;
 use Generator;
 
 // ----------[ Scopes ]----------

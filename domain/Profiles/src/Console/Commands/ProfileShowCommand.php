@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Console\Commands;
 
+use App\Sessions\Support\StartProfileKey;
+use App\Skills\Enums\SkillAccess;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileRevision;
-use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Resolvers\ProfileResolver;
-use App\Skills\Enums\SkillAccess;
 use Illuminate\Console\Command;
 
 /**

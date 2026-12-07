@@ -6,8 +6,8 @@ namespace App\Sessions\Commands\StopRevokedSessions;
 
 use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Enums\CommandEntry;
-use App\Sessions\Support\StartProfileKey;
 use App\Sessions\SessionCommand;
+use App\Sessions\Support\StartProfileKey;
 
 /**
  * The journal stops every running session started from a profile revision that was retired: each records its

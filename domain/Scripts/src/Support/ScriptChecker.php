@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support;
 
-use Domain\Scripts\Enums\DiagnosticCode;
+use App\Domains\ScriptCatalogue;
 use Domain\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use Domain\Scripts\Data\ScriptRange;
 use Domain\Scripts\Data\ScriptSource;
@@ -12,8 +12,8 @@ use Domain\Scripts\Dtos\ObjectDefinition;
 use Domain\Scripts\Dtos\RegisteredKeyword;
 use Domain\Scripts\Dtos\ScriptCheck;
 use Domain\Scripts\Dtos\ScriptLine;
+use Domain\Scripts\Enums\DiagnosticCode;
 use Domain\Scripts\Exceptions\ScriptSyntaxError;
-use App\Domains\ScriptCatalogue;
 
 final readonly class ScriptChecker implements ScriptCheckerContract
 {

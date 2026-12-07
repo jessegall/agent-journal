@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Scripts\Data;
 
 use App\Agents\Enums\AccessType;
+use Domain\Scripts\Contracts\InstructionRefusalCheck;
 use Domain\Scripts\Enums\CommandFolder;
 use Domain\Scripts\Enums\ScriptOperandType;
 use Domain\Scripts\Exceptions\ScriptInputRefused;
-use Domain\Scripts\Contracts\InstructionRefusalCheck;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 #[TypeScript]

@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Providers;
 
-use App\Domains\ScriptClassRegistry;
-use Domain\Chat\Events\DockChanged;
 use App\Access\Contracts\GrantRegistry;
 use App\Access\Contracts\ReadEntitlementRegistry;
 use App\Access\Dtos\ReadEntitlement;
 use App\Agents\Enums\AccessType;
 use App\Agents\Models\AgentRestart;
 use App\Bus\FactCodecRegistry;
+use App\Domains\ScriptClassRegistry;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Home\HomeSourceRegistry;
 use App\Http\Layouts\Agents\AgentShowPageLayout;
@@ -30,6 +29,7 @@ use Domain\Chat\Contracts\Docking\DestinationGate as DestinationGateContract;
 use Domain\Chat\Contracts\Docking\DockRegistry as DockRegistrationContract;
 use Domain\Chat\Contracts\Docking\FallbackDockFinder as FallbackDockFinderContract;
 use Domain\Chat\Dtos\DockedOutput;
+use Domain\Chat\Events\DockChanged;
 use Domain\Chat\Http\ChatPanelReader;
 use Domain\Chat\Http\Layouts\Agents\AgentSheetPageLayout;
 use Domain\Chat\Http\Pages\Agents\AgentChatsPage;

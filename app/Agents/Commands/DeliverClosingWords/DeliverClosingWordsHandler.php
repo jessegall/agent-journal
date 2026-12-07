@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Agents\Commands\DeliverClosingWords;
 
 use App\Agents\Contracts\EditorInboxReader;
-use App\Agents\Support\ClosingWordsReply;
 use App\Agents\Dtos\TaggedReply;
 use App\Agents\Models\Agent;
+use App\Agents\Support\ClosingWordsReply;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Results\AfterCommit;
@@ -21,7 +21,9 @@ use Generator;
 #[Atomic]
 final readonly class DeliverClosingWordsHandler implements CommandHandler
 {
-    /** @param AgentResolver<Agent> $agent */
+    /**
+     * @param  AgentResolver<Agent>  $agent
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------

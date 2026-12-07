@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\States;
 
 use App\Agents\Events\StateTypesRequested;
-use App\States\ScriptState;
 use App\Sessions\States\ProfileState;
 use App\States\Attributes\StateType;
 use App\States\Contracts\StateTypeCatalogue as StateTypeCatalogueContract;

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Support;
 
+use App\Domains\ScriptCatalogue;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptHandler;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Data\TriggerPolicy;
 use Domain\Scripts\Dtos\ParsedHandler;
-use App\Domains\ScriptCatalogue;
 
 final readonly class ScriptCompiler
 {

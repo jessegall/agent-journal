@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Controllers;
 
+use App\Http\Controllers\JournalController;
 use Domain\Profiles\Http\Pages\Profiles\ProfileShowPage;
 use Domain\Profiles\Http\Pages\Profiles\ProfilesIndexPage;
 use Inertia\Response;
-use App\Http\Controllers\JournalController;
 
 /**
  * The Profiles pages: the list on its own address, and one profile read beside it at its own.

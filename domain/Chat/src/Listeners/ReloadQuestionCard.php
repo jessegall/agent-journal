@@ -14,8 +14,6 @@ use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Questions\Events\QuestionAnswered;
 use PhpOption\Option;
 
-// ----------[ Attributes ]----------
-
 #[InCommandTransaction]
 
 /**

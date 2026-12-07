@@ -77,16 +77,6 @@ abstract class JournalModel extends Model implements EventSource, Identifiable, 
      */
     abstract public function asResource(): Resource;
 
-    // ----------[ Asserts ]----------
-
-    /** @param class-string<Model> $model */
-    protected function assertRelatedRecord(string $relation, string $model): void
-    {
-        if ($this->getRelationValue($relation) === null) {
-            throw new ModelNotFoundException()->setModel($model);
-        }
-    }
-
     // ----------[ Accessors ]----------
 
     /** @return Attribute<RecordMetadata, never> */
@@ -97,6 +87,16 @@ abstract class JournalModel extends Model implements EventSource, Identifiable, 
             $this->timeAt($this->getCreatedAtColumn()),
             $this->timeAt($this->getUpdatedAtColumn()),
         ));
+    }
+
+    // ----------[ Asserts ]----------
+
+    /** @param class-string<Model> $model */
+    protected function assertRelatedRecord(string $relation, string $model): void
+    {
+        if ($this->getRelationValue($relation) === null) {
+            throw new ModelNotFoundException()->setModel($model);
+        }
     }
 
     // ----------[ Internals ]----------

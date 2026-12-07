@@ -148,7 +148,11 @@ final readonly class CommandAuthorizer
     {
         $argument = $authorize->argument;
 
-        return $argument === null ? [] : [$command->{$argument}];
+        if ($argument === null) {
+            return [];
+        }
+
+        return [$command->{$argument}];
     }
 
     /**

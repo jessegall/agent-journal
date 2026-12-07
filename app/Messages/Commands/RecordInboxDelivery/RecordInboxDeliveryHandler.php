@@ -35,6 +35,7 @@ final readonly class RecordInboxDeliveryHandler implements CommandHandler
     public function handle(RecordInboxDeliveryCommand $command): void
     {
         $inbox = $this->inbox->resolve();
+
         $page = $inbox->unreadMessagesAmong($command->reader, $command->messageIds);
         $at = $this->clock->now();
 

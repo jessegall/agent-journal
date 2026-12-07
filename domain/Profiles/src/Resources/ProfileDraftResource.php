@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Resources;
 
-use Domain\Profiles\Data\ProfileSettingsData;
 use App\Sessions\Support\StartProfileKey;
 use Carbon\CarbonImmutable;
+use Domain\Profiles\Data\ProfileSettingsData;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Resource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

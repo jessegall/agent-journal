@@ -16,10 +16,8 @@ use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\ResultReceipt;
 use App\Processes\Models\SegmentRun;
-use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Processes\ReaderRevisionResolver;
 use App\Shell\ActiveRuleSet;
-use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -32,11 +30,6 @@ use PhpOption\Some;
 final readonly class SegmentAssessor
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ProcessRunResolver $run,
 
         // ----------[ Dependencies ]----------
 
@@ -78,7 +71,7 @@ final readonly class SegmentAssessor
         $replayed = $this->replays->replay($pair->reader, $pair->contract, $segment);
         $this->rewindReader($segment, $pair, $replayed->consumed);
         $validation = $this->validator->validate($segment, $replayed->result, $replayed->consumed, $pair->contract);
-        $run = $this->run->forAnyoneWithId($segment->process_run_id)->one()->resolve();
+        $run = $segment->run;
         $result = $this->newAssessment($run, $segment, $pair, $replayed, $validation);
 
         return $this->publishAssessment($run, $segment, $result, $validation);

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Agents;
 
-use App\Agents\Contracts\EditorInboxReader;
 use App\Actors\ActorReference;
-use App\Agents\Support\ClosingWordsAdmission;
+use App\Agents\Contracts\EditorInboxReader;
 use App\Agents\Dtos\AgentText;
-use App\Messages\Models\Message;
-use App\Agents\Support\EditorInbox;
 use App\Agents\Models\Agent;
+use App\Agents\Support\ClosingWordsAdmission;
+use App\Agents\Support\EditorInbox;
+use App\Messages\Models\Message;
 use Closure;
 
 /** Uses no inbox when script editing is unavailable. */

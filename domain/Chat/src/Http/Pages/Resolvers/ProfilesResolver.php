@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages\Resolvers;
 
-use App\Http\Pages\PageDataResolver;
 use App\Agents\Resources\ProfileResource;
+use App\Http\Pages\PageDataResolver;
 use App\Sessions\Contracts\AgentProfileReader;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Collection;

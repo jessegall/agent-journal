@@ -6,10 +6,10 @@ namespace Domain\Profiles\Http\Controllers\Pages;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
-use Domain\Profiles\Http\Requests\SaveProfileSettingsRequest;
 use App\Http\Responses\PageActionResponder;
-use Domain\Profiles\Commands\SaveProfileSettingsDraft\SaveProfileSettingsDraftCommand;
 use App\Sessions\Support\StartProfileKey;
+use Domain\Profiles\Commands\SaveProfileSettingsDraft\SaveProfileSettingsDraftCommand;
+use Domain\Profiles\Http\Requests\SaveProfileSettingsRequest;
 use Illuminate\Http\RedirectResponse;
 
 final readonly class SaveProfileSettingsController

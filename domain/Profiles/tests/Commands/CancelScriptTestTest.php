@@ -7,6 +7,7 @@ namespace Domain\Profiles\Tests\Commands;
 use App\Sessions\Support\StartProfileKey;
 use Domain\Profiles\Commands\CancelScriptTest\CancelScriptTestCommand;
 use Domain\Profiles\Commands\RunScriptTest\RunScriptTestCommand;
+use Domain\Profiles\Tests\TestCase;
 use Domain\Scripts\Data\ScriptScenario;
 use Domain\Scripts\Data\ScriptScenarioStep;
 use Domain\Scripts\Jobs\AdvanceScriptTest;
@@ -14,7 +15,6 @@ use Domain\Scripts\Models\ScriptTestRun;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
-use Domain\Profiles\Tests\TestCase;
 
 #[TestsCommand(CancelScriptTestCommand::class)]
 final class CancelScriptTestTest extends TestCase

@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Data;
 
-use Domain\Scripts\Data\Flows\FlowGraphData;
 use App\Sessions\Support\StartProfileKey;
+use Domain\Scripts\Data\Flows\FlowGraphData;
 use Domain\Scripts\Data\NamedCommand;
+use Domain\Scripts\Data\ScriptDiagnostic;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Dtos\ScriptCheck;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
-use Domain\Scripts\Data\ScriptDiagnostic;
 
 /**
  * A profile's shared draft as every editor reads it: its revision, its script text and command definitions, and what

@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Domain\Scripts\Tests\Commands;
 
 use App\Bus\Enums\CommandEntry;
+use App\Sessions\Support\StartProfileKey;
 use Domain\Scripts\Commands\StopIdleScriptEditor\StopIdleScriptEditorCommand;
 use Domain\Scripts\Models\ScriptEditorBinding;
-use App\Sessions\Support\StartProfileKey;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -21,7 +22,7 @@ final class StopIdleScriptEditorTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return \Tests\Fixtures\Profiles\ProfileFixtureBoot::alongside();
+        return ProfileFixtureBoot::alongside();
     }
 
     public function test_a_stale_timer_does_not_stop_the_current_dock_entry(): void

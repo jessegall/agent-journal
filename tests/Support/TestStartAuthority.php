@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use App\Access\BuiltInAuthorizationCatalogue;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Dtos\PolicyDefinition;
 use App\Access\Dtos\StartProfileAuthority;
+use App\Agents\Enums\ModelTier;
 use App\Agents\Models\Agent;
-use App\Access\BuiltInAuthorizationCatalogue;
+use App\Sessions\Contracts\AgentProfileReader;
 use App\Sessions\Data\ProfileBase;
 use App\Sessions\Data\ProfileSnapshot;
-use App\Agents\Enums\ModelTier;
-use App\Sessions\Contracts\AgentProfileReader;
 use Illuminate\Container\Container;
 use Tests\Fixtures\Profiles\TestStartPolicy;
 

@@ -25,14 +25,14 @@ use PhpOption\Option;
 final readonly class ReassessSegmentOutputHandler implements CommandHandler
 {
     /**
-     * @param  SegmentRunResolver<SegmentRun>  $segmentRun
+     * @param  SegmentRunResolver<SegmentRun>  $run
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Bind, Lock, Load('run')]
-        private SegmentRunResolver $segmentRun,
+        #[Bind('segmentRunId'), Lock, Load('run')]
+        private SegmentRunResolver $run,
 
         // ----------[ Dependencies ]----------
 
@@ -47,7 +47,8 @@ final readonly class ReassessSegmentOutputHandler implements CommandHandler
      */
     public function handle(ReassessSegmentOutputCommand $command): Option
     {
-        $segment = $this->segmentRun->resolve();
+        $segment = $this->run->resolve();
+
         $this->assertReplayable($segment);
 
         $pairs = $this->assessments->pairOf($segment);
