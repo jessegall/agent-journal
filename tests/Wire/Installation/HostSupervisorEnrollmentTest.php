@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Wire\Installation;
 
 use Illuminate\Support\Facades\File;
+use Symfony\Component\Process\Exception\ProcessTimedOutException;
 use Tests\Support\Entries\Attributes\OverTheWire;
 use Tests\Support\Installation\MockHostEnrollment;
 use Tests\Support\Installation\MockHostSupervisor;
@@ -248,11 +249,81 @@ final class HostSupervisorEnrollmentTest extends TestCase
             $this->assertSame("denied\n", File::get($instance.'/state/credentials-admission'));
             $this->assertFileExists($instance.'/state/heartbeat');
         } finally {
-            $pid = $this->installation->docker->folder.'/systemd-run-pid';
+            $this->stopMockSupervisor();
+        }
+    }
 
-            if (File::exists($pid)) {
-                posix_kill((int) File::get($pid), SIGTERM);
+    public function test_install_provisions_a_fresh_owner_only_after_a_healthy_release(): void
+    {
+        $this->infrastructure();
+        File::deleteDirectory($this->enrollment->installation);
+        $this->enrollment->useSystemd();
+        $this->enrollment->reviewRuntime();
+        $statusFolder = $this->host->home.'/installation-status';
+        File::makeDirectory($statusFolder, 0700);
+        $this->enrollment->publishStatusIn($statusFolder);
+        $this->enrollment->runtimeServices(['postgres', 'redis', 'agent-docker', 'app', 'web']);
+        $commit = str_repeat('b', 40);
+        $app = str_repeat('4', 64);
+        $web = str_repeat('5', 64);
+        $this->host->setMockFile('release-tip', $commit);
+        $this->host->setMockFile('release-fetched', $commit);
+        $this->host->setMockFile('release-tree', "100644 blob {$commit}\tapp/Version.php\n");
+        $this->host->setMockFile('git-blob-'.$commit, '<?php');
+        $this->host->setMockFile('service-app-new-id', $app);
+        $this->host->setMockFile('container-'.$app.'-spec', 'app-spec');
+        $this->host->setMockFile('container-'.$app.'-status', 'healthy');
+        $this->host->setMockFile('container-'.$app.'-image', 'sha256:'.str_repeat('0', 64));
+        $this->host->setMockFile('service-web-new-id', $web);
+        $this->host->setMockFile('container-'.$web.'-spec', 'web-spec');
+        $this->host->setMockFile('container-'.$web.'-status', 'healthy');
+        $this->host->setMockFile('container-'.$web.'-image', 'sha256:'.str_repeat('0', 64));
+        $this->host->setMockFile('systemd-enrollment-registry', $this->enrollment->registry);
+
+        try {
+            $password = 'synthetic owner password';
+            $install = $this->enrollment->freshInstall($password);
+            $install->setTimeout(15);
+
+            try {
+                $install->run();
+            } catch (ProcessTimedOutException $timedOut) {
+                $folder = $this->installation->docker->folder;
+                $logs = array_filter([$folder.'/systemd-run.log', $folder.'/git-calls.log', $folder.'/calls.log'], File::exists(...));
+                $trace = array_map(fn (string $file) => File::get($file), $logs);
+                self::fail($timedOut->getMessage()."\n".implode("\n", $trace));
             }
+
+            $status = $install->getOutput().$install->getErrorOutput();
+            $this->assertTrue($install->isSuccessful(), $status);
+            $reservation = File::directories($this->enrollment->registry)[0];
+            $instance = $this->enrollment->instance($reservation);
+            $this->assertSame($commit."\n", File::get($instance.'/state/healthy'));
+            $published = File::json($statusFolder.'/update.json');
+            $this->assertSame($commit, $published['commit']);
+            $this->assertSame('done', $published['step']);
+            $calls = $this->installation->docker->calls();
+            $healthCheck = array_find_key($calls, fn (string $call) => str_contains($call, '54700/login'));
+            $provisioning = array_find_key($calls, fn (string $call) => str_contains($call, 'access:owner-provision'));
+            $this->assertNotNull($healthCheck);
+            $this->assertNotNull($provisioning);
+            $this->assertGreaterThan($healthCheck, $provisioning);
+            $this->assertSame($commit."\n", File::get($instance.'/state/owner-provisioned'));
+            $this->assertSame($password."\n", File::get($this->installation->docker->folder.'/owner-provisioning-input'));
+            $this->assertStringNotContainsString($password, $status);
+            $this->assertStringNotContainsString($password, implode("\n", $this->installation->docker->calls()));
+            $this->assertSame("denied\n", File::get($instance.'/state/session-admission'));
+        } finally {
+            $this->stopMockSupervisor();
+        }
+    }
+
+    private function stopMockSupervisor(): void
+    {
+        $pid = $this->installation->docker->folder.'/systemd-run-pid';
+
+        if (File::exists($pid)) {
+            posix_kill((int) File::get($pid), SIGTERM);
         }
     }
 

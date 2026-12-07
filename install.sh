@@ -4,7 +4,8 @@ set -eu
 
 main() {
     local folder branch repository email owner_name journal_name system_bridge password private answers
-    local request installer enrollment reservation control generation instance
+    local request installer enrollment reservation control generation instance policy settings url
+    umask 077
     branch=${JOURNAL_BRANCH:-version-6}
     repository=${JOURNAL_REPOSITORY:-https://github.com/jessegall/agent-journal}
 
@@ -17,16 +18,19 @@ main() {
         return
     fi
     [ "$enrollment" = fresh ] || fail "Could not identify the installation."
+    policy=$(cat "$request/policy")
+    settings=$policy/runtime.env
     private=$(make_private_folder)
     trap "rm -rf -- '$private'" EXIT
     trap 'exit 130' INT
     trap 'exit 143' TERM
     trap 'exit 129' HUP
     download_branch "$repository" "$branch" "$private/branch.tar.gz"
-    journal_name=${JOURNAL_NAME:-Journal}
+    journal_name=${JOURNAL_NAME:-$(read_install_setting "$settings" JOURNAL_NAME Journal)}
     owner_name=${JOURNAL_OWNER_NAME:-$(id -un)}
-    email=${JOURNAL_OWNER_EMAIL:-owner@journal.local}
-    system_bridge=${JOURNAL_SYSTEM_BRIDGE:-off}
+    email=${JOURNAL_OWNER_EMAIL:-$(read_install_setting "$settings" JOURNAL_OWNER_EMAIL owner@journal.local)}
+    system_bridge=${JOURNAL_SYSTEM_BRIDGE:-$(read_install_setting "$settings" JOURNAL_SYSTEM_BRIDGE off)}
+    url=$(read_install_setting "$settings" APP_URL http://127.0.0.1:54700)
     if can_show_menu; then
         prepare_install_menu "$private"
         JOURNAL_BUNDLE=$private/menu/resources/terminal
@@ -40,6 +44,7 @@ main() {
         system_bridge=$(menu_value "$answers" systemBridge)
     fi
     check_choices "$journal_name" "$owner_name" "$email" "$system_bridge"
+    verify_install_choices "$settings" "$journal_name" "$email" "$system_bridge"
     password=$(read_owner_password)
     prepare_checkout "$private/branch.tar.gz" "$folder"
     reservation=$(sh "$installer" activate "$request")
@@ -47,9 +52,9 @@ main() {
     generation=$(cat "$instance/active")
     control=$instance/policy/$generation/control.sh
     "$control" wait "$reservation"
-    printf '%s\n' "$password" | "$control" provision-owner "$reservation" "$owner_name"
+    provision_owner "$control" "$reservation" "$password" "$owner_name"
     (cd "$folder" && start_github_cli "$folder")
-    print_sign_in "${APP_URL:-http://127.0.0.1:54700}" "$email"
+    print_sign_in "$url" "$email"
 }
 
 # The local runner receives only the short-lived handover code when the owner asks to connect.
@@ -67,6 +72,19 @@ inspect_host() {
     case "$installer" in /*/install-host.sh) ;; *) return 64 ;; esac
     [ -f "$installer" ] && [ ! -L "$installer" ] || return 64
     sh "$installer" inspect "$request"
+}
+
+read_install_setting() {
+    local setting
+    setting=$(sed -n "s/^$2=//p" "$1" | awk 'END { print }') || return
+    printf '%s\n' "${setting:-$3}"
+}
+
+verify_install_choices() {
+    [ "$2" = "$(read_install_setting "$1" JOURNAL_NAME Journal)" ] &&
+        [ "$3" = "$(read_install_setting "$1" JOURNAL_OWNER_EMAIL owner@journal.local)" ] &&
+        [ "$4" = "$(read_install_setting "$1" JOURNAL_SYSTEM_BRIDGE off)" ] ||
+        fail "Review the runtime policy with these installation choices before enrolling."
 }
 
 prepare_checkout() {
@@ -91,8 +109,9 @@ download_branch() {
 
 # The branch's files only, never a git checkout, as the updater keeps them; the installer's own files stay out.
 unpack_branch() {
-    mkdir -p "$2"
+    mkdir -m 700 "$2"
     tar -xzf "$1" --strip-components=1 --exclude='*/installer' --exclude='*/installer/*' -C "$2"
+    chmod 700 "$2"
 }
 
 # The menu shows when a person sits at a terminal; a headless install names its choices in the environment.
@@ -169,6 +188,10 @@ ask_password() {
 
 require_password() {
     [ "${#1}" -ge 8 ] || fail "The owner password needs at least 8 characters."
+}
+
+provision_owner() {
+    printf '%s\n' "$3" | "$1" provision-owner "$2" "$4"
 }
 
 print_sign_in() {

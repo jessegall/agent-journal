@@ -28,6 +28,12 @@ final readonly class MockHostSupervisor
         $this->configureMocks($instance);
     }
 
+    /** @return array<string, string> */
+    public function dockerEnvironment(): array
+    {
+        return $this->docker->environment();
+    }
+
     public function register(string $initSystem): Process
     {
         $run = $this->command('register.sh', $initSystem);
@@ -81,6 +87,15 @@ final readonly class MockHostSupervisor
         foreach ($services as $service => $specification) {
             $this->writePrivate($state.'/services/'.$service, $specification);
         }
+    }
+
+    public function observeIn(string $folder): void
+    {
+        $this->writePrivate($this->instance().'/status-folder', $folder);
+        $this->writePrivate($this->generation.'/tools-image', 'sha256:'.str_repeat('e', 64));
+        $config = json_encode(['services' => ['app' => ['restart' => 'unless-stopped']]], JSON_THROW_ON_ERROR);
+        $this->writePrivate($this->instance().'/state/runtime-config', $config);
+        $this->setMockFile('runtime-config', $config);
     }
 
     public function candidate(string $id, string $specification): void

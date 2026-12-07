@@ -18,6 +18,7 @@ main() {
     . "$source/lib/actions.sh"
     . "$source/lib/enrollment.sh"
     . "$source/lib/adoption.sh"
+    . "$source/lib/runtime.sh"
     owner=$(id -u)
     require_private_folder "$request"
     require_trusted_ancestors "$request"
@@ -49,12 +50,16 @@ main() {
     fi
     instance_id=$(claim_reservation)
     instance=$home/.local/share/agent-journal-host/instances/$instance_id
-    writer=$reservation/writer
-    take_writer
-    [ "$(read_setting "$reservation/instance")" = "$instance" ] || refuse 'The enrolled instance folder changed.'
     state=$instance/state
     base=$instance/policy/$generation
     recovery=$home/.local/share/agent-journal-recovery/$instance_id
+    [ "$(read_setting "$reservation/instance")" = "$instance" ] || refuse 'The enrolled instance folder changed.'
+    if [ "$mode" = activate ] && [ -f "$state/runtime-ready" ]; then
+        register_active_runtime
+        return
+    fi
+    writer=$reservation/writer
+    take_writer
     initialize_instance
     endpoint=$(read_setting "$instance/endpoint")
     docker_config=$instance/docker-config
@@ -76,6 +81,19 @@ main() {
             ;;
         enroll) printf '%s\n' "$reservation" ;;
     esac
+}
+
+register_active_runtime() {
+    require_private_folder "$instance"
+    require_trusted_ancestors "$instance"
+    require_private_folder "$base"
+    require_private_folder "$state"
+    require_ready_generation
+    [ "$(read_setting "$instance/installation")" = "$installation" ] || refuse 'The enrolled checkout changed.'
+    [ "$(read_setting "$state/runtime-ready")" = "$generation:$engine" ] || refuse 'The runtime generation changed.'
+    require_private_script "$base/register.sh"
+    "$base/register.sh" "$reservation" "$service_registration" >&2
+    printf '%s\n' "$reservation"
 }
 
 main "$@"

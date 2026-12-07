@@ -193,6 +193,57 @@ function verifyBoundary(string $inspection, array $protected, string $credential
     return true;
 }
 
+/** @param  list<string>  $protected */
+function verifyRuntimePolicy(string $configuration, array $protected, string $credentialVolume): bool
+{
+    $runtime = readSpec($configuration);
+
+    if (isset($runtime['services']['credentials']) || isset($runtime['services']['updater'])) {
+        return false;
+    }
+
+    foreach ($runtime['services'] as $service) {
+        $mounts = [];
+
+        foreach ($service['volumes'] ?? [] as $volume) {
+            if (! is_array($volume)) {
+                return false;
+            }
+
+            $mounts[] = [
+                'Type' => $volume['type'],
+                'Source' => $volume['source'] ?? '',
+                'Name' => $runtime['volumes'][$volume['source'] ?? '']['name'] ?? '',
+            ];
+        }
+
+        $environment = array_keys($service['environment'] ?? []);
+
+        if (in_array('INTEGRATION_CREDENTIALS_KEY', $environment, true)) {
+            return false;
+        }
+
+        $inspection = [
+            'HostConfig' => [
+                'Privileged' => $service['privileged'] ?? false,
+                'NetworkMode' => $service['network_mode'] ?? '',
+                'CapAdd' => $service['cap_add'] ?? [],
+                'PidMode' => $service['pid'] ?? '',
+                'IpcMode' => $service['ipc'] ?? '',
+                'UTSMode' => $service['uts'] ?? '',
+                'UsernsMode' => $service['userns_mode'] ?? '',
+            ],
+            'Mounts' => $mounts,
+        ];
+
+        if (! verifyBoundary(json_encode($inspection, JSON_THROW_ON_ERROR), $protected, $credentialVolume)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
 $action = $argv[1] ?? '';
 $inputs = explode("\0", stream_get_contents(STDIN));
 
@@ -223,8 +274,12 @@ switch ($action) {
         [$before, $after, $source, $destination] = $inputs;
         exit(verifyMount($before, $after, $source, $destination) ? 0 : 1);
     case 'verify-boundary':
+    case 'verify-runtime-policy':
         $protected = [...array_slice($inputs, 1, 3), '/var/run/docker.sock', '/run/docker.sock'];
-        exit(verifyBoundary($inputs[0], $protected, $inputs[4]) ? 0 : 1);
+        $passes = $action === 'verify-boundary'
+            ? verifyBoundary($inputs[0], $protected, $inputs[4])
+            : verifyRuntimePolicy($inputs[0], $protected, $inputs[4]);
+        exit($passes ? 0 : 1);
     default:
         exit(1);
 }

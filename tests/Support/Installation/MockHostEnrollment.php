@@ -66,24 +66,57 @@ final readonly class MockHostEnrollment
 
     public function reviewRuntime(): void
     {
-        $builds = $this->policy.'/builds/app';
-        File::makeDirectory($builds, 0700, true);
-        $this->write($builds.'/Dockerfile', 'FROM scratch');
+        foreach (['app' => 'app', 'share' => 'domain/Sharing', 'web' => 'resources'] as $service => $input) {
+            $build = $this->policy.'/builds/'.$service;
+            File::makeDirectory($build, 0700, true);
+            $recipe = 'FROM scratch';
+            $this->write($build.'/Dockerfile', $recipe);
+            $this->write($build.'/inputs', $input);
+        }
+
         $this->write($this->policy.'/git', $this->host->home.'/bin/supervisor-git');
+        $this->write($this->policy.'/flock', '/usr/bin/flock');
     }
 
-    /** @param list<string> $arguments */
-    public function bootstrap(string $script, array $arguments = []): Process
+    /** @param list<string> $services */
+    public function runtimeServices(array $services): void
     {
-        $command = ['sh', base_path($script), ...$arguments];
-        $environment = [
+        $config = json_encode(['services' => array_fill_keys($services, [])], JSON_THROW_ON_ERROR);
+        $this->write($this->policy.'/runtime.yaml', $config);
+        $this->write($this->policy.'/runtime-config', $config);
+        $this->host->setMockFile('runtime-config', $config);
+        $this->host->setMockFile('runtime-services', implode("\n", $services));
+    }
+
+    public function publishStatusIn(string $folder): void
+    {
+        $this->write($this->policy.'/status-folder', $folder);
+    }
+
+    public function bootstrap(string $script): Process
+    {
+        return new Process(['sh', base_path($script)], $this->host->home, $this->bootstrapEnvironment());
+    }
+
+    public function freshInstall(string $password): Process
+    {
+        $command = ['sh', '-c', 'exec 3<&0; exec sh "$1"', 'install', base_path('install.sh')];
+        $environment = [...$this->bootstrapEnvironment(), 'JOURNAL_OWNER_PASSWORD_FD' => '3', 'TERM' => 'dumb'];
+        $process = new Process($command, $this->host->home, $environment);
+        $process->setInput($password."\n");
+
+        return $process;
+    }
+
+    /** @return array<string, string> */
+    private function bootstrapEnvironment(): array
+    {
+        return [
+            ...$this->host->dockerEnvironment(),
             'HOME' => $this->host->home,
-            'STAND_IN' => trim(File::get($this->host->home.'/engine-config/mock-folder')),
             'JOURNAL_HOST_REQUEST' => $this->request,
             'JOURNAL_HOST_INSTALLER' => base_path('scripts/supervisor/install-host.sh'),
         ];
-
-        return new Process($command, $this->host->home, $environment);
     }
 
     private function runInstaller(string $mode): Process
@@ -148,7 +181,7 @@ final readonly class MockHostEnrollment
             'reviewed' => 'first',
             'runtime.yaml' => $config,
             'runtime-config' => $config,
-            'runtime.env' => '',
+            'runtime.env' => 'JOURNAL_OWNER_EMAIL=owner@journal.local',
             'volumes' => 'orchard-database',
             'networks' => 'orchard-agents',
             'credential-image' => 'sha256:'.str_repeat('d', 64),

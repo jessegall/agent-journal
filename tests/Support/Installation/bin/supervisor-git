@@ -29,6 +29,7 @@ main() {
         cat-file) cat "$folder/git-blob-$2" ;;
         hash-object) exec /usr/bin/git hash-object "$@" ;;
         diff) [ ! -f "$folder/release-diff" ] || cat "$folder/release-diff" ;;
+        log) printf '%s\n' 'Reviewed fixture release' ;;
         *) return 1 ;;
     esac
 }

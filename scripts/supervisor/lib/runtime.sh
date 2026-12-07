@@ -15,6 +15,7 @@ run_runtime() (
     require_private_script "$base/lib/exports.sh"
     . "$base/lib/release.sh"
     . "$base/lib/exports.sh"
+    . "$base/lib/observations.sh"
     specification=$base/runtime.yaml
     if [ -e "$state/serving-spec" ]; then
         specification=$state/serving-spec
@@ -56,7 +57,10 @@ run_runtime() (
     fi
 
     write_state heartbeat "$reservation" "$generation" "$engine" "$(date +%s)"
-    repair_services || { block_runtime inventory-unavailable; return; }
+    if ! is_fresh_bootstrap; then
+        repair_services || { block_runtime inventory-unavailable; return; }
+    fi
+    publish_runtime_faults || write_state observation-status unavailable
     check_exports || write_state export-status deferred
     collect_disposable_containers || { block_runtime inventory-unavailable; return; }
     collect_disposable_images || { block_runtime inventory-unavailable; return; }
@@ -64,6 +68,10 @@ run_runtime() (
     write_state status reconciled
     printf '%s\n' reconciled
 )
+
+is_fresh_bootstrap() {
+    [ -f "$state/installed-commit" ] && [ "$(read_setting "$state/installed-commit")" = empty ]
+}
 
 block_runtime() {
     write_state credentials-admission denied

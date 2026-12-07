@@ -183,7 +183,7 @@ install_policy() {
     fi
     pending=$(mktemp -d "$instance/policy/.install.XXXXXXXX")
     trap 'rm -rf "$pending"; release_writer' 0
-    for name in run.sh register.sh control.sh journal-supervisor.service.in journal-supervisor.plist.in; do
+    for name in run.sh register.sh control.sh qualify.sh journal-supervisor.service.in journal-supervisor.plist.in; do
         require_private_file "$policy/$name"
         copy_policy_file "$policy/$name" "$pending/$name" || return
     done
@@ -193,7 +193,7 @@ install_policy() {
         require_private_file "$policy/$name"
         copy_policy_file "$policy/$name" "$pending/$name" || return
     done
-    for name in accounts-volume git flock; do
+    for name in accounts-volume git flock status-folder; do
         [ -e "$policy/$name" ] || continue
         require_private_file "$policy/$name"
         copy_policy_file "$policy/$name" "$pending/$name" || return

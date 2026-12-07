@@ -97,7 +97,10 @@ build_runtime() {
         require_private_file "$recipe"
         require_private_file "$files"
         input=$(build_input_id "$files" "$recipe") || return
-        expected=$(read_setting "$state/build-$service") || return
+        expected=unbuilt
+        if [ -e "$state/build-$service" ]; then
+            expected=$(read_setting "$state/build-$service") || return
+        fi
         if [ "$input" = "$expected" ]; then
             image=$(read_setting "$state/image-$service") || return
         else
@@ -190,8 +193,13 @@ prepare_release() {
     printf '%s\n' "$rendered" > "$version/config" || return
     printf '%s\n' "$commit" > "$version/commit" || return
     printf '%s\n' "$installed" > "$version/previous" || return
+    if [ -s "$instance/status-folder" ]; then
+        release_git --git-dir "$staging/git" log -1 --format=%s "$commit" > "$version/subject" || return
+        date -u +%FT%TZ > "$version/started" || return
+    fi
     read_setting "$state/database-baseline" > "$version/database-baseline" || return
-    write_checkpoint release-pending prepared
+    write_checkpoint release-pending prepared || return
+    publish_release_status installing || write_state observation-status unavailable
 }
 
 verify_database() {
@@ -409,6 +417,7 @@ finish_release() {
     write_state runtime-config "$(read_setting "$version/config")" || return
     write_checkpoint installed-commit "$commit" || return
     write_checkpoint release-result "$commit" && write_checkpoint release-pending published || return
+    publish_release_status done || write_state observation-status unavailable
     release_admission
 }
 

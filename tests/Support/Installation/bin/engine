@@ -27,8 +27,11 @@ main() {
                 *State.Health*) cat "$folder/container-$6-status" ;;
                 '{{.Image}}') cat "$folder/container-$6-image" ;;
                 '{{json .Mounts}}') cat "$folder/container-$6-mounts" ;;
-                *com.docker.compose.service*) cat "$folder/container-$6-service" ;;
                 *RestartPolicy.Name*) cat "$folder/container-$6-restart" ;;
+                *com.docker.compose.service*RestartCount*)
+                    printf '%s 0 2026-01-01T00:00:00Z\n' "$(cat "$folder/container-$6-service")"
+                    ;;
+                *com.docker.compose.service*) cat "$folder/container-$6-service" ;;
                 '{{json .}}') cat "$folder/container-$6-inspection" ;;
                 *) cat "$folder/container-$6-spec" ;;
             esac
@@ -67,13 +70,17 @@ main() {
         rm)
             [ "$#" -eq 2 ] || return 1
             rm "$folder/container-$2-spec" "$folder/container-$2-status"
+            if [ -f "$folder/project-containers" ]; then
+                awk -v removed="$2" '$0 != removed' "$folder/project-containers" > "$folder/project-containers.pending"
+                mv -f "$folder/project-containers.pending" "$folder/project-containers"
+            fi
             ;;
         *) return 1 ;;
     esac
 }
 
 run_tool() {
-    local tool_folder php_executable key_file= volume_folder=$folder/credentials mount_source
+    local tool_folder php_executable key_file= volume_folder=$folder/credentials mount_source observation_folder=$folder
     tool_folder=$(dirname "$(cat "$folder/supervisor-executable")")/tools
     php_executable=$(cat "$folder/php-executable")
     while [ "$#" -gt 1 ]; do
@@ -90,6 +97,10 @@ run_tool() {
                         ;;
                 esac
                 shift
+                ;;
+            /supervisor/installation-observation.php)
+                "$php_executable" "$tool_folder/installation-observation.php" "$2" "$observation_folder"
+                return
                 ;;
             /supervisor/verify-credentials.php)
                 read_tool_environment "$key_file" || return
@@ -171,7 +182,8 @@ compose() {
             fi
             ;;
         'config --services') cat "$folder/runtime-services" ;;
-        'ps --all -q') ;;
+        'ps --all -q') [ ! -f "$folder/runtime-container-ids" ] || cat "$folder/runtime-container-ids" ;;
+        'ps --all --format json') [ ! -f "$folder/runtime-container-list" ] || cat "$folder/runtime-container-list" ;;
         'ps --all -q '*)
             service=$4
             [ ! -f "$folder/service-$service-id" ] || cat "$folder/service-$service-id"
@@ -198,6 +210,9 @@ compose() {
             printf '%s\n' snapshot
             ;;
         'exec -T postgres '*integration_accounts*) cat "$folder/integration-accounts" ;;
+        'exec -T postgres '*"SELECT count(*) FROM users"*) printf '%s\n' 0 ;;
+        'exec -T web wget -q -O /dev/null http://127.0.0.1:54700/'*) ;;
+        'exec -T app php artisan access:owner-provision '*) cat > "$folder/owner-provisioning-input" ;;
         'exec -T postgres '*'exec psql -X -q '*)
             [ ! -f "$folder/reference-switch-unavailable" ] || return 1
             "$(cat "$folder/php-executable")" "$(dirname "$0")/lib/switch-credential-references.php" "$folder/integration-accounts"

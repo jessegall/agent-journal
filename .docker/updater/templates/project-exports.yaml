@@ -1,4 +1,0 @@
-# Written by .docker/updater/write-project-exports.sh from project-exports/asked.list: one bind per exported project.
-services:
-    agent-docker:
-        volumes:
