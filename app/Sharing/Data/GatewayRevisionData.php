@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sharing\Data;
 
-use App\Resolvers\Sharing\ShareGatewayEndpointResolver;
 use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayEndpoint;
@@ -102,7 +101,7 @@ final class GatewayRevisionData extends Data
      */
     private static function endpointHealthOf(ShareGatewayConfiguration $configuration): bool|null
     {
-        $endpoint = ShareGatewayEndpointResolver::newestRunningFor($configuration->id)->optional()->resolve();
+        $endpoint = $configuration->runningEndpoint();
 
         return $endpoint->map(static fn (ShareGatewayEndpoint $running) => $running->isHealthy())->getOrElse(null);
     }

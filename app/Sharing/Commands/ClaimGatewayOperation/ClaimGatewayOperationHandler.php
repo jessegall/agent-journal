@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Sharing\Commands\ClaimGatewayOperation;
 
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
-use App\Resolvers\Sharing\ShareGatewayEndpointResolver;
 use App\Resolvers\Sharing\ShareGatewayOperationResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\GatewayEndpointStatus;
@@ -30,7 +29,6 @@ use PhpOption\Some;
 final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
 {
     /**
-     * @param  ShareGatewayEndpointResolver<ShareGatewayEndpoint>  $endpoint
      */
     public function __construct(
 
@@ -39,8 +37,6 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
         #[Resolver]
         private ShareGatewayOperationResolver $operation,
 
-        #[Lock]
-        private ShareGatewayEndpointResolver $endpoint,
 
         #[Resolver]
         private ShareGatewayConfigurationResolver $configuration,
@@ -89,7 +85,7 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
     {
         $configurationId = $this->operation->one($operationId)->resolve()->share_gateway_configuration_id;
         $configuration = $this->configuration->ofId($configurationId)->locked()->one()->resolve();
-        $running = $this->endpoint->runningFor($configuration, $runId)->optional()->resolve();
+        $running = $configuration->runningEndpointOf($runId);
         $operation = $this->operation->ofId($operationId)->locked()->one()->resolve();
 
         return $this->claim($operation, $running, $configuration, $runId);
@@ -133,7 +129,7 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
      */
     private function newEndpointOf(ShareGatewayConfiguration $configuration, string $runId): ShareGatewayEndpoint
     {
-        $version = $this->endpoint->nextVersionFor($configuration)->resolve();
+        $version = $configuration->nextEndpointVersion();
 
         return ShareGatewayEndpoint::create($configuration, $version, $runId);
     }

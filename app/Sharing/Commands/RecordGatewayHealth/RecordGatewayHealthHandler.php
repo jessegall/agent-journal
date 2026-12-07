@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\RecordGatewayHealth;
 
-use App\Resolvers\Sharing\ShareGatewayEndpointResolver;
+use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
+use App\Sharing\Models\ShareGatewayConfiguration;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Concerns\RefusesStaleGatewayRuns;
 use App\Sharing\Models\ShareGatewayEndpoint;
@@ -20,14 +23,14 @@ final readonly class RecordGatewayHealthHandler extends SharingCommandHandler
     use RefusesStaleGatewayRuns;
 
     /**
-     * @param  ShareGatewayEndpointResolver<ShareGatewayEndpoint>  $endpoint
+     * @param  ShareGatewayConfigurationResolver<ShareGatewayConfiguration>  $configuration
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
-        private ShareGatewayEndpointResolver $endpoint,
+        #[Bind, Lock, Load('endpoints')]
+        private ShareGatewayConfigurationResolver $configuration,
 
     ) {}
 
@@ -37,11 +40,7 @@ final readonly class RecordGatewayHealthHandler extends SharingCommandHandler
         $this->assertCurrentGatewayRun($installation, $command->runId);
         $installation->pauseFor($command->runId);
 
-        $endpoint = $this->endpoint->forConfigurationVersionAndRun(
-            $command->configurationId,
-            $command->endpointVersion,
-            $command->runId,
-        )->one()->resolve();
+        $endpoint = $this->configuration->resolve()->endpointOf($command->endpointVersion, $command->runId);
 
         if ($command->isHealthy) {
             $endpoint->recordHealthy();

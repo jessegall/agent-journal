@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Data;
 
-use App\Resolvers\Sharing\ShareGatewayEndpointResolver;
+use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Resolvers\Sharing\ShareInstallationResolver;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareGatewayEndpoint;
@@ -71,6 +71,6 @@ final class ShareRuntimeData extends Data
             return None::create();
         }
 
-        return ShareGatewayEndpointResolver::newestRunningFor($share->share_gateway_configuration_id)->optional()->resolve();
+        return ShareGatewayConfigurationResolver::one($share->share_gateway_configuration_id)->resolve()->runningEndpoint();
     }
 }

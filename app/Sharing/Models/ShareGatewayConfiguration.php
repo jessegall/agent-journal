@@ -20,6 +20,11 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
+use App\Sharing\Enums\GatewayEndpointStatus;
+use App\Sharing\Exceptions\GatewayLeaseRefused;
+use PhpOption\Option;
 
 /**
  * @property string $id
@@ -155,7 +160,116 @@ final class ShareGatewayConfiguration extends JournalModel implements RootModel
         );
     }
 
+    // ----------[ Endpoints ]----------
+
+    /**
+     * The newest running endpoint, none while no endpoint runs.
+     *
+     * @return Option<ShareGatewayEndpoint>
+     */
+    public function runningEndpoint(): Option
+    {
+        return Option::fromValue($this->runningEndpoints->first());
+    }
+
+    /**
+     * The newest endpoint the run keeps running, none when the run runs none.
+     *
+     * @return Option<ShareGatewayEndpoint>
+     */
+    public function runningEndpointOf(string $runId): Option
+    {
+        $running = $this->runningEndpoints->first(static fn (ShareGatewayEndpoint $endpoint) => $endpoint->run_id === $runId);
+
+        return Option::fromValue($running);
+    }
+
+    /**
+     * The open endpoints the run started.
+     *
+     * @return Collection<int, ShareGatewayEndpoint>
+     */
+    public function openEndpointsOf(string $runId): Collection
+    {
+        return $this->runningEndpoints->filter(static fn (ShareGatewayEndpoint $endpoint) => $endpoint->run_id === $runId
+            && $endpoint->status === GatewayEndpointStatus::Open)->values();
+    }
+
+    /**
+     * The running endpoints another run started.
+     *
+     * @return Collection<int, ShareGatewayEndpoint>
+     */
+    public function endpointsRunningOutside(string $runId): Collection
+    {
+        return $this->runningEndpoints->reject(static fn (ShareGatewayEndpoint $endpoint) => $endpoint->run_id === $runId)->values();
+    }
+
+    /**
+     * The endpoint of that version the run started.
+     *
+     * @throws GatewayLeaseRefused when the run started no such endpoint
+     */
+    public function endpointOf(int $version, string $runId): ShareGatewayEndpoint
+    {
+        $found = $this->endpoints->first(static fn (ShareGatewayEndpoint $endpoint) => $endpoint->endpoint_version === $version
+            && $endpoint->run_id === $runId);
+
+        return Option::fromValue($found)->getOrThrow(GatewayLeaseRefused::forEndpoint($this->id, $version));
+    }
+
+    /**
+     * The version a new endpoint takes, after every version the configuration had.
+     */
+    public function nextEndpointVersion(): int
+    {
+        return (int) $this->endpoints()->max('endpoint_version') + 1;
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return HasMany<ShareGatewayEndpoint, $this>
+     */
+    public function endpoints(): HasMany
+    {
+        return $this->hasMany(ShareGatewayEndpoint::class);
+    }
+
+    /**
+     * The endpoints still opening or open, newest version first.
+     *
+     * @return HasMany<ShareGatewayEndpoint, $this>
+     */
+    public function runningEndpoints(): HasMany
+    {
+        return $this->endpoints()->stillRunning()->newestVersionFirst();
+    }
+
     // ----------[ Scopes ]----------
+
+    /**
+     * The configurations with an open endpoint the run started.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withOpenEndpointsOf(Builder $query, string $runId): void
+    {
+        $query->whereHas('endpoints', static fn (Builder $endpoint) => $endpoint->ofRun($runId)->open());
+    }
+
+    /**
+     * The configurations with a running endpoint another run started.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withEndpointsRunningOutside(Builder $query, string $runId): void
+    {
+        $query->whereHas('runningEndpoints', static fn (Builder $endpoint) => $endpoint->notOfRun($runId));
+    }
+
 
     /**
      * @param  Builder<self>  $query

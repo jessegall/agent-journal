@@ -45,6 +45,26 @@ class ShareGatewayConfigurationResolver extends ModelResolver
     }
 
     /**
+     * The configurations with an open endpoint the run started, with their running endpoints.
+     *
+     * @return ScopedRecordSelection<ShareGatewayConfiguration>
+     */
+    protected static function scopeWithOpenEndpointsOf(string $runId): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->withOpenEndpointsOf($runId)->with('runningEndpoints'));
+    }
+
+    /**
+     * The configurations with a running endpoint another run started, with their running endpoints.
+     *
+     * @return ScopedRecordSelection<ShareGatewayConfiguration>
+     */
+    protected static function scopeWithEndpointsRunningOutside(string $runId): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->withEndpointsRunningOutside($runId)->with('runningEndpoints'));
+    }
+
+    /**
      * The enabled configuration of this id.
      *
      * @return ScopedRecordSelection<ShareGatewayConfiguration>

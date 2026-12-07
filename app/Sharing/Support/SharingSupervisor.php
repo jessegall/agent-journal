@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support;
 
+use Illuminate\Support\Collection;
+use App\Sharing\Models\ShareGatewayConfiguration;
+use App\Sharing\Models\ShareGatewayEndpoint;
 use App\Bus\Contracts\Command;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommandDispatcher;
 use App\Bus\Transaction;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
-use App\Resolvers\Sharing\ShareGatewayEndpointResolver;
 use App\Sharing\Commands\ClaimGatewayOperation\ClaimGatewayOperationCommand;
 use App\Sharing\Commands\ExpireShares\ExpireSharesCommand;
 use App\Sharing\Commands\PruneShareAudit\PruneShareAuditCommand;
@@ -43,8 +45,6 @@ final class SharingSupervisor
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private readonly ShareGatewayEndpointResolver $endpoint,
 
         // ----------[ Dependencies ]----------
 
@@ -111,7 +111,7 @@ final class SharingSupervisor
      */
     public function checkHealth(): void
     {
-        foreach ($this->endpoint->openForRun($this->runId)->many()->resolve() as $endpoint) {
+        foreach ($this->openEndpoints() as $endpoint) {
             $this->assertNoTransaction();
             $healthy = $this->gateways->healthOf($endpoint)->isHealthy();
 
@@ -151,10 +151,24 @@ final class SharingSupervisor
      */
     public function stopAll(): void
     {
-        foreach ($this->endpoint->openForRun($this->runId)->many()->resolve() as $endpoint) {
-            $gatewayKey = ShareGatewayConfigurationResolver::gatewayKeyFor($endpoint->share_gateway_configuration_id)->resolve();
-            $this->gateways->get($gatewayKey)->close($endpoint->toGatewayEndpoint);
+        $configurations = ShareGatewayConfigurationResolver::withOpenEndpointsOf($this->runId)->many()->resolve();
+
+        foreach ($configurations as $configuration) {
+            $gateway = $this->gateways->get($configuration->gateway_key);
+            $configuration->openEndpointsOf($this->runId)->each(static fn (ShareGatewayEndpoint $endpoint) => $gateway->close($endpoint->toGatewayEndpoint));
         }
+    }
+
+    /**
+     * Every open endpoint this run started.
+     *
+     * @return Collection<int, ShareGatewayEndpoint>
+     */
+    private function openEndpoints(): Collection
+    {
+        $configurations = ShareGatewayConfigurationResolver::withOpenEndpointsOf($this->runId)->many()->resolve();
+
+        return $configurations->flatMap(fn (ShareGatewayConfiguration $configuration) => $configuration->openEndpointsOf($this->runId));
     }
 
     private function open(ShareGateway $gateway, GatewayOperation $operation): GatewayOutcome

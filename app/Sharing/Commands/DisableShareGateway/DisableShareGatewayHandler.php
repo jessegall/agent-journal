@@ -7,7 +7,6 @@ namespace App\Sharing\Commands\DisableShareGateway;
 use App\Access\Contracts\SharePolicy;
 use App\Actors\ActorReference;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
-use App\Resolvers\Sharing\ShareGatewayEndpointResolver;
 use App\Resolvers\Sharing\ShareGatewayOperationResolver;
 use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
@@ -47,8 +46,6 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
         #[Lock]
         private ShareGatewayOperationResolver $operation,
 
-        #[Resolver]
-        private ShareGatewayEndpointResolver $endpoint,
 
         #[Lock]
         private ShareResolver $share,
@@ -90,7 +87,7 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
         $this->endings->revokeAll($this->share->openServedBy($configuration->id)->resolve(), $actor);
         $this->cancelOpensOf($configuration);
 
-        if ($this->endpoint->hasAnyRunningFor($configuration)->resolve()) {
+        if ($configuration->runningEndpoint()->isDefined()) {
             ShareGatewayOperation::create($configuration, GatewayOperationType::Close);
         }
     }

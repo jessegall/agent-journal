@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support;
 
-use App\Resolvers\Sharing\ShareGatewayEndpointResolver;
+use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Resolvers\Sharing\ShareGatewayOperationResolver;
 use App\Sharing\Enums\GatewayEndpointStatus;
 use App\Sharing\Exceptions\GatewayRunStale;
@@ -21,15 +21,12 @@ use App\Support\Resolver\Attributes\Lock;
 final readonly class GatewayRunHolder
 {
     /**
-     * @param  ShareGatewayEndpointResolver<ShareGatewayEndpoint>  $endpoint
      * @param  ShareGatewayOperationResolver<ShareGatewayOperation>  $operation
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
-        private ShareGatewayEndpointResolver $endpoint,
 
         #[Lock]
         private ShareGatewayOperationResolver $operation,
@@ -58,8 +55,10 @@ final readonly class GatewayRunHolder
      */
     private function stopAllButRun(string $runId): void
     {
-        foreach ($this->endpoint->runningForOtherRuns($runId)->many()->resolve() as $endpoint) {
-            $endpoint->moveTo(GatewayEndpointStatus::Closed);
+        $configurations = ShareGatewayConfigurationResolver::withEndpointsRunningOutside($runId)->locked()->many()->resolve();
+
+        foreach ($configurations as $configuration) {
+            $configuration->endpointsRunningOutside($runId)->each->moveTo(GatewayEndpointStatus::Closed);
         }
     }
 
