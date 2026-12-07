@@ -36,7 +36,6 @@ use PhpOption\Option;
  * @method AgentResolver listedInProject(string $projectId, int $page)
  * @method AgentResolver workingIn(string $projectId)
  * @method AgentResolver listedOutsideProject(string $projectId, int $page)
- * @method AgentResolver namesFor(list $ids)
  * @method ScopedRecordSelection unretiredWithId(string $id)
  * @method ScopedRecordSelection oldestFirstAmong(list $ids)
  * @method AgentResolver childIdsFor(string $agentId)
@@ -261,39 +260,6 @@ class AgentResolver extends ModelResolver
     private static function shownChildren(Builder $query): void
     {
         $query->notDeleted();
-    }
-
-    /**
-     * Each agent's name with its id, in id order, in one query; an id with no agent keeps the bare id.
-     *
-     * @param  list<string>  $ids
-     * @return AgentResolver<list<string>>
-     */
-    protected static function scopeNamesFor(array $ids): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readNamesFor($query, $ids));
-    }
-
-    /**
-     * @param  JournalBuilder<Agent>  $query
-     * @param  list<string>  $ids
-     * @return list<string>
-     */
-    private static function readNamesFor(JournalBuilder $query, array $ids): array
-    {
-        $found = $query->whereKey($ids)->get()->keyBy('id')->all();
-        sort($ids, SORT_STRING);
-
-        return array_map(static fn (string $id): string => self::nameWithId($found[$id] ?? null, $id), $ids);
-    }
-
-    private static function nameWithId(Agent|null $agent, string $id): string
-    {
-        if ($agent === null) {
-            return $id;
-        }
-
-        return $agent->nameWithId();
     }
 
     /**

@@ -6,7 +6,6 @@ namespace App\Shell\Commands\ApproveSample;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\EvidenceRunIssuer;
-use App\Resolvers\Shell\RuleProposalResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
 use App\Shell\Exceptions\EvidencePermitRefused;
 use App\Shell\Exceptions\RequestTransitionRefused;
@@ -16,7 +15,6 @@ use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
 
 /**
  * Issues the one-use permit for the request's exact line, classified with the declaration revision the owner reviewed;
@@ -33,9 +31,6 @@ final readonly class ApproveSampleHandler implements CommandHandler
 
         #[Bind('shellRequestId'), Lock, Load('project')]
         private ShellRequestResolver $request,
-
-        #[Resolver]
-        private RuleProposalResolver $proposal,
 
         // ----------[ Dependencies ]----------
 
@@ -69,7 +64,7 @@ final readonly class ApproveSampleHandler implements CommandHandler
         $missing = SampleRefused::declarationMissing($request->id, $revision);
         $declaration = $request->proposalRevisionReplying($revision)->getOrThrow($missing);
 
-        $proposal = $this->proposal->one($declaration->rule_proposal_id)->resolve();
+        $proposal = $declaration->proposal()->firstOrFail();
 
         if ($proposal->current_revision !== $revision) {
             throw SampleRefused::stale($request->id, $revision, $proposal->current_revision);
