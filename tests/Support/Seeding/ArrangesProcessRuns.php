@@ -156,7 +156,7 @@ trait ArrangesProcessRuns
     {
         $run = $this->processRunCalled($name);
 
-        return SegmentRun::query()->latestAttemptAt($run->id, $node)->firstOrFail();
+        return $run->load('segments')->segments->where('syntax_node', $node)->sortByDesc('attempt')->firstOrFail();
     }
 
     /**

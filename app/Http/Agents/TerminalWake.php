@@ -28,9 +28,6 @@ final readonly class TerminalWake
         // ----------[ Resolvers ]----------
 
         #[Resolver]
-        private AgentSessionResolver $session,
-
-        #[Resolver]
         private AgentStackRecordResolver $record,
 
         // ----------[ Dependencies ]----------
@@ -60,7 +57,7 @@ final readonly class TerminalWake
     private function wait(): string|null
     {
         $target = $this->access->target();
-        $session = $this->session->one($target->sessionId)->resolve();
+        $session = AgentSessionResolver::one($target->sessionId)->resolve();
 
         if ($session->terminal_name === null) {
             return null;

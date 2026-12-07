@@ -40,12 +40,6 @@ final readonly class StartAgentHandler implements CommandHandler
         #[Resolver]
         private AgentSessionResolver $session,
 
-        #[Resolver]
-        private AgentResolver $agent,
-
-        #[Resolver]
-        private AccountResolver $account,
-
         // ----------[ Dependencies ]----------
 
         private DriverService $drivers,
@@ -92,7 +86,7 @@ final readonly class StartAgentHandler implements CommandHandler
             throw StartRefused::accountOfAnotherOwner($start->accountId);
         }
 
-        $parent = $this->agent->one($starter->id)->resolve();
+        $parent = AgentResolver::one($starter->id)->resolve();
         $authorization = $this->agentProfiles->profileAuthorizationOf($parent);
 
         if ($parent->isDispatchSetOff($authorization)) {
@@ -104,7 +98,7 @@ final readonly class StartAgentHandler implements CommandHandler
 
     private function assertOwnerAccountFits(string $accountId, AgentDriver $driver): void
     {
-        $account = $this->account->one($accountId)->resolve();
+        $account = AccountResolver::one($accountId)->resolve();
 
         if (! $account->driver->equals($driver->key())) {
             throw StartRefused::accountOfOtherDriver($account->label, $driver->label());

@@ -22,7 +22,6 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Resolvers\Messages\MessageResolver;
-use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 use PhpOption\Option;
@@ -33,15 +32,9 @@ use PhpOption\Option;
  */
 final readonly class SendMessageHandler implements CommandHandler
 {
-    /**
-     * @param  InboxResolver<Inbox>  $inbox
-     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
-        #[Lock]
-        private InboxResolver $inbox,
 
         #[Resolver]
         private AgentSessionResolver $session,
@@ -96,7 +89,7 @@ final readonly class SendMessageHandler implements CommandHandler
     {
         $isJournal = $actor->isSameAs(ActorReference::system());
 
-        $inbox = $this->inbox->one($inboxId)->resolve();
+        $inbox = InboxResolver::locking()->one($inboxId)->resolve();
 
         if (! $isJournal && ! $inbox->hasActiveMember($actor)) {
             throw InboxUnavailable::forActor($inboxId);

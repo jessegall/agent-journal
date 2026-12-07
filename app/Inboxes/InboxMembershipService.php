@@ -11,7 +11,6 @@ use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Inboxes\InboxMemberSetResolver;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Support\Resolver\Attributes\Lock;
 use App\Support\Time\Contracts\ServerClock;
 
 /**
@@ -19,17 +18,7 @@ use App\Support\Time\Contracts\ServerClock;
  */
 final readonly class InboxMembershipService
 {
-    /**
-     * @param  InboxResolver<Inbox>  $inbox
-     */
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Lock]
-        private InboxResolver $inbox,
-
-        // ----------[ Dependencies ]----------
 
         private ActorBatchLabelProvider $labels,
         private InboxRepository $inboxes,
@@ -49,7 +38,7 @@ final readonly class InboxMembershipService
         if ($found->isDefined()) {
             $address = $found->get();
 
-            return $this->inbox->one($address->inbox_id)->resolve();
+            return InboxResolver::locking()->one($address->inbox_id)->resolve();
         }
 
         $existing = $this->inboxes->oldestWithExactly($members);

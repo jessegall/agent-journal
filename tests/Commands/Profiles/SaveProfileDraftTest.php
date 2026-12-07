@@ -14,9 +14,9 @@ use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\ProfileDraft;
 use App\Profiles\Models\ProfileDraftRevision;
 use App\Profiles\Models\ProfileRevision;
-use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
 use App\Profiles\ProfileProposal;
+use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Scripts\Data\ScriptSource;
 use App\Scripts\Exceptions\InvalidScript;
 use Domain\Chat\ChatDomain;
@@ -101,16 +101,15 @@ final class SaveProfileDraftTest extends TestCase
         );
     }
 
-    public function test_a_bound_editor_may_not_save_before_the_granting_message_reached_it(): void
+    public function test_a_bound_editor_is_refused_a_save_before_the_granting_message_reached_it(): void
     {
         $this->journal->owner()->installProfiles()->account('Editor account')->signInAccount('Editor account');
         $profile = ProfileKey::fromString('agent');
         $bindingId = $this->journal->asOwner(new StartScriptEditorChatCommand($profile))->get()->id;
-        $binding = ScriptEditorBinding::query()->findOrFail($bindingId);
+        $binding = ScriptEditorBindingResolver::one($bindingId)->resolve();
         $this->journal->asOwner(new PostChatMessageCommand($binding->chat_id, 'Save it.', editorSaveVersion: 0));
         $this->journal->actAsAgentIds($binding->agent_id, $binding->agent->latestSession->id);
-        $working = ProfileDraft::query()->where('profile_key', 'agent')->firstOrFail()->workingSource();
-        $save = new SaveProfileDraftCommand($profile, $working, expectedRevision: 0, expectedWorkingVersion: 0);
+        $save = new SaveProfileDraftCommand($profile, ScriptSource::none(), expectedRevision: 0, expectedWorkingVersion: 0);
 
         $this->assertThrows(
             fn () => $this->journal->run($save),

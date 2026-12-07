@@ -42,9 +42,6 @@ final readonly class ShareGrantWriter
         #[Resolver]
         private ShareResolver $share,
 
-        #[Resolver]
-        private SharePreviewResolver $preview,
-
         #[Lock]
         private ShareGatewayConfigurationResolver $configuration,
 
@@ -144,7 +141,7 @@ final readonly class ShareGrantWriter
     private function consume(Actor $owner, string $previewId, string $previewDigest): ConsumedPreview
     {
         $this->policy->assertEditor($owner);
-        $configurationId = $this->preview->one($previewId)->resolve()->share_gateway_configuration_id;
+        $configurationId = SharePreviewResolver::one($previewId)->resolve()->share_gateway_configuration_id;
 
         ShareInstallation::create();
         $configuration = $this->configuration->enabledWithId($configurationId)->one()->resolve();

@@ -27,7 +27,6 @@ use App\Support\Resolver\Attributes\Resolver;
 final readonly class AgentProjectAssignment
 {
     /**
-     * @param  AgentResolver<Agent>  $agent
      * @param  ProjectFolderResolver<ProjectFolder>  $folder
      */
     public function __construct(
@@ -36,9 +35,6 @@ final readonly class AgentProjectAssignment
 
         #[Resolver]
         private AgentSessionResolver $session,
-
-        #[Lock]
-        private AgentResolver $agent,
 
         #[Lock]
         private ProjectFolderResolver $folder,
@@ -100,7 +96,7 @@ final readonly class AgentProjectAssignment
 
     public function restore(string $agentId, AgentProjectChangeData $change): bool
     {
-        $agent = $this->agent->one($agentId)->resolve();
+        $agent = AgentResolver::locking()->one($agentId)->resolve();
 
         if ($agent->project_revision !== $change->revision) {
             return false;

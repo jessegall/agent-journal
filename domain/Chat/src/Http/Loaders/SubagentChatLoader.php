@@ -27,9 +27,6 @@ final readonly class SubagentChatLoader
         // ----------[ Resolvers ]----------
 
         #[Resolver]
-        private AgentResolver $agent,
-
-        #[Resolver]
         private InboxResolver $inbox,
 
         // ----------[ Dependencies ]----------
@@ -42,7 +39,7 @@ final readonly class SubagentChatLoader
     public function __invoke(AgentInput $input): ChatItemsPageData
     {
         $this->agents->visibleAgent($input->agentId);
-        $child = $this->agent->one($input->agentId)->resolve();
+        $child = AgentResolver::one($input->agentId)->resolve();
         $inbox = $this->sharedInboxOf($child);
 
         return $this->pages->entriesBefore($inbox->id, null);

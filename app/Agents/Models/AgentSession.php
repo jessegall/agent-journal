@@ -716,8 +716,7 @@ final class AgentSession extends JournalModel implements RootModel
     #[Scope]
     protected function liveForAgent(Builder $query, string $agentId): void
     {
-        $newest = self::query()->runningFor($agentId)->newestFirst()->limit(1)->select('id');
-        $query->whereIn('id', $newest);
+        $query->runningFor($agentId)->newestFirst()->limit(1);
     }
 
     /**

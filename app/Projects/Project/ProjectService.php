@@ -32,9 +32,6 @@ final readonly class ProjectService
         #[Resolver]
         private ProjectFolderResolver $folder,
 
-        #[Resolver]
-        private ProjectResolver $project,
-
         // ----------[ Dependencies ]----------
 
         private ProjectExportCatalogue $exports,
@@ -143,7 +140,7 @@ final readonly class ProjectService
     {
         $missing = ProjectFolderRefused::unknownExport($folder->export_id);
         $export = $this->exports->find($folder->export_id)->getOrThrow($missing);
-        $containerFolder = $this->project->one($record->project_id)->resolve()->container_folder;
+        $containerFolder = ProjectResolver::one($record->project_id)->resolve()->container_folder;
 
         return new ProjectMountConfiguration(
             $record->project_id,

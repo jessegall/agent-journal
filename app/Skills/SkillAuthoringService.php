@@ -180,7 +180,7 @@ final readonly class SkillAuthoringService
      */
     public function savedLines(SkillRevisionResult $revision): array
     {
-        $skill = $this->skill->one($revision->skillId)->resolve();
+        $skill = SkillResolver::one($revision->skillId)->resolve();
 
         return [
             "Skill {$revision->number} ({$skill->key}): revision {$revision->revision} saved;"
@@ -196,7 +196,7 @@ final readonly class SkillAuthoringService
      */
     public function receipt(SkillRevisionResult $savedRevision, string $requestId): array
     {
-        $skill = $this->skill->one($savedRevision->skillId)->resolve();
+        $skill = SkillResolver::one($savedRevision->skillId)->resolve();
 
         return SkillWriteReceipt::from([
             'requestId' => $requestId,

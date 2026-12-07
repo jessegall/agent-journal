@@ -39,9 +39,6 @@ final readonly class ChatScrollReader
         // ----------[ Resolvers ]----------
 
         #[Resolver]
-        private InboxResolver $inbox,
-
-        #[Resolver]
         private ChatMessageResolver $message,
 
         // ----------[ Dependencies ]----------
@@ -215,7 +212,7 @@ final readonly class ChatScrollReader
     /** @return ScrollReadFailureData|ScrollProp<DockPageData> */
     private function dockCards(ChatScrollScopeData $scope): ScrollReadFailureData|ScrollProp
     {
-        $inbox = $this->inbox->one($scope->inboxId)->resolve();
+        $inbox = InboxResolver::one($scope->inboxId)->resolve();
         $token = $this->request->cursor($scope->dockAfter);
 
         if ($token !== null && ! $this->dock->accepts($inbox, $token)) {

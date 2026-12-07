@@ -27,9 +27,6 @@ final readonly class ScriptEditorChat
         #[Resolver]
         private ScriptEditorBindingResolver $binding,
 
-        #[Resolver]
-        private InboxResolver $inbox,
-
         // ----------[ Dependencies ]----------
 
         private CurrentActor $actors,
@@ -82,7 +79,7 @@ final readonly class ScriptEditorChat
         ];
 
         $agent = $this->agents->visibleAgent($resource->agentId);
-        $inbox = $this->inbox->one($resource->inboxId)->resolve();
+        $inbox = InboxResolver::one($resource->inboxId)->resolve();
         $activity = new AgentChatSummary($inbox->id, 0, null, false);
         $option = AgentOptionData::fromAgentOption($agent, $activity, '', false, false, []);
         $conversation = $this->pages->pageFor($agent, $inbox);

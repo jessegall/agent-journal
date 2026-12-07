@@ -6,6 +6,7 @@ namespace Tests\Architecture;
 
 use App\Support\Reflection\ReflectedMethod;
 use App\Support\Reflection\Reflector;
+use App\Support\Resolver\AbstractResolver;
 use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\ModelResolver;
 use Tests\Architecture\Support\ResolverClassScan;
@@ -85,8 +86,8 @@ final class ResolverClassesTest extends TestCase
     }
 
     /**
-     * Whether the public method is one the resolver answers with of its own: not its constructor, a static maker, or a
-     * method a contract other than Resolver asks for.
+     * Whether the public method is one the resolver answers with of its own: not its constructor, a static maker, a
+     * method every resolver has from its base, or a method a contract other than Resolver asks for.
      *
      * @param  Reflector<object>  $type
      */
@@ -98,6 +99,10 @@ final class ResolverClassesTest extends TestCase
 
         if ($method->name() === 'resolve') {
             return true;
+        }
+
+        if ($method->declaringClass()->name() === AbstractResolver::class) {
+            return false;
         }
 
         $contracts = array_filter($type->interfaces(), fn (Reflector $contract) => $contract->name() !== Resolver::class);

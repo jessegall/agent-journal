@@ -6,8 +6,9 @@ namespace Tests\Commands\Scripts;
 
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
-use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
+use App\Resolvers\Profiles\ScriptEditorBindingResolver;
+use App\Resolvers\Scripts\ScriptTestRunResolver;
 use App\Scripts\Commands\AdvanceScriptTestStep\AdvanceScriptTestStepCommand;
 use App\Scripts\Commands\RunScriptTest\RunScriptTestCommand;
 use App\Scripts\Data\ScriptScenario;
@@ -106,7 +107,7 @@ final class AdvanceScriptTestStepTest extends TestCase
         $this->journal->owner()->installProfiles()->account('Editor account')->signInAccount('Editor account');
         $profile = ProfileKey::fromString('agent');
         $bindingId = $this->journal->asOwner(new StartScriptEditorChatCommand($profile))->get()->id;
-        $editor = ScriptEditorBinding::query()->findOrFail($bindingId)->agent;
+        $editor = ScriptEditorBindingResolver::one($bindingId)->resolve()->agent;
         $this->journal->actAsAgentIds($editor->id, $editor->latestSession->id);
         $steps = [new ScriptScenarioStep('stop'), new ScriptScenarioStep('stop')];
         $rehearsal = new RunScriptTestCommand($profile, workingVersion: 0, scenario: new ScriptScenario('claude-code', $steps));
@@ -119,6 +120,6 @@ final class AdvanceScriptTestStepTest extends TestCase
         $this->journal->asOwner(new RemoveScriptEditorChatCommand($profile, $bindingId));
         $next = new AdvanceScriptTestStepCommand($run->id);
         $this->assertFalse($journal->runAsJournal(CommandEntry::DriverWorker, 'script rehearsal', $next)->get());
-        $this->assertTrue(ScriptTestRun::locked()->findOrFail($run->id)->cancelled);
+        $this->assertTrue(ScriptTestRunResolver::one($run->id)->resolve()->cancelled);
     }
 }

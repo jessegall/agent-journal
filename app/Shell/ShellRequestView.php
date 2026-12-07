@@ -23,9 +23,6 @@ final readonly class ShellRequestView
         // ----------[ Resolvers ]----------
 
         #[Resolver]
-        private ShellRequestResolver $request,
-
-        #[Resolver]
         private RuleProposalResolver $proposal,
 
         #[Resolver]
@@ -35,7 +32,7 @@ final readonly class ShellRequestView
 
     public function show(string $requestId): ShellRequestShown
     {
-        $request = $this->request->one($requestId)->resolve();
+        $request = ShellRequestResolver::one($requestId)->resolve();
 
         $next = $request->nextStep;
         $proposals = $this->proposal->forShellRequestUpTo($request->id, 50)->many()->resolve();

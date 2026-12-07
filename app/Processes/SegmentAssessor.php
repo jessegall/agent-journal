@@ -34,9 +34,6 @@ final readonly class SegmentAssessor
         #[Resolver]
         private ProcessRunResolver $run,
 
-        #[Resolver]
-        private ReaderRevisionResolver $revision,
-
         // ----------[ Dependencies ]----------
 
         private ActiveRuleSet $rules,
@@ -64,7 +61,7 @@ final readonly class SegmentAssessor
         }
 
         $readerRevisionId = $approved[0]->reader_approvals->items()[0]->readerRevisionId;
-        $reader = $this->revision->one($readerRevisionId)->resolve();
+        $reader = ReaderRevisionResolver::one($readerRevisionId)->resolve();
 
         return [new ApprovedPair($approved[0], $approved[0]->payload->contracts[0], $reader)];
     }

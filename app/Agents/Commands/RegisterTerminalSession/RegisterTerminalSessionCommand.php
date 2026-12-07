@@ -9,6 +9,9 @@ use App\Agents\Data\TerminalRegistration;
 use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Enums\CommandEntry;
+use App\Projects\Dtos\ProjectOwner;
+use App\Projects\ProjectTarget;
+use App\Projects\ReadsProjectTarget;
 
 /**
  * A linked folder's launcher registers a new terminal agent: its name, the command the owner typed, the terminal
@@ -18,8 +21,10 @@ use App\Bus\Enums\CommandEntry;
  */
 #[ReadsOneSnapshot]
 #[CommandEntryAttribute(CommandEntry::TerminalLink)]
-final readonly class RegisterTerminalSessionCommand extends AgentCommand
+final readonly class RegisterTerminalSessionCommand extends AgentCommand implements ProjectTarget
 {
+    use ReadsProjectTarget;
+
     public function __construct(
         public string $projectId,
         public string $hostCommand,
@@ -29,4 +34,9 @@ final readonly class RegisterTerminalSessionCommand extends AgentCommand
         public string $model,
         public string $effort,
     ) {}
+
+    public function owner(): ProjectOwner
+    {
+        return ProjectOwner::forProject($this->projectId);
+    }
 }

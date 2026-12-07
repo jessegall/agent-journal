@@ -41,7 +41,7 @@ final readonly class TaskGraphLock
         $locked = $this->lockAll([$dependentId, $prerequisiteId]);
 
         return [
-            $locked[$dependentId] ?? $this->task->one($dependentId)->resolve(),
+            $locked[$dependentId] ?? TaskResolver::locking()->one($dependentId)->resolve(),
             $locked[$prerequisiteId] ?? null,
         ];
     }
@@ -106,7 +106,7 @@ final readonly class TaskGraphLock
         $locked = [];
 
         foreach ($sorted as $id) {
-            $locked[$id] = $this->task->one($id)->resolve();
+            $locked[$id] = TaskResolver::locking()->one($id)->resolve();
         }
 
         return $locked;

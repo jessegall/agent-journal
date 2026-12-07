@@ -34,9 +34,6 @@ final readonly class StoredSkillWriter
         #[Resolver]
         private SkillRequestResolver $request,
 
-        #[Resolver]
-        private SkillResolver $skill,
-
         // ----------[ Dependencies ]----------
 
         private CurrentActor $actors,
@@ -132,7 +129,7 @@ final readonly class StoredSkillWriter
     {
         $revisionResource = $revision->asResource();
 
-        $skill = $this->skill->one($revisionResource->skillId)->resolve();
+        $skill = SkillResolver::one($revisionResource->skillId)->resolve();
         $skillResource = $skill->asResource();
 
         return new SkillRevisionResult(

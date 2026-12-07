@@ -69,7 +69,7 @@ final readonly class TaskRepository implements TaskResolverContract
     public function details(string $taskId, ReadView $view): TaskDetail
     {
         $this->visibility->requireVisible($taskId);
-        $task = $this->task->one($taskId)->resolve();
+        $task = TaskResolver::one($taskId)->resolve();
 
         $holder = $this->assignees->holdersOfRecords(
             [$task->assignmentIdentity()],

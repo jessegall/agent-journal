@@ -146,7 +146,7 @@ final readonly class AccountSignInService
 
     public function pollContainer(string $attemptId): void
     {
-        $attempt = $this->attempt->one($attemptId)->resolve();
+        $attempt = SignInAttemptResolver::one($attemptId)->resolve();
 
         if (! $attempt->isLive() || $attempt->hasExpired(CarbonImmutable::now())) {
             return;
@@ -179,7 +179,7 @@ final readonly class AccountSignInService
 
     private function cleanTerminalAttempt(string $attemptId): void
     {
-        $attempt = $this->attempt->one($attemptId)->resolve();
+        $attempt = SignInAttemptResolver::one($attemptId)->resolve();
 
         if ($attempt->isLive()) {
             return;
