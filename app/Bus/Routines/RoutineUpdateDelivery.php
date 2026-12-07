@@ -6,7 +6,6 @@ namespace App\Bus\Routines;
 
 use App\Bus\Routines\Enums\EntryStatus;
 use App\Bus\Routines\Exceptions\RoutinePayloadInvalid;
-use App\Bus\Routines\Exceptions\RoutineRegistrationInvalid;
 use App\Bus\Routines\Models\RoutineEntry;
 use App\Bus\Routines\Models\RoutineRun;
 use App\Bus\Routines\Models\RoutineUpdate;
@@ -27,15 +26,17 @@ final readonly class RoutineUpdateDelivery
     {
         $this->assertInput($run, $type, $input);
         $stored = $this->payload->freezeInput($input, $type->version);
-        $update = $run->acceptRoutineUpdate($messageKey, $type, $stored);
+        $message = new UpdateMessage($run->id, $messageKey);
+        $accepted = RoutineRecord::reader(ReadRoutineMessage::class, $message)->read();
 
-        if ($this->wasCreated($update)) {
-            $this->queue->resume($run->id);
-
-            return $update;
+        if ($accepted->isDefined()) {
+            return $accepted->get();
         }
 
-        return $this->acceptedMessage($update);
+        $update = $run->acceptRoutineUpdate($messageKey, $type, $stored);
+        $this->queue->resume($run->id);
+
+        return $update;
     }
 
     private function assertInput(RoutineRun $run, RoutineType $type, Data $input): void
@@ -45,15 +46,6 @@ final readonly class RoutineUpdateDelivery
         if ($input::class !== $definition->input) {
             throw RoutinePayloadInvalid::forType($type->key());
         }
-    }
-
-    private function acceptedMessage(RoutineUpdate $update): RoutineUpdate
-    {
-        $message = $update->message;
-        $existing = RoutineRecord::reader(ReadRoutineMessage::class, $message)->read();
-        $failure = RoutineRegistrationInvalid::missing($message->key);
-
-        return $existing->getOrThrow($failure);
     }
 
     /**
@@ -137,11 +129,6 @@ final readonly class RoutineUpdateDelivery
     private function select(UpdateSelection $selection): Option
     {
         return RoutineRecord::reader(ReadRoutineUpdate::class, $selection)->read();
-    }
-
-    private function wasCreated(RoutineUpdate $update): bool
-    {
-        return (bool) ($update->wasRecentlyCreated);
     }
 
     private function hasObservedOrUntimedWait(

@@ -21,7 +21,6 @@ use App\Sessions\Models\UserPresence;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Concerns\ParticipatesInMessages;
 use App\Support\Eloquent\Concerns\BuildsJournalQueries;
-use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\HasUlidKey;
@@ -46,9 +45,6 @@ use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * @property string $id
@@ -98,7 +94,6 @@ class User extends Authenticatable implements
     use HasFactory;
 
     use HasUlidKey;
-    use InsertsAbsentRecords;
     use Linkable;
     use Notifiable;
     use ParticipatesInMessages;
@@ -135,20 +130,15 @@ class User extends Authenticatable implements
     }
 
     /**
-     * The installation's owner account, made the first time; none when an account of the email is already there, which
-     * the caller reads by its email.
-     *
-     * @return Option<self>
+     * The installation's owner account. The caller has asked that no account of the email is there yet.
      */
-    public static function createForInstallation(string $name, string $email, string $password): Option
+    public static function createForInstallation(string $name, string $email, string $password): self
     {
         $owner = self::unsavedWith($name, $email, $password);
 
-        if (! $owner->insertIfAbsent()) {
-            return None::create();
-        }
+        $owner->save();
 
-        return new Some($owner);
+        return $owner;
     }
 
     public static function createForFactoryReset(
@@ -161,7 +151,7 @@ class User extends Authenticatable implements
         $user = self::unsavedWith($name, $email, $passwordHash);
         $user->id = $id;
         $user->email_verified_at = $verifiedAt;
-        $user->insertIfAbsent();
+        $user->save();
     }
 
     // ----------[ Mutations ]----------

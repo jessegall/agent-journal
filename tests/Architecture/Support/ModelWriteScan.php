@@ -39,11 +39,6 @@ final readonly class ModelWriteScan implements FileScan
     public const string RAISES_EVENTS = 'App\Records\Concerns\RaisesEvents';
 
     /**
-     * The trait whose insert of a model's own new row the capture of an event source sees.
-     */
-    public const string INSERTS_ABSENT_RECORDS = 'App\Support\Eloquent\Concerns\InsertsAbsentRecords';
-
-    /**
      * The Eloquent calls that write a row, a relation or a pivot.
      */
     private const array WRITES = [

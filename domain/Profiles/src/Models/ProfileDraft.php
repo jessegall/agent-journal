@@ -7,7 +7,6 @@ namespace Domain\Profiles\Models;
 use App\Mcp\Concerns\Linkable;
 use App\Sessions\Support\StartProfileKey;
 use App\Support\Eloquent\Casts\StringValueCast;
-use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -44,7 +43,6 @@ use Illuminate\Support\Str;
  */
 final class ProfileDraft extends JournalModel implements RootModel
 {
-    use InsertsAbsentRecords;
     use Linkable;
     use ProfileDraftRelationApi;
 
@@ -69,21 +67,16 @@ final class ProfileDraft extends JournalModel implements RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * Gives each of these profiles a draft, keeping the drafts they already have; profiles in key order, so two
-     * callers lock them in the same order.
-     *
-     * @param  list<string>  $profiles
+     * The profile's empty draft. The caller has asked, under the lock of the drafts, that the profile has none yet.
      */
-    public static function createForKeys(array $profiles): void
+    public static function create(string $profile): self
     {
-        sort($profiles);
+        $draft = new self();
+        $id = strtolower((string) Str::ulid());
+        $draft->setRawAttributes(['id' => $id, 'profile_key' => $profile]);
+        $draft->saveAndAssert();
 
-        foreach ($profiles as $profile) {
-            $draft = new self();
-            $id = strtolower((string) Str::ulid());
-            $draft->setRawAttributes(['id' => $id, 'profile_key' => $profile]);
-            $draft->insertIfAbsent();
-        }
+        return $draft;
     }
 
     /**

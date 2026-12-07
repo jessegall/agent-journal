@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\MakeShareGatewayDefault;
 
+use App\Sharing\Concerns\LocksShareInstallation;
 use App\Bus\Attributes\Atomic;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Sharing\Commands\RecordShareAudit\RecordShareAuditCommand;
@@ -11,8 +12,6 @@ use App\Sharing\Commands\Support\MovesGatewayDefault;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Models\ShareGatewayConfiguration;
-use App\Sharing\Models\ShareInstallation;
-use App\Sharing\Support\ShareGatewayRegistry;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
@@ -35,6 +34,8 @@ use Illuminate\Support\Collection;
  */
 final readonly class MakeShareGatewayDefaultHandler extends SharingCommandHandler
 {
+    use LocksShareInstallation;
+
     use MovesGatewayDefault;
 
     /**
@@ -52,10 +53,6 @@ final readonly class MakeShareGatewayDefaultHandler extends SharingCommandHandle
         #[Scoped([new PredicateScope('defaultOtherThan', new Bind('configurationId'))])]
         private ShareGatewayConfigurationResolver $previousDefaults,
 
-        // ----------[ Dependencies ]----------
-
-        private ShareGatewayRegistry $gateways,
-
     ) {}
 
     /**
@@ -63,7 +60,7 @@ final readonly class MakeShareGatewayDefaultHandler extends SharingCommandHandle
      */
     public function handle(MakeShareGatewayDefaultCommand $command): Generator
     {
-        ShareInstallation::create();
+        $this->lockedInstallation();
         $this->moveDefault($this->configuration->resolve(), $this->previousDefaults->resolve());
 
         yield new RecordShareAuditCommand(ShareAuditType::GatewayChanged, 'default');

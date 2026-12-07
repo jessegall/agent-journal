@@ -31,22 +31,6 @@ final class RaisingRecord extends Model implements EventSource
         return 'raising-row';
     }
 
-    /**
-     * Inserts the row unless its id is taken, raising its fact only when it inserted.
-     */
-    public static function claimOnce(int $id, string $name): self
-    {
-        $record = new self();
-        $record->id = $id;
-        $record->name = $name;
-
-        if ($record->insertIfAbsent()) {
-            $record->raise(new RecordRenamed($id, $name));
-        }
-
-        return $record;
-    }
-
     public function rename(string $name): void
     {
         $this->name = $name;

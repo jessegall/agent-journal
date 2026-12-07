@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Processes\Models\Concerns\Api;
 
+use App\Processes\Data\ReaderCheckpoint;
+use App\Processes\Enums\PositionPurpose;
 use App\Processes\Models\ReaderPosition;
+use App\Processes\Models\SegmentRun;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -58,9 +61,9 @@ trait ReaderRevisionReaderPositionsApi
     /**
      * Makes a reader position of the record through ReaderPosition::create.
      */
-    public function createReaderPosition(\App\Processes\Models\SegmentRun $segment, \App\Processes\Enums\PositionPurpose $purpose, \App\Processes\Data\ReaderCheckpoint $checkpoint): void
+    public function createReaderPosition(SegmentRun $segment, PositionPurpose $purpose, ReaderCheckpoint $checkpoint): ReaderPosition
     {
-        ReaderPosition::create($segment, $this, $purpose, $checkpoint);
+        return ReaderPosition::create($segment, $this, $purpose, $checkpoint);
     }
 
     /**

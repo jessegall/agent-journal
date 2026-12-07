@@ -11,6 +11,8 @@ use App\Notifications\Enums\NotificationMutationType;
 use App\Notifications\Enums\NotificationSourceType;
 use App\Notifications\Models\NotificationOccurrence;
 use App\Notifications\Models\NotificationScope;
+use App\Resolvers\Notifications\NotificationOccurrenceResolver;
+use App\Resolvers\Notifications\NotificationScopeResolver;
 
 /**
  * Records one occurrence and one receipt for each distinct recipient, inside the caller's transaction. A replay of
@@ -30,11 +32,13 @@ final readonly class NotificationDelivery implements NotificationDeliveryContrac
         NotificationTarget $target,
         array $recipients,
     ): void {
-        $occurrence = NotificationOccurrence::create($occurrenceKey, $source, $target);
+        $delivered = NotificationOccurrenceResolver::keyed($occurrenceKey)->optional()->resolve();
 
-        if (! $occurrence->isNew()) {
+        if ($delivered->isDefined()) {
             return;
         }
+
+        $occurrence = NotificationOccurrence::create($occurrenceKey, $source, $target);
 
         foreach ($this->inLockOrder($recipients) as [$key, $recipient]) {
             $this->deliverReceipt($occurrence, $key, $recipient);
@@ -67,12 +71,11 @@ final readonly class NotificationDelivery implements NotificationDeliveryContrac
 
     private function deliverReceipt(NotificationOccurrence $occurrence, string $key, ActorReference $recipient): void
     {
-        $scope = NotificationScope::create($key, $recipient);
+        $existing = NotificationScopeResolver::for($key, $recipient)->locked()->optional()->resolve();
+        $scope = $existing->getOrCall(fn (): NotificationScope => NotificationScope::create($key, $recipient));
         $receipt = $occurrence->createNotificationReceipt($scope);
 
-        if ($receipt->isNew()) {
-            $scope->addReceipt();
-            $scope->createNotificationChange($receipt, NotificationMutationType::Create);
-        }
+        $scope->addReceipt();
+        $scope->createNotificationChange($receipt, NotificationMutationType::Create);
     }
 }

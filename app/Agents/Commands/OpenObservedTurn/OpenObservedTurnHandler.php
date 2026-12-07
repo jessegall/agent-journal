@@ -37,16 +37,24 @@ final readonly class OpenObservedTurnHandler implements CommandHandler
     {
         $session = $this->session->resolve();
 
+        if ($this->hasTurnAlready($session, $command)) {
+            return;
+        }
+
         $session->assertPolicyFrozen();
 
         $turn = $session->createSessionTurn($command->request);
 
-        if ($turn === null) {
-            return;
-        }
-
         yield new StartAgentSessionTurnCommand($session->id);
 
         $turn->observePrompt();
+    }
+
+    /**
+     * Whether the session runs or holds a turn, or the request has one already.
+     */
+    private function hasTurnAlready(AgentSession $session, OpenObservedTurnCommand $command): bool
+    {
+        return $session->liveTurn !== null || $session->turnOf($command->request->id)->isDefined();
     }
 }

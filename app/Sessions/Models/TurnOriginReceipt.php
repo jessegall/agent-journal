@@ -6,7 +6,6 @@ namespace App\Sessions\Models;
 
 use App\Mcp\Concerns\Linkable;
 use App\Sessions\Resources\TurnOriginReceiptResource;
-use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -29,20 +28,19 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Table('turn_origin_receipts')]
 final class TurnOriginReceipt extends JournalModel
 {
-    use InsertsAbsentRecords;
     use Linkable;
 
     // ----------[ Constructors ]----------
 
     /**
-     * Records that the turn answers the origin; recording it again changes nothing.
+     * Records that the turn answers the origin. The caller has asked that the turn has no receipt of it yet.
      */
     public static function create(SessionTurn $turn, string $originKey): void
     {
         $receipt = new self();
         $receipt->turn_id = $turn->id;
         $receipt->origin_key = $originKey;
-        $receipt->insertIfAbsent();
+        $receipt->saveAndAssert();
     }
 
     // ----------[ Getters ]----------

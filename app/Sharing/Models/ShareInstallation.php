@@ -48,18 +48,16 @@ final class ShareInstallation extends JournalModel implements RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * The installation row, locked until the transaction ends. It is made by an insert that does nothing when it
-     * exists, so two first writers never abort each other.
+     * The installation row. The caller has asked, under its lock, that there is none yet; two first writers collide
+     * on the unique name, and the bus runs the second again.
      */
     public static function create(): self
     {
         $installation = new self();
-
         $installation->setRawAttributes(['id' => $installation->newUniqueId(), 'name' => self::NAME]);
+        $installation->save();
 
-        $installation->insertIfAbsent();
-
-        return self::locked()->named(self::NAME)->firstOrFail();
+        return $installation;
     }
 
     // ----------[ Mutations ]----------

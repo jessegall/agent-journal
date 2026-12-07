@@ -29,7 +29,7 @@ final class SettleProjectFolderTest extends TestCase
         parent::setUp();
 
         $project = $this->journal->owner()->createProject('Orchard');
-        $this->folder = ProjectFolder::create($project, 'orchard') ?? $this->fail('The folder was not reserved.');
+        $this->folder = $project->createProjectFolder('orchard');
     }
 
     public function test_a_verified_readable_folder_is_ready(): void

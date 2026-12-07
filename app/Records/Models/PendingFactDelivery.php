@@ -8,7 +8,6 @@ use App\Mcp\Concerns\Linkable;
 use App\Records\Data\DeliveredFieldSet;
 use App\Records\Enums\FactDeliveryStatus;
 use App\Support\Eloquent\Concerns\BuildsJournalQueries;
-use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\Eloquent\Contracts\RootModel;
@@ -46,7 +45,6 @@ final class PendingFactDelivery extends Model implements Identifiable, LockingMo
 {
     use BuildsJournalQueries;
     use HasUlidKey;
-    use InsertsAbsentRecords;
     use Linkable;
     use MassPrunable;
 
@@ -82,8 +80,8 @@ final class PendingFactDelivery extends Model implements Identifiable, LockingMo
     // ----------[ Constructors ]----------
 
     /**
-     * Writes the change for the subscriber, due at once; a change already written for it is left as it is, and the
-     * delivery answered was then not created.
+     * Writes the change for the subscriber, due at once. The caller has asked that the occurrence was not written for
+     * it yet.
      *
      * @param  array<string, mixed>  $fields
      */
@@ -97,7 +95,7 @@ final class PendingFactDelivery extends Model implements Identifiable, LockingMo
         $delivery = new self();
         $delivery->prepare($subscriber, $factType, $version, $occurrenceId, $fields);
 
-        $delivery->insertIfAbsent();
+        $delivery->save();
 
         return $delivery;
     }
@@ -177,6 +175,17 @@ final class PendingFactDelivery extends Model implements Identifiable, LockingMo
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The delivery of the occurrence's fact to the subscriber.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofOccurrence(Builder $query, string $subscriber, string $factType, string $occurrenceId): void
+    {
+        $query->where('subscriber', $subscriber)->where('fact_type', $factType)->where('occurrence_id', $occurrenceId);
+    }
 
     /**
      * Deliveries waiting or held past their claim, due by the moment.

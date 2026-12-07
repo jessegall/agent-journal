@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support;
 
+use App\Sharing\Concerns\LocksShareInstallation;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Resolvers\Sharing\ShareGatewayOperationResolver;
 use App\Sharing\Enums\GatewayEndpointStatus;
 use App\Sharing\Exceptions\GatewayRunStale;
 use App\Sharing\Models\ShareGatewayOperation;
-use App\Sharing\Models\ShareInstallation;
 use App\Support\Resolver\Attributes\Lock;
 
 /**
@@ -19,6 +19,8 @@ use App\Support\Resolver\Attributes\Lock;
  */
 final readonly class GatewayRunHolder
 {
+    use LocksShareInstallation;
+
     /**
      * @param  ShareGatewayOperationResolver<ShareGatewayOperation>  $operation
      */
@@ -38,7 +40,7 @@ final readonly class GatewayRunHolder
      */
     public function hold(string $runId): void
     {
-        $installation = ShareInstallation::create();
+        $installation = $this->lockedInstallation();
 
         if (! $installation->pauseFor($runId)) {
             return;

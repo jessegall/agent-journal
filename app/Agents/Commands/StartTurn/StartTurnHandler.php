@@ -89,11 +89,12 @@ final readonly class StartTurnHandler implements CommandHandler
     private function reserveTurn(TurnRequest $request, AgentSession $session): TurnAdmission
     {
         $existingTurn = $session->turnOf($request->id);
-        $turn = $existingTurn->getOrCall(fn () => $this->newTurn($request, $session));
 
-        if ($turn === null) {
+        if ($this->isBusyWithAnotherTurn($existingTurn, $session)) {
             return TurnAdmission::Busy;
         }
+
+        $turn = $existingTurn->getOrCall(fn () => $this->newTurn($request, $session));
 
         if (! $turn->isReserved()) {
             return TurnAdmission::Closed;
@@ -103,7 +104,7 @@ final readonly class StartTurnHandler implements CommandHandler
             return TurnAdmission::Admitted;
         }
 
-        foreach ($request->originKeys as $originKey) {
+        foreach (array_unique($request->originKeys) as $originKey) {
             $turn->createTurnOriginReceipt($originKey);
         }
 
@@ -117,11 +118,21 @@ final readonly class StartTurnHandler implements CommandHandler
      *
      * @throws StartRefused when the session started before its policy was frozen
      */
-    private function newTurn(TurnRequest $request, AgentSession $session): SessionTurn|null
+    private function newTurn(TurnRequest $request, AgentSession $session): SessionTurn
     {
         $session->assertPolicyFrozen();
 
         return $session->createSessionTurn($request);
+    }
+
+    /**
+     * Whether the request has no turn yet while the session runs or holds another one.
+     *
+     * @param  Option<SessionTurn>  $existingTurn
+     */
+    private function isBusyWithAnotherTurn(Option $existingTurn, AgentSession $session): bool
+    {
+        return $existingTurn->isEmpty() && $session->liveTurn !== null;
     }
 
     private function hasNewAdmittedTurn(bool $isNewTurn, TurnAdmission $admission): bool

@@ -21,6 +21,7 @@ use App\Skills\Exceptions\RequestKeyConflict;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Data\RecordIdentity;
 use Carbon\CarbonImmutable;
+use Domain\Plans\PlansDomain;
 use Domain\Plans\Support\PlanAssignmentGroup;
 use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\Fixtures\TestPhase;
@@ -30,6 +31,7 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Illuminate\Support\Str;
 use Tests\Fixtures\Agents\TestStart;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
@@ -41,6 +43,14 @@ use Tests\Support\Entries\Attributes\TestsCommand;
 final class AssignTest extends TestCase
 {
     use CommitsHookRecords;
+
+    /**
+     * A signed start of the read-only subagent needs its profile, which Profiles ships.
+     */
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(PlansDomain::class);
+    }
 
     private const array TABLES = [
         'users',

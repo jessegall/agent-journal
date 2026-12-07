@@ -20,6 +20,7 @@ use Domain\Problems\Models\ProblemChange;
 use Domain\Problems\Models\ProblemIgnore;
 use Domain\Problems\Resolvers\ProblemResolver;
 use Domain\Problems\Tests\TestCase;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
@@ -50,13 +51,13 @@ final class ProblemModelsTest extends TestCase
         $this->assertSame($observation->digest(), $read->observation->digest());
     }
 
-    public function test_two_opens_for_one_active_key_keep_one_record(): void
+    public function test_a_second_open_for_one_active_key_is_refused_by_the_key(): void
     {
-        $first = Problem::create($this->observation());
-        $second = Problem::create($this->observation(reason: 'Its last call timed out.'));
+        Problem::create($this->observation());
 
-        $this->assertSame($first->id, $second->id);
-        $this->assertSame(1, Problem::query()->active()->count());
+        $this->expectException(UniqueConstraintViolationException::class);
+
+        Problem::create($this->observation(reason: 'Its last call timed out.'));
     }
 
     public function test_a_repeated_observation_changes_nothing_and_a_changed_one_advances_the_version(): void

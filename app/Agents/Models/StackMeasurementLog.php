@@ -7,7 +7,6 @@ namespace App\Agents\Models;
 use App\Agents\Models\Concerns\Api\StackMeasurementLogRelationApi;
 use App\Agents\Resources\StackMeasurementLogResource;
 use App\Mcp\Concerns\Linkable;
-use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -30,20 +29,19 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Table('engine_diagnostics')]
 final class StackMeasurementLog extends JournalModel implements RootModel
 {
-    use InsertsAbsentRecords;
     use Linkable;
     use StackMeasurementLogRelationApi;
 
     // ----------[ Constructors ]----------
 
     /**
-     * The stack's diagnostics, made the first time the engine measures it.
+     * The stack's diagnostics, made the first time the engine measures it. The caller has asked that it has none.
      */
     public static function create(string $stackId): void
     {
         $diagnostics = new self();
         $diagnostics->stack_id = $stackId;
-        $diagnostics->insertIfAbsent();
+        $diagnostics->saveAndAssert();
     }
 
     // ----------[ Getters ]----------

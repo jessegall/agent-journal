@@ -46,9 +46,9 @@ final readonly class ApproveRuleBundleHandler implements CommandHandler
         $bundle = $this->installedBundle($command);
         $project = $this->projects->find();
 
-        $project->createModuleRuleBundle($bundle, $command->actor());
+        $existing = $this->bundle->forBundle($project, $bundle)->optional()->resolve();
 
-        $approval = $this->bundle->forBundle($project, $bundle)->one()->resolve();
+        $approval = $existing->getOrCall(fn (): ModuleRuleBundle => $project->createModuleRuleBundle($bundle, $command->actor()));
 
         yield BundleActivated::forApproval($approval)->afterCommit();
 

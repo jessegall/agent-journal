@@ -13,7 +13,6 @@ use App\Setups\Exceptions\SetupRefused;
 use App\Setups\Policies\SetupsPolicy;
 use App\Setups\Resources\SetupRunResource;
 use App\Support\Eloquent\BelongsToOneActor;
-use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -49,7 +48,6 @@ use Illuminate\Database\Eloquent\Builder;
 final class SetupRun extends JournalModel implements RootModel
 {
     use BelongsToOneActor;
-    use InsertsAbsentRecords;
     use Linkable;
 
     /**
@@ -73,16 +71,16 @@ final class SetupRun extends JournalModel implements RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * Offers the setup to the owner at its first step; a setup the owner already has keeps its run.
+     * Offers the setup to the owner at its first step. The caller has asked that the owner has no run of it yet.
      */
     public static function create(ActorReference $owner, string $setupKey, string $firstStep): void
     {
         $run = new self();
         $run->openRun($owner, $setupKey, $firstStep);
 
-        if ($run->insertIfAbsent()) {
-            $run->raise(new SetupChanged($run->id, $run->revision));
-        }
+        $run->saveAndAssert();
+
+        $run->raise(new SetupChanged($run->id, $run->revision));
     }
 
     // ----------[ Mutations ]----------

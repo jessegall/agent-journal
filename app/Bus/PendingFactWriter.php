@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Bus;
 
 use App\Records\Models\PendingFactDelivery;
+use App\Resolvers\Records\PendingFactDeliveryResolver;
 use App\States\Contracts\Events\Event;
 use App\States\Contracts\Events\RecordedChange;
 
@@ -53,21 +54,19 @@ final class PendingFactWriter
         $codec = $this->codecs->forEvent($event);
         $fields = $codec->encode($event);
         $occurrence = $event->origin->occurrenceId;
-        $delivery = PendingFactDelivery::create($subscriber, $codec->key(), $codec->version(), $occurrence, $fields);
+        $factType = $codec->key();
 
-        if ($this->wasCreated($delivery)) {
-            $this->written[] = $delivery->id;
+        if (PendingFactDeliveryResolver::ofOccurrence($subscriber, $factType, $occurrence)->optional()->exists()) {
+            return;
         }
+
+        $delivery = PendingFactDelivery::create($subscriber, $factType, $codec->version(), $occurrence, $fields);
+        $this->written[] = $delivery->id;
     }
 
     /** @phpstan-assert-if-true RecordedChange $event */
     private function isRecordedChange(Event $event): bool
     {
         return $event instanceof RecordedChange;
-    }
-
-    private function wasCreated(PendingFactDelivery $delivery): bool
-    {
-        return (bool) ($delivery->wasRecentlyCreated);
     }
 }

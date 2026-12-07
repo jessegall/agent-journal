@@ -35,6 +35,7 @@ final class ShowProfileRunControllerRunsShowPostTest extends GuardedRouteEntryTe
             1,
             str_repeat('a', 64),
             'trigger-1',
+            1,
         );
 
         return RouteCall::as(Caller::User)->payload([

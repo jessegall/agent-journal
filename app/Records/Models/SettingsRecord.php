@@ -48,16 +48,17 @@ final class SettingsRecord extends JournalModel implements RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * Makes the owner's empty record at revision 0 in one insert that does nothing when it exists, so the unique owner
-     * key decides between two writers without aborting the transaction.
+     * Makes the owner's empty record at revision 0. The caller has asked, under its lock, that the owner has none.
      */
-    public static function create(string $owner): void
+    public static function create(string $owner): self
     {
         $record = new self();
         $record->owner = $owner;
         $record->revision = 0;
         $record->document = SettingsDocument::empty();
-        $record->insertIfAbsent();
+        $record->saveAndAssert();
+
+        return $record;
     }
 
     // ----------[ Mutations ]----------

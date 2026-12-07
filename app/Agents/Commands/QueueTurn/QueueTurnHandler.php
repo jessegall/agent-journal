@@ -9,13 +9,17 @@ use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
 use App\Drivers\Enums\WorkAdmission;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Sessions\Models\TurnDispatch;
 use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Optional;
+use PhpOption\Option;
 
 final readonly class QueueTurnHandler implements CommandHandler
 {
     /**
      * @param  AgentSessionResolver<AgentSession>  $session
+     * @param  TurnDispatchResolver<Option<TurnDispatch>>  $dispatch
      */
     public function __construct(
 
@@ -23,6 +27,9 @@ final readonly class QueueTurnHandler implements CommandHandler
 
         #[Bind('request.sessionId')]
         private AgentSessionResolver $session,
+
+        #[Optional, Bind('request.id')]
+        private TurnDispatchResolver $dispatch,
 
         // ----------[ Dependencies ]----------
 
@@ -41,8 +48,16 @@ final readonly class QueueTurnHandler implements CommandHandler
 
         $admission = $this->drivers->get($session->driver_key)->workAdmission();
 
-        if ($admission === WorkAdmission::RunByJournal) {
+        if ($this->needsDispatch($admission)) {
             TurnDispatch::create($command->request);
         }
+    }
+
+    /**
+     * Whether the journal runs the turn and no dispatch was asked for it yet.
+     */
+    private function needsDispatch(WorkAdmission $admission): bool
+    {
+        return $admission === WorkAdmission::RunByJournal && ! $this->dispatch->exists();
     }
 }

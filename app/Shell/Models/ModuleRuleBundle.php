@@ -11,7 +11,6 @@ use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Models\Project;
 use App\Shell\Dtos\RuleBundle;
 use App\Shell\Resources\ModuleRuleBundleResource;
-use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Eloquent\Project\ProjectMembership;
@@ -34,7 +33,6 @@ use Illuminate\Database\Eloquent\Builder;
 final class ModuleRuleBundle extends JournalModel implements ProjectOwned, RootModel
 {
     use HasApprover;
-    use InsertsAbsentRecords;
     use Linkable;
     use ProjectMembership;
 
@@ -53,14 +51,15 @@ final class ModuleRuleBundle extends JournalModel implements ProjectOwned, RootM
     // ----------[ Constructors ]----------
 
     /**
-     * Approves the bundle for the project once; approving it again approves nothing more, and the caller reads the
-     * approval by the bundle.
+     * Approves the bundle for the project. The caller has asked that the project has no approval of it yet.
      */
-    public static function create(Project $project, RuleBundle $bundle, ActorReference $approver): void
+    public static function create(Project $project, RuleBundle $bundle, ActorReference $approver): self
     {
         $approval = new self();
         $approval->setApproval($project, $bundle, $approver);
-        $approval->insertIfAbsent();
+        $approval->saveAndAssert();
+
+        return $approval;
     }
 
     // ----------[ Predicates ]----------

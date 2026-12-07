@@ -685,7 +685,7 @@ final class TestJournal
         bool $allowsWorktrees = true,
     ): ProjectFolder {
         $project = Project::create("folder-{$exportId}", $label);
-        $folder = ProjectFolder::create($project, $exportId) ?? throw FixtureRefused::exportTaken($exportId);
+        $folder = $project->createProjectFolder($exportId);
         $folder->verify(
             $folder->operation_id,
             $folder->generation,

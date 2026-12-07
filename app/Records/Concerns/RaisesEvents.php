@@ -6,7 +6,6 @@ namespace App\Records\Concerns;
 
 use App\Records\Exceptions\RecordWriteRefused;
 use App\States\Contracts\Events\Event;
-use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Reads\Contracts\RecordCapture;
 use Illuminate\Container\Container;
@@ -14,15 +13,13 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Keeps the facts a model's own transitions establish, for EventSource; a transition raises only after its save
- * returned true. A recording model writes only what the capture sees: a counter as an attribute and its save, one
- * delete at a time, and an insert that may meet its row through insertIfAbsent.
+ * returned true. A recording model writes only what the capture sees: a counter as an attribute and its save, and
+ * one delete at a time.
  *
  * @phpstan-require-implements EventSource
  */
 trait RaisesEvents
 {
-    use InsertsAbsentRecords;
-
     /**
      * @var list<Event>
      */

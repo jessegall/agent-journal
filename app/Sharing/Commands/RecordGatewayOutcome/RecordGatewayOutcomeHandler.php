@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\RecordGatewayOutcome;
 
+use App\Sharing\Concerns\LocksShareInstallation;
 use App\Actors\ActorReference;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Resolvers\Sharing\ShareGatewayOperationResolver;
@@ -19,7 +20,6 @@ use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayEndpoint;
 use App\Sharing\Models\ShareGatewayOperation;
-use App\Sharing\Models\ShareInstallation;
 use App\Support\Resolver\Attributes\Bind;
 
 /**
@@ -29,6 +29,8 @@ use App\Support\Resolver\Attributes\Bind;
  */
 final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
 {
+    use LocksShareInstallation;
+
     use RefusesStaleGatewayRuns;
 
     /**
@@ -45,7 +47,7 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
 
     public function handle(RecordGatewayOutcomeCommand $command): void
     {
-        $this->assertCurrentGatewayRun(ShareInstallation::create(), $command->runId);
+        $this->assertCurrentGatewayRun($this->lockedInstallation(), $command->runId);
 
         $claimed = $this->operation->resolve();
 

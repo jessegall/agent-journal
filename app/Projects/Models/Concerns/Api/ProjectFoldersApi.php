@@ -58,7 +58,7 @@ trait ProjectFoldersApi
     /**
      * Makes a project folder of the record through ProjectFolder::create.
      */
-    public function createProjectFolder(string $export): ProjectFolder|null
+    public function createProjectFolder(string $export): ProjectFolder
     {
         return ProjectFolder::create($this, $export);
     }

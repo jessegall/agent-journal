@@ -10,6 +10,7 @@ use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Jobs\RemoveProjectCheckout;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Models\ProjectWorktree;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Resolvers\Projects\ProjectWorktreeResolver;
 use App\Support\Resolver\Attributes\Resolver;
@@ -134,8 +135,7 @@ final readonly class ProjectWorktreeService
     }
 
     /**
-     * The agent's worktree of the folder's project, reserved now when it has none; a start that reserved it at the same
-     * moment shares the one it made.
+     * The agent's worktree of the folder's project, reserved now when it has none.
      */
     private function worktreeOf(ProjectFolder $folder, string $agentId): ProjectWorktree
     {
@@ -146,8 +146,8 @@ final readonly class ProjectWorktreeService
 
     private function reservedWorktreeOf(ProjectFolder $folder, string $agentId): ProjectWorktree
     {
-        $reserved = ProjectWorktree::create($folder, $agentId);
+        $agent = AgentResolver::one($agentId)->resolve();
 
-        return $reserved ?? $this->worktree->forAgentIn($folder->project_id, $agentId)->locked()->one()->resolve();
+        return $agent->createProjectWorktree($folder);
     }
 }

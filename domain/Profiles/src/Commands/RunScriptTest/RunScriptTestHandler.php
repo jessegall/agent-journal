@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\RunScriptTest;
 
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Sessions\Contracts\AgentProfileReader;
 use App\Sessions\Data\ProfileSnapshot;
@@ -12,6 +13,7 @@ use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
+use Domain\Profiles\Commands\OpenProfileDrafts\OpenProfileDraftsCommand;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileDraft;
@@ -27,12 +29,17 @@ use Domain\Scripts\Models\ScriptTestRun;
 use Domain\Scripts\Support\Rehearsal\ScriptEventFactory;
 use Domain\Scripts\Support\ScriptExampleLibrary;
 use Domain\Scripts\Support\ScriptTestStart;
+use Generator;
 
 // ----------[ Scopes ]----------
 
 #[Scoped(ProfileDraft::class, new ProfileDraftScope())]
 
 #[Scoped(Profile::class, new PredicateScope('scriptsEditableBy', new Bind('profile'), new Bind('actor')))]
+
+// ----------[ Attributes ]----------
+
+#[Atomic]
 
 final readonly class RunScriptTestHandler implements CommandHandler
 {
@@ -60,13 +67,16 @@ final readonly class RunScriptTestHandler implements CommandHandler
 
     ) {}
 
-    public function handle(RunScriptTestCommand $command): ScriptTestRunReceipt
+    /**
+     * @return Generator<int, OpenProfileDraftsCommand, mixed, ScriptTestRunReceipt>
+     */
+    public function handle(RunScriptTestCommand $command): Generator
     {
         $this->profile->resolve();
 
         $profile = $command->profile;
 
-        ProfileDraft::createForKeys([$profile->key]);
+        yield new OpenProfileDraftsCommand([$profile->key]);
 
         $draft = $this->draft->resolve();
 

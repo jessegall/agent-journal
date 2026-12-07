@@ -30,6 +30,7 @@ final readonly class ReviseMemoryHandler implements CommandHandler
     public function handle(ReviseMemoryCommand $command): void
     {
         $memory = $this->memory->resolve();
+
         $memory->revise($command->text, $command->weight);
     }
 }

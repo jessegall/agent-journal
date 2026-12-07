@@ -31,6 +31,7 @@ final readonly class WaitTurnDispatchUntilHandler implements CommandHandler
     public function handle(WaitTurnDispatchUntilCommand $command): void
     {
         $turnDispatch = $this->dispatch->resolve();
+
         $turnDispatch->waitUntil(CarbonImmutable::now());
     }
 }

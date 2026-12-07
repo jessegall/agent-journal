@@ -6,10 +6,10 @@ namespace Domain\Profiles\Commands\ApplyProfileSettings;
 
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
-use App\Sessions\Support\StartProfileKey;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
+use Domain\Profiles\Commands\OpenProfileDrafts\OpenProfileDraftsCommand;
 use Domain\Profiles\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use Domain\Profiles\Data\ProfileActivation;
 use Domain\Profiles\Data\ProfileSettingsData;
@@ -61,13 +61,15 @@ final readonly class ApplyProfileSettingsHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, ActivateProfilesCommand|SetProfileSkillAccessCommand, ProfileActivation|null, int>
+     * @return Generator<int, OpenProfileDraftsCommand|ActivateProfilesCommand|SetProfileSkillAccessCommand, ProfileActivation|null, int>
      */
     public function handle(ApplyProfileSettingsCommand $command): Generator
     {
         $profileKey = $command->profile;
 
-        $draft = $this->draftFor($profileKey);
+        yield new OpenProfileDraftsCommand([$profileKey->key]);
+
+        $draft = $this->draft->resolve();
 
         $activeRevision = $command->activeRevision;
 
@@ -88,13 +90,6 @@ final readonly class ApplyProfileSettingsHandler implements CommandHandler
         }
 
         return $draft->finishSettings();
-    }
-
-    private function draftFor(StartProfileKey $profileKey): ProfileDraft
-    {
-        ProfileDraft::createForKeys([$profileKey->key]);
-
-        return $this->draft->resolve();
     }
 
     private function assertCanSaveSettings(int $activeRevision, ProfileSettingsData $settings): void

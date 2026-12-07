@@ -61,7 +61,7 @@ trait MessageReadsApi
     /**
      * Makes a message read entry of the record through MessageReadEntry::create.
      */
-    public function createMessageReadEntry(MessageSender&MessageReceiver $reader, CarbonImmutable $at): bool
+    public function createMessageReadEntry(MessageSender&MessageReceiver $reader, CarbonImmutable $at): MessageReadEntry
     {
         return MessageReadEntry::create($this, $reader, $at);
     }

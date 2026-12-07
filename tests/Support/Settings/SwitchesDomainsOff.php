@@ -16,8 +16,8 @@ trait SwitchesDomainsOff
 {
     private function switchDomainOff(string $domainKey): void
     {
-        SettingsRecord::create('Core');
-        $record = SettingsRecordResolver::sharedRuntimeForOwner('Core')->optional()->resolve()->get();
+        $existing = SettingsRecordResolver::sharedRuntimeForOwner('Core')->optional()->resolve();
+        $record = $existing->getOrCall(fn (): SettingsRecord => SettingsRecord::create('Core'));
         $switch = new EncodedEntry("domain_{$domainKey}", EncodedValue::of(false));
         $record->revise($record->document->withToggle($switch));
         $this->app->forgetScopedInstances();

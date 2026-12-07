@@ -80,17 +80,16 @@ final class StopCheck extends JournalModel implements RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * Opens the attempt of the stop under the session's policy once: a retried stop opens nothing, and the caller reads
-     * the one it opened by the stop.
+     * Opens the attempt of the stop under the session's policy. The caller has asked that the stop has none yet.
      */
-    public static function create(StopIdentity $stop, StartPolicy $policy): void
+    public static function create(StopIdentity $stop, StartPolicy $policy): self
     {
         $attempt = new self();
         $attempt->prepare($stop, $policy);
+        $attempt->saveAndAssert();
+        $attempt->raise(new StopCheckOpened($attempt->id, $attempt->session_id));
 
-        if ($attempt->insertIfAbsent()) {
-            $attempt->raise(new StopCheckOpened($attempt->id, $attempt->session_id));
-        }
+        return $attempt;
     }
 
     // ----------[ Mutations ]----------

@@ -16,6 +16,15 @@ use Throwable;
 
 final class PhysicalAttempt
 {
+    /**
+     * The SQL states of a serialization failure, a deadlock and a unique key taken by another transaction.
+     */
+    private const array CONFLICT_CODES = [
+        '40001',
+        '40P01',
+        '23505',
+    ];
+
     private PDO|null $pdo = null;
 
     private EffectOutcome $observed = EffectOutcome::Unknown;
@@ -184,10 +193,15 @@ final class PhysicalAttempt
         return $cause instanceof RetriedConflict || $cause instanceof DeadlockException || self::isDatabaseConflict($cause);
     }
 
-    /** @phpstan-assert-if-true =\PDOException $cause */
+    /**
+     * Whether the cause is a serialization failure, a deadlock, or a key another transaction took first, which the
+     * next attempt finds when it asks whether the row is there.
+     *
+     * @phpstan-assert-if-true =\PDOException $cause
+     */
     private static function isPdoConflict(Throwable $cause): bool
     {
-        return $cause instanceof PDOException && in_array((string) $cause->getCode(), ['40001', '40P01'], true);
+        return $cause instanceof PDOException && in_array((string) $cause->getCode(), self::CONFLICT_CODES, true);
     }
 
     /** @phpstan-assert-if-true =\PDOException $cause */

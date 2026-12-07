@@ -7,7 +7,6 @@ namespace Domain\Profiles\Models;
 use App\Mcp\Concerns\Linkable;
 use App\Sessions\Support\StartProfileKey;
 use App\Support\Eloquent\Casts\StringValueCast;
-use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Profiles\Events\ProfileRevisionRevoked;
@@ -32,7 +31,6 @@ use Illuminate\Database\Eloquent\Builder;
 #[Table('profile_revision_retirements')]
 final class ProfileRevisionRetirement extends JournalModel
 {
-    use InsertsAbsentRecords;
     use Linkable;
 
     /**
@@ -50,7 +48,8 @@ final class ProfileRevisionRetirement extends JournalModel
     // ----------[ Constructors ]----------
 
     /**
-     * Retires the revision once and raises its revocation; retiring it again changes and raises nothing.
+     * Retires the revision and raises its revocation. The caller has asked, under the profile's lock, that the revision
+     * was not retired yet.
      */
     public static function create(Profile $profile, ProfileRevision $revision, CarbonImmutable $retiredAt): void
     {
@@ -60,9 +59,9 @@ final class ProfileRevisionRetirement extends JournalModel
         $retirement->profile_revision = $revision->revision;
         $retirement->retired_at = $retiredAt;
 
-        if ($retirement->insertIfAbsent()) {
-            $retirement->raise(new ProfileRevisionRevoked($key, $revision->revision, $revision->id));
-        }
+        $retirement->saveAndAssert();
+
+        $retirement->raise(new ProfileRevisionRevoked($key, $revision->revision, $revision->id));
     }
 
     // ----------[ Getters ]----------

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\DisableShareGateway;
 
+use App\Sharing\Concerns\LocksShareInstallation;
 use App\Actors\ActorReference;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
@@ -13,7 +14,6 @@ use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Models\ShareAudit;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayOperation;
-use App\Sharing\Models\ShareInstallation;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\ShareEnding;
 use App\Support\Resolver\Attributes\Bind;
@@ -26,6 +26,8 @@ use App\Support\Resolver\Attributes\Lock;
  */
 final readonly class DisableShareGatewayHandler extends SharingCommandHandler
 {
+    use LocksShareInstallation;
+
     /**
      * @param  ShareGatewayConfigurationResolver<ShareGatewayConfiguration>  $configuration
      */
@@ -46,7 +48,7 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
     {
         $owner = $command->actor();
 
-        ShareInstallation::create();
+        $this->lockedInstallation();
 
         $configuration = $this->configuration->resolve();
 

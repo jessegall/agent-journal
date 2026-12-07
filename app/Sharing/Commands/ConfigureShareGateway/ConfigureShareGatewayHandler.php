@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\ConfigureShareGateway;
 
+use App\Sharing\Concerns\LocksShareInstallation;
 use App\Bus\Attributes\Atomic;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Sharing\Commands\RecordShareAudit\RecordShareAuditCommand;
@@ -13,7 +14,6 @@ use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Exceptions\GatewaySecretRefused;
 use App\Sharing\Exceptions\UnknownShareGateway;
 use App\Sharing\Models\ShareGatewayConfiguration;
-use App\Sharing\Models\ShareInstallation;
 use App\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
 use App\Sharing\Support\Gateways\GatewayConfiguration;
 use App\Sharing\Support\Gateways\GatewaySecretStore;
@@ -34,6 +34,8 @@ use Illuminate\Support\Collection;
 #[Atomic]
 final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
 {
+    use LocksShareInstallation;
+
     use MovesGatewayDefault;
 
     /**
@@ -88,7 +90,7 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
             $command->secretReferences,
         );
 
-        ShareInstallation::create();
+        $this->lockedInstallation();
         $version = $this->configuration->nextVersionFor($settings->gatewayKey)->resolve();
 
         return ShareGatewayConfiguration::create($settings, $version);

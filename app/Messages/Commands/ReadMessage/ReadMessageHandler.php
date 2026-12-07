@@ -94,6 +94,8 @@ final readonly class ReadMessageHandler implements CommandHandler
             return false;
         }
 
-        return $message->createMessageReadEntry($reader, $at);
+        $message->createMessageReadEntry($reader, $at);
+
+        return true;
     }
 }

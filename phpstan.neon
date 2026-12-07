@@ -33,6 +33,8 @@ parameters:
         - tests/Fixtures/PhpStan/*
         # The handler answer fixtures hold wrong results on purpose; HandlerAnswerTypeTest reads their syntax trees.
         - tests/Fixtures/HandlerAnswerType/*
+        # The constructor fixtures call an insert that no longer exists; ConstructorAlwaysMakesTest reads their trees.
+        - tests/Fixtures/ConstructorShapes/*
         # The raw reflection fixtures use native reflection on purpose; RawReflectionTest reads their syntax trees.
         - tests/Fixtures/RawReflection/*
         # The resolver shape fixtures break each shape rule on purpose; ResolverShapeTest reads their syntax trees.

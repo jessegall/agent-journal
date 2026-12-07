@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\LoadScriptTemplate;
 
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
+use Domain\Profiles\Commands\OpenProfileDrafts\OpenProfileDraftsCommand;
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Profiles\Dtos\DraftReplacement;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
@@ -19,11 +21,16 @@ use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Enums\TemplateInsertion;
 use Domain\Scripts\Resolvers\ScriptTemplateResolver;
 use Domain\Scripts\Support\ScriptExampleLibrary;
+use Generator;
 use Illuminate\Support\Str;
 
 // ----------[ Scopes ]----------
 
 #[Scoped(ProfileDraft::class, new ProfileDraftScope())]
+
+// ----------[ Attributes ]----------
+
+#[Atomic]
 
 final readonly class LoadScriptTemplateHandler implements CommandHandler
 {
@@ -44,9 +51,12 @@ final readonly class LoadScriptTemplateHandler implements CommandHandler
 
     ) {}
 
-    public function handle(LoadScriptTemplateCommand $command): ProfileDraftData
+    /**
+     * @return Generator<int, OpenProfileDraftsCommand, mixed, ProfileDraftData>
+     */
+    public function handle(LoadScriptTemplateCommand $command): Generator
     {
-        ProfileDraft::createForKeys([$command->profile->key]);
+        yield new OpenProfileDraftsCommand([$command->profile->key]);
 
         $draft = $this->draft->resolve();
 

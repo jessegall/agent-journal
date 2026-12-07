@@ -45,9 +45,13 @@ final readonly class ReadUnreadMessagesHandler implements CommandHandler
         $at = $this->clock->now();
 
         foreach ($readable as $message) {
-            if ($message->createMessageReadEntry($reader, $at)) {
-                yield new GrantMessageWorkCommand($message->id);
+            if ($message->readEntryOf($reader)->isDefined()) {
+                continue;
             }
+
+            $message->createMessageReadEntry($reader, $at);
+
+            yield new GrantMessageWorkCommand($message->id);
         }
 
         return $this->shown($readable);

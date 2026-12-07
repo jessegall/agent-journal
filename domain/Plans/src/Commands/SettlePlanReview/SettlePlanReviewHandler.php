@@ -30,6 +30,7 @@ final readonly class SettlePlanReviewHandler implements CommandHandler
     public function handle(SettlePlanReviewCommand $command): void
     {
         $plan = $this->plan->resolve();
+
         $plan->settleReview($command->editionId, $command->decision);
     }
 }

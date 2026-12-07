@@ -10,6 +10,7 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use Carbon\CarbonImmutable;
 use Domain\Scripts\Models\ScriptEditorBinding;
 
 /**
@@ -32,15 +33,16 @@ final readonly class StopScriptEditorBindingHandler implements CommandHandler
     public function handle(StopScriptEditorBindingCommand $command): void
     {
         $agent = $this->agent->resolve();
+
         $binding = $agent->scriptEditorBinding($command->bindingId);
 
         if ($this->isEditorBinding($binding)) {
-            $binding->stop($command->stoppedAt);
+            $binding->stop(CarbonImmutable::now());
         }
     }
 
     /** @phpstan-assert-if-true ScriptEditorBinding $binding */
-    private function isEditorBinding(JournalModel|null $binding): bool
+    private function isEditorBinding(JournalModel|null $binding = null): bool
     {
         return $binding instanceof ScriptEditorBinding;
     }

@@ -7,6 +7,7 @@ namespace Domain\Profiles\Commands\SaveProfileDraft;
 use App\Actors\ActorReference;
 use App\Actors\Enums\ActorAbility;
 use App\Agents\Models\Agent;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
 use App\Support\Eloquent\JournalModel;
@@ -14,6 +15,7 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
+use Domain\Profiles\Commands\OpenProfileDrafts\OpenProfileDraftsCommand;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\ProfileDraft;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
@@ -22,10 +24,15 @@ use Domain\Scripts\Contracts\ScriptCompilation;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Exceptions\ScriptEditorRefused;
 use Domain\Scripts\Models\ScriptEditorBinding;
+use Generator;
 
 // ----------[ Scopes ]----------
 
 #[Scoped(ProfileDraft::class, new ProfileDraftScope())]
+
+// ----------[ Attributes ]----------
+
+#[Atomic]
 
 final readonly class SaveProfileDraftHandler implements CommandHandler
 {
@@ -49,9 +56,12 @@ final readonly class SaveProfileDraftHandler implements CommandHandler
 
     ) {}
 
-    public function handle(SaveProfileDraftCommand $command): int
+    /**
+     * @return Generator<int, OpenProfileDraftsCommand, mixed, int>
+     */
+    public function handle(SaveProfileDraftCommand $command): Generator
     {
-        ProfileDraft::createForKeys([$command->profile->key]);
+        yield new OpenProfileDraftsCommand([$command->profile->key]);
 
         $draft = $this->draft->resolve();
 

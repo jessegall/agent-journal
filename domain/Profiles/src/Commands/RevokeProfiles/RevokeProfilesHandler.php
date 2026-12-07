@@ -41,7 +41,10 @@ final readonly class RevokeProfilesHandler implements CommandHandler
             $revision = $profile->currentRevision;
 
             $profile->retire();
-            $profile->createProfileRevisionRetirement($revision, $this->clock->now());
+
+            if (! $profile->hasRetired($revision)) {
+                $profile->createProfileRevisionRetirement($revision, $this->clock->now());
+            }
         }
 
         return count($keys);

@@ -17,7 +17,6 @@ use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\BuildsJournalQueries;
-use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\Eloquent\Contracts\RootModel;
@@ -50,7 +49,6 @@ final class AssignmentRecord extends MorphPivot implements Identifiable, Locking
     use BuildsJournalQueries;
     use CountsPivotLoads;
     use HasUlidKey;
-    use InsertsAbsentRecords;
     use Linkable;
     use OrdersById;
 
@@ -72,21 +70,6 @@ final class AssignmentRecord extends MorphPivot implements Identifiable, Locking
     }
 
     // ----------[ Constructors ]----------
-
-    /**
-     * Gives an unheld record to the holder in one insert that does nothing when the record already has a holder, so
-     * the unique record key decides between two writers without aborting the transaction.
-     */
-    public static function createForFreeRecord(RecordIdentity $record, AssigneeIdentity $holder): void
-    {
-        $assignment = new self();
-        $assignment->record_type = $record->type;
-        $assignment->record_id = $record->id;
-        $assignment->holder_type = $holder->type;
-        $assignment->holder_id = $holder->id;
-
-        $assignment->insertIfAbsent();
-    }
 
     public static function create(RecordIdentity $record, AssigneeIdentity $holder): self
     {

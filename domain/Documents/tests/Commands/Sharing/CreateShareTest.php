@@ -422,7 +422,7 @@ final class CreateShareTest extends SharingTestCase
             $this->grantForADay(TestActorFactory::record('binders.binder', 1000 + $index), $first);
         }
 
-        DB::transaction(fn () => ShareInstallation::create());
+        DB::transaction(ShareInstallation::create(...));
         $this->journal->actAsUserId($this->journal->ownerUser()->id);
 
         $saved = $this->app->make(CommandBus::class)->run(

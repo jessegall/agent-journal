@@ -55,21 +55,17 @@ final class MessageReadEntry extends JournalModel
     // ----------[ Constructors ]----------
 
     /**
-     * Records the reader's first read of a message it has not read, raising MessageRead, and says whether it did; a
-     * concurrent first read of the same reader that inserted first keeps its row, and this one raises nothing.
+     * Records the reader's first read of the message, raising MessageRead. The caller has asked, under the inbox's
+     * lock, that the reader has not read it yet.
      */
-    public static function create(Message $message, MessageSender&MessageReceiver $reader, CarbonImmutable $at): bool
+    public static function create(Message $message, MessageSender&MessageReceiver $reader, CarbonImmutable $at): self
     {
         $entry = new self();
         $entry->prepare($message, $reader, $at);
-
-        if (! $entry->insertIfAbsent()) {
-            return false;
-        }
-
+        $entry->saveAndAssert();
         $entry->raise(new MessageRead($message->id, $message->inbox_id, ActorReference::of($reader)));
 
-        return true;
+        return $entry;
     }
 
     // ----------[ Mutations ]----------

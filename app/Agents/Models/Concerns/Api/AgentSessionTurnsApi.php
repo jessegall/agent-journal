@@ -59,7 +59,7 @@ trait AgentSessionTurnsApi
     /**
      * Makes a session turn of the record through SessionTurn::create.
      */
-    public function createSessionTurn(TurnRequest $request): SessionTurn|null
+    public function createSessionTurn(TurnRequest $request): SessionTurn
     {
         return SessionTurn::create($this, $request);
     }

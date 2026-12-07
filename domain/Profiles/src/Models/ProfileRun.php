@@ -79,8 +79,7 @@ final class ProfileRun extends JournalModel implements RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * The run a trigger is answered by: the run it started, else the actor's unfinished run on this work, which
-     * the new trigger continues (there is never more than one), else a new run, numbered after the others.
+     * A new run of the actor on the work at the sequence given. The caller has asked that the trigger continues no run.
      */
     public static function create(
         ActorReference $actor,
@@ -89,17 +88,11 @@ final class ProfileRun extends JournalModel implements RootModel
         int $revision,
         string $definitionDigest,
         string $reference,
+        int $sequence,
     ): self {
-        $runs = self::query()->acrossActors()->ownedBy($actor)->ofWork($work->key);
-
-        $run = (clone $runs)->underTrigger($reference)->first() ?? (clone $runs)->unfinished()->first();
-
-        if ($run !== null) {
-            return $run;
-        }
-
         $run = new self();
-        $run->prepareRun($runs, $work, $profileKey, $revision, $definitionDigest, $reference);
+        $run->setOpening($work, $profileKey, $revision, $definitionDigest, $reference);
+        $run->sequence = $sequence;
         $run->storeFor($actor);
 
         return $run;
@@ -215,19 +208,6 @@ final class ProfileRun extends JournalModel implements RootModel
     }
 
     // ----------[ Internals ]----------
-
-    /** @param Builder<self> $runs */
-    private function prepareRun(
-        Builder $runs,
-        WorkReference $work,
-        StartProfileKey $profileKey,
-        int $revision,
-        string $definitionDigest,
-        string $reference,
-    ): void {
-        $this->setOpening($work, $profileKey, $revision, $definitionDigest, $reference);
-        $this->sequence = (int) (clone $runs)->max('sequence') + 1;
-    }
 
     private function recordedResult(string $reference): ProfileStepResult|null
     {

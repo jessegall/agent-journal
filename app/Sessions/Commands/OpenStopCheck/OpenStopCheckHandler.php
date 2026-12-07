@@ -12,8 +12,10 @@ use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Models\StopCheck;
 use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
+use PhpOption\Option;
 
 // ----------[ Scopes ]----------
 
@@ -25,7 +27,7 @@ final readonly class OpenStopCheckHandler implements CommandHandler
 
     /**
      * @param  AgentSessionResolver<AgentSession>  $session
-     * @param  StopCheckResolver<StopCheck>  $check
+     * @param  StopCheckResolver<Option<StopCheck>>  $check
      */
     public function __construct(
 
@@ -34,6 +36,7 @@ final readonly class OpenStopCheckHandler implements CommandHandler
         #[Bind]
         private AgentSessionResolver $session,
 
+        #[Optional]
         private StopCheckResolver $check,
 
     ) {}
@@ -46,9 +49,13 @@ final readonly class OpenStopCheckHandler implements CommandHandler
 
         $policy = $session->frozen_policy->get();
 
-        StopCheck::create($command->stop(), $policy);
+        $existing = $this->check->resolve();
 
-        $attempt = $this->check->resolve();
+        if ($existing->isDefined()) {
+            return;
+        }
+
+        $attempt = StopCheck::create($command->stop(), $policy);
 
         // A stop with no conditions has nothing to wait on: it passes as it opens.
         if ($this->needsEmptyStopCheckSettled($policy, $attempt)) {

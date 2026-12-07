@@ -24,6 +24,7 @@ use App\Settings\Storage\EncodedEntry;
 use App\Settings\StoredSettingSet;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use App\Support\Storage\SettingsDocument;
@@ -41,13 +42,13 @@ use PhpOption\Option;
 final readonly class ReviseSettingsHandler implements CommandHandler
 {
     /**
-     * @param  SettingsRecordResolver<SettingsRecord>  $record
+     * @param  SettingsRecordResolver<Option<SettingsRecord>>  $record
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Optional, Lock]
         private SettingsRecordResolver $record,
 
         // ----------[ Dependencies ]----------
@@ -67,11 +68,12 @@ final readonly class ReviseSettingsHandler implements CommandHandler
     public function handle(ReviseSettingsCommand $command): Generator
     {
         $record = $this->lockedRecordOf($command);
+
         $this->assertRevision($record, $command);
         $this->assertGroupEnabled($record, $command);
 
         if ($this->isStored($record, $command)) {
-            return self::changeOf($record, SettingsOutcome::Unchanged);
+            return $this->changeOf($record, SettingsOutcome::Unchanged);
         }
 
         $record->revise($this->documentAfter($record, $command));
@@ -79,9 +81,9 @@ final readonly class ReviseSettingsHandler implements CommandHandler
 
         $changed = new SettingsChanged($command->owner, $command->target, $command->key, $record->revision);
 
-        yield new AfterCommit($changed);
+        yield $changed->afterCommit();
 
-        return self::changeOf($record, SettingsOutcome::Changed);
+        return $this->changeOf($record, SettingsOutcome::Changed);
     }
 
     /**
@@ -89,9 +91,9 @@ final readonly class ReviseSettingsHandler implements CommandHandler
      */
     private function lockedRecordOf(ReviseSettingsCommand $command): SettingsRecord
     {
-        SettingsRecord::create($command->owner);
+        $existing = $this->record->resolve();
 
-        return $this->record->resolve();
+        return $existing->getOrCall(fn (): SettingsRecord => SettingsRecord::create($command->owner));
     }
 
     /**
@@ -171,9 +173,11 @@ final readonly class ReviseSettingsHandler implements CommandHandler
      */
     private function entryOf(SettingsDocument $document, ReviseSettingsCommand $command): Option
     {
-        return $command->target === SettingTarget::Setting
-            ? $document->setting($command->key)
-            : $document->toggle($command->key);
+        if ($command->target === SettingTarget::Setting) {
+            return $document->setting($command->key);
+        }
+
+        return $document->toggle($command->key);
     }
 
     private function documentAfter(SettingsRecord $record, ReviseSettingsCommand $command): SettingsDocument
@@ -184,15 +188,23 @@ final readonly class ReviseSettingsHandler implements CommandHandler
         $isSetting = $command->target === SettingTarget::Setting;
 
         if ($value === null) {
-            return $isSetting ? $document->withoutSetting($key) : $document->withoutToggle($key);
+            if ($isSetting) {
+                return $document->withoutSetting($key);
+            }
+
+            return $document->withoutToggle($key);
         }
 
         $entry = new EncodedEntry($key, $value);
 
-        return $isSetting ? $document->withSetting($entry) : $document->withToggle($entry);
+        if ($isSetting) {
+            return $document->withSetting($entry);
+        }
+
+        return $document->withToggle($entry);
     }
 
-    private static function changeOf(SettingsRecord $record, SettingsOutcome $outcome): SettingsChange
+    private function changeOf(SettingsRecord $record, SettingsOutcome $outcome): SettingsChange
     {
         $recordResource = $record->asResource();
 

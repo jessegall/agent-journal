@@ -17,7 +17,6 @@ use App\Projects\Events\ProjectFolderRemoved;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Resources\ProjectFolderResource;
 use App\Support\Eloquent\Accessor;
-use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -54,7 +53,6 @@ use Illuminate\Support\Str;
  */
 final class ProjectFolder extends JournalModel implements RootModel
 {
-    use InsertsAbsentRecords;
     use Linkable;
 
     /**
@@ -73,17 +71,15 @@ final class ProjectFolder extends JournalModel implements RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * Reserves the export for the project and starts its first preparation; an export or project already reserved,
-     * by this pair or another, reserves nothing and answers nothing.
+     * Reserves the export for the project and starts its first preparation. The caller has asked that neither is
+     * reserved yet.
      */
-    public static function create(Project $project, string $export): self|null
+    public static function create(Project $project, string $export): self
     {
         $folder = new self();
         $folder->prepareFolder($project, $export);
 
-        if (! $folder->insertIfAbsent()) {
-            return null;
-        }
+        $folder->saveAndAssert();
 
         return $folder;
     }

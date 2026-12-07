@@ -14,6 +14,7 @@ use App\Support\Files\Dtos\WorkspaceReadReference;
 use Domain\Profiles\Contracts\ProfileScriptReader;
 use Domain\Profiles\Enums\ProfileRunStatus;
 use Domain\Profiles\Models\ProfileRun;
+use Domain\Profiles\Resolvers\ProfileRunResolver;
 use Domain\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\CompiledSource;
@@ -59,16 +60,25 @@ final readonly class ProfileStopPreparation implements StopPlanner
             return StopPreparation::finalChecks();
         }
 
-        $run = ProfileRun::create(
+        $continued = ProfileRunResolver::continuedBy($request->actor, $request->work, $request->trigger)->resolve();
+        $run = $continued->getOrCall(fn (): ProfileRun => $this->newRun($request, $script->compiled->definitionDigest));
+
+        return $this->continuePreparation($run, $script, $request);
+    }
+
+    private function newRun(StopPreparationRequest $request, string $definitionDigest): ProfileRun
+    {
+        $sequence = ProfileRunResolver::nextSequenceOf($request->actor, $request->work)->resolve();
+
+        return ProfileRun::create(
             $request->actor,
             $request->work,
             $request->profileKey,
             $request->profileRevision,
-            $script->compiled->definitionDigest,
+            $definitionDigest,
             $request->trigger,
+            $sequence,
         );
-
-        return $this->continuePreparation($run, $script, $request);
     }
 
     /**

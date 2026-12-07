@@ -12,6 +12,7 @@ use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
+use Domain\Profiles\Commands\OpenProfileDrafts\OpenProfileDraftsCommand;
 use Domain\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileDraft;
@@ -52,7 +53,7 @@ final readonly class SaveScriptRevisionHandler implements CommandHandler
     ) {}
 
     /**
-     * @return Generator<int, SaveProfileDraftCommand, int, int>
+     * @return Generator<int, OpenProfileDraftsCommand|SaveProfileDraftCommand, int, int>
      */
     public function handle(SaveScriptRevisionCommand $command): Generator
     {
@@ -60,7 +61,7 @@ final readonly class SaveScriptRevisionHandler implements CommandHandler
 
         $profile = $command->profile;
 
-        ProfileDraft::createForKeys([$profile->key]);
+        yield new OpenProfileDraftsCommand([$profile->key]);
 
         $draft = $this->draft->resolve();
 

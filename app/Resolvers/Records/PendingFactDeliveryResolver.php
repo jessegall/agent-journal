@@ -10,6 +10,7 @@ use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -60,6 +61,16 @@ class PendingFactDeliveryResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
+    }
+
+    /**
+     * The delivery of the occurrence's fact to the subscriber, when it was written before.
+     *
+     * @return ScopedRecordSelection<PendingFactDelivery>
+     */
+    public static function ofOccurrence(string $subscriber, string $factType, string $occurrenceId): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->ofOccurrence($subscriber, $factType, $occurrenceId));
     }
 
     /**

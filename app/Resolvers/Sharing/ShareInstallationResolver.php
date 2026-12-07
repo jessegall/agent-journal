@@ -10,6 +10,7 @@ use App\Support\Resolver\Delegates\CollectionResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\ScopedRecordSelection;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -59,6 +60,16 @@ class ShareInstallationResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
+    }
+
+    /**
+     * The one installation row, which the migrations insert.
+     *
+     * @return ScopedRecordSelection<ShareInstallation>
+     */
+    public static function installation(): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->named(ShareInstallation::NAME));
     }
 
     /**

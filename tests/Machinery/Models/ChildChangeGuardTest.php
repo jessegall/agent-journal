@@ -12,6 +12,7 @@ use App\Sessions\Models\SessionTurn;
 use App\Support\Eloquent\ChildChangeGuard;
 use App\Support\Eloquent\Exceptions\ChildChangedOutsideParent;
 use Illuminate\Support\Str;
+use Tests\Fixtures\ChildChanges\TurnMadeByHand;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -37,7 +38,7 @@ final class ChildChangeGuardTest extends TestCase
 
     public function test_a_child_made_through_its_parent_and_changed_by_its_transition_passes(): void
     {
-        $turn = $this->session->createSessionTurn($this->request()) ?? $this->fail('No turn was reserved.');
+        $turn = $this->session->createSessionTurn($this->request());
 
         $turn->run('container-1');
 
@@ -48,12 +49,12 @@ final class ChildChangeGuardTest extends TestCase
     {
         $this->expectException(ChildChangedOutsideParent::class);
 
-        SessionTurn::create($this->session, $this->request());
+        TurnMadeByHand::in($this->session, $this->request());
     }
 
     public function test_a_write_on_a_childs_query_outside_its_parent_is_refused(): void
     {
-        $turn = $this->session->createSessionTurn($this->request()) ?? $this->fail('No turn was reserved.');
+        $turn = $this->session->createSessionTurn($this->request());
 
         $this->expectException(ChildChangedOutsideParent::class);
 
@@ -62,7 +63,7 @@ final class ChildChangeGuardTest extends TestCase
 
     public function test_a_delete_on_a_childs_query_outside_its_parent_is_refused(): void
     {
-        $turn = $this->session->createSessionTurn($this->request()) ?? $this->fail('No turn was reserved.');
+        $turn = $this->session->createSessionTurn($this->request());
 
         $this->expectException(ChildChangedOutsideParent::class);
 

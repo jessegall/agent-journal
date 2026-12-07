@@ -12,6 +12,7 @@ use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\PositionPurpose;
 use App\Processes\Models\ReaderPosition;
 use App\Processes\Models\SegmentRun;
+use PhpOption\Option;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -145,9 +146,9 @@ final readonly class LiveReader
     {
         $reader = $pair->reader;
 
-        $reader->createReaderPosition($segment, PositionPurpose::Live, new ReaderCheckpoint());
+        $existing = Option::fromValue($segment->positionFor($reader, PositionPurpose::Live)->first());
 
-        return $segment->positionFor($reader, PositionPurpose::Live)->sole();
+        return $existing->getOrCall(fn (): ReaderPosition => $reader->createReaderPosition($segment, PositionPurpose::Live, new ReaderCheckpoint()));
     }
 
     /**

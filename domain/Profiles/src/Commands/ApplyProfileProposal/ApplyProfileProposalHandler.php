@@ -8,10 +8,12 @@ use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Exceptions\GrantNotRegistered;
 use App\Access\Exceptions\ProfilePolicyRefused;
 use App\Actors\ActorReference;
+use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Sessions\Contracts\AgentProfileReader;
 use App\Sessions\Data\ProfileSnapshot;
 use App\Support\Resolver\Attributes\Resolver;
+use Domain\Profiles\Commands\OpenProfileDrafts\OpenProfileDraftsCommand;
 use Domain\Profiles\Data\ActivatedProfile;
 use Domain\Profiles\Data\ProfileActivation;
 use Domain\Profiles\Data\ScriptDiff;
@@ -21,7 +23,6 @@ use Domain\Profiles\Dtos\ProfileSettingsAmendment;
 use Domain\Profiles\Enums\ProfileChangeType;
 use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\Profile;
-use Domain\Profiles\Models\ProfileDraft;
 use Domain\Profiles\Models\ProfileRevision;
 use Domain\Profiles\Queries\PolicyQuery;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
@@ -32,12 +33,14 @@ use Domain\Profiles\Support\ProfileProposal;
 use Domain\Profiles\Support\ProposedProfile;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptSource;
+use Generator;
 use PhpOption\Option;
 
 /**
  * Resolves and checks the whole proposal before writing anything, then appends one revision per profile, every one
  * carrying the hash of the proposal it came from, and answers how each differs from the revision that was active.
  */
+#[Atomic]
 final readonly class ApplyProfileProposalHandler implements CommandHandler
 {
     public function __construct(
@@ -60,10 +63,12 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
     ) {}
 
     /**
+     * @return Generator<int, OpenProfileDraftsCommand, mixed, ProfileActivation>
+     *
      * @throws ProfilePolicyRefused
      * @throws GrantNotRegistered
      */
-    public function handle(ApplyProfileProposalCommand $command): ProfileActivation
+    public function handle(ApplyProfileProposalCommand $command): Generator
     {
         $proposal = $command->proposal;
         $actor = $command->actor();
@@ -71,6 +76,8 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
         if ($proposal->settings !== null) {
             return $this->amend($proposal->settings, $actor);
         }
+
+        yield new OpenProfileDraftsCommand(self::profileKeys($proposal));
 
         return $this->activateProposal($proposal, $command->drafts, $actor);
     }
@@ -103,7 +110,6 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
      */
     private function draftSources(ProfileProposal $proposal, DraftExpectation $expected, array $keys): array
     {
-        ProfileDraft::createForKeys($keys);
         $drafts = $this->draft->lockedForProfiles($keys)->resolve();
         $sources = [];
 

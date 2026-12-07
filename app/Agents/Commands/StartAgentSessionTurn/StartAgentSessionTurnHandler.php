@@ -30,6 +30,7 @@ final readonly class StartAgentSessionTurnHandler implements CommandHandler
     public function handle(StartAgentSessionTurnCommand $command): void
     {
         $agentSession = $this->session->resolve();
+
         $agentSession->startTurn();
     }
 }

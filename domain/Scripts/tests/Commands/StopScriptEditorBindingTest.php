@@ -34,8 +34,9 @@ final class StopScriptEditorBindingTest extends TestCase
         $bindingId = $this->journal->openScriptEditor($profile);
         $agent = $this->journal->scriptEditorOf($profile);
         $stoppedAt = CarbonImmutable::now()->startOfSecond();
+        $this->travelTo($stoppedAt);
 
-        $this->journal->asSystem(new StopScriptEditorBindingCommand($agent->id, $bindingId, $stoppedAt));
+        $this->journal->asSystem(new StopScriptEditorBindingCommand($agent->id, $bindingId));
 
         $binding = $this->journal->scriptEditorBinding($agent, $bindingId);
 

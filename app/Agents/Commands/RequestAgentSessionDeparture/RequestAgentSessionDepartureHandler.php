@@ -31,6 +31,7 @@ final readonly class RequestAgentSessionDepartureHandler implements CommandHandl
     public function handle(RequestAgentSessionDepartureCommand $command): void
     {
         $agentSession = $this->session->resolve();
+
         $agentSession->requestDeparture(CarbonImmutable::now());
     }
 }

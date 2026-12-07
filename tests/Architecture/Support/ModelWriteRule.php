@@ -238,11 +238,7 @@ final readonly class ModelWriteRule
                 continue;
             }
 
-            $isCaptureSafe = in_array(
-                $type['type'],
-                [ModelWriteScan::RAISES_EVENTS, ModelWriteScan::INSERTS_ABSENT_RECORDS],
-                true,
-            );
+            $isCaptureSafe = $type['type'] === ModelWriteScan::RAISES_EVENTS;
 
             if ($type['isTrait'] && (! in_array($type['type'], $traits, true) || $isCaptureSafe)) {
                 continue;

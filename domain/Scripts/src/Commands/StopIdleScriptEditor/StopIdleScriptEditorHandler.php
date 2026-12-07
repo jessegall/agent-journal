@@ -57,7 +57,7 @@ final readonly class StopIdleScriptEditorHandler implements CommandHandler
             yield new StopAgentCommand($agent->id);
         }
 
-        yield new StopScriptEditorBindingCommand($agent->id, $binding->id, $now);
+        yield new StopScriptEditorBindingCommand($agent->id, $binding->id);
     }
 
     /** @phpstan-assert-if-false =\Domain\Scripts\Models\ScriptEditorBinding $binding */

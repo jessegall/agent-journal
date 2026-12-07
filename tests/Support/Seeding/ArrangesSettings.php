@@ -103,7 +103,8 @@ trait ArrangesSettings
      */
     public function malformedStoredSetting(string $owner, string $storedText): self
     {
-        SettingsRecord::create($owner);
+        $existing = SettingsRecordResolver::sharedRuntimeForOwner($owner)->optional()->resolve();
+        $existing->getOrCall(fn (): SettingsRecord => SettingsRecord::create($owner));
         SettingsRecord::withoutTimestamps(fn () => SettingsRecord::query()->ofOwners([$owner])
             ->update(['document' => $storedText]));
 

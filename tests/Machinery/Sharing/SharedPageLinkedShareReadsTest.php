@@ -10,7 +10,6 @@ use App\Sharing\Commands\ReadShare\ReadShareCommand;
 use App\Sharing\Enums\ShareStatus;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareGatewayConfiguration;
-use App\Sharing\Models\ShareMember;
 use App\Sharing\Support\Gateways\Data\GatewayConfigurationPin;
 use App\Sharing\Support\ReadPermitIssuer;
 use App\Sharing\Support\Share\Data\ShareSelectedTarget;
@@ -105,7 +104,7 @@ final class SharedPageLinkedShareReadsTest extends TestCase
 
     private function approve(ShareSelectedTarget $target): void
     {
-        ShareMember::createMany(Share::query()->sole(), $this->selected($this->configuration, $this->root, $target));
+        Share::query()->sole()->createShareMembers($this->selected($this->configuration, $this->root, $target));
     }
 
     private function activeShare(): string

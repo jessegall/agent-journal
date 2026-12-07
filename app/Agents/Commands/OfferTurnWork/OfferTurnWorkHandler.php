@@ -8,6 +8,7 @@ use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
 
 final readonly class OfferTurnWorkHandler implements CommandHandler
 {
@@ -18,7 +19,7 @@ final readonly class OfferTurnWorkHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Bind]
+        #[Bind, Lock]
         private AgentSessionResolver $session,
 
     ) {}
@@ -36,8 +37,10 @@ final readonly class OfferTurnWorkHandler implements CommandHandler
 
         $turn = $found->get();
 
-        foreach ($command->originKeys as $originKey) {
-            $turn->createTurnOriginReceipt($originKey);
+        foreach (array_unique($command->originKeys) as $originKey) {
+            if (! $turn->hasOriginReceiptFor($originKey)) {
+                $turn->createTurnOriginReceipt($originKey);
+            }
         }
     }
 }

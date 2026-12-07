@@ -8,7 +8,6 @@ use App\Projects\Commands\RemoveProject\RemoveProjectCommand;
 use App\Projects\Commands\RemoveProjectWorktree\RemoveProjectWorktreeCommand;
 use App\Projects\Enums\ProjectWorktreeStatus;
 use App\Projects\Exceptions\ProjectFolderRefused;
-use App\Projects\Models\ProjectWorktree;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -31,10 +30,7 @@ final class RemoveProjectWorktreeTest extends TestCase
     {
         $folder = $this->journal->owner()->exportFolders(['orchard' => '/srv/orchard'])->agent('Writer')
             ->readyFolder('orchard', 'Orchard');
-        $tree = ProjectWorktree::create(
-            $folder,
-            $this->journal->agentCalled('Writer')->id,
-        ) ?? $this->fail('The worktree was not reserved.');
+        $tree = $this->journal->agentCalled('Writer')->createProjectWorktree($folder);
 
         $this->assertThrows(
             fn () => $this->journal->asOwner(new RemoveProjectWorktreeCommand($tree->id)),

@@ -29,9 +29,11 @@ final readonly class SwitchSettingGroupHandler implements CommandHandler
     public function handle(SwitchSettingGroupCommand $command): Generator
     {
         $group = $this->targets->toggleGroup($command->group);
+
         $switch = $command->switch;
+
         $owner = $this->registry->ownerOf($group)->owner;
-        $value = $switch === GroupSwitch::Inherit ? null : EncodedValue::of($switch === GroupSwitch::On);
+        $value = $this->storedValueOf($switch);
 
         return yield from Child::result(new ReviseSettingsCommand(
             $owner,
@@ -40,5 +42,17 @@ final readonly class SwitchSettingGroupHandler implements CommandHandler
             $command->expectedRevision,
             $value,
         ));
+    }
+
+    /**
+     * What the switch stores: nothing for inherit, else whether the group is on.
+     */
+    private function storedValueOf(GroupSwitch $switch): EncodedValue|null
+    {
+        if ($switch === GroupSwitch::Inherit) {
+            return null;
+        }
+
+        return EncodedValue::of($switch === GroupSwitch::On);
     }
 }

@@ -30,6 +30,7 @@ final readonly class MarkProcessRunStaleHandler implements CommandHandler
     public function handle(MarkProcessRunStaleCommand $command): void
     {
         $processRun = $this->run->resolve();
+
         $processRun->markStale($command->reason);
     }
 }

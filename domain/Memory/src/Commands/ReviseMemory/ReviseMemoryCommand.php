@@ -13,5 +13,5 @@ use Domain\Memory\MemoryCommand;
  */
 final readonly class ReviseMemoryCommand extends MemoryCommand
 {
-    public function __construct(public string $memoryId, public string|null $text, public int|null $weight) {}
+    public function __construct(public string $memoryId, public string|null $text = null, public int|null $weight = null) {}
 }

@@ -30,6 +30,7 @@ final readonly class MarkSegmentRunCaptureHandler implements CommandHandler
     public function handle(MarkSegmentRunCaptureCommand $command): void
     {
         $segmentRun = $this->run->resolve();
+
         $segmentRun->markCapture($command->status);
     }
 }

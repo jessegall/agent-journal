@@ -42,8 +42,8 @@ trait ChangesReviewsSettings
 
     private function storeDirectly(Closure $change): void
     {
-        SettingsRecord::create('Reviews');
-        $record = SettingsRecordResolver::sharedRuntimeForOwner('Reviews')->optional()->resolve()->get();
+        $existing = SettingsRecordResolver::sharedRuntimeForOwner('Reviews')->optional()->resolve();
+        $record = $existing->getOrCall(fn (): SettingsRecord => SettingsRecord::create('Reviews'));
         $record->revise($change($record->document));
     }
 }

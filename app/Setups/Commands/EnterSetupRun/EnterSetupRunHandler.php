@@ -30,6 +30,7 @@ final readonly class EnterSetupRunHandler implements CommandHandler
     public function handle(EnterSetupRunCommand $command): void
     {
         $setupRun = $this->run->resolve();
+
         $setupRun->enter($command->stepKey);
     }
 }

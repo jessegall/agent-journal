@@ -73,10 +73,9 @@ final class AgentStackRecord extends JournalModel implements RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * Inserts the stack of the target unless one exists, and answers whether this insert won; a racing insert is
-     * skipped by the database, never raised.
+     * Makes the stack of the target. The caller has asked, under its lock, that the target has none yet.
      */
-    public static function create(StackTarget $target, FrameRecordList $frames, TickingTypeList $ticking): bool
+    public static function create(StackTarget $target, FrameRecordList $frames, TickingTypeList $ticking): self
     {
         $record = new self();
 
@@ -90,7 +89,9 @@ final class AgentStackRecord extends JournalModel implements RootModel
             'has_ticking_frames' => $frames->holdTicking($ticking),
         ]);
 
-        return $record->insertIfAbsent();
+        $record->saveAndAssert();
+
+        return $record;
     }
 
     // ----------[ Mutations ]----------

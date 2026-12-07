@@ -11,7 +11,6 @@ use App\Sessions\Events\TurnDispatchFinished;
 use App\Sessions\Events\TurnDispatchPostponed;
 use App\Sessions\Models\Concerns\Api\TurnDispatchRelationApi;
 use App\Sessions\Resources\TurnDispatchResource;
-use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -38,7 +37,6 @@ use Illuminate\Support\Str;
 #[Table('turn_dispatches')]
 final class TurnDispatch extends JournalModel implements RootModel
 {
-    use InsertsAbsentRecords;
     use Linkable;
     use TurnDispatchRelationApi;
 
@@ -62,7 +60,7 @@ final class TurnDispatch extends JournalModel implements RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * Asks the dispatcher to start the request's turn now; the same request again changes nothing.
+     * Asks the dispatcher to start the request's turn now. The caller has asked that the request has no dispatch yet.
      */
     public static function create(TurnRequest $request): void
     {
@@ -70,7 +68,7 @@ final class TurnDispatch extends JournalModel implements RootModel
         $dispatch->id = $request->id;
         $dispatch->request = $request;
         $dispatch->due_at = CarbonImmutable::now();
-        $dispatch->insertIfAbsent();
+        $dispatch->saveAndAssert();
     }
 
     // ----------[ Mutations ]----------

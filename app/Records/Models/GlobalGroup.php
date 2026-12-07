@@ -7,7 +7,6 @@ namespace App\Records\Models;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Exceptions\GlobalGroupMissing;
 use App\Records\Resources\GlobalGroupResource;
-use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -24,7 +23,6 @@ use Illuminate\Database\Eloquent\Builder;
  */
 final class GlobalGroup extends JournalModel implements RootModel
 {
-    use InsertsAbsentRecords;
     use Linkable;
 
     public const string JOURNAL = 'journal';
@@ -32,15 +30,15 @@ final class GlobalGroup extends JournalModel implements RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * Creates the journal's group unless it is there already.
+     * Creates the journal's group. The caller has asked that it is not there yet.
      */
     public static function create(): self
     {
         $group = new self();
         $group->name = self::JOURNAL;
-        $group->insertIfAbsent();
+        $group->saveAndAssert();
 
-        return self::findJournal();
+        return $group;
     }
 
     // ----------[ Getters ]----------

@@ -166,7 +166,7 @@ final readonly class ProjectFolderService
     {
         $project = Project::create("folder-{$export}-".Str::lower(Str::random(6)), $label);
 
-        return ProjectFolder::create($project, $export) ?? throw ProjectFolderRefused::exportTaken($export);
+        return $project->createProjectFolder($export);
     }
 
     private function readAfterExit(Container $container): string

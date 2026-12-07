@@ -7,6 +7,7 @@ namespace Tools\Refactoring;
 use PHPStan\PhpDocParser\Ast\NodeTraverser;
 use PHPStan\PhpDocParser\Ast\NodeVisitor\CloningVisitor;
 use PHPStan\PhpDocParser\Ast\PhpDoc\GenericTagValueNode;
+use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocChildNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocTagNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocTextNode;
@@ -47,6 +48,34 @@ final class DocumentationComment
         }
 
         return new Printer()->print(new PhpDocNode($children));
+    }
+
+    /**
+     * The comment without its @return lines, or none when nothing else is left in it.
+     */
+    public static function withoutReturn(string $comment): string|null
+    {
+        $config = new ParserConfig(['lines' => true, 'indexes' => true]);
+        $tokens = new TokenIterator(new Lexer($config)->tokenize($comment));
+        $constants = new ConstExprParser($config);
+        $original = new PhpDocParser($config, new TypeParser($config, $constants), $constants)->parse($tokens);
+
+        $traverser = new NodeTraverser([new CloningVisitor()]);
+        /** @var PhpDocNode $changed */
+        [$changed] = $traverser->traverse([$original]);
+        $changed->children = array_values(array_filter($changed->children, self::isNoReturnTag(...)));
+        $text = trim(implode('', array_map(strval(...), $changed->children)));
+
+        if ($text === '') {
+            return null;
+        }
+
+        return new Printer()->printFormatPreserving($changed, $original, $tokens);
+    }
+
+    private static function isNoReturnTag(PhpDocChildNode $child): bool
+    {
+        return ! $child instanceof PhpDocTagNode || $child->name !== '@return';
     }
 
     /**

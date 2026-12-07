@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Inboxes\Models;
 
 use App\Inboxes\Events\InboxMemberSetDetached;
-use App\Inboxes\Exceptions\InboxAddressTaken;
 use App\Inboxes\Resources\InboxMemberSetResource;
 use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\Contracts\RootModel;
@@ -35,17 +34,15 @@ final class InboxMemberSet extends JournalModel implements RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * Records the inbox as the address of the member set with this key; a concurrent open that recorded it first makes
-     * the whole attempt run again.
-     *
-     * @throws InboxAddressTaken
+     * Records the inbox as the address of the member set with this key. The caller has asked that the key has no
+     * address yet; a concurrent open that recorded it first makes the whole attempt run again.
      */
     public static function create(string $memberKey, Inbox $inbox): self
     {
         $address = new self();
         $address->member_key = $memberKey;
         $address->inbox_id = $inbox->id;
-        $address->assertInserted($address->insertIfAbsent());
+        $address->save();
 
         return $address;
     }
@@ -69,18 +66,6 @@ final class InboxMemberSet extends JournalModel implements RootModel
     public function asResource(): InboxMemberSetResource
     {
         return InboxMemberSetResource::from($this);
-    }
-
-    // ----------[ Asserts ]----------
-
-    /**
-     * @throws InboxAddressTaken when another open recorded the address first
-     */
-    private function assertInserted(bool $isInserted): void
-    {
-        if (! $isInserted) {
-            throw InboxAddressTaken::forKey($this->member_key);
-        }
     }
 
     // ----------[ Scopes ]----------

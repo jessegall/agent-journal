@@ -9,7 +9,6 @@ use App\Notifications\Dtos\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
 use App\Notifications\Models\Concerns\Api\NotificationOccurrenceRelationApi;
 use App\Notifications\Resources\NotificationOccurrenceResource;
-use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -31,7 +30,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Table('notification_occurrences')]
 final class NotificationOccurrence extends JournalModel implements RootModel
 {
-    use InsertsAbsentRecords;
     use Linkable;
     use NotificationOccurrenceRelationApi;
 
@@ -50,7 +48,7 @@ final class NotificationOccurrence extends JournalModel implements RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * The occurrence of this key, inserted unless the key is already taken; isNew() distinguishes a replay.
+     * The occurrence of this key. The caller has asked that the key was not delivered before.
      */
     public static function create(string $key, NotificationSourceType $source, NotificationTarget $target): self
     {
@@ -61,19 +59,9 @@ final class NotificationOccurrence extends JournalModel implements RootModel
         $occurrence->target_id = $target->id;
 
         $occurrence->id = $occurrence->newUniqueId();
-        $occurrence->insertIfAbsent();
+        $occurrence->saveAndAssert();
 
         return $occurrence;
-    }
-
-    // ----------[ Predicates ]----------
-
-    /**
-     * Whether this call inserted the occurrence, rather than meeting one of the same key.
-     */
-    public function isNew(): bool
-    {
-        return $this->wasRecentlyCreated;
     }
 
     // ----------[ Getters ]----------

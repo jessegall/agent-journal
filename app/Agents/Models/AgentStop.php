@@ -7,7 +7,6 @@ namespace App\Agents\Models;
 use App\Agents\Events\AgentStopped;
 use App\Agents\Resources\AgentStopResource;
 use App\Mcp\Concerns\Linkable;
-use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -29,13 +28,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Table('agent_stops')]
 final class AgentStop extends JournalModel
 {
-    use InsertsAbsentRecords;
     use Linkable;
 
     // ----------[ Constructors ]----------
 
     /**
-     * Records the agent's stop after this turn, once; the first record raises that the agent stopped.
+     * Records the agent's stop after this turn and raises that the agent stopped. The caller has asked that the turn
+     * has no stop yet.
      */
     public static function create(string $turnId, Agent $agent, string $sessionId): void
     {
@@ -45,9 +44,9 @@ final class AgentStop extends JournalModel
         $stop->parent_agent_id = $agent->parent_agent_id;
         $stop->session_id = $sessionId;
 
-        if ($stop->insertIfAbsent()) {
-            $stop->raise(new AgentStopped($stop->agent_id, $stop->parent_agent_id, $stop->session_id, $stop->id));
-        }
+        $stop->saveAndAssert();
+
+        $stop->raise(new AgentStopped($stop->agent_id, $stop->parent_agent_id, $stop->session_id, $stop->id));
     }
 
     // ----------[ Getters ]----------

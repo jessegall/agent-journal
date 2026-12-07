@@ -12,10 +12,12 @@ use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
 use App\Bus\Attributes\Atomic;
 use App\Resolvers\Access\UserResolver;
 use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
 use Illuminate\Contracts\Hashing\Hasher;
+use PhpOption\Option;
 
 // ----------[ Scopes ]----------
 
@@ -32,12 +34,13 @@ use Illuminate\Contracts\Hashing\Hasher;
 final readonly class EnsureInstallationOwnerHandler extends AccessCommandHandler
 {
     /**
-     * @param  UserResolver<User>  $user
+     * @param  UserResolver<Option<User>>  $user
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
+        #[Optional]
         private UserResolver $user,
 
         // ----------[ Dependencies ]----------
@@ -53,9 +56,10 @@ final readonly class EnsureInstallationOwnerHandler extends AccessCommandHandler
     {
         $password = $command->password;
 
-        $created = User::createForInstallation($command->name, $command->email, $password);
-        $owner = $created->getOrCall(fn (): User => $this->user->resolve());
-        $wasCreated = $created->isDefined();
+        $existing = $this->user->resolve();
+
+        $owner = $existing->getOrCall(fn (): User => User::createForInstallation($command->name, $command->email, $password));
+        $wasCreated = $existing->isEmpty();
         $hasChangedPassword = ! $wasCreated && ! $this->hasher->check($password, $owner->password);
 
         if ($hasChangedPassword) {

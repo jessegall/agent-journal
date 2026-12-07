@@ -48,7 +48,8 @@ final class RunOutcome extends JournalModel
     // ----------[ Constructors ]----------
 
     /**
-     * The attempt's first result, unless it already has one; only the call that recorded it raises the fact.
+     * The attempt's first result, raising that it was recorded. The caller has asked, under the run's lock, that the
+     * attempt has none yet.
      */
     public static function create(
         ProcessRun $run,
@@ -59,9 +60,9 @@ final class RunOutcome extends JournalModel
         $outcome = new self();
         $outcome->setOutcome($run, $attemptId, $result, $source);
 
-        if ($outcome->insertIfAbsent()) {
-            $outcome->raise(new RunOutcomeRecorded($run->id, $attemptId, $result, false, $outcome->version));
-        }
+        $outcome->saveAndAssert();
+
+        $outcome->raise(new RunOutcomeRecorded($run->id, $attemptId, $result, false, $outcome->version));
 
         return $outcome;
     }

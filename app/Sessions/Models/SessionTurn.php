@@ -20,7 +20,6 @@ use App\Sessions\Events\SessionTurnStartClaimed;
 use App\Sessions\Events\SessionTurnWatched;
 use App\Sessions\Models\Concerns\Api\SessionTurnRelationApi;
 use App\Sessions\Resources\SessionTurnResource;
-use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -59,7 +58,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 final class SessionTurn extends JournalModel implements SessionRecord
 {
     use BelongsToSession;
-    use InsertsAbsentRecords;
     use Linkable;
     use SessionTurnRelationApi;
 
@@ -82,17 +80,15 @@ final class SessionTurn extends JournalModel implements SessionRecord
     // ----------[ Constructors ]----------
 
     /**
-     * Reserves the request's turn and answers it; a request already reserved, or meeting another live turn of the
-     * session, reserves nothing and answers nothing. The caller has checked the session's frozen policy.
+     * Reserves the request's turn. The caller has checked the session's frozen policy, and that neither the request
+     * nor the session has a live turn yet.
      */
-    public static function create(AgentSession $session, TurnRequest $request): self|null
+    public static function create(AgentSession $session, TurnRequest $request): self
     {
         $turn = new self();
         $turn->prepare($session, $request);
 
-        if (! $turn->insertIfAbsent()) {
-            return null;
-        }
+        $turn->saveAndAssert();
 
         $turn->raise(new SessionTurnRecorded($turn->id, $turn->session_id, SessionTurnStatus::Reserved));
 
@@ -240,6 +236,14 @@ final class SessionTurn extends JournalModel implements SessionRecord
     }
 
     // ----------[ Predicates ]----------
+
+    /**
+     * Whether the turn has taken the origin's work already.
+     */
+    public function hasOriginReceiptFor(string $originKey): bool
+    {
+        return $this->originReceipts->contains('origin_key', $originKey);
+    }
 
     public function canStartBoundContainer(string $containerId): bool
     {

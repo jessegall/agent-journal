@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\RequestShare;
 
+use App\Sharing\Concerns\LocksShareInstallation;
 use App\Projects\Dtos\ProjectOwner;
 use App\Records\Contracts\RecordRepository;
 use App\Resolvers\Sharing\ShareResolver;
@@ -11,7 +12,6 @@ use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Exceptions\ShareQuotaReached;
 use App\Sharing\Models\Share;
-use App\Sharing\Models\ShareInstallation;
 use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Sharing\Support\ShareProposal;
 use App\Sharing\Support\ShareProposalStatus;
@@ -25,6 +25,8 @@ use Carbon\CarbonImmutable;
  */
 final readonly class RequestShareHandler extends SharingCommandHandler
 {
+    use LocksShareInstallation;
+
     public function __construct(
 
         // ----------[ Resolvers ]----------
@@ -66,7 +68,7 @@ final readonly class RequestShareHandler extends SharingCommandHandler
 
     private function assertProposalSlotFree(): void
     {
-        ShareInstallation::create();
+        $this->lockedInstallation();
 
         if ($this->share->proposedCount()->resolve() >= Share::PROPOSED_LIMIT) {
             throw ShareQuotaReached::forProposals(Share::PROPOSED_LIMIT);

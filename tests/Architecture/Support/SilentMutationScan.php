@@ -27,7 +27,7 @@ final readonly class SilentMutationScan implements FileScan
     /**
      * The model's own methods that write its row, besides Eloquent's writes.
      */
-    private const array SELF_WRITES = ['saveAndAssert', 'deleteAndAssert', 'insertIfAbsent', 'saveOrFail'];
+    private const array SELF_WRITES = ['saveAndAssert', 'deleteAndAssert', 'saveOrFail'];
 
     private const string RAISE = 'raise';
 

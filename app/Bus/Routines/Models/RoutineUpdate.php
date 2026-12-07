@@ -12,7 +12,6 @@ use App\Bus\Routines\UpdateSelection;
 use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\BuildsJournalQueries;
-use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\Eloquent\Contracts\RootModel;
@@ -43,7 +42,6 @@ final class RoutineUpdate extends Model implements Identifiable, LockingModel, R
 {
     use BuildsJournalQueries;
     use HasUlidKey;
-    use InsertsAbsentRecords;
     use Linkable;
 
     public $timestamps = false;
@@ -136,7 +134,7 @@ final class RoutineUpdate extends Model implements Identifiable, LockingModel, R
     {
         $update = new self();
         $update->fillMessage($runId, $key, $type, $input);
-        $update->insertIfAbsent();
+        $update->save();
 
         return $update;
     }

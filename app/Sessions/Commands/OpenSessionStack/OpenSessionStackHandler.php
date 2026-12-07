@@ -36,10 +36,15 @@ final readonly class OpenSessionStackHandler implements CommandHandler
 
         $states = $this->baseStates->statesFor($target);
         $frames = $this->baseStates->framesFor($states);
-        $isCreated = AgentStackRecord::create($target, $frames, $this->types->ticking());
-        $record = $this->checkedStack($target);
 
-        if ($isCreated) {
+        $existing = AgentStackRecordResolver::authorizedFor($target)->locked()->optional()->resolve();
+
+        $record = $existing->getOrCall(fn (): AgentStackRecord => AgentStackRecord::create($target, $frames, $this->types->ticking()));
+
+        $record->assertOpen($target);
+        $record->frames->assertBottom();
+
+        if ($existing->isEmpty()) {
             $this->pushInitialChildren($target, $record, $states);
         }
     }
@@ -54,13 +59,5 @@ final readonly class OpenSessionStackHandler implements CommandHandler
                 $this->push->push($target, $record, $child);
             }
         }
-    }
-
-    private function checkedStack(StackTarget $target): AgentStackRecord
-    {
-        $record = AgentStackRecordResolver::openAuthorizedFor($target)->locked()->resolve();
-        $record->frames->assertBottom();
-
-        return $record;
     }
 }

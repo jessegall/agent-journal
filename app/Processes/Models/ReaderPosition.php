@@ -49,14 +49,15 @@ final class ReaderPosition extends JournalModel
     // ----------[ Constructors ]----------
 
     /**
-     * Gives the reader revision a position of the purpose in the segment, at the checkpoint, unless it has one.
+     * Gives the reader revision a position of the purpose in the segment, at the checkpoint. The caller has asked
+     * that it has none yet.
      */
     public static function create(
         SegmentRun $segment,
         ReaderRevision $revision,
         PositionPurpose $purpose,
         ReaderCheckpoint $checkpoint,
-    ): void {
+    ): self {
         $position = new self();
         $position->segment_run_id = $segment->id;
         $position->reader_revision_id = $revision->id;
@@ -64,7 +65,9 @@ final class ReaderPosition extends JournalModel
         $position->checkpoint = $checkpoint;
         $position->interpretation = InterpretationStatus::Provisional;
 
-        $position->insertIfAbsent();
+        $position->saveAndAssert();
+
+        return $position;
     }
 
     // ----------[ Mutations ]----------

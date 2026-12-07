@@ -49,8 +49,7 @@ final class NotificationReceipt extends JournalModel
     // ----------[ Constructors ]----------
 
     /**
-     * The scope's receipt of the occurrence at the scope's next sequence, inserted unless the scope already holds
-     * one; isNew() distinguishes a replay.
+     * The scope's receipt of the occurrence at the scope's next sequence.
      */
     public static function create(NotificationOccurrence $occurrence, NotificationScope $scope): self
     {
@@ -60,7 +59,7 @@ final class NotificationReceipt extends JournalModel
         $receipt->sequence = $scope->next_sequence;
 
         $receipt->id = $receipt->newUniqueId();
-        $receipt->insertIfAbsent();
+        $receipt->saveAndAssert();
 
         return $receipt;
     }
@@ -100,11 +99,6 @@ final class NotificationReceipt extends JournalModel
     }
 
     // ----------[ Predicates ]----------
-
-    public function isNew(): bool
-    {
-        return $this->wasRecentlyCreated;
-    }
 
     public function isHidden(): bool
     {

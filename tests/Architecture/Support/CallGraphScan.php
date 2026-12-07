@@ -11,7 +11,6 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
 use PhpParser\NodeFinder;
 use ReflectionClass;
-use ReflectionMethod;
 use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -29,7 +28,7 @@ final readonly class CallGraphScan implements FileScan
     /**
      * A model method's body that writes its own rows: it saves, deletes, inserts or makes a new one of itself.
      */
-    private const string WRITES = '/\$this->(save|saveAndAssert|assertSaved|delete|forceDelete|update|insertIfAbsent|'
+    private const string WRITES = '/\$this->(save|saveAndAssert|assertSaved|delete|forceDelete|update|'
         .'increment|decrement|touch)\(|new (self|static)\b|(self|static)::query\(\)->(insert|update|delete|upsert)/';
 
     /**
@@ -125,11 +124,18 @@ final readonly class CallGraphScan implements FileScan
 
     private static function readCodeOwnerOf(string $receiver, string $name): string
     {
+        // parent and self name no class to reflect, and a closure has no reflected __invoke.
         if (! method_exists($receiver, $name)) {
             return $receiver;
         }
 
-        $method = new ReflectionMethod($receiver, $name);
+        $class = new ReflectionClass($receiver);
+
+        if (! $class->hasMethod($name)) {
+            return $receiver;
+        }
+
+        $method = $class->getMethod($name);
         $declaring = $method->getDeclaringClass();
 
         if ($method->getFileName() === $declaring->getFileName()) {

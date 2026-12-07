@@ -63,15 +63,15 @@ final class NotificationScope extends JournalModel implements RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * The recipient's scope under its lock, creating an empty scope when needed.
+     * The recipient's empty scope. The caller has asked, under its lock, that the recipient has none.
      */
     public static function create(string $key, ActorReference $recipient): self
     {
         $scope = new self();
         $scope->prepare($key, $recipient);
-        $scope->insertIfAbsent();
+        $scope->saveAndAssert();
 
-        return $scope->newQuery()->locked()->ofRecipient($key, $recipient)->firstOrFail();
+        return $scope;
     }
 
     // ----------[ Mutations ]----------

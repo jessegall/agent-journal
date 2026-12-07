@@ -12,7 +12,7 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * An agent's worktree is reserved once per project and environment on its own branch and path, becomes ready only on
+ * An agent's worktree is reserved on its own branch and path, becomes ready only on
  * the answer to its current operation, keeps the base commit it was first made from, and fails with the diagnostic.
  */
 #[TestsMachinery(ProjectWorktree::class)]
@@ -20,18 +20,17 @@ final class ProjectWorktreeTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_a_worktree_is_reserved_once_and_settled_only_by_its_current_operation(): void
+    public function test_a_worktree_is_settled_only_by_its_current_operation(): void
     {
         $folder = $this->journal->owner()->exportFolders(['orchard' => '/srv/orchard'])->idleAgent('Writer')
             ->readyFolder('orchard', 'Orchard');
-        $agentId = $this->journal->agentCalled('Writer')->id;
+        $agent = $this->journal->agentCalled('Writer');
+        $agentId = $agent->id;
         $projectId = $folder->project_id;
 
-        $tree = ProjectWorktree::create($folder, $agentId) ?? $this->fail('The worktree was not reserved.');
-        $twice = ProjectWorktree::create($folder, $agentId);
+        $tree = $agent->createProjectWorktree($folder);
         $tree->settle($this->receipt($tree, 'another-operation', null));
 
-        $this->assertNull($twice);
         $this->assertSame(ProjectWorktreeStatus::Preparing, $tree->status);
 
         $tree->settle($this->receipt($tree, $tree->operation_id, null));
@@ -44,10 +43,7 @@ final class ProjectWorktreeTest extends TestCase
     {
         $folder = $this->journal->owner()->exportFolders(['orchard' => '/srv/orchard'])->idleAgent('Writer')
             ->readyFolder('orchard', 'Orchard');
-        $tree = ProjectWorktree::create(
-            $folder,
-            $this->journal->agentCalled('Writer')->id,
-        ) ?? $this->fail('The worktree was not reserved.');
+        $tree = $this->journal->agentCalled('Writer')->createProjectWorktree($folder);
 
         $tree->settle($this->receipt($tree, $tree->operation_id, 'not_a_plain_git_checkout'));
 

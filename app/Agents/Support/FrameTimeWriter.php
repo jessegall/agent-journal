@@ -7,6 +7,7 @@ namespace App\Agents\Support;
 use App\Agents\Dtos\FrameSettlement;
 use App\Agents\Models\EngineFrameTime;
 use App\Agents\Models\StackMeasurementLog;
+use App\Resolvers\Agents\StackMeasurementLogResolver;
 use Illuminate\Support\Str;
 
 /**
@@ -25,7 +26,10 @@ final readonly class FrameTimeWriter
         $allStackIds = array_map(static fn (FrameSettlement $settlement) => $settlement->stackId, $settlements);
         $stackIds = array_unique($allStackIds);
 
-        foreach ($stackIds as $stackId) {
+        $logs = StackMeasurementLogResolver::ofStacks(array_values($stackIds))->many()->resolve();
+        $unlogged = collect($stackIds)->diff($logs->pluck('stack_id'));
+
+        foreach ($unlogged as $stackId) {
             StackMeasurementLog::create($stackId);
         }
 

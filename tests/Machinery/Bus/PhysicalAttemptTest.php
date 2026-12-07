@@ -51,6 +51,15 @@ final class PhysicalAttemptTest extends TestCase
         $this->assertSame(['acquire:0', 'release:0'], $history->events);
     }
 
+    public function test_a_key_another_transaction_took_first_is_a_retryable_rollback(): void
+    {
+        $history = new EffectHistory();
+        $work = fn () => $this->failStatement($history, '23505');
+
+        $this->assertThrows(fn () => $this->transact($work), RolledBackConflict::class);
+        $this->assertSame(['acquire:0', 'release:0'], $history->events);
+    }
+
     public function test_a_server_rejection_during_commit_releases_instead_of_finalizing(): void
     {
         $history = new EffectHistory();

@@ -79,18 +79,14 @@ final class Problem extends JournalModel implements RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * Opens the subject's occurrence with one insert that does nothing when the subject already has an active one, so
-     * the unique active key decides between two scans; answers the active occurrence, locked.
+     * Opens the subject's occurrence. The caller has asked, under its lock, that the subject has no active one; a scan
+     * that opened it at the same time makes this attempt run again.
      */
     public static function create(ProblemObservation $observation): self
     {
         $problem = new self();
         $problem->setOpening($observation);
-
-        if (! $problem->insertIfAbsent()) {
-            return self::locked()->activeFor($observation->subject)->firstOrFail();
-        }
-
+        $problem->saveAndAssert();
         $problem->raise(new ProblemChanged($problem->id, ProblemTransitionType::New, $observation->title));
 
         return $problem;

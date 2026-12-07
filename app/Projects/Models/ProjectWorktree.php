@@ -11,7 +11,6 @@ use App\Projects\Enums\ProjectWorktreeStatus;
 use App\Projects\Events\ProjectWorktreeChanged;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Resources\ProjectWorktreeResource;
-use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use App\Support\Files\Dtos\RelativeWorkspacePath;
@@ -43,7 +42,6 @@ use Illuminate\Support\Str;
  */
 final class ProjectWorktree extends JournalModel implements RootModel
 {
-    use InsertsAbsentRecords;
     use Linkable;
 
     /**
@@ -60,18 +58,16 @@ final class ProjectWorktree extends JournalModel implements RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * Reserves the agent's worktree of the folder's project, on its own branch and path; when another start reserved it
-     * first, it reserves nothing and answers nothing, and the caller reads the one already there.
+     * Reserves the agent's worktree of the folder's project, on its own branch and path. The caller has asked that the
+     * agent has none yet.
      */
-    public static function create(ProjectFolder $folder, string $agentId): self|null
+    public static function create(ProjectFolder $folder, string $agentId): self
     {
         $projectId = $folder->project_id;
         $tree = new self();
         $tree->prepare($folder, $agentId, $projectId);
 
-        if (! $tree->insertIfAbsent()) {
-            return null;
-        }
+        $tree->saveAndAssert();
 
         return $tree;
     }

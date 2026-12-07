@@ -7,7 +7,6 @@ namespace Domain\Chat\Tests\Machinery;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Models\Message;
-use App\Messages\Models\MessageReadEntry;
 use App\Support\MarkdownText;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\MessageEntryData;
@@ -41,7 +40,7 @@ final class ChatWindowReaderDeliveryStatusesTest extends TestCase
         $message->failDelivery('Too late.', CarbonImmutable::now());
         $this->assertSame(DeliveryStatus::Arrived, $this->shown($chat)->delivery);
 
-        MessageReadEntry::create($message, $this->journal->agentCalled('Planner'), CarbonImmutable::now());
+        $message->createMessageReadEntry($this->journal->agentCalled('Planner'), CarbonImmutable::now());
         $this->assertSame(DeliveryStatus::Read, $this->shown($chat)->delivery);
     }
 

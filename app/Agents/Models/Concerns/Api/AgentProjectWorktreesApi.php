@@ -59,7 +59,7 @@ trait AgentProjectWorktreesApi
     /**
      * Makes a project worktree of the record through ProjectWorktree::create.
      */
-    public function createProjectWorktree(ProjectFolder $folder): ProjectWorktree|null
+    public function createProjectWorktree(ProjectFolder $folder): ProjectWorktree
     {
         return ProjectWorktree::create($folder, $this->getKey());
     }

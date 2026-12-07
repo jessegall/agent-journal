@@ -77,16 +77,14 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
     }
 
     /**
-     * Gives an unheld record to the holder and answers the record's assignment afterwards: the new one, or the one
-     * another transaction made first. The unique record key decides the winner without aborting this transaction; a
-     * winner this snapshot cannot see raises a serialization failure, and the transaction runs again.
+     * Gives an unheld record to the holder and answers the record's assignment afterwards: the new one, or the one it
+     * already had. Two transactions that both find it unheld collide on the unique record key, and the second fails.
      */
     public function assignIfUnassigned(RecordIdentity $record, AssigneeIdentity $holder): Assignment
     {
-        $this->assertInTransaction();
-        AssignmentRecord::createForFreeRecord($record, $holder);
+        $current = $this->lockCurrent($record);
 
-        return $this->record->forRecord($record)->locked()->one()->resolve()->to_assignment;
+        return $current->getOrCall(fn (): Assignment => AssignmentRecord::create($record, $holder)->to_assignment);
     }
 
     /**

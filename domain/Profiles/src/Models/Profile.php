@@ -128,6 +128,14 @@ final class Profile extends JournalModel implements RootModel
 
     // ----------[ Predicates ]----------
 
+    /**
+     * Whether the revision was retired already.
+     */
+    public function hasRetired(ProfileRevision $revision): bool
+    {
+        return $this->retirements->contains('profile_revision', $revision->revision);
+    }
+
     public function isRetired(): bool
     {
         return $this->retired_at !== null;
