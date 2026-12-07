@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Models;
 
+use PhpOption\Option;
 use App\Actors\ActorReference;
 use App\Actors\Concerns\HasCreator;
 use App\Actors\Contracts\Actor;
@@ -241,6 +242,31 @@ final class Document extends JournalModel implements
     // ----------[ Relations ]----------
 
     /**
+     * The open draft, none while nobody edits the document.
+     *
+     * @return Option<DocumentDraft>
+     */
+    public function openDraft(): Option
+    {
+        return Option::fromValue($this->draft);
+    }
+
+    /**
+     * The open draft under this token, none when the token names no open draft.
+     *
+     * @return Option<DocumentDraft>
+     */
+    public function draftWithToken(string $token): Option
+    {
+        return $this->openDraft()->filter(static fn (DocumentDraft $draft) => $draft->token === $token);
+    }
+
+    public function isBeingEdited(): bool
+    {
+        return $this->draft()->exists();
+    }
+
+    /**
      * @return HasOne<DocumentDraft, $this>
      */
     public function draft(): HasOne
@@ -369,6 +395,15 @@ final class Document extends JournalModel implements
     /**
      * The rows with their draft loaded.
      *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withDraftHeldBy(Builder $query, ActorReference $author): void
+    {
+        $query->whereHas('draft', static fn (Builder $draft) => $draft->withAuthorType($author->type)->ofAuthor($author->id));
+    }
+
+    /**
      * @param  Builder<self>  $query
      */
     #[Scope]

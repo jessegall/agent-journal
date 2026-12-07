@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Resolvers;
 
+use App\Actors\ActorReference;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
@@ -43,6 +44,16 @@ class DocumentResolver extends ModelResolver
     public static function modelClass(): string
     {
         return Document::class;
+    }
+
+    /**
+     * The document whose open draft the author holds, with that draft.
+     *
+     * @return ScopedRecordSelection<Document>
+     */
+    protected static function scopeWithDraftHeldBy(ActorReference $author): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->withDraftHeldBy($author)->with('draft'));
     }
 
     /**

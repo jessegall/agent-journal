@@ -15,7 +15,6 @@ use Domain\Documents\Exceptions\DraftHeld;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Models\DocumentRevision;
-use Domain\Documents\Resolvers\DocumentDraftResolver;
 use Domain\Documents\Resolvers\DocumentResolver;
 use Domain\Documents\Support\DocumentRevisionReader;
 use Domain\Documents\Support\RequestEditor;
@@ -36,8 +35,6 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
         #[Lock]
         private DocumentResolver $document,
 
-        #[Resolver]
-        private DocumentDraftResolver $draft,
 
         // ----------[ Dependencies ]----------
 
@@ -63,13 +60,13 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
 
     private function openForEditor(Document $document, DocumentRevision $baseRevision, ActorReference $editor): DraftReference
     {
-        $open = $this->draft->forDocument($document->id)->optional()->resolve();
+        $open = $document->openDraft();
 
         if ($open->isDefined()) {
             return $this->rejoined($open->get(), $document);
         }
 
-        $heldElsewhere = $this->draft->heldBy($editor)->optional()->resolve();
+        $heldElsewhere = DocumentResolver::withDraftHeldBy($editor)->optional()->resolve()->map(static fn (Document $held) => $held->draft);
 
         if ($heldElsewhere->isDefined()) {
             throw DraftHeld::elsewhere($heldElsewhere->get()->document->number);

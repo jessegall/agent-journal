@@ -9,7 +9,6 @@ use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Exceptions\SettlementRefused;
 use Domain\Documents\Models\Document;
-use Domain\Documents\Resolvers\DocumentDraftResolver;
 use Domain\Documents\Resolvers\DocumentResolver;
 use Domain\Documents\Support\RecordChangeGuard;
 use Domain\Documents\Support\RecordSettler;
@@ -26,8 +25,6 @@ final readonly class SettleDocumentHandler extends DocumentCommandHandler
         #[Lock]
         private DocumentResolver $document,
 
-        #[Resolver]
-        private DocumentDraftResolver $draft,
 
         // ----------[ Dependencies ]----------
 
@@ -41,7 +38,7 @@ final readonly class SettleDocumentHandler extends DocumentCommandHandler
         $document = $this->document->forReferenceWithCurrentRevision($command->documentNumber)->resolve();
         $this->assertDocumentRevision($document, $command->expectedRevision);
 
-        if ($this->draft->isBeingEdited($document->id)->resolve()) {
+        if ($document->isBeingEdited()) {
             throw SettlementRefused::beingEdited($document->number);
         }
 

@@ -15,7 +15,6 @@ use Domain\Documents\Dtos\DraftTarget;
 use Domain\Documents\Exceptions\DraftHeld;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Repositories\Support\DraftReader;
-use Domain\Documents\Resolvers\DocumentDraftResolver;
 use Domain\Documents\Resolvers\DocumentResolver;
 use Generator;
 
@@ -34,8 +33,6 @@ final readonly class RecoverDraftHandler extends DocumentCommandHandler
         #[Lock]
         private DocumentResolver $document,
 
-        #[Resolver]
-        private DocumentDraftResolver $draft,
 
         // ----------[ Dependencies ]----------
 
@@ -50,7 +47,7 @@ final readonly class RecoverDraftHandler extends DocumentCommandHandler
     {
         $draft = $this->drafts->requireReadable($command->draftId);
         $document = $this->document->forReferenceWithCurrentRevision($draft->document_id)->resolve();
-        $open = $this->draft->forDocument($document->id)->optional()->resolve();
+        $open = $document->openDraft();
 
         if ($open->isDefined()) {
             throw DraftHeld::byOther($open->get()->holderLabel);

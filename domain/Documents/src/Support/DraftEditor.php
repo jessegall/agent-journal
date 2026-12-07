@@ -12,7 +12,6 @@ use Domain\Documents\Dtos\DraftTarget;
 use Domain\Documents\Exceptions\DraftConflict;
 use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Models\Document;
-use Domain\Documents\Resolvers\DocumentDraftResolver;
 use Domain\Documents\Resolvers\DocumentResolver;
 
 /**
@@ -33,8 +32,6 @@ final readonly class DraftEditor
         #[Lock]
         private DocumentResolver $document,
 
-        #[Resolver]
-        private DocumentDraftResolver $draft,
 
         // ----------[ Dependencies ]----------
 
@@ -54,7 +51,7 @@ final readonly class DraftEditor
         $document = $this->document->forReferenceWithCurrentRevision($target->documentKey())->resolve();
 
         $missing = DraftMissing::forDocument($document->number);
-        $draft = $this->draft->withToken($document->id, $target->token)->refusing($missing)->one()->resolve();
+        $draft = $document->draftWithToken($target->token)->getOrThrow($missing);
 
         $this->assertDraftEditor($draft, $this->editors);
         $this->assertCurrentDraftVersion($draft, $target->expectedVersion);

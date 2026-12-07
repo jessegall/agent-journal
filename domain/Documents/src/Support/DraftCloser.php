@@ -20,7 +20,6 @@ use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Models\DocumentRevision;
 use Domain\Documents\Models\RetainedDraft;
 use Domain\Documents\Resolvers\DocumentCloseResolver;
-use Domain\Documents\Resolvers\DocumentDraftResolver;
 use Domain\Documents\Resolvers\DocumentResolver;
 
 /**
@@ -42,8 +41,6 @@ final readonly class DraftCloser
         #[Lock]
         private DocumentResolver $document,
 
-        #[Resolver]
-        private DocumentDraftResolver $draft,
 
         // ----------[ Dependencies ]----------
 
@@ -80,7 +77,7 @@ final readonly class DraftCloser
     public function closeEnded(DocumentDraft $draft): void
     {
         $document = $this->document->forReferenceWithCurrentRevision($draft->document->number)->resolve();
-        $stillHeld = $this->draft->option($draft->id)->resolve();
+        $stillHeld = $document->openDraft()->filter(static fn (DocumentDraft $open) => $open->id === $draft->id);
 
         if ($stillHeld->isEmpty()) {
             return;
@@ -115,7 +112,7 @@ final readonly class DraftCloser
         }
 
         $missing = DraftMissing::forDocument($document->number);
-        $draft = $this->draft->withToken($document->id, $target->token)->refusing($missing)->one()->resolve();
+        $draft = $document->draftWithToken($target->token)->getOrThrow($missing);
 
         $requireCloser($draft);
 
