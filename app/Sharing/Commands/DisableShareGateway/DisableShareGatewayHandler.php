@@ -7,13 +7,10 @@ namespace App\Sharing\Commands\DisableShareGateway;
 use App\Access\Contracts\SharePolicy;
 use App\Actors\ActorReference;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
-use App\Resolvers\Sharing\ShareGatewayOperationResolver;
-use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Enums\GatewayOutcome;
 use App\Sharing\Enums\ShareAuditType;
-use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareAudit;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayOperation;
@@ -32,8 +29,6 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
 {
     /**
      * @param  ShareGatewayConfigurationResolver<ShareGatewayConfiguration>  $configuration
-     * @param  ShareGatewayOperationResolver<ShareGatewayOperation>  $operation
-     * @param  ShareResolver<Share>  $share
      */
     public function __construct(
 
@@ -41,12 +36,6 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
 
         #[Bind, Lock]
         private ShareGatewayConfigurationResolver $configuration,
-
-        #[Lock]
-        private ShareGatewayOperationResolver $operation,
-
-        #[Lock]
-        private ShareResolver $share,
 
         // ----------[ Dependencies ]----------
 
@@ -75,14 +64,15 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
      */
     private function cancelOpensOf(ShareGatewayConfiguration $configuration): void
     {
-        foreach ($this->operation->unfinishedOpensFor($configuration->id)->many()->resolve() as $open) {
+        foreach ($configuration->unfinishedOpens()->get() as $open) {
             $open->finish(GatewayOutcome::Failed);
         }
     }
 
     private function closeAffected(ShareGatewayConfiguration $configuration, ActorReference $actor): void
     {
-        $this->endings->revokeAll($this->share->openServedBy($configuration->id)->resolve(), $actor);
+        $openShares = array_values($configuration->openShares()->get()->all());
+        $this->endings->revokeAll($openShares, $actor);
         $this->cancelOpensOf($configuration);
 
         if ($configuration->running_endpoint->isDefined()) {

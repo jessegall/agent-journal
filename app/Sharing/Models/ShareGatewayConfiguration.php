@@ -6,6 +6,7 @@ namespace App\Sharing\Models;
 
 use App\Mcp\Concerns\Linkable;
 use App\Sharing\Enums\GatewayEndpointStatus;
+use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Events\ShareGatewayChanged;
 use App\Sharing\Events\ShareGatewayDefaultLost;
 use App\Sharing\Events\ShareGatewayMadeDefault;
@@ -319,6 +320,31 @@ final class ShareGatewayConfiguration extends JournalModel implements RootModel
             ->awaitingGateway()
             ->oldestFirst()
             ->limit(Share::LIVE_LIMIT);
+    }
+
+    /**
+     * The shares this gateway serves that have not ended, oldest first, at most as many as may be live at once.
+     *
+     * @return HasMany<Share, $this>
+     */
+    public function openShares(): HasMany
+    {
+        return $this->hasMany(Share::class, 'share_gateway_configuration_id')
+            ->stillOpen()
+            ->oldestFirst()
+            ->limit(Share::LIVE_LIMIT);
+    }
+
+    /**
+     * The requests to open this gateway's endpoint that have not finished.
+     *
+     * @return HasMany<ShareGatewayOperation, $this>
+     */
+    public function unfinishedOpens(): HasMany
+    {
+        return $this->hasMany(ShareGatewayOperation::class, 'share_gateway_configuration_id')
+            ->unfinished()
+            ->ofType(GatewayOperationType::Open);
     }
 
     /**

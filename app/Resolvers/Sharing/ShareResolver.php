@@ -43,7 +43,6 @@ use PhpOption\Option;
  * @method ShareResolver openProposalsFor(RecordIdentity $root)
  * @method ShareResolver forTokenDigest(string $digest)
  * @method ShareResolver awaitingGatewayServedBy(string $configurationId)
- * @method ShareResolver openServedBy(string $configurationId)
  * @method ShareResolver liveScopeVersions(list $ids)
  * @method ShareResolver openFor(string $configurationId)
  */
@@ -292,32 +291,6 @@ class ShareResolver extends ModelResolver
         $shares = $query
             ->servedBy($configurationId)
             ->awaitingGateway()
-            ->oldestFirst()
-            ->limit(Share::LIVE_LIMIT)
-            ->get();
-
-        return array_values($shares->all());
-    }
-
-    /**
-     * Every share the configuration's gateway serves that has not ended, whatever its deadline, by id and locked.
-     *
-     * @return ShareResolver<list<Share>>
-     */
-    protected static function scopeOpenServedBy(string $configurationId): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readOpenServedBy($query, $configurationId));
-    }
-
-    /**
-     * @param  JournalBuilder<Share>  $query
-     * @return list<Share>
-     */
-    private static function readOpenServedBy(JournalBuilder $query, string $configurationId): array
-    {
-        $shares = $query
-            ->servedBy($configurationId)
-            ->stillOpen()
             ->oldestFirst()
             ->limit(Share::LIVE_LIMIT)
             ->get();

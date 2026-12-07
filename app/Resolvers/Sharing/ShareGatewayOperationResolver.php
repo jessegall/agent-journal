@@ -27,7 +27,6 @@ use PhpOption\Option;
  * @method ShareGatewayOperationResolver option(string $id)
  * @method ShareGatewayOperationResolver collection(string ...$ids)
  * @method ShareGatewayOperationResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection unfinishedOpensFor(string $configurationId)
  * @method ScopedRecordSelection unfinishedClaimedByOtherThan(string $runId)
  * @method ShareGatewayOperationResolver configurationsWaitingToOpen(list $ids)
  */
@@ -39,19 +38,6 @@ class ShareGatewayOperationResolver extends ModelResolver
     public static function modelClass(): string
     {
         return ShareGatewayOperation::class;
-    }
-
-    /**
-     * The unfinished requests to open the configuration's endpoint, locked for a change.
-     *
-     * @return ScopedRecordSelection<ShareGatewayOperation>
-     */
-    protected static function scopeUnfinishedOpensFor(string $configurationId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->unfinished()
-            ->ofConfiguration($configurationId)
-            ->ofType(GatewayOperationType::Open));
     }
 
     /**
