@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Access\Contracts\AuthoritySource;
+use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\ActorProvider;
@@ -15,7 +16,6 @@ use App\Agents\Models\AgentSession;
 use App\Http\Agents\StartProfileAdmission;
 use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\Attributes\Resolver;
-use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -45,8 +45,8 @@ final readonly class AgentActorProvider implements ActorProvider
     }
 
     /**
-     * An agent holds the profile its live session was pinned to; an agent without a live session, or whose pinned
-     * profile is no longer admitted, holds none.
+     * An agent holds the profile its live session was pinned to; an agent without a live session holds none, and
+     * one whose pinned profile is no longer admitted is refused.
      */
     public function authority(Actor $actor): Option
     {
@@ -65,13 +65,15 @@ final readonly class AgentActorProvider implements ActorProvider
 
     /**
      * @return Option<AuthoritySource>
+     *
+     * @throws ActorNotAllowed when the pinned profile is no longer admitted
      */
     private function pinnedAuthority(AgentSession $session): Option
     {
         try {
             return Some::create($this->admission->admit($session->profile_key, $session->profile_revision));
-        } catch (CredentialRefused) {
-            return None::create();
+        } catch (CredentialRefused $refusal) {
+            throw ActorNotAllowed::withoutStoredAuthority('agent whose profile is no longer admitted', $refusal);
         }
     }
 }

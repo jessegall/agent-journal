@@ -21,8 +21,10 @@ use Domain\Problems\Enums\ProblemType;
 use Domain\Problems\Events\ProblemChanged;
 use Domain\Problems\Exceptions\ProblemRefused;
 use Domain\Problems\Models\Concerns\Api\ProblemRelationApi;
+use Domain\Problems\Policies\ProblemPolicy;
 use Domain\Problems\Resources\ProblemResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -53,6 +55,7 @@ use PhpOption\Option;
  *
  * @mixin \Eloquent
  */
+#[UsePolicy(ProblemPolicy::class)]
 final class Problem extends JournalModel implements RootModel
 {
     use Linkable;

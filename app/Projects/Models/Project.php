@@ -16,6 +16,7 @@ use App\Processes\Models\ReaderRevision;
 use App\Processes\Models\ResultReceipt;
 use App\Projects\Events\ProjectCreated;
 use App\Projects\Models\Concerns\Api\ProjectRelationApi;
+use App\Projects\Policies\ConnectionsPolicy;
 use App\Projects\Resources\ProjectResource;
 use App\Records\Models\Link;
 use App\Sessions\Models\SessionProject;
@@ -34,6 +35,7 @@ use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -51,6 +53,7 @@ use Illuminate\Support\Str;
  *
  * @mixin \Eloquent
  */
+#[UsePolicy(ConnectionsPolicy::class)]
 final class Project extends JournalModel implements RootModel
 {
     use Linkable;

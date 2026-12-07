@@ -13,6 +13,7 @@ use App\Accounts\Events\AccountRenamed;
 use App\Accounts\Events\AccountSignedIn;
 use App\Accounts\Events\AccountStartDefaultsChanged;
 use App\Accounts\Models\Concerns\Api\AccountRelationApi;
+use App\Accounts\Policies\AccountPolicy;
 use App\Accounts\Resources\AccountResource;
 use App\Drivers\DriverKey;
 use App\Mcp\Concerns\Linkable;
@@ -24,6 +25,7 @@ use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -47,6 +49,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @mixin \Eloquent
  */
+#[UsePolicy(AccountPolicy::class)]
 final class Account extends JournalModel implements EventSource, RootModel
 {
     use AccountRelationApi;

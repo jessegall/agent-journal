@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Actors\ActorReference;
+use App\Actors\Contracts\CurrentActor;
 use App\Data\Validation\BuiltValueRuleResolver;
 use App\Domains\Bootstrap\TraitRequirementCheck;
 use App\Http\ChildPages\ChildPageRegistry;
@@ -30,8 +32,11 @@ use App\Support\Resolver\LoadUsageLog;
 use App\Support\Resolver\ResolverContextStack;
 use App\Support\WorkerHeartbeat;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Access\Gate;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Container\Container;
+use Illuminate\Contracts\Auth\Access\Gate as GateContract;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Exceptions\Handler;
@@ -52,6 +57,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->singleton(GateContract::class, $this->gateOfActingActor(...));
         $this->bindGuards();
         $this->bindPageRegistries();
         $this->app->bind(DataValidationRulesResolver::class, BuiltValueRuleResolver::class);
@@ -231,5 +237,21 @@ class AppServiceProvider extends ServiceProvider
                 $this->app->make(TraitRequirementCheck::class)->assertMetBy($resolved::class);
             }
         });
+    }
+
+    /**
+     * Laravel's Gate, whose user is whoever acts in this request. It is bound first, so every policy a provider
+     * registers lands on it.
+     */
+    private function gateOfActingActor(Application $app): Gate
+    {
+        return new Gate($app, fn (): ActorReference|null => $this->actingActor($app));
+    }
+
+    private function actingActor(Application $app): ActorReference|null
+    {
+        $actors = $app->make(CurrentActor::class);
+
+        return $actors->hasActor() ? $actors->actor() : null;
     }
 }

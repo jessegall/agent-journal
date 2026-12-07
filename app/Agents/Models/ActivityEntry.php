@@ -7,6 +7,7 @@ namespace App\Agents\Models;
 use App\Actors\ActorReference;
 use App\Agents\Enums\ActivityLevel;
 use App\Agents\Enums\ActivityType;
+use App\Agents\Policies\ActivityPolicy;
 use App\Agents\Resources\ActivityEntryResource;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
@@ -19,6 +20,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -38,6 +40,7 @@ use Illuminate\Database\Eloquent\Model;
  * @mixin \Eloquent
  */
 #[Table('activity_entries')]
+#[UsePolicy(ActivityPolicy::class)]
 final class ActivityEntry extends JournalModel implements ProjectOwned, RootModel
 {
     use HasActorColumns;

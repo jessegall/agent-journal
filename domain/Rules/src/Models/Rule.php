@@ -25,8 +25,10 @@ use Domain\Rules\Events\RuleRefused;
 use Domain\Rules\Events\RuleRemoved;
 use Domain\Rules\Exceptions\RuleNotProposed;
 use Domain\Rules\Exceptions\RuleSelfApproval;
+use Domain\Rules\Policies\RulePolicy;
 use Domain\Rules\Resources\RuleResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -46,6 +48,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @mixin \Eloquent
  */
+#[UsePolicy(RulePolicy::class)]
 final class Rule extends JournalModel implements Numbered, ProjectOwned, RootModel
 {
     use HasNumber;

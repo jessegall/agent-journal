@@ -12,8 +12,10 @@ use Carbon\CarbonImmutable;
 use Domain\Tasks\Enums\TaskStartWaitEnd;
 use Domain\Tasks\Events\StartWaitRecorded;
 use Domain\Tasks\Events\StartWaitReviewed;
+use Domain\Tasks\Policies\TaskStartWaitPolicy;
 use Domain\Tasks\Resources\TaskStartWaitResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -27,6 +29,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property TaskStartWaitEnd|null $end_reason
  * @property CarbonImmutable|null $ended_at
  */
+#[UsePolicy(TaskStartWaitPolicy::class)]
 final class TaskStartWait extends JournalModel
 {
     use BelongsToOneActor;
