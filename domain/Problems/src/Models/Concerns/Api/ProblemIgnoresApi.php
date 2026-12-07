@@ -54,4 +54,20 @@ trait ProblemIgnoresApi
     {
         return $this->ignores()->count();
     }
+
+    /**
+     * Makes a problem ignore of the record through ProblemIgnore::create.
+     */
+    public function createProblemIgnore(\App\Actors\ActorReference $owner): ProblemIgnore
+    {
+        return ProblemIgnore::create($this, $owner);
+    }
+
+    /**
+     * Deletes the problem ignore with this id; refused when the record does not have it.
+     */
+    public function deleteProblemIgnore(string $id): void
+    {
+        $this->ignores()->findOrFail($id)->delete();
+    }
 }

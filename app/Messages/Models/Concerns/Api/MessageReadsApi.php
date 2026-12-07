@@ -54,4 +54,12 @@ trait MessageReadsApi
     {
         return $this->reads()->count();
     }
+
+    /**
+     * Deletes the message read entry with this id; refused when the record does not have it.
+     */
+    public function deleteMessageReadEntry(string $id): void
+    {
+        $this->reads()->findOrFail($id)->delete();
+    }
 }

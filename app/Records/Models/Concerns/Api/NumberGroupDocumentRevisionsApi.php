@@ -54,4 +54,12 @@ trait NumberGroupDocumentRevisionsApi
     {
         return $this->documentRevisions()->count();
     }
+
+    /**
+     * Deletes the document revision with this id; refused when the record does not have it.
+     */
+    public function deleteDocumentRevision(string $id): void
+    {
+        $this->documentRevisions()->findOrFail($id)->delete();
+    }
 }

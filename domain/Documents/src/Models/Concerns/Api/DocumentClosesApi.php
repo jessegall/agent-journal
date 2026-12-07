@@ -54,4 +54,20 @@ trait DocumentClosesApi
     {
         return $this->closes()->count();
     }
+
+    /**
+     * Makes a document close of the record through DocumentClose::create.
+     */
+    public function createDocumentClose(\Domain\Documents\Models\DocumentDraft $draft, int $resultNumber, \Domain\Documents\Enums\CloseCause $cause, \App\Actors\Contracts\Actor|null $closer, string|null $reason, bool $isPublished): DocumentClose
+    {
+        return DocumentClose::create($this, $draft, $resultNumber, $cause, $closer, $reason, $isPublished);
+    }
+
+    /**
+     * Deletes the document close with this id; refused when the record does not have it.
+     */
+    public function deleteDocumentClose(string $id): void
+    {
+        $this->closes()->findOrFail($id)->delete();
+    }
 }

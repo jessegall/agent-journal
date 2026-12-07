@@ -9,7 +9,6 @@ use App\Actors\Enums\ActorAbility;
 use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\ProfileDraft;
-use App\Profiles\Models\ProfileDraftRevision;
 use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Resolvers\Profiles\Scopes\AgentScriptEditorScope;
 use App\Resolvers\Profiles\Scopes\ProfileDraftScope;
@@ -59,7 +58,7 @@ final readonly class SaveProfileDraftHandler implements CommandHandler
 
         $this->scripts->compile($command->source);
 
-        $revision = ProfileDraftRevision::create($draft, $command->source, $author);
+        $revision = $draft->createProfileDraftRevision($command->source, $author);
         $draft->keepRevision($revision);
 
         return $revision->revision;

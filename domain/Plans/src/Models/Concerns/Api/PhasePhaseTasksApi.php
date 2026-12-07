@@ -54,4 +54,20 @@ trait PhasePhaseTasksApi
     {
         return $this->phaseTasks()->count();
     }
+
+    /**
+     * Makes a phase task of the record through PhaseTask::create.
+     */
+    public function createPhaseTask(string $taskId, int $position): PhaseTask
+    {
+        return PhaseTask::create($this, $taskId, $position);
+    }
+
+    /**
+     * Deletes the phase task with this id; refused when the record does not have it.
+     */
+    public function deletePhaseTask(string $id): void
+    {
+        $this->phaseTasks()->findOrFail($id)->delete();
+    }
 }

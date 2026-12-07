@@ -14,7 +14,6 @@ use App\Processes\Enums\PositionPurpose;
 use App\Processes\Events\EvidenceFoundInvalid;
 use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\ProcessRun;
-use App\Processes\Models\ReaderPosition;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Processes\ReaderRevisionResolver;
@@ -35,10 +34,8 @@ final readonly class SegmentAssessor
         #[Resolver]
         private ProcessRunResolver $run,
 
-
         #[Resolver]
         private ReaderRevisionResolver $revision,
-
 
         // ----------[ Dependencies ]----------
 
@@ -105,12 +102,12 @@ final readonly class SegmentAssessor
     ): OutputAssessment {
         $previous = $segment->currentAssessment();
 
-        return OutputAssessment::create($run, $segment, $pair->declaration, $pair->reader, $replayed, $validation, $previous);
+        return $segment->createOutputAssessment($run, $pair->declaration, $pair->reader, $replayed, $validation, $previous);
     }
 
     private function rewindReader(SegmentRun $segment, ApprovedPair $pair, ReaderCheckpoint $checkpoint): void
     {
-        ReaderPosition::create($segment, $pair->reader, PositionPurpose::Replay, $checkpoint);
+        $segment->createReaderPosition($pair->reader, PositionPurpose::Replay, $checkpoint);
         $readerPosition = $segment->positionFor($pair->reader, PositionPurpose::Replay);
         $readerPosition->rewindTo($checkpoint);
     }

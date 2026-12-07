@@ -14,9 +14,9 @@ use Domain\Tasks\Dtos\TaskDependencyLink;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskHeld;
 use Domain\Tasks\Events\TaskWorkAccepted;
+use Domain\Tasks\Exceptions\TaskDependenciesUnmet;
 use Domain\Tasks\Exceptions\TaskRestartRefused;
 use Domain\Tasks\Exceptions\TaskRunTaken;
-use Domain\Tasks\Exceptions\TaskDependenciesUnmet;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Support\TaskGraphLock;
@@ -120,7 +120,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
     {
         $current = $task->currentRun();
 
-        return $current->getOrCall(fn (): TaskRun => TaskRun::create($task, $starter));
+        return $current->getOrCall(fn (): TaskRun => $task->createTaskRun($starter));
     }
 
     private function startAndTake(Task $task, ActorReference $actor): Generator

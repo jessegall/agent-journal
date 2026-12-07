@@ -54,4 +54,20 @@ trait MessageHandlingsApi
     {
         return $this->handlings()->count();
     }
+
+    /**
+     * Makes a message handling of the record through MessageHandling::create.
+     */
+    public function createMessageHandling(\App\Actors\ActorReference $reader, \Carbon\CarbonImmutable $at): void
+    {
+        MessageHandling::create($this, $reader, $at);
+    }
+
+    /**
+     * Deletes the message handling with this id; refused when the record does not have it.
+     */
+    public function deleteMessageHandling(string $id): void
+    {
+        $this->handlings()->findOrFail($id)->delete();
+    }
 }

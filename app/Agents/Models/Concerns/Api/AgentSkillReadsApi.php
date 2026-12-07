@@ -54,4 +54,12 @@ trait AgentSkillReadsApi
     {
         return $this->skillReads()->count();
     }
+
+    /**
+     * Deletes the skill read entry with this id; refused when the record does not have it.
+     */
+    public function deleteSkillReadEntry(string $id): void
+    {
+        $this->skillReads()->findOrFail($id)->delete();
+    }
 }

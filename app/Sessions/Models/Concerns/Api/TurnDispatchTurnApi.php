@@ -27,4 +27,12 @@ trait TurnDispatchTurnApi
     {
         return $this->turn()->exists();
     }
+
+    /**
+     * Deletes the record's session turn; refused when it has none.
+     */
+    public function deleteSessionTurn(): void
+    {
+        $this->turn()->firstOrFail()->delete();
+    }
 }

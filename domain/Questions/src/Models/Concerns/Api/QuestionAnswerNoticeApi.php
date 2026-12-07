@@ -27,4 +27,20 @@ trait QuestionAnswerNoticeApi
     {
         return $this->answerNotice()->exists();
     }
+
+    /**
+     * Makes a question answer notice of the record through QuestionAnswerNotice::create.
+     */
+    public function createQuestionAnswerNotice(\App\Actors\ActorReference $recipient): QuestionAnswerNotice
+    {
+        return QuestionAnswerNotice::create($this, $recipient);
+    }
+
+    /**
+     * Deletes the record's question answer notice; refused when it has none.
+     */
+    public function deleteQuestionAnswerNotice(): void
+    {
+        $this->answerNotice()->firstOrFail()->delete();
+    }
 }

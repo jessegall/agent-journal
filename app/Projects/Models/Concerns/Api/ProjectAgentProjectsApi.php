@@ -54,4 +54,12 @@ trait ProjectAgentProjectsApi
     {
         return $this->agentProjects()->count();
     }
+
+    /**
+     * Deletes the agent project with this id; refused when the record does not have it.
+     */
+    public function deleteAgentProject(string $id): void
+    {
+        $this->agentProjects()->findOrFail($id)->delete();
+    }
 }

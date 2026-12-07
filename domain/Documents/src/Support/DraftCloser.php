@@ -7,7 +7,6 @@ namespace Domain\Documents\Support;
 use App\Actors\Contracts\Actor;
 use App\Sessions\Contracts\SessionProvenance;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Concerns\RefusesOtherDrafts;
 use Domain\Documents\Data\CloseResult;
 use Domain\Documents\Dtos\DraftTarget;
@@ -15,9 +14,7 @@ use Domain\Documents\Enums\CloseCause;
 use Domain\Documents\Exceptions\DraftMarkdownInvalid;
 use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Models\Document;
-use Domain\Documents\Models\DocumentClose;
 use Domain\Documents\Models\DocumentDraft;
-use Domain\Documents\Models\DocumentRevision;
 use Domain\Documents\Models\RetainedDraft;
 use Domain\Documents\Resolvers\DocumentResolver;
 
@@ -39,7 +36,6 @@ final readonly class DraftCloser
 
         #[Lock]
         private DocumentResolver $document,
-
 
         // ----------[ Dependencies ]----------
 
@@ -133,22 +129,19 @@ final readonly class DraftCloser
         $base = DocumentRevisionReader::current($document);
 
         if (! $draft->hasChangesFrom($base)) {
-            $close = DocumentClose::create($document, $draft, $base->number, $cause, $closer, $reason, false);
+            $close = $document->createDocumentClose($draft, $base->number, $cause, $closer, $reason, false);
             $draft->delete();
 
             return $close->result;
         }
 
-        $revision = DocumentRevision::create(
-            $document,
-            $draft->title,
+        $revision = $document->createDocumentRevision($draft->title,
             $draft->abstract,
             $draft->body,
             $draft->author_type,
-            $draft->author_id,
-        );
+            $draft->author_id);
 
-        $close = DocumentClose::create($document, $draft, $revision->number, $cause, $closer, $reason, true);
+        $close = $document->createDocumentClose($draft, $revision->number, $cause, $closer, $reason, true);
         $document->publish($revision);
         $this->provenance->inherit($revision, $draft);
         $draft->delete();

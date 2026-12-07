@@ -54,4 +54,20 @@ trait ReaderRevisionReaderPositionsApi
     {
         return $this->readerPositions()->count();
     }
+
+    /**
+     * Makes a reader position of the record through ReaderPosition::create.
+     */
+    public function createReaderPosition(\App\Processes\Models\SegmentRun $segment, \App\Processes\Enums\PositionPurpose $purpose, \App\Processes\Data\ReaderCheckpoint $checkpoint): void
+    {
+        ReaderPosition::create($segment, $this, $purpose, $checkpoint);
+    }
+
+    /**
+     * Deletes the reader position with this id; refused when the record does not have it.
+     */
+    public function deleteReaderPosition(string $id): void
+    {
+        $this->readerPositions()->findOrFail($id)->delete();
+    }
 }

@@ -54,4 +54,12 @@ trait SegmentRunChunksApi
     {
         return $this->chunks()->count();
     }
+
+    /**
+     * Deletes the output chunk with this id; refused when the record does not have it.
+     */
+    public function deleteOutputChunk(string $id): void
+    {
+        $this->chunks()->findOrFail($id)->delete();
+    }
 }

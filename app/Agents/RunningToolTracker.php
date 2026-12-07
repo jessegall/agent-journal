@@ -4,34 +4,31 @@ declare(strict_types=1);
 
 namespace App\Agents;
 
-use PhpOption\Option;
-use App\Resolvers\Agents\AgentResolver;
 use App\Agents\Contracts\RunningToolTracker as RunningToolsContract;
 use App\Agents\Dtos\ToolLine;
 use App\Agents\Models\AgentRunningTool;
+use App\Resolvers\Agents\AgentResolver;
 use App\States\Data\StackTarget;
-use App\Support\Resolver\Attributes\Lock;
+use PhpOption\Option;
 
 /**
  * Keeps each agent's running tool call in its one row, which raises a fact on every write that changes it.
  */
 final readonly class RunningToolTracker implements RunningToolsContract
 {
-    /**
-     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
 
     ) {}
 
     public function started(StackTarget $target, ToolLine $line): void
     {
-        $found = Option::fromValue(AgentResolver::one($target->agentId)->resolve()->runningTool);
+        $agent = AgentResolver::one($target->agentId)->resolve();
+        $found = Option::fromValue($agent->runningTool);
 
         if ($found->isEmpty()) {
-            AgentRunningTool::create($target->agentId, $line);
+            $agent->createAgentRunningTool($line);
 
             return;
         }

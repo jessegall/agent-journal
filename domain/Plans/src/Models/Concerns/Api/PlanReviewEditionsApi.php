@@ -54,4 +54,20 @@ trait PlanReviewEditionsApi
     {
         return $this->reviewEditions()->count();
     }
+
+    /**
+     * Makes a plan review edition of the record through PlanReviewEdition::create.
+     */
+    public function createPlanReviewEdition(\App\Actors\ActorReference $actor): PlanReviewEdition
+    {
+        return PlanReviewEdition::create($this, $actor);
+    }
+
+    /**
+     * Deletes the plan review edition with this id; refused when the record does not have it.
+     */
+    public function deletePlanReviewEdition(string $id): void
+    {
+        $this->reviewEditions()->findOrFail($id)->delete();
+    }
 }

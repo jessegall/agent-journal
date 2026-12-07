@@ -54,4 +54,22 @@ trait AgentSessionAgentRestartsApi
     {
         return $this->agentRestarts()->count();
     }
+
+    /**
+     * Makes a agent restart of the record through AgentRestart::create.
+     *
+     * @param  \PhpOption\Option<\App\Sessions\Models\SessionTurn>  $turn
+     */
+    public function createAgentRestart(\PhpOption\Option $turn, \App\Agents\Data\AgentProjectChangeData|null $projectChange, \App\Agents\Enums\RestartSetting ...$settings): AgentRestart
+    {
+        return AgentRestart::create($this, $turn, $projectChange, ...$settings);
+    }
+
+    /**
+     * Deletes the agent restart with this id; refused when the record does not have it.
+     */
+    public function deleteAgentRestart(string $id): void
+    {
+        $this->agentRestarts()->findOrFail($id)->delete();
+    }
 }

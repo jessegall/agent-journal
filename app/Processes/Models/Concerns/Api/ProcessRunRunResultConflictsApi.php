@@ -54,4 +54,12 @@ trait ProcessRunRunResultConflictsApi
     {
         return $this->runResultConflicts()->count();
     }
+
+    /**
+     * Deletes the run result conflict with this id; refused when the record does not have it.
+     */
+    public function deleteRunResultConflict(string $id): void
+    {
+        $this->runResultConflicts()->findOrFail($id)->delete();
+    }
 }

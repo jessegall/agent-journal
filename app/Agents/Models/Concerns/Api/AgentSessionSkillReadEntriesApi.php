@@ -54,4 +54,20 @@ trait AgentSessionSkillReadEntriesApi
     {
         return $this->skillReadEntries()->count();
     }
+
+    /**
+     * Makes a skill read entry of the record through SkillReadEntry::create.
+     */
+    public function createSkillReadEntry(string $skillKey, \App\Skills\Enums\ReadEvidence $evidence, \App\States\Data\FactAddress|null $address): SkillReadEntry
+    {
+        return SkillReadEntry::create($this, $skillKey, $evidence, $address);
+    }
+
+    /**
+     * Deletes the skill read entry with this id; refused when the record does not have it.
+     */
+    public function deleteSkillReadEntry(string $id): void
+    {
+        $this->skillReadEntries()->findOrFail($id)->delete();
+    }
 }

@@ -54,4 +54,20 @@ trait NotificationOccurrenceNotificationReceiptsApi
     {
         return $this->notificationReceipts()->count();
     }
+
+    /**
+     * Makes a notification receipt of the record through NotificationReceipt::create.
+     */
+    public function createNotificationReceipt(\App\Notifications\Models\NotificationScope $scope): NotificationReceipt
+    {
+        return NotificationReceipt::create($this, $scope);
+    }
+
+    /**
+     * Deletes the notification receipt with this id; refused when the record does not have it.
+     */
+    public function deleteNotificationReceipt(string $id): void
+    {
+        $this->notificationReceipts()->findOrFail($id)->delete();
+    }
 }

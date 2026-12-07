@@ -28,4 +28,20 @@ trait ProjectLinkedFolderApi
     {
         return $this->linkedFolder()->exists();
     }
+
+    /**
+     * Makes a host machine folder of the record through HostMachineFolder::create.
+     */
+    public function createHostMachineFolder(\App\Projects\Models\ProjectExportAttempt $attempt): HostMachineFolder
+    {
+        return HostMachineFolder::create($attempt, $this);
+    }
+
+    /**
+     * Deletes the record's host machine folder; refused when it has none.
+     */
+    public function deleteHostMachineFolder(): void
+    {
+        $this->linkedFolder()->firstOrFail()->delete();
+    }
 }

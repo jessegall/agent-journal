@@ -20,7 +20,6 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\OpenSession\OpenSessionCommand;
 use App\Sessions\Dtos\SessionOptions;
-use App\Sessions\Models\SessionSwitch;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
@@ -139,7 +138,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
     {
         $departing = $this->lockedAgentSessionResolver->one($session->id)->resolve();
 
-        $switch = $departing->switch ?? SessionSwitch::create($departing);
+        $switch = $departing->switch ?? $departing->createSessionSwitch();
 
         $switch->remember($options);
         $departing->requestDeparture(CarbonImmutable::now());

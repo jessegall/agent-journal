@@ -54,4 +54,12 @@ trait AgentInboxMembershipsApi
     {
         return $this->inboxMemberships()->count();
     }
+
+    /**
+     * Deletes the inbox member with this id; refused when the record does not have it.
+     */
+    public function deleteInboxMember(string $id): void
+    {
+        $this->inboxMemberships()->findOrFail($id)->delete();
+    }
 }

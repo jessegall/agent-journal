@@ -54,4 +54,24 @@ trait ProjectRuleRevisionsApi
     {
         return $this->ruleRevisions()->count();
     }
+
+    /**
+     * Makes a rule revision of the record through RuleRevision::create.
+     *
+     * @param  list<\App\Shell\Data\ReaderApproval>  $readers  one for a rule with a verification contract, none otherwise
+     * @param  list<\App\Shell\Data\ScriptBinding>  $scripts
+     * @param  int  $revision  the number the rule's next revision in its scope takes
+     */
+    public function createRuleRevision(\App\Shell\Models\RuleProposalRevision $proposed, \App\Actors\ActorReference $approver, array $readers, array $scripts, int $revision): RuleRevision
+    {
+        return RuleRevision::create($proposed, $this, $approver, $readers, $scripts, $revision);
+    }
+
+    /**
+     * Deletes the rule revision with this id; refused when the record does not have it.
+     */
+    public function deleteRuleRevision(string $id): void
+    {
+        $this->ruleRevisions()->findOrFail($id)->delete();
+    }
 }

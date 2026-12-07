@@ -54,4 +54,12 @@ trait ShellRequestReaderProofsApi
     {
         return $this->readerProofs()->count();
     }
+
+    /**
+     * Deletes the reader proof with this id; refused when the record does not have it.
+     */
+    public function deleteReaderProof(string $id): void
+    {
+        $this->readerProofs()->findOrFail($id)->delete();
+    }
 }

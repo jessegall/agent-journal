@@ -54,4 +54,22 @@ trait ReaderRevisionProofsApi
     {
         return $this->proofs()->count();
     }
+
+    /**
+     * Makes a reader proof of the record through ReaderProof::create.
+     *
+     * @param  list<\App\Processes\Data\ProvenBranch>  $branches
+     */
+    public function createReaderProof(\App\Shell\Models\RuleProposalRevision $declaration, array $branches, \App\Actors\ActorReference $prover): ReaderProof
+    {
+        return ReaderProof::create($this, $declaration, $branches, $prover);
+    }
+
+    /**
+     * Deletes the reader proof with this id; refused when the record does not have it.
+     */
+    public function deleteReaderProof(string $id): void
+    {
+        $this->proofs()->findOrFail($id)->delete();
+    }
 }

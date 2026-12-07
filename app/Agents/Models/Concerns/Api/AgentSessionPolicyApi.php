@@ -27,4 +27,20 @@ trait AgentSessionPolicyApi
     {
         return $this->policy()->exists();
     }
+
+    /**
+     * Makes a session policy of the record through SessionPolicy::create.
+     */
+    public function createSessionPolicy(\App\Sessions\Dtos\StartPolicy $snapshot): SessionPolicy
+    {
+        return SessionPolicy::create($this, $snapshot);
+    }
+
+    /**
+     * Deletes the record's session policy; refused when it has none.
+     */
+    public function deleteSessionPolicy(): void
+    {
+        $this->policy()->firstOrFail()->delete();
+    }
 }

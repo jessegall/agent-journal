@@ -8,7 +8,6 @@ use App\Actors\ActorReference;
 use App\Notifications\Enums\NotificationMutationType;
 use App\Notifications\Exceptions\NotificationUnavailable;
 use App\Notifications\Jobs\ContinueNotificationRead;
-use App\Notifications\Models\NotificationChange;
 use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
 use App\Resolvers\Notifications\NotificationScopeResolver;
@@ -35,7 +34,6 @@ final readonly class NotificationReceiptService
 
         #[Resolver]
         private NotificationScopeResolver $scope,
-
 
         // ----------[ Dependencies ]----------
 
@@ -115,7 +113,7 @@ final readonly class NotificationReceiptService
             }
 
             $scope->removeUnread();
-            NotificationChange::create($scope, $receipt, NotificationMutationType::Update);
+            $scope->createNotificationChange($receipt, NotificationMutationType::Update);
         }
 
         if (count($batch) < self::MARK_ALL_BATCH) {
@@ -161,11 +159,8 @@ final readonly class NotificationReceiptService
             default => $scope->recordChange(),
         };
 
-        NotificationChange::create(
-            $scope,
-            $locked,
-            $locked->isHidden() ? NotificationMutationType::Remove : NotificationMutationType::Update,
-        );
+        $scope->createNotificationChange($locked,
+            $locked->isHidden() ? NotificationMutationType::Remove : NotificationMutationType::Update);
 
         return true;
     }

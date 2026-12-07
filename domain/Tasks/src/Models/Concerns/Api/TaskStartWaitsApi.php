@@ -73,4 +73,22 @@ trait TaskStartWaitsApi
     {
         return $this->startWaits()->ownedBy($actor)->exists();
     }
+
+    /**
+     * Makes a task start wait of the record through TaskStartWait::create.
+     *
+     * @param  list<string>  $unmet
+     */
+    public function createTaskStartWait(\App\Actors\ActorReference $actor, array $unmet): TaskStartWait
+    {
+        return TaskStartWait::create($this, $actor, $unmet);
+    }
+
+    /**
+     * Deletes the task start wait with this id; refused when the record does not have it.
+     */
+    public function deleteTaskStartWait(string $id): void
+    {
+        $this->startWaits()->findOrFail($id)->delete();
+    }
 }

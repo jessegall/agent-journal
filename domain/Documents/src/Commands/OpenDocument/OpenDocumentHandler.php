@@ -8,7 +8,6 @@ use App\Actors\ActorReference;
 use App\Sessions\Contracts\SessionProvenance;
 use App\Support\RecordReference;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Data\DraftReference;
 use Domain\Documents\Exceptions\DraftHeld;
@@ -34,7 +33,6 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
 
         #[Lock]
         private DocumentResolver $document,
-
 
         // ----------[ Dependencies ]----------
 
@@ -72,7 +70,7 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
             throw DraftHeld::elsewhere($heldElsewhere->get()->document->number);
         }
 
-        $draft = DocumentDraft::create($document, $baseRevision, $editor);
+        $draft = $document->createDocumentDraft($baseRevision, $editor);
         $this->provenance->record($draft);
 
         return $draft->reference($document);

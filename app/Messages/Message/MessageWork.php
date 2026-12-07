@@ -7,9 +7,7 @@ namespace App\Messages\Message;
 use App\Actors\ActorReference;
 use App\Messages\Enums\ReaderAction;
 use App\Messages\Models\Message;
-use App\Messages\Models\MessageHandling;
 use App\Resolvers\Messages\MessageResolver;
-use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 
 /**
@@ -21,7 +19,6 @@ final readonly class MessageWork
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
 
         // ----------[ Dependencies ]----------
 
@@ -46,7 +43,7 @@ final readonly class MessageWork
         }
 
         $message->advanceHandlingRevision();
-        MessageHandling::create($message, $reader, $this->clock->now());
+        $message->createMessageHandling($reader, $this->clock->now());
 
         return true;
     }

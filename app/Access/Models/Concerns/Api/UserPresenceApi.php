@@ -27,4 +27,20 @@ trait UserPresenceApi
     {
         return $this->presence()->exists();
     }
+
+    /**
+     * Makes a user presence of the record through UserPresence::create.
+     */
+    public function createUserPresence(\Carbon\CarbonImmutable $time): void
+    {
+        UserPresence::create($this->getKey(), $time);
+    }
+
+    /**
+     * Deletes the record's user presence; refused when it has none.
+     */
+    public function deleteUserPresence(): void
+    {
+        $this->presence()->firstOrFail()->delete();
+    }
 }

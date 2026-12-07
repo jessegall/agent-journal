@@ -54,4 +54,12 @@ trait ProcessRunEvidencePermitsApi
     {
         return $this->evidencePermits()->count();
     }
+
+    /**
+     * Deletes the evidence permit with this id; refused when the record does not have it.
+     */
+    public function deleteEvidencePermit(string $id): void
+    {
+        $this->evidencePermits()->findOrFail($id)->delete();
+    }
 }

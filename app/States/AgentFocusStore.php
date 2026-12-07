@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace App\States;
 
-use PhpOption\Option;
-use App\Resolvers\Agents\AgentResolver;
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentFocus;
+use App\Resolvers\Agents\AgentResolver;
 use App\States\Contracts\Work\AgentFocusStore as AgentFocusStoreContract;
 use App\States\Contracts\Work\Focusable;
-use App\Support\Resolver\Attributes\Resolver;
+use PhpOption\Option;
 
 /**
  * Each agent's focus kept in its own row, so a focused record holds nothing of the agents that focus on it.
@@ -21,7 +20,6 @@ final readonly class AgentFocusStore implements AgentFocusStoreContract
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
 
     ) {}
 
@@ -56,8 +54,9 @@ final readonly class AgentFocusStore implements AgentFocusStoreContract
      */
     private function lockedFocusOf(ActorReference $agent): AgentFocus
     {
-        $focus = Option::fromValue(AgentResolver::locking()->one($agent->id)->resolve()->focus);
+        $record = AgentResolver::locking()->one($agent->id)->resolve();
+        $focus = Option::fromValue($record->focus);
 
-        return $focus->getOrCall(fn (): AgentFocus => AgentFocus::create($agent->id));
+        return $focus->getOrCall($record->createAgentFocus(...));
     }
 }

@@ -81,7 +81,7 @@ final readonly class ChangeProblemHandler extends ProblemCommandHandler
             return;
         }
 
-        ProblemIgnore::create($problem, $owner);
+        $problem->createProblemIgnore($owner);
     }
 
     private function showAll(): void

@@ -27,4 +27,20 @@ trait ProcessRunAttemptOutcomeApi
     {
         return $this->attemptOutcome()->exists();
     }
+
+    /**
+     * Makes a run outcome of the record through RunOutcome::create.
+     */
+    public function createRunOutcome(\App\Processes\Enums\RunLogicalResult $result, \App\Processes\Enums\RunResultSource $source): RunOutcome
+    {
+        return RunOutcome::create($this, $this->getKey(), $result, $source);
+    }
+
+    /**
+     * Deletes the record's run outcome; refused when it has none.
+     */
+    public function deleteRunOutcome(): void
+    {
+        $this->attemptOutcome()->firstOrFail()->delete();
+    }
 }

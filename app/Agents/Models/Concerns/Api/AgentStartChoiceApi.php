@@ -27,4 +27,20 @@ trait AgentStartChoiceApi
     {
         return $this->startChoice()->exists();
     }
+
+    /**
+     * Makes a agent start choice of the record through AgentStartChoice::create.
+     */
+    public function createAgentStartChoice(\App\Drivers\DriverKey $driver, string $model, \App\Agents\Dtos\ChosenAccount|null $account, string|null $effort): AgentStartChoice
+    {
+        return AgentStartChoice::create($this->getKey(), $driver, $model, $account, $effort);
+    }
+
+    /**
+     * Deletes the record's agent start choice; refused when it has none.
+     */
+    public function deleteAgentStartChoice(): void
+    {
+        $this->startChoice()->firstOrFail()->delete();
+    }
 }

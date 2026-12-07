@@ -74,7 +74,7 @@ final readonly class EvidenceRunIssuer
     ): EvidencePermit {
         $permitted = $this->permitted($line, $workingFolder, $runner, []);
 
-        return EvidencePermit::create($this->projects->find(), $permitted, $runner, $limits, null, []);
+        return $this->projects->find()->createEvidencePermit($permitted, $runner, $limits, null, []);
     }
 
     /**
@@ -87,14 +87,11 @@ final readonly class EvidenceRunIssuer
     {
         $permitted = $this->permitted($request->source_line, $request->working_folder, $request->actor(), [$proposed]);
 
-        return EvidencePermit::create(
-            $request->project,
-            $permitted,
+        return $request->project->createEvidencePermit($permitted,
             $request->actor(),
             PermitLimit::forSample(),
             $request,
-            [$proposed],
-        );
+            [$proposed]);
     }
 
     /**

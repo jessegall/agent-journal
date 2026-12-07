@@ -11,7 +11,6 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Bus\Exceptions\CommandInputInvalid;
 use App\Domains\DomainRegistry;
-use App\Inboxes\Models\InboxMember;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Events\MessageSent;
 use App\Messages\Exceptions\InboxUnavailable;
@@ -19,6 +18,7 @@ use App\Messages\Models\Message;
 use App\Projects\Exceptions\CrossProjectEdge;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Inboxes\InboxResolver;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Tests\Fixtures\ChatFixtureBuilder;
 use Illuminate\Support\Facades\Event;
@@ -230,7 +230,7 @@ final class SendMessageTest extends TestCase
     public function test_an_agents_message_into_an_inbox_a_user_is_attached_to_is_a_post_of_that_agent(): void
     {
         $builder = $this->journal->agentCalled('Builder');
-        InboxMember::create($this->ownedInboxId, ActorReference::of($builder), CarbonImmutable::now());
+        InboxResolver::one($this->ownedInboxId)->resolve()->createInboxMember(ActorReference::of($builder), CarbonImmutable::now());
         $this->journal->actAsAgentId($builder->id);
 
         $this->journal->run(new SendMessageCommand($this->ownedInboxId, 'The build is green.'));
@@ -243,7 +243,7 @@ final class SendMessageTest extends TestCase
     public function test_an_agents_message_keeps_the_driver_it_was_written_on_and_a_users_keeps_none(): void
     {
         $builder = $this->journal->agentCalled('Builder');
-        InboxMember::create($this->ownedInboxId, ActorReference::of($builder), CarbonImmutable::now());
+        InboxResolver::one($this->ownedInboxId)->resolve()->createInboxMember(ActorReference::of($builder), CarbonImmutable::now());
         $ownersId = $this->journal->run(new SendMessageCommand($this->ownedInboxId, 'Build it.'))->get()->id;
         $this->journal->actAsAgentId($builder->id);
 
@@ -262,7 +262,7 @@ final class SendMessageTest extends TestCase
         $this->journal->agent('Reviewer', 'read-only-subagent');
         $builder = $this->journal->agentCalled('Builder');
         $inboxId = $this->journal->inboxCalled('Reviewer')->id;
-        InboxMember::create($inboxId, ActorReference::of($builder), CarbonImmutable::now());
+        InboxResolver::one($inboxId)->resolve()->createInboxMember(ActorReference::of($builder), CarbonImmutable::now());
         $this->journal->actAsAgentId($builder->id);
 
         $this->journal->run(new SendMessageCommand($inboxId, 'Over to you.'));
@@ -274,7 +274,7 @@ final class SendMessageTest extends TestCase
     {
         $this->journal->project('Shop')->agent('Cy', 'agent', 'Shop');
         $cyInbox = $this->journal->inboxCalled('Cy');
-        InboxMember::create($cyInbox->id, $this->journal->actorCalled('Builder'), CarbonImmutable::now());
+        $cyInbox->createInboxMember($this->journal->actorCalled('Builder'), CarbonImmutable::now());
 
         $this->journal->actAs('Builder')->assertRefused(
             CrossProjectEdge::class,

@@ -88,7 +88,7 @@ final readonly class ConfirmProjectExportAttemptHandler implements CommandHandle
         }
 
         $project = Project::create("host-machine-folder:{$attempt->id}", basename($path));
-        HostMachineFolder::create($attempt, $project);
+        $attempt->createHostMachineFolder($project);
 
         return $project->id;
     }

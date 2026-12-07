@@ -31,8 +31,8 @@ final class ClearAgentSkillReadsTest extends TestCase
         $this->journal->owner()->agent('Writer')->agent('Reader');
         $writer = $this->journal->sessionOf('Writer');
         $reader = $this->journal->sessionOf('Reader');
-        SkillReadEntry::create($writer, 'journal', ReadEvidence::FullFileRead, null);
-        SkillReadEntry::create($reader, 'journal', ReadEvidence::FullFileRead, null);
+        $writer->createSkillReadEntry('journal', ReadEvidence::FullFileRead, null);
+        $reader->createSkillReadEntry('journal', ReadEvidence::FullFileRead, null);
 
         $this->boundary($writer, ContextStartType::Start);
 
@@ -59,7 +59,7 @@ final class ClearAgentSkillReadsTest extends TestCase
     {
         $this->journal->owner()->agent('Writer');
         $session = $this->journal->sessionOf('Writer');
-        SkillReadEntry::create($session, 'journal', ReadEvidence::FullFileRead, null);
+        $session->createSkillReadEntry('journal', ReadEvidence::FullFileRead, null);
 
         $this->boundary($session, $type);
 

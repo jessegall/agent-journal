@@ -54,4 +54,22 @@ trait ReaderRevisionOutputAssessmentsApi
     {
         return $this->outputAssessments()->count();
     }
+
+    /**
+     * Makes a output assessment of the record through OutputAssessment::create.
+     *
+     * @param  \PhpOption\Option<\App\Processes\Models\OutputAssessment>  $previous
+     */
+    public function createOutputAssessment(\App\Processes\Models\ProcessRun $run, \App\Processes\Models\SegmentRun $segment, \App\Shell\Models\RuleRevision $declaration, \App\Processes\Dtos\ReplayedOutput $replayed, \App\Processes\Dtos\OutputValidation $validation, \PhpOption\Option $previous): OutputAssessment
+    {
+        return OutputAssessment::create($run, $segment, $declaration, $this, $replayed, $validation, $previous);
+    }
+
+    /**
+     * Deletes the output assessment with this id; refused when the record does not have it.
+     */
+    public function deleteOutputAssessment(string $id): void
+    {
+        $this->outputAssessments()->findOrFail($id)->delete();
+    }
 }

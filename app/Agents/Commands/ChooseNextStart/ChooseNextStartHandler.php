@@ -4,30 +4,38 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\ChooseNextStart;
 
-use PhpOption\Option;
-use App\Resolvers\Agents\AgentResolver;
-use App\Agents\Models\AgentStartChoice;
+use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandHandler;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Resolvers\Agents\AgentResolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
+use App\Support\Resolver\Attributes\Lock;
+use PhpOption\Option;
 
 /**
  * Keeps the choice for the agent's next start, in place of the one it kept before.
  */
 final readonly class ChooseNextStartHandler implements CommandHandler
 {
+    /**
+     * @param  AgentResolver<Agent>  $agent
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
+        #[Bind, Lock, Load('startChoice')]
+        private AgentResolver $agent,
 
     ) {}
 
     public function handle(ChooseNextStartCommand $command): void
     {
-        $found = Option::fromValue(AgentResolver::one($command->agentId)->resolve()->startChoice);
+        $agent = $this->agent->resolve();
+        $found = Option::fromValue($agent->startChoice);
 
         if ($found->isEmpty()) {
-            AgentStartChoice::create($command->agentId, $command->driver, $command->model, $command->account, null);
+            $agent->createAgentStartChoice($command->driver, $command->model, $command->account, null);
 
             return;
         }

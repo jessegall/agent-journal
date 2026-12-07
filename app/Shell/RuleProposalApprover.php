@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace App\Shell;
 
-use PhpOption\Option;
-use App\Resolvers\Processes\ReaderRevisionResolver;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\AgentTextRenderer;
 use App\Bus\Results\ResultFrameFactory;
 use App\Processes\Data\ProvenBranch;
 use App\Processes\Models\ReaderProof;
+use App\Resolvers\Processes\ReaderRevisionResolver;
 use App\Resolvers\Shell\ClassificationRuleResolver;
 use App\Shell\Data\ApprovalReceipt;
 use App\Shell\Data\ExitBranch;
@@ -29,6 +28,7 @@ use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\RuleRevision;
 use App\Shell\Models\ShellRequest;
 use App\Support\Resolver\Attributes\Resolver;
+use PhpOption\Option;
 
 /**
  * An owner's approval of a proposal's current revision, all in the bus's one transaction: the exact revision, no conflict with Core, module or active project rules, a proof that binds
@@ -40,9 +40,6 @@ final readonly class RuleProposalApprover
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
-
-
 
         #[Resolver]
         private ClassificationRuleResolver $rule,
@@ -88,7 +85,7 @@ final readonly class RuleProposalApprover
     ): RuleRevision {
         $number = $proposal->nextRuleRevisionNumber($declaration->payload);
 
-        return RuleRevision::create($declaration, $proposal->project, $approver, $approval->readers, [], $number);
+        return $proposal->project->createRuleRevision($declaration, $approver, $approval->readers, [], $number);
     }
 
     /**

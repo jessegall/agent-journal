@@ -11,7 +11,6 @@ use App\Assignments\Commands\AssignRecord\AssignRecordCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\RequestKey;
 use App\Inboxes\Models\Inbox;
-use App\Inboxes\Models\InboxMember;
 use App\Projects\Exceptions\CrossProjectEdge;
 use App\Records\Models\AssignmentRecord;
 use App\Resolvers\Inboxes\InboxResolver;
@@ -86,7 +85,7 @@ final class AssignRecordTest extends TestCase
     {
         $main = InboxResolver::named(Inbox::MAIN)->optional()->resolve()->get();
         $agent = $this->journal->idleAgent('Main', 'agent')->agentCalled('Main');
-        InboxMember::create($main->id, ActorReference::of($agent), CarbonImmutable::now());
+        $main->createInboxMember(ActorReference::of($agent), CarbonImmutable::now());
         $task = Task::factory()->create()->assignmentIdentity();
 
         $this->app->make(RequestKey::class)->set((string) Str::ulid());

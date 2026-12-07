@@ -130,7 +130,7 @@ final class ProblemModelsTest extends TestCase
         $problem = Problem::create($this->observation());
         $owner = ActorReference::forUser('01JOWNER000000000000000001');
 
-        $ignore = ProblemIgnore::create($problem, $owner);
+        $ignore = $problem->createProblemIgnore($owner);
 
         $ignores = ProblemIgnore::query()->byActor($owner)->forProblem($problem)->pluck('id')->all();
         $this->assertSame([$ignore->id], $ignores);

@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasOneOrMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -434,6 +435,7 @@ function traitFor(string $class, string $method, Relation $relation): array|null
         $relation instanceof HasOne, $relation instanceof MorphOne => oneMethods($class, $method, $related),
         default => [],
     };
+    $methods += changeMethods($class, $method, $relation);
 
     if ($methods === []) {
         return null;
@@ -452,6 +454,240 @@ function traitFor(string $class, string $method, Relation $relation): array|null
         'imports' => $imports,
         'methods' => $methods,
     ];
+}
+
+/**
+ * The changes a parent makes to its children: one create method for each named constructor of the child, with the
+ * parent filled in, and a delete method; none for a relation to a root, which changes itself.
+ *
+ * @param  class-string<Model>  $class
+ * @param  Relation<Model, Model, mixed>  $relation
+ * @return array<string, string>
+ */
+function changeMethods(string $class, string $method, Relation $relation): array
+{
+    $related = $relation->getRelated()::class;
+    $isOwnChild = ($relation instanceof HasMany || $relation instanceof HasOne) && ! is_subclass_of($related, RootModel::class);
+
+    if (! $isOwnChild || ! $relation instanceof HasOneOrMany) {
+        return [];
+    }
+
+    $record = class_basename($related);
+    $methods = [];
+
+    foreach (new ReflectionClass($related)->getMethods(ReflectionMethod::IS_PUBLIC | ReflectionMethod::IS_STATIC) as $constructor) {
+        $code = createMethodOf($class, $relation, $record, $constructor);
+
+        if ($code !== null) {
+            $methods[$code[0]] = $code[1];
+        }
+    }
+
+    $methods['delete'.$record] = deleteMethodOf($relation, $method, $record);
+
+    return freeMethods($class, $methods);
+}
+
+/**
+ * The parent's create method for one named constructor of the child, or null when the constructor names no parent.
+ *
+ * @param  HasOneOrMany<Model, Model, mixed>  $relation
+ * @return array{0: string, 1: string}|null
+ */
+function createMethodOf(string $class, HasOneOrMany $relation, string $record, ReflectionMethod $constructor): array|null
+{
+    $related = $relation->getRelated()::class;
+    $returns = (string) $constructor->getReturnType();
+    $isOwnReturn = in_array($returns, ['self', 'static', 'void', $related], true);
+    $isConstructor = $constructor->getDeclaringClass()->getName() === $related && str_starts_with($constructor->getName(), 'create') && $isOwnReturn;
+
+    if (! $isConstructor) {
+        return null;
+    }
+
+    $key = Str::camel($relation->getForeignKeyName());
+    $parameters = [];
+    $arguments = [];
+    $isBound = false;
+
+    foreach ($constructor->getParameters() as $parameter) {
+        $type = (string) $parameter->getType();
+        $isParent = ltrim($type, '?\\') === $class || ($parameter->getName() === $key && $type === 'string');
+
+        if ($isParent) {
+            $arguments[] = ltrim($type, '?\\') === $class ? '$this' : '$this->getKey()';
+            $isBound = true;
+
+            continue;
+        }
+
+        $parameters[] = parameterCodeOf($parameter);
+        $arguments[] = ($parameter->isVariadic() ? '...' : '').'$'.$parameter->getName();
+    }
+
+    if (! $isBound) {
+        return null;
+    }
+
+    $name = 'create'.$record.substr($constructor->getName(), strlen('create'));
+    $type = class_basename($related);
+    $docs = parameterDocsOf($constructor);
+    $signature = implode(', ', $parameters);
+    $call = implode(', ', $arguments);
+    $words = wordsOf($record);
+    $returns = (string) $constructor->getReturnType() === 'void' ? 'void' : $type;
+    $return = $returns === 'void' ? '' : 'return ';
+
+    return [$name, <<<PHP
+            /**
+             * Makes a {$words} of the record through {$type}::{$constructor->getName()}.{$docs}
+             */
+            public function {$name}({$signature}): {$returns}
+            {
+                {$return}{$type}::{$constructor->getName()}({$call});
+            }
+        PHP];
+}
+
+function parameterCodeOf(ReflectionParameter $parameter): string
+{
+    $type = $parameter->getType() === null ? '' : typeCodeOf($parameter->getType()).' ';
+    $variadic = $parameter->isVariadic() ? '...' : '';
+    $default = $parameter->isDefaultValueAvailable() ? ' = '.defaultCodeOf($parameter) : '';
+
+    return "{$type}{$variadic}\${$parameter->getName()}{$default}";
+}
+
+function typeCodeOf(ReflectionType $type): string
+{
+    if ($type instanceof ReflectionUnionType) {
+        return implode('|', array_map(static fn (ReflectionType $part) => typePartCodeOf($part), $type->getTypes()));
+    }
+
+    if ($type instanceof ReflectionIntersectionType) {
+        return implode('&', array_map(typeCodeOf(...), $type->getTypes()));
+    }
+
+    $code = namedTypeCodeOf($type);
+    $isNullable = $type->allowsNull() && ! in_array($type->getName(), ['mixed', 'null'], true);
+
+    return $isNullable ? "{$code}|null" : $code;
+}
+
+function typePartCodeOf(ReflectionType $part): string
+{
+    return $part instanceof ReflectionIntersectionType ? '('.typeCodeOf($part).')' : namedTypeCodeOf($part);
+}
+
+function namedTypeCodeOf(ReflectionType $type): string
+{
+    $name = $type instanceof ReflectionNamedType ? $type->getName() : (string) $type;
+
+    return $type instanceof ReflectionNamedType && $type->isBuiltin() ? $name : '\\'.$name;
+}
+
+function defaultCodeOf(ReflectionParameter $parameter): string
+{
+    if ($parameter->isDefaultValueConstant()) {
+        $constant = (string) $parameter->getDefaultValueConstantName();
+
+        return str_contains($constant, '::') ? '\\'.ltrim($constant, '\\') : $constant;
+    }
+
+    $value = $parameter->getDefaultValue();
+
+    return match (true) {
+        $value === null => 'null',
+        $value === [] => '[]',
+        is_object($value) => 'new \\'.$value::class.'()',
+        default => var_export($value, true),
+    };
+}
+
+/**
+ * The constructor's @param lines that a reader of the create method still needs.
+ */
+function parameterDocsOf(ReflectionMethod $constructor): string
+{
+    preg_match_all('/^\s*\*\s*(@param\s+.+)$/m', (string) $constructor->getDocComment(), $found);
+    $names = importedNamesOf($constructor->getDeclaringClass());
+    $own = '\\'.$constructor->getDeclaringClass()->getName();
+    $lines = array_map(static fn (string $line) => "\n     * ".preg_replace('/\b(self|static)\b/', $own, fullyNamed($line, $names)), $found[1]);
+
+    return $lines === [] ? '' : "\n     *".implode('', $lines);
+}
+
+/**
+ * The classes a file names by their short name: its imports and the classes of its own namespace.
+ *
+ * @param  ReflectionClass<object>  $class
+ * @return array<string, string>
+ */
+function importedNamesOf(ReflectionClass $class): array
+{
+    preg_match_all('/^use ([\w\\\\]+)(?: as (\w+))?;/m', (string) file_get_contents((string) $class->getFileName()), $found, PREG_SET_ORDER);
+    $names = ['' => $class->getNamespaceName()];
+
+    foreach ($found as $import) {
+        $names[$import[2] ?? class_basename($import[1])] = $import[1];
+    }
+
+    return $names;
+}
+
+/**
+ * The doc line with every class it names written in full, so it reads the same in the trait's namespace.
+ *
+ * @param  array<string, string>  $names
+ */
+function fullyNamed(string $line, array $names): string
+{
+    return (string) preg_replace_callback('/(?<![\\\\\w$])([A-Z]\w*)\b/', static fn (array $word) => fullNameOf($word[1], $names), $line);
+}
+
+/**
+ * @param  array<string, string>  $names
+ */
+function fullNameOf(string $word, array $names): string
+{
+    $sameNamespace = $names[''].'\\'.$word;
+
+    return match (true) {
+        isset($names[$word]) => '\\'.$names[$word],
+        class_exists($sameNamespace) || interface_exists($sameNamespace) || enum_exists($sameNamespace) => '\\'.$sameNamespace,
+        default => $word,
+    };
+}
+
+/**
+ * @param  HasOneOrMany<Model, Model, mixed>  $relation
+ */
+function deleteMethodOf(HasOneOrMany $relation, string $method, string $record): string
+{
+    $words = wordsOf($record);
+
+    if ($relation instanceof HasOne) {
+        return <<<PHP
+                /**
+                 * Deletes the record's {$words}; refused when it has none.
+                 */
+                public function delete{$record}(): void
+                {
+                    \$this->{$method}()->firstOrFail()->delete();
+                }
+            PHP;
+    }
+
+    return <<<PHP
+            /**
+             * Deletes the {$words} with this id; refused when the record does not have it.
+             */
+            public function delete{$record}(string \$id): void
+            {
+                \$this->{$method}()->findOrFail(\$id)->delete();
+            }
+        PHP;
 }
 
 /**

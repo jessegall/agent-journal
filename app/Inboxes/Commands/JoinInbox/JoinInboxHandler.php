@@ -8,7 +8,6 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Commands\RecordInboxMemberSet\RecordInboxMemberSetCommand;
 use App\Inboxes\Models\Inbox;
-use App\Inboxes\Models\InboxMember;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
@@ -46,7 +45,7 @@ final readonly class JoinInboxHandler implements CommandHandler
         $inbox = $this->inbox->resolve();
 
         if ($inbox->activeMemberOf($command->actor)->isEmpty()) {
-            InboxMember::create($inbox->id, $command->actor, $this->clock->now());
+            $inbox->createInboxMember($command->actor, $this->clock->now());
         }
 
         yield new RecordInboxMemberSetCommand($inbox->id);

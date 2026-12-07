@@ -54,4 +54,20 @@ trait ProfileDraftEditsApi
     {
         return $this->edits()->count();
     }
+
+    /**
+     * Makes a profile draft edit of the record through ProfileDraftEdit::create.
+     */
+    public function createProfileDraftEdit(\App\Profiles\Dtos\DraftReplacement $change, \App\Actors\ActorReference $author): ProfileDraftEdit
+    {
+        return ProfileDraftEdit::create($this, $change, $author);
+    }
+
+    /**
+     * Deletes the profile draft edit with this id; refused when the record does not have it.
+     */
+    public function deleteProfileDraftEdit(string $id): void
+    {
+        $this->edits()->findOrFail($id)->delete();
+    }
 }

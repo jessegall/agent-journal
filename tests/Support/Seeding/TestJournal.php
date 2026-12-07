@@ -24,7 +24,6 @@ use App\Http\Handover\OneTimeCode;
 use App\Inboxes\Commands\InstallInboxes\InstallInboxesCommand;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
-use App\Inboxes\Models\InboxMember;
 use App\Installation\Contracts\AppContext;
 use App\Messages\Models\Message;
 use App\Profiles\Models\Profile;
@@ -321,7 +320,7 @@ final class TestJournal
         $actor = ActorReference::of($agent);
 
         if (! InboxResolver::one($mainId)->resolve()->hasActiveMember($actor)) {
-            InboxMember::create($mainId, $actor, CarbonImmutable::now());
+            InboxResolver::one($mainId)->resolve()->createInboxMember($actor, CarbonImmutable::now());
         }
 
         return $this;

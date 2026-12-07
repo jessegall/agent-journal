@@ -54,4 +54,20 @@ trait DocumentRevisionsApi
     {
         return $this->revisions()->count();
     }
+
+    /**
+     * Makes a document revision of the record through DocumentRevision::create.
+     */
+    public function createDocumentRevision(string $title, string $abstract, string $body, string $authorType, string $authorId): DocumentRevision
+    {
+        return DocumentRevision::create($this, $title, $abstract, $body, $authorType, $authorId);
+    }
+
+    /**
+     * Deletes the document revision with this id; refused when the record does not have it.
+     */
+    public function deleteDocumentRevision(string $id): void
+    {
+        $this->revisions()->findOrFail($id)->delete();
+    }
 }

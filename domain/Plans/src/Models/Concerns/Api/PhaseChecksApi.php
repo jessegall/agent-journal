@@ -54,4 +54,20 @@ trait PhaseChecksApi
     {
         return $this->checks()->count();
     }
+
+    /**
+     * Makes a phase check of the record through PhaseCheck::create.
+     */
+    public function createPhaseCheck(\App\Processes\Dtos\PublishedResult $receipt, \App\Actors\ActorReference $recorder): PhaseCheck
+    {
+        return PhaseCheck::create($this, $receipt, $recorder);
+    }
+
+    /**
+     * Deletes the phase check with this id; refused when the record does not have it.
+     */
+    public function deletePhaseCheck(string $id): void
+    {
+        $this->checks()->findOrFail($id)->delete();
+    }
 }

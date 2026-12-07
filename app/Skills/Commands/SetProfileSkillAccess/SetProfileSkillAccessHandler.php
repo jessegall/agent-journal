@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace App\Skills\Commands\SetProfileSkillAccess;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Profiles\Models\Profile;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\Scopes\ProfileKeyScope;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillAccess;
-use App\Skills\Models\ProfileSkill;
 use App\Skills\SwitchableSkillCheck;
 use App\Support\Resolver\Attributes\Resolver;
 
@@ -23,7 +21,6 @@ final readonly class SetProfileSkillAccessHandler implements CommandHandler
 
         #[Resolver]
         private ProfileResolver $profile,
-
 
         // ----------[ Dependencies ]----------
 
@@ -42,8 +39,7 @@ final readonly class SetProfileSkillAccessHandler implements CommandHandler
         if ($known->isDefined()) {
             $known->get()->changeAccess($command->access, $actor);
         } elseif ($command->access !== SkillAccess::Access) {
-            ProfileSkill::create($profile, $key, $command->access, $actor);
+            $profile->createProfileSkill($key, $command->access, $actor);
         }
     }
-
 }

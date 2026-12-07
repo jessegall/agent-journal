@@ -9,9 +9,7 @@ use App\Notifications\Contracts\NotificationDelivery as NotificationDeliveryCont
 use App\Notifications\Dtos\NotificationTarget;
 use App\Notifications\Enums\NotificationMutationType;
 use App\Notifications\Enums\NotificationSourceType;
-use App\Notifications\Models\NotificationChange;
 use App\Notifications\Models\NotificationOccurrence;
-use App\Notifications\Models\NotificationReceipt;
 use App\Notifications\Models\NotificationScope;
 
 /**
@@ -40,11 +38,11 @@ final readonly class NotificationDelivery implements NotificationDeliveryContrac
 
         foreach ($this->inLockOrder($recipients) as [$key, $recipient]) {
             $scope = NotificationScope::create($key, $recipient);
-            $receipt = NotificationReceipt::create($occurrence, $scope);
+            $receipt = $occurrence->createNotificationReceipt($scope);
 
             if ($receipt->isNew()) {
                 $scope->addReceipt();
-                NotificationChange::create($scope, $receipt, NotificationMutationType::Create);
+                $scope->createNotificationChange($receipt, NotificationMutationType::Create);
             }
         }
     }

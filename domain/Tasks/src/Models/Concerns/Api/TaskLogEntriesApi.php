@@ -54,4 +54,20 @@ trait TaskLogEntriesApi
     {
         return $this->logEntries()->count();
     }
+
+    /**
+     * Makes a task log entry of the record through TaskLogEntry::create.
+     */
+    public function createTaskLogEntry(\Domain\Tasks\Models\TaskRun $run, \App\Actors\ActorReference $actor, string $text, int $sequence): TaskLogEntry
+    {
+        return TaskLogEntry::create($this, $run, $actor, $text, $sequence);
+    }
+
+    /**
+     * Deletes the task log entry with this id; refused when the record does not have it.
+     */
+    public function deleteTaskLogEntry(string $id): void
+    {
+        $this->logEntries()->findOrFail($id)->delete();
+    }
 }

@@ -54,4 +54,12 @@ trait ProjectOutputAssessmentsApi
     {
         return $this->outputAssessments()->count();
     }
+
+    /**
+     * Deletes the output assessment with this id; refused when the record does not have it.
+     */
+    public function deleteOutputAssessment(string $id): void
+    {
+        $this->outputAssessments()->findOrFail($id)->delete();
+    }
 }

@@ -23,7 +23,6 @@ use Domain\Problems\Exceptions\ProblemRefused;
 use Domain\Problems\Http\ProblemConsoleRead;
 use Domain\Problems\Models\Problem;
 use Domain\Problems\Models\ProblemChange;
-use Domain\Problems\Models\ProblemIgnore;
 use Domain\Problems\Support\InstallationProblemScanner;
 use Domain\Problems\Tests\TestCase;
 use Illuminate\Http\Request;
@@ -53,7 +52,7 @@ final class ProblemConsoleReadTest extends TestCase
         $this->problem('web', ProblemSeverity::Error);
         $this->problem('queue', ProblemSeverity::Warning);
         $hidden = $this->problem('reverb', ProblemSeverity::Error);
-        ProblemIgnore::create($hidden, $this->owner);
+        $hidden->createProblemIgnore($this->owner);
         $this->problem('share', ProblemSeverity::Error)->close(ProblemStatus::Cleared, 'back', CarbonImmutable::now());
         $this->problem('ticker', ProblemSeverity::Error)->close(ProblemStatus::Fixed, 'fixed', CarbonImmutable::now());
 
@@ -72,7 +71,7 @@ final class ProblemConsoleReadTest extends TestCase
     {
         $this->problem('web', ProblemSeverity::Error);
         $this->problem('queue', ProblemSeverity::Warning);
-        ProblemIgnore::create($this->problem('reverb', ProblemSeverity::Error), $this->owner);
+        $this->problem('reverb', ProblemSeverity::Error)->createProblemIgnore($this->owner);
 
         $errors = $this->read()->console($this->owner, $this->problemViewOf(['problemSeverity' => 'error']));
         $ignored = $this->read()->console($this->owner, $this->problemViewOf(['problemSection' => 'ignored']));

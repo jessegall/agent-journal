@@ -54,4 +54,20 @@ trait TaskHistoryEntriesApi
     {
         return $this->historyEntries()->count();
     }
+
+    /**
+     * Makes a task history entry of the record through TaskHistoryEntry::create.
+     */
+    public function createTaskHistoryEntry(string $id, \Domain\Tasks\Models\TaskRun|null $run, \App\Actors\ActorReference $actor, \Domain\Tasks\Enums\TaskStatus $fromStatus, string|null $text): TaskHistoryEntry
+    {
+        return TaskHistoryEntry::create($id, $this, $run, $actor, $fromStatus, $text);
+    }
+
+    /**
+     * Deletes the task history entry with this id; refused when the record does not have it.
+     */
+    public function deleteTaskHistoryEntry(string $id): void
+    {
+        $this->historyEntries()->findOrFail($id)->delete();
+    }
 }

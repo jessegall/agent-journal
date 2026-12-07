@@ -64,7 +64,7 @@ final class DisableShareGatewayTest extends SharingTestCase
     public function test_disabling_a_gateway_revokes_its_three_shares_before_one_close(): void
     {
         $configuration = ShareGatewayConfiguration::query()->findOrFail($this->configure()->configurationId);
-        ShareGatewayEndpoint::create($configuration, 1, self::RUN)->moveTo(GatewayEndpointStatus::Open);
+        $configuration->createShareGatewayEndpoint(1, self::RUN)->moveTo(GatewayEndpointStatus::Open);
 
         foreach ([
             1,

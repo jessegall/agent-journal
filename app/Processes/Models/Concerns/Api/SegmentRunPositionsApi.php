@@ -54,4 +54,20 @@ trait SegmentRunPositionsApi
     {
         return $this->positions()->count();
     }
+
+    /**
+     * Makes a reader position of the record through ReaderPosition::create.
+     */
+    public function createReaderPosition(\App\Processes\Models\ReaderRevision $revision, \App\Processes\Enums\PositionPurpose $purpose, \App\Processes\Data\ReaderCheckpoint $checkpoint): void
+    {
+        ReaderPosition::create($this, $revision, $purpose, $checkpoint);
+    }
+
+    /**
+     * Deletes the reader position with this id; refused when the record does not have it.
+     */
+    public function deleteReaderPosition(string $id): void
+    {
+        $this->positions()->findOrFail($id)->delete();
+    }
 }

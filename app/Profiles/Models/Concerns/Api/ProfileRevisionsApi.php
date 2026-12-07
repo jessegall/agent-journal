@@ -54,4 +54,20 @@ trait ProfileRevisionsApi
     {
         return $this->revisions()->count();
     }
+
+    /**
+     * Makes a profile revision of the record through ProfileRevision::create.
+     */
+    public function createProfileRevision(\App\Profiles\Dtos\ProfileDefinition $definition, \App\Actors\ActorReference $author, \App\Scripts\Data\ScriptSource $source, \App\Scripts\Data\CompiledScript|null $compiled, int $revision): ProfileRevision
+    {
+        return ProfileRevision::create($this, $definition, $author, $source, $compiled, $revision);
+    }
+
+    /**
+     * Deletes the profile revision with this id; refused when the record does not have it.
+     */
+    public function deleteProfileRevision(string $id): void
+    {
+        $this->revisions()->findOrFail($id)->delete();
+    }
 }

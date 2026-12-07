@@ -54,4 +54,12 @@ trait StopCheckResultsApi
     {
         return $this->results()->count();
     }
+
+    /**
+     * Deletes the stop condition result with this id; refused when the record does not have it.
+     */
+    public function deleteStopConditionResult(string $id): void
+    {
+        $this->results()->findOrFail($id)->delete();
+    }
 }

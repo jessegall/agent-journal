@@ -27,4 +27,20 @@ trait CommentAnchorApi
     {
         return $this->anchor()->exists();
     }
+
+    /**
+     * Makes a comment anchor of the record through CommentAnchor::create.
+     */
+    public function createCommentAnchor(\Domain\Comments\Data\TextAnchor $anchor): CommentAnchor
+    {
+        return CommentAnchor::create($this, $anchor);
+    }
+
+    /**
+     * Deletes the record's comment anchor; refused when it has none.
+     */
+    public function deleteCommentAnchor(): void
+    {
+        $this->anchor()->firstOrFail()->delete();
+    }
 }

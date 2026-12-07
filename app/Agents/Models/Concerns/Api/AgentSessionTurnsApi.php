@@ -54,4 +54,12 @@ trait AgentSessionTurnsApi
     {
         return $this->turns()->count();
     }
+
+    /**
+     * Deletes the session turn with this id; refused when the record does not have it.
+     */
+    public function deleteSessionTurn(string $id): void
+    {
+        $this->turns()->findOrFail($id)->delete();
+    }
 }

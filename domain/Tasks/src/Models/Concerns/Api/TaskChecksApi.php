@@ -54,4 +54,12 @@ trait TaskChecksApi
     {
         return $this->checks()->count();
     }
+
+    /**
+     * Deletes the task check with this id; refused when the record does not have it.
+     */
+    public function deleteTaskCheck(string $id): void
+    {
+        $this->checks()->findOrFail($id)->delete();
+    }
 }

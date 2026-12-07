@@ -54,4 +54,20 @@ trait TaskRunsApi
     {
         return $this->runs()->count();
     }
+
+    /**
+     * Makes a task run of the record through TaskRun::create.
+     */
+    public function createTaskRun(\App\Actors\ActorReference $starter): TaskRun
+    {
+        return TaskRun::create($this, $starter);
+    }
+
+    /**
+     * Deletes the task run with this id; refused when the record does not have it.
+     */
+    public function deleteTaskRun(string $id): void
+    {
+        $this->runs()->findOrFail($id)->delete();
+    }
 }

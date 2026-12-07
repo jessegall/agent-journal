@@ -54,4 +54,20 @@ trait ProcessRunEventsApi
     {
         return $this->events()->count();
     }
+
+    /**
+     * Makes a process event of the record through ProcessEvent::create.
+     */
+    public function createProcessEvent(int $sequence, \App\Processes\Data\ProcessEventFact $facts): ProcessEvent
+    {
+        return ProcessEvent::create($this, $sequence, $facts);
+    }
+
+    /**
+     * Deletes the process event with this id; refused when the record does not have it.
+     */
+    public function deleteProcessEvent(string $id): void
+    {
+        $this->events()->findOrFail($id)->delete();
+    }
 }

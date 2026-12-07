@@ -54,4 +54,20 @@ trait RuleProposalRevisionsApi
     {
         return $this->revisions()->count();
     }
+
+    /**
+     * Makes a rule proposal revision of the record through RuleProposalRevision::create.
+     */
+    public function createRuleProposalRevision(\App\Shell\Dtos\ProposedRule $proposed, \App\Actors\ActorReference $author): RuleProposalRevision
+    {
+        return RuleProposalRevision::create($this, $proposed, $author);
+    }
+
+    /**
+     * Deletes the rule proposal revision with this id; refused when the record does not have it.
+     */
+    public function deleteRuleProposalRevision(string $id): void
+    {
+        $this->revisions()->findOrFail($id)->delete();
+    }
 }

@@ -54,4 +54,12 @@ trait ProjectActivityEntriesApi
     {
         return $this->activityEntries()->count();
     }
+
+    /**
+     * Deletes the activity entry with this id; refused when the record does not have it.
+     */
+    public function deleteActivityEntry(string $id): void
+    {
+        $this->activityEntries()->findOrFail($id)->delete();
+    }
 }

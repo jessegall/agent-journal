@@ -9,7 +9,6 @@ use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use Domain\Questions\Commands\Support\QuestionTargetHandler;
 use Domain\Questions\Models\Question;
-use Domain\Questions\Models\QuestionAnswerNotice;
 use Domain\Questions\Resolvers\QuestionResolver;
 
 /**
@@ -38,7 +37,7 @@ final readonly class RecordQuestionAnswerNoticeHandler extends QuestionTargetHan
         $written = $question->notice();
 
         if (ActorAbility::WorksInSessions->isHeldBy($sender) && $written->isEmpty()) {
-            QuestionAnswerNotice::create($question, $sender);
+            $question->createQuestionAnswerNotice($sender);
         }
     }
 }

@@ -54,4 +54,22 @@ trait ShellRequestEvidencePermitsApi
     {
         return $this->evidencePermits()->count();
     }
+
+    /**
+     * Makes a evidence permit of the record through EvidencePermit::create.
+     *
+     * @param  list<\App\Shell\Data\ShellRule>  $candidateRules
+     */
+    public function createEvidencePermit(\App\Projects\Models\Project $project, \App\Shell\Dtos\PermittedLine $line, \App\Actors\ActorReference $runner, \App\Shell\Dtos\PermitLimit $limits, array $candidateRules): EvidencePermit
+    {
+        return EvidencePermit::create($project, $line, $runner, $limits, $this, $candidateRules);
+    }
+
+    /**
+     * Deletes the evidence permit with this id; refused when the record does not have it.
+     */
+    public function deleteEvidencePermit(string $id): void
+    {
+        $this->evidencePermits()->findOrFail($id)->delete();
+    }
 }

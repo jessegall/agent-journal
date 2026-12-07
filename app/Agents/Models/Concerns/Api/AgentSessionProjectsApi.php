@@ -54,4 +54,20 @@ trait AgentSessionProjectsApi
     {
         return $this->projects()->count();
     }
+
+    /**
+     * Makes a session project of the record through SessionProject::create.
+     */
+    public function createSessionProject(\App\Projects\Dtos\ProjectWorkspace $workspace, bool $isMain): SessionProject
+    {
+        return SessionProject::create($this, $workspace, $isMain);
+    }
+
+    /**
+     * Deletes the session project with this id; refused when the record does not have it.
+     */
+    public function deleteSessionProject(string $id): void
+    {
+        $this->projects()->findOrFail($id)->delete();
+    }
 }

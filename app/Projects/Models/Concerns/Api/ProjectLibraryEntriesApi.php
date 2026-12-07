@@ -54,4 +54,12 @@ trait ProjectLibraryEntriesApi
     {
         return $this->libraryEntries()->count();
     }
+
+    /**
+     * Deletes the library entry with this id; refused when the record does not have it.
+     */
+    public function deleteLibraryEntry(string $id): void
+    {
+        $this->libraryEntries()->findOrFail($id)->delete();
+    }
 }

@@ -54,4 +54,20 @@ trait ProfileRunResultsApi
     {
         return $this->results()->count();
     }
+
+    /**
+     * Makes a profile step result of the record through ProfileStepResult::create.
+     */
+    public function createProfileStepResult(string $reference, \App\States\Engine\Dtos\StepOutcome $outcome): ProfileStepResult
+    {
+        return ProfileStepResult::create($this, $reference, $outcome);
+    }
+
+    /**
+     * Deletes the profile step result with this id; refused when the record does not have it.
+     */
+    public function deleteProfileStepResult(string $id): void
+    {
+        $this->results()->findOrFail($id)->delete();
+    }
 }

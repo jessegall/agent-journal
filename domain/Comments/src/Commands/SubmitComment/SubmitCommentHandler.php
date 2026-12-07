@@ -15,7 +15,6 @@ use Domain\Comments\Commands\Support\CommentCommandHandler;
 use Domain\Comments\Dtos\CommentSubmission;
 use Domain\Comments\Exceptions\TargetNotCommentable;
 use Domain\Comments\Models\Comment;
-use Domain\Comments\Models\CommentAnchor;
 use Domain\Comments\Resolvers\CommentResolver;
 use Domain\Comments\Resolvers\Scopes\SubmissionScope;
 use Illuminate\Database\Eloquent\Model;
@@ -93,7 +92,7 @@ final readonly class SubmitCommentHandler extends CommentCommandHandler
         }
 
         $version = $target->textVersion($range->get()->version);
-        $anchor = CommentAnchor::create($comment, $range->get()->anchorIn($version));
+        $anchor = $comment->createCommentAnchor($range->get()->anchorIn($version));
         $comment->setRelation('anchor', $anchor);
     }
 }

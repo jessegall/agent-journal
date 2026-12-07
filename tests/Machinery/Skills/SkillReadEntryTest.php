@@ -8,7 +8,6 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Skills\Enums\ReadEvidence;
 use App\Skills\Events\SkillRead;
 use App\Skills\Models\SkillReadEntry;
-use App\Support\Eloquent\JournalBuilder;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\Support\Skills\NewestSessionReadsScope;
@@ -28,7 +27,7 @@ final class SkillReadEntryTest extends TestCase
         $this->journal->owner()->agent('Writer');
         $session = $this->journal->sessionOf('Writer');
 
-        $entry = SkillReadEntry::create($session, 'journal', ReadEvidence::FullFileRead, null);
+        $entry = $session->createSkillReadEntry('journal', ReadEvidence::FullFileRead, null);
 
         $stored = SkillReadEntry::query()->whereKey($entry->id)->sole();
         $this->assertSame($session->agent_id, $stored->agent_id);
@@ -47,8 +46,8 @@ final class SkillReadEntryTest extends TestCase
         $this->journal->owner()->agent('Writer');
         $session = $this->journal->sessionOf('Writer');
 
-        SkillReadEntry::create($session, 'journal', ReadEvidence::FullFileRead, null);
-        $second = SkillReadEntry::create($session, 'journal', ReadEvidence::ClaudeSkillTool, null);
+        $session->createSkillReadEntry('journal', ReadEvidence::FullFileRead, null);
+        $second = $session->createSkillReadEntry('journal', ReadEvidence::ClaudeSkillTool, null);
 
         $sessionReads = new NewestSessionReadsScope($session->id, 10);
         $entries = array_values(SkillReadEntry::query()->tap($sessionReads)->get()->all());
@@ -61,9 +60,9 @@ final class SkillReadEntryTest extends TestCase
         $this->journal->owner()->agent('Writer')->agent('Reader');
         $writer = $this->journal->sessionOf('Writer');
         $reader = $this->journal->sessionOf('Reader');
-        SkillReadEntry::create($writer, 'journal', ReadEvidence::FullFileRead, null);
-        SkillReadEntry::create($writer, 'journal-plans', ReadEvidence::FullFileRead, null);
-        SkillReadEntry::create($reader, 'journal', ReadEvidence::FullFileRead, null);
+        $writer->createSkillReadEntry('journal', ReadEvidence::FullFileRead, null);
+        $writer->createSkillReadEntry('journal-plans', ReadEvidence::FullFileRead, null);
+        $reader->createSkillReadEntry('journal', ReadEvidence::FullFileRead, null);
 
         $agentId = $writer->agent_id;
         $agentReads = AgentResolver::one($agentId)->resolve()->skillReads;

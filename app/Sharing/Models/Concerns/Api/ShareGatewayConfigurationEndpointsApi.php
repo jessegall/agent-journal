@@ -54,4 +54,20 @@ trait ShareGatewayConfigurationEndpointsApi
     {
         return $this->endpoints()->count();
     }
+
+    /**
+     * Makes a share gateway endpoint of the record through ShareGatewayEndpoint::create.
+     */
+    public function createShareGatewayEndpoint(int $version, string $runId): ShareGatewayEndpoint
+    {
+        return ShareGatewayEndpoint::create($this, $version, $runId);
+    }
+
+    /**
+     * Deletes the share gateway endpoint with this id; refused when the record does not have it.
+     */
+    public function deleteShareGatewayEndpoint(string $id): void
+    {
+        $this->endpoints()->findOrFail($id)->delete();
+    }
 }

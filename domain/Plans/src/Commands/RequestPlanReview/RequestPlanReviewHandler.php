@@ -9,7 +9,6 @@ use App\Support\Resolver\Attributes\Lock;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PlanReviewRefused;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\Models\PlanReviewEdition;
 use Domain\Plans\Resolvers\PlanResolver;
 
 final readonly class RequestPlanReviewHandler extends PlanCommandHandler
@@ -34,7 +33,7 @@ final readonly class RequestPlanReviewHandler extends PlanCommandHandler
     public function handle(RequestPlanReviewCommand $command): string
     {
         $plan = $this->plan->resolve();
-        $review = PlanReviewEdition::create($plan, $command->actor());
+        $review = $plan->createPlanReviewEdition($command->actor());
         $plan->openReview($review->id, $command->reviewers);
 
         return $review->id;

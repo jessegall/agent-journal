@@ -13,7 +13,6 @@ use Domain\Documents\Enums\UploadType;
 use Domain\Documents\Exceptions\DocumentBodyMissing;
 use Domain\Documents\Exceptions\UploadLimitReached;
 use Domain\Documents\Models\TextUpload;
-use Domain\Documents\Models\TextUploadChunk;
 use Domain\Documents\Resolvers\TextUploadResolver;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\Eloquent\Collection;
@@ -62,7 +61,7 @@ final readonly class UploadStore
             return;
         }
 
-        TextUploadChunk::create($upload, $index, $text);
+        $upload->createTextUploadChunk($index, $text);
         $upload->countChunk(strlen($text));
     }
 

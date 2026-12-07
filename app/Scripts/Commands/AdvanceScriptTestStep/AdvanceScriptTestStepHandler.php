@@ -12,7 +12,6 @@ use App\Profiles\Models\ScriptEditorBinding;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Resolvers\Scripts\ScriptTestRunResolver;
 use App\Scripts\Models\ScriptTestRun;
-use App\Scripts\Models\ScriptTestStep;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
@@ -31,7 +30,6 @@ final readonly class AdvanceScriptTestStepHandler implements CommandHandler
 
         #[Resolver]
         private ScriptEditorBindingResolver $binding,
-
 
         // ----------[ Dependencies ]----------
 
@@ -55,7 +53,7 @@ final readonly class AdvanceScriptTestStepHandler implements CommandHandler
         }
 
         $result = $this->driver->runStep($run, $next);
-        ScriptTestStep::create($run, $result);
+        $run->createScriptTestStep($result);
         $run->advance($result);
 
         return true;

@@ -54,4 +54,20 @@ trait SkillRevisionsApi
     {
         return $this->revisions()->count();
     }
+
+    /**
+     * Makes a skill revision of the record through SkillRevision::create.
+     */
+    public function createSkillRevision(\App\Skills\Dtos\SkillDraft $draft, \App\Skills\Contracts\SkillCondition $condition, \App\Actors\ActorReference $author, string|null $sourceKey, string|null $sourceDigest, int $revision): SkillRevision
+    {
+        return SkillRevision::create($this, $draft, $condition, $author, $sourceKey, $sourceDigest, $revision);
+    }
+
+    /**
+     * Deletes the skill revision with this id; refused when the record does not have it.
+     */
+    public function deleteSkillRevision(string $id): void
+    {
+        $this->revisions()->findOrFail($id)->delete();
+    }
 }

@@ -54,4 +54,12 @@ trait AgentRestartsApi
     {
         return $this->restarts()->count();
     }
+
+    /**
+     * Deletes the agent restart with this id; refused when the record does not have it.
+     */
+    public function deleteAgentRestart(string $id): void
+    {
+        $this->restarts()->findOrFail($id)->delete();
+    }
 }

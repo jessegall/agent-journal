@@ -13,7 +13,6 @@ use App\Support\Resolver\Attributes\Lock;
 use Domain\Plans\Commands\Support\PlanCommandHandler;
 use Domain\Plans\Exceptions\PhaseCheckRefused;
 use Domain\Plans\Models\Phase;
-use Domain\Plans\Models\PhaseCheck;
 use Domain\Plans\Resolvers\PhaseResolver;
 use Domain\Tasks\Contracts\TaskVisibility;
 use Domain\Tasks\Dtos\TaskSummary;
@@ -56,7 +55,7 @@ final readonly class RecordPhaseCheckHandler extends PlanCommandHandler
             return $check->get()->id;
         }
 
-        return PhaseCheck::create($phase, $receipt, $command->actor())->id;
+        return $phase->createPhaseCheck($receipt, $command->actor())->id;
     }
 
     /**

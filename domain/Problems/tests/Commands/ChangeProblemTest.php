@@ -20,7 +20,6 @@ use Domain\Problems\Enums\ProblemSeverity;
 use Domain\Problems\Enums\ProblemType;
 use Domain\Problems\Exceptions\ProblemRefused;
 use Domain\Problems\Models\Problem;
-use Domain\Problems\Models\ProblemIgnore;
 use Domain\Problems\Support\ProblemScanContext;
 use Domain\Problems\Tests\TestCase;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -99,7 +98,7 @@ final class ChangeProblemTest extends TestCase
         $other = ActorReference::forUser('01JOTHER000000000000000001');
         $this->change(ProblemItemActionType::Ignore, $first);
         $this->change(ProblemItemActionType::Ignore, $second);
-        ProblemIgnore::create($first, $other);
+        $first->createProblemIgnore($other);
 
         $this->change(ProblemItemActionType::Show, $first);
         $shownOne = [

@@ -54,4 +54,12 @@ trait AccountSessionSwitchesApi
     {
         return $this->sessionSwitches()->count();
     }
+
+    /**
+     * Deletes the session switch with this id; refused when the record does not have it.
+     */
+    public function deleteSessionSwitch(string $id): void
+    {
+        $this->sessionSwitches()->findOrFail($id)->delete();
+    }
 }

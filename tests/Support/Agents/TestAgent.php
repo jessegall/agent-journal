@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Support\Agents;
 
 use App\Agents\Models\AgentSession;
-use App\Agents\Models\AgentStartChoice;
 use App\Drivers\DriverKey;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -24,7 +23,7 @@ final class TestAgent
     public function keepStartChoice(string $driver, string $model, string $effort): self
     {
         $driverKey = DriverKey::fromString($driver);
-        AgentStartChoice::create($this->journal->agentCalled($this->name)->id, $driverKey, $model, null, $effort);
+        $this->journal->agentCalled($this->name)->createAgentStartChoice($driverKey, $model, null, $effort);
 
         return $this;
     }

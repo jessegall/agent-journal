@@ -27,4 +27,20 @@ trait AgentRunningToolApi
     {
         return $this->runningTool()->exists();
     }
+
+    /**
+     * Makes a agent running tool of the record through AgentRunningTool::create.
+     */
+    public function createAgentRunningTool(\App\Agents\Dtos\ToolLine $line): AgentRunningTool
+    {
+        return AgentRunningTool::create($this->getKey(), $line);
+    }
+
+    /**
+     * Deletes the record's agent running tool; refused when it has none.
+     */
+    public function deleteAgentRunningTool(): void
+    {
+        $this->runningTool()->firstOrFail()->delete();
+    }
 }

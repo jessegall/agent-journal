@@ -34,7 +34,6 @@ final readonly class StoredSkillWriter
         #[Resolver]
         private SkillRequestResolver $request,
 
-
         #[Resolver]
         private SkillResolver $skill,
 
@@ -93,7 +92,7 @@ final readonly class StoredSkillWriter
         string|null $sourceDigest = null,
     ): SkillRevision {
         $number = $skill->nextRevisionNumber();
-        $revision = SkillRevision::create($skill, $draft, $condition, $author, $sourceKey, $sourceDigest, $number);
+        $revision = $skill->createSkillRevision($draft, $condition, $author, $sourceKey, $sourceDigest, $number);
         $skill->makeCurrent($revision);
 
         return $revision;

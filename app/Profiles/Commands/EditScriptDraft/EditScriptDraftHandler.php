@@ -9,7 +9,6 @@ use App\Processes\Readers\ProfileDraftReader;
 use App\Profiles\Data\ProfileDraftData;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileDraft;
-use App\Profiles\Models\ProfileDraftEdit;
 use App\Profiles\Support\DraftHistory;
 use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Resolvers\Profiles\ProfileResolver;
@@ -52,7 +51,7 @@ final readonly class EditScriptDraftHandler implements CommandHandler
         $draft = $this->draft->resolve();
         $change = $this->history->translate($draft, $command->change);
         $draft->edit($change);
-        ProfileDraftEdit::create($draft, $change, $command->actor());
+        $draft->createProfileDraftEdit($change, $command->actor());
 
         return $this->drafts->workingCopy($draft);
     }

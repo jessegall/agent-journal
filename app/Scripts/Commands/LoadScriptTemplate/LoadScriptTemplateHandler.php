@@ -9,7 +9,6 @@ use App\Processes\Readers\ProfileDraftReader;
 use App\Profiles\Data\ProfileDraftData;
 use App\Profiles\Dtos\DraftReplacement;
 use App\Profiles\Models\ProfileDraft;
-use App\Profiles\Models\ProfileDraftEdit;
 use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Resolvers\Profiles\Scopes\ProfileDraftScope;
 use App\Scripts\Enums\TemplateInsertion;
@@ -65,6 +64,6 @@ final readonly class LoadScriptTemplateHandler implements CommandHandler
 
         $change = new DraftReplacement($load->version, 0, $working->text, $source->text);
         $draft->replaceWorkingSource($source);
-        ProfileDraftEdit::create($draft, $change, $command->actor());
+        $draft->createProfileDraftEdit($change, $command->actor());
     }
 }

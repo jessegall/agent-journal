@@ -54,4 +54,20 @@ trait ProfileSkillAccessesApi
     {
         return $this->skillAccesses()->count();
     }
+
+    /**
+     * Makes a profile skill of the record through ProfileSkill::create.
+     */
+    public function createProfileSkill(\App\Skills\Dtos\SkillKey $key, \App\Skills\Enums\SkillAccess $access, \App\Actors\ActorReference $actor): ProfileSkill
+    {
+        return ProfileSkill::create($this, $key, $access, $actor);
+    }
+
+    /**
+     * Deletes the profile skill with this id; refused when the record does not have it.
+     */
+    public function deleteProfileSkill(string $id): void
+    {
+        $this->skillAccesses()->findOrFail($id)->delete();
+    }
 }

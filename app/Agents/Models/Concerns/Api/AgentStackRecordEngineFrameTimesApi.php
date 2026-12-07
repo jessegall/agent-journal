@@ -54,4 +54,12 @@ trait AgentStackRecordEngineFrameTimesApi
     {
         return $this->engineFrameTimes()->count();
     }
+
+    /**
+     * Deletes the engine frame time with this id; refused when the record does not have it.
+     */
+    public function deleteEngineFrameTime(string $id): void
+    {
+        $this->engineFrameTimes()->findOrFail($id)->delete();
+    }
 }

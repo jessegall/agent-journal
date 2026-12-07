@@ -54,4 +54,12 @@ trait ShareMembersApi
     {
         return $this->members()->count();
     }
+
+    /**
+     * Deletes the share member with this id; refused when the record does not have it.
+     */
+    public function deleteShareMember(string $id): void
+    {
+        $this->members()->findOrFail($id)->delete();
+    }
 }

@@ -54,4 +54,12 @@ trait ProjectDockEntriesApi
     {
         return $this->dockEntries()->count();
     }
+
+    /**
+     * Deletes the dock entry with this id; refused when the record does not have it.
+     */
+    public function deleteDockEntry(string $id): void
+    {
+        $this->dockEntries()->findOrFail($id)->delete();
+    }
 }

@@ -11,7 +11,6 @@ use App\Support\Resolver\Attributes\Bind;
 use Domain\Tasks\Contracts\TaskStateEvent;
 use Domain\Tasks\Events\TaskStarted;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Models\TaskHistoryEntry;
 use Domain\Tasks\Resolvers\TaskResolver;
 
 /**
@@ -45,13 +44,10 @@ final readonly class RecordTaskHistory implements Listener
 
         $currentRun = $task->currentRun()->getOrElse(null);
 
-        TaskHistoryEntry::create(
-            $event->historyEntryId,
-            $task,
+        $task->createTaskHistoryEntry($event->historyEntryId,
             $currentRun,
             $actor,
             $event->previousStatus,
-            $task->stateText,
-        );
+            $task->stateText);
     }
 }

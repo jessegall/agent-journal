@@ -13,7 +13,6 @@ use App\Processes\Enums\CaptureStatus;
 use App\Processes\Enums\OutputStream;
 use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Enums\RunResultSource;
-use App\Processes\Models\ProcessEvent;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\RunOutcomeRecorder;
@@ -212,14 +211,14 @@ final class RunEventSink implements RunEventsContract
         $existing = $this->run->eventAt($sequence);
 
         if ($existing->isEmpty()) {
-            ProcessEvent::create($this->run, $sequence, $facts);
+            $this->run->createProcessEvent($sequence, $facts);
 
             return true;
         }
 
         if ($existing->get()->payload->toArray() !== $facts->toArray()) {
             $next = $this->run->nextEventSequence();
-            ProcessEvent::create($this->run, $next, ProcessEventFact::conflict($sequence, $facts));
+            $this->run->createProcessEvent($next, ProcessEventFact::conflict($sequence, $facts));
         }
 
         return false;

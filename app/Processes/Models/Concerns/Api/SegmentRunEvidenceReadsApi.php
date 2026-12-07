@@ -54,4 +54,12 @@ trait SegmentRunEvidenceReadsApi
     {
         return $this->evidenceReads()->count();
     }
+
+    /**
+     * Deletes the evidence read with this id; refused when the record does not have it.
+     */
+    public function deleteEvidenceRead(string $id): void
+    {
+        $this->evidenceReads()->findOrFail($id)->delete();
+    }
 }

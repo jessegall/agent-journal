@@ -27,4 +27,20 @@ trait DocumentDraftApi
     {
         return $this->draft()->exists();
     }
+
+    /**
+     * Makes a document draft of the record through DocumentDraft::create.
+     */
+    public function createDocumentDraft(\Domain\Documents\Models\DocumentRevision $baseRevision, \App\Actors\ActorReference $editor): DocumentDraft
+    {
+        return DocumentDraft::create($this, $baseRevision, $editor);
+    }
+
+    /**
+     * Deletes the record's document draft; refused when it has none.
+     */
+    public function deleteDocumentDraft(): void
+    {
+        $this->draft()->firstOrFail()->delete();
+    }
 }

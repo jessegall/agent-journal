@@ -54,4 +54,12 @@ trait ProjectSessionProjectsApi
     {
         return $this->sessionProjects()->count();
     }
+
+    /**
+     * Deletes the session project with this id; refused when the record does not have it.
+     */
+    public function deleteSessionProject(string $id): void
+    {
+        $this->sessionProjects()->findOrFail($id)->delete();
+    }
 }

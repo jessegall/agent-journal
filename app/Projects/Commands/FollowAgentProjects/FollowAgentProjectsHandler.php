@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\FollowAgentProjects;
 
-use App\Support\Resolver\Attributes\Load;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Projects\Dtos\ProjectWorkspace;
@@ -14,9 +13,9 @@ use App\Resolvers\Projects\ProjectResolver;
 use App\Sessions\Contracts\SessionRecord;
 use App\Sessions\Models\SessionProject;
 use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\SessionScope;
-use Illuminate\Support\Collection;
 
 // ----------[ Scopes ]----------
 
@@ -88,7 +87,7 @@ final readonly class FollowAgentProjectsHandler implements CommandHandler
         bool $isMain,
     ): SessionProject {
         if ($record === null) {
-            return SessionProject::create($session, $workspace, $isMain);
+            return $session->createSessionProject($workspace, $isMain);
         }
 
         $record->changeTo($workspace, $isMain, $session->agent_id, $this->containerFolderOf($record->project_id));

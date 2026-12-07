@@ -9,7 +9,6 @@ use Domain\Tasks\Contracts\TaskDependencyRepository;
 use Domain\Tasks\Enums\TaskStartWaitEnd;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Models\TaskStartWait;
 use Domain\Tasks\Support\TaskGraphLock;
 
 /**
@@ -38,6 +37,6 @@ final readonly class RecordTaskStartWaitHandler extends TaskCommandHandler
             $older->endWith(TaskStartWaitEnd::Superseded);
         }
 
-        TaskStartWait::create($task, $command->actor(), $unmet);
+        $task->createTaskStartWait($command->actor(), $unmet);
     }
 }

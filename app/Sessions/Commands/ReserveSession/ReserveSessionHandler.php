@@ -15,8 +15,6 @@ use App\Resolvers\Profiles\ProfileResolver;
 use App\Sessions\Dtos\SessionOptions;
 use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Exceptions\AgentNotAvailable;
-use App\Sessions\Models\SessionPolicy;
-use App\Sessions\Models\SessionProject;
 use App\Support\Resolver\Attributes\Resolver;
 use Closure;
 
@@ -32,9 +30,6 @@ final readonly class ReserveSessionHandler implements CommandHandler
 
         #[Resolver]
         private ProfileResolver $profile,
-
-
-
 
         // ----------[ Dependencies ]----------
 
@@ -100,10 +95,10 @@ final readonly class ReserveSessionHandler implements CommandHandler
     private function opened(Agent $agent, SessionOptions $options, StartProfilePin $pin, StartPolicy $policy): AgentSession
     {
         $session = AgentSession::create($agent, $options, $pin);
-        SessionPolicy::create($session, $policy);
+        $session->createSessionPolicy($policy);
 
         foreach ($agent->desiredWorkspaces() as $index => $workspace) {
-            SessionProject::create($session, $workspace, $index === 0);
+            $session->createSessionProject($workspace, $index === 0);
         }
 
         $agent->adoptRuntime($session);

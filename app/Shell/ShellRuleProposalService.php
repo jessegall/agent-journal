@@ -77,7 +77,7 @@ final readonly class ShellRuleProposalService
         ActorReference $author,
     ): RuleProposalRevision {
         $proposal->assertAcceptsRevision();
-        $revision = RuleProposalRevision::create($proposal, $proposed, $author);
+        $revision = $proposal->createRuleProposalRevision($proposed, $author);
         $proposal->adopt($revision, $proposed);
 
         return $revision;

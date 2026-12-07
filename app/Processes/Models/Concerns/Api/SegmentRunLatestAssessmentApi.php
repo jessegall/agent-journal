@@ -27,4 +27,22 @@ trait SegmentRunLatestAssessmentApi
     {
         return $this->latestAssessment()->exists();
     }
+
+    /**
+     * Makes a output assessment of the record through OutputAssessment::create.
+     *
+     * @param  \PhpOption\Option<\App\Processes\Models\OutputAssessment>  $previous
+     */
+    public function createOutputAssessment(\App\Processes\Models\ProcessRun $run, \App\Shell\Models\RuleRevision $declaration, \App\Processes\Models\ReaderRevision $reader, \App\Processes\Dtos\ReplayedOutput $replayed, \App\Processes\Dtos\OutputValidation $validation, \PhpOption\Option $previous): OutputAssessment
+    {
+        return OutputAssessment::create($run, $this, $declaration, $reader, $replayed, $validation, $previous);
+    }
+
+    /**
+     * Deletes the record's output assessment; refused when it has none.
+     */
+    public function deleteOutputAssessment(): void
+    {
+        $this->latestAssessment()->firstOrFail()->delete();
+    }
 }

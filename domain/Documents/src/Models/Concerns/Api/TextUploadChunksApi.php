@@ -54,4 +54,20 @@ trait TextUploadChunksApi
     {
         return $this->chunks()->count();
     }
+
+    /**
+     * Makes a text upload chunk of the record through TextUploadChunk::create.
+     */
+    public function createTextUploadChunk(int $position, string $text): void
+    {
+        TextUploadChunk::create($this, $position, $text);
+    }
+
+    /**
+     * Deletes the text upload chunk with this id; refused when the record does not have it.
+     */
+    public function deleteTextUploadChunk(string $id): void
+    {
+        $this->chunks()->findOrFail($id)->delete();
+    }
 }

@@ -70,6 +70,6 @@ final class DeliverWaitingQuestionAnswersTest extends TestCase
             ->question($text, $this->journal->sharedInboxOf('Owner', 'Planner'), 'Planner', 'Owner', $text)
             ->questionCalled($text);
 
-        return QuestionAnswerNotice::create($question, $this->journal->actorCalled('Planner'));
+        return $question->createQuestionAnswerNotice($this->journal->actorCalled('Planner'));
     }
 }

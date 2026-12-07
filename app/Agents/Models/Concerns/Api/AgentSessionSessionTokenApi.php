@@ -27,4 +27,12 @@ trait AgentSessionSessionTokenApi
     {
         return $this->sessionToken()->exists();
     }
+
+    /**
+     * Deletes the record's session token; refused when it has none.
+     */
+    public function deleteSessionToken(): void
+    {
+        $this->sessionToken()->firstOrFail()->delete();
+    }
 }

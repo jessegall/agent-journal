@@ -54,4 +54,20 @@ trait ProfileDraftRevisionsApi
     {
         return $this->revisions()->count();
     }
+
+    /**
+     * Makes a profile draft revision of the record through ProfileDraftRevision::create.
+     */
+    public function createProfileDraftRevision(\App\Scripts\Data\ScriptSource $script, \App\Actors\ActorReference $author): ProfileDraftRevision
+    {
+        return ProfileDraftRevision::create($this, $script, $author);
+    }
+
+    /**
+     * Deletes the profile draft revision with this id; refused when the record does not have it.
+     */
+    public function deleteProfileDraftRevision(string $id): void
+    {
+        $this->revisions()->findOrFail($id)->delete();
+    }
 }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Profiles\Commands\ApplyProfileProposal;
 
-use PhpOption\Option;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Exceptions\GrantNotRegistered;
 use App\Actors\ActorReference;
@@ -32,6 +31,7 @@ use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\ScriptSource;
 use App\Sessions\Contracts\ProfileRepository;
 use App\Support\Resolver\Attributes\Resolver;
+use PhpOption\Option;
 
 /**
  * Resolves and checks the whole proposal before writing anything, then appends one revision per profile, every one
@@ -182,7 +182,7 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
 
         $profile->activateAs($definition->label, $definition->description);
         $number = $profile->nextRevisionNumber();
-        $revision = ProfileRevision::create($profile, $definition, $author, $source, $compiled, $number);
+        $revision = $profile->createProfileRevision($definition, $author, $source, $compiled, $number);
         $profile->useRevision($revision);
 
         return $revision;

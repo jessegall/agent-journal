@@ -74,7 +74,7 @@ final readonly class RestartAgentHandler implements CommandHandler
     private function restart(AgentSession $session, RestartAgentCommand $command): Generator
     {
         $turn = Option::fromValue($session->liveTurn);
-        $restart = AgentRestart::create($session, $turn, $command->projectChange, ...$command->settings);
+        $restart = $session->createAgentRestart($turn, $command->projectChange, ...$command->settings);
 
         if ($turn->isEmpty()) {
             yield new ApplyAgentRestartCommand($session->agent_id, $restart->id);

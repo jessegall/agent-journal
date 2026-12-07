@@ -54,4 +54,20 @@ trait AgentStopsApi
     {
         return $this->stops()->count();
     }
+
+    /**
+     * Makes a agent stop of the record through AgentStop::create.
+     */
+    public function createAgentStop(string $turnId, string $sessionId): void
+    {
+        AgentStop::create($turnId, $this, $sessionId);
+    }
+
+    /**
+     * Deletes the agent stop with this id; refused when the record does not have it.
+     */
+    public function deleteAgentStop(string $id): void
+    {
+        $this->stops()->findOrFail($id)->delete();
+    }
 }

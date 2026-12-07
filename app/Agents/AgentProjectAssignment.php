@@ -9,7 +9,6 @@ use App\Agents\Data\AgentProjectChoiceData;
 use App\Agents\Data\AgentProjectSetData;
 use App\Agents\Exceptions\AgentProjectChangeRefused;
 use App\Agents\Models\Agent;
-use App\Agents\Models\AgentProject;
 use App\Agents\Models\AgentSession;
 use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectFolderRefused;
@@ -43,7 +42,6 @@ final readonly class AgentProjectAssignment
 
         #[Lock]
         private ProjectFolderResolver $folder,
-
 
     ) {}
 
@@ -159,7 +157,7 @@ final readonly class AgentProjectAssignment
             $record = $kept[$choice->projectId] ?? null;
 
             if ($record === null) {
-                AgentProject::create($agent->id, $choice, $isMain);
+                $agent->createAgentProject($choice, $isMain);
             } else {
                 $record->keep($choice, $isMain);
             }

@@ -54,4 +54,20 @@ trait NotificationScopeChangesApi
     {
         return $this->changes()->count();
     }
+
+    /**
+     * Makes a notification change of the record through NotificationChange::create.
+     */
+    public function createNotificationChange(\App\Notifications\Models\NotificationReceipt $receipt, \App\Notifications\Enums\NotificationMutationType $type): NotificationChange
+    {
+        return NotificationChange::create($this, $receipt, $type);
+    }
+
+    /**
+     * Deletes the notification change with this id; refused when the record does not have it.
+     */
+    public function deleteNotificationChange(string $id): void
+    {
+        $this->changes()->findOrFail($id)->delete();
+    }
 }

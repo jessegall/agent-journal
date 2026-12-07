@@ -54,4 +54,20 @@ trait AgentProjectRecordsApi
     {
         return $this->projectRecords()->count();
     }
+
+    /**
+     * Makes a agent project of the record through AgentProject::create.
+     */
+    public function createAgentProject(\App\Agents\Data\AgentProjectChoiceData $choice, bool $isMain): AgentProject
+    {
+        return AgentProject::create($this->getKey(), $choice, $isMain);
+    }
+
+    /**
+     * Deletes the agent project with this id; refused when the record does not have it.
+     */
+    public function deleteAgentProject(string $id): void
+    {
+        $this->projectRecords()->findOrFail($id)->delete();
+    }
 }

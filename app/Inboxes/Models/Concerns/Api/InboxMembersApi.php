@@ -54,4 +54,20 @@ trait InboxMembersApi
     {
         return $this->members()->count();
     }
+
+    /**
+     * Makes a inbox member of the record through InboxMember::create.
+     */
+    public function createInboxMember(\App\Actors\ActorReference $actor, \Carbon\CarbonImmutable $at): void
+    {
+        InboxMember::create($this->getKey(), $actor, $at);
+    }
+
+    /**
+     * Deletes the inbox member with this id; refused when the record does not have it.
+     */
+    public function deleteInboxMember(string $id): void
+    {
+        $this->members()->findOrFail($id)->delete();
+    }
 }

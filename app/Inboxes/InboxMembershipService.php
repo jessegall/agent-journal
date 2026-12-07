@@ -9,7 +9,6 @@ use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\Inboxes\Contracts\InboxRepository;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Models\Inbox;
-use App\Inboxes\Models\InboxMember;
 use App\Inboxes\Models\InboxMemberSet;
 use App\Resolvers\Inboxes\InboxMemberSetResolver;
 use App\Resolvers\Inboxes\InboxResolver;
@@ -82,7 +81,7 @@ final readonly class InboxMembershipService
         $inbox = Inbox::create($title ?? $this->labelOf($members));
 
         foreach ($members->actors as $actor) {
-            InboxMember::create($inbox->id, $actor, $this->clock->now());
+            $inbox->createInboxMember($actor, $this->clock->now());
         }
 
         InboxMemberSet::create($key, $inbox);

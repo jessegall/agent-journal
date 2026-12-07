@@ -7,7 +7,6 @@ namespace App\Skills\Commands\RecordSkillRead;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Skills\Models\SkillReadEntry;
 use App\Support\Resolver\Attributes\Bind;
 
 final readonly class RecordSkillReadHandler implements CommandHandler
@@ -32,7 +31,7 @@ final readonly class RecordSkillReadHandler implements CommandHandler
             return false;
         }
 
-        SkillReadEntry::create($session, $command->skillKey, $command->evidence, $command->address);
+        $session->createSkillReadEntry($command->skillKey, $command->evidence, $command->address);
 
         return true;
     }

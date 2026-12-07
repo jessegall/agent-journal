@@ -54,4 +54,20 @@ trait ScriptTestRunStepsApi
     {
         return $this->steps()->count();
     }
+
+    /**
+     * Makes a script test step of the record through ScriptTestStep::create.
+     */
+    public function createScriptTestStep(\App\Scripts\Data\ScriptTestResult $result): ScriptTestStep
+    {
+        return ScriptTestStep::create($this, $result);
+    }
+
+    /**
+     * Deletes the script test step with this id; refused when the record does not have it.
+     */
+    public function deleteScriptTestStep(string $id): void
+    {
+        $this->steps()->findOrFail($id)->delete();
+    }
 }

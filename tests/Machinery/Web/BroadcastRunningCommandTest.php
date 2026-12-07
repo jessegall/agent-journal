@@ -42,11 +42,8 @@ final class BroadcastRunningCommandTest extends TestCase
             ->sharedInbox('Owner', 'Planner')
             ->sharedInbox('Alex', 'Planner');
         // The owner shares a second chat with Planner, so one message per user is what is asked.
-        InboxMember::create(
-            $this->journal->sharedInboxOf('Alex', 'Planner')->id,
-            $this->journal->actorCalled('Owner'),
-            CarbonImmutable::now(),
-        );
+        $this->journal->sharedInboxOf('Alex', 'Planner')->createInboxMember($this->journal->actorCalled('Owner'),
+            CarbonImmutable::now());
         Event::fake([RunningCommandChanged::class]);
     }
 

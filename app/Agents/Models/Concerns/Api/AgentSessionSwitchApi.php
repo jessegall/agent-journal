@@ -27,4 +27,20 @@ trait AgentSessionSwitchApi
     {
         return $this->switch()->exists();
     }
+
+    /**
+     * Makes a session switch of the record through SessionSwitch::create.
+     */
+    public function createSessionSwitch(): SessionSwitch
+    {
+        return SessionSwitch::create($this);
+    }
+
+    /**
+     * Deletes the record's session switch; refused when it has none.
+     */
+    public function deleteSessionSwitch(): void
+    {
+        $this->switch()->firstOrFail()->delete();
+    }
 }

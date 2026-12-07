@@ -27,4 +27,20 @@ trait AgentFocusApi
     {
         return $this->focus()->exists();
     }
+
+    /**
+     * Makes a agent focus of the record through AgentFocus::create.
+     */
+    public function createAgentFocus(): AgentFocus
+    {
+        return AgentFocus::create($this->getKey());
+    }
+
+    /**
+     * Deletes the record's agent focus; refused when it has none.
+     */
+    public function deleteAgentFocus(): void
+    {
+        $this->focus()->firstOrFail()->delete();
+    }
 }
