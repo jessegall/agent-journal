@@ -56,7 +56,7 @@ use Domain\Chat\Support\Docking\RestartDockableProvider;
 use Domain\Chat\Support\Docking\RunDockableProvider;
 use Domain\Chat\Support\Marks\ChatMarkRegistry;
 use Domain\Chat\Support\RunPresentationCodec;
-use Domain\Chat\Support\ViewerChats;
+use Domain\Chat\Support\ViewerChatReader;
 use Domain\Chat\Support\Wire\CardEncoder;
 use Domain\Chat\Support\Wire\DockNodeTypeWriter;
 use Domain\Chat\Support\Wire\ElementMap;
@@ -75,7 +75,7 @@ final class ChatServiceProvider extends ServiceProvider
     {
         $this->registerDocking();
         $this->app->bind(ProblemHandoff::class, ChatProblemHandoff::class);
-        $this->app->scoped(ViewerChats::class, self::viewerChats(...));
+        $this->app->scoped(ViewerChatReader::class, self::viewerChatReader(...));
         $this->app->bind(DepartingInboxSource::class, ChatDepartureService::class);
     }
 
@@ -161,10 +161,10 @@ final class ChatServiceProvider extends ServiceProvider
     /**
      * The viewer's chats, built with their scoped readers in the request's resolver context.
      */
-    private static function viewerChats(Container $app): ViewerChats
+    private static function viewerChatReader(Container $app): ViewerChatReader
     {
         $context = $app->make(ResolverContextStack::class)->current();
 
-        return ViewerChats::within($context);
+        return ViewerChatReader::within($context);
     }
 }

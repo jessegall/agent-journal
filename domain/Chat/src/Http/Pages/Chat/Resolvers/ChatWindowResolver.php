@@ -23,7 +23,7 @@ use Domain\Chat\Models\Chat;
 use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\Exceptions\PrivateRecordMissing;
-use Domain\Chat\Support\ViewerChats;
+use Domain\Chat\Support\ViewerChatReader;
 use Illuminate\Container\Attributes\Scoped as ContainerScoped;
 use Spatie\LaravelData\Optional;
 
@@ -37,7 +37,7 @@ final class ChatWindowResolver extends PageDataResolver
 {
     public function __construct(
 
-        private readonly ViewerChats $chats,
+        private readonly ViewerChatReader $chats,
         private readonly ChatRequest $request,
         private readonly CurrentActor $actors,
         private readonly CurrentAuthorizer $authorizer,

@@ -24,7 +24,7 @@ use Domain\Chat\Models\ChatMessage;
 use Domain\Chat\Resolvers\ChatMessageResolver;
 use Domain\Chat\Support\AgentChatSummary;
 use Domain\Chat\Support\ChatAgentReader;
-use Domain\Chat\Support\ViewerChats;
+use Domain\Chat\Support\ViewerChatReader;
 use Domain\Questions\Contracts\QuestionSummaryReader;
 use Domain\Questions\Support\ShownQuestion;
 use Illuminate\Database\Eloquent\Builder;
@@ -66,7 +66,7 @@ final readonly class AgentList
 
         // ----------[ Dependencies ]----------
 
-        private ViewerChats $chats,
+        private ViewerChatReader $chats,
         private ChatAgentReader $agents,
         private CurrentActor $actors,
         private MessageParticipantSource $participants,

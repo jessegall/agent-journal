@@ -26,7 +26,7 @@ final readonly class DockRequestCheck
 {
     public function __construct(
 
-        private ViewerChats $chats,
+        private ViewerChatReader $chats,
         private CurrentActor $actors,
         private DockRegistry $registry,
         private Container $container,

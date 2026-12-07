@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Support;
 
 use Domain\Chat\Models\Chat;
-use Domain\Chat\Support\ViewerChats;
+use Domain\Chat\Support\ViewerChatReader;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -16,7 +16,7 @@ final readonly class ChatHome
 {
     public function __construct(
 
-        private ViewerChats $chats,
+        private ViewerChatReader $chats,
         private Redirector $redirect,
 
     ) {}

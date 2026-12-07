@@ -28,7 +28,7 @@ use PhpOption\Option;
 /**
  * The conversations the signed-in viewer is in: all of them oldest first, those of two, and the newest.
  */
-final readonly class ViewerChats
+final readonly class ViewerChatReader
 {
     /**
      * @param  ChatResolver<Collection<int, Chat>>  $joined
