@@ -29,11 +29,13 @@ use Generator;
 
 #[Scoped(ProfileDraft::class, new ProfileDraftScope())]
 
+// ----------[ Attributes ]----------
+
+#[Atomic]
+
 /**
  * Applies the settings of a profile's draft to the profile and activates the result.
  */
-
-#[Atomic]
 final readonly class ApplyProfileSettingsHandler implements CommandHandler
 {
     /**

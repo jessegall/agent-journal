@@ -24,12 +24,14 @@ use PhpOption\Option;
 
 #[Scoped(AgentSession::class, [new AgentScope('request.agentId'), new PredicateScope('newestFirst')])]
 
+// ----------[ Attributes ]----------
+
+#[Atomic]
+
 /**
  * Keeps the request on the agent's running session, or starts the agent's next session like its last one when none
  * runs; an agent that never ran, or a retired one, keeps the request as it is, and its admission closes it.
  */
-
-#[Atomic]
 final readonly class ResumeAgentHandler implements CommandHandler
 {
     /**

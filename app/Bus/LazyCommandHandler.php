@@ -42,7 +42,8 @@ final readonly class LazyCommandHandler
     }
 
     /**
-     * Builds the handler with its readers in the command's context and drives what it answers.
+     * Builds the handler with its readers in the command's context, checks the records it declares must be there,
+     * and drives what it answers.
      *
      * @param  Command<mixed>  $command
      * @param  list<object|string>  $target
@@ -54,6 +55,11 @@ final readonly class LazyCommandHandler
 
         // Resolved here, not in the bus: the frames' child commands run through the bus again.
         $frame = $this->container->make(ResultFrameFactory::class)->forHandler($handler);
+
+        // A handler whose #[When] finds no record is not run: it answers nothing, as a handler that returns nothing.
+        if (! ResolverFactory::passesChecks($this->handler, $context)) {
+            return HandlerResult::drive($frame, null);
+        }
 
         return self::answerOf(HandlerResult::drive($frame, $handler->handle($command, ...$target)));
     }

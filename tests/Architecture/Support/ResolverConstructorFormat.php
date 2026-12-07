@@ -10,6 +10,7 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\RecordCheck;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
 use App\Support\Resolver\Attributes\Scoped;
@@ -43,7 +44,9 @@ final class ResolverConstructorFormat
 
     private const string SCOPES = '// ----------[ Scopes ]----------';
 
-    private const string CLASS_DIVIDER = '// ----------[ Class ]----------';
+    private const string CHECKS = '// ----------[ Checks ]----------';
+
+    private const string ATTRIBUTES = '// ----------[ Attributes ]----------';
 
     private const string DEPENDENCIES = '// ----------[ Dependencies ]----------';
 
@@ -111,49 +114,70 @@ final class ResolverConstructorFormat
 
     /**
      * The code with the class's attributes laid out above its class: each #[Scoped] under a Scopes divider,
-     * one scope to a line and a blank line between them, then its doc comment and other attributes under a Class
-     * divider, which is left out when the class has neither.
+     * one scope to a line and a blank line between them, its checks under a Checks divider, its other attributes
+     * under an Attributes divider, and its doc comment last, straight above the class.
      */
     private static function withClassAttributes(string $code, ParsedFile $file): string
     {
         $class = self::classIn($file);
         $attributes = $class === null ? [] : self::attributesOf($class);
         $scoped = array_values(array_filter($attributes, self::isScoped(...)));
+        $checks = array_values(array_filter($attributes, self::isCheck(...)));
 
         if ($class === null) {
             return $code;
         }
 
-        if ($scoped === []) {
+        if ($scoped === [] && $checks === []) {
             return self::withoutClassDividers($code);
         }
 
-        $others = array_values(array_filter($attributes, fn (Attribute $attribute) => ! self::isScoped($attribute)));
+        $others = array_values(array_filter($attributes, self::isPlainAttribute(...)));
         $last = $class->attrGroups[count($class->attrGroups) - 1];
         $rest = substr($code, $last->getEndFilePos() + 1);
         $declaration = ltrim((string) preg_replace(self::COMMENTS_BEFORE_CLASS, '', $rest));
         $comment = self::documentOf($class, $rest);
-        $lines = [self::SCOPES, ''];
+        $lines = $scoped === [] ? [] : [self::SCOPES, ''];
 
         foreach ($scoped as $attribute) {
             $lines = [...$lines, ...self::scopedLines($file->code, $attribute), ''];
         }
 
+        $lines = [
+            ...$lines,
+            ...self::dividedLines(self::CHECKS, $file->code, $checks),
+            ...self::dividedLines(self::ATTRIBUTES, $file->code, $others),
+        ];
+
         if ($comment !== '') {
             $lines[] = $comment;
-        }
-
-        if ($comment !== '' && $others !== []) {
-            $lines[] = '';
-        }
-
-        foreach ($others as $attribute) {
-            $lines[] = '#['.self::attributeText($file->code, $attribute).']';
         }
 
         $start = self::attributesStartOf($class);
 
         return substr($code, 0, $start).implode("\n", $lines)."\n".$declaration;
+    }
+
+    /**
+     * The attributes under their divider, each on a line of its own and a blank line after the last; nothing when
+     * there is none.
+     *
+     * @param  list<Attribute>  $attributes
+     * @return list<string>
+     */
+    private static function dividedLines(string $divider, string $code, array $attributes): array
+    {
+        if ($attributes === []) {
+            return [];
+        }
+
+        $lines = [$divider, ''];
+
+        foreach ($attributes as $attribute) {
+            $lines[] = '#['.self::attributeText($code, $attribute).']';
+        }
+
+        return [...$lines, ''];
     }
 
     /**
@@ -179,7 +203,7 @@ final class ResolverConstructorFormat
      */
     private static function withoutClassDividers(string $code): string
     {
-        $dividers = [self::SCOPES."\n\n", self::CLASS_DIVIDER."\n\n"];
+        $dividers = [self::SCOPES."\n\n", self::CHECKS."\n\n", self::ATTRIBUTES."\n\n"];
         $plain = str_replace($dividers, '', $code);
 
         return $plain === $code ? $code : (string) preg_replace('/^( \*\/\n)\n(#\[)/m', '$1$2', $plain, 1);
@@ -199,6 +223,16 @@ final class ResolverConstructorFormat
     private static function isScoped(Attribute $attribute): bool
     {
         return $attribute->name->toString() === Scoped::class;
+    }
+
+    private static function isCheck(Attribute $attribute): bool
+    {
+        return is_subclass_of($attribute->name->toString(), RecordCheck::class);
+    }
+
+    private static function isPlainAttribute(Attribute $attribute): bool
+    {
+        return ! self::isScoped($attribute) && ! self::isCheck($attribute);
     }
 
     /**

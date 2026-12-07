@@ -26,11 +26,13 @@ use PhpOption\Option;
 
 #[Scoped(HostMachineFolder::class, [new LinkedKeyDigestScope('attemptId')])]
 
+// ----------[ Attributes ]----------
+
+#[Atomic]
+
 /**
  * Confirms the folder an export attempt reported, so the updater can check and bind it.
  */
-
-#[Atomic]
 final readonly class ConfirmProjectExportAttemptHandler implements CommandHandler
 {
     /**

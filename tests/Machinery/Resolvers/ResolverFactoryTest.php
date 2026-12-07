@@ -5,18 +5,24 @@ declare(strict_types=1);
 namespace Tests\Machinery\Resolvers;
 
 use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\Exceptions\CheckedRecordNotRead;
 use App\Support\Resolver\Exceptions\EntryValueRefused;
 use App\Support\Resolver\Exceptions\ResolverInjectionRefused;
+use App\Support\Resolver\Exceptions\ScopedModelMissing;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\Fixtures\Resolvers\AgentPick;
+use Tests\Fixtures\Resolvers\AssertedUserReader;
 use Tests\Fixtures\Resolvers\BoundUserReader;
 use Tests\Fixtures\Resolvers\EveryUserReader;
 use Tests\Fixtures\Resolvers\LoadedAgentReader;
 use Tests\Fixtures\Resolvers\MisloadedAgentReader;
 use Tests\Fixtures\Resolvers\PickedUserReader;
+use Tests\Fixtures\Resolvers\UncheckedModelReader;
 use Tests\Fixtures\Resolvers\UserPick;
+use Tests\Fixtures\Resolvers\WhenUserReader;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -44,6 +50,34 @@ final class ResolverFactoryTest extends TestCase
         $reader = ResolverFactory::build(PickedUserReader::class, $entry);
 
         $this->assertSame([$ada->id], $reader->pickedIds());
+    }
+
+    public function test_a_class_passes_its_checks_when_the_record_they_name_is_there(): void
+    {
+        $ada = $this->journal->createUser('Ada');
+        $entry = ResolverContext::of(['command' => new UserPick($ada->id)]);
+
+        $this->assertTrue(ResolverFactory::passesChecks(AssertedUserReader::class, $entry));
+        $this->assertTrue(ResolverFactory::passesChecks(WhenUserReader::class, $entry));
+    }
+
+    public function test_a_missing_record_is_refused_by_an_assert_and_only_stops_a_when(): void
+    {
+        $entry = ResolverContext::of(['command' => new UserPick(strtolower((string) Str::ulid()))]);
+
+        $this->assertFalse(ResolverFactory::passesChecks(WhenUserReader::class, $entry));
+        $this->assertThrows(
+            static fn () => ResolverFactory::passesChecks(AssertedUserReader::class, $entry),
+            ScopedModelMissing::class,
+        );
+    }
+
+    public function test_a_check_on_a_model_the_class_has_no_resolver_for_is_refused(): void
+    {
+        $this->assertThrows(
+            static fn () => ResolverFactory::passesChecks(UncheckedModelReader::class, ResolverContext::of([])),
+            CheckedRecordNotRead::class,
+        );
     }
 
     public function test_scopes_declared_on_a_parameter_replace_the_class_scopes(): void

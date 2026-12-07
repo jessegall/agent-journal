@@ -22,11 +22,13 @@ use Generator;
 
 #[Scoped(ProfileDraft::class, new ProfileDraftScope())]
 
+// ----------[ Attributes ]----------
+
+#[Atomic]
+
 /**
  * Saves the working source of a profile's script draft as a new revision.
  */
-
-#[Atomic]
 final readonly class SaveScriptRevisionHandler implements CommandHandler
 {
     /**

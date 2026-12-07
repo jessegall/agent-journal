@@ -26,11 +26,13 @@ use PhpOption\Option;
 
 #[Scoped(ScriptEditorBinding::class, new InboxScope())]
 
+// ----------[ Attributes ]----------
+
+#[Atomic]
+
 /**
  * Keeps each attached file as the sender's upload, sends the message, and gives it the uploads, in one transaction.
  */
-
-#[Atomic]
 final readonly class PostChatMessageHandler extends ChatCommandHandler
 {
     /**
