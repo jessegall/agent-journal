@@ -56,6 +56,23 @@ trait HasNumber
             ->whereIn($query->qualifyColumn('number_group_id'), $groupIds);
     }
 
+    /**
+     * The record this reference names: a number in the journal's group for its type, or an id.
+     *
+     * @param  Builder<static>  $query
+     */
+    #[Scope]
+    protected function withReference(Builder $query, int|string $reference): void
+    {
+        if (is_int($reference)) {
+            $query->numberedInJournal($reference);
+
+            return;
+        }
+
+        $query->whereKey($reference);
+    }
+
     public function assignNumber(string $groupId, int $number): void
     {
         $this->number_group_id = $groupId;

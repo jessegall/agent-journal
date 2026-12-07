@@ -27,7 +27,6 @@ use PhpOption\Option;
  * @method ReportResolver collection(string ...$ids)
  * @method ReportResolver paginator(RecordPage $page, string ...$ids)
  * @method ReportResolver published(int|string $reference)
- * @method ReportResolver forReference(int|string $reference)
  * @method ReportResolver bodyBytesFor(string $id)
  * @method ScopedRecordSelection sharedPublishedWithId(string $id)
  * @method ReportResolver isSharedPublished(string $id)
@@ -70,30 +69,6 @@ class ReportResolver extends ModelResolver
 
         if (is_int($reference)) {
             return $reports->where('number', $reference)->firstOr(ReportMissing::throwing()->numbered($reference));
-        }
-
-        return $reports->whereKey($reference)->firstOr(ReportMissing::throwing()->identified($reference));
-    }
-
-    /**
-     * The report with this number or id, locked for closing.
-     *
-     * @return ReportResolver<Report>
-     */
-    protected static function scopeForReference(int|string $reference): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readForReference($query, $reference));
-    }
-
-    /**
-     * @param  JournalBuilder<Report>  $query
-     */
-    private static function readForReference(JournalBuilder $query, int|string $reference): Report
-    {
-        $reports = $query;
-
-        if (is_int($reference)) {
-            return $reports->numberedInJournal($reference)->firstOr(ReportMissing::throwing()->numbered($reference));
         }
 
         return $reports->whereKey($reference)->firstOr(ReportMissing::throwing()->identified($reference));

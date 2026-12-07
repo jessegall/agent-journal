@@ -4,13 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\SettleDocument;
 
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Documents\Commands\Support\DocumentCommandHandler;
 use Domain\Documents\Exceptions\SettlementRefused;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Resolvers\DocumentResolver;
 use Domain\Documents\Support\RecordChangeGuard;
 use Domain\Documents\Support\RecordSettler;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(Document::class, new PredicateScope('numberedInJournal', new Bind('documentNumber')))]
 
 final readonly class SettleDocumentHandler extends DocumentCommandHandler
 {
@@ -21,7 +29,7 @@ final readonly class SettleDocumentHandler extends DocumentCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Lock, Load('currentRevision')]
         private DocumentResolver $document,
 
         // ----------[ Dependencies ]----------
@@ -33,7 +41,7 @@ final readonly class SettleDocumentHandler extends DocumentCommandHandler
 
     public function handle(SettleDocumentCommand $command): void
     {
-        $document = $this->document->forReferenceWithCurrentRevision($command->documentNumber)->resolve();
+        $document = $this->document->resolve();
         $this->assertDocumentRevision($document, $command->expectedRevision);
 
         if ($document->isBeingEdited()) {
