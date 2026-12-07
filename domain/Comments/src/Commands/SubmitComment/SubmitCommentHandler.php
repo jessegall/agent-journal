@@ -48,19 +48,36 @@ final readonly class SubmitCommentHandler extends CommentCommandHandler
 
     public function handle(SubmitCommentCommand $command): string
     {
-        $submission = new CommentSubmission($command->target, $command->position, MarkdownText::comment($command->body));
+        $submission = self::submissionOf($command);
         $submitted = $this->comment->resolve();
 
         if ($submitted->isDefined()) {
-            $comment = $submitted->get();
-            $comment->assertSameSubmission($submission);
-
-            return $comment->id;
+            return self::repeatedId($submitted, $submission);
         }
 
         $target = $this->commentable($command);
         $comment = Comment::create($target, $command->actor(), $submission, $command->submissionKey);
         $this->anchor($comment, $target, $command);
+
+        return $comment->id;
+    }
+
+    private static function submissionOf(SubmitCommentCommand $command): CommentSubmission
+    {
+        $body = MarkdownText::comment($command->body);
+
+        return new CommentSubmission($command->target, $command->position, $body);
+    }
+
+    /**
+     * The id of the comment this submission already made, refused when the same key carried another submission.
+     *
+     * @param  Option<Comment>  $submitted
+     */
+    private static function repeatedId(Option $submitted, CommentSubmission $submission): string
+    {
+        $comment = $submitted->get();
+        $comment->assertSameSubmission($submission);
 
         return $comment->id;
     }

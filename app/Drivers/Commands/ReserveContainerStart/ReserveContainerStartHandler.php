@@ -33,8 +33,7 @@ final readonly class ReserveContainerStartHandler implements CommandHandler
      */
     public function handle(ReserveContainerStartCommand $command): Generator
     {
-        $sessionId = $command->sessionId;
-        $isReserved = $this->handoff->run($sessionId, $command->turnId, fn (SessionTurn $turn) => $this->reserve($turn, $command->digest));
+        $isReserved = $this->handoff->run($command->sessionId, $command->turnId, fn (SessionTurn $turn) => $this->reserve($turn, $command->digest));
 
         if (! $isReserved) {
             $this->routine->recordDecision($command, false);
@@ -42,14 +41,31 @@ final readonly class ReserveContainerStartHandler implements CommandHandler
             return false;
         }
 
-        $turn = AgentSessionResolver::one($sessionId)->resolve()->turnOf($command->turnId)->get();
-        $digest = SessionToken::digestOf($this->tokens->make($turn));
+        $turn = $this->reservedTurn($command);
+        $digest = $this->tokenDigestOf($turn);
 
         yield new ReplaceSessionTokenCommand($turn->session_id, $digest);
 
         $this->routine->recordDecision($command, true);
 
         return true;
+    }
+
+    private function reservedTurn(ReserveContainerStartCommand $command): SessionTurn
+    {
+        $session = AgentSessionResolver::one($command->sessionId)->resolve();
+
+        return $session->turnOf($command->turnId)->get();
+    }
+
+    /**
+     * The digest of a new session token made for the turn's container.
+     */
+    private function tokenDigestOf(SessionTurn $turn): string
+    {
+        $token = $this->tokens->make($turn);
+
+        return SessionToken::digestOf($token);
     }
 
     private function reserve(SessionTurn $turn, string $digest): bool

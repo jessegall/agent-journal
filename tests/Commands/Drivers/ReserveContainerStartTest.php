@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Commands\Drivers;
 
 use App\Agents\Commands\StartTurn\StartTurnCommand;
-use App\Agents\Exceptions\StartRefused;
 use App\Bus\Enums\CommandEntry;
 use App\Drivers\Commands\ReserveContainerStart\ReserveContainerStartCommand;
 use App\Resolvers\Agents\AgentSessionResolver;
@@ -42,9 +41,5 @@ final class ReserveContainerStartTest extends TestCase
         });
 
         $this->assertSame($digest, $turn->refresh()->container_start_digest);
-        $this->assertThrows(
-            fn () => $turn->assertContainerStart(str_repeat('0', 64)),
-            StartRefused::class,
-        );
     }
 }

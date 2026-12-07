@@ -17,6 +17,7 @@ use Domain\Sequences\Events\SequenceStepReached;
 use Domain\Sequences\Exceptions\SequenceRunInvalid;
 use Domain\Sequences\Models\SequenceRun;
 use Generator;
+use PhpOption\Option;
 
 final readonly class SequenceScriptRunner
 {
@@ -31,34 +32,61 @@ final readonly class SequenceScriptRunner
     {
         while ($run->status->needsWork()) {
             $stepScripts = $run->current_step_scripts;
-
-            if ($stepScripts->isEmpty()) {
-                return;
-            }
-
-            $scripts = $stepScripts->get();
             $event = new SequenceStepReached($run->id, $run->owningActor(), $run->current_step);
 
-            if ($scripts->condition !== null && ! $this->passes($scripts->condition, $event)) {
+            if ($this->isSkipped($stepScripts, $event)) {
                 $run->advance();
 
                 continue;
             }
 
-            yield from $this->runAction($scripts, $event);
+            yield from $this->runAction($stepScripts, $event);
 
             return;
         }
     }
 
-    /** @return Generator<int, Command<mixed>, mixed, void> */
-    private function runAction(SequenceStepScriptPair $scripts, SequenceStepReached $event): Generator
+    /**
+     * Whether the step has a condition its scripts say does not hold now, so the run moves past it.
+     *
+     * @param  Option<SequenceStepScriptPair>  $stepScripts
+     */
+    private function isSkipped(Option $stepScripts, SequenceStepReached $event): bool
     {
-        if ($scripts->action === null) {
+        $condition = $stepScripts->flatMap(self::conditionOf(...));
+
+        return $condition->isDefined() && ! $this->passes($condition->get(), $event);
+    }
+
+    /**
+     * @return Option<ScriptSource>
+     */
+    private static function conditionOf(SequenceStepScriptPair $scripts): Option
+    {
+        return Option::fromValue($scripts->condition);
+    }
+
+    /**
+     * @return Option<ScriptSource>
+     */
+    private static function actionOf(SequenceStepScriptPair $scripts): Option
+    {
+        return Option::fromValue($scripts->action);
+    }
+
+    /**
+     * @param  Option<SequenceStepScriptPair>  $stepScripts
+     * @return Generator<int, Command<mixed>, mixed, void>
+     */
+    private function runAction(Option $stepScripts, SequenceStepReached $event): Generator
+    {
+        $action = $stepScripts->flatMap(self::actionOf(...));
+
+        if ($action->isEmpty()) {
             return;
         }
 
-        $script = $this->compiler->compile($scripts->action);
+        $script = $this->compiler->compile($action->get());
 
         foreach ($this->dispatches($script, $event, new ScriptTrace()) as $command) {
             if ($this->admission->admits($command::class)->isAllowed) {

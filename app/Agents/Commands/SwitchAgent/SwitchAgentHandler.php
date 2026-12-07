@@ -67,27 +67,23 @@ final readonly class SwitchAgentHandler implements CommandHandler
      */
     public function handle(SwitchAgentCommand $command): Generator
     {
-        $agent = $this->agent->resolve();
-        $agent->assertNotRetired();
-        $agentId = $agent->id;
+        $agent = $this->liveAgent();
         $options = $this->startableOptions($command);
-
         $session = $this->changeableSession($agent);
 
-        if ($session !== null && ! $session->isDeparting()
-            && $session->driver_key->equals($options->driver) && $session->account_id === $options->accountId) {
-            yield new ChangeAgentModelCommand($agentId, $session->id, $command->model);
+        if ($session !== null && self::isModelChange($session, $options)) {
+            yield new ChangeAgentModelCommand($session->agent_id, $session->id, $command->model);
 
             return;
         }
 
         if ($session !== null) {
-            $this->rememberSwitch($options->withEffort($session->effort), $session);
+            $this->rememberSwitch($options, $session);
 
             return;
         }
 
-        yield new OpenSessionCommand($agentId, $options);
+        yield new OpenSessionCommand($agent->id, $options);
     }
 
     /**
@@ -134,10 +130,35 @@ final readonly class SwitchAgentHandler implements CommandHandler
     }
 
     /**
-     * The running session is asked to stop, and what the agent switches to is remembered for when it has.
+     * The agent the command names, refused when it is retired.
+     *
+     * @throws StartRefused
      */
-    private function rememberSwitch(SessionOptions $options, AgentSession $session): void
+    private function liveAgent(): Agent
     {
+        $agent = $this->agent->resolve();
+        $agent->assertNotRetired();
+
+        return $agent;
+    }
+
+    /**
+     * Whether the switch only changes the model: the session stays, on the same driver and account.
+     */
+    private static function isModelChange(AgentSession $session, SessionOptions $options): bool
+    {
+        return ! $session->isDeparting()
+            && $session->driver_key->equals($options->driver)
+            && $session->account_id === $options->accountId;
+    }
+
+    /**
+     * The running session is asked to stop, and what the agent switches to, with its effort, is remembered for when
+     * it has.
+     */
+    private function rememberSwitch(SessionOptions $chosen, AgentSession $session): void
+    {
+        $options = $chosen->withEffort($session->effort);
         $departing = $this->lockedAgentSessionResolver->one($session->id)->resolve();
 
         $switch = $departing->switch;
