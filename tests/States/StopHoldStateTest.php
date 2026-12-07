@@ -35,12 +35,13 @@ final class StopHoldStateTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->owner()->agent('Writer')->agent('Other')->sharedInbox('Owner', 'Writer');
+        $this->journal->owner()->agent('Writer')->agent('Other')->sharedInbox('Owner', 'Writer')->sharedInbox('Owner', 'Other');
     }
 
     public function test_a_users_message_in_its_agents_conversation_ends_the_hold(): void
     {
         $inbox = $this->journal->sharedInboxOf('Owner', 'Writer');
+        $elsewhere = $this->journal->sharedInboxOf('Owner', 'Other');
 
         $this->journal
             ->pushState('Writer', $this->hold())
@@ -50,7 +51,7 @@ final class StopHoldStateTest extends TestCase
                     fn (StateAssert $state) => $state->where('isReleased', false)->isLive(),
                 )
                 ->event(
-                    new MessageSent('sent-2', 'inbox-elsewhere', 1, null, $this->journal->actorCalled('Owner')),
+                    new MessageSent('sent-2', $elsewhere->id, 1, null, $this->journal->actorCalled('Owner')),
                     fn (StateAssert $state) => $state->where('isReleased', false)->isLive(),
                 )
                 ->event(

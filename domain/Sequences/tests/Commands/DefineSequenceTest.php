@@ -40,7 +40,7 @@ final class DefineSequenceTest extends TestCase
 
         Event::assertDispatched(
             SequenceDefined::class,
-            fn (SequenceDefined $event) => $event->sequenceId === $sequenceId,
+            fn (SequenceDefined $event) => $event->sequenceId === $sequenceId->id,
         );
     }
 

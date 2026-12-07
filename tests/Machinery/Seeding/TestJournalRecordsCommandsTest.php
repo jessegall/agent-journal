@@ -96,8 +96,8 @@ final class TestJournalRecordsCommandsTest extends TestCase
         $this->journal->owner()->recordCommands();
         $accountId = strtolower((string) Str::ulid());
 
-        $this->journal->runUnkeyed(new RenameAccountCommand($accountId, 'First', 1));
-        $this->journal->runUnkeyed(new RenameAccountCommand($accountId, 'Second', 1));
+        $this->journal->runUnkeyed(new RenameAccountCommand($accountId, 'First'));
+        $this->journal->runUnkeyed(new RenameAccountCommand($accountId, 'Second'));
 
         $this->journal->assertDispatchedInOrder([
             ExpectedCommand::of(RenameAccountCommand::class, ['label' => 'First']),
@@ -138,7 +138,7 @@ final class TestJournalRecordsCommandsTest extends TestCase
     public function test_a_command_its_sender_does_not_declare_fails_the_declared_assert(): void
     {
         $this->journal->owner()->recordCommands();
-        $this->journal->runUnkeyed(new RenameAccountCommand(strtolower((string) Str::ulid()), 'Writing', 1));
+        $this->journal->runUnkeyed(new RenameAccountCommand(strtolower((string) Str::ulid()), 'Writing'));
 
         $this->journal->assertDispatchedOnlyDeclared([RenameAccountCommand::class], 'the test');
         $this->assertThrows(
@@ -209,10 +209,10 @@ final class TestJournalRecordsCommandsTest extends TestCase
     public function test_a_command_with_a_short_trail_fails_the_whole_frame_assert(): void
     {
         $this->journal->owner()->recordCommands();
-        $command = new RenameAccountCommand(strtolower((string) Str::ulid()), 'Writing', 1);
-        $call = CommandCall::of($command, CommandOwner::CORE, false, null)->passedThrough(LogCommand::class);
-
         $this->journal->actAs('Owner');
+        $owner = ActorReference::of($this->journal->ownerUser());
+        $command = new RenameAccountCommand(strtolower((string) Str::ulid()), 'Writing')->withDispatcher($owner);
+        $call = CommandCall::of($command, CommandOwner::CORE, false, null)->passedThrough(LogCommand::class);
         $this->app->make(CommandEnd::class)->finish($call, fn () => null);
 
         $this->assertThrows(

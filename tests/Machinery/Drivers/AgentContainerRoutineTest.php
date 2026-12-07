@@ -7,6 +7,7 @@ namespace Tests\Machinery\Drivers;
 use App\Agents\Commands\AcceptTurnPrompt\AcceptTurnPromptCommand;
 use App\Agents\Commands\BindAgentContainer\BindAgentContainerCommand;
 use App\Agents\Commands\ClaimContainerStart\ClaimContainerStartCommand;
+use App\Agents\Commands\QueueTurn\QueueTurnCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Agents\Jobs\WatchTurn;
@@ -167,6 +168,7 @@ final class AgentContainerRoutineTest extends TestCase
     {
         $session = $this->journal->owner()->agent('Writer')->sessionOf('Writer');
         $request = TurnRequest::forSession($session, 'Continue.', []);
+        $this->journal->asOwner(new QueueTurnCommand($request));
         $this->journal->asSystem(new StartTurnCommand($request));
 
         return $request;

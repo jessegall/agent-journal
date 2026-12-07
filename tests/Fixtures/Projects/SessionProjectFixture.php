@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Projects;
 
-use App\Resolvers\Agents\AgentSessionResolver;
 use App\Projects\Commands\GiveProjectToAgent\GiveProjectToAgentCommand;
 use App\Projects\Enums\WorkspaceMode;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Models\SessionProject;
 use Tests\Support\Seeding\TestJournal;
 
@@ -18,7 +18,7 @@ final class SessionProjectFixture
         $folder = $journal->readyFolder('orchard', 'Orchard');
         $agent = $journal->agentCalled('Writer');
         $journal->asOwner(new GiveProjectToAgentCommand($folder->project_id, $agent->id, WorkspaceMode::Direct));
-        $session = $journal->openSession('Writer', 'First')->sessionCalled('First');
+        $session = $journal->startSession('Writer', 'First')->sessionCalled('First');
 
         return AgentSessionResolver::one($session->id)->resolve()->projects->sole();
     }

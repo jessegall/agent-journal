@@ -34,7 +34,7 @@ final class CloseSessionStackTest extends TestCase
 
     public function test_a_reserved_session_can_close_without_a_stack(): void
     {
-        $session = $this->journal->owner()->idleAgent('Writer')->openSession('Writer', 'First')->sessionCalled('First');
+        $session = $this->journal->owner()->idleAgent('Writer')->startSession('Writer', 'First')->sessionCalled('First');
 
         $this->journal->asSystem(new CloseSessionStackCommand($session->id));
 

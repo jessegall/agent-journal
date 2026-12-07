@@ -46,7 +46,7 @@ final class OpenSessionTest extends TestCase
         $this->journal->asOwner(new GiveProjectToAgentCommand($orchard, $agentId, WorkspaceMode::Direct));
         $this->journal->asOwner(new GiveProjectToAgentCommand($books, $agentId, WorkspaceMode::Worktree));
 
-        $this->journal->openSession('Main', 'First');
+        $this->journal->startSession('Main', 'First');
 
         $records = array_values(AgentSessionResolver::one($this->journal->sessionOf('Main')->id)->resolve()->projects->all());
         $this->assertSame(
@@ -64,15 +64,15 @@ final class OpenSessionTest extends TestCase
         $folder->remove();
         $this->expectException(ProjectFolderRefused::class);
 
-        $this->journal->openSession('Main', 'First');
+        $this->journal->startSession('Main', 'First');
     }
 
     public function test_a_retired_revision_starts_no_session(): void
     {
-        $this->journal->owner()->idleAgent('Main')->openSession('Main', 'First');
+        $this->journal->owner()->idleAgent('Main')->startSession('Main', 'First');
         $this->journal->asOwner(new RevokeProfilesCommand([ProfileKey::fromString('agent')]));
         $this->expectException(StartRefused::class);
 
-        $this->journal->openSession('Main', 'Second');
+        $this->journal->startSession('Main', 'Second');
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Machinery\Drivers;
 
+use App\Agents\Commands\QueueTurn\QueueTurnCommand;
 use App\Agents\Commands\StartTurn\StartTurnCommand;
 use App\Agents\TurnStartService;
 use App\Bus\Routines\Jobs\ResumeRoutine;
@@ -84,6 +85,7 @@ final class TurnStartServiceTest extends TestCase
     {
         $session = $this->journal->owner()->agent('Writer')->sessionOf('Writer');
         $request = TurnRequest::forSession($session, 'Continue.', []);
+        $this->journal->asOwner(new QueueTurnCommand($request));
         $this->journal->asSystem(new StartTurnCommand($request));
 
         return $request;
