@@ -15,6 +15,7 @@ use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -94,6 +95,29 @@ class AgentResolver extends ModelResolver
     public static function holdingRestarts(array $ids): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->holdingRestarts($ids)->with('restarts'));
+    }
+
+    /** @return ScopedRecordSelection<Agent> */
+    public static function scriptEditorFor(string $source, string $owner): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->editingScript($source, $owner)
+            ->with('currentScriptEditorBinding'));
+    }
+
+    /** @return ScopedRecordSelection<Agent> */
+    public static function scriptEditorIn(string $inbox): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->holdingEditorInbox($inbox));
+    }
+
+    /** @return ScopedRecordSelection<Agent> */
+    public static function dueScriptEditors(CarbonImmutable $now, int $limit): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->dueScriptEditor($now)
+            ->with('currentScriptEditorBinding')
+            ->limit($limit));
     }
 
     /**

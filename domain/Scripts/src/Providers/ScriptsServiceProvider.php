@@ -60,6 +60,7 @@ final class ScriptsServiceProvider extends ServiceProvider
 
     private function registerRuntime(): void
     {
+        $this->registerEditorRelations();
         $this->app->bind(ScriptMomentRunner::class, static fn (Container $app) => $app->make(DomainServiceSelection::class)
             ->choose(ScriptsDomain::class, ScriptMomentExecution::class, NoScriptMomentRunner::class));
 
@@ -78,7 +79,6 @@ final class ScriptsServiceProvider extends ServiceProvider
         ScriptDefinitionsBootstrapper $definitions,
     ): void {
         $classes->exposeCoreClasses();
-        $this->registerEditorRelations();
         $grants->allowAccesses('idle script editor', AgentPolicy::class, AgentPolicy::AGENT_ACCESSES);
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
         $objects->register(WorkspaceScriptObject::class);
@@ -97,6 +97,11 @@ final class ScriptsServiceProvider extends ServiceProvider
             'scriptEditorBindings',
             static fn (Agent $agent) => $agent->hasMany(ScriptEditorBinding::class, 'actor_id')
                 ->acrossActors()->where('actor_type', Agent::storedType()),
+        );
+
+        Agent::resolveRelationUsing(
+            'currentScriptEditorBinding',
+            static fn (Agent $agent) => $agent->scriptEditorBindings()->one()->current(),
         );
     }
 

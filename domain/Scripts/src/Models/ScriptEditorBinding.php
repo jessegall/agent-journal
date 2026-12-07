@@ -12,7 +12,6 @@ use App\Inboxes\Models\Inbox;
 use App\Mcp\Concerns\Linkable;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Eloquent\BelongsToOneActor;
-use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Scripts\Events\ScriptEditorBindingChanged;
@@ -37,7 +36,7 @@ use PhpOption\Option;
  * @property int|null $save_version
  * @property string|null $save_message_id
  */
-final class ScriptEditorBinding extends JournalModel implements RootModel
+final class ScriptEditorBinding extends JournalModel
 {
     use BelongsToOneActor;
     use Linkable;
@@ -60,17 +59,19 @@ final class ScriptEditorBinding extends JournalModel implements RootModel
     public static function create(
         string $sourceKey,
         ActorReference $owner,
-        ActorReference $editor,
+        Agent $editor,
         string $inbox,
         CarbonImmutable $now,
     ): self {
         $binding = new self();
         $binding->source_key = $sourceKey;
         $binding->owner_id = $owner->id;
-        $binding->belongTo($editor);
+        $binding->belongTo(ActorReference::of($editor));
         $binding->chat_id = $inbox;
-        $binding->generation = 0;
-        $binding->advanceDeadline($now);
+        $binding->generation = 1;
+        $binding->due_at = $now->addMinutes(self::IDLE_MINUTES);
+        $editor->createScriptEditorBinding($binding);
+        $binding->recordChange();
 
         return $binding;
     }
@@ -128,6 +129,11 @@ final class ScriptEditorBinding extends JournalModel implements RootModel
     private function saveChange(): void
     {
         $this->saveAndAssert();
+        $this->recordChange();
+    }
+
+    private function recordChange(): void
+    {
         $this->raise(new ScriptEditorBindingChanged($this->id, $this->source_key));
     }
 

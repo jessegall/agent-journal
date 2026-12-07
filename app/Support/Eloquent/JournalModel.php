@@ -16,6 +16,8 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use LogicException;
 use Override;
 use Spatie\LaravelData\Resource;
 
@@ -58,6 +60,21 @@ abstract class JournalModel extends Model implements EventSource, Identifiable, 
         $this->childChanges()->assertDeletedByParent($this);
 
         return parent::delete();
+    }
+
+    /** Saves a child through a relationship an installed domain registered on this parent. */
+    protected function createRegisteredChild(string $name, JournalModel $child): void
+    {
+        $resolve = $this->relationResolver(static::class, $name);
+        $relation = $resolve === null ? null : $resolve($this);
+
+        if (! $relation instanceof HasMany || $relation->getRelated()::class !== $child::class) {
+            throw new LogicException("{$name} is not a registered child relationship of this record.");
+        }
+
+        if ($relation->save($child) === false) {
+            throw new LogicException("The child of {$name} could not be saved.");
+        }
     }
 
     // ----------[ Predicates ]----------

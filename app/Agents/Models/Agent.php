@@ -91,6 +91,7 @@ use PhpOption\Option;
  * @property-read Collection<int, InboxMember> $inboxMemberships
  * @property-read int|null $inbox_memberships_count
  *
+ * @property-read JournalModel|null $currentScriptEditorBinding
  * @method HasMany<JournalModel, $this> scriptEditorBindings()
  *
  * @mixin \Eloquent
@@ -185,6 +186,11 @@ final class Agent extends JournalModel implements
     }
 
     // ----------[ Mutations ]----------
+
+    public function createScriptEditorBinding(JournalModel $binding): void
+    {
+        $this->createRegisteredChild('scriptEditorBindings', $binding);
+    }
 
     /**
      * The agent is deleted at the time given: it leaves every list, while its row, sessions and history stay for the
@@ -846,6 +852,31 @@ final class Agent extends JournalModel implements
     protected function withListItemRelations(Builder $query): void
     {
         $query->with(['latestSession', 'project']);
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function editingScript(Builder $query, string $source, string $owner): void
+    {
+        $query->acrossProjects()->whereHas('currentScriptEditorBinding', static fn (Builder $binding) => $binding
+            ->forSource($source)
+            ->ofOwner($owner));
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function holdingEditorInbox(Builder $query, string $inbox): void
+    {
+        $query->acrossProjects()->whereHas('scriptEditorBindings', static fn (Builder $binding) => $binding->forInbox($inbox));
+    }
+
+    /** @param Builder<self> $query */
+    #[Scope]
+    protected function dueScriptEditor(Builder $query, CarbonImmutable $now): void
+    {
+        $query->acrossProjects()->whereHas('currentScriptEditorBinding', static fn (Builder $binding) => $binding
+            ->running()
+            ->dueAt($now));
     }
 
     /** @param Builder<self> $query */

@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Checks that a child row is made and deleted only through its parent's generated relation API; a root model, and a
@@ -75,14 +76,14 @@ final class ChildChangeGuard
 
         $callSite = $this->callSiteOf($child);
 
-        if ($callSite->filter(self::isGenerated(...))->isEmpty()) {
+        if ($callSite->filter(self::isParentApi(...))->isEmpty()) {
             throw ChildChangedOutsideParent::by($callSite, $child, $change);
         }
     }
 
-    private static function isGenerated(string $file): bool
+    private static function isParentApi(string $file): bool
     {
-        return str_contains($file, self::GENERATED);
+        return $file === JournalModel::class || str_contains($file, self::GENERATED);
     }
 
     /**
@@ -96,6 +97,10 @@ final class ChildChangeGuard
         $previous = [];
 
         foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, self::DEPTH) as $call) {
+            if (($call['class'] ?? null) === JournalModel::class && $call['function'] === 'createRegisteredChild') {
+                return Some::create(JournalModel::class);
+            }
+
             $isCaller = isset($call['class']) && ! $this->isPassedOver($call['class'], $child);
 
             if ($isCaller) {
