@@ -60,16 +60,29 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
         $claimed = $this->operation->one($command->operationId)->resolve();
         $configuration = $this->configuration->ofId($claimed->share_gateway_configuration_id)->locked()->one()->resolve();
 
-        $version = $command->endpointVersion;
-        $endpoint = $configuration->endpointOf($version, $command->runId)->firstOr(
-            static fn () => throw GatewayLeaseRefused::forEndpoint($configuration->id, $version),
-        );
+        $endpoint = self::startedEndpoint($configuration, $command);
 
         $opens = $claimed->type === GatewayOperationType::Open;
         $shares = $this->shares($opens, $configuration);
         $operation = $this->operation->ofId($command->operationId)->locked()->one()->resolve();
 
         $this->applyOutcome($command, $operation, $endpoint, $configuration, $shares, $opens);
+    }
+
+    /**
+     * The endpoint of the command's version that its run started.
+     *
+     * @throws GatewayLeaseRefused when the run started no such endpoint
+     */
+    private static function startedEndpoint(
+        ShareGatewayConfiguration $configuration,
+        RecordGatewayOutcomeCommand $command,
+    ): ShareGatewayEndpoint {
+        $version = $command->endpointVersion;
+
+        return $configuration->endpointOf($version, $command->runId)->firstOr(
+            static fn () => throw GatewayLeaseRefused::forEndpoint($configuration->id, $version),
+        );
     }
 
     /**

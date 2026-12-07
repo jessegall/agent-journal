@@ -8,6 +8,8 @@ use App\Bus\Contracts\CommandHandler;
 use App\Support\Eloquent\Exceptions\HandlerStartedQuery;
 use App\Support\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
+use PhpOption\None;
+use PhpOption\Option;
 
 /**
  * Refuses a command handler that starts a query on a model itself (Model::query() or a static call such as
@@ -37,19 +39,40 @@ final readonly class HandlerQueryGuard
         }
 
         $calls = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, self::DEPTH);
+        $caller = self::queryCallerOf($calls);
 
+        self::assertAllowed($caller, $model);
+    }
+
+    /**
+     * The class that started the query: the caller of the first call that starts one; none when no call did, or PHP
+     * made it.
+     *
+     * @param  list<array<string, mixed>>  $calls
+     * @return Option<class-string>
+     */
+    private static function queryCallerOf(array $calls): Option
+    {
         foreach ($calls as $position => $call) {
-            if (! self::startsQuery($call)) {
-                continue;
+            if (self::startsQuery($call)) {
+                return Option::fromArraysValue($calls[$position + 1] ?? [], 'class');
             }
+        }
 
-            $caller = $calls[$position + 1]['class'] ?? null;
+        return None::create();
+    }
 
-            if ($caller !== null && self::refuses($caller)) {
-                throw HandlerStartedQuery::on($caller, $model::class);
-            }
+    /**
+     * @param  Option<class-string>  $caller
+     *
+     * @throws HandlerStartedQuery when a class that may start no query started this one
+     */
+    private static function assertAllowed(Option $caller, Model $model): void
+    {
+        $refused = $caller->filter(self::refuses(...));
 
-            return;
+        if ($refused->isDefined()) {
+            throw HandlerStartedQuery::on($refused->get(), $model::class);
         }
     }
 
