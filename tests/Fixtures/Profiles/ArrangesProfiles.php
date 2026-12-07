@@ -12,11 +12,13 @@ use Domain\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
 use Domain\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
 use Domain\Profiles\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
+use Domain\Profiles\Events\ProfileRevisionRevoked;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileDraft;
 use App\Profiles\ProfileKey;
 use App\Profiles\ProfileProposal;
 use App\Profiles\Dtos\DraftExpectation;
+use App\Sessions\Contracts\SessionRevisionRevoked;
 use App\Skills\Enums\SkillAccess;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Resolvers\ProfileResolver;
@@ -53,6 +55,11 @@ trait ArrangesProfiles
     public function retireProfile(ProfileKey $key): void
     {
         $this->asOwner(new RevokeProfilesCommand([$key]));
+    }
+
+    public function revokedProfileRevision(ProfileKey $key, int $revision, string $reference): SessionRevisionRevoked
+    {
+        return new ProfileRevisionRevoked($key, $revision, $reference);
     }
 
     /** @return list<string> */

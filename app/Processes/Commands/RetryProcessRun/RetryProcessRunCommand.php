@@ -7,7 +7,7 @@ namespace App\Processes\Commands\RetryProcessRun;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Processes\Data\ProcessRefusalData;
-use App\Processes\Policies\ProcessPolicy;
+use App\Processes\Policies\ProcessRunPolicy;
 use App\Processes\ProcessCommand;
 
 /**
@@ -16,7 +16,7 @@ use App\Processes\ProcessCommand;
  *
  * @extends ProcessCommand<string|ProcessRefusalData>
  */
-#[Authorize(ProcessPolicy::class, AccessType::Execute)]
+#[Authorize(ProcessRunPolicy::class, AccessType::Edit)]
 final readonly class RetryProcessRunCommand extends ProcessCommand
 {
     public function __construct(public string $runId, public string $line, public string $requestKey) {}

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Accounts\Listeners;
+namespace Domain\Profiles\Listeners;
 
-use App\Accounts\Events\ProfileRevisionRevoked;
+use Domain\Profiles\Events\ProfileRevisionRevoked;
 use App\Bus\Contracts\Events\Listener;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommandDispatcher;

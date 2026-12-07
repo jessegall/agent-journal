@@ -7,7 +7,7 @@ namespace Domain\Profiles\Models;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\ProfileSettingsData;
 use Domain\Profiles\Dtos\DraftReplacement;
-use App\Profiles\Events\ProfileDraftChanged;
+use Domain\Profiles\Events\ProfileDraftChanged;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\Concerns\Api\ProfileDraftRelationApi;
 use App\Profiles\ProfileKey;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 use App\Actors\ActorReference;
 use App\Skills\Enums\ReadEvidence;
 use App\Skills\Enums\SkillAccess;
-use App\Skills\Events\ProfileSkillAccessChanged;
+use Domain\Profiles\Events\ProfileSkillAccessChanged;
 use App\Skills\Events\SkillDisabled;
 use App\Skills\Events\SkillEnabled;
 use App\Skills\Events\SkillGenerationRetired;

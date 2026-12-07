@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Accounts\Events;
+namespace Domain\Profiles\Events;
 
 use App\Bus\Results\DefersUntilCommit;
 
 /**
  * A profile was retired.
  */
-final readonly class ProfileRetired implements AccountEvent
+final readonly class ProfileRetired implements ProfileEvent
 {
     use DefersUntilCommit;
 

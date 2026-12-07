@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Models;
 
-use App\Accounts\Events\ProfileRetired;
+use Domain\Profiles\Events\ProfileRetired;
 use App\Actors\ActorReference;
 use App\Actors\Enums\ActorAbility;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\ProfileBase;
-use App\Profiles\Events\ProfileActivated;
-use App\Profiles\Events\ProfileRevisionUsed;
+use Domain\Profiles\Events\ProfileActivated;
+use Domain\Profiles\Events\ProfileRevisionUsed;
 use App\Profiles\Exceptions\ProfileMissing;
 use Domain\Profiles\Models\Concerns\Api\ProfileRelationApi;
 use Domain\Profiles\Policies\ProfilePolicy;

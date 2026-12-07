@@ -8,7 +8,7 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillAccess;
-use App\Skills\Events\ProfileSkillAccessChanged;
+use Domain\Profiles\Events\ProfileSkillAccessChanged;
 use App\Skills\Resources\ProfileSkillResource;
 use App\Support\Eloquent\HasActorColumns;
 use App\Support\Eloquent\JournalModel;

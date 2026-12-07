@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Database\Seeders;
+namespace Domain\Profiles\Support;
 
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
@@ -12,7 +12,7 @@ use Illuminate\Database\Seeder;
 /**
  * Installs the built-in profiles every agent starts on; installing them again adds no revision.
  */
-final class ProfilesSeeder extends Seeder
+final class BuiltInProfileSeeder extends Seeder
 {
     public function run(JournalCommandDispatcher $dispatchers): void
     {

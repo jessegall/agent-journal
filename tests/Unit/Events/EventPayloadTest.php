@@ -7,6 +7,7 @@ namespace Tests\Unit\Events;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Assertions\AssertsEventPayloads;
 use Tests\TestCase;
+use Tests\Fixtures\Events\EventPayloadCatalogue;
 
 /**
  * Every published fact keeps its shape: its fields and their types, actor fields included, its delivery after the

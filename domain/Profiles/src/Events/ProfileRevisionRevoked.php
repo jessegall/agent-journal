@@ -2,16 +2,17 @@
 
 declare(strict_types=1);
 
-namespace App\Accounts\Events;
+namespace Domain\Profiles\Events;
 
 use App\Bus\Results\DefersUntilCommit;
 use App\Profiles\ProfileKey;
+use App\Sessions\Contracts\SessionRevisionRevoked;
 
 /**
  * A profile's revision was retired exactly: its sessions are refused new turns. Raised once by the retirement's own
  * row, and delivered after its transaction commits.
  */
-final readonly class ProfileRevisionRevoked implements AccountEvent
+final readonly class ProfileRevisionRevoked implements ProfileEvent, SessionRevisionRevoked
 {
     use DefersUntilCommit;
 

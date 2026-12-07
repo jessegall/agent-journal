@@ -37,11 +37,6 @@ final class ReplayRefused extends RuntimeException implements CodedRefusal, Comm
         return new self("The contract of segment {$segmentRunId}'s operation changed since it ran; run it again instead.");
     }
 
-    public static function ofAnotherActor(string $segmentRunId): self
-    {
-        return new self("Only a user, or the actor who ran segment {$segmentRunId}, may replay it.");
-    }
-
     protected function status(): int
     {
         return 409;

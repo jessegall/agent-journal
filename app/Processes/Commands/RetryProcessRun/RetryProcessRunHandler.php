@@ -13,7 +13,6 @@ use App\Processes\Data\RecordedProcessRunData;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Exceptions\RetryRefused;
 use App\Processes\Models\ProcessRun;
-use App\Processes\ProcessAdministration;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Scoped;
@@ -39,10 +38,6 @@ final readonly class RetryProcessRunHandler implements CommandHandler
 
         #[Bind]
         private ProcessRunResolver $run,
-
-        // ----------[ Dependencies ]----------
-
-        private ProcessAdministration $administration,
 
     ) {}
 
@@ -75,12 +70,6 @@ final readonly class RetryProcessRunHandler implements CommandHandler
 
     private function assertCanRetry(RetryProcessRunCommand $command, ProcessRun $lost): void
     {
-        $actor = $command->actor();
-
-        if (! $this->administration->isGrantedToCaller() && ! $lost->isByActor($actor)) {
-            throw RetryRefused::ofAnotherActor($lost->id);
-        }
-
         if ($lost->lifecycle !== LifecycleStatus::Lost) {
             throw RetryRefused::notLost($lost->id);
         }

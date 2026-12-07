@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Sessions\States;
 
 use App\Access\Dtos\AccessOperationDeclaration;
-use App\Accounts\Events\ProfileRevisionRevoked;
+use App\Sessions\Contracts\SessionRevisionRevoked;
 use App\Agents\Dtos\AgentText;
 use App\Agents\Enums\StopPreparationStatus;
 use App\Agents\Inputs\FileEditRequested;
@@ -151,7 +151,7 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
     /**
      * The revision this session started from was retired: from now on it uses no more tools.
      */
-    public function onProfileRevisionRevoked(ProfileRevisionRevoked $event): void
+    public function onSessionRevisionRevoked(SessionRevisionRevoked $event): void
     {
         $frozen = $this->frozenPolicy();
 

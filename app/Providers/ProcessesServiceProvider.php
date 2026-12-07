@@ -19,6 +19,8 @@ use App\Processes\Contracts\ShellCommandParser as ShellCommandParserContract;
 use App\Processes\ForegroundDeadline;
 use App\Processes\OutputRecorder;
 use App\Processes\Policies\ProcessPolicy;
+use App\Processes\Policies\ProcessRunPolicy;
+use App\Processes\Policies\SegmentRunPolicy;
 use App\Processes\ProgramClassifier;
 use App\Processes\Queries\RunNotificationTargetQuery;
 use App\Processes\ReceiptPublisher;
@@ -126,6 +128,9 @@ final class ProcessesServiceProvider extends ServiceProvider
                 AccessType::VerifyRestoredOutput,
             ],
         ));
+
+        $policies->register('Core', new PolicyDefinition(ProcessRunPolicy::class, [AccessType::Edit]));
+        $policies->register('Core', new PolicyDefinition(SegmentRunPolicy::class, [AccessType::Test]));
 
         $entries->allowAccesses(WatchedRunReport::ENTRY, ProcessPolicy::class, ProcessPolicy::RUN_ACCESSES);
     }

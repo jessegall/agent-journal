@@ -81,4 +81,3 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Profiles', 'jo
         Route::post('{placement}/remove', RemoveScriptEditorChatController::class)
             ->whereUlid('placement')->name('remove');
     });
-

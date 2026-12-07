@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Models;
 
-use App\Accounts\Events\ProfileRevisionRevoked;
+use Domain\Profiles\Events\ProfileRevisionRevoked;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ProfileRevisionRetirementResource;

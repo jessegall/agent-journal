@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Events;
+namespace Tests\Fixtures\Events;
 
-use App\Accounts\Events\ProfileRevisionRevoked;
+use Domain\Profiles\Events\ProfileRevisionRevoked;
 use App\Actors\Contracts\ActorIdentity;
 use App\Agents\Events\ContextStarted;
 use App\Agents\Events\StateTypesRequested;
