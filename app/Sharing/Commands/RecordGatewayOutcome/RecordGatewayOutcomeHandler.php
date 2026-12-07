@@ -7,7 +7,6 @@ namespace App\Sharing\Commands\RecordGatewayOutcome;
 use App\Actors\ActorReference;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Resolvers\Sharing\ShareGatewayOperationResolver;
-use App\Resolvers\Sharing\ShareResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Concerns\RefusesStaleGatewayRuns;
 use App\Sharing\Enums\GatewayEndpointStatus;
@@ -21,8 +20,7 @@ use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayEndpoint;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Sharing\Models\ShareInstallation;
-use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Bind;
 
 /**
  * Records a gateway outcome under the locks of the installation, configuration, endpoint, shares and operation, once
@@ -34,37 +32,29 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
     use RefusesStaleGatewayRuns;
 
     /**
-     * @param  ShareResolver<Share>  $lockedShareResolver
+     * @param  ShareGatewayOperationResolver<ShareGatewayOperation>  $operation
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
+        #[Bind]
         private ShareGatewayOperationResolver $operation,
-
-        #[Resolver]
-        private ShareResolver $shareResolver,
-
-        #[Lock]
-        private ShareResolver $lockedShareResolver,
-
-        #[Resolver]
-        private ShareGatewayConfigurationResolver $configuration,
 
     ) {}
 
     public function handle(RecordGatewayOutcomeCommand $command): void
     {
         $this->assertCurrentGatewayRun(ShareInstallation::create(), $command->runId);
-        $claimed = $this->operation->one($command->operationId)->resolve();
-        $configuration = $this->configuration->ofId($claimed->share_gateway_configuration_id)->locked()->one()->resolve();
+        $claimed = $this->operation->resolve();
+        $configurationId = $claimed->share_gateway_configuration_id;
+        $configuration = ShareGatewayConfigurationResolver::locking()->one($configurationId)->resolve();
 
         $endpoint = self::startedEndpoint($configuration, $command);
 
         $opens = $claimed->type === GatewayOperationType::Open;
-        $shares = $this->shares($opens, $configuration);
-        $operation = $this->operation->ofId($command->operationId)->locked()->one()->resolve();
+        $shares = self::shares($opens, $configuration);
+        $operation = $configuration->shareGatewayOperations()->findOrFail($command->operationId);
 
         $this->applyOutcome($command, $operation, $endpoint, $configuration, $shares, $opens);
     }
@@ -88,7 +78,7 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
     /**
      * @param  list<Share>  $shares
      */
-    private function opened(
+    private static function opened(
         ShareGatewayEndpoint $endpoint,
         ShareGatewayConfiguration $configuration,
         array $shares,
@@ -100,7 +90,7 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
             $share->createShareAudit(ShareAuditType::Activated, ActorReference::system(), null);
         }
 
-        if (! $this->shareResolver->hasAnyLiveOn($configuration->id)->resolve()) {
+        if (! $configuration->liveShares()->exists()) {
             ShareGatewayOperation::create($configuration, GatewayOperationType::Close);
         }
     }
@@ -128,13 +118,13 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
     /**
      * @return list<Share>
      */
-    private function shares(bool $opens, ShareGatewayConfiguration $configuration): array
+    private static function shares(bool $opens, ShareGatewayConfiguration $configuration): array
     {
         if (! $opens) {
             return [];
         }
 
-        return $this->lockedShareResolver->awaitingGatewayServedBy($configuration->id)->resolve();
+        return array_values($configuration->sharesAwaitingGateway()->get()->all());
     }
 
     /** @param list<Share> $shares */
@@ -167,7 +157,7 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
         }
 
         if ($command->outcome === GatewayOutcome::Succeeded) {
-            $this->opened($endpoint, $configuration, $shares);
+            self::opened($endpoint, $configuration, $shares);
 
             return;
         }

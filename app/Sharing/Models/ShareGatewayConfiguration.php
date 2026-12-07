@@ -309,6 +309,29 @@ final class ShareGatewayConfiguration extends JournalModel implements RootModel
     }
 
     /**
+     * The shares this gateway serves that wait for it to open, oldest first, at most as many as may be live at once.
+     *
+     * @return HasMany<Share, $this>
+     */
+    public function sharesAwaitingGateway(): HasMany
+    {
+        return $this->hasMany(Share::class, 'share_gateway_configuration_id')
+            ->awaitingGateway()
+            ->oldestFirst()
+            ->limit(Share::LIVE_LIMIT);
+    }
+
+    /**
+     * The shares this gateway serves that are live now.
+     *
+     * @return HasMany<Share, $this>
+     */
+    public function liveShares(): HasMany
+    {
+        return $this->hasMany(Share::class, 'share_gateway_configuration_id')->liveNow();
+    }
+
+    /**
      * The share gateway operations of the record.
      *
      * @return HasMany<ShareGatewayOperation, $this>
