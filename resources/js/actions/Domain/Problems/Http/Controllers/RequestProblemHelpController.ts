@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Problems\Http\Controllers\RequestProblemHelpController::__invoke
-* @see domain/Problems/src/Http/Controllers/RequestProblemHelpController.php:20
+* @see domain/Problems/src/Http/Controllers/RequestProblemHelpController.php:21
 * @route '/problems/help'
 */
 const RequestProblemHelpController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ RequestProblemHelpController.definition = {
 
 /**
 * @see \Domain\Problems\Http\Controllers\RequestProblemHelpController::__invoke
-* @see domain/Problems/src/Http/Controllers/RequestProblemHelpController.php:20
+* @see domain/Problems/src/Http/Controllers/RequestProblemHelpController.php:21
 * @route '/problems/help'
 */
 RequestProblemHelpController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ RequestProblemHelpController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Problems\Http\Controllers\RequestProblemHelpController::__invoke
-* @see domain/Problems/src/Http/Controllers/RequestProblemHelpController.php:20
+* @see domain/Problems/src/Http/Controllers/RequestProblemHelpController.php:21
 * @route '/problems/help'
 */
 RequestProblemHelpController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ RequestProblemHelpController.post = (options?: RouteQueryOptions): RouteDefiniti
 
 /**
 * @see \Domain\Problems\Http\Controllers\RequestProblemHelpController::__invoke
-* @see domain/Problems/src/Http/Controllers/RequestProblemHelpController.php:20
+* @see domain/Problems/src/Http/Controllers/RequestProblemHelpController.php:21
 * @route '/problems/help'
 */
 const RequestProblemHelpControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const RequestProblemHelpControllerForm = (options?: RouteQueryOptions): RouteFor
 
 /**
 * @see \Domain\Problems\Http\Controllers\RequestProblemHelpController::__invoke
-* @see domain/Problems/src/Http/Controllers/RequestProblemHelpController.php:20
+* @see domain/Problems/src/Http/Controllers/RequestProblemHelpController.php:21
 * @route '/problems/help'
 */
 RequestProblemHelpControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

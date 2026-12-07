@@ -59,7 +59,7 @@ readonly conditionScript: string | null,
 readonly actionScript: string | null,
 };
 export type SequencesPage = {
-readonly chosen?: SequenceDetail,
+readonly selected?: SequenceDetail,
 readonly editor?: SequenceEditorSectionData,
 layout: ListPageLayoutData,
 title?: string | null,

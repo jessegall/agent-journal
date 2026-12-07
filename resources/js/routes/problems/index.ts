@@ -57,7 +57,7 @@ change.form = changeForm
 
 /**
 * @see \Domain\Problems\Http\Controllers\RequestProblemHelpController::__invoke
-* @see domain/Problems/src/Http/Controllers/RequestProblemHelpController.php:20
+* @see domain/Problems/src/Http/Controllers/RequestProblemHelpController.php:21
 * @route '/problems/help'
 */
 export const help = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -72,7 +72,7 @@ help.definition = {
 
 /**
 * @see \Domain\Problems\Http\Controllers\RequestProblemHelpController::__invoke
-* @see domain/Problems/src/Http/Controllers/RequestProblemHelpController.php:20
+* @see domain/Problems/src/Http/Controllers/RequestProblemHelpController.php:21
 * @route '/problems/help'
 */
 help.url = (options?: RouteQueryOptions) => {
@@ -81,7 +81,7 @@ help.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Problems\Http\Controllers\RequestProblemHelpController::__invoke
-* @see domain/Problems/src/Http/Controllers/RequestProblemHelpController.php:20
+* @see domain/Problems/src/Http/Controllers/RequestProblemHelpController.php:21
 * @route '/problems/help'
 */
 help.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -91,7 +91,7 @@ help.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Domain\Problems\Http\Controllers\RequestProblemHelpController::__invoke
-* @see domain/Problems/src/Http/Controllers/RequestProblemHelpController.php:20
+* @see domain/Problems/src/Http/Controllers/RequestProblemHelpController.php:21
 * @route '/problems/help'
 */
 const helpForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -101,7 +101,7 @@ const helpForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => (
 
 /**
 * @see \Domain\Problems\Http\Controllers\RequestProblemHelpController::__invoke
-* @see domain/Problems/src/Http/Controllers/RequestProblemHelpController.php:20
+* @see domain/Problems/src/Http/Controllers/RequestProblemHelpController.php:21
 * @route '/problems/help'
 */
 helpForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
