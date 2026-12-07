@@ -52,11 +52,9 @@ use App\Sessions\Contracts\AgentCallContext;
 use App\Sessions\Contracts\AgentCatalogue as AgentCatalogueContract;
 use App\Sessions\Contracts\AgentRepository as AgentRepositoryContract;
 use App\Sessions\Contracts\CurrentSession;
-use App\Sessions\Contracts\SessionPolicyReader as SessionPolicyReaderContract;
 use App\Sessions\Contracts\SessionProvenance as SessionProvenanceContract;
 use App\Sessions\Contracts\SessionTokenSource as SessionTokenSourceContract;
 use App\Sessions\Exceptions\AgentContextMissing;
-use App\Sessions\SessionPolicyReader;
 use App\Sessions\SessionProvenance;
 use App\Sessions\SessionTokenSource;
 use App\Sessions\StartEnvironment;
@@ -192,7 +190,6 @@ final class AgentsServiceProvider extends ServiceProvider
 
     private function bindSessionAdmission(): void
     {
-        $this->app->bind(SessionPolicyReaderContract::class, SessionPolicyReader::class);
         $this->app->bind(SessionProvenanceContract::class, SessionProvenance::class);
 
         $this->app->bind(StartEnvironment::class, StartEnvironment::ofCurrentProcess(...));

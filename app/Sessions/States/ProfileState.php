@@ -16,13 +16,13 @@ use App\Processes\Contracts\StopEvidence;
 use App\Processes\Contracts\StopPlanner;
 use App\Processes\Dtos\StopPreparation;
 use App\Processes\Dtos\StopPreparationRequest;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\StopCheckResolver;
 use App\Scripts\ScriptMomentExecution;
 use App\Scripts\States\ProfileScriptState;
 use App\Sessions\Commands\CertifyStopCheck\CertifyStopCheckCommand;
 use App\Sessions\Commands\OpenStopCheck\OpenStopCheckCommand;
 use App\Sessions\Contracts\SessionFact;
-use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Dtos\StopIdentity;
 use App\Sessions\Enums\StopCheckStatus;
@@ -45,6 +45,7 @@ use App\States\StartPayloads\StopHoldStart;
 use App\States\StopHoldState;
 use App\Support\Inputs\Data\HookIdentity;
 use Generator;
+use PhpOption\Option;
 
 /**
  * The bottom of every stack, the session's frozen profile: it grants tool calls and file changes by the profile's
@@ -73,7 +74,6 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
 
     public function __construct(
         SessionStart $start,
-        private readonly SessionPolicyReader $policies,
         private readonly StopEvidence $evidence,
         private readonly StopPlanner $stopPlanner,
         private readonly ScriptMomentExecution $scripts,
@@ -130,11 +130,13 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
      */
     public function onStopRequested(StopRequested $input): Generator
     {
-        if (! $this->policies->isFrozenFor($this->sessionId)) {
+        $frozen = $this->frozenPolicy();
+
+        if ($frozen->isEmpty()) {
             return;
         }
 
-        $policy = $this->policies->policyFor($this->sessionId);
+        $policy = $frozen->get();
         $preparation = $this->prepare($input->hook, $policy);
 
         if ($preparation->status === StopPreparationStatus::Preparing) {
@@ -163,11 +165,13 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
      */
     public function onProfileRevisionRevoked(ProfileRevisionRevoked $event): void
     {
-        if (! $this->policies->isFrozenFor($this->sessionId)) {
+        $frozen = $this->frozenPolicy();
+
+        if ($frozen->isEmpty()) {
             return;
         }
 
-        $policy = $this->policies->policyFor($this->sessionId);
+        $policy = $frozen->get();
 
         $isRevokedRevision = $policy->profileKey?->equals($event->key) === true;
 
@@ -200,11 +204,13 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
             return StateReplyDecision::deny(AgentText::of('core.access.revoked'));
         }
 
-        if (! $this->policies->isFrozenFor($this->sessionId)) {
+        $frozen = $this->frozenPolicy();
+
+        if ($frozen->isEmpty()) {
             return StateReplyDecision::delegate();
         }
 
-        $access = $this->policies->policyFor($this->sessionId)->access;
+        $access = $frozen->get()->access;
 
         foreach ($operations as $operation) {
             $decision = $access->decide($operation);
@@ -312,5 +318,13 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
             new MessageLine(AgentText::of('core.stop.held', ['conditions' => $failureSummary])),
             new StopHoldState(new StopHoldStart(new StackTarget($this->agentId, $this->sessionId), $attempt->id)),
         ];
+    }
+
+    /**
+     * @return Option<StartPolicy>
+     */
+    private function frozenPolicy(): Option
+    {
+        return AgentSessionResolver::one($this->sessionId)->resolve()->frozen_policy;
     }
 }

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Commands\Sessions;
 
 use App\Records\Exceptions\RecordUnavailable;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Sessions\StopCheckResolver;
 use App\Sessions\Commands\CertifyStopCheck\CertifyStopCheckCommand;
-use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Dtos\StopIdentity;
 use App\Sessions\Enums\StopCheckStatus;
 use App\Sessions\Models\StopCheck;
@@ -58,7 +58,7 @@ final class CertifyStopCheckTest extends TestCase
     private function passedCheck(string $stopId): void
     {
         $session = $this->journal->sessionCalled('Writer');
-        $policy = $this->app->make(SessionPolicyReader::class)->policyFor($session->id);
+        $policy = AgentSessionResolver::one($session->id)->resolve()->frozen_policy->get();
         StopCheck::create($this->stop($stopId), $policy);
         $check = StopCheckResolver::forStop($this->stop($stopId))->one()->resolve();
         $check->settle(StopCheckStatus::Passed, 'submission', '');

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Actors;
 
-use App\Actors\Contracts\ActorInboxQuery;
 use App\Actors\Contracts\ActorRepository;
 use App\Assignments\Contracts\AssignmentProviderRegistry;
 use App\Inboxes\Models\Inbox;
@@ -32,7 +31,6 @@ final readonly class ActorDestinationProvider implements DestinationProvider
 
         private AssignmentProviderRegistry $providers,
         private ActorRepository $actors,
-        private ActorInboxQuery $inboxes,
 
     ) {}
 
@@ -48,6 +46,6 @@ final readonly class ActorDestinationProvider implements DestinationProvider
             return AssignmentDestination::resolved($forwarding, $forwarding);
         }
 
-        return AssignmentDestination::direct($assignee, $this->actors->get($identity), $this->inboxes);
+        return AssignmentDestination::direct($assignee, $this->actors->get($identity));
     }
 }

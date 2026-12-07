@@ -10,7 +10,6 @@ use App\Profiles\ProfileKey;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Agents\AgentStackRecordResolver;
 use App\Sessions\Commands\ReserveSession\ReserveSessionCommand;
-use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Dtos\SessionOptions;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -26,7 +25,7 @@ final class ReserveSessionTest extends TestCase
         $command = $this->reservation();
         $id = $this->journal->asSystem($command)->get();
         $session = AgentSessionResolver::one($id)->resolve();
-        $policy = $this->app->make(SessionPolicyReader::class)->policyFor($id);
+        $policy = AgentSessionResolver::one($id)->resolve()->frozen_policy->get();
 
         $this->assertSame($command->agentId, $session->agent_id);
         $this->assertSame($command->options->accountId, $session->account_id);

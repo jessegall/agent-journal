@@ -9,12 +9,12 @@ use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandAdmission;
 use App\Drivers\Hooks\NativeHookObservation;
 use App\Profiles\Enums\ScriptOperandType;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Scripts\Contracts\ProfileScriptReader;
 use App\Scripts\Data\CompiledScript;
 use App\Scripts\Data\Instruction;
 use App\Scripts\Data\ScriptHandler;
 use App\Scripts\Rehearsal\ScriptTrace;
-use App\Sessions\Contracts\SessionPolicyReader;
 use App\States\Contracts\Events\Event;
 use App\States\Engine\Dtos\StepOutcome;
 use App\Support\Reflection\Contracts\ReflectorFactory;
@@ -26,7 +26,6 @@ final readonly class ScriptMomentExecution
 
     public function __construct(
         private ProfileScriptReader $scripts,
-        private SessionPolicyReader $policies,
         private ScriptCatalogue $catalogue,
         private ScriptDispatch $dispatch,
         private CommandAdmission $admission,
@@ -35,11 +34,13 @@ final readonly class ScriptMomentExecution
 
     public function compiledFor(string $sessionId): CompiledScript
     {
-        if (! $this->policies->isFrozenFor($sessionId)) {
+        $frozen = AgentSessionResolver::one($sessionId)->resolve()->frozen_policy;
+
+        if ($frozen->isEmpty()) {
             return CompiledScript::none();
         }
 
-        $policy = $this->policies->policyFor($sessionId);
+        $policy = $frozen->get();
 
         if ($policy->profileKey === null || $policy->profileRevision === null) {
             return CompiledScript::none();

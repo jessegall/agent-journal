@@ -10,8 +10,6 @@ use App\Access\Contracts\SystemEntryPolicyRegistry;
 use App\Access\Dtos\PolicyDefinition;
 use App\Access\Dtos\ReadEntitlement;
 use App\Actors\ActorDestinationProvider;
-use App\Actors\ActorInboxQuery;
-use App\Actors\Contracts\ActorInboxQuery as ActorInboxResolverContract;
 use App\Actors\Contracts\ActorTypeRegistry;
 use App\Actors\Contracts\DefaultInboxProvisioner as DefaultInboxProvisionerContract;
 use App\Actors\DefaultInboxProvisioner;
@@ -112,7 +110,6 @@ final class CommunicationServiceProvider extends ServiceProvider
     {
         $this->app->scoped(MessageParticipantSource::class);
         $this->app->scoped(DefaultInboxProvisionerContract::class, DefaultInboxProvisioner::class);
-        $this->app->scoped(ActorInboxResolverContract::class, ActorInboxQuery::class);
         $this->app->scoped(InboxRepositoryContract::class, InboxRepository::class);
         $this->app->bind(MessageReaderPolicyContract::class, MessageReaderPolicy::class);
         $this->app->scoped(ReaderWorkProfile::class);

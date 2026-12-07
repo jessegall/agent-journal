@@ -12,7 +12,6 @@ use App\Projects\Enums\WorkspaceMode;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\OpenSession\OpenSessionCommand;
-use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Models\SessionProject;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -33,7 +32,7 @@ final class OpenSessionTest extends TestCase
         $session = $this->journal->owner()->createAgent('Main')->latestSession()->sole();
         $current = $this->journal->profileCalled(ProfileKey::fromString('agent'))->currentRevision->revision;
 
-        $policy = $this->app->make(SessionPolicyReader::class)->policyFor($session->id);
+        $policy = AgentSessionResolver::one($session->id)->resolve()->frozen_policy->get();
 
         $this->assertSame(['agent', $current], [$policy->profileKey?->key, $policy->profileRevision]);
     }

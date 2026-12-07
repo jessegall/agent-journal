@@ -17,6 +17,7 @@ use App\Profiles\StartProfilePin;
 use App\Projects\Models\HostMachineFolder;
 use App\Sessions\Data\SessionProjectVersion;
 use App\Sessions\Dtos\SessionOptions;
+use App\Sessions\Dtos\StartPolicy;
 use App\Sessions\Enums\SessionStatus;
 use App\Sessions\Enums\TurnStatus;
 use App\Sessions\Events\AgentSessionEnded;
@@ -396,6 +397,16 @@ final class AgentSession extends JournalModel implements RootModel
     }
 
     // ----------[ Accessors ]----------
+
+    /**
+     * The start policy the session runs under, as its start froze it; none for a session the journal did not start.
+     *
+     * @return Attribute<Option<StartPolicy>, never>
+     */
+    protected function frozenPolicy(): Attribute
+    {
+        return Accessor::get(fn () => Option::fromValue($this->policy?->policy));
+    }
 
     /**
      * What the session runs on, for a session that follows it.

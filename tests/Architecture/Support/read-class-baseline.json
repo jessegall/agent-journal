@@ -1,5 +1,4 @@
 [
-    "App\\Actors\\ActorInboxQuery",
     "App\\Assignments\\Storage\\AssignmentQuery",
     "App\\Http\\Accounts\\CallerReceiptReader",
     "App\\Http\\Accounts\\SignInReceiptQuery",
@@ -13,7 +12,6 @@
     "App\\Processes\\Repositories\\Support\\RunOutcomeSummaryReader",
     "App\\Profiles\\Queries\\CommandPermissionQuery",
     "App\\Records\\LinkedRecordQuery",
-    "App\\Sessions\\SessionPolicyReader",
     "App\\Sharing\\Support\\ShareLinkReader",
     "App\\Sharing\\Support\\Share\\ShareScopeFinder",
     "App\\Shell\\ProjectRuleReader",

@@ -30,9 +30,9 @@ use App\Processes\OutputDiskCapacity;
 use App\Processes\RunnerCapability;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\SelectedProject;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Shell\ShellCommandClassificationResolver;
-use App\Sessions\Contracts\SessionPolicyReader;
 use App\Sessions\Data\ExecutionPolicy;
 use App\Shell\ActiveRuleSet;
 use App\Shell\Commands\OpenShellRequest\OpenShellRequestCommand;
@@ -91,7 +91,6 @@ final readonly class ShellAdmission implements ShellAdmissionContract
         private CurrentProject $currentProject,
         private ForegroundDeadline $deadline,
         private StackAccess $stack,
-        private SessionPolicyReader $sessionPolicies,
         private WorkInbox $workInbox,
 
     ) {}
@@ -491,8 +490,9 @@ final readonly class ShellAdmission implements ShellAdmissionContract
 
     private function runsInSeparateContainer(string $sessionId): bool
     {
-        return $this->sessionPolicies->isFrozenFor($sessionId)
-            && $this->sessionPolicies->policyFor($sessionId)->runsInSeparateContainer();
+        $frozen = AgentSessionResolver::one($sessionId)->resolve()->frozen_policy;
+
+        return $frozen->isDefined() && $frozen->get()->runsInSeparateContainer();
     }
 
     private function refusal(
