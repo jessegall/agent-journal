@@ -483,6 +483,16 @@ final class Agent extends JournalModel implements
         return $this->hasOne(AgentSession::class)->latestOfMany(['created_at', 'id']);
     }
 
+    /**
+     * The agent's sessions that are running.
+     *
+     * @return HasMany<AgentSession, $this>
+     */
+    public function runningSessions(): HasMany
+    {
+        return $this->hasMany(AgentSession::class)->running();
+    }
+
     // ----------[ Asserts ]----------
 
     /**

@@ -122,7 +122,6 @@
     "app/Profiles/BuiltInAuthorizationCatalogue.php for": 1,
     "app/Profiles/Commands/ApplyProfileProposal/ApplyProfileProposalHandler.php handle": 1,
     "app/Profiles/Commands/SaveProfileDraft/SaveProfileDraftHandler.php handle": 1,
-    "app/Profiles/Commands/StopIdleScriptEditor/StopIdleScriptEditorHandler.php handle": 1,
     "app/Profiles/Data/Flows/FlowGraphData.php fromCompiled": 1,
     "app/Profiles/Dtos/DraftExpectation.php fromOptions": 1,
     "app/Profiles/Models/ProfileRun.php create": 1,

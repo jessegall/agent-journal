@@ -20,6 +20,7 @@ trait AgentRelationApi
     use AgentScriptEditorBindingsApi;
     use AgentOpenRestartApi;
     use AgentLatestSessionApi;
+    use AgentRunningSessionsApi;
     use AgentProjectWorktreesApi;
     use AgentStopsApi;
     use AgentToolCallsApi;

@@ -7,26 +7,26 @@ namespace App\Profiles\Commands\StopIdleScriptEditor;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
-use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Agents\Scopes\LiveSessionScope;
+use App\Profiles\Models\ScriptEditorBinding;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
-use App\Support\Eloquent\JournalBuilder;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
 
 #[Atomic]
 final readonly class StopIdleScriptEditorHandler implements CommandHandler
 {
+    /**
+     * @param  ScriptEditorBindingResolver<ScriptEditorBinding>  $binding
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
+        #[Bind, Lock, Load('agent')]
         private ScriptEditorBindingResolver $binding,
-
-        #[Resolver]
-        private AgentSessionResolver $session,
 
         // ----------[ Dependencies ]----------
 
@@ -39,12 +39,7 @@ final readonly class StopIdleScriptEditorHandler implements CommandHandler
      */
     public function handle(StopIdleScriptEditorCommand $command): Generator
     {
-        $bindingId = $command->bindingId;
-
-        $binding = $this->binding->withScope(fn (JournalBuilder $query) => $query->whereKey($bindingId))
-            ->locked()
-            ->one()
-            ->resolve();
+        $binding = $this->binding->resolve();
 
         $now = $this->clock->now();
 
@@ -52,9 +47,7 @@ final readonly class StopIdleScriptEditorHandler implements CommandHandler
             return null;
         }
 
-        $live = $this->session->withScope(new LiveSessionScope($binding->agent_id))->optional()->resolve();
-
-        if ($live->isDefined()) {
+        if ($binding->agent->runningSessions()->exists()) {
             yield new StopAgentCommand($binding->agent_id);
         }
 
