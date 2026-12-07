@@ -8,8 +8,10 @@ use App\Access\AccessConfiguration;
 use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActorSetter;
+use App\Assignments\Commands\AssignRecord\AssignRecordCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandInputInvalid;
+use App\Bus\RequestKey;
 use App\Records\Models\AssignmentRecord;
 use App\Support\Assign\AssigneeIdentity;
 use Domain\Plans\Commands\CancelPlan\CancelPlanCommand;
@@ -25,7 +27,7 @@ use Domain\Plans\Tests\Fixtures\TestPlan;
 use Domain\Plans\Tests\TestCase;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
-use Tests\Support\AssignmentWriterInTransaction;
+use Illuminate\Support\Str;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
@@ -73,10 +75,9 @@ final class CancelPlanTest extends TestCase
     {
         $plan = $this->startedPlan([TaskStatus::Open, TaskStatus::Started]);
 
-        $this->app->make(AssignmentWriterInTransaction::class)->assign(
-            $plan->assignmentIdentity(),
-            new AssigneeIdentity(User::storedType(), $this->owner->id),
-        );
+        $owner = new AssigneeIdentity(User::storedType(), $this->owner->id);
+        $this->app->make(RequestKey::class)->set((string) Str::ulid());
+        $this->bus()->run(new AssignRecordCommand($plan->assignmentIdentity(), $owner));
 
         $assignments = AssignmentRecord::query()->withoutGlobalScopes()->count();
 
