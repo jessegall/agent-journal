@@ -72,15 +72,8 @@ final readonly class PathConfinement
         $this->closed->assertNotClosed($file);
         $root = $this->roots->root($file->rootFolder);
         $existing = $this->absolutePath($root, $file);
-        $missing = [];
-        clearstatcache(true, $existing);
 
-        while (! file_exists($existing) && ! is_link($existing)) {
-            array_unshift($missing, basename($existing));
-            $existing = dirname($existing);
-        }
-
-        return $this->confinedWritePath($file, $root, $existing, $missing);
+        return $this->writePathFromParent($file, $root, $existing);
     }
 
     /**
@@ -112,13 +105,7 @@ final readonly class PathConfinement
             throw FileUnreadable::at($file->label());
         }
 
-        $opened = fstat($handle);
-
-        if ($opened === false || $opened['ino'] !== $checked['ino'] || $opened['dev'] !== $checked['dev']) {
-            fclose($handle);
-
-            throw LinkLeavesRootFolder::from($file->label());
-        }
+        $this->assertOpenedIdentity($file, $handle, $checked);
 
         return $handle;
     }
@@ -274,5 +261,36 @@ final readonly class PathConfinement
         }
 
         return $checked;
+    }
+
+    /**
+     * @param  resource  $handle
+     * @param  array{ino: int, dev: int}  $checked
+     */
+    private function assertOpenedIdentity(FilePath $file, $handle, array $checked): void
+    {
+        $opened = fstat($handle);
+
+        if ($opened === false || $opened['ino'] !== $checked['ino'] || $opened['dev'] !== $checked['dev']) {
+            fclose($handle);
+
+            throw LinkLeavesRootFolder::from($file->label());
+        }
+    }
+
+    private function writePathFromParent(
+        FilePath $file,
+        #[SensitiveParameter] string $root,
+        #[SensitiveParameter] string $existing,
+    ): string {
+        $missing = [];
+        clearstatcache(true, $existing);
+
+        while (! file_exists($existing) && ! is_link($existing)) {
+            array_unshift($missing, basename($existing));
+            $existing = dirname($existing);
+        }
+
+        return $this->confinedWritePath($file, $root, $existing, $missing);
     }
 }

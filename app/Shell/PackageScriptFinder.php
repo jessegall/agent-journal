@@ -45,22 +45,15 @@ final readonly class PackageScriptFinder
             return [];
         }
 
-        $operands = array_slice($words, 1, 2);
-        $texts = array_map(fn (Word $word) => (string) $word->literal(), $operands);
-        $first = Option::fromArraysValue($texts, 0)->getOrElse('');
-
-        $name = match (true) {
-            in_array($first, ['run', 'run-script'], true) => Option::fromArraysValue($texts, 1)->getOrElse(''),
-            $first === 'test' && $tool !== 'composer' => 'test',
-            $tool === 'composer' => $first,
-            default => '',
-        };
+        $name = $this->scriptName($tool, $words);
 
         if ($name === '') {
             return [];
         }
 
-        return $this->bodyOf($tool, $name, $this->packageFolderOf($tool, $workingFolder, $projectRoot));
+        $folder = $this->packageFolderOf($tool, $workingFolder, $projectRoot);
+
+        return $this->bodyOf($tool, $name, $folder);
     }
 
     /**
@@ -140,5 +133,20 @@ final readonly class PackageScriptFinder
         }
 
         return self::packageOf((string) file_get_contents($path))->linesOf($name);
+    }
+
+    /** @param list<Word> $words */
+    private function scriptName(string $tool, array $words): string
+    {
+        $operands = array_slice($words, 1, 2);
+        $texts = array_map(fn (Word $word) => (string) $word->literal(), $operands);
+        $first = Option::fromArraysValue($texts, 0)->getOrElse('');
+
+        return match (true) {
+            in_array($first, ['run', 'run-script'], true) => Option::fromArraysValue($texts, 1)->getOrElse(''),
+            $first === 'test' && $tool !== 'composer' => 'test',
+            $tool === 'composer' => $first,
+            default => '',
+        };
     }
 }

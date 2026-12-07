@@ -21,6 +21,28 @@ final class DraftExpectation extends Dto
      */
     public static function fromOptions(array $options): self
     {
+        $revisions = self::expectedRevisions($options);
+
+        return new self($revisions);
+    }
+
+    public function revisionOf(ProfileKey $profile): int
+    {
+        foreach ($this->revisions as $expected) {
+            if ($expected->profile->key === $profile->key) {
+                return $expected->revision;
+            }
+        }
+
+        return 0;
+    }
+
+    /**
+     * @param  list<string>  $options
+     * @return list<ExpectedDraftRevision>
+     */
+    private static function expectedRevisions(array $options): array
+    {
         $revisions = [];
 
         foreach ($options as $option) {
@@ -35,17 +57,6 @@ final class DraftExpectation extends Dto
             $revisions[$key->key] = new ExpectedDraftRevision($key, (int) $revision);
         }
 
-        return new self(array_values($revisions));
-    }
-
-    public function revisionOf(ProfileKey $profile): int
-    {
-        foreach ($this->revisions as $expected) {
-            if ($expected->profile->key === $profile->key) {
-                return $expected->revision;
-            }
-        }
-
-        return 0;
+        return array_values($revisions);
     }
 }

@@ -28,9 +28,7 @@ final class ConditionNode extends Dto
      */
     public static function read(mixed $wire, string $path): self
     {
-        if (! is_array($wire) || array_is_list($wire) && $wire !== []) {
-            throw SkillConditionInvalid::field($path, 'is not an object');
-        }
+        self::assertObject($wire, $path);
 
         $type = $wire['type'] ?? null;
         $version = $wire['version'] ?? null;
@@ -96,5 +94,13 @@ final class ConditionNode extends Dto
     public function at(string $field): string
     {
         return "{$this->path}.{$field}";
+    }
+
+    /** @phpstan-assert array<array-key, mixed> $wire */
+    private static function assertObject(mixed $wire, string $path): void
+    {
+        if (! is_array($wire) || array_is_list($wire) && $wire !== []) {
+            throw SkillConditionInvalid::field($path, 'is not an object');
+        }
     }
 }

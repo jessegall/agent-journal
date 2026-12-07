@@ -99,8 +99,7 @@ final class ProfileRun extends JournalModel implements RootModel
         }
 
         $run = new self();
-        $run->setOpening($work, $profileKey, $revision, $definitionDigest, $reference);
-        $run->sequence = (int) (clone $runs)->max('sequence') + 1;
+        $run->prepareRun($runs, $work, $profileKey, $revision, $definitionDigest, $reference);
         $run->storeFor($actor);
 
         return $run;
@@ -216,6 +215,19 @@ final class ProfileRun extends JournalModel implements RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /** @param Builder<self> $runs */
+    private function prepareRun(
+        Builder $runs,
+        WorkReference $work,
+        ProfileKey $profileKey,
+        int $revision,
+        string $definitionDigest,
+        string $reference,
+    ): void {
+        $this->setOpening($work, $profileKey, $revision, $definitionDigest, $reference);
+        $this->sequence = (int) (clone $runs)->max('sequence') + 1;
+    }
 
     private function recordedResult(string $reference): ProfileStepResult|null
     {

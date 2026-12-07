@@ -53,16 +53,12 @@ final readonly class FileWriter
             throw ExistingFileRefusal::at($label);
         }
 
-        $temporary = dirname($real).'/.'.basename($real).'.'.bin2hex(random_bytes(6)).'.tmp';
+        $temporary = $this->temporaryPath($real);
 
         try {
             $this->writeNew($temporary, $bytes, $mode, $label);
 
-            if (! @link($temporary, $real)) {
-                throw $this->writeRefusal($real, $label);
-            }
-
-            $this->syncFolderOf($real, $label);
+            $this->publishFile($temporary, $real, $label);
         } finally {
             if (file_exists($temporary)) {
                 @unlink($temporary);
@@ -195,28 +191,9 @@ final readonly class FileWriter
             return;
         }
 
-        $entries = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS),
-            RecursiveIteratorIterator::CHILD_FIRST,
-        );
+        $found = $this->removableEntries($path, $levels, $label);
 
-        $found = [];
-
-        foreach ($entries as $entry) {
-            if ($entries->getDepth() + 1 > $levels) {
-                throw FolderTooDeep::at($label, $levels);
-            }
-
-            $found[] = $entry;
-        }
-
-        foreach ($found as $entry) {
-            $isRemoved = $this->isRemoved($entry);
-
-            if (! $isRemoved) {
-                throw FileUnwritable::at($label);
-            }
-        }
+        $this->removeEntries($found, $label);
 
         if (! @rmdir($path)) {
             throw FileUnwritable::at($label);
@@ -351,5 +328,55 @@ final readonly class FileWriter
         }
 
         return FileUnwritable::at($label);
+    }
+
+    private function temporaryPath(#[SensitiveParameter] string $real): string
+    {
+        return dirname($real).'/.'.basename($real).'.'.bin2hex(random_bytes(6)).'.tmp';
+    }
+
+    private function publishFile(
+        #[SensitiveParameter] string $temporary,
+        #[SensitiveParameter] string $real,
+        string $label,
+    ): void {
+        if (! @link($temporary, $real)) {
+            throw $this->writeRefusal($real, $label);
+        }
+
+        $this->syncFolderOf($real, $label);
+    }
+
+    /** @return list<SplFileInfo> */
+    private function removableEntries(#[SensitiveParameter] string $path, int $levels, string $label): array
+    {
+        $entries = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::CHILD_FIRST,
+        );
+
+        $found = [];
+
+        foreach ($entries as $entry) {
+            if ($entries->getDepth() + 1 > $levels) {
+                throw FolderTooDeep::at($label, $levels);
+            }
+
+            $found[] = $entry;
+        }
+
+        return $found;
+    }
+
+    /** @param list<SplFileInfo> $found */
+    private function removeEntries(array $found, string $label): void
+    {
+        foreach ($found as $entry) {
+            $isRemoved = $this->isRemoved($entry);
+
+            if (! $isRemoved) {
+                throw FileUnwritable::at($label);
+            }
+        }
     }
 }

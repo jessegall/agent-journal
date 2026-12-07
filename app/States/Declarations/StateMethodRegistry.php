@@ -111,24 +111,7 @@ final class StateMethodRegistry
             return null;
         }
 
-        $takesEvent = $parameterClass !== null
-            && Reflector::factory()->is($parameterClass, Event::class);
-
-        if (Reflector::of(AgentState::class)->hasMethod($name)
-            || Reflector::of(TickableState::class)->hasMethod($name)
-            || StackMoment::tryFrom($name) !== null) {
-            if ($takesEvent && $name !== self::LISTENS_TO) {
-                throw InvalidStateMethod::for($method, 'uses a reserved state method name for an event listener.');
-            }
-
-            return null;
-        }
-
-        if (! $this->hasEventMethodName($name) && ! $takesEvent) {
-            return null;
-        }
-
-        return $this->listenerEvent($method, $parameterClass, $takesEvent);
+        return $this->eventForListener($method, $name, $parameterClass);
     }
 
     /**
@@ -347,5 +330,28 @@ final class StateMethodRegistry
         }
 
         return $event->name();
+    }
+
+    /** @return class-string<Event>|null */
+    private function eventForListener(ReflectedMethod $method, string $name, string|null $parameterClass): string|null
+    {
+        $takesEvent = $parameterClass !== null
+            && Reflector::factory()->is($parameterClass, Event::class);
+
+        if (Reflector::of(AgentState::class)->hasMethod($name)
+            || Reflector::of(TickableState::class)->hasMethod($name)
+            || StackMoment::tryFrom($name) !== null) {
+            if ($takesEvent && $name !== self::LISTENS_TO) {
+                throw InvalidStateMethod::for($method, 'uses a reserved state method name for an event listener.');
+            }
+
+            return null;
+        }
+
+        if (! $this->hasEventMethodName($name) && ! $takesEvent) {
+            return null;
+        }
+
+        return $this->listenerEvent($method, $parameterClass, $takesEvent);
     }
 }

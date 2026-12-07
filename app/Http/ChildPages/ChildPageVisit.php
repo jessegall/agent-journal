@@ -46,16 +46,7 @@ final readonly class ChildPageVisit
             return;
         }
 
-        $shownPage = $this->shownPageOf($request, $requested->shownAddress());
-        $properties = $this->propertiesFor($route, $shownPage);
-
-        if ($properties->isEmpty()) {
-            $requested->keepNamedProps();
-
-            return;
-        }
-
-        $requested->fillPlaceholderWith($properties->get());
+        $this->restrictChildProps($request, $route, $requested);
     }
 
     /**
@@ -135,5 +126,19 @@ final readonly class ChildPageVisit
         $values = $destination->originalParameters();
 
         return array_intersect_assoc($values, $shownRoute->originalParameters()) === $values;
+    }
+
+    private function restrictChildProps(Request $request, string $route, PartialReloadHeader $requested): void
+    {
+        $shownPage = $this->shownPageOf($request, $requested->shownAddress());
+        $properties = $this->propertiesFor($route, $shownPage);
+
+        if ($properties->isEmpty()) {
+            $requested->keepNamedProps();
+
+            return;
+        }
+
+        $requested->fillPlaceholderWith($properties->get());
     }
 }

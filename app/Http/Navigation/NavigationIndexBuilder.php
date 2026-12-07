@@ -37,13 +37,9 @@ final readonly class NavigationIndexBuilder
         }
 
         $dropped = $this->droppedContributions($occurrences, $contributionPaths);
-        $roots = [];
+        $ordered = $this->orderedRoots($gathered, $dropped);
 
-        foreach ($gathered as $root) {
-            array_push($roots, ...$root->withoutDropped($dropped));
-        }
-
-        return new NavigationIndex($this->rootsInOrder($roots));
+        return new NavigationIndex($ordered);
     }
 
     /**
@@ -208,5 +204,21 @@ final readonly class NavigationIndexBuilder
             $root->position(),
             $root->key(),
         ];
+    }
+
+    /**
+     * @param  list<NavigationCandidate>  $gathered
+     * @param  array<int, true>  $dropped
+     * @return list<NavigationCandidate>
+     */
+    private function orderedRoots(array $gathered, array $dropped): array
+    {
+        $roots = [];
+
+        foreach ($gathered as $root) {
+            array_push($roots, ...$root->withoutDropped($dropped));
+        }
+
+        return $this->rootsInOrder($roots);
     }
 }

@@ -44,17 +44,14 @@ final class ProblemPage extends Dto
         }
 
         try {
-            $json = (string) base64_decode(strtr($cursor, '-_', '+/'), true);
+            $base64 = strtr($cursor, '-_', '+/');
+            $json = (string) base64_decode($base64, true);
             $fields = ProblemCursorData::from(json_decode($json, true, 3, JSON_THROW_ON_ERROR));
         } catch (JsonException|CannotCreateData|TypeError $invalidCursor) {
             return self::first($list);
         }
 
-        if ($fields->list === $list && $fields->viewer === $viewer->text() && $fields->offset >= 0) {
-            return new self($list, $fields->offset);
-        }
-
-        return self::first($list);
+        return self::matchingPage($list, $fields, $viewer);
     }
 
     public function next(ActorReference $viewer): string
@@ -79,5 +76,14 @@ final class ProblemPage extends Dto
         $json = ProblemCursorData::from(['l' => $this->list, 'v' => $viewer->text(), 'o' => $offset])->toJson();
 
         return rtrim(strtr(base64_encode($json), '+/', '-_'), '=');
+    }
+
+    private static function matchingPage(string $list, ProblemCursorData $fields, ActorReference $viewer): self
+    {
+        if ($fields->list === $list && $fields->viewer === $viewer->text() && $fields->offset >= 0) {
+            return new self($list, $fields->offset);
+        }
+
+        return self::first($list);
     }
 }

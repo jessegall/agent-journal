@@ -22,23 +22,11 @@ final class ToolVersionReader extends Dto
 
     public static function forProject(string $root): self
     {
-        $versions = [];
-        $composer = self::lockOf("{$root}/composer.lock");
+        $composerVersions = self::composerVersions($root);
 
-        foreach ([
-            ...$composer->packages,
-            ...$composer->developmentPackages,
-        ] as $package) {
-            $versions["composer.lock: {$package->name}"] = ltrim($package->version, 'v');
-        }
+        $packageVersions = self::packageVersions($root);
 
-        $packageNameStart = strlen('node_modules/');
-
-        foreach (self::lockOf("{$root}/package-lock.json")->packages as $path => $package) {
-            $name = substr((string) $path, $packageNameStart);
-            $versions['package-lock.json: '.$name] = $package->version;
-        }
-
+        $versions = $composerVersions + $packageVersions;
         $goModule = self::goModuleOf("{$root}/go.mod");
 
         if ($goModule !== null) {
@@ -91,5 +79,36 @@ final class ToolVersionReader extends Dto
     public function hasInstalled(string $source, string $version): bool
     {
         return $this->names($source) && $this->versions[$source] === $version;
+    }
+
+    /** @return array<string, string> */
+    private static function composerVersions(string $root): array
+    {
+        $versions = [];
+        $composer = self::lockOf("{$root}/composer.lock");
+
+        foreach ([
+            ...$composer->packages,
+            ...$composer->developmentPackages,
+        ] as $package) {
+            $versions["composer.lock: {$package->name}"] = ltrim($package->version, 'v');
+        }
+
+        return $versions;
+    }
+
+    /** @return array<string, string> */
+    private static function packageVersions(string $root): array
+    {
+        $versions = [];
+
+        $packageNameStart = strlen('node_modules/');
+
+        foreach (self::lockOf("{$root}/package-lock.json")->packages as $path => $package) {
+            $name = substr((string) $path, $packageNameStart);
+            $versions['package-lock.json: '.$name] = $package->version;
+        }
+
+        return $versions;
     }
 }

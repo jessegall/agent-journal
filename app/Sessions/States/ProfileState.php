@@ -139,23 +139,15 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
         $policy = $frozen->get();
         $preparation = $this->prepare($input->hook, $policy);
 
-        if ($preparation->status === StopPreparationStatus::Preparing) {
-            yield new MessageLine($preparation->message);
-        }
-
-        if ($preparation->status === StopPreparationStatus::ReturnToActor) {
-            yield StateReplyDecision::deny($preparation->message);
-        }
-
-        if ($preparation->status === StopPreparationStatus::Held) {
-            yield new MessageLine($preparation->message);
-        }
-
         if ($preparation->status === StopPreparationStatus::FinalChecks) {
             foreach ($this->finalChecks($input->hook, $policy) as $reply) {
                 yield $reply;
             }
+
+            return;
         }
+
+        yield $this->stopReply($preparation);
     }
 
     // ----------[ Events ]----------
@@ -326,5 +318,14 @@ final class ProfileState extends AgentState implements BaseState, SubjectState, 
     private function frozenPolicy(): Option
     {
         return AgentSessionResolver::one($this->sessionId)->resolve()->frozen_policy;
+    }
+
+    private function stopReply(StopPreparation $preparation): MessageLine|StateReplyDecision
+    {
+        if ($preparation->status === StopPreparationStatus::ReturnToActor) {
+            return StateReplyDecision::deny($preparation->message);
+        }
+
+        return new MessageLine($preparation->message);
     }
 }

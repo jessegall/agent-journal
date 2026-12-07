@@ -46,9 +46,7 @@ final readonly class AgentStateMachine
         Closure $render,
         NativeHookObservation|null $observation = null,
     ): DriverReply {
-        if (! $input instanceof NativeHookObservation) {
-            $capabilities->assertSupports($input->methodName());
-        }
+        $this->assertSupportedHook($input, $capabilities);
 
         $identity = $this->access->hookIdentity();
 
@@ -73,5 +71,13 @@ final readonly class AgentStateMachine
             $target,
             fn () => $this->pipelines->run(ReplyHookPipeline::class, $call, DriverReply::class),
         );
+    }
+
+    private function assertSupportedHook(HookInput $input, DriverCapability $capabilities): void
+    {
+        if (! $input instanceof NativeHookObservation) {
+            $method = $input->methodName();
+            $capabilities->assertSupports($method);
+        }
     }
 }

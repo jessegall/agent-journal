@@ -77,17 +77,7 @@ final class ReporterConfiguration implements SettingsDefinition
 
         $providers = self::choicesFor(self::PROVIDERS);
         $this->provider = ChoiceSetting::make('provider', 'Provider', self::PREFERRED_PROVIDER, $providers);
-        $models = [];
-
-        foreach (self::PROVIDERS as $key => $label) {
-            $models[$key] = StringSetting::make(
-                key: "model_{$key}",
-                label: "Model on {$label}",
-                default: self::PREFERRED_MODELS[$key],
-                minimumLength: 1,
-                maximumLength: 128,
-            );
-        }
+        $models = self::modelsByProvider();
 
         $this->modelByProvider = $models;
 
@@ -116,5 +106,23 @@ final class ReporterConfiguration implements SettingsDefinition
         $keys = array_keys($labels);
 
         return array_map(Choice::make(...), $keys, $labels);
+    }
+
+    /** @return array<string, StringSetting> */
+    private static function modelsByProvider(): array
+    {
+        $models = [];
+
+        foreach (self::PROVIDERS as $key => $label) {
+            $models[$key] = StringSetting::make(
+                key: "model_{$key}",
+                label: "Model on {$label}",
+                default: self::PREFERRED_MODELS[$key],
+                minimumLength: 1,
+                maximumLength: 128,
+            );
+        }
+
+        return $models;
     }
 }

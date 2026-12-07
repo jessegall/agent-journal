@@ -8,6 +8,8 @@ use App\Actors\ActorReference;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Messages\Commands\AssignFirstReadWork\AssignFirstReadWorkCommand;
+use App\Messages\Contracts\MessageReceiver;
+use App\Messages\Contracts\MessageSender;
 use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\Message\MessageParticipantSource;
 use App\Messages\Models\Message;
@@ -50,22 +52,39 @@ final readonly class ReadMessageHandler implements CommandHandler
      */
     public function handle(ReadMessageCommand $command): Generator
     {
-        $reader = $this->participants->reader($command->actor());
+        $actor = $command->actor();
+        $reader = $this->participants->reader($actor);
         $message = $this->message->resolve();
 
-        if (! $message->inbox->hasActiveMember(ActorReference::of($reader))) {
-            throw InboxUnavailable::forActor($message->inbox_id);
+        $this->assertActiveMember($message, $reader);
+
+        if ($this->markRead($message, $reader)) {
+            yield new AssignFirstReadWorkCommand($message->id);
         }
 
+        return ShownMessage::of($message);
+    }
+
+    private function assertActiveMember(Message $message, MessageSender&MessageReceiver $reader): void
+    {
+        $reference = ActorReference::of($reader);
+
+        if (! $message->inbox->hasActiveMember($reference)) {
+            throw InboxUnavailable::forActor($message->inbox_id);
+        }
+    }
+
+    private function markRead(Message $message, MessageSender&MessageReceiver $reader): bool
+    {
         $entry = $message->readEntryOf($reader);
         $at = $this->clock->now();
 
         if ($entry->isDefined()) {
             $entry->get()->readAgain($at);
-        } elseif (MessageReadEntry::create($message, $reader, $at)) {
-            yield new AssignFirstReadWorkCommand($message->id);
+
+            return false;
         }
 
-        return ShownMessage::of($message);
+        return MessageReadEntry::create($message, $reader, $at);
     }
 }

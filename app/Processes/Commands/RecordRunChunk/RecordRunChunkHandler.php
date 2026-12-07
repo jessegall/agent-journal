@@ -54,14 +54,7 @@ final readonly class RecordRunChunkHandler implements CommandHandler
         $stored = $events->outputOffset($segment, $command->stream);
         $bytes = $this->decodeChunk($command, $processRun, $stored);
 
-        // A chunk sent again after a lost acknowledgement overlaps what is held: only its new tail is appended.
-        $tail = substr($bytes, $stored - $command->offset);
-
-        if ($tail !== '') {
-            $events->output($segment, $command->stream, $tail);
-        }
-
-        return $stored + strlen($tail);
+        return $this->appendChunkTail($events, $segment, $command, $stored, $bytes);
     }
 
     private function decodeChunk(RecordRunChunkCommand $command, ProcessRun $run, int $stored): string
@@ -77,5 +70,22 @@ final readonly class RecordRunChunkHandler implements CommandHandler
         }
 
         return $bytes;
+    }
+
+    private function appendChunkTail(
+        RunEventSink $events,
+        SegmentKey $segment,
+        RecordRunChunkCommand $command,
+        int $stored,
+        string $bytes,
+    ): int {
+        // A chunk sent again after a lost acknowledgement overlaps what is held: only its new tail is appended.
+        $tail = substr($bytes, $stored - $command->offset);
+
+        if ($tail !== '') {
+            $events->output($segment, $command->stream, $tail);
+        }
+
+        return $stored + strlen($tail);
     }
 }

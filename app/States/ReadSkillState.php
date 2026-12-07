@@ -132,18 +132,7 @@ final class ReadSkillState extends AgentState implements FinishingState, Instruc
     {
         $this->hasBeenRequested = true;
 
-        foreach ($event->skillKeys as $skillKey) {
-            $request = "{$event->requestId}:{$skillKey}";
-
-            $isKnown = $this->pendingRequests->holds($request)
-                || in_array($request, $this->fulfilledRequests, true);
-
-            if (! $isKnown) {
-                $this->pendingRequests = $this->pendingRequests->adding(
-                    new PendingSkillRead($request, $skillKey, $event->requestedAtMicroseconds),
-                );
-            }
-        }
+        $this->recordPendingReads($event->skillKeys, $event->requestId, $event->requestedAtMicroseconds);
 
         $before = $this->skillKeys;
         $this->skillKeys = $this->pendingRequests->skills();
@@ -204,5 +193,22 @@ final class ReadSkillState extends AgentState implements FinishingState, Instruc
     private function actNowText(): AgentText
     {
         return AgentText::of('core.skills.read_now', ['skills' => implode(', ', $this->skillKeys)]);
+    }
+
+    /** @param list<string> $keys */
+    private function recordPendingReads(array $keys, string $requestId, int $requestedAt): void
+    {
+        foreach ($keys as $skillKey) {
+            $request = "{$requestId}:{$skillKey}";
+
+            $isKnown = $this->pendingRequests->holds($request)
+                || in_array($request, $this->fulfilledRequests, true);
+
+            if (! $isKnown) {
+                $this->pendingRequests = $this->pendingRequests->adding(
+                    new PendingSkillRead($request, $skillKey, $requestedAt),
+                );
+            }
+        }
     }
 }

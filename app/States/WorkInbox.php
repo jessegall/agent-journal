@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\States;
 
+use App\Agents\Models\AgentStackRecord;
 use App\Resolvers\Agents\AgentStackRecordResolver;
 use App\States\Contracts\InboxWorkFrame;
 use App\States\Data\FactAddress;
@@ -40,7 +41,13 @@ final readonly class WorkInbox
 
         $record = $found->get();
 
-        $frames = array_reverse($this->restorer->restore($record->frames, $record->target)->frames());
+        return $this->inboxAddressIn($record);
+    }
+
+    private function inboxAddressIn(AgentStackRecord $record): FactAddress|null
+    {
+        $stack = $this->restorer->restore($record->frames, $record->target);
+        $frames = array_reverse($stack->frames());
         $states = array_map(fn (Frame $frame) => $frame->state, $frames);
         $inbox = array_find($states, fn (AgentState $state) => $state instanceof InboxWorkFrame);
 

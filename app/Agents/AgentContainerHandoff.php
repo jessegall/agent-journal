@@ -33,7 +33,7 @@ final readonly class AgentContainerHandoff
         $takingTurns = $session->get();
         $turn = $takingTurns->turnOf($turnId);
 
-        return $turn->isEmpty() ? false : $this->changeTurn($turn, $takingTurns, $change);
+        return $this->changeTurn($turn, $takingTurns, $change);
     }
 
     /** @return Option<AgentSession> */
@@ -50,10 +50,14 @@ final readonly class AgentContainerHandoff
      *
      * @param  Option<SessionTurn>  $turn
      * @param  Closure(SessionTurn, AgentSession): TResult  $change
-     * @return TResult
+     * @return TResult|false
      */
     private function changeTurn(Option $turn, AgentSession $session, Closure $change): mixed
     {
+        if ($turn->isEmpty()) {
+            return false;
+        }
+
         $returningTurn = $turn->get();
 
         return $change($returningTurn, $session);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Shell\Commands\SettleSample;
 
 use App\Bus\Contracts\CommandHandler;
+use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Processes\SegmentRunResolver;
 use App\Resolvers\Shell\ShellRequestResolver;
@@ -44,25 +45,17 @@ final readonly class SettleSampleHandler implements CommandHandler
     {
         $request = $this->request->resolve();
 
-        if ($request->status !== RequestStatus::CapturingSample) {
-            throw SampleRefused::notReady($request->nextStep->command);
-        }
+        $this->assertCaptureReady($request);
 
         $permit = $request->consumedSamplingPermitsNewestFirst->firstOrFail();
 
         $run = ProcessRunResolver::one($permit->process_run_id)->resolve();
 
-        if (! $run->hasEnded()) {
-            throw SampleRefused::stillRunning($run->id);
-        }
+        $this->assertRunEnded($run);
+        $this->settleEvidence($request, $run);
+        $unsampled = $this->unsampledStatuses($request, $permit);
 
-        if ($run->hasCompleteEvidence()) {
-            $request->finishSample();
-        } else {
-            $request->retrySample();
-        }
-
-        return new SampleOutcome($request->status, $run->id, $this->unsampledStatuses($request, $permit));
+        return new SampleOutcome($request->status, $run->id, $unsampled);
     }
 
     /**
@@ -82,5 +75,28 @@ final readonly class SettleSampleHandler implements CommandHandler
         }
 
         return $statuses;
+    }
+
+    private function assertCaptureReady(ShellRequest $request): void
+    {
+        if ($request->status !== RequestStatus::CapturingSample) {
+            throw SampleRefused::notReady($request->nextStep->command);
+        }
+    }
+
+    private function assertRunEnded(ProcessRun $run): void
+    {
+        if (! $run->hasEnded()) {
+            throw SampleRefused::stillRunning($run->id);
+        }
+    }
+
+    private function settleEvidence(ShellRequest $request, ProcessRun $run): void
+    {
+        if ($run->hasCompleteEvidence()) {
+            $request->finishSample();
+        } else {
+            $request->retrySample();
+        }
     }
 }

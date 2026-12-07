@@ -40,6 +40,27 @@ final readonly class SaveShellRuleHandler implements CommandHandler
      */
     public function handle(SaveShellRuleCommand $command): Generator
     {
+        $proposal = $this->proposeRule($command);
+
+        if ($proposal->status === ProposalStatus::Approved) {
+            return $this->approvedReceipt($proposal);
+        }
+
+        $approval = $this->approvalFor($proposal, $command);
+
+        return yield from Child::result($approval);
+    }
+
+    private function approvalFor(RuleProposal $proposal, SaveShellRuleCommand $command): ApproveRuleProposalCommand
+    {
+        $expected = $command->expectedActiveRevision;
+        $approval = new OwnerApproval($proposal->current_revision, $expected, [], $command->reason);
+
+        return new ApproveRuleProposalCommand($proposal->id, $approval);
+    }
+
+    private function proposeRule(SaveShellRuleCommand $command): RuleProposal
+    {
         $owner = $command->actor();
         $rule = $command->proposed->rule;
 
@@ -49,24 +70,16 @@ final readonly class SaveShellRuleHandler implements CommandHandler
 
         $this->checks->assertCanBeProposed($rule, false);
         $project = $this->projects->find();
-        $proposal = $this->proposals->open($project, $owner, $command->requestId, $command->proposed, null);
 
-        if ($proposal->status === ProposalStatus::Approved) {
-            $declaration = $proposal->revisions()->numbered($proposal->current_revision)->sole();
-
-            $approved = $declaration->ruleRevision()->firstOrFail();
-
-            return ApprovalReceipt::of($approved);
-        }
-
-        return yield from Child::result($this->approvalFor($proposal, $command));
+        return $this->proposals->open($project, $owner, $command->requestId, $command->proposed, null);
     }
 
-    private function approvalFor(RuleProposal $proposal, SaveShellRuleCommand $command): ApproveRuleProposalCommand
+    private function approvedReceipt(RuleProposal $proposal): ApprovalReceipt
     {
-        $expected = $command->expectedActiveRevision;
-        $approval = new OwnerApproval($proposal->current_revision, $expected, [], $command->reason);
+        $declaration = $proposal->revisions()->numbered($proposal->current_revision)->sole();
 
-        return new ApproveRuleProposalCommand($proposal->id, $approval);
+        $approved = $declaration->ruleRevision()->firstOrFail();
+
+        return ApprovalReceipt::of($approved);
     }
 }

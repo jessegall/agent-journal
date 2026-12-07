@@ -47,29 +47,7 @@ final class SpawnedProcess
             ...$argv,
         ];
 
-        error_clear_last();
-        pcntl_signal(SIGPIPE, SIG_DFL);
-
-        try {
-            // @phpstan-ignore argument.type (proc_open takes ['redirect', <descriptor>]; its stub does not say so)
-            $process = @proc_open($command, $descriptors, $pipes, $folder, $environment);
-        } finally {
-            pcntl_signal(SIGPIPE, SIG_IGN);
-        }
-
-        if (! is_resource($process)) {
-            $error = self::lastWarning();
-
-            if ($error === '') {
-                return "{$command[0]} could not be started";
-            }
-
-            return $error;
-        }
-
-        $status = proc_get_status($process);
-
-        return new self($process, $pipes, (int) $status['pid']);
+        return self::startCommand($command, $descriptors, $folder, $environment);
     }
 
     /**
@@ -83,59 +61,9 @@ final class SpawnedProcess
         float $seconds = self::DRAIN_SECONDS,
         StopSignalContract $stop = new StopSignal(),
     ): bool {
-        $deadline = null;
+        $streams = $this->nonblockingStreams();
 
-        $streams = array_filter([1 => $this->pipes[1] ?? null, 2 => $this->pipes[2] ?? null], is_resource(...));
-
-        foreach ($streams as $stream) {
-            stream_set_blocking($stream, false);
-        }
-
-        /**
-         * @var array<int, string> $gathered
-         */
-        $gathered = [
-            1 => '',
-            2 => '',
-        ];
-
-        while ($streams !== [] && ! $stop->isRequested()) {
-            $read = array_values($streams);
-            $write = null;
-            $except = null;
-            $ready = stream_select($read, $write, $except, 1);
-
-            if ($ready === false) {
-                break;
-            }
-
-            foreach ($streams as $descriptor => $stream) {
-                $bytes = fread($stream, 1_048_576);
-                $gathered[$descriptor] .= $bytes === false ? '' : $bytes;
-                $atLeast = $ready === 0 || feof($stream) ? 1 : self::EXCERPT_BYTE_LIMIT;
-                $gathered = self::emitted($gathered, $descriptor, $atLeast, $onOutput);
-
-                if (feof($stream)) {
-                    fclose($stream);
-                    unset($streams[$descriptor]);
-                }
-            }
-
-            $deadline ??= $this->endedDeadline($seconds);
-
-            if ($deadline !== null && $streams !== [] && microtime(true) > $deadline) {
-                array_map(fclose(...), $streams);
-                $gathered = self::emitted($gathered, 1, 1, $onOutput);
-                $gathered = self::emitted($gathered, 2, 1, $onOutput);
-
-                return false;
-            }
-        }
-
-        $gathered = self::emitted($gathered, 1, 1, $onOutput);
-        $gathered = self::emitted($gathered, 2, 1, $onOutput);
-
-        return $streams === [];
+        return $this->drainStreams($streams, $onOutput, $seconds, $stop);
     }
 
     /**
@@ -182,16 +110,12 @@ final class SpawnedProcess
         posix_kill(-$this->pid, SIGTERM);
         $deadline = microtime(true) + $graceSeconds;
 
-        while (! $this->isGroupGone() && microtime(true) < $deadline) {
-            usleep(20_000);
-        }
+        $this->waitForGroupExit($deadline);
 
         posix_kill(-$this->pid, SIGKILL);
         $deadline = microtime(true) + 1;
 
-        while (! $this->isGroupGone() && microtime(true) < $deadline) {
-            usleep(20_000);
-        }
+        $this->waitForGroupExit($deadline);
 
         return $this->isGroupGone();
     }
@@ -316,5 +240,111 @@ final class SpawnedProcess
         }
 
         return $last['message'];
+    }
+
+    /**
+     * @param  array<int, resource>  $streams
+     * @param  callable(OutputStream, string): void  $onOutput
+     */
+    private function drainStreams(array $streams, callable $onOutput, float $seconds, StopSignalContract $stop): bool
+    {
+        $deadline = null;
+
+        /**
+         * @var array<int, string> $gathered
+         */
+        $gathered = [
+            1 => '',
+            2 => '',
+        ];
+
+        while ($streams !== [] && ! $stop->isRequested()) {
+            $read = array_values($streams);
+            $write = null;
+            $except = null;
+            $ready = stream_select($read, $write, $except, 1);
+
+            if ($ready === false) {
+                break;
+            }
+
+            foreach ($streams as $descriptor => $stream) {
+                $bytes = fread($stream, 1_048_576);
+                $gathered[$descriptor] .= $bytes === false ? '' : $bytes;
+                $atLeast = $ready === 0 || feof($stream) ? 1 : self::EXCERPT_BYTE_LIMIT;
+                $gathered = self::emitted($gathered, $descriptor, $atLeast, $onOutput);
+
+                if (feof($stream)) {
+                    fclose($stream);
+                    unset($streams[$descriptor]);
+                }
+            }
+
+            $deadline ??= $this->endedDeadline($seconds);
+
+            if ($deadline !== null && $streams !== [] && microtime(true) > $deadline) {
+                array_map(fclose(...), $streams);
+                $gathered = self::emitted($gathered, 1, 1, $onOutput);
+                $gathered = self::emitted($gathered, 2, 1, $onOutput);
+
+                return false;
+            }
+        }
+
+        $gathered = self::emitted($gathered, 1, 1, $onOutput);
+        $gathered = self::emitted($gathered, 2, 1, $onOutput);
+
+        return $streams === [];
+    }
+
+    /** @return array<int, resource> */
+    private function nonblockingStreams(): array
+    {
+        $streams = array_filter([1 => $this->pipes[1] ?? null, 2 => $this->pipes[2] ?? null], is_resource(...));
+
+        foreach ($streams as $stream) {
+            stream_set_blocking($stream, false);
+        }
+
+        return $streams;
+    }
+
+    /**
+     * @param  list<string>  $command
+     * @param  array<int, array<int, string|int>>  $descriptors
+     * @param  array<string, string>  $environment
+     */
+    private static function startCommand(array $command, array $descriptors, string $folder, array $environment): self|string
+    {
+        error_clear_last();
+        pcntl_signal(SIGPIPE, SIG_DFL);
+
+        try {
+            // @phpstan-ignore argument.type (proc_open takes ['redirect', <descriptor>]; its stub does not say so)
+            $process = @proc_open($command, $descriptors, $pipes, $folder, $environment);
+        } finally {
+            pcntl_signal(SIGPIPE, SIG_IGN);
+        }
+
+        if (! is_resource($process)) {
+            $error = self::lastWarning();
+
+            if ($error === '') {
+                return "{$command[0]} could not be started";
+            }
+
+            return $error;
+        }
+
+        $status = proc_get_status($process);
+
+        return new self($process, $pipes, (int) $status['pid']);
+    }
+
+    private function waitForGroupExit(float $deadline): void
+    {
+        while (! $this->isGroupGone() && microtime(true) < $deadline) {
+            usleep(20_000);
+        }
     }
 }

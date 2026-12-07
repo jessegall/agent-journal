@@ -11,6 +11,7 @@ use Domain\Documents\Dtos\DraftTarget;
 use Domain\Documents\Exceptions\DraftConflict;
 use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Models\Document;
+use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Resolvers\DocumentResolver;
 
 /**
@@ -48,13 +49,27 @@ final readonly class DraftEditor
 
         $document = $this->document->forReferenceWithCurrentRevision($target->documentKey())->resolve();
 
-        $missing = DraftMissing::forDocument($document->number);
-        $draft = $document->draftWithToken($target->token)->getOrThrow($missing);
+        $draft = $this->readTargetDraft($document, $target);
 
         $this->assertDraftEditor($draft, $this->editors);
         $this->assertCurrentDraftVersion($draft, $target->expectedVersion);
-        $draft->saveText($newText(DraftText::of($draft)));
+        $this->applyDraftText($draft, $newText);
 
         return $draft->reference($document);
+    }
+
+    private function readTargetDraft(Document $document, DraftTarget $target): DocumentDraft
+    {
+        $missing = DraftMissing::forDocument($document->number);
+
+        return $document->draftWithToken($target->token)->getOrThrow($missing);
+    }
+
+    /** @param callable(DraftText): DraftText $newText */
+    private function applyDraftText(DocumentDraft $draft, callable $newText): void
+    {
+        $current = DraftText::of($draft);
+        $edited = $newText($current);
+        $draft->saveText($edited);
     }
 }

@@ -51,11 +51,7 @@ final class ScriptScenarioStep extends Data
             throw ProfileDraftRefused::invalidScenario();
         }
 
-        try {
-            $fields = ScriptScenarioPayload::from('{"fields":'.$this->payload.'}')->fields;
-        } catch (CannotCreateData|TypeError) {
-            throw ProfileDraftRefused::invalidScenario();
-        }
+        $fields = $this->decodedFields();
 
         $keys = array_keys($fields);
 
@@ -93,5 +89,17 @@ final class ScriptScenarioStep extends Data
     private static function responseNamed(array $responses, string $name): bool|null
     {
         return array_find($responses, fn (ScriptScenarioResponse $response) => $response->name === $name)?->isSuccessful;
+    }
+
+    /** @return array<array-key, mixed> */
+    private function decodedFields(): array
+    {
+        try {
+            $fields = ScriptScenarioPayload::from('{"fields":'.$this->payload.'}')->fields;
+        } catch (CannotCreateData|TypeError) {
+            throw ProfileDraftRefused::invalidScenario();
+        }
+
+        return $fields;
     }
 }

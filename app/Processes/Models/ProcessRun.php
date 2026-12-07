@@ -230,13 +230,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
         $eventKey = hash_hmac('sha256', $this->id.$requestKey, $appKey);
 
         if ($this->consumed_at !== null) {
-            $sameKey = hash_equals($this->consuming_key_hash, $keyDigest);
-
-            if ($sameKey && ! $this->hasContactFromItsHost()) {
-                return $eventKey;
-            }
-
-            return null;
+            return $this->canReuseEventKey($keyDigest) ? $eventKey : null;
         }
 
         $this->beginConsumption($keyDigest, $eventKey);
@@ -711,6 +705,13 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
     }
 
     // ----------[ Internals ]----------
+
+    private function canReuseEventKey(string $digest): bool
+    {
+        $sameKey = hash_equals($this->consuming_key_hash, $digest);
+
+        return $sameKey && ! $this->hasContactFromItsHost();
+    }
 
     /**
      * The responsible actor and the entitled user, when the run has them.

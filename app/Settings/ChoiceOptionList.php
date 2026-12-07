@@ -47,24 +47,7 @@ final readonly class ChoiceOptionList
             throw SettingDeclarationInvalid::badOptionCount($key, self::MOST);
         }
 
-        $optionCatalogue = [];
-
-        foreach ($options as $option) {
-            if (get_debug_type($option->optionKey) !== get_debug_type($default)) {
-                throw SettingDeclarationInvalid::mixedOptionTypes($key);
-            }
-
-            if (is_int($option->optionKey)
-                && ($option->optionKey < IntegerSetting::SMALLEST || $option->optionKey > IntegerSetting::LARGEST)) {
-                throw SettingDeclarationInvalid::badBounds($key);
-            }
-
-            if (in_array($option->optionKey, $optionCatalogue, true)) {
-                throw SettingDeclarationInvalid::optionTwice($key);
-            }
-
-            $optionCatalogue[] = $option->optionKey;
-        }
+        self::assertDistinctOptions($key, $options, $default);
 
         $checked = new self($options);
 
@@ -113,5 +96,28 @@ final readonly class ChoiceOptionList
         }
 
         return StringChoiceConstraintsData::from(['options' => $options]);
+    }
+
+    /** @param list<Choice<string|int>> $options */
+    private static function assertDistinctOptions(string $key, array $options, string|int $default): void
+    {
+        $optionCatalogue = [];
+
+        foreach ($options as $option) {
+            if (get_debug_type($option->optionKey) !== get_debug_type($default)) {
+                throw SettingDeclarationInvalid::mixedOptionTypes($key);
+            }
+
+            if (is_int($option->optionKey)
+                && ($option->optionKey < IntegerSetting::SMALLEST || $option->optionKey > IntegerSetting::LARGEST)) {
+                throw SettingDeclarationInvalid::badBounds($key);
+            }
+
+            if (in_array($option->optionKey, $optionCatalogue, true)) {
+                throw SettingDeclarationInvalid::optionTwice($key);
+            }
+
+            $optionCatalogue[] = $option->optionKey;
+        }
     }
 }

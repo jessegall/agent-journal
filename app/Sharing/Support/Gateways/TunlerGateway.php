@@ -57,19 +57,7 @@ final readonly class TunlerGateway implements ShareGateway
             return new GatewaySetupCheck([self::NOT_INSTALLED]);
         }
 
-        $problems = [];
-
-        if (! $this->files->isFolder($this->files->pathIn(RootFolder::SharingTunnels, $this->configFolder))) {
-            $problems[] = "The journal's tunler configuration folder does not exist.";
-        }
-
-        if (! $this->hasSubdomain()) {
-            $problems[] = self::NO_SUBDOMAIN;
-        }
-
-        if (! str_contains($this->run(['version']), $configuration->settings->executableVersion)) {
-            $problems[] = self::otherVersion($configuration->settings->executableVersion);
-        }
+        $problems = $this->configurationProblems($configuration);
 
         return $this->checkLogin($configuration, $problems);
     }
@@ -223,5 +211,25 @@ final readonly class TunlerGateway implements ShareGateway
         }
 
         return new GatewaySetupCheck($problems);
+    }
+
+    /** @return list<string> */
+    private function configurationProblems(GatewayConfiguration $configuration): array
+    {
+        $problems = [];
+
+        if (! $this->files->isFolder($this->files->pathIn(RootFolder::SharingTunnels, $this->configFolder))) {
+            $problems[] = "The journal's tunler configuration folder does not exist.";
+        }
+
+        if (! $this->hasSubdomain()) {
+            $problems[] = self::NO_SUBDOMAIN;
+        }
+
+        if (! str_contains($this->run(['version']), $configuration->settings->executableVersion)) {
+            $problems[] = self::otherVersion($configuration->settings->executableVersion);
+        }
+
+        return $problems;
     }
 }

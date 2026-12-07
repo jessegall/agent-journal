@@ -56,13 +56,7 @@ final class Word extends Dto
     public function literal(): string|null
     {
         if (count($this->segments) === 1) {
-            $segment = $this->segments[0];
-
-            if ($segment->type === WordSegmentType::Expansion) {
-                return null;
-            }
-
-            return $segment->text;
+            return $this->singleSegmentLiteral();
         }
 
         if ($this->hasExpansion()) {
@@ -130,5 +124,16 @@ final class Word extends Dto
     public function isArrayName(): bool
     {
         return count($this->segments) === 1 && str_ends_with($this->segments[0]->text, '=');
+    }
+
+    private function singleSegmentLiteral(): string|null
+    {
+        $segment = $this->segments[0];
+
+        if ($segment->type === WordSegmentType::Expansion) {
+            return null;
+        }
+
+        return $segment->text;
     }
 }

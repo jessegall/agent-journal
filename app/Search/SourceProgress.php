@@ -48,17 +48,9 @@ final class SourceProgress
      */
     public function keepStillMatching(SearchBatch $current): array
     {
-        $fresh = [];
         $kept = [];
 
-        foreach ($this->buffer as $held) {
-            $match = $current->currentMatch($held->identity);
-
-            if ($match !== null && $match->score === $held->score) {
-                $kept[] = $held;
-                $fresh[$held->identity->key()] = $match;
-            }
-        }
+        $fresh = $this->matchingHits($current, $kept);
 
         $this->buffer = $kept;
 
@@ -117,6 +109,31 @@ final class SourceProgress
             return true;
         }
 
+        return $this->advancePosition($outcome);
+    }
+
+    /**
+     * @param  list<BufferedHit>  $kept
+     * @return array<string, SearchResult>
+     */
+    private function matchingHits(SearchBatch $current, array &$kept): array
+    {
+        $fresh = [];
+
+        foreach ($this->buffer as $held) {
+            $match = $current->currentMatch($held->identity);
+
+            if ($match !== null && $match->score === $held->score) {
+                $kept[] = $held;
+                $fresh[$held->identity->key()] = $match;
+            }
+        }
+
+        return $fresh;
+    }
+
+    private function advancePosition(BatchOutcome $outcome): bool
+    {
         $next = $outcome->nextPosition();
         $isStalled = ! $outcome->canCarryHits() && $next !== null && $this->position?->equals($next) === true;
 

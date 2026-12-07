@@ -69,8 +69,7 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
     public function handle(UpdateChatMarkCommand $command): Generator
     {
         $change = $command->change;
-        $chat = $this->chat->resolve();
-        $mark = $chat->markOf($change->source)->getOrCall(static fn () => ActivityMark::createForChange($change));
+        $mark = $this->markFor($change);
 
         if (! $mark->show($change)) {
             return None::create();
@@ -108,5 +107,12 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
         }
 
         return $entry->isDefined();
+    }
+
+    private function markFor(MarkChange $change): ActivityMark
+    {
+        $chat = $this->chat->resolve();
+
+        return $chat->markOf($change->source)->getOrCall(static fn () => ActivityMark::createForChange($change));
     }
 }

@@ -167,11 +167,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
     public function onStopRequested(StopRequested $input): Generator
     {
         if ($input->stop->hasClosingWords() && ! $this->isClosingShared) {
-            $this->isClosingShared = true;
-
-            $stack = new StackTarget($this->agentId, $this->sessionId);
-
-            yield new DeliverClosingWordsCommand($stack, $input->stop->closingWords);
+            yield $this->prepareClosingWords($input->stop->closingWords);
         }
 
         if (! $this->isTerminalSession || $this->claimed === null) {
@@ -191,9 +187,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
 
         yield $this->continueWith($this->claimed, $offered);
 
-        $work = $this->promptFor($offered);
-
-        yield StateReplyDecision::deny(AgentText::of('core.stop.work_waiting', ['work' => $work]));
+        yield $this->denyWhileWorkWaits($offered);
     }
 
     // ----------[ Events ]----------
@@ -258,8 +252,7 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         }
 
         $stack = new StackTarget($this->agentId, $event->sessionId);
-        $this->claimed = null;
-        $this->isClosingShared = false;
+        $this->clearClaim();
         $queued = $this->claim();
 
         if ($queued !== null) {
@@ -409,5 +402,30 @@ final class TurnState extends AgentState implements BaseState, SubjectState, Uni
         $originKeys = array_keys($offered);
 
         return new OfferTurnWorkCommand($this->agentId, $this->sessionId, $turnId, $originKeys);
+    }
+
+    private function clearClaim(): void
+    {
+        $this->claimed = null;
+        $this->isClosingShared = false;
+    }
+
+    private function prepareClosingWords(string $words): DeliverClosingWordsCommand
+    {
+        $this->isClosingShared = true;
+
+        $stack = new StackTarget($this->agentId, $this->sessionId);
+
+        return new DeliverClosingWordsCommand($stack, $words);
+    }
+
+    /** @param array<string, string> $offered */
+    private function denyWhileWorkWaits(array $offered): StateReplyDecision
+    {
+        $work = $this->promptFor($offered);
+
+        $message = AgentText::of('core.stop.work_waiting', ['work' => $work]);
+
+        return StateReplyDecision::deny($message);
     }
 }

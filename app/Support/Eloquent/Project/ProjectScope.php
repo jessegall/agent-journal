@@ -39,18 +39,30 @@ final readonly class ProjectScope implements Scope
             return;
         }
 
-        if ($selection->type === ProjectSelectionType::None && $this->showsGlobal) {
+        if ($selection->type === ProjectSelectionType::None) {
+            $this->applyNoSelectedProject($builder, $column);
+
+            return;
+        }
+
+        $this->applySelectedProject($builder, $column, $selection);
+    }
+
+    /** @param Builder<covariant Model> $builder */
+    private function applyNoSelectedProject(Builder $builder, string $column): void
+    {
+        if ($this->showsGlobal) {
             $builder->whereNull($column);
 
             return;
         }
 
-        if ($selection->type === ProjectSelectionType::None) {
-            $builder->whereKey([]);
+        $builder->whereKey([]);
+    }
 
-            return;
-        }
-
+    /** @param Builder<covariant Model> $builder */
+    private function applySelectedProject(Builder $builder, string $column, ProjectSelection $selection): void
+    {
         if (! $this->showsGlobal) {
             $builder->where($column, $selection->projectId());
 

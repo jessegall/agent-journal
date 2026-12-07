@@ -70,35 +70,7 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
             return;
         }
 
-        if ($import->status !== GithubImportStatus::Waiting) {
-            return;
-        }
-
-        if (! $checkouts->isBound($import->export_id)) {
-            if ($this->attempts() >= $this->tries) {
-                $this->settle($commands, new FailGithubCloneCommand($import->id, 'folder_not_bound'));
-            } else {
-                $this->release(self::BIND_WAIT_SECONDS);
-            }
-
-            return;
-        }
-
-        try {
-            $repositories->picked($import->owningActor(), $import->repository_id, $import->full_name);
-        } catch (GithubTokenRefused|IntegrationNotConnected|CredentialUnreadable) {
-            $this->settle($commands, new FailGithubCloneCommand($import->id, GithubImport::GITHUB_REFUSED));
-
-            return;
-        }
-
-        if (! $routines->isEnabled()) {
-            $this->release(self::BIND_WAIT_SECONDS);
-
-            return;
-        }
-
-        $this->startRoutine($import, $credentials, $commands, $jobs);
+        $this->startWaitingClone($import, $checkouts, $repositories, $commands, $routines, $credentials, $jobs);
     }
 
     private function startRoutine(
@@ -141,5 +113,45 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
         }
 
         return null;
+    }
+
+    private function startWaitingClone(
+        GithubImport $import,
+        ProjectCheckoutStore $checkouts,
+        GithubRepositoryReader $repositories,
+        JournalCommandDispatcher $commands,
+        RoutineQueue $routines,
+        GithubCloneAccess $credentials,
+        Dispatcher $jobs,
+    ): void {
+        if ($import->status !== GithubImportStatus::Waiting) {
+            return;
+        }
+
+        if (! $checkouts->isBound($import->export_id)) {
+            if ($this->attempts() >= $this->tries) {
+                $this->settle($commands, new FailGithubCloneCommand($import->id, 'folder_not_bound'));
+            } else {
+                $this->release(self::BIND_WAIT_SECONDS);
+            }
+
+            return;
+        }
+
+        try {
+            $repositories->picked($import->owningActor(), $import->repository_id, $import->full_name);
+        } catch (GithubTokenRefused|IntegrationNotConnected|CredentialUnreadable) {
+            $this->settle($commands, new FailGithubCloneCommand($import->id, GithubImport::GITHUB_REFUSED));
+
+            return;
+        }
+
+        if (! $routines->isEnabled()) {
+            $this->release(self::BIND_WAIT_SECONDS);
+
+            return;
+        }
+
+        $this->startRoutine($import, $credentials, $commands, $jobs);
     }
 }

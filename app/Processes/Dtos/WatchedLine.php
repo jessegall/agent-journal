@@ -35,6 +35,25 @@ final class WatchedLine extends Dto
      */
     public static function of(ShellTree $tree): self
     {
+        $command = self::singleCommand($tree);
+
+        if ($command->type !== NodeType::Pipeline) {
+            return new self($tree->source, false);
+        }
+
+        $first = $tree->children($command->id)[0];
+        $text = $tree->textOf($first->range);
+
+        return new self($text, true);
+    }
+
+    private static function isCommand(ShellNode $node): bool
+    {
+        return $node->type !== NodeType::Comment;
+    }
+
+    private static function singleCommand(ShellTree $tree): ShellNode
+    {
         $children = $tree->children($tree->root);
         $commandNodes = array_filter($children, self::isCommand(...));
         $commands = array_values($commandNodes);
@@ -43,17 +62,6 @@ final class WatchedLine extends Dto
             throw StartProcessRefused::notOneCommand();
         }
 
-        if ($commands[0]->type !== NodeType::Pipeline) {
-            return new self($tree->source, false);
-        }
-
-        $first = $tree->children($commands[0]->id)[0];
-
-        return new self($tree->textOf($first->range), true);
-    }
-
-    private static function isCommand(ShellNode $node): bool
-    {
-        return $node->type !== NodeType::Comment;
+        return $commands[0];
     }
 }

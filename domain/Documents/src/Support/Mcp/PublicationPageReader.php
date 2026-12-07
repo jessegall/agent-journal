@@ -13,6 +13,7 @@ use App\Support\Data\RecordIdentity;
 use App\Support\IdListPage;
 use App\Support\MarkdownText;
 use Domain\Comments\Contracts\CommentRepository;
+use Domain\Comments\Data\CommentDetail;
 use Domain\Documents\Data\DocumentReadCard;
 use Domain\Documents\Data\ReportReadCard;
 
@@ -34,19 +35,7 @@ final readonly class PublicationPageReader
         DocumentReadCard|ReportReadCard $card,
     ): ToolResult {
         $outline = $body->outline();
-        $entries = [];
-        $length = strlen(json_encode($abstract, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
-
-        foreach (array_slice($outline, $position->offset - 1, self::OUTLINE_ENTRIES) as $heading) {
-            $excerpt = TextPreview::within($heading, 70);
-            $length += strlen(json_encode($excerpt, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)) + 1;
-
-            if ($entries !== [] && $length > 6200) {
-                break;
-            }
-
-            $entries[] = $excerpt;
-        }
+        $entries = $this->outlineEntries($abstract, $outline, $position);
 
         $next = $position->offset + count($entries);
 
@@ -68,29 +57,7 @@ final readonly class PublicationPageReader
             return ToolResult::succeeded([...$card->toArray(), 'comments' => []]);
         }
 
-        $comment = $entry->comment;
-
-        $commentPage = $this->chunks->page($comment->body, $position, $key, [
-            ...$card->toArray(),
-            'comment' => [
-                'id' => $comment->id,
-                'author_type' => $comment->authorType,
-                'author_id' => $comment->authorId,
-                'created_at' => $comment->createdAt,
-            ],
-        ]);
-
-        if ($commentPage->nextActions !== [] || $page->nextAfter === null) {
-            return $commentPage;
-        }
-
-        return ToolResult::succeeded($commentPage->responseFields, [$this->continuations->link(new McpReadContinuation(
-            $position->tool,
-            $position->selector,
-            [...$position->filters, 'after_comment' => $page->nextAfter],
-            1,
-            revision: $position->revision,
-        ), $key)]);
+        return $this->commentPage($entry->comment, $page->nextAfter, $position, $key, $card);
     }
 
     /**
@@ -110,5 +77,58 @@ final readonly class PublicationPageReader
             $next,
             revision: $position->revision,
         ), $key)];
+    }
+
+    private function commentPage(
+        CommentDetail $comment,
+        string|null $nextAfter,
+        McpReadContinuation $position,
+        string $key,
+        DocumentReadCard|ReportReadCard $card,
+    ): ToolResult {
+        $commentPage = $this->chunks->page($comment->body, $position, $key, [
+            ...$card->toArray(),
+            'comment' => [
+                'id' => $comment->id,
+                'author_type' => $comment->authorType,
+                'author_id' => $comment->authorId,
+                'created_at' => $comment->createdAt,
+            ],
+        ]);
+
+        if ($commentPage->nextActions !== [] || $nextAfter === null) {
+            return $commentPage;
+        }
+
+        return ToolResult::succeeded($commentPage->responseFields, [$this->continuations->link(new McpReadContinuation(
+            $position->tool,
+            $position->selector,
+            [...$position->filters, 'after_comment' => $nextAfter],
+            1,
+            revision: $position->revision,
+        ), $key)]);
+    }
+
+    /**
+     * @param  list<string>  $outline
+     * @return list<string>
+     */
+    private function outlineEntries(string $abstract, array $outline, McpReadContinuation $position): array
+    {
+        $entries = [];
+        $length = strlen(json_encode($abstract, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
+
+        foreach (array_slice($outline, $position->offset - 1, self::OUTLINE_ENTRIES) as $heading) {
+            $excerpt = TextPreview::within($heading, 70);
+            $length += strlen(json_encode($excerpt, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)) + 1;
+
+            if ($entries !== [] && $length > 6200) {
+                break;
+            }
+
+            $entries[] = $excerpt;
+        }
+
+        return $entries;
     }
 }

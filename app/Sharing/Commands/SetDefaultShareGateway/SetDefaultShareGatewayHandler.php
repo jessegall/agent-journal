@@ -62,6 +62,11 @@ final readonly class SetDefaultShareGatewayHandler extends SharingCommandHandler
             return;
         }
 
+        $this->replaceDefault($configuration);
+    }
+
+    private function replaceDefault(ShareGatewayConfiguration $configuration): void
+    {
         foreach ($this->previousDefaults->resolve() as $previousDefault) {
             $previousDefault->loseDefault();
         }

@@ -35,13 +35,7 @@ final class DockRegistry implements DockRegistrationContract
 
     public function register(string $type, string $class, string $provider): DockDefinition
     {
-        if (! $this->reflectors->isSubclassOf($class, Dockable::class)) {
-            throw DockDefinitionInvalid::notDockable($type, $class);
-        }
-
-        if (! $this->reflectors->isSubclassOf($provider, DockableProvider::class)) {
-            throw DockDefinitionInvalid::notAProvider($type, $provider);
-        }
+        $this->assertDefinitionClasses($type, $class, $provider);
 
         $owned = $this->owned->find($type);
 
@@ -63,5 +57,20 @@ final class DockRegistry implements DockRegistrationContract
     public function offersDock(string $type): bool
     {
         return $this->owned->has($type) || $this->fallbacks->covers($type);
+    }
+
+    /**
+     * @phpstan-assert class-string<Dockable> $class
+     * @phpstan-assert class-string<DockableProvider> $provider
+     */
+    private function assertDefinitionClasses(string $type, string $class, string $provider): void
+    {
+        if (! $this->reflectors->isSubclassOf($class, Dockable::class)) {
+            throw DockDefinitionInvalid::notDockable($type, $class);
+        }
+
+        if (! $this->reflectors->isSubclassOf($provider, DockableProvider::class)) {
+            throw DockDefinitionInvalid::notAProvider($type, $provider);
+        }
     }
 }

@@ -28,12 +28,7 @@ final readonly class CloseSimpleCommandNode implements Pipe
         $segments = $command->segments;
 
         if ($command->isArrayAssignment) {
-            $context->draft->undoExecutableSegmentCount();
-            $context->draft->remove($segments->node);
-
-            $node = $this->unsupported->skip($context, AgentText::of('core.shell.array_assignment_unsupported'), null);
-
-            return new NodeRead($node);
+            return $this->skipArrayAssignment($command);
         }
 
         if ($segments->isEmpty() && ! $context->draft->hasChildren($segments->node)) {
@@ -43,5 +38,18 @@ final readonly class CloseSimpleCommandNode implements Pipe
         $context->draft->finish($segments->node, $segments->range(), $segments->arguments, $segments->redirects);
 
         return new NodeRead($segments->node);
+    }
+
+    private function skipArrayAssignment(SimpleCommandDraft $command): NodeRead
+    {
+        $context = $command->toParse->context;
+        $segments = $command->segments;
+        $context->draft->undoExecutableSegmentCount();
+        $context->draft->remove($segments->node);
+
+        $reason = AgentText::of('core.shell.array_assignment_unsupported');
+        $node = $this->unsupported->skip($context, $reason, null);
+
+        return new NodeRead($node);
     }
 }

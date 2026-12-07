@@ -12,6 +12,7 @@ use App\States\Exceptions\StackTooDeep;
 use App\States\Exceptions\StateSchemaUnknown;
 use App\States\Frames\Frame;
 use App\States\Support\StateLoading\StateBuilder;
+use App\Support\Storage\FrameRecord;
 use App\Support\Storage\FrameRecordList;
 
 /**
@@ -38,9 +39,20 @@ final readonly class StackRestorer
             throw StackTooDeep::for('a stored stack', AgentStack::DEPTH_LIMIT);
         }
 
+        $frames = $this->restoreFrames($frameRecords);
+
+        return new AgentStack($frames, $this->factory, $target, $this->selector);
+    }
+
+    /**
+     * @param  list<FrameRecord>  $records
+     * @return list<Frame>
+     */
+    private function restoreFrames(array $records): array
+    {
         $frames = [];
 
-        foreach ($frameRecords as $record) {
+        foreach ($records as $record) {
             $type = $this->types->registry()->get($record->typeKey);
 
             if ($record->schemaVersion !== $type->schemaVersion) {
@@ -50,6 +62,6 @@ final readonly class StackRestorer
             $frames[] = Frame::restored($record, $this->builder->restore($type, $record->values), $type->isEnabled());
         }
 
-        return new AgentStack($frames, $this->factory, $target, $this->selector);
+        return $frames;
     }
 }

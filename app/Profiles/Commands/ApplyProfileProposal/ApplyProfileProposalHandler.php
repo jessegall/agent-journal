@@ -65,21 +65,13 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
     public function handle(ApplyProfileProposalCommand $command): ProfileActivation
     {
         $proposal = $command->proposal;
-
-        if ($proposal->settings !== null) {
-            return $this->amend($proposal->settings, $command->actor());
-        }
-
         $actor = $command->actor();
 
-        $digest = hash('sha256', json_encode($proposal, JSON_THROW_ON_ERROR));
-        $keys = self::profileKeys($proposal);
+        if ($proposal->settings !== null) {
+            return $this->amend($proposal->settings, $actor);
+        }
 
-        $sources = $this->draftSources($proposal, $command->drafts, $keys);
-
-        $definitions = $this->grantableDefinitions($proposal, $digest);
-
-        return $this->activateDefinitions($definitions, $sources, $keys, $actor, $digest);
+        return $this->activateProposal($proposal, $command->drafts, $actor);
     }
 
     private function amend(ProfileSettingsAmendment $amendment, ActorReference $author): ProfileActivation
@@ -290,5 +282,18 @@ final readonly class ApplyProfileProposalHandler implements CommandHandler
     private static function createdProfile(ProfileDefinition $definition): Profile
     {
         return Profile::create($definition->key, $definition->label, $definition->description);
+    }
+
+    private function activateProposal(ProfileProposal $proposal, DraftExpectation $drafts, ActorReference $actor): ProfileActivation
+    {
+        $encoded = json_encode($proposal, JSON_THROW_ON_ERROR);
+        $digest = hash('sha256', $encoded);
+        $keys = self::profileKeys($proposal);
+
+        $sources = $this->draftSources($proposal, $drafts, $keys);
+
+        $definitions = $this->grantableDefinitions($proposal, $digest);
+
+        return $this->activateDefinitions($definitions, $sources, $keys, $actor, $digest);
     }
 }

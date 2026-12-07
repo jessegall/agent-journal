@@ -44,25 +44,9 @@ final class LogicalOperand extends ScriptCondition
 
     public function evaluate(callable $read): ObjectRead
     {
-        $shortCircuit = $this->operator === LogicOperator::Or;
+        $isOr = $this->operator === LogicOperator::Or;
 
-        foreach ($this->terms as $term) {
-            $result = $term->evaluate($read);
-
-            if ($result->unread !== null) {
-                return $result;
-            }
-
-            if ($this->operator === LogicOperator::Not) {
-                return ObjectRead::value($result->value !== true);
-            }
-
-            if ($result->value === $shortCircuit) {
-                return $result;
-            }
-        }
-
-        return ObjectRead::value(! $shortCircuit);
+        return $this->evaluateTerms($read, $isOr);
     }
 
     public function refusalFor(InstructionRefusalCheck $refusals, ProfileDefinition $profile, string $keyword): string|null
@@ -76,5 +60,26 @@ final class LogicalOperand extends ScriptCondition
         }
 
         return null;
+    }
+
+    private function evaluateTerms(callable $read, bool $isOr): ObjectRead
+    {
+        foreach ($this->terms as $term) {
+            $result = $term->evaluate($read);
+
+            if ($result->unread !== null) {
+                return $result;
+            }
+
+            if ($this->operator === LogicOperator::Not) {
+                return ObjectRead::value($result->value !== true);
+            }
+
+            if ($result->value === $isOr) {
+                return $result;
+            }
+        }
+
+        return ObjectRead::value(! $isOr);
     }
 }

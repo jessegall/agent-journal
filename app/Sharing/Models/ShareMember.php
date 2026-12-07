@@ -8,6 +8,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Records\Models\Link;
 use App\Sharing\Resources\ShareMemberResource;
 use App\Sharing\Support\Share\ConsumedPreview;
+use App\Sharing\Support\Share\Data\ShareSelectedTarget;
 use App\Support\Concerns\InsertsRecordSets;
 use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
@@ -67,13 +68,7 @@ final class ShareMember extends JournalModel
         foreach ($consumed->selection as $target) {
             $source = $consumed->candidates->sourceOf($target);
             $member = new self();
-            $member->share_id = $share->id;
-            $member->scope_version = $share->scope_version;
-            $member->link_id = $target->linkId;
-            $member->source_type = $source->type;
-            $member->source_id = $source->id;
-            $member->target_type = $target->record->type;
-            $member->target_id = $target->record->id;
+            $member->recordSelection($share, $target, $source);
             $members[] = $member;
         }
 
@@ -98,6 +93,19 @@ final class ShareMember extends JournalModel
     protected function target(): Attribute
     {
         return Accessor::get(fn () => new RecordIdentity($this->target_type, $this->target_id));
+    }
+
+    // ----------[ Internals ]----------
+
+    private function recordSelection(Share $share, ShareSelectedTarget $target, RecordIdentity $source): void
+    {
+        $this->share_id = $share->id;
+        $this->scope_version = $share->scope_version;
+        $this->link_id = $target->linkId;
+        $this->source_type = $source->type;
+        $this->source_id = $source->id;
+        $this->target_type = $target->record->type;
+        $this->target_id = $target->record->id;
     }
 
     // ----------[ Scopes ]----------

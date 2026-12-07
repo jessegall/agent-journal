@@ -64,21 +64,7 @@ trait SharesPublishedRecords
         $page = PublicCommentPageResolver::of($selection)->resolve();
         $quoted = array_filter($page->comments, fn (PublicComment $comment) => $comment->quote !== null);
         $body = $this->quotedBody($quoted, $read, $budget);
-        $cards = [];
-
-        foreach ($page->comments as $comment) {
-            $budget->chargeMetadata($comment->excerpt);
-
-            $quote = self::quoteIn($body, $comment->quote);
-
-            $cards[] = new ShareRecordCard(
-                $comment->comment,
-                "Comment of {$comment->writtenAt}",
-                '1',
-                $comment->excerpt,
-                $quote,
-            );
-        }
+        $cards = $this->commentCards($page->comments, $body, $budget);
 
         return new ShareRecordPage($cards, [], $page->next);
     }
@@ -167,4 +153,29 @@ trait SharesPublishedRecords
      * @return list<ShareRecordCard>
      */
     abstract private function cardsOf(array $ids): array;
+
+    /**
+     * @param  list<PublicComment>  $comments
+     * @return list<ShareRecordCard>
+     */
+    private function commentCards(array $comments, string $body, ShareBudget $budget): array
+    {
+        $cards = [];
+
+        foreach ($comments as $comment) {
+            $budget->chargeMetadata($comment->excerpt);
+
+            $quote = self::quoteIn($body, $comment->quote);
+
+            $cards[] = new ShareRecordCard(
+                $comment->comment,
+                "Comment of {$comment->writtenAt}",
+                '1',
+                $comment->excerpt,
+                $quote,
+            );
+        }
+
+        return $cards;
+    }
 }

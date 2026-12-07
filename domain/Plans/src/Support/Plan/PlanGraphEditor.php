@@ -47,27 +47,7 @@ final readonly class PlanGraphEditor
             return $graph;
         }
 
-        $actorId = $this->actorId();
-
-        $destinations = [
-            'suggest' => route('plans.suggest-waits', ['plan' => $number], false),
-            'apply' => route('plans.apply-waits', ['plan' => $number], false),
-        ];
-
-        if ($this->changes->undo($graph->planId, $actorId)->isDefined()) {
-            $destinations['undo'] = route('plans.undo-waits', ['plan' => $number], false);
-        }
-
-        $offered = [
-            ...$graph->toArray(),
-            'destinations' => $destinations,
-        ];
-
-        foreach ($this->changes->suggestion($graph->planId, $actorId) as $suggestion) {
-            $offered['suggestion'] = $suggestion->toArray();
-        }
-
-        return TaskGraph::from($offered);
+        return $this->withEditingOptions($graph, $number);
     }
 
     /**
@@ -100,5 +80,30 @@ final readonly class PlanGraphEditor
     private function actorId(): string
     {
         return $this->actors->actor()->id;
+    }
+
+    private function withEditingOptions(TaskGraph $graph, string $number): TaskGraph
+    {
+        $actorId = $this->actorId();
+
+        $destinations = [
+            'suggest' => route('plans.suggest-waits', ['plan' => $number], false),
+            'apply' => route('plans.apply-waits', ['plan' => $number], false),
+        ];
+
+        if ($this->changes->undo($graph->planId, $actorId)->isDefined()) {
+            $destinations['undo'] = route('plans.undo-waits', ['plan' => $number], false);
+        }
+
+        $offered = [
+            ...$graph->toArray(),
+            'destinations' => $destinations,
+        ];
+
+        foreach ($this->changes->suggestion($graph->planId, $actorId) as $suggestion) {
+            $offered['suggestion'] = $suggestion->toArray();
+        }
+
+        return TaskGraph::from($offered);
     }
 }

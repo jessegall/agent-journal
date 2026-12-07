@@ -43,13 +43,7 @@ final readonly class ShareCursorSigner
             throw ShareReadRefused::staleCursor();
         }
 
-        try {
-            $cursor = ShareCursorData::from(
-                json_decode(self::decode($encodedCursor), true, 3, JSON_THROW_ON_ERROR),
-            )->cursor();
-        } catch (JsonException|CannotCreateData|TypeError $cause) {
-            throw ShareReadRefused::staleCursor(previous: $cause);
-        }
+        $cursor = $this->decodedCursor($encodedCursor);
 
         if ($cursor->belongsTo($expected)) {
             return $cursor;
@@ -71,5 +65,16 @@ final readonly class ShareCursorSigner
     private static function decode(string $text): string
     {
         return (string) base64_decode(strtr($text, '-_', '+/'), true);
+    }
+
+    private function decodedCursor(string $encodedCursor): ShareCursor
+    {
+        try {
+            return ShareCursorData::from(
+                json_decode(self::decode($encodedCursor), true, 3, JSON_THROW_ON_ERROR),
+            )->cursor();
+        } catch (JsonException|CannotCreateData|TypeError $cause) {
+            throw ShareReadRefused::staleCursor(previous: $cause);
+        }
     }
 }

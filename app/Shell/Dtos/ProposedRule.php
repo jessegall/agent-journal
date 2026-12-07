@@ -46,13 +46,9 @@ final class ProposedRule extends Dto
             $missing[] = 'examples';
         }
 
-        foreach ($this->rule->contracts as $index => $contract) {
-            if ($contract->exits->branches === []) {
-                $missing[] = "contracts.{$index}.exits";
-            }
-        }
+        $missingExits = $this->missingContractExits();
 
-        return $missing;
+        return [...$missing, ...$missingExits];
     }
 
     /**
@@ -63,5 +59,19 @@ final class ProposedRule extends Dto
         $examples = array_map(fn (RuleExample $example) => $example->toArray(), $this->examples);
 
         return hash('sha256', json_encode([$this->rule->toArray(), $this->evidence, $examples], JSON_THROW_ON_ERROR));
+    }
+
+    /** @return list<string> */
+    private function missingContractExits(): array
+    {
+        $missing = [];
+
+        foreach ($this->rule->contracts as $index => $contract) {
+            if ($contract->exits->branches === []) {
+                $missing[] = "contracts.{$index}.exits";
+            }
+        }
+
+        return $missing;
     }
 }

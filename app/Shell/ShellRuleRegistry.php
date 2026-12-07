@@ -51,18 +51,8 @@ final readonly class ShellRuleRegistry
         $standing = self::withoutReplaced($rules);
         self::checkIds($standing);
         self::assertDisjoint($standing);
-        $active = [];
-        $held = [];
 
-        foreach ($standing as $rule) {
-            if ($rule->scope->type->isActiveUnreviewed() || in_array($rule, $approved, true)) {
-                $active[$rule->program->family][] = $rule;
-            } else {
-                $held[] = $rule;
-            }
-        }
-
-        return new self($active, $held);
+        return self::partitionRules($standing, $approved);
     }
 
     /**
@@ -157,32 +147,7 @@ final readonly class ShellRuleRegistry
             return new UnresolvedFact(UnresolvedType::UnknownProgram, $node, $problem);
         }
 
-        $problem = AgentText::of('core.shell.no_rule_accepts', ['program' => $program->family]);
-        $closest = new UnresolvedFact(UnresolvedType::UnknownSubcommand, $node, $problem);
-        $closestLength = -1;
-
-        foreach ($this->bySubcommandLength($rules) as $rule) {
-            $length = $rule->subcommandLength($words);
-
-            if ($length < 0) {
-                continue;
-            }
-
-            $refusals = $rule->arguments->check(array_slice($words, $length), $node);
-
-            if ($refusals === []) {
-                return $rule;
-            }
-
-            if ($length > $closestLength) {
-                [$closest, $closestLength] = [
-                    $refusals[0],
-                    $length,
-                ];
-            }
-        }
-
-        return $closest;
+        return $this->matchRules($rules, $program, $words, $node);
     }
 
     /**
@@ -319,5 +284,59 @@ final readonly class ShellRuleRegistry
     private function isNotRedefined(ShellRule $kept, array $rules): bool
     {
         return ! array_any($rules, fn (ShellRule $rule) => $rule->isSameRuleAs($kept));
+    }
+
+    /**
+     * @param  list<ShellRule>  $standing
+     * @param  list<ShellRule>  $approved
+     */
+    private static function partitionRules(array $standing, array $approved): self
+    {
+        $active = [];
+        $held = [];
+
+        foreach ($standing as $rule) {
+            if ($rule->scope->type->isActiveUnreviewed() || in_array($rule, $approved, true)) {
+                $active[$rule->program->family][] = $rule;
+            } else {
+                $held[] = $rule;
+            }
+        }
+
+        return new self($active, $held);
+    }
+
+    /**
+     * @param  list<ShellRule>  $rules
+     * @param  list<Word>  $words
+     */
+    private function matchRules(array $rules, ProgramIdentity $program, array $words, int $node): ShellRule|UnresolvedFact
+    {
+        $problem = AgentText::of('core.shell.no_rule_accepts', ['program' => $program->family]);
+        $closest = new UnresolvedFact(UnresolvedType::UnknownSubcommand, $node, $problem);
+        $closestLength = -1;
+
+        foreach ($this->bySubcommandLength($rules) as $rule) {
+            $length = $rule->subcommandLength($words);
+
+            if ($length < 0) {
+                continue;
+            }
+
+            $refusals = $rule->arguments->check(array_slice($words, $length), $node);
+
+            if ($refusals === []) {
+                return $rule;
+            }
+
+            if ($length > $closestLength) {
+                [$closest, $closestLength] = [
+                    $refusals[0],
+                    $length,
+                ];
+            }
+        }
+
+        return $closest;
     }
 }

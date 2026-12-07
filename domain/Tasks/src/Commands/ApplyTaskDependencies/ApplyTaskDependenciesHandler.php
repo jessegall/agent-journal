@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\ApplyTaskDependencies;
 
+use App\Actors\ActorReference;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Dtos\TaskDependencyPair;
 use Domain\Tasks\Enums\TaskDependencyChange;
@@ -37,34 +38,16 @@ final readonly class ApplyTaskDependenciesHandler extends TaskCommandHandler
     {
         $locked = $this->lock->lockAll([...$command->taskIds, ...$this->tasksNamed($command)]);
 
-        if ($this->version->current($command->taskIds) !== $command->baseVersion) {
-            throw TaskGraphChanged::since($command->baseVersion);
-        }
+        $this->assertGraphVersion($command);
 
         $removed = $this->removalTargets($command, $locked);
 
         $actor = $command->actor();
         $batchId = (string) str()->ulid();
 
-        foreach ($removed as $wait) {
-            $wait->createTaskDependencyHistory(TaskDependencyChange::Removed, $actor, null, $batchId);
-            $wait->remove();
-        }
+        $this->removeDependencies($removed, $actor, $batchId);
 
-        // Each add is checked against the graph as the earlier changes of this batch left it.
-        foreach ($command->added as $pair) {
-            $dependent = $locked[$pair->dependentTaskId];
-
-            $prerequisite = $this->rules->assertCanAdd(
-                $dependent,
-                $locked[$pair->prerequisiteTaskId] ?? null,
-                $pair->prerequisiteTaskId,
-            );
-
-            $this->rules->assertNoCycle($dependent, $prerequisite);
-            $wait = $dependent->createTaskDependency($prerequisite, $actor);
-            $wait->createTaskDependencyHistory(TaskDependencyChange::Added, $actor, null, $batchId);
-        }
+        $this->addDependencies($command, $locked, $actor, $batchId);
 
         return $this->version->current($command->taskIds);
     }
@@ -111,5 +94,44 @@ final readonly class ApplyTaskDependenciesHandler extends TaskCommandHandler
             ),
             $command->removed,
         );
+    }
+
+    private function assertGraphVersion(ApplyTaskDependenciesCommand $command): void
+    {
+        if ($this->version->current($command->taskIds) !== $command->baseVersion) {
+            throw TaskGraphChanged::since($command->baseVersion);
+        }
+    }
+
+    /** @param list<TaskDependency> $removed */
+    private function removeDependencies(array $removed, ActorReference $actor, string $batchId): void
+    {
+        foreach ($removed as $wait) {
+            $wait->createTaskDependencyHistory(TaskDependencyChange::Removed, $actor, null, $batchId);
+            $wait->remove();
+        }
+    }
+
+    /** @param array<string, Task> $locked */
+    private function addDependencies(
+        ApplyTaskDependenciesCommand $command,
+        array $locked,
+        ActorReference $actor,
+        string $batchId,
+    ): void {
+        // Each add is checked against the graph as the earlier changes of this batch left it.
+        foreach ($command->added as $pair) {
+            $dependent = $locked[$pair->dependentTaskId];
+
+            $prerequisite = $this->rules->assertCanAdd(
+                $dependent,
+                $locked[$pair->prerequisiteTaskId] ?? null,
+                $pair->prerequisiteTaskId,
+            );
+
+            $this->rules->assertNoCycle($dependent, $prerequisite);
+            $wait = $dependent->createTaskDependency($prerequisite, $actor);
+            $wait->createTaskDependencyHistory(TaskDependencyChange::Added, $actor, null, $batchId);
+        }
     }
 }

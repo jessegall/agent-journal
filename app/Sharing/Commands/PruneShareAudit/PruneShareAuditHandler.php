@@ -51,13 +51,7 @@ final readonly class PruneShareAuditHandler extends SharingCommandHandler
             return new AuditPruning(0, false);
         }
 
-        $this->recordPrunedCounts($batch, $now);
-
-        foreach ($batch as $audit) {
-            $audit->prune();
-        }
-
-        ShareAudit::createForSetup(ShareAuditType::AuditPruned, ActorReference::system(), (string) count($batch));
+        $this->pruneBatch($batch, $now);
 
         return new AuditPruning(count($batch), count($due) > ShareAudit::PRUNE_BATCH);
     }
@@ -80,5 +74,17 @@ final readonly class PruneShareAuditHandler extends SharingCommandHandler
             $refused = count($refusedReads);
             Share::ownedForUpdate($shareId)->countPruned($allowed, $refused, count($types) - $allowed - $refused, $now);
         }
+    }
+
+    /** @param Collection<int, ShareAudit> $batch */
+    private function pruneBatch(Collection $batch, CarbonImmutable $now): void
+    {
+        $this->recordPrunedCounts($batch, $now);
+
+        foreach ($batch as $audit) {
+            $audit->prune();
+        }
+
+        ShareAudit::createForSetup(ShareAuditType::AuditPruned, ActorReference::system(), (string) count($batch));
     }
 }

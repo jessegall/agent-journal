@@ -62,15 +62,7 @@ final readonly class CleanProcessOutputHandler implements CommandHandler
         $segments = $this->segments->resolve();
         $chunks = $this->chunksOf($segments);
 
-        $preview = $this->preview($runs, $segments, $chunks, ! $command->isPreview);
-
-        if ($command->isPreview) {
-            return $preview;
-        }
-
-        $this->removeCapture($segments, $chunks);
-
-        return $preview;
+        return $this->cleanCapture($command, $runs, $segments, $chunks);
     }
 
     /**
@@ -127,5 +119,28 @@ final readonly class CleanProcessOutputHandler implements CommandHandler
         foreach ($segments as $segment) {
             $segment->markCapture(CaptureStatus::Removed);
         }
+    }
+
+    /**
+     * @param  Collection<int, ProcessRun>  $runs
+     * @param  Collection<int, SegmentRun>  $segments
+     * @param  Collection<int, OutputChunk>  $chunks
+     */
+    private function cleanCapture(
+        CleanProcessOutputCommand $command,
+        Collection $runs,
+        Collection $segments,
+        Collection $chunks,
+    ): CleanPreview {
+        $isPreview = $command->isPreview;
+        $preview = $this->preview($runs, $segments, $chunks, ! $isPreview);
+
+        if ($isPreview) {
+            return $preview;
+        }
+
+        $this->removeCapture($segments, $chunks);
+
+        return $preview;
     }
 }

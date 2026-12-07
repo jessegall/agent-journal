@@ -48,57 +48,15 @@ final class FlowGraphData extends Data
         $nodes = [];
         $edges = [];
 
-        foreach ($compiled->handlers as $trigger => $handler) {
-            $nodes[$trigger] = new FlowNodeData($trigger, "ON {$trigger}", FlowNodeType::Trigger, null);
-            $edges[] = new FlowEdgeData($trigger, $handler->entry, 'start');
-            $fallthrough = $handler->policy->fallthrough;
-            $returnToActor = $handler->policy->returnToActor;
+        self::addHandlerPaths($compiled, $nodes, $edges);
 
-            if ($fallthrough === $returnToActor) {
-                $nodes[$fallthrough] = new FlowNodeData($fallthrough, 'done', FlowNodeType::Terminal, null);
-
-                continue;
-            }
-
-            $nodes[$fallthrough] = new FlowNodeData($fallthrough, 'final checks', FlowNodeType::Policy, null);
-            $nodes[$returnToActor] = new FlowNodeData($returnToActor, 'return policy', FlowNodeType::Policy, null);
-            $nodes['certified'] = new FlowNodeData('certified', 'certified', FlowNodeType::Terminal, null);
-
-            $nodes['return-to-actor'] = new FlowNodeData(
-                'return-to-actor',
-                'return to actor',
-                FlowNodeType::Terminal,
-                null,
-            );
-
-            $nodes['held'] = new FlowNodeData('held', 'held', FlowNodeType::Terminal, null);
-
-            array_push(
-                $edges,
-                new FlowEdgeData($fallthrough, 'certified', 'passed'),
-                new FlowEdgeData($fallthrough, $returnToActor, 'failure'),
-                new FlowEdgeData($returnToActor, 'return-to-actor', 'returned'),
-                new FlowEdgeData($returnToActor, 'held', 'unchanged three times'),
-            );
-        }
-
-        foreach ($compiled->instructions as $id => $instruction) {
-            $nodes[$id] = new FlowNodeData(
-                $id,
-                $instruction->label(),
-                FlowNodeType::Instruction,
-                $instruction->source->line,
-            );
-
-            foreach ($instruction->successors as $port => $next) {
-                $edges[] = new FlowEdgeData($id, $next, $port);
-                $nodes[$next] ??= new FlowNodeData($next, $next, FlowNodeType::Terminal, null);
-            }
-        }
+        self::addInstructionPaths($compiled, $nodes, $edges);
 
         $placed = self::placed($nodes, $edges);
 
-        return new self($placed, $edges, self::mermaid($placed, $edges));
+        $mermaid = self::mermaid($placed, $edges);
+
+        return new self($placed, $edges, $mermaid);
     }
 
     /**
@@ -181,5 +139,67 @@ final class FlowGraphData extends Data
     private static function mermaidId(string $id): string
     {
         return (string) preg_replace('/[^A-Za-z0-9_]/', '_', $id);
+    }
+
+    /**
+     * @param  array<string, FlowNodeData>  $nodes
+     * @param  list<FlowEdgeData>  $edges
+     */
+    private static function addHandlerPaths(CompiledScript $compiled, array &$nodes, array &$edges): void
+    {
+        foreach ($compiled->handlers as $trigger => $handler) {
+            $nodes[$trigger] = new FlowNodeData($trigger, "ON {$trigger}", FlowNodeType::Trigger, null);
+            $edges[] = new FlowEdgeData($trigger, $handler->entry, 'start');
+            $fallthrough = $handler->policy->fallthrough;
+            $returnToActor = $handler->policy->returnToActor;
+
+            if ($fallthrough === $returnToActor) {
+                $nodes[$fallthrough] = new FlowNodeData($fallthrough, 'done', FlowNodeType::Terminal, null);
+
+                continue;
+            }
+
+            $nodes[$fallthrough] = new FlowNodeData($fallthrough, 'final checks', FlowNodeType::Policy, null);
+            $nodes[$returnToActor] = new FlowNodeData($returnToActor, 'return policy', FlowNodeType::Policy, null);
+            $nodes['certified'] = new FlowNodeData('certified', 'certified', FlowNodeType::Terminal, null);
+
+            $nodes['return-to-actor'] = new FlowNodeData(
+                'return-to-actor',
+                'return to actor',
+                FlowNodeType::Terminal,
+                null,
+            );
+
+            $nodes['held'] = new FlowNodeData('held', 'held', FlowNodeType::Terminal, null);
+
+            array_push(
+                $edges,
+                new FlowEdgeData($fallthrough, 'certified', 'passed'),
+                new FlowEdgeData($fallthrough, $returnToActor, 'failure'),
+                new FlowEdgeData($returnToActor, 'return-to-actor', 'returned'),
+                new FlowEdgeData($returnToActor, 'held', 'unchanged three times'),
+            );
+        }
+    }
+
+    /**
+     * @param  array<string, FlowNodeData>  $nodes
+     * @param  list<FlowEdgeData>  $edges
+     */
+    private static function addInstructionPaths(CompiledScript $compiled, array &$nodes, array &$edges): void
+    {
+        foreach ($compiled->instructions as $id => $instruction) {
+            $nodes[$id] = new FlowNodeData(
+                $id,
+                $instruction->label(),
+                FlowNodeType::Instruction,
+                $instruction->source->line,
+            );
+
+            foreach ($instruction->successors as $port => $next) {
+                $edges[] = new FlowEdgeData($id, $next, $port);
+                $nodes[$next] ??= new FlowNodeData($next, $next, FlowNodeType::Terminal, null);
+            }
+        }
     }
 }

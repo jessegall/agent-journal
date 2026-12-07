@@ -62,8 +62,10 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
         $turn->acceptPrompt($command->prompt);
         $actor = $command->actor();
 
-        foreach ($this->editorMessageIdsToRead($turn, $actor) as $messageId) {
-            yield new ReadMessageCommand($messageId);
+        if ($turn->prompt_accepted_at !== null && ActorAbility::WorksInSessions->isHeldBy($actor)) {
+            foreach ($this->acceptedEditorMessageIds($turn, $actor) as $messageId) {
+                yield new ReadMessageCommand($messageId);
+            }
         }
     }
 
@@ -79,12 +81,8 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
     /**
      * @return list<string>
      */
-    private function editorMessageIdsToRead(SessionTurn $turn, ActorReference $actor): array
+    private function acceptedEditorMessageIds(SessionTurn $turn, ActorReference $actor): array
     {
-        if ($turn->prompt_accepted_at === null || ! ActorAbility::WorksInSessions->isHeldBy($actor)) {
-            return [];
-        }
-
         $found = $this->binding->currentForAgent($actor->id)->optional()->resolve();
 
         if ($found->isEmpty()) {

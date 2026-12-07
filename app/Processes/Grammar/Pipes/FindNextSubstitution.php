@@ -31,27 +31,7 @@ final readonly class FindNextSubstitution implements Pipe
     {
         $pending = $queue->pending;
 
-        while ($pending !== []) {
-            $next = array_shift($pending);
-            $inside = $this->insideOf($next);
-
-            if ($inside !== null) {
-                $pending = [
-                    ...$inside,
-                    ...$pending,
-                ];
-
-                continue;
-            }
-
-            $substitution = $this->substitutionOf($next);
-
-            if ($substitution !== null) {
-                return $queue->found($substitution, $pending);
-            }
-        }
-
-        return $queue->empty();
+        return $this->scanPending($queue, $pending);
     }
 
     /**
@@ -153,5 +133,31 @@ final readonly class FindNextSubstitution implements Pipe
         $innerStart = $segment->range->start + ($isBacktick ? 1 : 2);
 
         return $next->toParse->innerSource($segment->text, $innerStart, $substitution);
+    }
+
+    /** @param list<PendingSegment> $pending */
+    private function scanPending(SubstitutionQueue $queue, array $pending): SubstitutionQueue
+    {
+        while ($pending !== []) {
+            $next = array_shift($pending);
+            $inside = $this->insideOf($next);
+
+            if ($inside !== null) {
+                $pending = [
+                    ...$inside,
+                    ...$pending,
+                ];
+
+                continue;
+            }
+
+            $substitution = $this->substitutionOf($next);
+
+            if ($substitution !== null) {
+                return $queue->found($substitution, $pending);
+            }
+        }
+
+        return $queue->empty();
     }
 }

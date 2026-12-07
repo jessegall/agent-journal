@@ -47,6 +47,30 @@ final readonly class SkillCatalogue implements SkillRepository
         ConditionTree $conditions,
         StoredSkillsResolver $stored,
     ): self {
+        $skillsByKey = self::shippedSkills($registry, $container, $renderer, $conditions);
+
+        self::addStoredSkills($skillsByKey, $stored, $renderer);
+
+        return new self($skillsByKey);
+    }
+
+    public function all(): array
+    {
+        return array_values($this->skillsByKey);
+    }
+
+    public function find(SkillKey $key): SkillEntry
+    {
+        return $this->skillsByKey[$key->key] ?? throw SkillMissing::for($key);
+    }
+
+    /** @return array<string, SkillEntry> */
+    private static function shippedSkills(
+        SkillRegistry $registry,
+        Container $container,
+        CanonicalRenderer $renderer,
+        ConditionTree $conditions,
+    ): array {
         $skillsByKey = [];
 
         foreach ($registry->owners() as $owner) {
@@ -83,18 +107,27 @@ final readonly class SkillCatalogue implements SkillRepository
             }
         }
 
+        return $skillsByKey;
+    }
+
+    /** @param array<string, SkillEntry> $byKey */
+    private static function addStoredSkills(
+        array &$byKey,
+        StoredSkillsResolver $stored,
+        CanonicalRenderer $renderer,
+    ): void {
         $storedOwner = SkillOwner::stored();
 
         foreach ($stored->resolve() as $storedSkill) {
             $key = SkillKey::fromString($storedSkill->key());
 
-            if (array_key_exists($key->key, $skillsByKey)) {
-                throw SkillConflict::between($key->key, $skillsByKey[$key->key]->owner, $storedOwner->name);
+            if (array_key_exists($key->key, $byKey)) {
+                throw SkillConflict::between($key->key, $byKey[$key->key]->owner, $storedOwner->name);
             }
 
             $storedRendered = $renderer->render($storedSkill, $storedOwner);
 
-            $skillsByKey[$key->key] = new SkillEntry(
+            $byKey[$key->key] = new SkillEntry(
                 $key,
                 $storedSkill->name(),
                 $storedOwner->name,
@@ -106,17 +139,5 @@ final readonly class SkillCatalogue implements SkillRepository
                 false,
             );
         }
-
-        return new self($skillsByKey);
-    }
-
-    public function all(): array
-    {
-        return array_values($this->skillsByKey);
-    }
-
-    public function find(SkillKey $key): SkillEntry
-    {
-        return $this->skillsByKey[$key->key] ?? throw SkillMissing::for($key);
     }
 }

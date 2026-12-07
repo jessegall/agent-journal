@@ -119,11 +119,7 @@ final readonly class ProblemConsoleRead
         $status = $view->section === ProblemSection::Fixed ? ProblemStatus::Fixed : ProblemStatus::Cleared;
         $items = Problem::query()->closedAs($status);
 
-        if ($view->section === ProblemSection::Fixed) {
-            $items->closedSince($view->startOfToday(CarbonImmutable::now()), $view->isOlder);
-        }
-
-        return $this->page($items->latestClosedFirst(), $view->section, null, $view->page, $owner);
+        return $this->closedHistory($items, $owner, $view);
     }
 
     /**
@@ -303,5 +299,15 @@ final readonly class ProblemConsoleRead
     private function openShownTo(ActorReference $owner): Builder
     {
         return Problem::query()->active()->open()->shownTo($owner);
+    }
+
+    /** @param JournalBuilder<Problem> $items */
+    private function closedHistory(JournalBuilder $items, ActorReference $owner, ProblemHistoryView $view): ProblemConsoleData
+    {
+        if ($view->section === ProblemSection::Fixed) {
+            $items->closedSince($view->startOfToday(CarbonImmutable::now()), $view->isOlder);
+        }
+
+        return $this->page($items->latestClosedFirst(), $view->section, null, $view->page, $owner);
     }
 }

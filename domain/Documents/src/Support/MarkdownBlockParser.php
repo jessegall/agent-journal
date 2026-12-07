@@ -23,31 +23,8 @@ final readonly class MarkdownBlockParser
     public static function of(string $body): array
     {
         $lines = explode("\n", $body);
-        $blocks = [];
-        $index = 0;
 
-        while ($index < count($lines)) {
-            $line = $lines[$index];
-
-            if (str_starts_with($line, self::CODE_BLOCK_MARKER)) {
-                $end = self::codeBlockEnd($lines, $index);
-                $length = max(0, $end - $index - 1);
-                $codeLines = array_slice($lines, $index + 1, $length);
-                $code = implode("\n", $codeLines);
-                $blocks[] = new DocumentBlockData(DocumentBlockType::Code, $code, e($code), $index + 1, $end + 1);
-                $index = $end + 1;
-
-                continue;
-            }
-
-            if (trim($line) !== '') {
-                $blocks[] = self::lineBlock($line, $index + 1);
-            }
-
-            $index++;
-        }
-
-        return $blocks;
+        return self::blocksOf($lines);
     }
 
     /**
@@ -82,5 +59,38 @@ final readonly class MarkdownBlockParser
     private static function inlineBlock(DocumentBlockType $type, string $text, int $number): DocumentBlockData
     {
         return new DocumentBlockData($type, $text, MarkdownText::inlineHtmlOf($text), $number, $number);
+    }
+
+    /**
+     * @param  list<string>  $lines
+     * @return list<DocumentBlockData>
+     */
+    private static function blocksOf(array $lines): array
+    {
+        $blocks = [];
+        $index = 0;
+
+        while ($index < count($lines)) {
+            $line = $lines[$index];
+
+            if (str_starts_with($line, self::CODE_BLOCK_MARKER)) {
+                $end = self::codeBlockEnd($lines, $index);
+                $length = max(0, $end - $index - 1);
+                $codeLines = array_slice($lines, $index + 1, $length);
+                $code = implode("\n", $codeLines);
+                $blocks[] = new DocumentBlockData(DocumentBlockType::Code, $code, e($code), $index + 1, $end + 1);
+                $index = $end + 1;
+
+                continue;
+            }
+
+            if (trim($line) !== '') {
+                $blocks[] = self::lineBlock($line, $index + 1);
+            }
+
+            $index++;
+        }
+
+        return $blocks;
     }
 }

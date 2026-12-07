@@ -75,7 +75,9 @@ final class PendingAgentMessage extends JournalModel implements RootModel
         $messages = [];
 
         foreach ($texts as $text) {
-            $messages[] = self::attentionMessage($agent, $origin, $text);
+            $message = new self();
+            $message->requestAttention($agent, $origin, $text);
+            $messages[] = $message;
         }
 
         return self::insertRecords($messages);
@@ -114,15 +116,14 @@ final class PendingAgentMessage extends JournalModel implements RootModel
         return Accessor::get(fn () => self::RECEIPT_PREFIX.$this->id);
     }
 
-    private static function attentionMessage(ActorReference $agent, AttentionOrigin $origin, string $text): self
-    {
-        $message = new self();
-        $message->origin_type = $origin->type;
-        $message->origin_id = $origin->id;
-        $message->lines = [$text];
-        $message->requests_attention = true;
-        $message->belongTo($agent);
+    // ----------[ Internals ]----------
 
-        return $message;
+    private function requestAttention(ActorReference $agent, AttentionOrigin $origin, string $text): void
+    {
+        $this->origin_type = $origin->type;
+        $this->origin_id = $origin->id;
+        $this->lines = [$text];
+        $this->requests_attention = true;
+        $this->belongTo($agent);
     }
 }

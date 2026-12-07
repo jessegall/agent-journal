@@ -6,6 +6,7 @@ namespace App\Processes\Grammar\Pipes\Lexing;
 
 use App\Bus\Contracts\Pipe;
 use App\Processes\Dtos\HereDocument;
+use App\Processes\Dtos\WaitingHereDocument;
 use App\Processes\Dtos\Word;
 use App\Processes\Grammar\Dtos\SourceRange;
 use App\Processes\Grammar\Dtos\WordSegment;
@@ -37,66 +38,7 @@ final readonly class ReadHereDocumentBody implements Pipe
         $tokens = $cursor->tokens();
 
         foreach ($cursor->hereDocuments->takeWaiting() as $waiting) {
-            $redirectIndex = $waiting->redirect;
-            $stripsTabs = $waiting->stripsTabs;
-
-            $delimiterWord = $tokens[$redirectIndex + 1]->word ?? throw ShellLineUnreadable::unfinished(
-                'a here-document without a delimiter',
-                $tokens[$redirectIndex]->range->start,
-            );
-
-            $isQuoted = array_any(
-                $delimiterWord->segments,
-                fn (WordSegment $segment) => $segment->type !== WordSegmentType::Literal,
-            );
-
-            $segmentTexts = array_map(fn (WordSegment $segment) => $segment->text, $delimiterWord->segments);
-            $delimiter = implode('', $segmentTexts);
-
-            $bodyStart = $cursor->position;
-            $lineStart = $cursor->position;
-            $found = false;
-            $bodyEnd = $lineStart;
-            $length = strlen($cursor->source);
-
-            while ($lineStart <= $length) {
-                $cursor->assertWithinBudget();
-                $lineEnd = strpos($cursor->source, "\n", $lineStart);
-                $lineEnd = $lineEnd === false ? $length : $lineEnd;
-                $line = substr($cursor->source, $lineStart, $lineEnd - $lineStart);
-
-                if (HereDocument::comparedLine($stripsTabs, $line) === $delimiter) {
-                    $found = true;
-                    $bodyEnd = $lineStart;
-                    $cursor->position = min($lineEnd + 1, $length);
-
-                    break;
-                }
-
-                if ($lineEnd === $length) {
-                    break;
-                }
-
-                $lineStart = $lineEnd + 1;
-            }
-
-            if (! $found) {
-                throw ShellLineUnreadable::unfinished(
-                    "the here-document ended by {$delimiter}",
-                    $tokens[$redirectIndex]->range->start,
-                );
-            }
-
-            $body = new SourceRange($bodyStart, $bodyEnd);
-
-            $word = $this->word($isQuoted, $cursor, $body);
-
-            $cursor->append(new Token(
-                TokenType::HereDocumentBody,
-                $body,
-                word: $word,
-                hereDocument: new HereDocument($delimiter, $isQuoted, $stripsTabs, $body),
-            ));
+            $this->appendBody($cursor, $tokens, $waiting);
         }
 
         return $cursor;
@@ -154,5 +96,70 @@ final readonly class ReadHereDocumentBody implements Pipe
         }
 
         return $this->substitutionsIn($cursor->fork(), $body);
+    }
+
+    /** @param list<Token> $tokens */
+    private function appendBody(LexerCursor $cursor, array $tokens, WaitingHereDocument $waiting): void
+    {
+        $redirectIndex = $waiting->redirect;
+        $stripsTabs = $waiting->stripsTabs;
+
+        $delimiterWord = $tokens[$redirectIndex + 1]->word ?? throw ShellLineUnreadable::unfinished(
+            'a here-document without a delimiter',
+            $tokens[$redirectIndex]->range->start,
+        );
+
+        $isQuoted = array_any(
+            $delimiterWord->segments,
+            fn (WordSegment $segment) => $segment->type !== WordSegmentType::Literal,
+        );
+
+        $segmentTexts = array_map(fn (WordSegment $segment) => $segment->text, $delimiterWord->segments);
+        $delimiter = implode('', $segmentTexts);
+
+        $bodyStart = $cursor->position;
+        $lineStart = $cursor->position;
+        $found = false;
+        $bodyEnd = $lineStart;
+        $length = strlen($cursor->source);
+
+        while ($lineStart <= $length) {
+            $cursor->assertWithinBudget();
+            $lineEnd = strpos($cursor->source, "\n", $lineStart);
+            $lineEnd = $lineEnd === false ? $length : $lineEnd;
+            $line = substr($cursor->source, $lineStart, $lineEnd - $lineStart);
+
+            if (HereDocument::comparedLine($stripsTabs, $line) === $delimiter) {
+                $found = true;
+                $bodyEnd = $lineStart;
+                $cursor->position = min($lineEnd + 1, $length);
+
+                break;
+            }
+
+            if ($lineEnd === $length) {
+                break;
+            }
+
+            $lineStart = $lineEnd + 1;
+        }
+
+        if (! $found) {
+            throw ShellLineUnreadable::unfinished(
+                "the here-document ended by {$delimiter}",
+                $tokens[$redirectIndex]->range->start,
+            );
+        }
+
+        $body = new SourceRange($bodyStart, $bodyEnd);
+
+        $word = $this->word($isQuoted, $cursor, $body);
+
+        $cursor->append(new Token(
+            TokenType::HereDocumentBody,
+            $body,
+            word: $word,
+            hereDocument: new HereDocument($delimiter, $isQuoted, $stripsTabs, $body),
+        ));
     }
 }

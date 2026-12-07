@@ -79,11 +79,7 @@ final class ProjectFolder extends JournalModel implements RootModel
     public static function create(Project $project, string $export): self|null
     {
         $folder = new self();
-        $folder->project_id = $project->id;
-        $folder->export_id = $export;
-        $folder->generation = 1;
-        $folder->operation_id = strtolower((string) Str::ulid());
-        $folder->status = ProjectFolderStatus::Preparing;
+        $folder->prepareFolder($project, $export);
 
         if (! $folder->insertIfAbsent()) {
             return null;
@@ -270,6 +266,15 @@ final class ProjectFolder extends JournalModel implements RootModel
     }
 
     // ----------[ Internals ]----------
+
+    private function prepareFolder(Project $project, string $export): void
+    {
+        $this->project_id = $project->id;
+        $this->export_id = $export;
+        $this->generation = 1;
+        $this->operation_id = strtolower((string) Str::ulid());
+        $this->status = ProjectFolderStatus::Preparing;
+    }
 
     private function markVerified(string $identity, string|null $writeDiagnostic, string|null $worktreeDiagnostic): void
     {

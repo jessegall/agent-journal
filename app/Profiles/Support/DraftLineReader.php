@@ -12,15 +12,7 @@ final readonly class DraftLineReader
 
     public static function touchedBy(string $source, DraftReplacement $change): self
     {
-        $before = substr($source, 0, $change->start);
-        $previousBreak = strrpos($before, "\n");
-        $start = $previousBreak === false ? 0 : $previousBreak + 1;
-
-        if ($change->before === '' && $change->start > 0 && $source[$change->start - 1] === "\n") {
-            $beforeBreak = substr($before, 0, -1);
-            $previousBreak = strrpos($beforeBreak, "\n");
-            $start = $previousBreak === false ? 0 : $previousBreak + 1;
-        }
+        $start = self::firstTouchedLineStart($source, $change);
 
         $end = strpos($source, "\n", $change->end());
 
@@ -34,5 +26,18 @@ final readonly class DraftLineReader
     public function isBefore(self $other): bool
     {
         return $this->end <= $other->start && $this->start < $other->start;
+    }
+
+    private static function firstTouchedLineStart(string $source, DraftReplacement $change): int
+    {
+        $before = substr($source, 0, $change->start);
+
+        if ($change->before === '' && $change->start > 0 && $source[$change->start - 1] === "\n") {
+            $before = substr($before, 0, -1);
+        }
+
+        $previousBreak = strrpos($before, "\n");
+
+        return $previousBreak === false ? 0 : $previousBreak + 1;
     }
 }

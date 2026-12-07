@@ -8,6 +8,7 @@ use App\Http\Navigation\Contracts\AddressRouteMatcher;
 use App\Http\Navigation\Contracts\DeclaredPageCatalogue;
 use Domain\Chat\Support\Cards\DestinationArgument;
 use Domain\Chat\Support\Cards\DockDestination;
+use Illuminate\Routing\Route;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -37,6 +38,12 @@ final readonly class DeclaredPageRouteMatcher
 
         $route = $matched->get();
 
+        return $this->declaredDestination($route);
+    }
+
+    /** @return Option<DockDestination> */
+    private function declaredDestination(Route $route): Option
+    {
         $arguments = array_map(
             fn (string $name) => new DestinationArgument($name, (string) $route->originalParameter($name)),
             $route->parameterNames(),

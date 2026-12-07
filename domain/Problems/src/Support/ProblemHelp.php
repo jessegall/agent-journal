@@ -60,9 +60,7 @@ final readonly class ProblemHelp
 
         $this->handoff->assertAvailable();
 
-        $agents = $this->agents->visibleQuery()->byCreatedAt()->limit(self::AGENTS_READ_LIMIT)->get()->all();
-        $visible = array_filter($agents, fn (Agent $agent) => $this->isOffered($agent, $picker->query));
-        $matching = array_values($visible);
+        $matching = $this->matchingAgents($picker);
         $shown = array_slice($matching, $picker->page->offset, ProblemPage::SIZE);
         $recipients = $this->recipientsOf($shown);
 
@@ -168,5 +166,14 @@ final readonly class ProblemHelp
         }
 
         return "\n\nA note from the owner:\n".trim($note);
+    }
+
+    /** @return list<Agent> */
+    private function matchingAgents(ProblemPicker $picker): array
+    {
+        $agents = $this->agents->visibleQuery()->byCreatedAt()->limit(self::AGENTS_READ_LIMIT)->get()->all();
+        $visible = array_filter($agents, fn (Agent $agent) => $this->isOffered($agent, $picker->query));
+
+        return array_values($visible);
     }
 }

@@ -116,19 +116,7 @@ final readonly class ScriptCatalogue
         $groups = [];
 
         foreach ($this->events() as $event) {
-            $type = $this->reflectors->make($event);
-
-            foreach ($type->interfaces() as $interface) {
-                $group = $interface->name();
-
-                if (! $this->reflectors->isSubclassOf($group, Event::class)) {
-                    continue;
-                }
-
-                if ($this->isOfferedGroup($group)) {
-                    $groups[self::nameOf($group)] = $group;
-                }
-            }
+            $this->addEventGroups($event, $groups);
         }
 
         ksort($groups);
@@ -225,11 +213,41 @@ final readonly class ScriptCatalogue
      */
     public function fieldTypes(string $class, int $depth = self::FIELD_DEPTH_LIMIT): array
     {
-        $fields = [];
-
         if ($depth === 0) {
-            return $fields;
+            return [];
         }
+
+        return $this->declaredFieldTypes($class, $depth);
+    }
+
+    /**
+     * @param  class-string<Event>  $event
+     * @param  array<string, class-string<Event>>  $groups
+     */
+    private function addEventGroups(string $event, array &$groups): void
+    {
+        $type = $this->reflectors->make($event);
+
+        foreach ($type->interfaces() as $interface) {
+            $group = $interface->name();
+
+            if (! $this->reflectors->isSubclassOf($group, Event::class)) {
+                continue;
+            }
+
+            if ($this->isOfferedGroup($group)) {
+                $groups[self::nameOf($group)] = $group;
+            }
+        }
+    }
+
+    /**
+     * @param  class-string  $class
+     * @return array<string, DeclaredType>
+     */
+    private function declaredFieldTypes(string $class, int $depth): array
+    {
+        $fields = [];
 
         $object = $this->reflectors->make($class);
 

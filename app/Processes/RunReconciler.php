@@ -45,27 +45,39 @@ final readonly class RunReconciler
         $lost = 0;
 
         foreach ($runs as $candidate) {
-            // A heartbeat may land between the read and the loss: the run is locked and judged silent again first.
-            $stillSilent = $this->run->silentSinceWithId($moment, $candidate->id)->locked()->optional()->resolve();
-
-            if ($stillSilent->isEmpty()) {
-                continue;
+            if ($this->markLostIfSilent($moment, $candidate)) {
+                $lost++;
             }
-
-            $run = $stillSilent->get();
-
-            $segments = $run->segments()->limit(ProcessRun::SEGMENT_LIMIT)->get();
-            $open = $segments->reject(fn (SegmentRun $segment) => $segment->lifecycle->isFinal());
-
-            foreach ($open as $segment) {
-                $segment->lose();
-            }
-
-            $run->markLost();
-            $this->outcomes->record($run, RunLogicalResult::Unknown, RunResultSource::Provisional);
-            $lost++;
         }
 
         return $lost;
+    }
+
+    private function markRunLost(ProcessRun $run): void
+    {
+        $segments = $run->segments()->limit(ProcessRun::SEGMENT_LIMIT)->get();
+        $open = $segments->reject(fn (SegmentRun $segment) => $segment->lifecycle->isFinal());
+
+        foreach ($open as $segment) {
+            $segment->lose();
+        }
+
+        $run->markLost();
+        $this->outcomes->record($run, RunLogicalResult::Unknown, RunResultSource::Provisional);
+    }
+
+    private function markLostIfSilent(CarbonImmutable $moment, ProcessRun $candidate): bool
+    {
+        // A heartbeat can arrive before the lock is acquired.
+        $stillSilent = $this->run->silentSinceWithId($moment, $candidate->id)->locked()->optional()->resolve();
+
+        if ($stillSilent->isEmpty()) {
+            return false;
+        }
+
+        $run = $stillSilent->get();
+        $this->markRunLost($run);
+
+        return true;
     }
 }

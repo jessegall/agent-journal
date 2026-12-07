@@ -76,15 +76,8 @@ final readonly class SegmentAssessor
         $validation = $this->validator->validate($segment, $replayed->result, $replayed->consumed, $pair->contract);
         $run = $this->run->forAnyoneWithId($segment->process_run_id)->one()->resolve();
         $result = $this->newAssessment($run, $segment, $pair, $replayed, $validation);
-        $this->updates->settled($segment);
 
-        if (! $validation->isValid()) {
-            $this->notifyInvalid($run, $segment, $result, $validation);
-
-            return '';
-        }
-
-        return $this->publisher->publish($this->validator->verify($result))->id;
+        return $this->publishAssessment($run, $segment, $result, $validation);
     }
 
     /**
@@ -121,5 +114,25 @@ final readonly class SegmentAssessor
 
         $invalid = new EvidenceFoundInvalid($result->id, $segment->id, $actor, $codes);
         $this->replies->afterCommit($invalid);
+    }
+
+    private function publishAssessment(
+        ProcessRun $run,
+        SegmentRun $segment,
+        OutputAssessment $result,
+        OutputValidation $validation,
+    ): string {
+        $this->updates->settled($segment);
+
+        if (! $validation->isValid()) {
+            $this->notifyInvalid($run, $segment, $result, $validation);
+
+            return '';
+        }
+
+        $verified = $this->validator->verify($result);
+        $published = $this->publisher->publish($verified);
+
+        return $published->id;
     }
 }

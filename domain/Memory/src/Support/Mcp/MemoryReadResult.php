@@ -9,6 +9,7 @@ use App\Mcp\Contracts\ContinuationCodec as ContinuationCodecContract;
 use App\Mcp\Contracts\TextFieldPager as TextFieldPagerContract;
 use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\McpReadContinuation;
+use Domain\Memory\Dtos\MemoryCard;
 use Domain\Memory\Dtos\Support\MemoryCardSelection;
 
 final readonly class MemoryReadResult
@@ -26,6 +27,11 @@ final readonly class MemoryReadResult
         $selection = new MemoryCardSelection($this->actors->actor(), $id);
         $memory = MemoryCardResolver::of($selection)->resolve();
 
+        return $this->pageFor($memory, $cursor, $id);
+    }
+
+    private function pageFor(MemoryCard $memory, string|null $cursor, string $id): ToolResult
+    {
         $summary = [
             'memory_id' => $memory->id,
             'number' => $memory->number,

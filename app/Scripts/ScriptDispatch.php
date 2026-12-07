@@ -46,35 +46,9 @@ final readonly class ScriptDispatch
             throw self::invalid($line->operandSource);
         }
 
-        $arguments = [];
-        $cursor = 0;
-        $body = $pieces[2];
+        $arguments = $this->parsedArguments($pieces[2], $line->operandSource);
 
-        while ($cursor < strlen($body)) {
-            if (preg_match(self::ARGUMENT, $body, $match, PREG_UNMATCHED_AS_NULL, $cursor) !== 1) {
-                throw self::invalid($line->operandSource);
-            }
-
-            $cursor += strlen($match[0]);
-            $name = $match[1];
-
-            if (isset($arguments[$name])) {
-                throw self::invalid($line->operandSource);
-            }
-
-            $path = [];
-            $literal = null;
-
-            if ($match[2] !== null) {
-                $path = explode('.', $match[2]);
-            } elseif ($match['literal'] !== null) {
-                $literal = self::decodeLiteral($match['literal'], $line->operandSource);
-            }
-
-            $arguments[$name] = new DispatchArgument($name, $path, $literal);
-        }
-
-        return new DispatchOperand($pieces[1], array_values($arguments));
+        return new DispatchOperand($pieces[1], $arguments);
     }
 
     private static function decodeLiteral(string $json, ScriptRange $range): mixed
@@ -93,26 +67,7 @@ final readonly class ScriptDispatch
     {
         $parameters = $this->parameters($call, $range);
         $fields = $this->catalogue->fieldTypes($input);
-        $supplied = [];
-
-        foreach ($call->arguments as $argument) {
-            $parameter = $parameters[$argument->name] ?? throw self::invalid($range);
-            $supplied[$argument->name] = true;
-            $type = $parameter->type();
-
-            if ($argument->path === []) {
-                $this->literal($argument->literal, $type, $range);
-
-                continue;
-            }
-
-            $path = implode('.', $argument->path);
-            $field = $fields[$path] ?? throw self::invalid($range);
-
-            if (! $field->isNamed() || ! $this->isInputAccepted($type, $field->name(), $field->allowsNull)) {
-                throw self::invalid($range);
-            }
-        }
+        $supplied = $this->assertArguments($call, $parameters, $fields, $range);
 
         foreach ($parameters as $name => $parameter) {
             if (! isset($supplied[$name]) && ! $parameter->isOptional()) {
@@ -127,22 +82,7 @@ final readonly class ScriptDispatch
     public function command(DispatchOperand $call, object $input, ScriptRange $range): Command
     {
         $this->validate($call, $input::class, $range);
-        $parameters = $this->parameters($call, $range);
-        $arguments = [];
-
-        foreach ($call->arguments as $argument) {
-            $parameter = $parameters[$argument->name];
-            $type = $parameter->type();
-            $value = $argument->literal;
-
-            if ($argument->path === []) {
-                $value = $this->literal($value, $type, $range);
-            } else {
-                $value = ScriptCatalogue::field($input, implode('.', $argument->path));
-            }
-
-            $arguments[$argument->name] = $value;
-        }
+        $arguments = $this->commandArguments($call, $input, $range);
 
         $command = $this->catalogue->commands()[$call->command] ?? throw self::invalid($range);
 
@@ -253,5 +193,92 @@ final readonly class ScriptDispatch
     private static function invalid(ScriptRange $range, Throwable|null $cause = null): ScriptSyntaxError
     {
         return ScriptSyntaxError::at(DiagnosticCode::InvalidForm, $range, 'Invalid command arguments.', cause: $cause);
+    }
+
+    /** @return array<string, mixed> */
+    private function commandArguments(DispatchOperand $call, object $input, ScriptRange $range): array
+    {
+        $parameters = $this->parameters($call, $range);
+        $arguments = [];
+
+        foreach ($call->arguments as $argument) {
+            $parameter = $parameters[$argument->name];
+            $type = $parameter->type();
+            $value = $argument->literal;
+
+            if ($argument->path === []) {
+                $value = $this->literal($value, $type, $range);
+            } else {
+                $value = ScriptCatalogue::field($input, implode('.', $argument->path));
+            }
+
+            $arguments[$argument->name] = $value;
+        }
+
+        return $arguments;
+    }
+
+    /** @return list<DispatchArgument> */
+    private function parsedArguments(string $body, ScriptRange $range): array
+    {
+        $arguments = [];
+        $cursor = 0;
+
+        while ($cursor < strlen($body)) {
+            if (preg_match(self::ARGUMENT, $body, $match, PREG_UNMATCHED_AS_NULL, $cursor) !== 1) {
+                throw self::invalid($range);
+            }
+
+            $cursor += strlen($match[0]);
+            $name = $match[1];
+
+            if (isset($arguments[$name])) {
+                throw self::invalid($range);
+            }
+
+            $path = [];
+            $literal = null;
+
+            if ($match[2] !== null) {
+                $path = explode('.', $match[2]);
+            } elseif ($match['literal'] !== null) {
+                $literal = self::decodeLiteral($match['literal'], $range);
+            }
+
+            $arguments[$name] = new DispatchArgument($name, $path, $literal);
+        }
+
+        return array_values($arguments);
+    }
+
+    /**
+     * @param  array<string, ReflectedParameter>  $parameters
+     * @param  array<string, DeclaredType>  $fields
+     * @return array<string, true>
+     */
+    private function assertArguments(DispatchOperand $call, array $parameters, array $fields, ScriptRange $range): array
+    {
+        $supplied = [];
+
+        foreach ($call->arguments as $argument) {
+            $parameter = $parameters[$argument->name] ?? throw self::invalid($range);
+            $supplied[$argument->name] = true;
+            $type = $parameter->type();
+
+            if ($argument->path === []) {
+                $this->literal($argument->literal, $type, $range);
+
+                continue;
+            }
+
+            $path = implode('.', $argument->path);
+            $field = $fields[$path] ?? throw self::invalid($range);
+
+            if (! $field->isNamed() || ! $this->isInputAccepted($type, $field->name(), $field->allowsNull)) {
+                throw self::invalid($range);
+            }
+        }
+
+        return $supplied;
     }
 }

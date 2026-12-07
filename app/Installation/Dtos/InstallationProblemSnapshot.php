@@ -61,9 +61,7 @@ final class InstallationProblemSnapshot extends Dto
      */
     public static function decode(string $bytes, CarbonImmutable $now): self
     {
-        if (strlen($bytes) > self::BYTE_LIMIT) {
-            throw InvalidInstallationSnapshot::because('it is larger than 128 KiB');
-        }
+        self::assertSizeWithinLimit($bytes);
 
         $document = self::document($bytes);
 
@@ -73,15 +71,11 @@ final class InstallationProblemSnapshot extends Dto
 
         $observedAt = self::utcTime($document->observedAt, 'observedAt');
 
-        if ($observedAt->lt($now->subSeconds(self::FRESH_SECONDS))) {
-            throw InvalidInstallationSnapshot::because('it is older than 15 minutes');
-        }
+        self::assertFreshObservation($observedAt, $now);
 
-        if ($observedAt->gt($now->addSeconds(self::AHEAD_SECONDS))) {
-            throw InvalidInstallationSnapshot::because('it was observed ahead of the journal clock');
-        }
+        $services = self::servicesOf($document->services);
 
-        return new self(true, $observedAt->toIso8601ZuluString(), array_values(self::servicesOf($document->services)));
+        return new self(true, $observedAt->toIso8601ZuluString(), array_values($services));
     }
 
     // ----------[ Answers ]----------
@@ -235,5 +229,23 @@ final class InstallationProblemSnapshot extends Dto
         }
 
         return $time;
+    }
+
+    private static function assertFreshObservation(CarbonImmutable $observedAt, CarbonImmutable $now): void
+    {
+        if ($observedAt->lt($now->subSeconds(self::FRESH_SECONDS))) {
+            throw InvalidInstallationSnapshot::because('it is older than 15 minutes');
+        }
+
+        if ($observedAt->gt($now->addSeconds(self::AHEAD_SECONDS))) {
+            throw InvalidInstallationSnapshot::because('it was observed ahead of the journal clock');
+        }
+    }
+
+    private static function assertSizeWithinLimit(string $bytes): void
+    {
+        if (strlen($bytes) > self::BYTE_LIMIT) {
+            throw InvalidInstallationSnapshot::because('it is larger than 128 KiB');
+        }
     }
 }

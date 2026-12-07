@@ -44,33 +44,7 @@ final readonly class SettingRegistry
             throw SettingDeclarationInvalid::coreNotFirst();
         }
 
-        $ownerNames = [];
-        $definitionOwners = [];
-        $addresses = [];
-        $groups = [];
-
-        foreach ($definitions as $owner => $definition) {
-            if (isset($ownerNames[strtolower($owner)])) {
-                throw SettingDeclarationInvalid::ownerTwice($owner);
-            }
-
-            $ownerNames[strtolower($owner)] = true;
-
-            if (isset($definitionOwners[$definition::class]) && ! $definition instanceof EmptySettingsDefinition) {
-                throw SettingDeclarationInvalid::definitionTwice($owner, $definition::class);
-            }
-
-            $definitionOwners[$definition::class] = $owner;
-            $addresses += self::addressesOf($owner, $definition);
-
-            foreach ($definition->groups() as $group) {
-                foreach ($group->settings() as $setting) {
-                    $groups[spl_object_id($setting)] = $group;
-                }
-            }
-        }
-
-        return new self($definitions, $addresses, $groups);
+        return self::registerDefinitions($definitions);
     }
 
     /**
@@ -223,5 +197,37 @@ final readonly class SettingRegistry
         }
 
         return $addresses;
+    }
+
+    /** @param array<string, SettingsDefinition> $definitions */
+    private static function registerDefinitions(array $definitions): self
+    {
+        $ownerNames = [];
+        $definitionOwners = [];
+        $addresses = [];
+        $groups = [];
+
+        foreach ($definitions as $owner => $definition) {
+            if (isset($ownerNames[strtolower($owner)])) {
+                throw SettingDeclarationInvalid::ownerTwice($owner);
+            }
+
+            $ownerNames[strtolower($owner)] = true;
+
+            if (isset($definitionOwners[$definition::class]) && ! $definition instanceof EmptySettingsDefinition) {
+                throw SettingDeclarationInvalid::definitionTwice($owner, $definition::class);
+            }
+
+            $definitionOwners[$definition::class] = $owner;
+            $addresses += self::addressesOf($owner, $definition);
+
+            foreach ($definition->groups() as $group) {
+                foreach ($group->settings() as $setting) {
+                    $groups[spl_object_id($setting)] = $group;
+                }
+            }
+        }
+
+        return new self($definitions, $addresses, $groups);
     }
 }

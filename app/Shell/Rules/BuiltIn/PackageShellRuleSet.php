@@ -71,6 +71,16 @@ final readonly class PackageShellRuleSet
             '--update-with-dependencies',
         ];
 
+        return $this->packageRules($install, $npmOptions, $composerOptions);
+    }
+
+    /**
+     * @param  list<string>  $npmOptions
+     * @param  list<string>  $composerOptions
+     * @return list<ShellRule>
+     */
+    private function packageRules(ShellClassSet $install, array $npmOptions, array $composerOptions): array
+    {
         $rules = [];
 
         foreach ([

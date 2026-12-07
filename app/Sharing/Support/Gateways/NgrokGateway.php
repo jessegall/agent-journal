@@ -13,6 +13,7 @@ use App\Support\Files\Enums\Permission;
 use App\Support\Files\Enums\RootFolder;
 use App\Support\Files\Enums\RootFolderExemption;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Contracts\Process\InvokedProcess;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory as HttpClient;
 use Illuminate\Http\Client\Response;
@@ -60,25 +61,7 @@ final readonly class NgrokGateway implements ShareGateway
             return new GatewaySetupCheck(['The ngrok program is not installed at its pinned path.']);
         }
 
-        $settings = $configuration->settings;
-        $problems = [];
-
-        if (! str_starts_with($settings->publicOrigin, 'https://')
-            || ! $this->origins->accepts($settings->publicOrigin, $settings->publicOrigin)) {
-            $problems[] = self::NO_FIXED_ADDRESS;
-        }
-
-        if ($this->authtokenReference($configuration) === null) {
-            $problems[] = self::NO_AUTHTOKEN;
-        }
-
-        if (! $this->files->isFolder($this->files->pathIn(RootFolder::SharingTunnels, $this->configFolder))) {
-            $problems[] = "The journal's ngrok configuration folder does not exist.";
-        }
-
-        if (! $this->isExpectedVersion($settings->executableVersion)) {
-            $problems[] = "The ngrok program is not version {$settings->executableVersion}.";
-        }
+        $problems = $this->configurationProblems($configuration);
 
         return new GatewaySetupCheck($problems);
     }
@@ -96,27 +79,7 @@ final readonly class NgrokGateway implements ShareGateway
             throw GatewayOpenFailed::notReady(self::KEY);
         }
 
-        $configFile = $this->writeConfiguration($this->secrets->read($reference));
-        $upstream = "127.0.0.1:{$settings->listenerPort}";
-
-        $child = $this->processes->newPendingProcess()->timeout(0)->env(['HOME' => $this->configFolder])
-            ->start(
-                [
-                    $this->binary,
-                    'http',
-                    $upstream,
-                    "--url={$settings->publicOrigin}",
-                    "--config={$configFile}",
-                    '--log=false',
-                ],
-            );
-
-        return $this->starts->open(
-            self::KEY,
-            $operation,
-            $child,
-            fn () => $this->endpointFor($upstream, $settings->publicOrigin),
-        );
+        return $this->openConfiguredTunnel($operation, $reference);
     }
 
     public function health(GatewayEndpoint $endpoint): GatewayHealth
@@ -214,5 +177,63 @@ final readonly class NgrokGateway implements ShareGateway
         )->run([$this->binary, 'version'])->output();
 
         return str_contains($version, $expected);
+    }
+
+    private function openConfiguredTunnel(GatewayOperation $operation, string $reference): GatewayEndpoint
+    {
+        $settings = $operation->configuration->settings;
+        $authtoken = $this->secrets->read($reference);
+        $configFile = $this->writeConfiguration($authtoken);
+        $upstream = "127.0.0.1:{$settings->listenerPort}";
+
+        $child = $this->startTunnel($upstream, $settings->publicOrigin, $configFile);
+
+        return $this->starts->open(
+            self::KEY,
+            $operation,
+            $child,
+            fn () => $this->endpointFor($upstream, $settings->publicOrigin),
+        );
+    }
+
+    private function startTunnel(string $upstream, string $publicOrigin, string $configFile): InvokedProcess
+    {
+        return $this->processes->newPendingProcess()->timeout(0)->env(['HOME' => $this->configFolder])
+            ->start(
+                [
+                    $this->binary,
+                    'http',
+                    $upstream,
+                    "--url={$publicOrigin}",
+                    "--config={$configFile}",
+                    '--log=false',
+                ],
+            );
+    }
+
+    /** @return list<string> */
+    private function configurationProblems(GatewayConfiguration $configuration): array
+    {
+        $settings = $configuration->settings;
+        $problems = [];
+
+        if (! str_starts_with($settings->publicOrigin, 'https://')
+            || ! $this->origins->accepts($settings->publicOrigin, $settings->publicOrigin)) {
+            $problems[] = self::NO_FIXED_ADDRESS;
+        }
+
+        if ($this->authtokenReference($configuration) === null) {
+            $problems[] = self::NO_AUTHTOKEN;
+        }
+
+        if (! $this->files->isFolder($this->files->pathIn(RootFolder::SharingTunnels, $this->configFolder))) {
+            $problems[] = "The journal's ngrok configuration folder does not exist.";
+        }
+
+        if (! $this->isExpectedVersion($settings->executableVersion)) {
+            $problems[] = "The ngrok program is not version {$settings->executableVersion}.";
+        }
+
+        return $problems;
     }
 }

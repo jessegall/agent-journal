@@ -44,11 +44,7 @@ final class WatchedHandshake
             return '';
         }
 
-        $group = self::groupOf(substr($this->line, 0, $end));
-        $this->isRead = true;
-        $groupRead($group);
-
-        return substr($this->line, $end + 1);
+        return $this->reportGroup($end, $groupRead);
     }
 
     /**
@@ -83,5 +79,16 @@ final class WatchedHandshake
         }
 
         return (int) $line;
+    }
+
+    /** @param Closure(int): void $read */
+    private function reportGroup(int $end, Closure $read): string
+    {
+        $groupText = substr($this->line, 0, $end);
+        $group = self::groupOf($groupText);
+        $this->isRead = true;
+        $read($group);
+
+        return substr($this->line, $end + 1);
     }
 }

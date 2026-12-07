@@ -9,6 +9,7 @@ use App\States\AgentState;
 use App\States\Exceptions\StateValuesRefused;
 use App\States\StateLoading\StatePropertyAccess;
 use App\States\Support\StateLoading\StateArgumentList;
+use App\Support\Reflection\ReflectedProperty;
 use App\Support\Reflection\Reflector;
 use Illuminate\Container\Container;
 use TypeError;
@@ -29,27 +30,7 @@ final readonly class RestoreState implements Pipe
         $state = Reflector::of($class)->newInstanceWithoutConstructor();
 
         foreach (StatePropertyAccess::dataProperties($class) as $property) {
-            if (! array_key_exists($property->name(), $arguments->propertyValues)) {
-                // A value saved before the state kept it starts empty, as a new state's constructor starts it; one
-                // with neither a saved value, a default nor an empty form is refused.
-                StatePropertyAccess::startEmpty($state, $property);
-
-                if (! $property->isInitializedOn($state)) {
-                    $type = $arguments->type;
-
-                    throw StateValuesRefused::missing($type->key, $type->schemaVersion, $property->name());
-                }
-
-                continue;
-            }
-
-            try {
-                $property->writeTo($state, $arguments->propertyValues[$property->name()]);
-            } catch (TypeError $reason) {
-                $type = $arguments->type;
-
-                throw StateValuesRefused::mistyped($type->key, $type->schemaVersion, $property->name(), $reason);
-            }
+            $this->restoreProperty($state, $arguments, $property);
         }
 
         $container = Container::getInstance();
@@ -59,5 +40,33 @@ final readonly class RestoreState implements Pipe
         }
 
         return $state;
+    }
+
+    private function restoreProperty(
+        AgentState $state,
+        StateArgumentList $arguments,
+        ReflectedProperty $property,
+    ): void {
+        if (! array_key_exists($property->name(), $arguments->propertyValues)) {
+            // A value saved before the state kept it starts empty, as a new state's constructor starts it; one
+            // with neither a saved value, a default nor an empty form is refused.
+            StatePropertyAccess::startEmpty($state, $property);
+
+            if (! $property->isInitializedOn($state)) {
+                $type = $arguments->type;
+
+                throw StateValuesRefused::missing($type->key, $type->schemaVersion, $property->name());
+            }
+
+            return;
+        }
+
+        try {
+            $property->writeTo($state, $arguments->propertyValues[$property->name()]);
+        } catch (TypeError $reason) {
+            $type = $arguments->type;
+
+            throw StateValuesRefused::mistyped($type->key, $type->schemaVersion, $property->name(), $reason);
+        }
     }
 }

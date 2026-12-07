@@ -52,20 +52,19 @@ final readonly class MoveOutputHandler implements CommandHandler
     {
         $run = $this->run->resolve();
 
-        $numbered = Option::fromValue($run->processOutputs->first());
+        $numbered = $this->numberedOutput($run);
+
         $movedOn = $numbered->filter(static fn (ProcessOutput $output) => $output->hasMovedOn());
 
         if ($movedOn->isDefined()) {
-            return Some::create($movedOn->get()->number);
+            return $this->outputNumber($movedOn);
         }
 
         if ($run->lifecycle->isFinal()) {
             return None::create();
         }
 
-        $this->assertWaitElapsed($run);
-
-        return Some::create($this->moveNumberedOutput($run, $numbered));
+        return $this->moveOutput($run, $numbered);
     }
 
     /**
@@ -89,5 +88,37 @@ final readonly class MoveOutputHandler implements CommandHandler
             || $run->started_at->addSeconds($run->foreground_seconds)->isAfter(CarbonImmutable::now())) {
             throw MoveRefused::beforeDeadline($run->id, $run->foreground_seconds);
         }
+    }
+
+    /** @return Option<ProcessOutput> */
+    private function numberedOutput(ProcessRun $run): Option
+    {
+        $output = $run->processOutputs->first();
+
+        return Option::fromValue($output);
+    }
+
+    /**
+     * @param  Option<ProcessOutput>  $numbered
+     * @return Option<int>
+     */
+    private function moveOutput(ProcessRun $run, Option $numbered): Option
+    {
+        $this->assertWaitElapsed($run);
+
+        $number = $this->moveNumberedOutput($run, $numbered);
+
+        return Some::create($number);
+    }
+
+    /**
+     * @param  Option<ProcessOutput>  $output
+     * @return Option<int>
+     */
+    private function outputNumber(Option $output): Option
+    {
+        $moved = $output->get();
+
+        return Some::create($moved->number);
     }
 }

@@ -67,13 +67,7 @@ final readonly class TaskLogSearchProvider implements SearchProvider
         }
 
         if ($query->position === null) {
-            $highLimit = $this->lines($constraints)->max('id');
-
-            if (! is_string($highLimit)) {
-                return SearchBatch::nothing();
-            }
-
-            return $this->scan($query, self::position(ScoreTier::ExactTitle, '', '', $highLimit), $constraints);
+            return $this->searchFromStart($query, $constraints);
         }
 
         return $this->scan($query, $query->position, $constraints);
@@ -219,5 +213,16 @@ final readonly class TaskLogSearchProvider implements SearchProvider
         }
 
         return self::position($tier, $afterTask, $afterLine, $highLimit);
+    }
+
+    private function searchFromStart(SearchQuery $query, AdmittedConstraint $constraints): SearchBatch
+    {
+        $highLimit = $this->lines($constraints)->max('id');
+
+        if (! is_string($highLimit)) {
+            return SearchBatch::nothing();
+        }
+
+        return $this->scan($query, self::position(ScoreTier::ExactTitle, '', '', $highLimit), $constraints);
     }
 }

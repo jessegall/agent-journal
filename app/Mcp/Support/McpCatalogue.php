@@ -71,16 +71,7 @@ final class McpCatalogue implements JournalToolNameList, McpRegistration
             throw McpToolNameTaken::for($name, $this->tools[$name], $className);
         }
 
-        $tool = $this->definitionOf($className);
-        $write = $tool->writeDeclaration();
-
-        if ($tool instanceof JournalWriteTool && $write->isEmpty()) {
-            throw McpCommandMissing::undeclared($className);
-        }
-
-        if ($write->isDefined() && ! $this->commands->has($write->get()->command)) {
-            throw McpCommandMissing::for($className, $write->get()->command);
-        }
+        $this->assertToolCommandDeclared($className);
 
         $this->tools[$name] = $className;
     }
@@ -340,5 +331,20 @@ final class McpCatalogue implements JournalToolNameList, McpRegistration
         }
 
         return array_any($classes, fn (string $class) => Reflector::of($class)->isInstance($tool));
+    }
+
+    /** @param class-string<JournalTool> $className */
+    private function assertToolCommandDeclared(string $className): void
+    {
+        $tool = $this->definitionOf($className);
+        $write = $tool->writeDeclaration();
+
+        if ($tool instanceof JournalWriteTool && $write->isEmpty()) {
+            throw McpCommandMissing::undeclared($className);
+        }
+
+        if ($write->isDefined() && ! $this->commands->has($write->get()->command)) {
+            throw McpCommandMissing::for($className, $write->get()->command);
+        }
     }
 }

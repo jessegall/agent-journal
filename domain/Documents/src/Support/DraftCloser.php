@@ -80,13 +80,7 @@ final readonly class DraftCloser
 
         $held = $stillHeld->get();
 
-        try {
-            $this->closeLocked($document, $held, CloseCause::Lifecycle, null, null);
-        } catch (DraftMarkdownInvalid $invalid) {
-            $kept = RetainedDraft::create($held, $invalid->getMessage());
-            $this->provenance->inherit($kept, $held);
-            $document->deleteDocumentDraft();
-        }
+        $this->closeAfterLifecycle($document, $held);
     }
 
     /**
@@ -147,5 +141,16 @@ final readonly class DraftCloser
         $document->deleteDocumentDraft();
 
         return $close->result;
+    }
+
+    private function closeAfterLifecycle(Document $document, DocumentDraft $held): void
+    {
+        try {
+            $this->closeLocked($document, $held, CloseCause::Lifecycle, null, null);
+        } catch (DraftMarkdownInvalid $invalid) {
+            $kept = RetainedDraft::create($held, $invalid->getMessage());
+            $this->provenance->inherit($kept, $held);
+            $document->deleteDocumentDraft();
+        }
     }
 }

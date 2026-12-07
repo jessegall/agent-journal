@@ -107,13 +107,7 @@ final class ShareBudget implements ShareBudgetContract
             $this->isRunning = false;
         }
 
-        $this->queries += $measurement->counts->queriesRun;
-
-        if ($this->queries > $this->mostQueries) {
-            throw ShareBudgetExceeded::forQueries($this->mostQueries);
-        }
-
-        $this->assertTimeWithinBudget();
+        $this->recordMeasuredQueries($measurement->counts->queriesRun);
 
         return $measurement->measuredOutput;
     }
@@ -223,5 +217,16 @@ final class ShareBudget implements ShareBudgetContract
         if ($this->startedAt->diffInMilliseconds(CarbonImmutable::now()) > $this->mostMilliseconds) {
             throw ShareBudgetExceeded::forTime($this->mostMilliseconds);
         }
+    }
+
+    private function recordMeasuredQueries(int $queries): void
+    {
+        $this->queries += $queries;
+
+        if ($this->queries > $this->mostQueries) {
+            throw ShareBudgetExceeded::forQueries($this->mostQueries);
+        }
+
+        $this->assertTimeWithinBudget();
     }
 }

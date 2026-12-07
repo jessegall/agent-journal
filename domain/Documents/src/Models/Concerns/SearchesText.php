@@ -40,12 +40,7 @@ trait SearchesText
             $matchOffset = mb_stripos($text, $term);
 
             if ($matchOffset !== false) {
-                $start = max(0, $matchOffset - 60);
-
-                $length = mb_strlen($term) + 120;
-                $excerpt = mb_substr($text, $start, $length);
-
-                return ($start > 0 ? '…' : '').trim($excerpt).'…';
+                return $this->excerptAt($text, $term, $matchOffset);
             }
         }
 
@@ -63,5 +58,15 @@ trait SearchesText
             ->where(fn (Builder $title) => TextSearch::filter($title, 'title', $words))
             ->orWhere(fn (Builder $abstract) => TextSearch::filter($abstract, 'abstract', $words))
             ->orWhere(fn (Builder $body) => TextSearch::filter($body, 'body', $words));
+    }
+
+    private function excerptAt(string $text, string $term, int $matchOffset): string
+    {
+        $start = max(0, $matchOffset - 60);
+
+        $length = mb_strlen($term) + 120;
+        $excerpt = mb_substr($text, $start, $length);
+
+        return ($start > 0 ? '…' : '').trim($excerpt).'…';
     }
 }

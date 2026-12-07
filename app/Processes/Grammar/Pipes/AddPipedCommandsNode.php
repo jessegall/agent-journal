@@ -26,11 +26,7 @@ final readonly class AddPipedCommandsNode implements Pipe
             return new NodeRead($pipeline);
         }
 
-        $range = new SourceRange($negationStart, $draft->range($pipeline)->end);
-        $negation = $draft->add(NodeType::Negation, $range, null);
-        $draft->adopt($negation, $pipeline);
-
-        return new NodeRead($negation);
+        return $this->negatedPipeline($draft, $pipeline, $negationStart);
     }
 
     /**
@@ -43,5 +39,14 @@ final readonly class AddPipedCommandsNode implements Pipe
         }
 
         return $draft->addAround(NodeType::Pipeline, $commands);
+    }
+
+    private function negatedPipeline(TreeDraft $draft, int $pipeline, int $negationStart): NodeRead
+    {
+        $range = new SourceRange($negationStart, $draft->range($pipeline)->end);
+        $negation = $draft->add(NodeType::Negation, $range, null);
+        $draft->adopt($negation, $pipeline);
+
+        return new NodeRead($negation);
     }
 }

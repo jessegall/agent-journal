@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\DockSource;
 
+use App\Actors\ActorReference;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
@@ -48,6 +49,14 @@ final readonly class DockSourceHandler extends ChatCommandHandler implements Act
         $actor = $command->actor();
         $chat = $this->chat->resolve();
         $this->requests->assertReadable($source, $command->presentation);
+
+        return $this->dockEntry($chat, $command, $actor);
+    }
+
+    private function dockEntry(Chat $chat, DockSourceCommand $command, ActorReference $actor): DockResult
+    {
+        $source = $command->source;
+
         $docked = $chat->dockEntryOf($source);
 
         if ($docked->isDefined()) {

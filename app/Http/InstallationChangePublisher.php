@@ -29,20 +29,7 @@ final readonly class InstallationChangePublisher
         $update = $this->updates->notice()->toArray();
         $this->publishWhenChanged(PageData::InstallationUpdate, $update);
 
-        $serviceStates = [];
-
-        foreach (ServiceGroup::cases() as $group) {
-            $report = $this->services->of($group);
-            $states = array_map($this->serviceState(...), $report->items);
-            sort($states);
-
-            $serviceStates[$group->value] = [
-                $report->isAvailable,
-                $report->observedAt,
-                $states,
-                $report->machine?->toArray(),
-            ];
-        }
+        $serviceStates = $this->serviceStates();
 
         $this->publishWhenChanged(PageData::Services, $serviceStates);
     }
@@ -78,5 +65,26 @@ final readonly class InstallationChangePublisher
 
         $this->events->dispatch(new PageDataChanged($data, null));
         $this->cache->forever($key, $digest);
+    }
+
+    /** @return array<string, array{bool, mixed, list<list<string|int|float|bool|null>>, mixed}> */
+    private function serviceStates(): array
+    {
+        $serviceStates = [];
+
+        foreach (ServiceGroup::cases() as $group) {
+            $report = $this->services->of($group);
+            $states = array_map($this->serviceState(...), $report->items);
+            sort($states);
+
+            $serviceStates[$group->value] = [
+                $report->isAvailable,
+                $report->observedAt,
+                $states,
+                $report->machine?->toArray(),
+            ];
+        }
+
+        return $serviceStates;
     }
 }

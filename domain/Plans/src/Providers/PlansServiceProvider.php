@@ -57,17 +57,7 @@ final class PlansServiceProvider extends ServiceProvider
         $summaries->register(Plan::linkType(), PlanSummaryReader::class);
         $this->declareReads($reads, $readGrant);
 
-        // A missing plan is not found; a refused start is a form error on the start button.
-        if ($exceptions instanceof Handler) {
-            $exceptions->map(
-                PlanMissing::class,
-                fn (PlanMissing $missingPlan) => new NotFoundHttpException(previous: $missingPlan),
-            );
-
-            $exceptions->renderable(fn (StartRefused $refused) => $this->app->make(Redirector::class)
-                ->back(303)
-                ->withErrors(['start' => $refused->getMessage()]));
-        }
+        $this->registerExceptionResponses($exceptions);
 
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
         $this->commands(ProjectCode::consoleCommandsBeside(__DIR__));
@@ -86,5 +76,20 @@ final class PlansServiceProvider extends ServiceProvider
     {
         $children->add(PlanShowPageLayout::class, PlanTasksPage::class);
         $children->add(PlanShowPageLayout::class, PlanGraphPage::class);
+    }
+
+    private function registerExceptionResponses(ExceptionHandler $exceptions): void
+    {
+        // A missing plan is not found; a refused start is a form error on the start button.
+        if ($exceptions instanceof Handler) {
+            $exceptions->map(
+                PlanMissing::class,
+                fn (PlanMissing $missingPlan) => new NotFoundHttpException(previous: $missingPlan),
+            );
+
+            $exceptions->renderable(fn (StartRefused $refused) => $this->app->make(Redirector::class)
+                ->back(303)
+                ->withErrors(['start' => $refused->getMessage()]));
+        }
     }
 }

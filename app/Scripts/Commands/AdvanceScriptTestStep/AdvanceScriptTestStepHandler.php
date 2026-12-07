@@ -38,16 +38,30 @@ final readonly class AdvanceScriptTestStepHandler implements CommandHandler
             return false;
         }
 
-        if ($run->wasEditorRemoved() || $run->isOnRetiredProfile()) {
-            $run->cancel();
-
+        if ($this->cancelIfUnavailable($run)) {
             return false;
         }
 
+        $this->advanceStep($run, $next);
+
+        return true;
+    }
+
+    private function advanceStep(ScriptTestRun $run, int $next): void
+    {
         $result = $this->driver->runStep($run, $next);
         $run->createScriptTestStep($result);
         $run->advance($result);
+    }
 
-        return true;
+    private function cancelIfUnavailable(ScriptTestRun $run): bool
+    {
+        if ($run->wasEditorRemoved() || $run->isOnRetiredProfile()) {
+            $run->cancel();
+
+            return true;
+        }
+
+        return false;
     }
 }

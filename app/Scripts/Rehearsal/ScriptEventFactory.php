@@ -30,29 +30,7 @@ final readonly class ScriptEventFactory
         $arguments = $step->payloadFields();
 
         try {
-            foreach ($this->reflectors->make($class)->constructor() as $constructor) {
-                foreach ($constructor->parameters() as $parameter) {
-                    $name = $parameter->name();
-
-                    if (! array_key_exists($name, $arguments)) {
-                        continue;
-                    }
-
-                    foreach ($parameter->type() as $type) {
-                        if ($type->accepts($arguments[$name])) {
-                            continue;
-                        }
-
-                        foreach ($type->classNames() as $field) {
-                            $arguments[$name] = $this->field($field, $arguments[$name]);
-
-                            if ($type->accepts($arguments[$name])) {
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
+            $arguments = $this->typedArguments($class, $arguments);
 
             return new $class(...$arguments);
         } catch (Error|CannotCreateData) {
@@ -86,5 +64,39 @@ final readonly class ScriptEventFactory
         }
 
         return $value;
+    }
+
+    /**
+     * @param  class-string<Event>  $class
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
+    private function typedArguments(string $class, array $arguments): array
+    {
+        foreach ($this->reflectors->make($class)->constructor() as $constructor) {
+            foreach ($constructor->parameters() as $parameter) {
+                $name = $parameter->name();
+
+                if (! array_key_exists($name, $arguments)) {
+                    continue;
+                }
+
+                foreach ($parameter->type() as $type) {
+                    if ($type->accepts($arguments[$name])) {
+                        continue;
+                    }
+
+                    foreach ($type->classNames() as $field) {
+                        $arguments[$name] = $this->field($field, $arguments[$name]);
+
+                        if ($type->accepts($arguments[$name])) {
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        return $arguments;
     }
 }

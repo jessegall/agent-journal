@@ -72,27 +72,32 @@ final readonly class RecordRequest
         $durationMs = intdiv(hrtime(true) - $startedAt, 1_000_000);
 
         try {
-            $actor = $request->attributes->get(self::ACTOR);
-
-            $recordedRequest = RecordedRequest::of(
-                $request,
-                $response,
-                $durationMs,
-                $reads,
-                $actor,
-                $this->mask,
-                $this->bodyLimit,
-            );
-
-            RequestLogEntry::create($recordedRequest);
-
-            $this->retention->prune();
-
-            if (! RequestLogReading::isMarked($request)) {
-                $this->events->dispatch(new PageDataChanged(PageData::RequestLog, null));
-            }
+            $this->record($request, $response, $durationMs, $reads);
         } catch (Throwable $failure) {
             $this->exceptions->report($failure);
+        }
+    }
+
+    private function record(Request $request, Response $response, int $durationMs, ReadCount $reads): void
+    {
+        $actor = $request->attributes->get(self::ACTOR);
+
+        $recordedRequest = RecordedRequest::of(
+            $request,
+            $response,
+            $durationMs,
+            $reads,
+            $actor,
+            $this->mask,
+            $this->bodyLimit,
+        );
+
+        RequestLogEntry::create($recordedRequest);
+
+        $this->retention->prune();
+
+        if (! RequestLogReading::isMarked($request)) {
+            $this->events->dispatch(new PageDataChanged(PageData::RequestLog, null));
         }
     }
 }
