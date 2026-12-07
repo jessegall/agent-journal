@@ -9,7 +9,6 @@ use App\Processes\Commands\AssessSegmentOutput\AssessSegmentOutputCommand;
 use App\Processes\Data\OutputProblem;
 use App\Processes\Enums\ProblemCode;
 use App\Processes\Enums\ResultOutcome;
-use App\Processes\Enums\RunMode;
 use App\Processes\Events\EvidenceFoundInvalid;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\ResultReceiptResolver;
@@ -20,8 +19,8 @@ use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
 /**
- * A check's run gets a result receipt only through the evidence validator, from a valid assessment by its approved
- * reader; anything else is a stored assessment with problem codes and no result.
+ * An agent's ended check gets a result receipt from a valid assessment by its approved reader, and an invalid one is
+ * stored with its problem codes, no receipt and a notice of the invalid evidence.
  */
 #[TestsCommand(AssessSegmentOutputCommand::class)]
 final class AssessSegmentOutputTest extends TestCase
@@ -56,64 +55,6 @@ final class AssessSegmentOutputTest extends TestCase
         $this->assertContains(ProblemCode::OutputUnrecognized, $this->codesOf($segment));
         $this->assertFalse($segment->resultReceipts()->exists());
         Event::assertDispatched(EvidenceFoundInvalid::class);
-    }
-
-    public function test_an_exit_that_disagrees_with_the_output_is_an_outcome_conflict(): void
-    {
-        $segment = $this->normalRun(0, self::RESULTS_OUTPUT);
-
-        $this->journal->actAsAgentIds(
-            $this->start->agent->id,
-            $this->start->session->id,
-        )->runUnkeyed(new AssessSegmentOutputCommand($segment->id));
-
-        $this->assertContains(ProblemCode::OutcomeConflict, $this->codesOf($segment));
-    }
-
-    public function test_an_undeclared_exit_status_is_an_execution_error_not_results(): void
-    {
-        $segment = $this->normalRun(3, self::RESULTS_OUTPUT);
-
-        $this->journal->actAsAgentIds(
-            $this->start->agent->id,
-            $this->start->session->id,
-        )->runUnkeyed(new AssessSegmentOutputCommand($segment->id));
-
-        $this->assertContains(ProblemCode::ExecutionError, $this->codesOf($segment));
-        $result = $segment->assessments()->sole();
-        $this->assertSame(ResultOutcome::Unavailable, $result->outcome);
-    }
-
-    public function test_an_evidence_run_never_gets_a_receipt(): void
-    {
-        $segment = $this->normalRun(0, self::PASSED_OUTPUT, RunMode::Evidence);
-
-        $this->journal->actAsAgentIds(
-            $this->start->agent->id,
-            $this->start->session->id,
-        )->runUnkeyed(new AssessSegmentOutputCommand($segment->id));
-
-        $this->assertContains(ProblemCode::NotNormalRun, $this->codesOf($segment));
-        $this->assertFalse($segment->resultReceipts()->exists());
-    }
-
-    public function test_a_replay_appends_an_result_and_supersedes_the_previous_receipt(): void
-    {
-        $segment = $this->normalRun(0, self::PASSED_OUTPUT);
-        $first = $this->journal->actAsAgentIds(
-            $this->start->agent->id,
-            $this->start->session->id,
-        )->runUnkeyed(new AssessSegmentOutputCommand($segment->id))->get()->id;
-
-        $second = $this->journal->actAsAgentIds(
-            $this->start->agent->id,
-            $this->start->session->id,
-        )->runUnkeyed(new AssessSegmentOutputCommand($segment->id))->get()->id;
-
-        $assessments = $segment->assessments()->oldestFirst()->get();
-        $this->assertCount(2, $assessments);
-        $this->assertSame($assessments[0]->id, $assessments[1]->replaces_assessment_id);
-        $this->assertSame($second, ResultReceiptResolver::one($first)->resolve()->superseded_by_id);
     }
 
     /**

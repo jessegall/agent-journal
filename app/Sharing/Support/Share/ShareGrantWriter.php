@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support\Share;
 
-use App\Sharing\Concerns\LocksShareInstallation;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Resolvers\Sharing\SharePreviewResolver;
 use App\Resolvers\Sharing\ShareResolver;
+use App\Sharing\Concerns\LocksShareInstallation;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Enums\ShareAuditType;
 use App\Sharing\Exceptions\ShareProposalUnavailable;
@@ -18,7 +18,6 @@ use App\Sharing\Exceptions\ShareRefreshRefused;
 use App\Sharing\Models\Share;
 use App\Sharing\Models\ShareGatewayConfiguration;
 use App\Sharing\Models\ShareGatewayOperation;
-use App\Sharing\Models\ShareMember;
 use App\Support\Reads\Contracts\ReadMeter;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
@@ -168,7 +167,9 @@ final readonly class ShareGrantWriter
      */
     private function forgetAllOf(Share $share): void
     {
-        ShareMember::query()->ofShare($share)->delete();
+        foreach ($share->members as $member) {
+            $share->deleteShareMember($member->id);
+        }
     }
 
     private function attachGrant(Share $proposal, Actor $owner, ConsumedPreview $consumed, ShareDuration $duration): void

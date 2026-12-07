@@ -1,0 +1,166 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Processes\Commands\RecordSegmentAssessment;
+
+use App\Bus\Attributes\Atomic;
+use App\Bus\Contracts\CommandHandler;
+use App\Bus\Results\AfterCommit;
+use App\Processes\ApprovedPairFinder;
+use App\Processes\Data\ReaderCheckpoint;
+use App\Processes\Dtos\ApprovedPair;
+use App\Processes\Dtos\OutputValidation;
+use App\Processes\Dtos\ReplayedOutput;
+use App\Processes\Enums\PositionPurpose;
+use App\Processes\Events\EvidenceFoundInvalid;
+use App\Processes\EvidenceValidator;
+use App\Processes\Models\OutputAssessment;
+use App\Processes\Models\ReaderPosition;
+use App\Processes\Models\ResultReceipt;
+use App\Processes\Models\SegmentRun;
+use App\Processes\ReaderReplay;
+use App\Processes\ReceiptPublisher;
+use App\Processes\RunUpdateSender;
+use App\Resolvers\Processes\SegmentRunResolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
+use App\Support\Resolver\Attributes\Lock;
+use Generator;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+
+#[Atomic]
+
+/**
+ * Assesses an ended segment with the active approved pair of its operation: the reader replayed over the retained bytes
+ * from the first byte into its own position, the validator, a new assessment linked to the one it replaces, and a
+ * receipt only from a valid one. Nothing is run again; a segment with no approved proven reader awaits its reader.
+ */
+final readonly class RecordSegmentAssessmentHandler implements CommandHandler
+{
+    /**
+     * @param  SegmentRunResolver<SegmentRun>  $run
+     */
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Bind('segmentRunId'), Lock, Load('run')]
+        private SegmentRunResolver $run,
+
+        // ----------[ Dependencies ]----------
+
+        private ApprovedPairFinder $pairs,
+        private ReaderReplay $replays,
+        private EvidenceValidator $validator,
+        private ReceiptPublisher $publisher,
+        private RunUpdateSender $updates,
+
+    ) {}
+
+    /**
+     * @return Generator<int, AfterCommit, mixed, Option<ResultReceipt>>
+     */
+    public function handle(RecordSegmentAssessmentCommand $command): Generator
+    {
+        $segment = $this->run->resolve();
+
+        $pairs = $this->pairs->pairOf($segment);
+
+        if ($this->hasNoPair($pairs)) {
+            return None::create();
+        }
+
+        [$result, $validation] = $this->assessed($segment, $pairs[0]);
+
+        if (! $validation->isValid()) {
+            yield new EvidenceFoundInvalid(
+                $result->id,
+                $segment->id,
+                $segment->run->author(),
+                $validation->problemCodes(),
+            )->afterCommit();
+
+            return None::create();
+        }
+
+        return Some::create($this->published($result));
+    }
+
+    /**
+     * The segment's new assessment by the pair and its validation, with the segment's run updated as settled.
+     *
+     * @return array{0: OutputAssessment, 1: OutputValidation}
+     */
+    private function assessed(SegmentRun $segment, ApprovedPair $pair): array
+    {
+        $replayed = $this->replay($segment, $pair);
+        $validation = $this->validator->validate($segment, $replayed->result, $replayed->consumed, $pair->contract);
+        $result = $this->newAssessment($segment, $pair, $replayed, $validation);
+        $this->updates->settled($segment);
+
+        return [
+            $result,
+            $validation,
+        ];
+    }
+
+    /**
+     * The receipt published from a valid assessment.
+     */
+    private function published(OutputAssessment $result): ResultReceipt
+    {
+        $verified = $this->validator->verify($result);
+
+        return $this->publisher->publish($verified);
+    }
+
+    /**
+     * @param  list<ApprovedPair>  $pairs
+     */
+    private function hasNoPair(array $pairs): bool
+    {
+        return $pairs === [];
+    }
+
+    /**
+     * The pair's reader replayed over the segment's retained bytes, its replay position rewound to where it stopped.
+     */
+    private function replay(SegmentRun $segment, ApprovedPair $pair): ReplayedOutput
+    {
+        $replayed = $this->replays->replay($pair->reader, $pair->contract, $segment);
+        $this->rewindReader($segment, $pair, $replayed->consumed);
+
+        return $replayed;
+    }
+
+    /**
+     * The segment's next assessment, replacing the one it had.
+     */
+    private function newAssessment(
+        SegmentRun $segment,
+        ApprovedPair $pair,
+        ReplayedOutput $replayed,
+        OutputValidation $validation,
+    ): OutputAssessment {
+        $previous = $segment->currentAssessment();
+
+        return $segment->createOutputAssessment(
+            $segment->run,
+            $pair->declaration,
+            $pair->reader,
+            $replayed,
+            $validation,
+            $previous,
+        );
+    }
+
+    private function rewindReader(SegmentRun $segment, ApprovedPair $pair, ReaderCheckpoint $checkpoint): void
+    {
+        $existing = Option::fromValue($segment->positionFor($pair->reader, PositionPurpose::Replay)->first());
+        $readerPosition = $existing->getOrCall(fn (): ReaderPosition => $segment->createReaderPosition($pair->reader, PositionPurpose::Replay, $checkpoint));
+        $readerPosition->rewindTo($checkpoint);
+    }
+}

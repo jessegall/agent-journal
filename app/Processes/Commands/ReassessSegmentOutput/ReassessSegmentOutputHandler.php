@@ -4,19 +4,25 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\ReassessSegmentOutput;
 
+use App\Bus\Attributes\Atomic;
+use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
+use App\Processes\ApprovedPairFinder;
+use App\Processes\Commands\RecordSegmentAssessment\RecordSegmentAssessmentCommand;
 use App\Processes\Dtos\ApprovedPair;
 use App\Processes\Enums\LifecycleStatus;
 use App\Processes\Enums\RunMode;
 use App\Processes\Exceptions\ReplayRefused;
-use App\Processes\Models\ResultReceipt;
 use App\Processes\Models\SegmentRun;
-use App\Processes\SegmentAssessor;
 use App\Resolvers\Processes\SegmentRunResolver;
+use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use Generator;
 use PhpOption\Option;
+
+#[Atomic]
 
 /**
  * Replays only a finished normal segment whose operation's contract is still the one it ran under, so a repaired reader
@@ -36,22 +42,22 @@ final readonly class ReassessSegmentOutputHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private SegmentAssessor $assessments,
+        private ApprovedPairFinder $pairs,
 
     ) {}
 
     /**
-     * @return Option<ResultReceipt>
+     * @return Generator<int, RecordSegmentAssessmentCommand, mixed, Option<RecordIdentity>>
      *
      * @throws ReplayRefused
      */
-    public function handle(ReassessSegmentOutputCommand $command): Option
+    public function handle(ReassessSegmentOutputCommand $command): Generator
     {
         $segment = $this->run->resolve();
 
         $this->assertReplayable($segment);
 
-        $pairs = $this->assessments->pairOf($segment);
+        $pairs = $this->pairs->pairOf($segment);
 
         if (! $this->hasPairs($pairs)) {
             throw ReplayRefused::noPair($segment->operation);
@@ -59,7 +65,7 @@ final readonly class ReassessSegmentOutputHandler implements CommandHandler
 
         $this->assertSameContract($segment, $pairs[0]);
 
-        return $this->assessments->assess($segment, $pairs[0]);
+        return yield from Child::run(new RecordSegmentAssessmentCommand($segment->id));
     }
 
     /**

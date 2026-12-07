@@ -38,7 +38,7 @@ final readonly class LiveReader
 
         // ----------[ Dependencies ]----------
 
-        private SegmentAssessor $assessments,
+        private ApprovedPairFinder $pairs,
         private StoredOutput $output,
         private RunUpdateSender $updates,
         private LoggerInterface $log,
@@ -51,7 +51,7 @@ final readonly class LiveReader
      */
     public function read(SegmentRun $segment): string
     {
-        $pairs = $this->assessments->pairOf($segment);
+        $pairs = $this->pairs->pairOf($segment);
 
         if (! $this->hasPairs($pairs)) {
             return '';

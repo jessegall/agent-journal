@@ -4,19 +4,27 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\ApproveRuleProposal;
 
+use App\Bus\Attributes\Atomic;
+use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
+use App\Shell\Commands\RecordRuleApproval\RecordRuleApprovalCommand;
 use App\Shell\Data\ApprovalReceipt;
-use App\Shell\Models\RuleProposal;
-use App\Shell\RuleProposalApprover;
+use Generator;
 
+// ----------[ Attributes ]----------
+
+#[Atomic]
+
+/**
+ * An owner approves a proposal's current revision.
+ */
 final readonly class ApproveRuleProposalHandler implements CommandHandler
 {
-    public function __construct(private RuleProposalApprover $approvals) {}
-
-    public function handle(ApproveRuleProposalCommand $command): ApprovalReceipt
+    /**
+     * @return Generator<int, RecordRuleApprovalCommand, mixed, ApprovalReceipt>
+     */
+    public function handle(ApproveRuleProposalCommand $command): Generator
     {
-        $proposal = RuleProposal::ownedForUpdate($command->proposalId);
-
-        return $this->approvals->approve($proposal, $command->approval, $command->actor());
+        return yield from Child::result(new RecordRuleApprovalCommand($command->proposalId, $command->approval));
     }
 }

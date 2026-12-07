@@ -106,6 +106,7 @@ parameters:
         - tests/Fixtures/ModelSections/*
         - tests/Fixtures/ArrayWrites/*
         - tests/Fixtures/RawLocks/*
+        - tests/Fixtures/RawSql/*
         - tests/Fixtures/CommandResultTypes/*
         - tests/Fixtures/JournalReferences/*
 

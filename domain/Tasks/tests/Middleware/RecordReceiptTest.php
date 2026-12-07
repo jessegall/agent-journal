@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Middleware;
 
 use App\Actors\ActorReference;
-use App\Agents\Models\Agent;
-use App\Agents\Models\AgentSession;
 use App\Assignments\Commands\Assign\AssignCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\RequestKeyMissing;
@@ -15,7 +13,6 @@ use App\Bus\RequestKey;
 use App\Http\Middleware\Web\ReadIdempotencyKey;
 use App\Mcp\Support\OperationResolver;
 use App\Records\Models\AssignmentRecord;
-use App\Sessions\Models\SessionToken;
 use App\Shell\Enums\ReceiptStatus;
 use App\Shell\Exceptions\RequestKeyExpired;
 use App\Shell\Models\ShellReceipt;
@@ -36,7 +33,6 @@ use Tests\Fixtures\Modules\Notes\Commands\WriteNote\WriteNoteCommand;
 use Tests\Fixtures\Modules\Notes\Models\NoteCommandRecord;
 use Tests\Fixtures\Modules\Notes\NotesDomain;
 use Tests\Support\Bus\RunsModuleCommands;
-use Tests\Support\ClearsStartRecords;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMiddleware;
 use Tests\Support\TestId;
@@ -50,7 +46,6 @@ use Tests\TestCase;
 #[TestsMiddleware(RecordReceipt::class)]
 final class RecordReceiptTest extends TestCase
 {
-    use ClearsStartRecords;
     use RunsModuleCommands;
 
     /**
@@ -372,18 +367,6 @@ final class RecordReceiptTest extends TestCase
         $this->journal->actAsAgentIds($this->start->agent->id, $this->start->session->id);
         $this->app->make(RequestKey::class)->set(self::KEY);
 
-        $this->beforeApplicationDestroyed(function (): void {
-            foreach ([
-                ShellReceipt::class,
-                AssignmentRecord::class,
-                Task::class,
-                SessionToken::class,
-                AgentSession::class,
-                Agent::class,
-            ] as $model) {
-                $model::query()->forceDelete();
-            }
-        });
     }
 
     /**

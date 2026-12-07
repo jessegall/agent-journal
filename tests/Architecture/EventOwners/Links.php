@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use App\Records\Events\LinkRemoved;
-use App\Records\Events\LinksRemoved;
 use Tests\Architecture\Support\EventRole;
 
 /**
@@ -12,13 +11,6 @@ use Tests\Architecture\Support\EventRole;
  * EventProducerTest fails on any producer not listed here.
  */
 return [
-    LinksRemoved::class => [
-        'role' => EventRole::CommandFact,
-        'migrated' => false,
-        'builders' => [
-            'app/Records/LinkRemoval.php',
-        ],
-    ],
     LinkRemoved::class => [
         'role' => EventRole::RecordFact,
         'owner' => 'Link::remove',

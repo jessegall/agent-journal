@@ -22,6 +22,7 @@ final readonly class OpenProfileDraftsHandler implements CommandHandler
         sort($profiles);
 
         $drafts = ProfileDraftResolver::lockedForProfiles($profiles)->resolve();
+
         $drafted = array_keys($drafts);
 
         foreach (array_diff($profiles, $drafted) as $profile) {

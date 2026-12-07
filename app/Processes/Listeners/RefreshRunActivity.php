@@ -6,7 +6,7 @@ namespace App\Processes\Listeners;
 
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
-use App\Processes\Events\OutputChunkCommitted;
+use App\Processes\Events\SegmentRunCaptured;
 use App\Processes\Models\SegmentRun;
 use App\Processes\RunUpdateSender;
 use App\Resolvers\Processes\SegmentRunResolver;
@@ -28,7 +28,7 @@ final readonly class RefreshRunActivity implements Listener
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind('segmentRunId')]
+        #[Optional, Bind('segmentId')]
         private SegmentRunResolver $run,
 
         // ----------[ Dependencies ]----------
@@ -37,7 +37,7 @@ final readonly class RefreshRunActivity implements Listener
 
     ) {}
 
-    public function handle(OutputChunkCommitted $committed): void
+    public function handle(SegmentRunCaptured $captured): void
     {
         $segment = $this->run->resolve();
         $segment->forAll($this->updates->progressed(...));

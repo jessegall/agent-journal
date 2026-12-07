@@ -6,9 +6,11 @@ namespace App\Records\Models;
 
 use App\Actors\Contracts\ActorVisibility;
 use App\Actors\Contracts\CurrentActor;
+use App\Assignments\Events\AssignmentsEnded;
 use App\Assignments\Policies\AssignmentPolicy;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Concerns\CountsPivotLoads;
+use App\Records\Concerns\RaisesEvents;
 use App\Records\Support\Eloquent\SignedInScope;
 use App\Support\Assign\AssigneeIdentity;
 use App\Support\Assign\Assignment;
@@ -17,6 +19,7 @@ use App\Support\Concerns\OrdersById;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Concerns\BuildsJournalQueries;
+use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\Eloquent\Contracts\RootModel;
@@ -44,13 +47,14 @@ use Illuminate\Database\Eloquent\Relations\MorphPivot;
  */
 #[Table('assignments')]
 #[UsePolicy(AssignmentPolicy::class)]
-final class AssignmentRecord extends MorphPivot implements Identifiable, LockingModel, RootModel
+final class AssignmentRecord extends MorphPivot implements EventSource, Identifiable, LockingModel, RootModel
 {
     use BuildsJournalQueries;
     use CountsPivotLoads;
     use HasUlidKey;
     use Linkable;
     use OrdersById;
+    use RaisesEvents;
 
     /**
      * A pivot opens every attribute by default; this one stays closed, as every model writes its columns as properties.
@@ -81,6 +85,17 @@ final class AssignmentRecord extends MorphPivot implements Identifiable, Locking
         $assignmentRecord->save();
 
         return $assignmentRecord;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Ends the assignment: its row goes, and the record is free for its next holder.
+     */
+    public function end(): void
+    {
+        $this->deleteAndAssert();
+        $this->raise(new AssignmentsEnded([$this->id]));
     }
 
     // ----------[ Accessors ]----------

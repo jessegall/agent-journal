@@ -5,20 +5,18 @@ declare(strict_types=1);
 namespace App\Records;
 
 use App\Bus\Contracts\CommandFactCollector;
-use App\Bus\Results\ResultFrameFactory;
-use App\Records\Events\LinksRemoved;
 use App\Records\Models\Link;
 use App\Resolvers\Records\LinkResolver;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
 /**
- * Removes links one at a time and notifies LinksRemoved with their ids through the command's ordered stream, then runs
- * its transaction listeners at once, so what rested on the links ends before the caller reads on, outside a command too.
+ * Removes links one at a time, each raising its own fact, then runs the transaction listeners at once, so what rested
+ * on the links ends before the caller reads on, outside a command too.
  */
 final readonly class LinkRemoval
 {
-    public function __construct(private CommandFactCollector $facts, private ResultFrameFactory $replies) {}
+    public function __construct(private CommandFactCollector $facts) {}
 
     /**
      * Removes every link to or from the given models.
@@ -32,7 +30,7 @@ final readonly class LinkRemoval
         }
 
         $touching = TouchingRecordLinkResolver::forModels($models)->resolve();
-        $this->announce($this->removeAll($touching));
+        $this->runListenersAfter($this->removeAll($touching));
     }
 
     /**
@@ -41,7 +39,7 @@ final readonly class LinkRemoval
     public function removeBetween(Model $first, Model $second): void
     {
         $between = LinkResolver::between($first, $second)->many()->resolve();
-        $this->announce($this->removeAll($between));
+        $this->runListenersAfter($this->removeAll($between));
     }
 
     /**
@@ -62,13 +60,12 @@ final readonly class LinkRemoval
     /**
      * @param  list<string>  $ids
      */
-    private function announce(array $ids): void
+    private function runListenersAfter(array $ids): void
     {
         if (! $this->hasLinkedRecordIds($ids)) {
             return;
         }
 
-        $this->replies->afterCommit(new LinksRemoved($ids));
         $this->facts->runTransactionListeners();
     }
 

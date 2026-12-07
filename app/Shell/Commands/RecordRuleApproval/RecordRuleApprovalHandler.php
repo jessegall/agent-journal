@@ -2,15 +2,18 @@
 
 declare(strict_types=1);
 
-namespace App\Shell;
+namespace App\Shell\Commands\RecordRuleApproval;
 
 use App\Actors\ActorReference;
 use App\Actors\Contracts\AgentTextRenderer;
-use App\Bus\Results\ResultFrameFactory;
+use App\Bus\Attributes\Atomic;
+use App\Bus\Contracts\CommandHandler;
+use App\Bus\Results\AfterCommit;
 use App\Processes\Data\ProvenBranch;
 use App\Processes\Models\ReaderProof;
 use App\Resolvers\Processes\ReaderRevisionResolver;
 use App\Resolvers\Shell\ClassificationRuleResolver;
+use App\Resolvers\Shell\RuleProposalResolver;
 use App\Shell\Data\ApprovalReceipt;
 use App\Shell\Data\ExitBranch;
 use App\Shell\Data\ReaderApproval;
@@ -27,19 +30,33 @@ use App\Shell\Models\RuleProposal;
 use App\Shell\Models\RuleProposalRevision;
 use App\Shell\Models\RuleRevision;
 use App\Shell\Models\ShellRequest;
+use App\Shell\ProjectRuleReader;
+use App\Shell\ShellRuleRegistry;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
+use Generator;
 use PhpOption\Option;
 
+#[Atomic]
+
 /**
- * An owner's approval of a proposal's current revision, all in the bus's one transaction: the exact revision, no conflict with Core, module or active project rules, a proof that binds
- * this declaration and reader and covers every exit branch, then the immutable approved revision and the active
- * pointer at the revision the owner expected. Approval grants no permission and starts nothing.
+ * Approves a proposal's current revision: the exact revision, no conflict with Core, module or active project rules,
+ * a proof that binds this declaration and reader and covers every exit branch, then the approved revision and the
+ * active pointer at the revision the approver expected. Approval grants no permission and starts nothing.
  */
-final readonly class RuleProposalApprover
+final readonly class RecordRuleApprovalHandler implements CommandHandler
 {
+    /**
+     * @param  RuleProposalResolver<RuleProposal>  $proposal
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
+
+        #[Bind, Lock, Load('project', 'shellRequest')]
+        private RuleProposalResolver $proposal,
 
         #[Resolver]
         private ClassificationRuleResolver $rule,
@@ -48,28 +65,32 @@ final readonly class RuleProposalApprover
 
         private ShellRuleRegistry $rules,
         private ProjectRuleReader $projectRules,
-        private ResultFrameFactory $replies,
         private AgentTextRenderer $texts,
 
     ) {}
 
     /**
+     * @return Generator<int, AfterCommit, mixed, ApprovalReceipt>
+     *
      * @throws RuleProposalRefused
      * @throws ApprovalRefused
      * @throws ClassificationRuleRefused
      * @throws RequestTransitionRefused
      */
-    public function approve(RuleProposal $proposal, OwnerApproval $approval, ActorReference $approver): ApprovalReceipt
+    public function handle(RecordRuleApprovalCommand $command): Generator
     {
+        $proposal = $this->proposal->resolve();
+
+        $approval = $command->approval;
+
         $declaration = $this->reviewableDeclaration($proposal, $approval);
         $classification = $this->classificationFor($proposal, $declaration, $approval);
-        $request = $proposal->shellRequest;
+        $approved = $this->approvedRevision($proposal, $declaration, $approval, $command->actor());
 
-        $approved = $this->approvedRevision($proposal, $declaration, $approval, $approver);
         $this->activateProposal($proposal, $classification, $approved, $approval);
-        $this->approveRequest($request, $declaration->payload);
+        $this->approveRequest($proposal->shellRequest, $declaration->payload);
 
-        $this->replies->afterCommit(RuleActivated::forRevision($approved, $approval->reason));
+        yield RuleActivated::forRevision($approved, $approval->reason)->afterCommit();
 
         return ApprovalReceipt::of($approved);
     }
@@ -161,7 +182,6 @@ final readonly class RuleProposalApprover
     private function reviewableDeclaration(RuleProposal $proposal, OwnerApproval $approval): RuleProposalRevision
     {
         $proposal->assertReviewable($approval->expectedRevision);
-        $proposal->loadMissing('project');
         $declaration = $proposal->revisions()->numbered($proposal->current_revision)->sole();
         $rule = $declaration->payload;
         $this->checkConflicts($rule);

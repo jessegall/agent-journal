@@ -32,7 +32,7 @@ use Illuminate\Support\Collection;
 
 #[Scoped(Chat::class, [new PredicateScope('conversations'), new AttachedToScope()])]
 
-#[Scoped(Agent::class, new PredicateScope('inInboxWithDescendants', new Bind('inboxId')))]
+#[Scoped(Agent::class, new PredicateScope('activeMemberOfInbox', new Bind('inboxId')))]
 
 // ----------[ Attributes ]----------
 
@@ -72,8 +72,7 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
 
         $inbox->beginRemoval();
 
-        $agents = $this->agents->resolve();
-
+        $agents = $this->agentsRemovedWith($this->agents->resolve());
         $inboxes = $this->inboxesRemovedWith($inbox, $agents);
 
         foreach ($agents as $agent) {
@@ -87,15 +86,34 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
     }
 
     /**
+     * The agents of the chat and every agent under them, each once, read under the members' lock.
+     *
+     * @param  Collection<int, Agent>  $members
+     * @return list<Agent>
+     */
+    private function agentsRemovedWith(Collection $members): array
+    {
+        $agents = [];
+
+        foreach ($members as $member) {
+            foreach ($member->withDescendants() as $agent) {
+                $agents[$agent->id] = $agent;
+            }
+        }
+
+        return array_values($agents);
+    }
+
+    /**
      * The chat's inbox and the private chat of each removed agent with the removed agent that dispatched it.
      *
-     * @param  Collection<int, Agent>  $agents
+     * @param  list<Agent>  $agents
      * @return list<string>
      */
-    private function inboxesRemovedWith(Inbox $inbox, Collection $agents): array
+    private function inboxesRemovedWith(Inbox $inbox, array $agents): array
     {
         $inboxes = [$inbox->id];
-        $agentIds = $agents->map(self::idOf(...))->all();
+        $agentIds = array_map(self::idOf(...), $agents);
 
         foreach ($agents as $agent) {
             if (! $this->hasParentInChat($agent, $agentIds)) {
@@ -114,13 +132,13 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
 
     /**
      * @param  list<string>  $inboxes
-     * @param  Collection<int, Agent>  $agents
+     * @param  list<Agent>  $agents
      */
-    private function removalJob(array $inboxes, Collection $agents): FinishChatRemoval
+    private function removalJob(array $inboxes, array $agents): FinishChatRemoval
     {
         $unique = array_unique($inboxes);
         $inboxIds = array_values($unique);
-        $agentIds = array_values(array_map(self::idOf(...), $agents->all()));
+        $agentIds = array_map(self::idOf(...), $agents);
 
         return new FinishChatRemoval($inboxIds, $agentIds);
     }

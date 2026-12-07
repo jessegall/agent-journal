@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Events;
 
-use Domain\Profiles\Events\ProfileRevisionRevoked;
 use App\Actors\Contracts\ActorIdentity;
 use App\Agents\Events\ContextStarted;
 use App\Agents\Events\StateTypesRequested;
@@ -15,9 +14,9 @@ use App\Messages\Events\MessageHandlingGranted;
 use App\Messages\Events\MessageRead;
 use App\Messages\Events\MessageSent;
 use App\Processes\Events\EvidenceFoundInvalid;
-use App\Processes\Events\OutputChunkCommitted;
 use App\Processes\Events\RunChanged;
-use App\Records\Events\LinksRemoved;
+use App\Processes\Events\SegmentRunCaptured;
+use App\Records\Events\LinkRemoved;
 use App\Sessions\Events\SessionClosed;
 use App\Sessions\Events\SessionOpened;
 use App\Sessions\Events\SessionSkillsHanded;
@@ -37,6 +36,7 @@ use App\Shell\Events\RuleRetired;
 use App\Skills\Events\SkillReadRequested;
 use App\Skills\Events\SkillsChanged;
 use App\States\Events\EngineTicked;
+use Domain\Profiles\Events\ProfileRevisionRevoked;
 
 /**
  * The published shape of every core event, each domain pinning its own in its tests: whether it is delivered
@@ -109,9 +109,9 @@ final class EventPayloadCatalogue
                     'sincePrevious' => 'App\States\Engine\Ticks\ElapsedTime',
                 ],
             ],
-            LinksRemoved::class => [
+            LinkRemoved::class => [
                 'fields' => [
-                    'linkIds' => 'array',
+                    'linkId' => 'string',
                 ],
             ],
             BundleActivated::class => [
@@ -129,9 +129,9 @@ final class EventPayloadCatalogue
                     'codes' => 'array',
                 ],
             ],
-            OutputChunkCommitted::class => [
+            SegmentRunCaptured::class => [
                 'fields' => [
-                    'segmentRunId' => 'string',
+                    'segmentId' => 'string',
                     'stream' => 'string',
                     'offset' => 'int',
                     'length' => 'int',

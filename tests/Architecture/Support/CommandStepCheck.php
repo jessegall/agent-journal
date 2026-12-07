@@ -9,13 +9,18 @@ use Tests\Support\ScanCache\ScanCache;
 
 /**
  * Finds every model change, a public model method that writes its rows, that more than one command reaches through
- * anything it calls but the commands it yields. What each method reaches is worked out once, over Tarjan's strongly
- * connected components, so shared code is walked a single time.
+ * anything it calls but the commands it yields and the bus, whose own rows belong to no command. What each method
+ * reaches is worked out once, over Tarjan's strongly connected components, so shared code is walked a single time.
  *
  * @phpstan-import-type GraphFact from CallGraphScan
  */
 final class CommandStepCheck
 {
+    /**
+     * The bus runs every command and delivers every fact; a call into it is no step of the command.
+     */
+    private const string BUS = 'App\\Bus\\';
+
     /**
      * The methods each method calls.
      *
@@ -190,7 +195,7 @@ final class CommandStepCheck
         $this->isOnStack[$method] = true;
 
         foreach ($this->calls[$method] ?? [] as $callee) {
-            if (str_starts_with($callee, '?::')) {
+            if (str_starts_with($callee, '?::') || str_starts_with($callee, self::BUS)) {
                 continue;
             }
 

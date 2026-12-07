@@ -18,10 +18,13 @@ use PhpOption\Option;
 
 #[Scoped(GlobalGroup::class, new PredicateScope('journal'))]
 
+// ----------[ Attributes ]----------
+
+#[RunContext(CommandEntry::HostControl, 'number install')]
+
 /**
  * Creates the journal's global number group unless it exists.
  */
-#[RunContext(CommandEntry::HostControl, 'number install')]
 final readonly class InstallNumbersHandler implements CommandHandler
 {
     /**

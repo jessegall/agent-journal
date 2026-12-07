@@ -13,11 +13,11 @@ use Tests\Architecture\Support\EventRole;
  */
 return [
     AssignmentsEnded::class => [
-        'role' => EventRole::CommandFact,
-        'migrated' => false,
-        'builders' => [
-            'app/Assignments/Storage/AssignmentStorage.php',
-        ],
+        'role' => EventRole::RecordFact,
+        'owner' => 'AssignmentRecord::end',
+        'migrated' => true,
+        'builders' => [],
+        'sample' => fn () => new AssignmentsEnded(['assignment']),
     ],
     AssignmentsChanged::class => [
         'role' => EventRole::CommandFact,

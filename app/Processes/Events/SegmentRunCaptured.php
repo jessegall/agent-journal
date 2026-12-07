@@ -8,7 +8,7 @@ use App\Bus\Results\DefersUntilCommit;
 use App\Processes\Contracts\SegmentRunEvent;
 
 /**
- * A segment of a run captured its output up to a chunk.
+ * A segment of a run stored a piece of its output and committed its row, so a reader may read up to the piece's end.
  */
 final readonly class SegmentRunCaptured implements ProcessEvent, SegmentRunEvent
 {
@@ -16,5 +16,8 @@ final readonly class SegmentRunCaptured implements ProcessEvent, SegmentRunEvent
 
     public function __construct(
         public string $segmentId,
+        public string $stream,
+        public int $offset,
+        public int $length,
     ) {}
 }

@@ -9,9 +9,15 @@ use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(ProcessRun::class, [new PredicateScope('acrossActors'), new PredicateScope('acrossProjects')])]
 
 /**
- * Makes the one change of the process run its command names.
+ * Marks the run stale, whoever started it and in whichever project: the commands that yield it chose the run.
  */
 final readonly class MarkProcessRunStaleHandler implements CommandHandler
 {

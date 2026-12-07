@@ -99,7 +99,7 @@ return [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'builders' => [
-            'app/Notifications/NotificationService.php',
+            'app/Notifications/Commands/HideNotificationReceipts/HideNotificationReceiptsHandler.php',
         ],
     ],
     NotificationsMarkAllStarted::class => [

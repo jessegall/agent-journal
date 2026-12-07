@@ -7,10 +7,10 @@ namespace App\Processes\Listeners;
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\Events\Listener;
+use App\Processes\ApprovedPairFinder;
 use App\Processes\Commands\ReadSegmentLive\ReadSegmentLiveCommand;
-use App\Processes\Events\OutputChunkCommitted;
+use App\Processes\Events\SegmentRunCaptured;
 use App\Processes\Models\SegmentRun;
-use App\Processes\SegmentAssessor;
 use App\Resolvers\Processes\SegmentRunResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Optional;
@@ -30,17 +30,17 @@ final readonly class ReadOutputLive implements Listener
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind('segmentRunId')]
+        #[Optional, Bind('segmentId')]
         private SegmentRunResolver $run,
 
         // ----------[ Dependencies ]----------
 
-        private SegmentAssessor $assessments,
+        private ApprovedPairFinder $pairs,
         private CommandBus $commands,
 
     ) {}
 
-    public function handle(OutputChunkCommitted $committed): void
+    public function handle(SegmentRunCaptured $captured): void
     {
         $found = $this->run->resolve();
 
@@ -59,6 +59,6 @@ final readonly class ReadOutputLive implements Listener
 
     private function hasNoAssessment(SegmentRun $segment): bool
     {
-        return $this->assessments->pairOf($segment) === [];
+        return $this->pairs->pairOf($segment) === [];
     }
 }

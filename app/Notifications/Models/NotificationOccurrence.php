@@ -86,13 +86,13 @@ final class NotificationOccurrence extends JournalModel implements RootModel
     }
 
     /**
-     * Occurrences of one target type whose target id the query lists.
+     * Occurrences of one target type whose target id is one of these.
      *
      * @param  Builder<self>  $query
-     * @param  Builder<*>  $ids
+     * @param  list<string>  $ids
      */
     #[Scope]
-    protected function targeting(Builder $query, string $key, Builder $ids): void
+    protected function targeting(Builder $query, string $key, array $ids): void
     {
         $query->where('target_key', $key)->whereIn('target_id', $ids);
     }

@@ -206,7 +206,7 @@ final class SegmentRun extends JournalModel implements RootModel
         ];
 
         $this->saveAndAssert();
-        $this->raise(new SegmentRunCaptured($this->id));
+        $this->raise(new SegmentRunCaptured($this->id, $chunk->stream->value, $chunk->offset, $chunk->length));
     }
 
     /**

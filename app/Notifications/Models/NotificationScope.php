@@ -207,10 +207,10 @@ final class NotificationScope extends JournalModel implements RootModel
     /**
      * The visible receipts of occurrences that target one of these records, at most this many.
      *
-     * @param  Builder<*>  $ids
+     * @param  list<string>  $ids
      * @return list<NotificationReceipt>
      */
-    public function visibleReceiptsTargeting(string $targetKey, Builder $ids, int $limit): array
+    public function visibleReceiptsTargeting(string $targetKey, array $ids, int $limit): array
     {
         $receipts = $this->receipts()->visible()->ofOccurrencesTargeting($targetKey, $ids)->limit($limit)->get()->all();
 

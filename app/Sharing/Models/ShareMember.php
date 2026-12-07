@@ -75,6 +75,27 @@ final class ShareMember extends JournalModel
         return self::insertRecords($members);
     }
 
+    // ----------[ Mutations ]----------
+
+    /**
+     * Ends the member's approval; a link made again has a new id, so only a refreshed scope approves it.
+     */
+    public function invalidateAt(CarbonImmutable $at): void
+    {
+        $this->invalidated_at = $at;
+        $this->save();
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the member rests on the link and is still approved.
+     */
+    public function restsOnApprovedLink(string $linkId): bool
+    {
+        return $this->link_id === $linkId && $this->invalidated_at === null;
+    }
+
     // ----------[ Getters ]----------
 
     /**

@@ -6,7 +6,6 @@ use App\Actors\ActorReference;
 use App\Processes\Enums\CaptureStatus;
 use App\Processes\Enums\RunLogicalResult;
 use App\Processes\Events\EvidenceFoundInvalid;
-use App\Processes\Events\OutputChunkCommitted;
 use App\Processes\Events\OutputReadAcknowledged;
 use App\Processes\Events\ProcessOutputMoved;
 use App\Processes\Events\ProcessOutputNumbered;
@@ -91,21 +90,14 @@ return [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'builders' => [
-            'app/Processes/SegmentAssessor.php',
-        ],
-    ],
-    OutputChunkCommitted::class => [
-        'role' => EventRole::CommandFact,
-        'migrated' => false,
-        'builders' => [
-            'app/Processes/OutputRecorder.php',
+            'app/Processes/Commands/RecordSegmentAssessment/RecordSegmentAssessmentHandler.php',
         ],
     ],
     RuleActivated::class => [
         'role' => EventRole::CommandFact,
         'migrated' => false,
         'builders' => [
-            'app/Shell/RuleProposalApprover.php',
+            'app/Shell/Commands/RecordRuleApproval/RecordRuleApprovalHandler.php',
         ],
     ],
     ProposedRuleRefused::class => [
@@ -342,7 +334,7 @@ return [
         'owner' => 'SegmentRun::captureUpTo',
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new SegmentRunCaptured('segment'),
+        'sample' => fn () => new SegmentRunCaptured('segment', 'stdout', 0, 12),
     ],
     SegmentRunCaptureMarked::class => [
         'role' => EventRole::RecordFact,

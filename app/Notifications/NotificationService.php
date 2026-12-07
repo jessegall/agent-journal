@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Notifications;
 
 use App\Actors\ActorReference;
-use App\Bus\Results\ResultFrameFactory;
-use App\Messages\Events\NotificationsCancelled;
 use App\Notifications\Contracts\NotificationService as NotificationServiceContract;
 use App\Notifications\Dtos\NotificationTarget;
 use App\Notifications\Enums\NotificationSourceType;
@@ -15,7 +13,6 @@ use App\Notifications\Models\NotificationScope;
 use App\Resolvers\Notifications\NotificationScopeResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The notifications other areas send: delivery through NotificationDelivery, and a target's receipts withdrawn or
@@ -26,7 +23,7 @@ final readonly class NotificationService implements NotificationServiceContract
     /**
      * The most receipts of one target a recipient holds: one per occurrence, and a target has few.
      */
-    private const int RECEIPTS_PER_TARGET_LIMIT = 50;
+    public const int RECEIPTS_PER_TARGET_LIMIT = 50;
 
     public function __construct(
 
@@ -40,7 +37,6 @@ final readonly class NotificationService implements NotificationServiceContract
         private NotificationDelivery $delivery,
         private NotificationReceiptService $receipts,
         private NotificationScopeKeyFactory $scopes,
-        private ResultFrameFactory $replies,
 
     ) {}
 
@@ -53,21 +49,13 @@ final readonly class NotificationService implements NotificationServiceContract
         $this->delivery->deliver($occurrenceKey, $source, $target, $recipients);
     }
 
-    public function cancel(NotificationTarget $target, ActorReference $recipient): void
-    {
-        $at = CarbonImmutable::now();
-        $hidden = false;
-
-        foreach ($this->receiptsOf($target, $recipient) as $receipt) {
-            $hidden = $this->receipts->hide($receipt, $at) || $hidden;
-        }
-
-        if ($hidden) {
-            $this->replies->afterCommit(new NotificationsCancelled($recipient));
-        }
-    }
-
-    public function cancelTargets(string $targetType, Builder $ids, ActorReference $recipient, int $limit): int
+    /**
+     * Hides up to the limit of the recipient's visible receipts of one target type whose target id is one of these, and
+     * gives how many it hid.
+     *
+     * @param  list<string>  $ids
+     */
+    public function cancelTargets(string $targetType, array $ids, ActorReference $recipient, int $limit): int
     {
         $scopeKey = $this->scopes->keyFor($recipient);
         $scope = $this->scope->for($scopeKey, $recipient)->optional()->resolve();
@@ -77,7 +65,7 @@ final readonly class NotificationService implements NotificationServiceContract
         }
 
         $receipts = $scope->get()->visibleReceiptsTargeting($targetType, $ids, $limit);
-        $this->hideTargetReceipts($receipts, $recipient);
+        $this->hideTargetReceipts($receipts);
 
         return count($receipts);
     }
@@ -113,26 +101,12 @@ final readonly class NotificationService implements NotificationServiceContract
     }
 
     /** @param list<NotificationReceipt> $receipts */
-    private function hideTargetReceipts(array $receipts, ActorReference $recipient): void
+    private function hideTargetReceipts(array $receipts): void
     {
         $at = CarbonImmutable::now();
 
         foreach ($receipts as $receipt) {
             $this->receipts->hide($receipt, $at);
         }
-
-        if ($this->hasReceipts($receipts)) {
-            $this->replies->afterCommit(new NotificationsCancelled($recipient));
-        }
-    }
-
-    /**
-     * @param  array<array-key, mixed>  $receipts
-     *
-     * @phpstan-assert-if-true !array{} $receipts
-     */
-    private function hasReceipts(array $receipts): bool
-    {
-        return $receipts !== [];
     }
 }

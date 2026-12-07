@@ -21,7 +21,6 @@ use Tests\Fixtures\Modules\Notes\Commands\CopyLimitNote\CopyLimitNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\LimitNote\LimitNoteCommand;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteRefused;
 use Tests\Support\Bus\RunsModuleCommands;
-use Tests\Support\ClearsStartRecords;
 use Tests\Support\Entries\Attributes\TestsMiddleware;
 use Tests\TestCase;
 
@@ -38,8 +37,6 @@ final class ValidateCommandTest extends TestCase
      * None at the start: the test modules' table is made as a test sets up and emptied when it ends.
      */
     private const array TABLES = [];
-
-    use ClearsStartRecords;
 
     private const string REFUSED_HEAD = "The input was refused.\ntitle: The title must be one line";
 

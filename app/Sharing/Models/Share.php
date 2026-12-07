@@ -557,6 +557,17 @@ final class Share extends JournalModel implements Numbered, ProjectOwned, RootMo
     // ----------[ Scopes ]----------
 
     /**
+     * The shares with a member still approved on the link.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withMemberOnLink(Builder $query, string $linkId): void
+    {
+        $query->whereHas('members', static fn (Builder $member) => $member->onLinks([$linkId])->stillApproved());
+    }
+
+    /**
      * The live shares in which a member approved under the current scope targets the record.
      *
      * @param  Builder<self>  $query

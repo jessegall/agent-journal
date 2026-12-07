@@ -32,7 +32,7 @@ final readonly class OutputSummaryWriter
 
         private ResultReceiptGate $receipts,
         private ActiveRuleSet $rules,
-        private SegmentAssessor $assessments,
+        private ApprovedPairFinder $pairs,
 
     ) {}
 
@@ -94,7 +94,7 @@ final readonly class OutputSummaryWriter
 
     private function hasAssessment(SegmentRun $segment): bool
     {
-        return $this->assessments->pairOf($segment) !== [];
+        return $this->pairs->pairOf($segment) !== [];
     }
 
     /** @param  \PhpOption\Option<*>  $request */

@@ -7,13 +7,15 @@ namespace Tests\Architecture;
 use Tests\Architecture\Support\BusDispatchScan;
 use Tests\Fixtures\BusDispatch\Commands\DispatchingHandler;
 use Tests\Fixtures\BusDispatch\Listeners\RaiseFactListener;
+use Tests\Fixtures\BusDispatch\Support\FactSendingSupport;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * Bus code yields what it sends: a handler, a listener or a state never dispatches a fact or a command itself
- * through a dispatcher, the Event or Bus facade, or event(). It fails on every class it finds.
+ * through a dispatcher, the Event or Bus facade, or event(), and a support class never hands a fact to the bus's
+ * result frames: it gives the fact back to the handler that yields it. It fails on every class it finds.
  */
 #[TimeLimit(seconds: 45, reason: 'It parses every PHP file of the app and the domains.')]
 final class BusDispatchTest extends TestCase
@@ -21,12 +23,13 @@ final class BusDispatchTest extends TestCase
     private const string FIXTURES = 'tests/Fixtures/BusDispatch';
 
     private const string FIX = 'Yield the fact or the command instead; php tools/refactoring/dispatch-to-yield.php '
-        .'<file> shows the change and --apply makes it.';
+        .'<file> shows the change and --apply makes it. A support class gives its fact back to the handler, which '
+        .'yields it.';
 
-    public function test_a_dispatching_handler_and_listener_are_found_and_a_yielding_handler_is_not(): void
+    public function test_a_dispatching_handler_listener_and_support_are_found_and_a_yielding_handler_is_not(): void
     {
         $this->assertSame(
-            [DispatchingHandler::class, RaiseFactListener::class],
+            [DispatchingHandler::class, RaiseFactListener::class, FactSendingSupport::class],
             self::dispatchersIn([base_path(self::FIXTURES)]),
         );
     }

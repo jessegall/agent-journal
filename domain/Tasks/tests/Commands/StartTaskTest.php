@@ -42,10 +42,10 @@ use Illuminate\Events\Dispatcher;
 use Illuminate\Support\Facades\Event;
 use PhpOption\Option;
 use RuntimeException;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Fixtures\Tasks\FailsInsideStart;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRecords;
-use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Seeding\StateHandle;
 
@@ -321,11 +321,11 @@ final class StartTaskTest extends TestCase
     }
 
     /**
-     * The domains this test uses beside core.
+     * The domains this test uses beside core: Profiles ships the read-only subagent's profile.
      */
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(TasksDomain::class);
+        return ProfileFixtureBoot::alongside(TasksDomain::class);
     }
 
     /**

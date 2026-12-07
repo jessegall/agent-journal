@@ -3,10 +3,8 @@
 declare(strict_types=1);
 
 /**
- * Fixes what ChildCreationTest and ChildConstructorsTest finds.
- *
- * Writes the relation API of every model: one trait per relation, and per root reached through a child, with the reads
- * and changes a caller needs, and one <Model>RelationApi trait the model uses that uses them all.
+ * Fixes what ChildCreationTest and ChildConstructorsTest find: writes one relation API trait per relation and per root
+ * reached through a child, and one <Model>RelationApi trait the model uses that uses them all.
  * Usage: php tools/refactoring/relation-traits.php [--write | --check]
  */
 

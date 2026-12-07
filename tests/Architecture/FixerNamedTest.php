@@ -9,7 +9,7 @@ use Tests\Support\ScanCache\ScanCache;
 
 /**
  * A refactoring tool that fixes what an architecture test finds names that test in its doc comment, and the test names
- * the tool's command in what it says, so a failure tells its reader which command fixes it (owner 62259).
+ * the tool's command in what it says, so a failure names the command that fixes it.
  */
 final class FixerNamedTest extends TestCase
 {
@@ -25,7 +25,7 @@ final class FixerNamedTest extends TestCase
     {
         $findings = self::findingsIn(self::FIXTURES.'/tools', self::FIXTURES.'/tests');
 
-        $this->assertSame(['NotesNamedTest does not name tools/refactoring/tidy-notes.php'], $findings);
+        $this->assertSame([self::findingOf('NotesNamedTest', 'tidy-notes')], $findings);
     }
 
     public function test_every_test_a_fixer_names_names_the_fixer(): void
@@ -44,10 +44,10 @@ final class FixerNamedTest extends TestCase
     {
         $findings = [];
 
-        foreach (self::testsNamedByTools($tools, $tests) as $tool => $named) {
+        foreach (self::namedTestsByTool($tools, $tests) as $tool => $named) {
             foreach ($named as $test) {
                 if (! self::mentions("{$tests}/{$test}.php", self::TOOLS."/{$tool}.php")) {
-                    $findings[] = "{$test} does not name tools/refactoring/{$tool}.php";
+                    $findings[] = self::findingOf($test, $tool);
                 }
             }
         }
@@ -60,7 +60,7 @@ final class FixerNamedTest extends TestCase
      *
      * @return array<string, list<string>>
      */
-    private static function tests_named_by_tools(string $tools, string $tests): array
+    private static function namedTestsByTool(string $tools, string $tests): array
     {
         $named = [];
         $files = glob(base_path("{$tools}/*.php")) ?: [];
@@ -84,5 +84,10 @@ final class FixerNamedTest extends TestCase
         $all = implode("\n", array_merge([], ...array_values($texts)));
 
         return str_contains($all, $command);
+    }
+
+    private static function findingOf(string $test, string $tool): string
+    {
+        return "{$test} does not name tools/refactoring/{$tool}.php";
     }
 }

@@ -150,10 +150,10 @@ final class NotificationReceipt extends JournalModel
      * The receipts of occurrences that target any of the ids.
      *
      * @param  Builder<self>  $query
-     * @param  Builder<*>  $ids
+     * @param  list<string>  $ids
      */
     #[Scope]
-    protected function ofOccurrencesTargeting(Builder $query, string $targetKey, Builder $ids): void
+    protected function ofOccurrencesTargeting(Builder $query, string $targetKey, array $ids): void
     {
         $query->whereHas('occurrence', static fn (Builder $occurrence) => $occurrence->targeting($targetKey, $ids));
     }

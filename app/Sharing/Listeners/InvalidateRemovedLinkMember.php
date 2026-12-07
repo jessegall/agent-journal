@@ -6,31 +6,57 @@ namespace App\Sharing\Listeners;
 
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
-use App\Records\Events\LinksRemoved;
-use App\Records\Models\Link;
-use App\Sharing\Models\ShareMember;
+use App\Records\Events\LinkRemoved;
+use App\Resolvers\Sharing\ShareResolver;
+use App\Sharing\Models\Share;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(Share::class, [
+    new PredicateScope('withMemberOnLink', new Bind('linkId')),
+    new PredicateScope('acrossProjects'),
+])]
+
+// ----------[ Attributes ]----------
+
+#[InCommandTransaction]
 
 /**
- * Ends the share approvals that rested on removed links, in the transaction that removed them, so a rolled-back
+ * Ends the share approvals that rested on a removed link, in the transaction that removed it, so a rolled-back
  * removal leaves them approved.
  */
-#[InCommandTransaction]
 final readonly class InvalidateRemovedLinkMember implements Listener
 {
-    public function handle(LinksRemoved $event): void
-    {
-        $this->invalidateForLinks($event->linkIds, CarbonImmutable::now());
-    }
-
     /**
-     * Ends the approval of every member that rested on one of these links; a link made again has a new id, so only a
-     * refreshed scope approves it.
-     *
-     * @param  list<string>  $ids
+     * @param  ShareResolver<Collection<int, Share>>  $shares
      */
-    private function invalidateForLinks(array $ids, CarbonImmutable $at): void
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolve(Resolve::COLLECTION), Lock, Load('members')]
+        private ShareResolver $shares,
+
+    ) {}
+
+    public function handle(LinkRemoved $event): void
     {
-        ShareMember::query()->onLinks($ids)->stillApproved()->update(['invalidated_at' => $at]);
+        $at = CarbonImmutable::now();
+
+        foreach ($this->shares->resolve() as $share) {
+            foreach ($share->members as $member) {
+                if ($member->restsOnApprovedLink($event->linkId)) {
+                    $member->invalidateAt($at);
+                }
+            }
+        }
     }
 }

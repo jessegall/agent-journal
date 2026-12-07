@@ -11,14 +11,16 @@ use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
+use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\NodeFinder;
 use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * Bus code that sends a fact or a command itself: a handler, a listener or a state that calls dispatch on an
- * injected dispatcher, the Event or Bus facade, or event(). Each such class is one finding; bus code yields instead.
+ * Code that sends a fact or a command itself: a handler, a listener or a state that calls dispatch on an injected
+ * dispatcher, the Event or Bus facade, or event(), and any class but the bus and its runners of states and hooks that
+ * holds the bus's result frames. Each such class is one finding; bus code yields instead.
  *
  * @implements FileScan<string>
  */
@@ -28,9 +30,16 @@ final readonly class BusDispatchScan implements FileScan
 
     private const array DISPATCHER_PROPERTIES = ['events', 'dispatcher', 'bus', 'commands'];
 
+    private const string RESULT_FRAMES = 'App\\Bus\\Results\\ResultFrameFactory';
+
+    /**
+     * The namespaces that run bus code and so hand its answers to the result frames: the bus, the states and the hooks.
+     */
+    private const array RUNNER_NAMESPACES = ['App\\Bus\\', 'App\\States\\', 'App\\Drivers\\Hooks\\'];
+
     public function key(): string
     {
-        return 'bus-dispatch-2';
+        return 'bus-dispatch-3';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -39,14 +48,16 @@ final readonly class BusDispatchScan implements FileScan
         $found = [];
 
         foreach ($classes as $class) {
-            if (! self::isBusClass($file->path, $class)) {
+            if ($class->namespacedName === null) {
                 continue;
             }
 
-            $dispatches = new NodeFinder()->findFirst($class->stmts, self::isDispatch(...));
+            $name = $class->namespacedName->toString();
+            $dispatches = self::isBusClass($file->path, $class)
+                && new NodeFinder()->findFirst($class->stmts, self::isDispatch(...)) !== null;
 
-            if ($dispatches !== null && $class->namespacedName !== null) {
-                $found[] = $class->namespacedName->toString();
+            if ($dispatches || self::holdsResultFramesOutsideRunners($class, $name)) {
+                $found[] = $name;
             }
         }
 
@@ -61,6 +72,27 @@ final readonly class BusDispatchScan implements FileScan
         $isState = $class->name !== null && str_ends_with($class->name->toString(), 'State');
 
         return $isState || array_any(self::BUS_FOLDERS, static fn (string $folder) => str_contains($path, $folder));
+    }
+
+    /**
+     * Whether a class outside the bus and its runners takes the bus's result frames in its constructor, to hand a fact
+     * to the bus itself.
+     */
+    private static function holdsResultFramesOutsideRunners(ClassLike $class, string $name): bool
+    {
+        $isRunner = array_any(self::RUNNER_NAMESPACES, static fn (string $prefix) => str_starts_with($name, $prefix));
+        $constructor = $class->getMethod('__construct');
+
+        if ($isRunner || $constructor === null) {
+            return false;
+        }
+
+        return array_any($constructor->params, self::isResultFramesParameter(...));
+    }
+
+    private static function isResultFramesParameter(Param $parameter): bool
+    {
+        return $parameter->type instanceof Name && $parameter->type->toString() === self::RESULT_FRAMES;
     }
 
     /**

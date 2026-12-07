@@ -50,8 +50,8 @@ final class TestJournalEventsTest extends TestCase
 
         $this->journal->run(new UnlinkRecordsCommand($second, $first));
 
-        // The group receives the link's own removal and the batch that announces it after the commit.
-        $this->journal->assertEventCount(LinkRemoved::class, 1)->assertEventCount(LinkEvent::class, 2);
+        // The link's removal is counted under its own type and under the group it belongs to.
+        $this->journal->assertEventCount(LinkRemoved::class, 1)->assertEventCount(LinkEvent::class, 1);
         $this->assertSame(0, Link::query()->count());
     }
 

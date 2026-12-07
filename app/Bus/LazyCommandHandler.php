@@ -69,7 +69,7 @@ final readonly class LazyCommandHandler
         $handler = $this->resolveHandler($command, $handler);
         $handlerClass = $handler::class;
 
-        if ($this->cameFromFactory($handler)) {
+        if ($this->isMadeByFactory($handler)) {
             if (! $this->container->make(DependedDomainCheck::class)->isRunnable($handlerClass)) {
                 return None::create();
             }
@@ -149,7 +149,7 @@ final readonly class LazyCommandHandler
         return $resolved;
     }
 
-    private function cameFromFactory(object $handler): bool
+    private function isMadeByFactory(object $handler): bool
     {
         return $handler::class !== $this->handler;
     }

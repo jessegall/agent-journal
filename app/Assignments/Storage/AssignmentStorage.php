@@ -8,10 +8,8 @@ use App\Assignments\AssignmentChange;
 use App\Assignments\AssignmentOutcome;
 use App\Assignments\Contracts\AssignmentStorage as AssignmentStorageContract;
 use App\Assignments\Enums\AssignmentOutcomeType;
-use App\Assignments\Events\AssignmentsEnded;
 use App\Assignments\Exceptions\AssignmentConflict;
 use App\Assignments\Exceptions\AssignmentTransactionRequired;
-use App\Bus\Results\ResultFrameFactory;
 use App\Bus\Transaction;
 use App\Records\Models\AssignmentRecord;
 use App\Resolvers\Records\AssignmentRecordResolver;
@@ -42,7 +40,6 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
 
         // ----------[ Dependencies ]----------
 
-        private ResultFrameFactory $replies,
         private Transaction $transaction,
 
     ) {}
@@ -54,10 +51,7 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
      */
     public function lockCurrent(RecordIdentity $record): Option
     {
-        $this->assertInTransaction();
-        $assignment = $this->record->forRecord($record)->locked()->optional()->resolve();
-
-        return $assignment->map(static fn (AssignmentRecord $held) => $held->to_assignment);
+        return $this->lockedRecord($record)->map(static fn (AssignmentRecord $held) => $held->to_assignment);
     }
 
     /**
@@ -92,18 +86,14 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
      */
     public function replace(Assignment $current, AssigneeIdentity $holder): Assignment
     {
-        $this->assertInTransaction();
-        AssignmentRecord::query()->forRecord($current->record)->whereKey($current->reference->id)->delete();
-        $this->replies->afterCommit(new AssignmentsEnded([$current->reference->id]));
+        $this->endCurrent($current);
 
         return AssignmentRecord::create($current->record, $holder)->to_assignment;
     }
 
     public function remove(Assignment $current): void
     {
-        $this->assertInTransaction();
-        AssignmentRecord::query()->forRecord($current->record)->whereKey($current->reference->id)->delete();
-        $this->replies->afterCommit(new AssignmentsEnded([$current->reference->id]));
+        $this->endCurrent($current);
     }
 
     /**
@@ -119,16 +109,42 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
     {
         $this->assertInTransaction();
 
-        $held = $this->heldAssignments($holder);
+        $records = $this->record->heldForRetirement($holder)->locked()->many()->resolve();
+        $held = $records->map(static fn (AssignmentRecord $record) => $record->to_assignment)->values()->all();
         $released = $choose($held);
+        $endedIds = array_map(static fn (Assignment $assignment) => $assignment->reference->id, $released);
 
-        if ($this->hasReleasedAssignments($released)) {
-            $endedIds = array_map(fn (Assignment $assignment) => $assignment->reference->id, $released);
-            AssignmentRecord::query()->heldForRetirement($holder)->whereKey($endedIds)->delete();
-            $this->replies->afterCommit(new AssignmentsEnded($endedIds));
+        foreach ($records->only($endedIds) as $record) {
+            $record->end();
         }
 
         return $this->releaseResult($released);
+    }
+
+    /**
+     * The record's assignment row, locked for update.
+     *
+     * @return Option<AssignmentRecord>
+     */
+    private function lockedRecord(RecordIdentity $record): Option
+    {
+        $this->assertInTransaction();
+
+        return $this->record->forRecord($record)->locked()->optional()->resolve();
+    }
+
+    /**
+     * Ends the record's assignment row when it is still the one the caller read.
+     */
+    private function endCurrent(Assignment $current): void
+    {
+        $held = $this->lockedRecord($current->record)->filter(
+            static fn (AssignmentRecord $record) => $record->id === $current->reference->id,
+        );
+
+        if ($held->isDefined()) {
+            $held->get()->end();
+        }
     }
 
     /**
@@ -139,16 +155,6 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
         if (! $this->transaction->isOpen()) {
             throw AssignmentTransactionRequired::forStore();
         }
-    }
-
-    /** @return list<Assignment> */
-    private function heldAssignments(AssigneeIdentity $holder): array
-    {
-        $assignments = $this->record->heldForRetirement($holder)->locked()->many()->resolve();
-
-        $held = $assignments->map(fn (AssignmentRecord $assignment) => $assignment->to_assignment)->values();
-
-        return [...$held];
     }
 
     /** @param list<Assignment> $released */
@@ -172,12 +178,6 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
             $outcomes,
             $changes,
         );
-    }
-
-    /** @phpstan-assert-if-true !array{} $released */
-    private function hasReleasedAssignments(mixed $released): bool
-    {
-        return $released !== [];
     }
 
     /** @param  \PhpOption\Option<*>  $current */

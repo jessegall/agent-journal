@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace App\Processes;
 
 use App\Agents\Exceptions\FileUnwritable;
-use App\Bus\Results\ResultFrameFactory;
 use App\Processes\Dtos\CapturedChunk;
 use App\Processes\Dtos\SegmentEnd;
-use App\Processes\Events\OutputChunkCommitted;
 use App\Processes\Exceptions\ExistingFileRefusal;
 use App\Processes\Exceptions\OutputStorageFailed;
 use App\Processes\Models\SegmentRun;
@@ -31,7 +29,6 @@ final readonly class OutputRecorder implements OutputRecorderContract
 
     public function __construct(
         private FileService $files,
-        private ResultFrameFactory $replies,
         private ManifestCheck $manifest,
     ) {}
 
@@ -50,7 +47,6 @@ final readonly class OutputRecorder implements OutputRecorderContract
         $this->write(FilePath::in(RootFolder::ProcessOutput, $relative), $chunk->bytes);
         $stored = $chunk->segment->createOutputChunk($chunk, $offset, $relative);
         $chunk->segment->captureUpTo($stored);
-        $this->replies->afterCommit(new OutputChunkCommitted($chunk->segment->id, $stream, $offset, $stored->length));
 
         return new OutputPosition($chunk->stream, $offset + $stored->length);
     }

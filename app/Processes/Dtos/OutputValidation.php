@@ -23,4 +23,14 @@ final class OutputValidation extends Dto
     {
         return $this->problems === [];
     }
+
+    /**
+     * The code of each problem found, in the order found.
+     *
+     * @return list<string>
+     */
+    public function problemCodes(): array
+    {
+        return array_map(static fn (OutputProblem $problem) => $problem->code->value, $this->problems);
+    }
 }

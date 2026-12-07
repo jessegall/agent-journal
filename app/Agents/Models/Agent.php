@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Agents\Models;
 
 use App\Access\Data\SessionAuthorization;
-use App\Actors\ActorReference;
 use App\Actors\Concerns\HasDefaultInbox;
 use App\Actors\Contracts\DefaultInboxHolder;
 use App\Actors\Contracts\RecipientActor;
@@ -125,18 +124,6 @@ final class Agent extends JournalModel implements
      * The most agents one removal of a project lets go of the project.
      */
     public const int PROJECT_REMOVAL_BATCH = 500;
-
-    /**
-     * An agent is an active member of the inbox or under one, as one recursive query.
-     */
-    private const string INBOX_LINE_CONDITION = <<<'SQL'
-        agents.id in (with recursive line (id) as (
-            select cast(actor_id as text) from inbox_members where inbox_id = ? and actor_type = ? and left_at is null
-            union
-            select cast(child.id as text) from agents child join line on child.parent_agent_id = line.id
-        )
-        select id from line)
-        SQL;
 
     /**
      * @return array<string, string>
@@ -365,6 +352,23 @@ final class Agent extends JournalModel implements
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * This agent, every agent it dispatched and those dispatched below, read through the children relation, so each
+     * is read under this agent's lock.
+     *
+     * @return list<self>
+     */
+    public function withDescendants(): array
+    {
+        $line = [$this];
+
+        for ($position = 0; $position < count($line); $position++) {
+            array_push($line, ...$line[$position]->children->all());
+        }
+
+        return $line;
+    }
 
     /** The editor binding of this agent, if it still has the given binding. */
     public function scriptEditorBinding(string $id): JournalModel|null
@@ -807,6 +811,17 @@ final class Agent extends JournalModel implements
     }
 
     /**
+     * The agents that are active members of the inbox.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function activeMemberOfInbox(Builder $query, string $inboxId): void
+    {
+        $query->whereHas('inboxMemberships', static fn (Builder $member) => $member->active()->where('inbox_id', $inboxId));
+    }
+
+    /**
      * @param  Builder<self>  $query
      * @param  list<string>  $parentIds
      */
@@ -814,19 +829,6 @@ final class Agent extends JournalModel implements
     protected function childrenOf(Builder $query, array $parentIds): void
     {
         $query->whereIn('parent_agent_id', $parentIds);
-    }
-
-    /**
-     * The agents that are active members of the inbox, with every agent they dispatched and those dispatched below.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function inInboxWithDescendants(Builder $query, string $inboxId): void
-    {
-        $memberType = ActorReference::storedTypeOf(self::class);
-
-        $query->whereRaw(self::INBOX_LINE_CONDITION, [$inboxId, $memberType]);
     }
 
     /**
@@ -1013,10 +1015,8 @@ final class Agent extends JournalModel implements
         return $this->project_revision !== $change->revision;
     }
 
-    private function hasUnavailableDispatchProfile(
-        bool $isEnabled,
-        SessionAuthorization $profile,
-    ): bool {
+    private function hasUnavailableDispatchProfile(bool $isEnabled, SessionAuthorization $profile): bool
+    {
         return $isEnabled && ! $this->canDispatch($profile);
     }
 
