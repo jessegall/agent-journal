@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use App\Actors\ActorReference;
+use App\Projects\Exceptions\ModelMissing;
+use PhpOption\Option;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Dtos\ProjectWorkspace;
 use App\Agents\Models\AgentRestart;
@@ -302,6 +305,39 @@ final class Agent extends JournalModel implements
         }
 
         return $this;
+    }
+
+    /**
+     * The agent's newest tool calls, as many as its log keeps.
+     *
+     * @return Collection<int, AgentToolCall>
+     */
+    public function newestToolCalls(): Collection
+    {
+        return AgentToolCall::query()->ownedBy(ActorReference::of($this))->newestFirst()->limit(AgentToolCall::LOG_LIMIT)->get();
+    }
+
+    /**
+     * The tool calls older than those the log keeps, at most one log's worth.
+     *
+     * @return Collection<int, AgentToolCall>
+     */
+    public function toolCallsPastLimit(): Collection
+    {
+        return AgentToolCall::query()->ownedBy(ActorReference::of($this))->newestFirst()->offset(AgentToolCall::LOG_LIMIT)
+            ->limit(AgentToolCall::LOG_LIMIT)->get();
+    }
+
+    /**
+     * The agent's tool call with this id.
+     *
+     * @throws ModelMissing when the agent made no such call
+     */
+    public function toolCall(string $id): AgentToolCall
+    {
+        $call = AgentToolCall::query()->ownedBy(ActorReference::of($this))->whereKey($id)->first();
+
+        return Option::fromValue($call)->getOrThrow(ModelMissing::for(AgentToolCall::class, $id));
     }
 
     /**

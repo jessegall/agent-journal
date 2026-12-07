@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Loaders\Agents;
 
+use App\Resolvers\Agents\AgentResolver;
 use App\Agents\Data\AgentToolCallDetailData;
 use App\Agents\Data\AgentToolCallInput;
-use App\Resolvers\Agents\AgentToolCallResolver;
 use App\Support\Resolver\Attributes\Resolver;
 
 /**
@@ -18,13 +18,11 @@ final readonly class AgentToolCallLoader
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private AgentToolCallResolver $call,
 
     ) {}
 
     public function __invoke(AgentToolCallInput $input): AgentToolCallDetailData
     {
-        return AgentToolCallDetailData::from($this->call->requiredFor($input->agentId, $input->callId)->resolve());
+        return AgentToolCallDetailData::from(AgentResolver::one($input->agentId)->resolve()->toolCall($input->callId));
     }
 }

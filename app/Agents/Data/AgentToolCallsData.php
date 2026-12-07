@@ -7,7 +7,6 @@ namespace App\Agents\Data;
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentToolCall;
-use App\Resolvers\Agents\AgentToolCallResolver;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
@@ -33,7 +32,7 @@ final class AgentToolCallsData extends Data
      */
     public static function ofAgent(Agent $agent): self
     {
-        $calls = AgentToolCallResolver::newestFor(ActorReference::of($agent))->resolve();
+        $calls = $agent->newestToolCalls();
 
         return self::fromAgentToolCalls($agent, $calls);
     }
