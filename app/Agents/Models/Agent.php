@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use App\Agents\Models\AgentRestart;
 use App\Actors\Concerns\HasDefaultInbox;
 use App\Actors\Contracts\DefaultInboxHolder;
 use App\Actors\Contracts\RecipientActor;
@@ -368,6 +369,16 @@ final class Agent extends JournalModel implements
     public function scriptEditorBindings(): HasMany
     {
         return $this->hasMany(ScriptEditorBinding::class);
+    }
+
+    /**
+     * The agent's restart that is not settled yet.
+     *
+     * @return HasOne<AgentRestart, $this>
+     */
+    public function openRestart(): HasOne
+    {
+        return $this->hasOne(AgentRestart::class)->whereNull('settled_at');
     }
 
     /**

@@ -25,6 +25,7 @@ final readonly class ConfirmTurnStartHandler implements CommandHandler
     public function handle(ConfirmTurnStartCommand $command): Generator
     {
         $confirmed = $this->handoff->run(
+            $command->sessionId,
             $command->turnId,
             fn (SessionTurn $turn, AgentSession $session) => $this->confirm($turn, $session, $command->containerId),
         );
@@ -56,6 +57,6 @@ final readonly class ConfirmTurnStartHandler implements CommandHandler
         $turn->run($containerId);
         $session->runIn($containerId);
 
-        return new WatchTurn($turn->id);
+        return new WatchTurn($turn->session_id, $turn->id);
     }
 }

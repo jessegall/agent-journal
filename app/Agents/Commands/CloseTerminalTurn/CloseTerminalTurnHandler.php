@@ -7,10 +7,8 @@ namespace App\Agents\Commands\CloseTerminalTurn;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class CloseTerminalTurnHandler implements CommandHandler
 {
@@ -24,9 +22,6 @@ final readonly class CloseTerminalTurnHandler implements CommandHandler
         #[Bind, Lock]
         private AgentSessionResolver $session,
 
-        #[Resolver]
-        private SessionTurnResolver $turn,
-
     ) {}
 
     /**
@@ -34,15 +29,14 @@ final readonly class CloseTerminalTurnHandler implements CommandHandler
      */
     public function handle(CloseTerminalTurnCommand $command): void
     {
-        $found = $this->turn->withIdInSession($command->turnId, $command->sessionId)->optional()->resolve();
+        $session = $this->session->resolve();
+        $found = $session->turnOf($command->turnId);
 
         if ($found->isEmpty()) {
             return;
         }
 
         $turn = $found->get();
-
-        $session = $this->session->resolve();
         $turn->exit();
         $session->endTurn(true);
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents;
 
+use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Agents\Commands\AdmitTurnDispatch\AdmitTurnDispatchCommand;
 use App\Agents\Commands\ClaimTurnStart\ClaimTurnStartCommand;
 use App\Agents\Commands\ConfirmTurnStart\ConfirmTurnStartCommand;
@@ -11,7 +12,6 @@ use App\Agents\Commands\FailTurn\FailTurnCommand;
 use App\Agents\Commands\SettleTurnDispatch\SettleTurnDispatchCommand;
 use App\Agents\Exceptions\ProfileRefused;
 use App\Agents\Exceptions\StartRefused;
-use App\Agents\Jobs\WatchTurn;
 use App\Bus\AdvisoryLock;
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
@@ -22,11 +22,9 @@ use App\Drivers\Enums\AgentContainerAccess;
 use App\Drivers\Exceptions\TerminalStartRefused;
 use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionDriverLock;
 use App\Support\Resolver\Attributes\Resolver;
-use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
  * Starts and settles a turn using its reserved identity.
@@ -43,9 +41,6 @@ final readonly class TurnStartService
         // ----------[ Resolvers ]----------
 
         #[Resolver]
-        private SessionTurnResolver $turn,
-
-        #[Resolver]
         private AgentSessionResolver $session,
 
         // ----------[ Dependencies ]----------
@@ -53,7 +48,6 @@ final readonly class TurnStartService
         private SessionDriverLock $locks,
         private JournalCommandDispatcher $commands,
         private DriverService $drivers,
-        private Dispatcher $jobs,
         private AdvisoryLock $requestLocks,
 
     ) {}
@@ -67,23 +61,12 @@ final readonly class TurnStartService
         $this->requestLocks->lock("turn-dispatch:{$requestId}", fn () => $this->startDispatched($requestId, $claim));
     }
 
-    public function startReserved(string $turnId): void
+    private function startReserved(string $requestId): void
     {
-        $found = $this->turn->option($turnId)->resolve();
+        $turn = TurnDispatchResolver::one($requestId)->resolve()->turn;
 
-        if ($found->isDefined()) {
-            $turn = $found->get();
+        if ($turn !== null) {
             $this->locks->within($turn->session_id, fn () => $this->start($turn));
-        }
-    }
-
-    /**
-     * Watches again every running turn whose watch stopped, such as after a restart.
-     */
-    public function queueUnwatched(): void
-    {
-        foreach ($this->turn->unwatchedIds()->resolve() as $turnId) {
-            $this->jobs->dispatch(new WatchTurn($turnId));
         }
     }
 
@@ -116,43 +99,44 @@ final readonly class TurnStartService
             $isClaimed = $this->commands->runAsJournal(
                 CommandEntry::DriverWorker,
                 self::CLAIM_ENTRY,
-                new ClaimTurnStartCommand($turnId),
+                new ClaimTurnStartCommand($session->id, $turnId),
             )->get();
 
             if (! $isClaimed) {
                 return;
             }
 
-            $turn = $this->turn->one($turnId)->resolve();
+            $turn = $session->turnOf($turnId)->get();
             $reserved = $turn;
             $access = AgentContainerAccess::Observe;
 
             if ($turn->container_start_digest === null) {
                 $digest = $driver->startDigest($session, $turn);
-                $reserve = new ReserveContainerStartCommand($turnId, $digest);
+                $reserve = new ReserveContainerStartCommand($session->id, $turnId, $digest);
                 $result = $this->commands->runAsJournal(CommandEntry::DriverWorker, 'container start reservation', $reserve);
                 $access = $result->get() ? AgentContainerAccess::Create : AgentContainerAccess::Observe;
-                $reserved = $this->turn->one($turnId)->resolve();
+                $reserved = $session->turnOf($turnId)->get();
             }
 
             $containerId = $driver->start($session, $reserved, $access);
-            $confirm = new ConfirmTurnStartCommand($turnId, $containerId);
+            $confirm = new ConfirmTurnStartCommand($session->id, $turnId, $containerId);
             $confirmed = $this->commands->runAsJournal(CommandEntry::DriverWorker, 'confirm reserved turn', $confirm);
 
             if ($confirmed->get()) {
                 return;
             }
         } catch (ProfileRefused|ProjectFolderRefused|StartRefused|TerminalStartRefused) {
-            $this->fail($turnId);
+            $this->fail($session->id, $turnId);
 
             return;
         }
 
-        $this->fail($turnId);
+        $this->fail($session->id, $turnId);
     }
 
-    private function fail(string $turnId): void
+    private function fail(string $sessionId, string $turnId): void
     {
-        $this->commands->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($turnId));
+        $failure = new FailTurnCommand($sessionId, $turnId);
+        $this->commands->runAsJournal(CommandEntry::DriverWorker, 'turn failure', $failure);
     }
 }

@@ -11,9 +11,7 @@ use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Agents\AgentRestartResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
@@ -25,18 +23,11 @@ use PhpOption\Some;
 final readonly class RestartAgentHandler implements CommandHandler
 {
     /**
-     * @param  AgentRestartResolver<AgentRestart>  $restart
      * @param  AgentResolver<Agent>  $agent
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
-        #[Lock]
-        private AgentRestartResolver $restart,
-
-        #[Resolver]
-        private SessionTurnResolver $turn,
 
         #[Lock]
         private AgentResolver $agent,
@@ -57,7 +48,7 @@ final readonly class RestartAgentHandler implements CommandHandler
             return None::create();
         }
 
-        $open = $this->restart->openForAgent($command->agentId)->optional()->resolve();
+        $open = Option::fromValue($this->agent->one($command->agentId)->resolve()->openRestart);
 
         if ($open->isDefined()) {
             return Some::create($this->widened($open->get(), $command));
@@ -82,7 +73,7 @@ final readonly class RestartAgentHandler implements CommandHandler
      */
     private function restart(AgentSession $session, RestartAgentCommand $command): Generator
     {
-        $turn = $this->turn->liveFor($session->id)->optional()->resolve();
+        $turn = Option::fromValue($session->liveTurn);
         $restart = AgentRestart::create($session, $turn, $command->projectChange, ...$command->settings);
 
         if ($turn->isEmpty()) {

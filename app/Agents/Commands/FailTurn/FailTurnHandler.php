@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\FailTurn;
 
+use App\Agents\Models\AgentSession;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Messages\Commands\FailDeliveries\FailDeliveriesCommand;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Optional;
 use Generator;
 use PhpOption\Option;
 
@@ -20,52 +19,36 @@ use PhpOption\Option;
 final readonly class FailTurnHandler implements CommandHandler
 {
     /**
-     * @param  SessionTurnResolver<Option<SessionTurn>>  $found
-     * @param  SessionTurnResolver<Option<SessionTurn>>  $turn
+     * @param  AgentSessionResolver<AgentSession>  $session
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind('turnId')]
-        private SessionTurnResolver $found,
-
-        #[Optional, Bind, Lock]
-        private SessionTurnResolver $turn,
+        #[Bind, Lock]
+        private AgentSessionResolver $session,
 
     ) {}
-
-    /**
-     * @return Generator<int, FailDeliveriesCommand, null, void>
-     */
-    public function handle(FailTurnCommand $command): Generator
-    {
-        $found = $this->found->resolve();
-
-        if ($found->isDefined()) {
-            yield from $this->fail($found->get());
-        }
-    }
 
     /**
      * Fails the turn and its deliveries while its reservation stands and its session is not departing.
      *
      * @return Generator<int, FailDeliveriesCommand, null, void>
      */
-    private function fail(SessionTurn $turn): Generator
+    public function handle(FailTurnCommand $command): Generator
     {
-        $session = AgentSessionResolver::locking()->one($turn->session_id)->resolve();
-        $foundLocked = $this->turn->reserved()->resolve();
+        $session = $this->session->resolve();
+        $reserved = $session->turnOf($command->turnId)->filter(static fn (SessionTurn $turn) => $turn->isReserved());
 
-        if ($foundLocked->isEmpty() || $session->isDeparting()) {
+        if ($reserved->isEmpty() || $session->isDeparting()) {
             return;
         }
 
-        $locked = $foundLocked->get();
+        $turn = $reserved->get();
 
-        yield new FailDeliveriesCommand($session->agent_id, $locked->id);
+        yield new FailDeliveriesCommand($session->agent_id, $turn->id);
 
-        $locked->fail();
-        AgentSessionResolver::locking()->one($turn->session_id)->resolve()->endTurn(false);
+        $turn->fail();
+        $session->endTurn(false);
     }
 }

@@ -56,7 +56,7 @@ final readonly class HandleStartClaimedContainer
 
     private function start(StartClaimedContainer $action, ActionIdentity $identity): bool
     {
-        $claim = new ClaimContainerStartCommand($action->turn->turnId, $action->container->id);
+        $claim = new ClaimContainerStartCommand($action->turn->sessionId, $action->turn->turnId, $action->container->id);
 
         if (! $this->commands->claimSend($claim, $identity) || ! $this->canSend($action)) {
             return false;

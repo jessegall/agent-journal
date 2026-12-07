@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Sessions\Models;
 
+use App\Sessions\Models\SessionTurn;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Sessions\Data\TurnRequest;
@@ -111,6 +113,16 @@ final class TurnDispatch extends JournalModel implements RootModel
     /**
      * The row as its one Resource, the value it is sent out as.
      */
+    /**
+     * The turn the dispatch's request reserved, which shares the request's id; none before it is reserved.
+     *
+     * @return HasOne<SessionTurn, $this>
+     */
+    public function turn(): HasOne
+    {
+        return $this->hasOne(SessionTurn::class, 'id', 'id');
+    }
+
     public function asResource(): TurnDispatchResource
     {
         return TurnDispatchResource::from($this);

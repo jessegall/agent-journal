@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Sessions\Models;
 
+use App\Agents\Models\AgentRestart;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\AgentSession;
 use App\Mcp\Concerns\Linkable;
@@ -250,6 +253,47 @@ final class SessionTurn extends JournalModel implements SessionRecord
     /**
      * The row as its one Resource, the value it is sent out as.
      */
+    /**
+     * The origins of the work the turn was offered, each received once.
+     *
+     * @return HasMany<TurnOriginReceipt, $this>
+     */
+    public function originReceipts(): HasMany
+    {
+        return $this->hasMany(TurnOriginReceipt::class, 'turn_id');
+    }
+
+    /**
+     * Which of these origin keys the turn already received.
+     *
+     * @param  list<string>  $keys
+     * @return list<string>
+     */
+    public function receivedOrigins(array $keys): array
+    {
+        $received = $this->originReceipts->pluck('origin_key')->all();
+
+        return array_values(array_intersect($keys, $received));
+    }
+
+    /**
+     * The restart that asked for the turn to be killed, none when nobody did.
+     *
+     * @return HasOne<AgentRestart, $this>
+     */
+    public function killingRestart(): HasOne
+    {
+        return $this->hasOne(AgentRestart::class, 'turn_id')->whereNotNull('kill_requested_at');
+    }
+
+    /**
+     * Whether a restart asked for the turn to be killed.
+     */
+    public function wasKilled(): bool
+    {
+        return $this->killingRestart !== null;
+    }
+
     /**
      * Whether the turn's reservation still stands: it has not started, ended or failed.
      */

@@ -6,7 +6,6 @@ namespace App\Agents;
 
 use App\Agents\Models\AgentSession;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionDriverLock;
 use Closure;
@@ -21,20 +20,19 @@ final readonly class AgentContainerHandoff
      * @param  Closure(SessionTurn, AgentSession): TResult  $change
      * @return TResult|false
      */
-    public function run(string $turnId, Closure $change): mixed
+    public function run(string $sessionId, string $turnId, Closure $change): mixed
     {
-        $found = SessionTurnResolver::option($turnId)->resolve();
+        $this->locks->assertHeld($sessionId);
+        $found = AgentSessionResolver::locking()->option($sessionId)->resolve();
+        $session = $found->filter(static fn (AgentSession $taking) => $taking->isTakingTurns());
 
-        if ($found->isEmpty()) {
+        if ($session->isEmpty()) {
             return false;
         }
 
-        $sessionId = $found->get()->session_id;
-        $this->locks->assertHeld($sessionId);
-        $session = AgentSessionResolver::ofId($sessionId)->locked()->optional()->resolve();
-        $turn = SessionTurnResolver::withIdInSession($turnId, $sessionId)->locked()->optional()->resolve();
+        $turn = $session->get()->turnOf($turnId);
 
-        if ($session->isEmpty() || $turn->isEmpty() || ! $session->get()->isTakingTurns()) {
+        if ($turn->isEmpty()) {
             return false;
         }
 

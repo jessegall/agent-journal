@@ -19,6 +19,7 @@ final readonly class BindAgentContainerHandler implements CommandHandler
     public function handle(BindAgentContainerCommand $command): bool
     {
         $accepted = $this->handoff->run(
+            $command->sessionId,
             $command->turnId,
             fn (SessionTurn $turn): bool => $turn->bindContainer($command->containerId),
         );

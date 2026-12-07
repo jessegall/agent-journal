@@ -14,5 +14,5 @@ use App\Bus\Enums\CommandEntry;
 #[CommandEntryAttribute(CommandEntry::DriverWorker)]
 final readonly class ClaimTurnStartCommand extends AgentCommand
 {
-    public function __construct(public string $turnId) {}
+    public function __construct(public string $sessionId, public string $turnId) {}
 }

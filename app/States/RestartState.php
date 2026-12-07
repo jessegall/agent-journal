@@ -147,7 +147,7 @@ final class RestartState extends AgentState implements AcknowledgesContextLine, 
 
         $this->killRequestedAt = $tick->now;
 
-        return TickCommandList::of(new KillAgentRunCommand($this->restartId));
+        return TickCommandList::of(new KillAgentRunCommand($this->agentId, $this->restartId));
     }
 
     public function onToolFinished(ToolFinished $input): ContextLine|StateReplyDecision

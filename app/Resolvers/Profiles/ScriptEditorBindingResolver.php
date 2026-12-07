@@ -10,8 +10,6 @@ use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Sessions\SessionTurnResolver;
-use App\Resolvers\Sessions\TurnOriginReceiptResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
@@ -198,7 +196,7 @@ class ScriptEditorBindingResolver extends ModelResolver
             return false;
         }
 
-        $found = SessionTurnResolver::liveFor($session->get()->id)->optional()->resolve();
+        $found = Option::fromValue($session->get()->liveTurn);
 
         if ($found->isEmpty()) {
             return false;
@@ -213,7 +211,7 @@ class ScriptEditorBindingResolver extends ModelResolver
         $actor = ActorReference::forAgent($binding->agent_id);
         $origin = AttentionOrigin::message($messageId)->keyFor($actor);
 
-        return TurnOriginReceiptResolver::matchingKeys($turn, [$origin])->resolve() !== [];
+        return $turn->receivedOrigins([$origin]) !== [];
     }
 
     /**

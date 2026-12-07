@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use App\Agents\Exceptions\StartRefused;
+use App\Sessions\Models\SessionPolicy;
 use PhpOption\Option;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Actors\PresenceWindow;
@@ -420,6 +422,38 @@ final class AgentSession extends JournalModel implements RootModel
     }
 
     /**
+     * The policy frozen for the session when it started.
+     *
+     * @return HasOne<SessionPolicy, $this>
+     */
+    public function policy(): HasOne
+    {
+        return $this->hasOne(SessionPolicy::class, 'session_id');
+    }
+
+    /**
+     * The session's frozen policy.
+     *
+     * @throws StartRefused when the session started before its policy was frozen
+     */
+    public function frozenPolicy(): SessionPolicy
+    {
+        return $this->policy ?? throw StartRefused::withoutFrozenPolicy($this->id);
+    }
+
+    /**
+     * The session's running turns whose watch stopped a minute or more ago.
+     *
+     * @return HasMany<SessionTurn, $this>
+     */
+    public function unwatchedTurns(): HasMany
+    {
+        $before = CarbonImmutable::now()->subMinute();
+
+        return $this->turns()->unwatchedSince($before);
+    }
+
+    /**
      * The session's turn of that id, none when the session has no such turn.
      *
      * @return Option<SessionTurn>
@@ -473,6 +507,15 @@ final class AgentSession extends JournalModel implements RootModel
     protected function oncePerAgent(Builder $query): void
     {
         $query->groupBy('agent_id');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withUnwatchedTurns(Builder $query): void
+    {
+        $query->has('unwatchedTurns');
     }
 
     /**

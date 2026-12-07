@@ -4,17 +4,14 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\WatchTurn;
 
+use App\Support\Resolver\Attributes\Lock;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
-use App\Resolvers\Agents\AgentRestartResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\Option;
 
 /**
@@ -24,17 +21,14 @@ use PhpOption\Option;
 final readonly class WatchTurnHandler implements CommandHandler
 {
     /**
-     * @param  SessionTurnResolver<Option<SessionTurn>>  $turn
+     * @param  AgentSessionResolver<AgentSession>  $session
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind]
-        private SessionTurnResolver $turn,
-
-        #[Resolver]
-        private AgentRestartResolver $restart,
+        #[Bind, Lock]
+        private AgentSessionResolver $session,
 
         // ----------[ Dependencies ]----------
 
@@ -44,7 +38,8 @@ final readonly class WatchTurnHandler implements CommandHandler
 
     public function handle(WatchTurnCommand $command): bool
     {
-        $found = $this->turn->resolve();
+        $session = $this->session->resolve();
+        $found = $session->turnOf($command->turnId);
 
         if ($found->isEmpty()) {
             return false;
@@ -55,8 +50,6 @@ final readonly class WatchTurnHandler implements CommandHandler
         if ($turn->status !== SessionTurnStatus::Running || $turn->container_id === null) {
             return false;
         }
-
-        $session = AgentSessionResolver::one($turn->session_id)->resolve();
 
         return $this->watch($turn, $session);
     }
@@ -74,9 +67,7 @@ final readonly class WatchTurnHandler implements CommandHandler
         $turn->exit();
         $run = $exit->get();
 
-        $session = AgentSessionResolver::one($turn->session_id)->resolve();
-
-        if ($run->failure === null || $this->restart->isKilledTurn($turn->id)->resolve()) {
+        if ($run->failure === null || $turn->wasKilled()) {
             $session->endTurn(true);
 
             return false;

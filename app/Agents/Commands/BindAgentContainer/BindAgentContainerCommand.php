@@ -12,5 +12,5 @@ use App\Bus\Enums\CommandEntry;
 #[CommandEntryAttribute(CommandEntry::DriverWorker)]
 final readonly class BindAgentContainerCommand extends AgentCommand
 {
-    public function __construct(public string $turnId, public string $containerId) {}
+    public function __construct(public string $sessionId, public string $turnId, public string $containerId) {}
 }

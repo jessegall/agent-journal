@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\SettleTurnDispatch;
 
+use PhpOption\Option;
 use App\Bus\Contracts\CommandHandler;
-use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
@@ -31,9 +31,6 @@ final readonly class SettleTurnDispatchHandler implements CommandHandler
         #[Lock]
         private TurnDispatchResolver $dispatch,
 
-        #[Resolver]
-        private SessionTurnResolver $turn,
-
     ) {}
 
     public function handle(SettleTurnDispatchCommand $command): void
@@ -46,8 +43,8 @@ final readonly class SettleTurnDispatchHandler implements CommandHandler
 
         $dispatch = $found->get();
 
-        $turn = $this->turn->option($dispatch->id)->resolve();
-        $reserved = $turn->filter(static fn (SessionTurn $started) => $started->status === SessionTurnStatus::Reserved);
+        $turn = Option::fromValue($dispatch->turn);
+        $reserved = $turn->filter(static fn (SessionTurn $started) => $started->isReserved());
 
         if ($reserved->isDefined()) {
             $dispatch->waitUntil(CarbonImmutable::now()->addSeconds(self::SECONDS_BEFORE_RETRY));

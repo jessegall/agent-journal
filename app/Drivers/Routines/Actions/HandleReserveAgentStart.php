@@ -54,7 +54,7 @@ final readonly class HandleReserveAgentStart
         $claimed = $this->bus->runAsJournal(
             CommandEntry::DriverWorker,
             'claim reserved turn',
-            new ClaimTurnStartCommand($input->turnId),
+            new ClaimTurnStartCommand($input->sessionId, $input->turnId),
         );
 
         if ($claimed->getOrElse(false) !== true) {
@@ -66,7 +66,7 @@ final readonly class HandleReserveAgentStart
         $session = $records->session()->getOrThrow(RoutineActionFailed::withCode('session_unavailable'));
         $start = $this->preparation->start($session, $turn);
         $digest = $start->digest();
-        $reserve = new ReserveContainerStartCommand($turn->id, $digest);
+        $reserve = new ReserveContainerStartCommand($turn->session_id, $turn->id, $digest);
         $canCreate = $this->commands->decide($reserve, $identity);
 
         if (! $canCreate && $turn->container_start_digest !== $digest) {

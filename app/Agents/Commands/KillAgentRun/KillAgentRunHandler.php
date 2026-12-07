@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\KillAgentRun;
 
+use PhpOption\Option;
+use App\Agents\Models\Agent;
+use App\Resolvers\Agents\AgentResolver;
 use App\Agents\Models\AgentRestart;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
-use App\Resolvers\Agents\AgentRestartResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
@@ -17,14 +18,14 @@ use App\Support\Resolver\Attributes\Lock;
 final readonly class KillAgentRunHandler implements CommandHandler
 {
     /**
-     * @param  AgentRestartResolver<AgentRestart>  $restart
+     * @param  AgentResolver<Agent>  $agent
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
         #[Bind, Lock]
-        private AgentRestartResolver $restart,
+        private AgentResolver $agent,
 
         // ----------[ Dependencies ]----------
 
@@ -38,8 +39,8 @@ final readonly class KillAgentRunHandler implements CommandHandler
      */
     public function handle(KillAgentRunCommand $command): void
     {
-        $restart = $this->restart->resolve();
-        $turn = SessionTurnResolver::option((string) $restart->turn_id)->resolve();
+        $restart = $this->agent->resolve()->restarts()->findOrFail($command->restartId);
+        $turn = Option::fromValue($restart->turn);
         $live = $turn->filter(static fn (SessionTurn $turn) => $turn->status->isLive());
 
         if (! $restart->stage->isOpen() || $live->isEmpty()) {

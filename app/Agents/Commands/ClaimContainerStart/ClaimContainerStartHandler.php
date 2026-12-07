@@ -19,6 +19,7 @@ final readonly class ClaimContainerStartHandler implements CommandHandler
     public function handle(ClaimContainerStartCommand $command): bool
     {
         $accepted = $this->handoff->run(
+            $command->sessionId,
             $command->turnId,
             fn (SessionTurn $turn): bool => $turn->claimContainerStart($command->containerId),
         );

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\AdmitTurnDispatch;
 
+use PhpOption\Option;
 use App\Agents\Commands\PrepareAgentTurn\PrepareAgentTurnCommand;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
-use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnAdmission;
@@ -37,9 +37,6 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
         #[Lock]
         private TurnDispatchResolver $dispatch,
 
-        #[Resolver]
-        private SessionTurnResolver $turn,
-
     ) {}
 
     /**
@@ -64,8 +61,8 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
      */
     private function admit(TurnDispatch $dispatch): Generator
     {
-        $turn = $this->turn->option($dispatch->id)->resolve();
-        $reserved = $turn->filter(static fn (SessionTurn $started) => $started->status === SessionTurnStatus::Reserved);
+        $turn = Option::fromValue($dispatch->turn);
+        $reserved = $turn->filter(static fn (SessionTurn $started) => $started->isReserved());
 
         if ($reserved->isDefined()) {
             return true;

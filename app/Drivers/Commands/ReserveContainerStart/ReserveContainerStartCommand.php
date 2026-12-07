@@ -14,5 +14,5 @@ use App\Drivers\DriverCommand;
 #[CommandEntryAttribute(CommandEntry::DriverWorker)]
 final readonly class ReserveContainerStartCommand extends DriverCommand
 {
-    public function __construct(public string $turnId, public string $digest) {}
+    public function __construct(public string $sessionId, public string $turnId, public string $digest) {}
 }

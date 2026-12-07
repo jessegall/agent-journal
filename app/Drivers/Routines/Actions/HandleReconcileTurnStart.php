@@ -51,7 +51,7 @@ final readonly class HandleReconcileTurnStart
         }
 
         if ($turn->prompt_accepted_at === null && $turn->container_id === null) {
-            $this->bus->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($turn->id));
+            $this->bus->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($turn->session_id, $turn->id));
 
             return ActionResult::returned(null);
         }
@@ -72,7 +72,7 @@ final readonly class HandleReconcileTurnStart
         }
 
         if ($found->isRunning() || $found->state->hasExited() || $turn->prompt_accepted_at !== null) {
-            $confirm = new ConfirmTurnStartCommand($turn->id, $container->id);
+            $confirm = new ConfirmTurnStartCommand($turn->session_id, $turn->id, $container->id);
             $this->commands->decide($confirm, $identity);
 
             return ActionResult::returned($container);
@@ -82,7 +82,7 @@ final readonly class HandleReconcileTurnStart
             throw RoutineReceiptUncertain::forAction($identity);
         }
 
-        $this->bus->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($turn->id));
+        $this->bus->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($turn->session_id, $turn->id));
 
         throw RoutineActionFailed::withCode('turn_start_refused');
     }

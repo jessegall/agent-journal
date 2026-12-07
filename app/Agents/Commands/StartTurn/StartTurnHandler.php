@@ -11,8 +11,6 @@ use App\Bus\Contracts\CommandHandler;
 use App\Projects\Commands\AdmitSessionProjects\AdmitSessionProjectsCommand;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
-use App\Resolvers\Sessions\SessionPolicyResolver;
-use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnAdmission;
@@ -20,7 +18,6 @@ use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnOriginReceipt;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 use PhpOption\None;
@@ -36,7 +33,6 @@ final readonly class StartTurnHandler implements CommandHandler
 {
     /**
      * @param  AgentSessionResolver<AgentSession>  $session
-     * @param  SessionTurnResolver<Option<SessionTurn>>  $turn
      */
     public function __construct(
 
@@ -47,12 +43,6 @@ final readonly class StartTurnHandler implements CommandHandler
 
         #[Resolver]
         private ScriptEditorBindingResolver $binding,
-
-        #[Optional, Bind('request.id')]
-        private SessionTurnResolver $turn,
-
-        #[Resolver]
-        private SessionPolicyResolver $policy,
 
     ) {}
 
@@ -67,7 +57,7 @@ final readonly class StartTurnHandler implements CommandHandler
             return $refused;
         }
 
-        $isNewTurn = ! $this->turn->exists();
+        $isNewTurn = $session->turnOf($command->request->id)->isEmpty();
         $admission = $this->reserveTurn($command->request, $session);
 
         if ($isNewTurn && $admission === TurnAdmission::Admitted) {
@@ -97,14 +87,14 @@ final readonly class StartTurnHandler implements CommandHandler
 
     private function reserveTurn(TurnRequest $request, AgentSession $session): TurnAdmission
     {
-        $earlier = $this->turn->resolve();
-        $turn = $earlier->getOrCall(fn () => $this->newTurn($request));
+        $earlier = $session->turnOf($request->id);
+        $turn = $earlier->getOrCall(fn () => $this->newTurn($request, $session));
 
         if ($turn === null) {
             return TurnAdmission::Busy;
         }
 
-        if ($turn->session_id !== $session->id || $turn->status !== SessionTurnStatus::Reserved) {
+        if (! $turn->isReserved()) {
             return TurnAdmission::Closed;
         }
 
@@ -126,9 +116,9 @@ final readonly class StartTurnHandler implements CommandHandler
      *
      * @throws StartRefused when the session started before its policy was frozen
      */
-    private function newTurn(TurnRequest $request): SessionTurn|null
+    private function newTurn(TurnRequest $request, AgentSession $session): SessionTurn|null
     {
-        $this->policy->frozenFor($request->sessionId)->resolve();
+        $session->frozenPolicy();
 
         return SessionTurn::create($request);
     }

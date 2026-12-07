@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Actors\ActorReference;
 use App\Agents\Data\AgentProjectChangeData;
 use App\Agents\Enums\RestartSetting;
@@ -187,6 +188,16 @@ final class AgentRestart extends JournalModel implements AuthoredModel
         $this->stage = RestartStage::Waiting;
         $this->requested_at = CarbonImmutable::now();
         $this->kill_due_at = $this->requested_at->addSeconds(self::KILL_SECOND_LIMIT);
+    }
+
+    /**
+     * The turn the restart waits for or kills, none when no turn was live.
+     *
+     * @return BelongsTo<SessionTurn, $this>
+     */
+    public function turn(): BelongsTo
+    {
+        return $this->belongsTo(SessionTurn::class, 'turn_id');
     }
 
     // ----------[ Scopes ]----------

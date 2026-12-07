@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Bus\Enums\CommandEntry;
+use App\Bus\Contracts\JournalCommandDispatcher;
+use App\Agents\Commands\WatchUnwatchedTurns\WatchUnwatchedTurnsCommand;
 use App\Access\Contracts\AgentAuthority as AgentAuthorityContract;
 use App\Access\Contracts\AuthorizerProviderRegistry;
 use App\Access\Contracts\PolicyCatalogue;
@@ -164,7 +167,7 @@ final class AgentsServiceProvider extends ServiceProvider
     private function scheduleActivityPruning(Schedule $schedule, RoutineQueue $routines): void
     {
         $schedule->call(fn (AccountSignInService $signIns) => $signIns->queuePending())->everyMinute();
-        $schedule->call(fn (TurnStartService $turns) => $turns->queueUnwatched())->everyMinute();
+        $schedule->call(fn (JournalCommandDispatcher $commands) => $commands->runAsJournal(CommandEntry::DriverWorker, 'turn watch', new WatchUnwatchedTurnsCommand()))->everyMinute();
         $schedule->call(fn (AgentStopService $stops) => $stops->queueDeparting())->everyMinute();
         $schedule->call(fn (ActivityRetention $pruning) => $pruning->prune())->hourly();
 

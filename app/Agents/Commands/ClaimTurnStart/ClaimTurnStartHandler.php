@@ -11,31 +11,25 @@ use App\Drivers\DriverService;
 use App\Resolvers\Accounts\AccountResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Profiles\ProfileRevisionRetirementResolver;
-use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionDriverLock;
 use App\Skills\SessionSkillService;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Resolver;
 use PhpOption\Option;
 
 final readonly class ClaimTurnStartHandler implements CommandHandler
 {
     /**
-     * @param  SessionTurnResolver<Option<SessionTurn>>  $found
-     * @param  SessionTurnResolver<Option<SessionTurn>>  $turn
+     * @param  AgentSessionResolver<AgentSession>  $session
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind('turnId')]
-        private SessionTurnResolver $found,
-
-        #[Optional, Bind, Lock]
-        private SessionTurnResolver $turn,
+        #[Bind, Lock]
+        private AgentSessionResolver $session,
 
         #[Resolver]
         private ProfileRevisionRetirementResolver $retirement,
@@ -50,23 +44,15 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
 
     public function handle(ClaimTurnStartCommand $command): bool
     {
-        return $this->found->resolve()->map($this->isClaimedFor(...))->getOrElse(false);
-    }
+        $this->locks->assertHeld($command->sessionId);
+        $session = $this->session->resolve();
+        $reserved = $session->turnOf($command->turnId)->filter(static fn (SessionTurn $turn) => $turn->isReserved());
 
-    /**
-     * Claims the turn's start while its reservation stands and its session takes turns; the session is locked first.
-     */
-    private function isClaimedFor(SessionTurn $turn): bool
-    {
-        $this->locks->assertHeld($turn->session_id);
-        $session = AgentSessionResolver::locking()->one($turn->session_id)->resolve();
-        $locked = $this->turn->reserved()->resolve();
-
-        if ($locked->isEmpty() || ! $session->isTakingTurns()) {
+        if ($reserved->isEmpty() || ! $session->isTakingTurns()) {
             return false;
         }
 
-        $this->claim($session, $locked->get());
+        $this->claim($session, $reserved->get());
 
         return true;
     }

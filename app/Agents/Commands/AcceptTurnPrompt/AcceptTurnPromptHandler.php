@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\AcceptTurnPrompt;
 
+use App\Support\Resolver\Attributes\Lock;
+use App\Agents\Models\AgentSession;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
 use App\Actors\Enums\ActorAbility;
@@ -15,11 +18,8 @@ use App\Messages\ShownMessage;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
-use App\Resolvers\Sessions\SessionTurnResolver;
-use App\Resolvers\Sessions\TurnOriginReceiptResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 use PhpOption\Option;
@@ -30,14 +30,14 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
     private const int EDITOR_MESSAGE_LIMIT = 20;
 
     /**
-     * @param  SessionTurnResolver<Option<SessionTurn>>  $turn
+     * @param  AgentSessionResolver<AgentSession>  $session
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Bind]
-        private SessionTurnResolver $turn,
+        #[Bind, Lock]
+        private AgentSessionResolver $session,
 
         #[Resolver]
         private ScriptEditorBindingResolver $binding,
@@ -48,9 +48,6 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
         #[Resolver]
         private AgentResolver $agent,
 
-        #[Resolver]
-        private TurnOriginReceiptResolver $receipt,
-
     ) {}
 
     /**
@@ -58,7 +55,7 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
      */
     public function handle(AcceptTurnPromptCommand $command): Generator
     {
-        $foundTurn = $this->turn->resolve();
+        $foundTurn = $this->session->resolve()->turnOf($command->turnId);
 
         if ($foundTurn->isEmpty()) {
             return null;
@@ -66,7 +63,7 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
 
         $turn = $foundTurn->get();
 
-        if ($turn->session_id !== $command->sessionId || $turn->prompt_accepted_at !== null) {
+        if ($turn->prompt_accepted_at !== null) {
             return null;
         }
 
@@ -96,7 +93,7 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
         $reader = $this->agent->one($actor->id)->resolve();
         $messages = $this->message->unreadIn($binding->chat_id, $reader, self::EDITOR_MESSAGE_LIMIT)->many()->resolve();
         $origins = $messages->mapWithKeys(fn (Message $message) => [AttentionOrigin::message($message->id)->keyFor($actor) => $message->id]);
-        $accepted = $this->receipt->matchingKeys($turn, [...$origins->keys()->values()])->resolve();
+        $accepted = $turn->receivedOrigins([...$origins->keys()->values()]);
 
         foreach ($accepted as $key) {
             yield new ReadMessageCommand($origins[$key]);
