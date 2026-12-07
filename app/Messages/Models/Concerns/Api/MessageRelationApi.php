@@ -14,5 +14,4 @@ trait MessageRelationApi
     use MessageReadsApi;
     use MessageUploadsApi;
     use MessageHandlingsApi;
-    use MessagePinsApi;
 }

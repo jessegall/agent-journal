@@ -14,6 +14,7 @@ use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Concerns\IsReadOnly;
 use App\Support\Eloquent\Contracts\RootModel;
 use Domain\Chat\Exceptions\ChatUnavailable;
+use Domain\Chat\Models\Concerns\Api\ChatRelationApi;
 use Domain\Chat\Support\Cards\DockIdentity;
 use Domain\Chat\Support\Exceptions\MessageMissing;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -33,6 +34,7 @@ use PhpOption\Option;
  */
 final class Chat extends Inbox implements RootModel
 {
+    use ChatRelationApi;
     use IsReadOnly;
 
     protected $table = 'inboxes';

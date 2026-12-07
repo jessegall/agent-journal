@@ -84,9 +84,9 @@ final class SkillReadEntry extends JournalModel implements SessionRecord
     // ----------[ Mutations ]----------
 
     /**
-     * Forgets this read.
+     * Removes this read.
      */
-    public function forget(): void
+    public function remove(): void
     {
         $this->delete();
         $this->raise(new SkillReadForgotten($this->session_id, $this->skill_key));

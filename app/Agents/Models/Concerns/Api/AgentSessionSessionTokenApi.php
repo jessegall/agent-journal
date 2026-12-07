@@ -29,6 +29,14 @@ trait AgentSessionSessionTokenApi
     }
 
     /**
+     * Makes a session token of the record through SessionToken::issue.
+     */
+    public function issueSessionToken(string $digest): SessionToken
+    {
+        return SessionToken::issue($this, $digest);
+    }
+
+    /**
      * Deletes the record's session token; refused when it has none.
      */
     public function deleteSessionToken(): void

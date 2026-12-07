@@ -65,10 +65,10 @@ final class SkillReadEntryTest extends TestCase
         $reader->createSkillReadEntry('journal', ReadEvidence::FullFileRead, null);
 
         $agentId = $writer->agent_id;
-        $agentReads = AgentResolver::one($agentId)->resolve()->skillReads;
+        $agent = AgentResolver::one($agentId)->resolve();
 
-        foreach ($agentReads as $entry) {
-            $entry->forget();
+        foreach ($agent->skillReads as $entry) {
+            $agent->deleteSkillReadEntry($entry->id);
         }
 
         $writerReads = new NewestSessionReadsScope($writer->id, 10);

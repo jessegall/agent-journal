@@ -11,7 +11,6 @@ use Domain\Chat\Commands\Support\RequiresActiveChat;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
 use Domain\Chat\Models\Chat;
-use Domain\Chat\Models\DockEntry;
 use Domain\Chat\Resolvers\ChatResolver;
 use Domain\Chat\Support\DockRequestCheck;
 
@@ -50,7 +49,7 @@ final readonly class DockSourceHandler extends ChatCommandHandler implements Req
             return DockResult::of(DockOutcome::Present, $docked->get()->id);
         }
 
-        $entry = DockEntry::create($chat, $source, $actor, $command->presentation);
+        $entry = $chat->dock($source, $actor, $command->presentation);
 
         return DockResult::of(DockOutcome::Added, $entry->id);
     }

@@ -32,17 +32,6 @@ use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
-use Domain\Chat\Models\DockEntry;
-use Domain\Documents\Models\Document;
-use Domain\Documents\Models\LibraryEntry;
-use Domain\Documents\Models\Report;
-use Domain\Documents\Models\TextUpload;
-use Domain\Plans\Models\Phase;
-use Domain\Plans\Models\Plan;
-use Domain\Questions\Models\Question;
-use Domain\Rules\Models\Rule;
-use Domain\Sequences\Models\Sequence;
-use Domain\Tasks\Models\Task;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -296,26 +285,6 @@ final class Project extends JournalModel implements RootModel
     }
 
     /**
-     * The dock entries of the record.
-     *
-     * @return HasMany<DockEntry, $this>
-     */
-    public function dockEntries(): HasMany
-    {
-        return $this->hasMany(DockEntry::class, 'project_id');
-    }
-
-    /**
-     * The documents of the record.
-     *
-     * @return HasMany<Document, $this>
-     */
-    public function documents(): HasMany
-    {
-        return $this->hasMany(Document::class, 'project_id');
-    }
-
-    /**
      * The evidence permits of the record.
      *
      * @return HasMany<EvidencePermit, $this>
@@ -346,16 +315,6 @@ final class Project extends JournalModel implements RootModel
     }
 
     /**
-     * The library entries of the record.
-     *
-     * @return HasMany<LibraryEntry, $this>
-     */
-    public function libraryEntries(): HasMany
-    {
-        return $this->hasMany(LibraryEntry::class, 'project_id');
-    }
-
-    /**
      * The module rule bundles of the record.
      *
      * @return HasMany<ModuleRuleBundle, $this>
@@ -373,26 +332,6 @@ final class Project extends JournalModel implements RootModel
     public function outputAssessments(): HasMany
     {
         return $this->hasMany(OutputAssessment::class, 'project_id');
-    }
-
-    /**
-     * The phases of the record.
-     *
-     * @return HasMany<Phase, $this>
-     */
-    public function phases(): HasMany
-    {
-        return $this->hasMany(Phase::class, 'project_id');
-    }
-
-    /**
-     * The plans of the record.
-     *
-     * @return HasMany<Plan, $this>
-     */
-    public function plans(): HasMany
-    {
-        return $this->hasMany(Plan::class, 'project_id');
     }
 
     /**
@@ -416,16 +355,6 @@ final class Project extends JournalModel implements RootModel
     }
 
     /**
-     * The questions of the record.
-     *
-     * @return HasMany<Question, $this>
-     */
-    public function questions(): HasMany
-    {
-        return $this->hasMany(Question::class, 'project_id');
-    }
-
-    /**
      * The reader proofs of the record.
      *
      * @return HasMany<ReaderProof, $this>
@@ -443,16 +372,6 @@ final class Project extends JournalModel implements RootModel
     public function readerRevisions(): HasMany
     {
         return $this->hasMany(ReaderRevision::class, 'project_id');
-    }
-
-    /**
-     * The reports of the record.
-     *
-     * @return HasMany<Report, $this>
-     */
-    public function reports(): HasMany
-    {
-        return $this->hasMany(Report::class, 'project_id');
     }
 
     /**
@@ -483,26 +402,6 @@ final class Project extends JournalModel implements RootModel
     public function ruleRevisions(): HasMany
     {
         return $this->hasMany(RuleRevision::class, 'project_id');
-    }
-
-    /**
-     * The rules of the record.
-     *
-     * @return HasMany<Rule, $this>
-     */
-    public function rules(): HasMany
-    {
-        return $this->hasMany(Rule::class, 'project_id');
-    }
-
-    /**
-     * The sequences of the record.
-     *
-     * @return HasMany<Sequence, $this>
-     */
-    public function sequences(): HasMany
-    {
-        return $this->hasMany(Sequence::class, 'project_id');
     }
 
     /**
@@ -543,26 +442,6 @@ final class Project extends JournalModel implements RootModel
     public function shellRequests(): HasMany
     {
         return $this->hasMany(ShellRequest::class, 'project_id');
-    }
-
-    /**
-     * The tasks of the record.
-     *
-     * @return HasMany<Task, $this>
-     */
-    public function tasks(): HasMany
-    {
-        return $this->hasMany(Task::class, 'project_id');
-    }
-
-    /**
-     * The text uploads of the record.
-     *
-     * @return HasMany<TextUpload, $this>
-     */
-    public function textUploads(): HasMany
-    {
-        return $this->hasMany(TextUpload::class, 'project_id');
     }
 
     /**

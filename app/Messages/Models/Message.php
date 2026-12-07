@@ -25,7 +25,6 @@ use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
-use Domain\Chat\Models\MessagePin;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
@@ -652,15 +651,5 @@ final class Message extends JournalModel implements AuthoredModel, RootModel
     public function handlings(): HasMany
     {
         return $this->hasMany(MessageHandling::class, 'message_id');
-    }
-
-    /**
-     * The pins of the record.
-     *
-     * @return HasMany<MessagePin, $this>
-     */
-    public function pins(): HasMany
-    {
-        return $this->hasMany(MessagePin::class, 'message_id');
     }
 }

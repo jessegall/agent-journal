@@ -13,17 +13,17 @@ use Illuminate\Database\Eloquent\Collection;
 trait AgentFocusApi
 {
     /**
-     * The record's focu agent focus; refused when it has none, so ask hasFocuAgentFocus first.
+     * The record's agent focus; refused when it has none, so ask hasAgentFocus first.
      */
-    public function getFocuAgentFocus(): AgentFocus
+    public function getAgentFocus(): AgentFocus
     {
         return $this->focus()->firstOrFail();
     }
 
     /**
-     * Whether the record has its focu agent focus.
+     * Whether the record has its agent focus.
      */
-    public function hasFocuAgentFocus(): bool
+    public function hasAgentFocus(): bool
     {
         return $this->focus()->exists();
     }

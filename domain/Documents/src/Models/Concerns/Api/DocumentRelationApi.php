@@ -16,15 +16,6 @@ trait DocumentRelationApi
     use DocumentClosesApi;
     use DocumentRetainedDraftsApi;
     use DocumentNumberGroupApi;
-    use DocumentNumberGroupDocumentsApi;
-    use DocumentNumberGroupLibraryEntriesApi;
-    use DocumentNumberGroupMemoriesApi;
-    use DocumentNumberGroupPhasesApi;
-    use DocumentNumberGroupPlansApi;
-    use DocumentNumberGroupReportsApi;
-    use DocumentNumberGroupRulesApi;
-    use DocumentNumberGroupSequenceRunsApi;
     use DocumentNumberGroupSharesApi;
     use DocumentNumberGroupSkillsApi;
-    use DocumentNumberGroupTasksApi;
 }

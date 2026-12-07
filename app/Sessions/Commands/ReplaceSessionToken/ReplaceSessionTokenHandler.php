@@ -7,7 +7,6 @@ namespace App\Sessions\Commands\ReplaceSessionToken;
 use App\Agents\Models\AgentSession;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Sessions\Models\SessionToken;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 
@@ -34,7 +33,7 @@ final readonly class ReplaceSessionTokenHandler implements CommandHandler
         $credential = $session->sessionToken;
 
         if ($credential === null) {
-            SessionToken::issue($session, $command->digest);
+            $session->issueSessionToken($command->digest);
 
             return;
         }

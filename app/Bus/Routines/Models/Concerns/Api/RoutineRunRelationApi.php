@@ -11,7 +11,6 @@ namespace App\Bus\Routines\Models\Concerns\Api;
  */
 trait RoutineRunRelationApi
 {
-    use RoutineRunGithubImportsApi;
     use RoutineRunRoutineEntriesApi;
     use RoutineRunRoutineUpdatesApi;
     use RoutineRunContainerRunSignInAttemptsApi;

@@ -25,16 +25,15 @@ use App\Projects\Models\HostMachineFolder;
 use App\Projects\Models\Project;
 use App\Resolvers\Accounts\AccountResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Load;
-use PhpOption\Option;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Sessions\Commands\OpenSession\OpenSessionCommand;
 use App\Sessions\Dtos\SessionOptions;
-use App\Sessions\Models\SessionToken;
 use App\Skills\SessionSkillService;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Resolver;
 use Generator;
+use PhpOption\Option;
 
 #[Atomic]
 
@@ -136,7 +135,7 @@ final readonly class RegisterTerminalSessionHandler implements CommandHandler
         HostMachineFolder $folder,
     ): TerminalRegistration {
         $session->runInHostFolder($folder->id, $command->terminalName);
-        SessionToken::issue($session, $command->tokenDigest);
+        $session->issueSessionToken($command->tokenDigest);
 
         $files = $this->skills->handToTerminal($session);
 

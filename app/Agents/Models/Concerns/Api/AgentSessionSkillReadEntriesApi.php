@@ -68,6 +68,6 @@ trait AgentSessionSkillReadEntriesApi
      */
     public function deleteSkillReadEntry(string $id): void
     {
-        $this->skillReadEntries()->findOrFail($id)->delete();
+        $this->skillReadEntries()->findOrFail($id)->remove();
     }
 }

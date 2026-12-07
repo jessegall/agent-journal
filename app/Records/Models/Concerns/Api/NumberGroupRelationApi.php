@@ -11,44 +11,6 @@ namespace App\Records\Models\Concerns\Api;
  */
 trait NumberGroupRelationApi
 {
-    use NumberGroupDocumentRevisionsApi;
-    use NumberGroupDocumentsApi;
-    use NumberGroupLibraryEntriesApi;
-    use NumberGroupMemoriesApi;
-    use NumberGroupPhasesApi;
-    use NumberGroupPlansApi;
-    use NumberGroupReportsApi;
-    use NumberGroupRulesApi;
-    use NumberGroupSequenceRunsApi;
     use NumberGroupSharesApi;
     use NumberGroupSkillsApi;
-    use NumberGroupTasksApi;
-    use NumberGroupDocumentDocumentClosesApi;
-    use NumberGroupDocumentRetainedDraftsApi;
-    use NumberGroupProjectApi;
-    use NumberGroupProjectActivityEntriesApi;
-    use NumberGroupProjectAgentProjectsApi;
-    use NumberGroupProjectAgentsApi;
-    use NumberGroupProjectClassificationRulesApi;
-    use NumberGroupProjectDockEntriesApi;
-    use NumberGroupProjectEvidencePermitsApi;
-    use NumberGroupProjectEvidenceReadsApi;
-    use NumberGroupProjectProjectFoldersApi;
-    use NumberGroupProjectModuleRuleBundlesApi;
-    use NumberGroupProjectOutputAssessmentsApi;
-    use NumberGroupProjectProcessOutputsApi;
-    use NumberGroupProjectProcessRunsApi;
-    use NumberGroupProjectQuestionsApi;
-    use NumberGroupProjectReaderProofsApi;
-    use NumberGroupProjectReaderRevisionsApi;
-    use NumberGroupProjectResultReceiptsApi;
-    use NumberGroupProjectRuleProposalsApi;
-    use NumberGroupProjectRuleRevisionsApi;
-    use NumberGroupProjectSequencesApi;
-    use NumberGroupProjectSessionProjectsApi;
-    use NumberGroupProjectShellCommandClassificationsApi;
-    use NumberGroupProjectShellRequestsApi;
-    use NumberGroupProjectTextUploadsApi;
-    use NumberGroupProjectProjectWorktreesApi;
-    use NumberGroupProjectProjectLinksApi;
 }

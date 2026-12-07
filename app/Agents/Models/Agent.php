@@ -782,4 +782,21 @@ final class Agent extends JournalModel implements
     {
         return $this->hasMany(AgentStop::class, 'agent_id');
     }
+
+    /**
+     * Moves the agent's focus to the record, opening its focus when it focuses on nothing yet.
+     */
+    public function focusOn(RecordIdentity $record): void
+    {
+        $focus = Option::fromValue($this->focus)->getOrCall($this->createAgentFocus(...));
+        $focus->moveTo($record);
+    }
+
+    /**
+     * Takes the record out of the agent's focus; a focus on another record, or none, is left as it is.
+     */
+    public function clearFocusOn(RecordIdentity $record): void
+    {
+        $this->focus?->clear($record);
+    }
 }

@@ -15,10 +15,7 @@ trait InboxRelationApi
     use InboxActiveMembersApi;
     use InboxMemberSetApi;
     use InboxAgentsApi;
-    use InboxChatMessagesApi;
     use InboxMessagesApi;
-    use InboxProcessCardsApi;
-    use InboxQuestionsApi;
     use InboxScriptEditorBindingsApi;
     use InboxUsersApi;
 }

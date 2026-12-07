@@ -42,6 +42,6 @@ trait ProjectExportAttemptLinkedFolderApi
      */
     public function deleteHostMachineFolder(): void
     {
-        $this->linkedFolder()->firstOrFail()->delete();
+        $this->linkedFolder()->firstOrFail()->remove();
     }
 }

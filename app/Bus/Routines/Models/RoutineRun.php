@@ -18,7 +18,6 @@ use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\Contracts\LockingModel;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\HasUlidKey;
-use Domain\Integrations\Models\GithubImport;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -217,16 +216,6 @@ final class RoutineRun extends Model implements Identifiable, LockingModel, Root
         if ($page->afterId !== null) {
             $query->where('id', '>', $page->afterId);
         }
-    }
-
-    /**
-     * The github imports of the record.
-     *
-     * @return HasMany<GithubImport, $this>
-     */
-    public function githubImports(): HasMany
-    {
-        return $this->hasMany(GithubImport::class, 'clone_run_id');
     }
 
     /**

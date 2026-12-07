@@ -33,7 +33,7 @@ final readonly class AutoDockSourceHandler extends ChatCommandHandler
         $chat = $this->chat->resolve();
 
         return $chat->dockEntryOf($source)->getOrCall(
-            static fn (): DockEntry => DockEntry::create($chat, $source, $command->assignedBy),
+            static fn (): DockEntry => $chat->dock($source, $command->assignedBy),
         );
     }
 }

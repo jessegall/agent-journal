@@ -27,9 +27,6 @@ use App\Support\Concerns\OrdersById;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
-use Domain\Chat\Models\ChatMessage;
-use Domain\Chat\Models\ProcessCard;
-use Domain\Questions\Models\Question;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -368,16 +365,6 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
     }
 
     /**
-     * The chat messages of the record.
-     *
-     * @return HasMany<ChatMessage, $this>
-     */
-    public function chatMessages(): HasMany
-    {
-        return $this->hasMany(ChatMessage::class, 'inbox_id');
-    }
-
-    /**
      * The messages of the record.
      *
      * @return HasMany<Message, $this>
@@ -385,26 +372,6 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
     public function messages(): HasMany
     {
         return $this->hasMany(Message::class, 'inbox_id');
-    }
-
-    /**
-     * The process cards of the record.
-     *
-     * @return HasMany<ProcessCard, $this>
-     */
-    public function processCards(): HasMany
-    {
-        return $this->hasMany(ProcessCard::class, 'inbox_id');
-    }
-
-    /**
-     * The questions of the record.
-     *
-     * @return HasMany<Question, $this>
-     */
-    public function questions(): HasMany
-    {
-        return $this->hasMany(Question::class, 'inbox_id');
     }
 
     /**

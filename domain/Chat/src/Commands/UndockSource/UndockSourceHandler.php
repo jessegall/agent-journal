@@ -49,7 +49,7 @@ final readonly class UndockSourceHandler extends ChatCommandHandler implements R
             return DockResult::unavailable();
         }
 
-        $docked->get()->remove();
+        $chat->undock($entryId);
 
         return DockResult::of(DockOutcome::Removed, $entryId);
     }

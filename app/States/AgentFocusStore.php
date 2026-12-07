@@ -6,11 +6,9 @@ namespace App\States;
 
 use App\Actors\ActorReference;
 use App\Agents\Models\Agent;
-use App\Agents\Models\AgentFocus;
 use App\Resolvers\Agents\AgentResolver;
 use App\States\Contracts\Work\AgentFocusStore as AgentFocusStoreContract;
 use App\States\Contracts\Work\Focusable;
-use PhpOption\Option;
 
 /**
  * Each agent's focus kept in its own row, so a focused record holds nothing of the agents that focus on it.
@@ -26,12 +24,12 @@ final readonly class AgentFocusStore implements AgentFocusStoreContract
     public function focus(ActorReference $agent, Focusable $focusable): void
     {
         $focusable->assertFocusable();
-        $this->lockedFocusOf($agent)->moveTo($focusable->focusIdentity());
+        $this->lockedAgentOf($agent)->focusOn($focusable->focusIdentity());
     }
 
     public function clearFocus(ActorReference $agent, Focusable $focusable): void
     {
-        $this->lockedFocusOf($agent)->clear($focusable->focusIdentity());
+        $this->lockedAgentOf($agent)->clearFocusOn($focusable->focusIdentity());
     }
 
     public function focusingAgentsOf(array $records): array
@@ -49,14 +47,8 @@ final readonly class AgentFocusStore implements AgentFocusStoreContract
         return $focusingAgents;
     }
 
-    /**
-     * The agent's focus, locked; a new, unsaved one when it focuses on nothing yet.
-     */
-    private function lockedFocusOf(ActorReference $agent): AgentFocus
+    private function lockedAgentOf(ActorReference $agent): Agent
     {
-        $record = AgentResolver::locking()->one($agent->id)->resolve();
-        $focus = Option::fromValue($record->focus);
-
-        return $focus->getOrCall($record->createAgentFocus(...));
+        return AgentResolver::locking()->one($agent->id)->resolve();
     }
 }

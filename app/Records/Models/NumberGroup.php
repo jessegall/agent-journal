@@ -15,16 +15,6 @@ use App\Skills\Models\Skill;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
-use Domain\Documents\Models\Document;
-use Domain\Documents\Models\DocumentRevision;
-use Domain\Documents\Models\LibraryEntry;
-use Domain\Documents\Models\Report;
-use Domain\Memory\Models\Memory;
-use Domain\Plans\Models\Phase;
-use Domain\Plans\Models\Plan;
-use Domain\Rules\Models\Rule;
-use Domain\Sequences\Models\SequenceRun;
-use Domain\Tasks\Models\Task;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -186,96 +176,6 @@ final class NumberGroup extends JournalModel implements RootModel
     }
 
     /**
-     * The document revisions of the record.
-     *
-     * @return HasMany<DocumentRevision, $this>
-     */
-    public function documentRevisions(): HasMany
-    {
-        return $this->hasMany(DocumentRevision::class, 'number_group_id');
-    }
-
-    /**
-     * The documents of the record.
-     *
-     * @return HasMany<Document, $this>
-     */
-    public function documents(): HasMany
-    {
-        return $this->hasMany(Document::class, 'number_group_id');
-    }
-
-    /**
-     * The library entries of the record.
-     *
-     * @return HasMany<LibraryEntry, $this>
-     */
-    public function libraryEntries(): HasMany
-    {
-        return $this->hasMany(LibraryEntry::class, 'number_group_id');
-    }
-
-    /**
-     * The memories of the record.
-     *
-     * @return HasMany<Memory, $this>
-     */
-    public function memories(): HasMany
-    {
-        return $this->hasMany(Memory::class, 'number_group_id');
-    }
-
-    /**
-     * The phases of the record.
-     *
-     * @return HasMany<Phase, $this>
-     */
-    public function phases(): HasMany
-    {
-        return $this->hasMany(Phase::class, 'number_group_id');
-    }
-
-    /**
-     * The plans of the record.
-     *
-     * @return HasMany<Plan, $this>
-     */
-    public function plans(): HasMany
-    {
-        return $this->hasMany(Plan::class, 'number_group_id');
-    }
-
-    /**
-     * The reports of the record.
-     *
-     * @return HasMany<Report, $this>
-     */
-    public function reports(): HasMany
-    {
-        return $this->hasMany(Report::class, 'number_group_id');
-    }
-
-    /**
-     * The rules of the record.
-     *
-     * @return HasMany<Rule, $this>
-     */
-    public function rules(): HasMany
-    {
-        return $this->hasMany(Rule::class, 'number_group_id');
-    }
-
-    /**
-     * The sequence runs of the record.
-     *
-     * @return HasMany<SequenceRun, $this>
-     */
-    public function sequenceRuns(): HasMany
-    {
-        return $this->hasMany(SequenceRun::class, 'number_group_id');
-    }
-
-    /**
      * The shares of the record.
      *
      * @return HasMany<Share, $this>
@@ -293,15 +193,5 @@ final class NumberGroup extends JournalModel implements RootModel
     public function skills(): HasMany
     {
         return $this->hasMany(Skill::class, 'number_group_id');
-    }
-
-    /**
-     * The tasks of the record.
-     *
-     * @return HasMany<Task, $this>
-     */
-    public function tasks(): HasMany
-    {
-        return $this->hasMany(Task::class, 'number_group_id');
     }
 }
