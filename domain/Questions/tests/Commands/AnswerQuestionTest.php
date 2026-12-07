@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Commands;
 
+use App\Access\Exceptions\ActorNotAllowed;
 use App\Bus\Exceptions\CommandInputInvalid;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Enums\QuestionType;
@@ -69,8 +70,7 @@ final class AnswerQuestionTest extends TestCase
 
         $this->assertThrows(
             fn () => $this->journal->run(new AnswerQuestionCommand($question->id, 'Myself.')),
-            QuestionRefused::class,
-            QuestionRefused::notTheTarget($question->id)->getMessage(),
+            ActorNotAllowed::class,
         );
 
         $this->journal->actAs('Owner');

@@ -58,6 +58,7 @@ enum AccessType: string
     case StartTaskRun = 'start_task_run';
     case ChangeTaskRun = 'change_task_run';
     case ChangeShellRequest = 'change_shell_request';
+    case AnswerQuestion = 'answer_question';
 
     /**
      * @throws UnknownAccessType
@@ -134,7 +135,8 @@ enum AccessType: string
             self::CreateShares,
             self::ConfigureProcesses,
             self::CreateSkills,
-            self::StartTaskRun => self::Create,
+            self::StartTaskRun,
+            self::AnswerQuestion => self::Create,
             self::ChangeAgentCleanup,
             self::ControlAgentTerminal,
             self::ConfigureAgentDispatch,
