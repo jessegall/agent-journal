@@ -108,7 +108,10 @@ final class CommandRecorder implements CommandEnd
             return $reply;
         }
 
-        if ($type->isNamed() && is_subclass_of($type->name(), Model::class)) {
+        $answersWithRecord = $type->isNamed() && is_subclass_of($type->name(), Model::class);
+        $isIdentityOrId = $reply instanceof RecordIdentity || is_string($reply) || $reply instanceof Stringable;
+
+        if ($answersWithRecord && $isIdentityOrId) {
             return self::identityOf($type->name(), $reply);
         }
 
@@ -129,14 +132,12 @@ final class CommandRecorder implements CommandEnd
      *
      * @param  class-string<Model>  $model
      */
-    private static function identityOf(string $model, mixed $reply): RecordIdentity
+    private static function identityOf(string $model, RecordIdentity|string|Stringable $reply): RecordIdentity
     {
         if ($reply instanceof RecordIdentity) {
             return $reply;
         }
 
-        $id = is_string($reply) || $reply instanceof Stringable ? strtolower((string) $reply) : '';
-
-        return RecordIdentity::read(new $model()->getMorphClass(), $id);
+        return RecordIdentity::read(new $model()->getMorphClass(), strtolower((string) $reply));
     }
 }

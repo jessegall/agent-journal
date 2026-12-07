@@ -151,7 +151,7 @@ final class TestJournalRecordsCommandsTest extends TestCase
         $inbox = $this->journal->sharedInboxOf('Owner', 'Ada');
         $this->journal->recorderReplies([SendMessageCommand::class => 'message-1']);
 
-        $this->assertSame('message-1', $this->journal->run(new SendMessageCommand($inbox->id, 'Hi'))->get()->id);
+        $this->assertSame('message-1', $this->journal->run(new SendMessageCommand($inbox->id, 'Hi'))->get());
     }
 
     public function test_a_start_that_sent_a_heartbeat_just_now_records_it_on_its_session(): void

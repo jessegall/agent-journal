@@ -66,7 +66,7 @@ final class SaveMemoryTest extends TestCase
         $first = $this->journal->run(new SaveMemoryCommand('Once.', 5), self::REQUEST_KEY)->get();
         $second = $this->journal->run(new SaveMemoryCommand('Once.', 5), self::REQUEST_KEY)->get();
 
-        $this->assertSame($first, $second);
+        $this->assertEquals($first, $second);
         $memory = Memory::query()->count();
         $this->assertSame(1, $memory);
     }
