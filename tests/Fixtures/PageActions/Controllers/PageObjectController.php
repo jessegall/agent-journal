@@ -22,7 +22,7 @@ final readonly class PageObjectController
     /**
      * @param  class-string<PageObject>  $page
      */
-    public function chosen(string $page): PageObject
+    public function selected(string $page): PageObject
     {
         return $page::from();
     }

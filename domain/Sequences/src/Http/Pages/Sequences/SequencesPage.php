@@ -45,7 +45,7 @@ final class SequencesPage extends ListPageLayout
 
     public function __construct(
         #[Resolver(SequenceDetailResolver::class)]
-        public readonly ClosureLazy|SequenceDetail|Optional $chosen,
+        public readonly ClosureLazy|SequenceDetail|Optional $selected,
         #[Resolver(SequenceEditorResolver::class)]
         public readonly ClosureLazy|SequenceEditorSectionData|Optional $editor,
         #[Hidden, Resolver(SequenceCanDraftResolver::class)]

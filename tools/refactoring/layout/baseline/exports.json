@@ -1270,7 +1270,7 @@
     "App\\Data\\CallToSend",
     "App\\Data\\ChatMemberAuthority",
     "App\\Settings\\Dtos\\Choice",
-    "App\\Agents\\Dtos\\ChosenAccount",
+    "App\\Agents\\Dtos\\SelectedAccount",
     "App\\Data\\ClaimedRequest",
     "App\\Access\\Dtos\\ClassFact",
     "App\\Shell\\Dtos\\Classification",

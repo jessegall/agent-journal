@@ -28,7 +28,7 @@ final class ChildPagesTest extends TestCase
         $this->assertNoResults($this->faultsIn($folders), 'Make each a child page (app/Http/Pages/ChildPages): ');
     }
 
-    public function test_a_chosen_value_a_tab_read_a_misnamed_resolver_and_an_enum_on_a_child_page_are_listed_and_the_right_ones_not(): void
+    public function test_a_selected_value_a_tab_read_a_misnamed_resolver_and_an_enum_on_a_child_page_are_listed_and_the_right_ones_not(): void
     {
         $faults = $this->faultsIn([base_path('tests/Fixtures/ChildPages')]);
         $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);

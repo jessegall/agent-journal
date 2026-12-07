@@ -21,7 +21,7 @@ import type { RepositoryData, RepositoryPageData } from "@generated/types/connec
  * from their own route rather than a page's props; a new search cancels the read still running.
  */
 defineProps<{ connectHref?: string }>();
-const chosen = defineModel<RepositoryData | null>({ required: true });
+const selected = defineModel<RepositoryData | null>({ required: true });
 
 // An empty search is no words at all, so the route reads the unsearched list.
 const reading = useHttp<{ page: number; words: string }, RepositoryPageData>({ page: 1, words: "" }).transform(
@@ -38,7 +38,7 @@ onBeforeUnmount(() => reading.cancel());
 function search(searched: string): void {
     repositories.value = [];
     page.value = null;
-    chosen.value = null;
+    selected.value = null;
     read(1, searched);
 }
 
@@ -82,8 +82,8 @@ function refuse(): void {
         <div class="min-h-0 flex-1 overflow-y-auto rounded-field border border-line">
             <ListBox label="Your repositories" size="bare">
                 <template v-for="repository in repositories" :key="repository.id">
-                    <ListItem variant="two" option :selected="chosen?.id === repository.id" :aria-selected="chosen?.id === repository.id"
-                        :data-repository="repository.fullName" @click="chosen = repository">
+                    <ListItem variant="two" option :selected="selected?.id === repository.id" :aria-selected="selected?.id === repository.id"
+                        :data-repository="repository.fullName" @click="selected = repository">
                         <template #lead>
                             <ListItemIcon name="github" :mark="repository.isPrivate ? 'locked' : null" mark-label="Private repository" />
                         </template>
@@ -91,7 +91,7 @@ function refuse(): void {
                         <template #subline>
                             {{ [repository.description, repository.updatedAt && timeAgo(repository.updatedAt)].filter(Boolean).join(" · ") }}
                         </template>
-                        <template v-if="chosen?.id === repository.id" #trail><Icon name="tick" :size="14" /></template>
+                        <template v-if="selected?.id === repository.id" #trail><Icon name="tick" :size="14" /></template>
                     </ListItem>
                 </template>
             </ListBox>

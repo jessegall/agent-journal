@@ -19,7 +19,7 @@ use PhpParser\NodeFinder;
 
 $isApplying = in_array('--apply', $argv, true);
 $listFile = (string) (array_values(array_filter(array_slice($argv, 1), fn (string $argument) => ! str_starts_with($argument, '--')))[0] ?? '');
-$chosenNames = chosenNamesIn($argv);
+$selectedNames = selectedNamesIn($argv);
 
 // --show prints each place with the method it sits in and its text, to choose the names from.
 if (in_array('--show', $argv, true)) {
@@ -41,7 +41,7 @@ $sites = [];
 $listed = [];
 
 foreach (locationsIn($listFile) as $file => $lines) {
-    [$found, $skipped] = closureSitesIn($file, $lines, $chosenNames);
+    [$found, $skipped] = closureSitesIn($file, $lines, $selectedNames);
     array_push($sites, ...$found);
     array_push($listed, ...$skipped);
 }
@@ -103,10 +103,10 @@ function withoutNested(array $sites): array
  * The places to move: on each line, the outer closure that holds another, or the loop that is one side of a condition.
  *
  * @param  list<int>  $lines
- * @param  array<string, string>  $chosenNames
+ * @param  array<string, string>  $selectedNames
  * @return array{list<array<string, mixed>>, list<string>}
  */
-function closureSitesIn(string $file, array $lines, array $chosenNames): array
+function closureSitesIn(string $file, array $lines, array $selectedNames): array
 {
     $code = (string) file_get_contents(ROOT.'/'.$file);
     $statements = parsed($file, $code);
@@ -117,7 +117,7 @@ function closureSitesIn(string $file, array $lines, array $chosenNames): array
     foreach ($lines as $line) {
         $location = "{$file}:{$line}";
         $node = outerClosureAt($statements, $line) ?? loopAt($statements, $line);
-        $name = $chosenNames[$location] ?? null;
+        $name = $selectedNames[$location] ?? null;
         $class = $node === null ? null : classOf($node);
         $statement = $node === null ? null : statementOf($node);
 

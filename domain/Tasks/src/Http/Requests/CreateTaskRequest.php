@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Requests;
 
-use App\Http\Requests\Concerns\ReadsChosenProject;
+use App\Http\Requests\Concerns\ReadsSelectedProject;
 use Domain\Tasks\Models\Task;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
@@ -16,7 +16,7 @@ use Illuminate\Foundation\Http\FormRequest;
 #[Scoped]
 final class CreateTaskRequest extends FormRequest
 {
-    use ReadsChosenProject;
+    use ReadsSelectedProject;
 
     /**
      * @return array<string, list<string>>

@@ -18,7 +18,7 @@ const props = defineProps<{
     }[];
 }>();
 
-const chosen = defineModel<TValue | null>({ required: true });
+const selected = defineModel<TValue | null>({ required: true });
 
 const emit = defineEmits<{
     confirm: [value: TValue];
@@ -33,14 +33,14 @@ const group = ref<HTMLElement | null>(null);
 
 async function moveBy(event: KeyboardEvent): Promise<void> {
     const values = props.options.map((option) => option.value);
-    const next = radioGroupChoice(event.key, values, chosen.value);
+    const next = radioGroupChoice(event.key, values, selected.value);
 
     if (next === null) {
         return;
     }
 
     event.preventDefault();
-    chosen.value = next;
+    selected.value = next;
     await nextTick();
     group.value?.querySelectorAll<HTMLElement>('[role="radio"]')[values.indexOf(next)]?.focus();
 }
@@ -49,7 +49,7 @@ async function moveBy(event: KeyboardEvent): Promise<void> {
  * The card that takes the focus when the user tabs in: the chosen one, or the first while none is chosen.
  */
 function isTabStop(value: TValue, index: number): boolean {
-    return chosen.value === null ? index === 0 : chosen.value === value;
+    return selected.value === null ? index === 0 : selected.value === value;
 }
 </script>
 
@@ -61,11 +61,11 @@ function isTabStop(value: TValue, index: number): boolean {
                 :data-option="option.value"
                 :aside="option.aside"
                 :description="option.description"
-                :is-chosen="chosen === option.value"
+                :is-chosen="selected === option.value"
                 :is-tab-stop="isTabStop(option.value, index)"
-                @choose="chosen = option.value"
+                @choose="selected = option.value"
                 @confirm="
-                    chosen = option.value;
+                    selected = option.value;
                     emit('confirm', option.value);
                 "
             >

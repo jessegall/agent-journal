@@ -19,7 +19,7 @@ final class ProjectItemLabelTest extends TestCase
 {
     use RefreshHookDatabase;
 
-    public function test_a_record_of_the_chosen_project_names_no_project(): void
+    public function test_a_record_of_the_selected_project_names_no_project(): void
     {
         $shop = $this->journal->owner()->createProject('Shop');
         $this->journal->selectProject('Shop');
@@ -40,7 +40,7 @@ final class ProjectItemLabelTest extends TestCase
         $this->assertStringEndsWith('Open', $line);
     }
 
-    public function test_a_global_record_names_global_under_a_chosen_project(): void
+    public function test_a_global_record_names_global_under_a_selected_project(): void
     {
         $this->journal->owner()->createProject('Shop');
         $this->journal->selectProject('Shop');
@@ -50,7 +50,7 @@ final class ProjectItemLabelTest extends TestCase
         $this->assertStringStartsWith('Global', $line);
     }
 
-    public function test_an_empty_line_of_the_chosen_project_stays_empty(): void
+    public function test_an_empty_line_of_the_selected_project_stays_empty(): void
     {
         $shop = $this->journal->owner()->createProject('Shop');
         $this->journal->selectProject('Shop');

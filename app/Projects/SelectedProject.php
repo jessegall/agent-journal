@@ -7,7 +7,7 @@ namespace App\Projects;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Enums\ProjectSelectionType;
 use App\Projects\Exceptions\ModelMissing;
-use App\Projects\Exceptions\ProjectNotChosen;
+use App\Projects\Exceptions\ProjectNotSelected;
 use App\Projects\Models\Project;
 use App\Resolvers\Projects\ProjectResolver;
 use App\Support\Resolver\Attributes\Resolver;
@@ -32,7 +32,7 @@ final readonly class SelectedProject
     ) {}
 
     /**
-     * @throws ProjectNotChosen when the selection is none
+     * @throws ProjectNotSelected when the selection is none
      * @throws ModelMissing when the selected project is gone
      */
     public function find(): Project

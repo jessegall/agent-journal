@@ -47,15 +47,15 @@ export function useDriverChoice(start: () => Partial<DriverChoice>) {
     );
     // A choice is whole once one of the signed-in accounts and a model of its driver are chosen.
     const choice = computed<DriverChoice | null>(() => {
-        const chosenAccount = account.value;
+        const selectedAccount = account.value;
 
-        if (chosenAccount === undefined) return null;
+        if (selectedAccount === undefined) return null;
         if (model.value === null) return null;
 
         return {
-            family: chosenAccount.driver,
-            accountId: chosenAccount.id,
-            accountRevision: chosenAccount.signInRevision,
+            family: selectedAccount.driver,
+            accountId: selectedAccount.id,
+            accountRevision: selectedAccount.signInRevision,
             model: model.value,
         };
     });

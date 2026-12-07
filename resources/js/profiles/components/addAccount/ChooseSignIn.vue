@@ -35,8 +35,8 @@ const cards = computed(() =>
     })),
 );
 
-function chooseDriver(chosen: string): void {
-    driver.value = chosen;
+function chooseDriver(selected: string): void {
+    driver.value = selected;
     method.value = null;
 }
 </script>

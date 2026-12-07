@@ -15,7 +15,7 @@ const props = defineProps<{
     bare?: boolean;
     disabled?: boolean;
 }>();
-const chosen = defineModel<TValue>({ required: true });
+const selected = defineModel<TValue>({ required: true });
 
 defineSlots<{
     items?: () => unknown;
@@ -27,11 +27,11 @@ const root = useTemplateRef<HTMLElement>("root");
 function choose(value: string): void {
     const item = props.items.find((candidate) => candidate.value === value);
     if (!props.disabled && item && !item.disabled) {
-        chosen.value = item.value;
+        selected.value = item.value;
     }
 }
 
-provide(segmentedKey, { chosen: computed(() => chosen.value), choose });
+provide(segmentedKey, { chosen: computed(() => selected.value), choose });
 
 async function moveBy(event: KeyboardEvent): Promise<void> {
     if (props.disabled) {
@@ -41,7 +41,7 @@ async function moveBy(event: KeyboardEvent): Promise<void> {
     const next = radioGroupChoice(
         event.key,
         props.items.filter((item) => !item.disabled).map((item) => item.value),
-        chosen.value,
+        selected.value,
     );
 
     if (next === null) {
@@ -49,7 +49,7 @@ async function moveBy(event: KeyboardEvent): Promise<void> {
     }
 
     event.preventDefault();
-    chosen.value = next;
+    selected.value = next;
     await nextTick();
     root.value?.querySelector<HTMLElement>(`[data-segment="${next}"]`)?.focus();
 }
@@ -67,7 +67,7 @@ async function moveBy(event: KeyboardEvent): Promise<void> {
             <template v-for="item in items" :key="item.value">
                 <SegmentedItem :value="item.value" :disabled="disabled || item.disabled" :title="item.hint">
                     <span class="inline-flex items-center gap-2">
-                        <slot name="icon" :value="item.value" :is-on="chosen === item.value" />
+                        <slot name="icon" :value="item.value" :is-on="selected === item.value" />
                         {{ item.label }}
                     </span>
                 </SegmentedItem>

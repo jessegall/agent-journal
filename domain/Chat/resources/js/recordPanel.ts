@@ -54,10 +54,10 @@ export function recordKey(card: DockCardEnvelope): string {
  * The record whose dialog is open: the newest card of the one the user clicked, so it follows its record as it changes.
  * Nothing opens by itself.
  */
-export function openedRecordOf(cards: DockCardEnvelope[], chosen: string | null): DockCardEnvelope | null {
-    if (chosen === null) {
+export function openedRecordOf(cards: DockCardEnvelope[], selected: string | null): DockCardEnvelope | null {
+    if (selected === null) {
         return null;
     }
 
-    return cards.findLast((card) => recordKey(card) === chosen) ?? null;
+    return cards.findLast((card) => recordKey(card) === selected) ?? null;
 }

@@ -34,7 +34,7 @@ const pane = useHostKey();
 const reasonField = useTemplateRef<InstanceType<typeof Textarea>>("reasonField");
 const key = ref(crypto.randomUUID());
 const search = ref("");
-const chosen = ref(props.prerequisite ?? "");
+const selected = ref(props.prerequisite ?? "");
 const reason = ref("");
 const choiceOptions = computed(() =>
     props.choices.map((choice) => ({
@@ -49,7 +49,7 @@ const status = ref<"editing" | "sending" | "unknown">("editing");
 
 watch(
     () => props.prerequisite,
-    (number) => (chosen.value = number ?? ""),
+    (number) => (selected.value = number ?? ""),
 );
 
 const title = computed(
@@ -64,8 +64,8 @@ const effect = computed(
     () =>
         ({
             add: `Task ${props.number} will not be ready until the chosen task is finished.`,
-            remove: `Task ${props.number} will no longer wait for task ${chosen.value}.`,
-            skip: `Task ${props.number} will no longer wait for task ${chosen.value}; the reason is kept with the wait.`,
+            remove: `Task ${props.number} will no longer wait for task ${selected.value}.`,
+            skip: `Task ${props.number} will no longer wait for task ${selected.value}; the reason is kept with the wait.`,
         })[props.change],
 );
 
@@ -88,8 +88,8 @@ function send(): void {
     keyedPost(
         routeOf(),
         props.change === "skip"
-            ? { prerequisite: chosen.value, reason: reason.value }
-            : { prerequisite: chosen.value },
+            ? { prerequisite: selected.value, reason: reason.value }
+            : { prerequisite: selected.value },
         key.value,
         {
             onAccepted: () => emit("close"),
@@ -130,10 +130,10 @@ function checkTask(): void {
                         <HintText>Search for the task to wait for.</HintText>
                     </template>
                     <OptionCards
-                        :model-value="chosen === '' ? null : chosen"
+                        :model-value="selected === '' ? null : selected"
                         label="Prerequisite"
                         :options="choiceOptions"
-                        @update:model-value="chosen = $event ?? ''"
+                        @update:model-value="selected = $event ?? ''"
                     />
                 </ChoiceFieldset>
             </template>
@@ -154,7 +154,7 @@ function checkTask(): void {
                 <Button variant="bordered" @click="checkTask">Check task</Button>
             </template>
             <template v-else>
-                <Button variant="primary" :pending="status === 'sending'" :disabled="chosen === ''" @click="send">{{
+                <Button variant="primary" :pending="status === 'sending'" :disabled="selected === ''" @click="send">{{
                     { add: "Add prerequisite", remove: "Remove wait", skip: "Skip wait" }[change]
                 }}</Button>
             </template>

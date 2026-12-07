@@ -7,7 +7,7 @@ namespace Tests\Unit\Projects;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Dtos\ProjectSelection;
 use App\Projects\Enums\ProjectSelectionType;
-use App\Projects\Exceptions\ProjectNotChosen;
+use App\Projects\Exceptions\ProjectNotSelected;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,7 +36,7 @@ final class ProjectSelectionTest extends TestCase
             try {
                 $selection->projectId();
                 $this->fail('A selection without a project named one.');
-            } catch (ProjectNotChosen) {
+            } catch (ProjectNotSelected) {
                 $this->addToAssertionCount(1);
             }
         }
@@ -52,7 +52,7 @@ final class ProjectSelectionTest extends TestCase
         $this->assertFalse(ProjectOwner::forProject(self::PROJECT)->isGlobal());
         $this->assertSame(self::PROJECT, ProjectOwner::forProject(self::PROJECT)->projectId());
 
-        $this->expectException(ProjectNotChosen::class);
+        $this->expectException(ProjectNotSelected::class);
 
         $global->projectId();
     }

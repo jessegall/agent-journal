@@ -11,7 +11,7 @@ use PhpOption\Some;
 /**
  * For a create dialog's request that may carry the Project field: the rule for it and the choice it sent, if any.
  */
-trait ReadsChosenProject
+trait ReadsSelectedProject
 {
     private const string PROJECT_FIELD = 'project';
 
@@ -32,7 +32,7 @@ trait ReadsChosenProject
      *
      * @return Option<string>
      */
-    public function chosenProject(): Option
+    public function selectedProject(): Option
     {
         if (! $this->filled(self::PROJECT_FIELD)) {
             return None::create();

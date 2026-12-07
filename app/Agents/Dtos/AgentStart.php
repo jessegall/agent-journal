@@ -8,8 +8,8 @@ use App\Agents\Concerns\IncludesAgentStartConfiguration;
 use App\Agents\Data\AgentProjectChoiceData;
 use App\Agents\Data\AgentProjectSetData;
 use App\Bus\Support\Validation\ValidationOnRead;
-use App\Data\Attributes\Rules\ChosenFrom;
 use App\Data\Attributes\Rules\DistinctList;
+use App\Data\Attributes\Rules\SelectedFrom;
 use App\Data\Casts\LowercaseCast;
 use App\Profiles\ProfileKey;
 use App\Sessions\Dtos\SessionOptions;
@@ -48,7 +48,7 @@ final class AgentStart extends Dto
         public readonly ProfileKey $profileKey,
         #[DataCollectionOf(AgentProjectChoiceData::class), Max(20), DistinctList('projectId')]
         public readonly array $projects = [],
-        #[Ulid, WithCast(LowercaseCast::class), RequiredWith('projects'), ChosenFrom('projects', 'projectId')]
+        #[Ulid, WithCast(LowercaseCast::class), RequiredWith('projects'), SelectedFrom('projects', 'projectId')]
         public readonly string|null $mainProjectId = null,
         public readonly int|null $number = null,
     ) {}

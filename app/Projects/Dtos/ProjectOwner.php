@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Dtos;
 
-use App\Projects\Exceptions\ProjectNotChosen;
+use App\Projects\Exceptions\ProjectNotSelected;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -53,11 +53,11 @@ final class ProjectOwner extends Dto
     }
 
     /**
-     * @throws ProjectNotChosen when the owner is Global
+     * @throws ProjectNotSelected when the owner is Global
      */
     public function projectId(): string
     {
-        return $this->project->getOrThrow(ProjectNotChosen::forSelection());
+        return $this->project->getOrThrow(ProjectNotSelected::forSelection());
     }
 
     /**

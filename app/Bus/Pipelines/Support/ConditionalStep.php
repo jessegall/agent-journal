@@ -24,7 +24,7 @@ final readonly class ConditionalStep extends Step
         $then = $sequence($this->then);
         $else = $sequence($this->else);
 
-        return fn (object $carried, Closure $next): object => self::chosen($condition, $then, $else, $carried, $next);
+        return fn (object $carried, Closure $next): object => self::selected($condition, $then, $else, $carried, $next);
     }
 
     public function carriesOn(array $carried, Closure $follow): array
@@ -39,7 +39,7 @@ final readonly class ConditionalStep extends Step
     /**
      * The value carried through the steps the condition chooses for it.
      */
-    private static function chosen(
+    private static function selected(
         Closure $condition,
         Closure $then,
         Closure $else,

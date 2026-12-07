@@ -45,7 +45,7 @@ final class PublicMethodStoriesTest extends TestCase
         $this->assertSame([
             ['PropsReader', 18, 'nested'],
             ['PropsReader', 18, 'nested'],
-            ['PropsReader', 23, 'chosen'],
+            ['PropsReader', 23, 'selected'],
             ['PropsReader', 26, 'long'],
             ['PropsReader', 40, 'nestedLong'],
         ], $locations);

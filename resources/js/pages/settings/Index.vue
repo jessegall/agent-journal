@@ -97,7 +97,7 @@ const serviceStatus = computed(() => {
 function readServices(): void {
     router.reload({ only: ["serviceReports"] });
 }
-const chosen = computed(() =>
+const selected = computed(() =>
     isDiagnostic.value ? null : (props.groups.find((group) => group.key === props.section) ?? props.groups[0] ?? null),
 );
 
@@ -140,21 +140,21 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
             <template v-else-if="isSystem && factoryReset"><SystemSection :labels="factoryReset" :pending-reset="factoryResetPending === true"
                 :capacity="machineCapacity" :resource-limits="resourceLimits" @save-setting="saveSetting" /></template>
             <template v-else-if="isRequestLog"><RequestLogReader :request-log="requestLog" :older-requests="olderRequests" :opened-request="openedRequest" :opened-request-id="openedRequestId" :filters="requestLogFilters" /></template>
-            <template v-else-if="chosen">
-                <section class="space-y-3 p-4" :data-setting-reader="chosen.key">
-                    <ReaderHeader :title="chosen.label" :description="chosen.description">
+            <template v-else-if="selected">
+                <section class="space-y-3 p-4" :data-setting-reader="selected.key">
+                    <ReaderHeader :title="selected.label" :description="selected.description">
                         <template #actions>
-                            <template v-if="chosen.isSwitched">
+                            <template v-if="selected.isSwitched">
                                 <Toggle
-                                    :model-value="chosen.isOn"
-                                    :label="chosen.label"
-                                    @update:model-value="(isOn: boolean) => switchGroup(chosen!, isOn)"
+                                    :model-value="selected.isOn"
+                                    :label="selected.label"
+                                    @update:model-value="(isOn: boolean) => switchGroup(selected!, isOn)"
                                 />
                             </template>
                         </template>
                     </ReaderHeader>
-                    <SettingGroup :label="chosen.label">
-                        <template v-for="row in chosen.items" :key="row.key">
+                    <SettingGroup :label="selected.label">
+                        <template v-for="row in selected.items" :key="row.key">
                             <SettingItem :title="row.label" :hint="row.description ?? undefined" :data-setting="row.key">
                                 <template v-if="!row.isEditable || row.text === null">
                                     <span class="text-text-2">{{ row.text ?? unavailableLabel }}</span>
@@ -164,7 +164,7 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
                                         :model-value="row.text === '1'"
                                         :label="row.label"
                                         @update:model-value="
-                                            (isOn: boolean) => saveSetting(chosen!, row, isOn ? '1' : '0')
+                                            (isOn: boolean) => saveSetting(selected!, row, isOn ? '1' : '0')
                                         "
                                     />
                                 </template>
@@ -173,7 +173,7 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
                                         :model-value="row.text"
                                         :options="row.options"
                                         @update:model-value="
-                                            (value: string | null) => saveSetting(chosen!, row, value ?? '')
+                                            (value: string | null) => saveSetting(selected!, row, value ?? '')
                                         "
                                     />
                                 </template>
@@ -183,15 +183,15 @@ function switchGroup(group: SettingsGroupView, isOn: boolean): void {
                                         :aria-label="row.label"
                                         @change="
                                             (event: Event) =>
-                                                saveSetting(chosen!, row, (event.target as HTMLInputElement).value)
+                                                saveSetting(selected!, row, (event.target as HTMLInputElement).value)
                                         "
                                     />
                                 </template>
                             </SettingItem>
                         </template>
                     </SettingGroup>
-                    <template v-if="chosen.items.some((row) => row.isChanged)">
-                        <Button size="small" variant="ghost" data-setting-reset @click="send(resetForm.url, chosen!, {})"
+                    <template v-if="selected.items.some((row) => row.isChanged)">
+                        <Button size="small" variant="ghost" data-setting-reset @click="send(resetForm.url, selected!, {})"
                             >{{ resetForm.sendLabel }}</Button
                         >
                     </template>

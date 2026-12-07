@@ -28,10 +28,10 @@ const emit = defineEmits<{ choose: [range: TextRangeChoice]; close: [] }>();
 const piece = ref<TextExcerpt | null>(null);
 const failure = ref("");
 const lines = computed(() => (piece.value === null ? [] : piece.value.text.split("\n")));
-const chosen = ref<TextRangeChoice | null>(null);
+const selected = ref<TextRangeChoice | null>(null);
 const typedFirst = ref(String(props.firstLine));
 const typedLast = ref(String(props.lastLine));
-const hasMarkdown = computed(() => chosen.value?.type === "quote" && /[*_`[\]]/.test(chosen.value.quote));
+const hasMarkdown = computed(() => selected.value?.type === "quote" && /[*_`[\]]/.test(selected.value.quote));
 
 // The record page answers the lines it was asked for beside the record.
 watch(
@@ -92,11 +92,11 @@ function takeSelection(): void {
         ends[0].line < ends[1].line || (ends[0].line === ends[1].line && ends[0].character <= ends[1].character)
             ? [ends[0], ends[1]]
             : [ends[1], ends[0]];
-    chosen.value = quoteIn(lines.value, piece.value.firstLine, start, end, props.version);
+    selected.value = quoteIn(lines.value, piece.value.firstLine, start, end, props.version);
 }
 
 function takeLines(): void {
-    chosen.value = {
+    selected.value = {
         type: "lines",
         version: props.version,
         firstLine: Math.min(Number(typedFirst.value), Number(typedLast.value)),
@@ -105,8 +105,8 @@ function takeLines(): void {
 }
 
 function confirm(): void {
-    if (chosen.value !== null) {
-        emit("choose", chosen.value);
+    if (selected.value !== null) {
+        emit("choose", selected.value);
     }
 }
 </script>
@@ -133,11 +133,11 @@ function confirm(): void {
                 >to <Input v-model="typedLast" type="number" class="w-20" :min="firstLine" :max="lastLine"
             /></label>
             <Button @click="takeLines">Use these lines</Button>
-            <Button variant="primary" :disabled="chosen === null" @click="confirm">Comment on this</Button>
+            <Button variant="primary" :disabled="selected === null" @click="confirm">Comment on this</Button>
             <Button @click="emit('close')">Cancel</Button>
         </div>
         <p class="text-small text-text-3" aria-live="polite">
-            <template v-if="chosen">Chosen: {{ describeRange(chosen) }}.</template>
+            <template v-if="selected">Chosen: {{ describeRange(selected) }}.</template>
         </p>
         <template v-if="hasMarkdown">
             <HintText>

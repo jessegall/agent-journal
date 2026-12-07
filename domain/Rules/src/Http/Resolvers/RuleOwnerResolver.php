@@ -22,7 +22,7 @@ final class RuleOwnerResolver extends AbstractResolver
 
     protected function resolveValue(): string
     {
-        return $this->request->chosenProject()->getOrCall($this->ruleOwner(...));
+        return $this->request->selectedProject()->getOrCall($this->ruleOwner(...));
     }
 
     private function ruleOwner(): string

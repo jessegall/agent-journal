@@ -18,7 +18,7 @@ use App\Setups\SetupCommand;
 #[Authorize(SetupsPolicy::class, AccessType::Edit)]
 final readonly class ChooseSetupRepositoryCommand extends SetupCommand
 {
-    public const string CHOSEN = 'chosen';
+    public const string SELECTED = 'chosen';
 
     public function __construct(
         public string $runId,

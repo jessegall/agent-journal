@@ -41,7 +41,7 @@ final class PageConstantScan implements FileScan
 
     public function key(): string
     {
-        return 'page-constants';
+        return 'page-constants-2';
     }
 
     public function resultsIn(ParsedFile $file): array

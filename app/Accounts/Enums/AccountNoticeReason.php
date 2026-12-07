@@ -28,7 +28,7 @@ enum AccountNoticeReason: string
             StartUnavailableReason::NoAccount => self::NoAccount,
             StartUnavailableReason::NeedsSignIn => self::NeedsSignIn,
             StartUnavailableReason::Maintenance => self::Maintenance,
-            StartUnavailableReason::ChosenAccountMissing, StartUnavailableReason::ChosenAccountChanged => null,
+            StartUnavailableReason::SelectedAccountMissing, StartUnavailableReason::SelectedAccountChanged => null,
         };
     }
 }

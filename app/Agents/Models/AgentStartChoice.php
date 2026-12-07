@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
-use App\Agents\Dtos\ChosenAccount;
+use App\Agents\Dtos\SelectedAccount;
 use App\Agents\Events\AgentStartChoiceMade;
 use App\Agents\Resources\AgentStartChoiceResource;
 use App\Drivers\DriverKey;
@@ -56,7 +56,7 @@ final class AgentStartChoice extends JournalModel
         string $agentId,
         DriverKey $driver,
         string $model,
-        ChosenAccount|null $account,
+        SelectedAccount|null $account,
         string|null $effort,
     ): self {
         $choice = new self();
@@ -72,7 +72,7 @@ final class AgentStartChoice extends JournalModel
     /**
      * Replaces the driver, model and account of the agent's next start; the effort it was given stays.
      */
-    public function choose(DriverKey $driver, string $model, ChosenAccount|null $account): void
+    public function choose(DriverKey $driver, string $model, SelectedAccount|null $account): void
     {
         $this->driver = $driver;
         $this->model = $model;
@@ -95,13 +95,13 @@ final class AgentStartChoice extends JournalModel
     /**
      * The account chosen with it and the sign-in revision seen then; none for the driver's default account.
      */
-    public function chosenAccount(): ChosenAccount|null
+    public function selectedAccount(): SelectedAccount|null
     {
         if ($this->account_id === null || $this->account_revision === null) {
             return null;
         }
 
-        return new ChosenAccount($this->account_id, $this->account_revision);
+        return new SelectedAccount($this->account_id, $this->account_revision);
     }
 
     // ----------[ Relations ]----------

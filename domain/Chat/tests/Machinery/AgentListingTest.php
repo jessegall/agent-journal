@@ -123,7 +123,7 @@ final class AgentListingTest extends TestCase
 
         $firstIds = $this->idsOf($first->agents);
         $secondIds = $this->idsOf($second->agents);
-        $withChosen = $this->idsOf($listing->firstPageWith([$secondIds[0]])->agents);
+        $withSelected = $this->idsOf($listing->firstPageWith([$secondIds[0]])->agents);
 
         $this->assertSame(
             [
@@ -145,7 +145,7 @@ final class AgentListingTest extends TestCase
                 count($firstIds) + count($secondIds),
                 $second->next instanceof Optional,
                 $secondReads,
-                [count($withChosen), $withChosen[array_key_last($withChosen)]],
+                [count($withSelected), $withSelected[array_key_last($withSelected)]],
             ],
         );
     }

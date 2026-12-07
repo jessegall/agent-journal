@@ -25,7 +25,7 @@ final class SettingsControllerSettingsGetTest extends GuardedRouteEntryTestCase
         return DomainRegistry::installedClasses(dirname(__DIR__, 3));
     }
 
-    public function test_settings_sends_every_group_in_order_with_no_section_chosen(): void
+    public function test_settings_sends_every_group_in_order_with_no_section_selected(): void
     {
         $journal = $this->journal->owner()->installProfiles();
 

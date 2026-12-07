@@ -30,7 +30,7 @@ final class ChatSubagentsResolver extends PageDataResolver
 
     protected function resolveValue(): SubagentsData
     {
-        return $this->request->chosenInbox()->map($this->subagentsInChat(...))->getOrCall($this->noSubagents(...));
+        return $this->request->selectedInbox()->map($this->subagentsInChat(...))->getOrCall($this->noSubagents(...));
     }
 
     private function subagentsInChat(string $inboxId): SubagentsData

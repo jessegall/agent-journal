@@ -21,7 +21,7 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'rules.list')]
 final class RulesControllerListGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_the_page_sends_the_rules_its_search_finds_as_its_layout_with_none_chosen(): void
+    public function test_the_page_sends_the_rules_its_search_finds_as_its_layout_with_none_selected(): void
     {
         $journal = $this->journal->owner()->installProfiles();
         $rules = $journal->fixtures(RuleFixtureBuilder::class)

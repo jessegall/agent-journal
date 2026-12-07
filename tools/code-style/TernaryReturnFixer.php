@@ -126,9 +126,9 @@ final class TernaryReturnFixer implements FixerInterface
         $indent = $this->indentBefore($tokens, $return);
         $condition = trim($tokens->generatePartialCode($return + 1, $question - 1));
         $early = $this->exitWith(trim($tokens->generatePartialCode($question + 1, $colon - 1)));
-        $chosen = str_replace("\n", "\n    ", $early);
+        $selected = str_replace("\n", "\n    ", $early);
         $otherwise = $this->exitWith(trim($tokens->generatePartialCode($colon + 1, $end - 1)));
-        $code = "if ({$condition}) {\n{$indent}    {$chosen}\n{$indent}}\n\n{$indent}{$otherwise}";
+        $code = "if ({$condition}) {\n{$indent}    {$selected}\n{$indent}}\n\n{$indent}{$otherwise}";
         $written = Tokens::fromCode("<?php {$code}");
         $written->clearAt(0);
         $written->clearEmptyTokens();

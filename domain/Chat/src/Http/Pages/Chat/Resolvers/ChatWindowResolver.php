@@ -55,7 +55,7 @@ final class ChatWindowResolver extends PageDataResolver
         $selectedAgentId = Optional::create();
         $conversation = Optional::create();
 
-        foreach ($this->request->chosenInbox() as $inboxId) {
+        foreach ($this->request->selectedInbox() as $inboxId) {
             $inbox = ChatResolver::one($inboxId)->resolve();
             $inbox->assertAttached($this->actors->actor());
             $members = $inbox->activeActorsOfType(Agent::class);

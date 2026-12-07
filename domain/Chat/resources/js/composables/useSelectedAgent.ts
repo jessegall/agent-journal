@@ -4,7 +4,7 @@ import { forgetStored, keepStored, readStored } from "@shared/browserStorage";
  * The agent whose session controls one viewer chose in one chat, kept for this tab so switching chats and a reload
  * show the same agent's controls; an agent no longer in the chat is forgotten there.
  */
-export function useChosenAgent(viewerId: string, inboxId: string) {
+export function useSelectedAgent(viewerId: string, inboxId: string) {
     return storedForTab(`journal.chosen-agent.${viewerId}.${inboxId}`);
 }
 

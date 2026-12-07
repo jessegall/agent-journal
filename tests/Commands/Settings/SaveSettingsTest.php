@@ -30,7 +30,7 @@ final class SaveSettingsTest extends TestCase
 
     private const string INTERVAL_KEY = 'interval_hours';
 
-    private const string CHOSEN_INTERVAL = '12';
+    private const string SELECTED_INTERVAL = '12';
 
     /**
      * The installed domains, so the Reporting domain's whole-number choice is there to save.
@@ -68,14 +68,14 @@ final class SaveSettingsTest extends TestCase
         $this->assertSame(self::NAME, $this->displayName());
     }
 
-    public function test_a_whole_number_choice_is_set_to_the_chosen_key(): void
+    public function test_a_whole_number_choice_is_set_to_the_selected_key(): void
     {
         $this->journal->owner();
-        $interval = new SubmittedSetting(self::INTERVAL_KEY, self::CHOSEN_INTERVAL);
+        $interval = new SubmittedSetting(self::INTERVAL_KEY, self::SELECTED_INTERVAL);
 
         $this->journal->asOwner(new SaveSettingsCommand(self::REPORTING_OWNER, [$interval], 0));
 
-        $this->assertSame(self::CHOSEN_INTERVAL, $this->intervalText());
+        $this->assertSame(self::SELECTED_INTERVAL, $this->intervalText());
     }
 
     private function save(string $name, int $revision): SaveSettingsCommand

@@ -61,9 +61,9 @@ export function useStartDriverChoice(
     const accounts = computed<StartAccount[]>(() =>
         startable.value.flatMap((driver) => driver.accounts.map((account) => ({ driver, account }))),
     );
-    const chosen = computed(() => startable.value.find((driver) => driver.family === family.value));
-    const chosenDriver = computed(() => allDrivers.value.find((driver) => driver.family === family.value));
-    const chosenAccount = computed(() => accounts.value.find((entry) => entry.account.id === accountId.value));
+    const selected = computed(() => startable.value.find((driver) => driver.family === family.value));
+    const selectedDriver = computed(() => allDrivers.value.find((driver) => driver.family === family.value));
+    const selectedAccount = computed(() => accounts.value.find((entry) => entry.account.id === accountId.value));
     const defaultAccount = computed(
         () => accounts.value.find((entry) => entry.account.isStartDefault) ?? accounts.value[0],
     );
@@ -132,7 +132,7 @@ export function useStartDriverChoice(
      * The whole choice, once a signed-in account, a model and an effort are chosen.
      */
     function choice(): NewChatChoice | null {
-        const entry = chosenAccount.value;
+        const entry = selectedAccount.value;
 
         if (entry === undefined || model.value === null || effort.value === null) {
             return null;
@@ -155,9 +155,9 @@ export function useStartDriverChoice(
         startable,
         notSignedIn,
         accounts,
-        chosen,
-        chosenAccount,
-        chosenDriver,
+        chosen: selected,
+        selectedAccount: selectedAccount,
+        selectedDriver: selectedDriver,
         accountId,
         model,
         effort,

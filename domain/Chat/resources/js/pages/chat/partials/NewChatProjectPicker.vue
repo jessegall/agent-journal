@@ -28,7 +28,7 @@ const projectOptions = computed(() =>
 );
 const linkedFolderId = ref<string | null>(null);
 /** The one project the agent starts in; more can be assigned once it runs. */
-const chosenProject = computed<string | null>({
+const selectedProject = computed<string | null>({
     get: () => props.choices.chosen.value[0]?.projectId ?? null,
     set: (projectId) => props.choices.choose(projectId),
 });
@@ -40,7 +40,7 @@ watch([() => props.projects, () => page.props.exportItems, linkedFolderId], ([pr
     const projectId = exportItem?.projectId ?? folderId;
 
     if (projects.some((project) => project.id === projectId)) {
-        chosenProject.value = projectId;
+        selectedProject.value = projectId;
         linkedFolderId.value = null;
     }
 });
@@ -88,7 +88,7 @@ function openDialog(): void {
     <SettingItem compact width="medium" title="Project" v-slot="{ titleId }" class="py-2.5" data-new-chat-row="project">
         <template v-if="projects.length">
             <Select
-                v-model="chosenProject"
+                v-model="selectedProject"
                 :options="projectOptions"
                 placeholder="No project"
                 :disabled="disabled"

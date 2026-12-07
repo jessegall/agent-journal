@@ -142,14 +142,14 @@ final readonly class ChatAgentReader
             $session->effort,
         ], $latestSessions);
 
-        $chosen = array_map(fn (AgentStartChoice $choice) => [
+        $selected = array_map(fn (AgentStartChoice $choice) => [
             $choice->model,
             $choice->effort,
         ], $choices);
 
         return [
             ...$latest,
-            ...$chosen,
+            ...$selected,
         ];
     }
 

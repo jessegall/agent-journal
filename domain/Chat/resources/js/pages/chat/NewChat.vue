@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import ToolbarRegion from "./partials/ToolbarRegion.vue";
 import type { ChatData, NewChatPage } from "@generated/types/chat";
-import ChosenAgent from "./ChosenAgent.vue";
+import SelectedAgent from "./SelectedAgent.vue";
 import NewChatForm from "./partials/NewChatForm.vue";
 
 /**
@@ -21,7 +21,7 @@ defineProps<{
     <div class="flex h-full min-h-0 flex-col" data-new-chat-page>
         <ToolbarRegion label="Chats" data-chat-bar>
             <div class="flex h-full min-w-0 flex-1 items-center overflow-hidden">
-                <ChosenAgent :selected-agents="chat.selectedAgents" />
+                <SelectedAgent :selected-agents="chat.selectedAgents" />
             </div>
         </ToolbarRegion>
         <div class="flex min-h-0 flex-1 overflow-y-auto px-4 py-6">

@@ -30,7 +30,7 @@ const emit = defineEmits<{ close: [] }>();
 
 const pane = useHostKey();
 const reload = useRecordQuery();
-const chosen = ref<string | null>(null);
+const selected = ref<string | null>(null);
 const recipientOptions = computed(() =>
     props.work.recipients.map((option) => ({
         value: `${option.type}:${option.id}`,
@@ -44,7 +44,7 @@ const status = ref<"choosing" | "sending" | "unknown">("choosing");
 const keyed = useKeyedForm();
 
 const recipient = computed(() =>
-    props.work.recipients.find((option) => `${option.type}:${option.id}` === chosen.value),
+    props.work.recipients.find((option) => `${option.type}:${option.id}` === selected.value),
 );
 const scope = computed(() => `Plan ${props.number}: ${props.work.phaseCount} phases, ${props.work.taskCount} tasks`);
 const moves = computed(
@@ -76,7 +76,7 @@ function send(): void {
             onAccepted: () => emit("close"),
             onRefused: (message) => {
                 status.value = "choosing";
-                chosen.value = null;
+                selected.value = null;
                 refusal.value = message ?? "This was refused.";
                 reload({}, { onNetworkError: () => false, onHttpException: () => false });
             },
@@ -106,7 +106,7 @@ function sendAgain(): void {
                 <template v-if="work.recipients.length === 0">
                     <HintText>No worker can take this work now.</HintText>
                 </template>
-                <OptionCards v-model="chosen" label="Worker" :options="recipientOptions" />
+                <OptionCards v-model="selected" label="Worker" :options="recipientOptions" />
             </ChoiceFieldset>
             <FactList compact>
                 <FactItem term="Scope">{{ scope }}</FactItem>

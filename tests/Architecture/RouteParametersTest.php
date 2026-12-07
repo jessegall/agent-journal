@@ -19,7 +19,7 @@ final class RouteParametersTest extends TestCase
     /**
      * The query values that choose what a page shows, which each have a route path of their own instead.
      */
-    private const array CHOSEN_VIEW_KEYS = ['project', 'tab', 'section', 'view', 'shown', 'panel'];
+    private const array SELECTED_VIEW_KEYS = ['project', 'tab', 'section', 'view', 'shown', 'panel'];
 
     public function test_every_named_route_call_supplies_each_parameter_its_path_declares(): void
     {
@@ -69,10 +69,10 @@ final class RouteParametersTest extends TestCase
             }
 
             $queryKeys = array_diff(explode(',', $keys), $route->parameterNames());
-            $chosenViews = array_intersect($queryKeys, self::CHOSEN_VIEW_KEYS);
+            $selectedViews = array_intersect($queryKeys, self::SELECTED_VIEW_KEYS);
 
-            if ($chosenViews !== []) {
-                $faults[] = str_replace(base_path().'/', '', $location)." passes {$name} the chosen ".implode(', ', $chosenViews).' as a query value';
+            if ($selectedViews !== []) {
+                $faults[] = str_replace(base_path().'/', '', $location)." passes {$name} the chosen ".implode(', ', $selectedViews).' as a query value';
             }
         }
 

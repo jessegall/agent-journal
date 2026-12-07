@@ -33,9 +33,7 @@ for (const [place, oldName, newName] of listedRenames(listFile)) {
     const fileName = path.resolve(root, file);
     const sourcePosition = positionOf(textOf(fileName), Number(line), oldName);
     const position = sourcePosition === null ? null : generatedPositionOf(fileName, sourcePosition);
-    const locations = position === null ? undefined : service.findRenameLocations(fileName, position, false, false, {
-        providePrefixAndSuffixTextForRename: true,
-    });
+    const locations = position === null ? undefined : renameLocationsAt(fileName, position);
 
     if (locations === undefined || locations.length === 0) {
         refused++;
@@ -198,4 +196,15 @@ function edited(text, edits) {
     const unique = [...new Map(edits.map((edit) => [edit.start, edit])).values()].sort((first, second) => second.start - first.start);
 
     return unique.reduce((result, edit) => result.slice(0, edit.start) + edit.text + result.slice(edit.start + edit.length), text);
+}
+
+/**
+ * Every place the declaration at the position is named; none for a file outside the project, such as a test fixture.
+ */
+function renameLocationsAt(fileName, position) {
+    if (service.getProgram()?.getSourceFile(fileName) === undefined) {
+        return undefined;
+    }
+
+    return service.findRenameLocations(fileName, position, false, false, { providePrefixAndSuffixTextForRename: true });
 }

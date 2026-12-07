@@ -22,7 +22,7 @@ final readonly class ResolverStep extends Step
         $sequences = new ArrayObject();
 
         // Each chosen class is chained once per run and kept, so a resolver asked for every token builds nothing new.
-        return fn (object $carried, Closure $next): object => self::runChosen($resolve, $sequence, $sequences, $carried, $next);
+        return fn (object $carried, Closure $next): object => self::runSelected($resolve, $sequence, $sequences, $carried, $next);
     }
 
     public function carriesOn(array $carried, Closure $follow): array
@@ -35,7 +35,7 @@ final readonly class ResolverStep extends Step
      *
      * @param  ArrayObject<string, Closure>  $sequences
      */
-    private static function runChosen(
+    private static function runSelected(
         Closure $resolve,
         Closure $sequence,
         ArrayObject $sequences,
@@ -43,11 +43,11 @@ final readonly class ResolverStep extends Step
         Closure $next,
     ): object {
         /**
-         * @var class-string<Pipable> $chosen
+         * @var class-string<Pipable> $selected
          */
-        $chosen = $resolve($carried);
-        $sequences[$chosen] ??= $sequence([$chosen]);
+        $selected = $resolve($carried);
+        $sequences[$selected] ??= $sequence([$selected]);
 
-        return $sequences[$chosen]($carried, $next);
+        return $sequences[$selected]($carried, $next);
     }
 }

@@ -96223,10 +96223,10 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "f7c4f0d439d5e709699e2c84b7f2b366dc93243e",
-        "old_path": "app/Agents/Dtos/ChosenAccount.php",
-        "old_class": "App\\Agents\\Dtos\\ChosenAccount",
-        "final_path": "app/Agents/Dtos/ChosenAccount.php",
-        "final_class": "App\\Agents\\Dtos\\ChosenAccount",
+        "old_path": "app/Agents/Dtos/SelectedAccount.php",
+        "old_class": "App\\Agents\\Dtos\\SelectedAccount",
+        "final_path": "app/Agents/Dtos/SelectedAccount.php",
+        "final_class": "App\\Agents\\Dtos\\SelectedAccount",
         "status": "stay",
         "kind": "class",
         "generator": {

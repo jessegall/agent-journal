@@ -7,7 +7,7 @@ namespace Tests\Unit\Projects;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Dtos\ProjectSelection;
-use App\Projects\Exceptions\ProjectNotChosen;
+use App\Projects\Exceptions\ProjectNotSelected;
 use App\Projects\ProjectDestination;
 use PhpOption\None;
 use PhpOption\Some;
@@ -23,7 +23,7 @@ final class ProjectDestinationTest extends TestCase
 
     private const string OTHER = 'project-b';
 
-    public function test_one_selected_project_is_the_destination_when_nothing_was_chosen(): void
+    public function test_one_selected_project_is_the_destination_when_nothing_was_selected(): void
     {
         $destination = $this->destination(ProjectSelection::of(self::PROJECT));
 
@@ -42,14 +42,14 @@ final class ProjectDestinationTest extends TestCase
 
     public function test_all_projects_without_a_choice_is_refused(): void
     {
-        $this->expectException(ProjectNotChosen::class);
+        $this->expectException(ProjectNotSelected::class);
 
         $this->destination(ProjectSelection::all())->projectFor(None::create());
     }
 
     public function test_the_selected_project_is_refused_under_all_projects(): void
     {
-        $this->expectException(ProjectNotChosen::class);
+        $this->expectException(ProjectNotSelected::class);
 
         $this->destination(ProjectSelection::all())->selectedProject();
     }
@@ -59,7 +59,7 @@ final class ProjectDestinationTest extends TestCase
         $destination = $this->destination(ProjectSelection::forUnassignedAgent('agent'));
 
         $this->assertEquals(ProjectOwner::global(), $destination->ownerFor(None::create()));
-        $this->expectExceptionObject(ProjectNotChosen::forAgentWithoutProject());
+        $this->expectExceptionObject(ProjectNotSelected::forAgentWithoutProject());
 
         $destination->projectFor(new Some(self::PROJECT));
     }

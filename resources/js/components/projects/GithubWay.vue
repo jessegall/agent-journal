@@ -18,7 +18,7 @@ import RepositoryPicker from "./RepositoryPicker.vue";
  */
 defineProps<{ account: RepositoryAccountData }>();
 const emit = defineEmits<{ cli: [] }>();
-const chosen = defineModel<RepositoryData | null>({ required: true });
+const selected = defineModel<RepositoryData | null>({ required: true });
 const { installation } = useAppContext();
 </script>
 
@@ -31,7 +31,7 @@ const { installation } = useAppContext();
                     <TextLink :href="account.connectHref">Go to Integrations</TextLink>
                 </template>
             </div>
-            <RepositoryPicker v-model="chosen" :connect-href="account.connectHref" />
+            <RepositoryPicker v-model="selected" :connect-href="account.connectHref" />
         </Stack>
     </template>
     <template v-else-if="account.tokenAddress">

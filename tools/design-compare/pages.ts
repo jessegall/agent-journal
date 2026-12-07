@@ -13,10 +13,10 @@ import { designHash, readRecords } from './record.ts';
 type PageEntry = { views: string[] } | { noDesign: string };
 
 const pages = JSON.parse(readFileSync('tools/design-compare/pages.json', 'utf8')) as Record<string, PageEntry>;
-const [command, chosenPage] = process.argv.slice(2);
+const [command, selectedPage] = process.argv.slice(2);
 
 if (command === 'run') {
-    runViews(chosenPage);
+    runViews(selectedPage);
 } else if (command === 'again') {
     namePagesToLookAt();
 } else {

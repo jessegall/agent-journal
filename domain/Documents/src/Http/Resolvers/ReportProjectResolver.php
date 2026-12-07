@@ -21,8 +21,8 @@ final class ReportProjectResolver extends DestinationProjectResolver
         parent::__construct($destination);
     }
 
-    protected function chosenProject(): Option
+    protected function selectedProject(): Option
     {
-        return $this->request->chosenProject();
+        return $this->request->selectedProject();
     }
 }

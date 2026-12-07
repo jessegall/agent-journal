@@ -79,8 +79,8 @@ function turn(isOn: boolean): void {
     });
 }
 
-function choose(profile: SkillProfileAccess, chosen: SkillAccess): void {
-    sendPageAction(skillAccess({ skill: skill.value.key, profile: profile.profileKey }), { access: chosen }, {
+function choose(profile: SkillProfileAccess, selected: SkillAccess): void {
+    sendPageAction(skillAccess({ skill: skill.value.key, profile: profile.profileKey }), { access: selected }, {
         only: ["layout", "target"],
     });
 }

@@ -9,7 +9,7 @@ import Button from "@components/button/Button.vue";
 import CopyButton from "@components/button/CopyButton.vue";
 import Field from "@components/form/Field.vue";
 import { computed, ref, useId, watch } from "vue";
-import ChosenSignIn from "./ChosenSignIn.vue";
+import SelectedSignIn from "./SelectedSignIn.vue";
 import { useAppContext } from "@shared/appContext";
 import { codeDirection } from "../../signIn";
 import type { SignInActions } from "../../signInActions";
@@ -89,7 +89,7 @@ const openLink =
 </script>
 
 <template>
-    <ChosenSignIn :driver="driver" :method="method" />
+    <SelectedSignIn :driver="driver" :method="method" />
     <template v-if="endedText !== null">
         <CenteredState role="status"><OutcomeText>{{ endedText }}</OutcomeText></CenteredState>
     </template>

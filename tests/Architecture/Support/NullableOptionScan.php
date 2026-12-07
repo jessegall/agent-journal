@@ -42,10 +42,10 @@ final readonly class NullableOptionScan implements FileScan
         }
 
         foreach ($finder->findInstanceOf($file->statements, If_::class) as $choice) {
-            $chosen = self::returned($choice->stmts);
+            $selected = self::returned($choice->stmts);
             $other = self::otherwise($choice);
 
-            if (self::makesOption($choice->cond, $chosen, $other)) {
+            if (self::makesOption($choice->cond, $selected, $other)) {
                 $findings[] = $choice->getStartLine();
             }
         }
@@ -55,13 +55,13 @@ final readonly class NullableOptionScan implements FileScan
         return $findings;
     }
 
-    private static function makesOption(Expr $condition, Expr|null $chosen, Expr|null $other): bool
+    private static function makesOption(Expr $condition, Expr|null $selected, Expr|null $other): bool
     {
-        if (self::isNone($chosen)) {
+        if (self::isNone($selected)) {
             return self::hasCheckedValue($condition, $other, true);
         }
 
-        return self::isNone($other) && self::hasCheckedValue($condition, $chosen, false);
+        return self::isNone($other) && self::hasCheckedValue($condition, $selected, false);
     }
 
     private static function isNone(Expr|null $expression): bool

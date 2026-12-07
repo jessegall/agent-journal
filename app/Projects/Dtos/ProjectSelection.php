@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Projects\Dtos;
 
 use App\Projects\Enums\ProjectSelectionType;
-use App\Projects\Exceptions\ProjectNotChosen;
+use App\Projects\Exceptions\ProjectNotSelected;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -81,11 +81,11 @@ final class ProjectSelection extends Dto
     }
 
     /**
-     * @throws ProjectNotChosen
+     * @throws ProjectNotSelected
      */
     public function projectId(): string
     {
-        return $this->project->getOrThrow(ProjectNotChosen::forSelection());
+        return $this->project->getOrThrow(ProjectNotSelected::forSelection());
     }
 
     /**

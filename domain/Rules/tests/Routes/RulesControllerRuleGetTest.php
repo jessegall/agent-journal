@@ -22,7 +22,7 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'rules.rule')]
 final class RulesControllerRuleGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_the_page_sends_the_rules_its_search_finds_as_its_layout_with_the_chosen_one(): void
+    public function test_the_page_sends_the_rules_its_search_finds_as_its_layout_with_the_selected_one(): void
     {
         $journal = $this->journal->owner()->installProfiles();
         $rules = $journal->fixtures(RuleFixtureBuilder::class)
@@ -46,7 +46,7 @@ final class RulesControllerRuleGetTest extends GuardedRouteEntryTestCase
         );
     }
 
-    public function test_a_chosen_rule_that_is_gone_leaves_a_notice(): void
+    public function test_a_selected_rule_that_is_gone_leaves_a_notice(): void
     {
         $journal = $this->journal->owner()->installProfiles();
 

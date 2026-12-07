@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Support\Reflection;
 
+use Closure;
+
 /**
- * Reads a class constant by its name for a scan that finds the name in source.
+ * Reads a class constant by its name for a scan that finds the name in source, a private one included.
  */
 final class ClassConstant
 {
@@ -14,12 +16,10 @@ final class ClassConstant
      */
     public static function valueOf(string $class, string $name): mixed
     {
-        $constant = "{$class}::{$name}";
-
-        if (! defined($constant)) {
-            return null;
-        }
-
-        return constant($constant);
+        return Closure::bind(
+            static fn (): mixed => defined("self::{$name}") ? constant("self::{$name}") : null,
+            null,
+            $class,
+        )?->__invoke();
     }
 }

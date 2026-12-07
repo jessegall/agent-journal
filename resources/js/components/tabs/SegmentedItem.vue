@@ -12,10 +12,10 @@ const props = defineProps<{
     disabled?: boolean;
 }>();
 const group = inject(segmentedKey);
-const isChosen = computed(() => group?.chosen.value === props.value);
+const isSelected = computed(() => group?.chosen.value === props.value);
 const segmentClasses = computed(() => [
     "rounded-seg px-2.5 py-0.5 text-small whitespace-nowrap transition-colors duration-(--duration-hover) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
-    isChosen.value ? "bg-sel text-text" : "text-text-3 hover:text-text-2",
+    isSelected.value ? "bg-sel text-text" : "text-text-3 hover:text-text-2",
 ]);
 </script>
 
@@ -23,8 +23,8 @@ const segmentClasses = computed(() => [
     <button
         type="button"
         role="radio"
-        :aria-checked="isChosen"
-        :tabindex="isChosen ? 0 : -1"
+        :aria-checked="isSelected"
+        :tabindex="isSelected ? 0 : -1"
         :data-segment="props.value"
         :disabled="disabled"
         :class="bare ? undefined : segmentClasses"

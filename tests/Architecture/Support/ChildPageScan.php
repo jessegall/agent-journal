@@ -27,7 +27,7 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ChildPageScan implements FileScan
 {
-    private const array CHOSEN_VALUES = ['{tab}', '{section}', '{view}', '{panel}'];
+    private const array SELECTED_VALUES = ['{tab}', '{section}', '{view}', '{panel}'];
 
     private const array ROUTE_METHODS = ['get', 'post', 'match', 'any'];
 
@@ -41,7 +41,7 @@ final readonly class ChildPageScan implements FileScan
         $finder = new NodeFinder();
         $results = [];
 
-        foreach ($finder->find($file->statements, self::isRouteWithChosenValue(...)) as $route) {
+        foreach ($finder->find($file->statements, self::isRouteWithSelectedValue(...)) as $route) {
             $results[] = ['line' => $route->getStartLine(), 'fault' => 'route picks what it shows from a value: give each its own child page and route'];
         }
 
@@ -71,14 +71,14 @@ final readonly class ChildPageScan implements FileScan
             }
         }
 
-        foreach ($finder->find($file->statements, self::readsChosenTab(...)) as $read) {
+        foreach ($finder->find($file->statements, self::readsSelectedTab(...)) as $read) {
             $results[] = ['line' => $read->getStartLine(), 'fault' => 'reads the chosen tab: make each tab a child page'];
         }
 
         return $results;
     }
 
-    private static function isRouteWithChosenValue(Node $node): bool
+    private static function isRouteWithSelectedValue(Node $node): bool
     {
         if (! $node instanceof StaticCall || ! $node->name instanceof Identifier) {
             return false;
@@ -91,7 +91,7 @@ final readonly class ChildPageScan implements FileScan
             return false;
         }
 
-        return array_any(self::CHOSEN_VALUES, fn (string $value): bool => str_contains($path->value, $value));
+        return array_any(self::SELECTED_VALUES, fn (string $value): bool => str_contains($path->value, $value));
     }
 
     /**
@@ -164,14 +164,14 @@ final readonly class ChildPageScan implements FileScan
         return str_ends_with($name, 'Read') || str_ends_with($name, 'Reader');
     }
 
-    private static function readsChosenTab(Node $node): bool
+    private static function readsSelectedTab(Node $node): bool
     {
         if ($node instanceof MethodCall && $node->name instanceof Identifier) {
-            return $node->name->toString() === 'chosenTab';
+            return $node->name->toString() === 'selectedTab';
         }
 
         if ($node instanceof TraitUse) {
-            return array_any($node->traits, fn (Node\Name $trait): bool => $trait->getLast() === 'ReadsChosenTab');
+            return array_any($node->traits, fn (Node\Name $trait): bool => $trait->getLast() === 'ReadsSelectedTab');
         }
 
         return false;

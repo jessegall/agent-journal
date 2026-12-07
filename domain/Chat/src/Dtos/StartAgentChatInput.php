@@ -7,8 +7,8 @@ namespace Domain\Chat\Dtos;
 use App\Agents\Data\AgentProjectChoiceData;
 use App\Agents\Dtos\AgentStart;
 use App\Bus\Support\Validation\ValidationOnRead;
-use App\Data\Attributes\Rules\ChosenFrom;
 use App\Data\Attributes\Rules\DistinctList;
+use App\Data\Attributes\Rules\SelectedFrom;
 use App\Data\Casts\LowercaseCast;
 use App\Drivers\DriverKey;
 use App\Profiles\ProfileKey;
@@ -42,7 +42,7 @@ final class StartAgentChatInput extends Dto
         public readonly ProfileKey $profileKey,
         #[DataCollectionOf(AgentProjectChoiceData::class), Max(20), DistinctList('projectId')]
         public readonly array $projects = [],
-        #[Ulid, WithCast(LowercaseCast::class), RequiredWith('projects'), ChosenFrom('projects', 'projectId')]
+        #[Ulid, WithCast(LowercaseCast::class), RequiredWith('projects'), SelectedFrom('projects', 'projectId')]
         public readonly string|null $mainProjectId = null,
         #[Max(self::TITLE_CHARACTER_LIMIT)]
         public readonly string|null $title = null,

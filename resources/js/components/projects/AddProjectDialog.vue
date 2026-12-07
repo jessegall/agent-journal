@@ -59,7 +59,7 @@ const connecting = ref(false);
 const emit = defineEmits<{ linked: [folderId: string] }>();
 
 const isOpen = ref(false);
-const chosen = ref<LinkWay | null>(null);
+const selected = ref<LinkWay | null>(null);
 const sawAttempt = ref(false);
 /** The repository picked on the GitHub screen, which Add project clones into a new project. */
 const repository = ref<RepositoryData | null>(null);
@@ -96,11 +96,11 @@ watch(repository, (picked) => {
 const title = computed(() => {
     if (connected.value !== null) return "Project connected";
     if (isImportShown.value) return `Adding ${repository.value?.fullName.split("/").at(-1) ?? "repository"}`;
-    if (chosen.value === "repository" && props.githubAccount.isConnected) return "Choose a repository";
+    if (selected.value === "repository" && props.githubAccount.isConnected) return "Choose a repository";
 
-    return chosen.value === null ? labels.value.heading : labels.value[chosen.value].heading;
+    return selected.value === null ? labels.value.heading : labels.value[selected.value].heading;
 });
-const canGoBack = computed(() => chosen.value !== null && connected.value === null && !isImportShown.value);
+const canGoBack = computed(() => selected.value !== null && connected.value === null && !isImportShown.value);
 /** The folders the agent daemon holds that are no project yet, ready to connect. */
 const listed = computed(() => props.exports.filter((folder) => folder.isBound && folder.status === null));
 const isReported = computed(() => props.attempt?.status === "reported");
@@ -125,13 +125,13 @@ function close(): void {
     isOpen.value = false;
 }
 
-function continueWith(chosenWay: LinkWay | null): void {
-    if (chosenWay === null || issuing.processing) return;
+function continueWith(selectedWay: LinkWay | null): void {
+    if (selectedWay === null || issuing.processing) return;
 
-    chosen.value = chosenWay;
+    selected.value = selectedWay;
     notice.value = null;
 
-    if (chosenWay === "cli" || (chosenWay === "folder" && listed.value.length === 0)) void issueCommand(null);
+    if (selectedWay === "cli" || (selectedWay === "folder" && listed.value.length === 0)) void issueCommand(null);
 }
 
 /** Asks for a command over its own no-store request, never a page visit; a new command replaces any earlier one. */
@@ -142,7 +142,7 @@ async function issueCommand(folderName: string | null): Promise<void> {
 
     if (!isIssued) {
         notice.value = "The journal could not make a command: try again.";
-        chosen.value = null;
+        selected.value = null;
     }
 }
 
@@ -232,7 +232,7 @@ function chooseAgain(): void {
 
     issued.value = null;
     sawAttempt.value = false;
-    chosen.value = null;
+    selected.value = null;
     notice.value = null;
 }
 
@@ -247,7 +247,7 @@ function finishLink(page: Page): void {
         return;
     }
 
-    chosen.value = null;
+    selected.value = null;
     close();
 }
 
@@ -283,7 +283,7 @@ function connectAnother(): void {
     connected.value = null;
     isImportShown.value = false;
     repository.value = null;
-    chosen.value = null;
+    selected.value = null;
 }
 </script>
 
@@ -346,7 +346,7 @@ function connectAnother(): void {
                 </Stack>
             </template>
             <template v-else-if="isWaiting && issued !== null">
-                <NumberedSteps v-if="chosen === 'cli'" :steps="labels.instructions" />
+                <NumberedSteps v-if="selected === 'cli'" :steps="labels.instructions" />
                 <FolderReportLine
                     :key="issued.attemptId"
                     :code-line="issued.codeLine"
@@ -364,12 +364,12 @@ function connectAnother(): void {
             <template v-else-if="issuing.processing">
                 <InlineLoading>Making the command…</InlineLoading>
             </template>
-            <template v-else-if="chosen === 'repository'">
+            <template v-else-if="selected === 'repository'">
                 <GithubWay v-model="repository" :account="githubAccount" @cli="continueWith('cli')">
                     <template #heading><p class="text-small text-text-2">Choose how to connect.</p></template>
                 </GithubWay>
             </template>
-            <template v-else-if="chosen === 'folder' && listed.length">
+            <template v-else-if="selected === 'folder' && listed.length">
                     <Stack gap="tight" data-listed-folders>
                         <GroupLabel>Ready to add on this machine</GroupLabel>
                         <div class="flex flex-wrap gap-2">

@@ -28,7 +28,7 @@ final class TestJournalAccountsTest extends TestCase
         $this->assertSame(['Work', 'codex'], [$account->label, $account->driver->key]);
     }
 
-    public function test_a_signed_in_account_has_its_login_and_a_chosen_default_is_its_drivers_start_account(): void
+    public function test_a_signed_in_account_has_its_login_and_a_selected_default_is_its_drivers_start_account(): void
     {
         $journal = $this->journal->owner()->account('Home')->account('Work')->signInAccount('Home')->signInAccount('Work');
 

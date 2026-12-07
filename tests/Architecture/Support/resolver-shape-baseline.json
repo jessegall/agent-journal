@@ -184,7 +184,6 @@
     "app/Messages/Commands/ReadUnreadMessages/ReadUnreadMessagesHandler.php: shape 6: MessageResolver->amongInIdOrder() is a maker": 1,
     "app/Messages/Commands/ReadUnreadMessages/ReadUnreadMessagesHandler.php: shape 6: MessageResolver->unreadBy() is a maker": 1,
     "app/Messages/Commands/ReadUnreadMessages/ReadUnreadMessagesHandler.php: shape 8: InboxResolver::attachedIdsAmong()": 1,
-    "app/Messages/Commands/SendMessage/SendMessageHandler.php: shape 16: InboxResolver $inbox is not documented as InboxResolver<Inbox>": 1,
     "app/Messages/Commands/SendMessage/SendMessageHandler.php: shape 1: AgentResolver $agent is a target for makers": 1,
     "app/Messages/Commands/SendMessage/SendMessageHandler.php: shape 1: AgentSessionResolver $session is a target for makers": 1,
     "app/Messages/Commands/SendMessage/SendMessageHandler.php: shape 1: MessageResolver $message is a target for makers": 1,

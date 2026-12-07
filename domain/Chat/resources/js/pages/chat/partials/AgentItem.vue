@@ -33,26 +33,26 @@ function openSubagents(): void {
 }
 
 // A model or effort chosen in the menu shows at once, before the next turn applies it, until the session runs at it.
-const chosen = ref<{ model: string | null; effort: string | null }>({ model: null, effort: null });
+const selected = ref<{ model: string | null; effort: string | null }>({ model: null, effort: null });
 const shown = computed<AgentOptionData>(() => ({
     ...props.agent,
-    sessionModel: chosen.value.model ?? props.agent.sessionModel,
-    sessionEffort: chosen.value.effort ?? props.agent.sessionEffort,
+    sessionModel: selected.value.model ?? props.agent.sessionModel,
+    sessionEffort: selected.value.effort ?? props.agent.sessionEffort,
 }));
 
 watch(
     () => [props.agent.sessionId, props.agent.sessionModel, props.agent.sessionEffort],
     ([, model, effort], [sessionBefore]) => {
         const isNewSession = props.agent.sessionId !== sessionBefore;
-        chosen.value = {
-            model: isNewSession || model === chosen.value.model ? null : chosen.value.model,
-            effort: isNewSession || effort === chosen.value.effort ? null : chosen.value.effort,
+        selected.value = {
+            model: isNewSession || model === selected.value.model ? null : selected.value.model,
+            effort: isNewSession || effort === selected.value.effort ? null : selected.value.effort,
         };
     },
 );
 
 function choose(setting: "model" | "effort", value: string): void {
-    chosen.value = { ...chosen.value, [setting]: value };
+    selected.value = { ...selected.value, [setting]: value };
 }
 
 // The model and effort in quiet text; an agent with no session names none.

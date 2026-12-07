@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit\Data\Validation\Rules;
 
 use App\Data\Validation\Rules\AtLeastSumOfRule;
-use App\Data\Validation\Rules\ChosenFromRule;
 use App\Data\Validation\Rules\DistinctListRule;
 use App\Data\Validation\Rules\MaxBytesRule;
+use App\Data\Validation\Rules\SelectedFromRule;
 use App\Data\Validation\Rules\StrictlyOrderedRule;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Tests\Fixtures\Validation\RankedItem;
@@ -31,9 +31,9 @@ final class ValueRulesOfListsTest extends TestCase
     {
         $projects = ['projects' => [['id' => 'a'], ['id' => 'b']]];
 
-        $this->assertTrue(self::passes(self::chosenFrom($projects), 'b'));
-        $this->assertFalse(self::passes(self::chosenFrom($projects), 'c'));
-        $this->assertFalse(self::passes(self::chosenFrom(['projects' => []]), 'a'));
+        $this->assertTrue(self::passes(self::selectedFrom($projects), 'b'));
+        $this->assertFalse(self::passes(self::selectedFrom($projects), 'c'));
+        $this->assertFalse(self::passes(self::selectedFrom(['projects' => []]), 'a'));
     }
 
     public function test_a_number_below_the_sum_of_the_list_fails(): void
@@ -65,9 +65,9 @@ final class ValueRulesOfListsTest extends TestCase
     /**
      * @param  array<string, mixed>  $data
      */
-    private static function chosenFrom(array $data): ChosenFromRule
+    private static function selectedFrom(array $data): SelectedFromRule
     {
-        $rule = new ChosenFromRule('projects', 'id');
+        $rule = new SelectedFromRule('projects', 'id');
         $rule->setData($data);
 
         return $rule;

@@ -46,8 +46,8 @@ watch(
     { immediate: true },
 );
 
-watch(tab, (chosen) => {
-    if (chosen === "activity" && activity.value === null) readActivity();
+watch(tab, (selected) => {
+    if (selected === "activity" && activity.value === null) readActivity();
 });
 
 function readActivity(): void {

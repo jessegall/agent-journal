@@ -40,13 +40,13 @@ final class MakeShareGatewayDefaultTest extends SharingTestCase
     public function test_the_revision_becomes_the_only_default_and_the_change_is_audited(): void
     {
         $previous = $this->journal->gatewayRevision(FakeShareGateway::settings());
-        $chosen = $this->journal->gatewayRevision(FakeShareGateway::settings());
+        $selected = $this->journal->gatewayRevision(FakeShareGateway::settings());
         $this->makeDefault($previous->id);
 
-        $this->makeDefault($chosen->id);
+        $this->makeDefault($selected->id);
 
-        $this->assertSame([false, true], [$previous->refresh()->is_default, $chosen->refresh()->is_default]);
-        $this->assertEquals(FakeShareGateway::settings(), $chosen->settings);
+        $this->assertSame([false, true], [$previous->refresh()->is_default, $selected->refresh()->is_default]);
+        $this->assertEquals(FakeShareGateway::settings(), $selected->settings);
         $this->assertSame(2, ShareAudit::query()->where('type', ShareAuditType::GatewayChanged->value)->count());
     }
 
@@ -56,11 +56,11 @@ final class MakeShareGatewayDefaultTest extends SharingTestCase
         $this->makeDefault($previous->id);
         $origin = FakeShareGateway::PUBLIC_ORIGIN;
         $unready = new GatewayConfigurationPin(UnconfiguredShareGateway::KEY, '1.0.0', 'fake.test', $origin, 8100, []);
-        $chosen = $this->journal->gatewayRevision($unready);
+        $selected = $this->journal->gatewayRevision($unready);
 
-        $this->assertThrows(fn () => $this->makeDefault($chosen->id), GatewayNotSetUp::class);
+        $this->assertThrows(fn () => $this->makeDefault($selected->id), GatewayNotSetUp::class);
 
-        $this->assertSame([true, false], [$previous->refresh()->is_default, $chosen->refresh()->is_default]);
+        $this->assertSame([true, false], [$previous->refresh()->is_default, $selected->refresh()->is_default]);
     }
 
     private function makeDefault(string $configurationId): void

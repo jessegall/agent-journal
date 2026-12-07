@@ -30,8 +30,8 @@ final class NextStartChoice extends Dto
         public readonly string $model,
     ) {}
 
-    public function account(): ChosenAccount
+    public function account(): SelectedAccount
     {
-        return new ChosenAccount($this->accountId, $this->accountRevision);
+        return new SelectedAccount($this->accountId, $this->accountRevision);
     }
 }

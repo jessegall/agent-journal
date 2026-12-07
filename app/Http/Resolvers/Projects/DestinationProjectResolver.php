@@ -26,10 +26,10 @@ abstract class DestinationProjectResolver extends AbstractResolver
      *
      * @return Option<string>
      */
-    abstract protected function chosenProject(): Option;
+    abstract protected function selectedProject(): Option;
 
     protected function resolveValue(): string
     {
-        return $this->destination->projectFor($this->chosenProject());
+        return $this->destination->projectFor($this->selectedProject());
     }
 }

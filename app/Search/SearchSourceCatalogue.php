@@ -105,17 +105,17 @@ final readonly class SearchSourceCatalogue implements SearchSourceCatalogueContr
     /**
      * Resolves what the caller typed as a scope: an exact key first, else the whole trimmed label in folded form.
      */
-    public function resolve(SearchReader $reader, string $chosen): ScopeResolution
+    public function resolve(SearchReader $reader, string $selected): ScopeResolution
     {
         $eligible = $this->eligible($reader);
 
         foreach ($eligible as $source) {
-            if ($source->qualifiedKey === $chosen) {
+            if ($source->qualifiedKey === $selected) {
                 return ScopeResolution::resolved($source);
             }
         }
 
-        $withLabel = array_filter($eligible, fn (DeclaredSearchable $source) => $source->hasLabel($chosen));
+        $withLabel = array_filter($eligible, fn (DeclaredSearchable $source) => $source->hasLabel($selected));
         $labelled = array_values($withLabel);
 
         if (count($labelled) === 1) {

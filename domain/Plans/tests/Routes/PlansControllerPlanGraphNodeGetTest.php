@@ -20,7 +20,7 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'plans.plan-graph-node')]
 final class PlansControllerPlanGraphNodeGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_the_task_the_address_names_is_chosen_in_the_graph(): void
+    public function test_the_task_the_address_names_is_selected_in_the_graph(): void
     {
         $journal = $this->journal->owner()->installProfiles();
         $plan = $journal->fixtures(PlanFixtureBuilder::class)->createPlan('Release');

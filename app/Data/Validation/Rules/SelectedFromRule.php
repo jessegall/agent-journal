@@ -11,7 +11,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 /**
  * Fails a value that is not the named field of one item of the sibling list.
  */
-final class ChosenFromRule implements DataAwareRule, ValidationRule
+final class SelectedFromRule implements DataAwareRule, ValidationRule
 {
     /**
      * @var array<array-key, mixed>

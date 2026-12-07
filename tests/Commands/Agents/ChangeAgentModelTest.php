@@ -55,7 +55,7 @@ final class ChangeAgentModelTest extends TestCase
         $this->journal->asOwner(new ChangeAgentModelCommand($session->agent_id, Str::lower((string) Str::ulid()), 'opus'));
     }
 
-    public function test_a_terminal_chat_keeps_the_model_chosen_in_its_terminal(): void
+    public function test_a_terminal_chat_keeps_the_model_selected_in_its_terminal(): void
     {
         $session = $this->journal->idleAgent('Chat')->startSession('Chat', 'Chat', 'terminal-claude')->sessionOf('Chat');
         $this->expectException(TerminalDriverFixed::class);

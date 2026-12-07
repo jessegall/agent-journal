@@ -61,7 +61,7 @@ final class WatchedProcessServiceTest extends TestCase
         $this->assertSame(LifecycleStatus::Stopped, $run->segments()->sole()->lifecycle);
     }
 
-    public function test_a_supervisor_with_no_project_chosen_claims_its_run_of_a_project(): void
+    public function test_a_supervisor_with_no_project_selected_claims_its_run_of_a_project(): void
     {
         $runId = $this->journal->runOfOutput($this->number)->id;
         $this->journal->stopOutputAt($this->number, ProcessRunConsumed::class, 'owner-stop');

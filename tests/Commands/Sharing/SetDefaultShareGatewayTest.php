@@ -32,13 +32,13 @@ final class SetDefaultShareGatewayTest extends SharingTestCase
     public function test_the_default_moves_and_setting_it_again_changes_nothing(): void
     {
         $previous = $this->journal->gatewayRevision(FakeShareGateway::settings());
-        $chosen = $this->journal->gatewayRevision(FakeShareGateway::settings());
+        $selected = $this->journal->gatewayRevision(FakeShareGateway::settings());
 
         $this->setDefault($previous->id);
-        $this->setDefault($chosen->id);
-        $this->setDefault($chosen->id);
+        $this->setDefault($selected->id);
+        $this->setDefault($selected->id);
 
-        $this->assertSame([false, true], [$previous->refresh()->is_default, $chosen->refresh()->is_default]);
+        $this->assertSame([false, true], [$previous->refresh()->is_default, $selected->refresh()->is_default]);
         $this->assertSame(1, ShareGatewayConfiguration::query()->where('is_default', true)->count());
     }
 

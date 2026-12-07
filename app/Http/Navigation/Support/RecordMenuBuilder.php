@@ -84,8 +84,8 @@ final readonly class RecordMenuBuilder implements RecordMenusContract
         $grouped = [];
 
         foreach ($this->declarations->menuItems($menu->key) as $item) {
-            foreach ($this->chosen($menu, $item, $record) as $chosen) {
-                $grouped[$item->menuItem->group][] = $chosen;
+            foreach ($this->selected($menu, $item, $record) as $selected) {
+                $grouped[$item->menuItem->group][] = $selected;
             }
         }
 
@@ -113,9 +113,9 @@ final readonly class RecordMenuBuilder implements RecordMenusContract
     /**
      * The item with its choice, when the viewer may see it and its owner chose to show it on the record.
      *
-     * @return list<ChosenMenuItem>
+     * @return list<SelectedMenuItem>
      */
-    private function chosen(RegisteredMenu $menu, RegisteredMenuItem $item, MenuRecord|null $record): array
+    private function selected(RegisteredMenu $menu, RegisteredMenuItem $item, MenuRecord|null $record): array
     {
         if (! $this->isVisible($menu, $item)) {
             return [];
@@ -127,7 +127,7 @@ final readonly class RecordMenuBuilder implements RecordMenusContract
             return [];
         }
 
-        return [new ChosenMenuItem($item, $choice)];
+        return [new SelectedMenuItem($item, $choice)];
     }
 
     /**
@@ -168,12 +168,12 @@ final readonly class RecordMenuBuilder implements RecordMenusContract
     }
 
     /**
-     * @param  list<ChosenMenuItem>  $items
+     * @param  list<SelectedMenuItem>  $items
      * @param  array<string, string>  $routeValues
      */
     private function groupData(int|string $group, array $items, array $routeValues): LayoutMenuGroupData
     {
-        $itemData = array_map(fn (ChosenMenuItem $item) => $this->itemData($item, $routeValues), $items);
+        $itemData = array_map(fn (SelectedMenuItem $item) => $this->itemData($item, $routeValues), $items);
 
         return LayoutMenuGroupData::from(['key' => (string) $group, 'items' => $itemData]);
     }
@@ -181,12 +181,12 @@ final readonly class RecordMenuBuilder implements RecordMenusContract
     /**
      * The items of one group by their position, then their key.
      *
-     * @param  list<ChosenMenuItem>  $items
-     * @return list<ChosenMenuItem>
+     * @param  list<SelectedMenuItem>  $items
+     * @return list<SelectedMenuItem>
      */
     private static function inOrder(array $items): array
     {
-        usort($items, fn (ChosenMenuItem $one, ChosenMenuItem $other) => $one->order() <=> $other->order());
+        usort($items, fn (SelectedMenuItem $one, SelectedMenuItem $other) => $one->order() <=> $other->order());
 
         return $items;
     }
@@ -194,15 +194,15 @@ final readonly class RecordMenuBuilder implements RecordMenusContract
     /**
      * @param  array<string, string>  $routeValues
      */
-    private function itemData(ChosenMenuItem $chosen, array $routeValues): LayoutMenuItemData
+    private function itemData(SelectedMenuItem $selected, array $routeValues): LayoutMenuItemData
     {
-        $choice = $chosen->choice;
+        $choice = $selected->choice;
 
         return LayoutMenuItemData::from([
-            'key' => $chosen->key(),
-            'label' => $chosen->label(),
+            'key' => $selected->key(),
+            'label' => $selected->label(),
             'operation' => $this->operationOf($choice, $routeValues),
-            'icon' => $chosen->icon(),
+            'icon' => $selected->icon(),
             'disabledReason' => $choice->disabledReason,
             'confirmation' => $choice->confirmation,
         ]);

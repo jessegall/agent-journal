@@ -15,7 +15,7 @@ import { useChatSplit } from "../../composables/useChatSplit";
 import { provideChatReload } from "../../composables/useChatReload";
 import { provideChatScrollScopes } from "../../composables/useChatScrollScopes";
 import ChatSection from "./ChatSection.vue";
-import ChosenAgent from "./ChosenAgent.vue";
+import SelectedAgent from "./SelectedAgent.vue";
 
 /**
  * One chat as its own page: the chat tabs in the bar on top, each a link to its chat's page, and the shown chat below;
@@ -68,7 +68,7 @@ function closePanel(): void {
     <div class="flex h-full min-h-0 flex-col" data-chat-page>
         <ToolbarRegion label="Chats" data-chat-bar>
             <div class="flex h-full min-w-0 flex-1 items-center overflow-hidden">
-                <ChosenAgent
+                <SelectedAgent
                     :selected-agents="chat.selectedAgents"
                     :selected-agent-id="chat.selectedAgentId"
                 />

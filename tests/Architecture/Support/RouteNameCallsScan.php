@@ -31,7 +31,7 @@ final readonly class RouteNameCallsScan implements FileScan
 {
     public function key(): string
     {
-        return 'route-name-calls-2';
+        return 'route-name-calls-3';
     }
 
     public function resultsIn(ParsedFile $file): array

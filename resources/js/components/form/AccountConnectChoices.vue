@@ -61,12 +61,12 @@ const options = computed(() => [
     }] : []),
 ]);
 
-async function choose(chosen: Way | null): Promise<void> {
-    way.value = chosen;
+async function choose(selected: Way | null): Promise<void> {
+    way.value = selected;
     notice.value = null;
 
-    if (chosen === "cli") await issueLine();
-    if (chosen === "local-cli" && props.localCliAddress) {
+    if (selected === "cli") await issueLine();
+    if (selected === "local-cli" && props.localCliAddress) {
         local.post(props.localCliAddress, { preserveScroll: true, onError: () => {
             notice.value = "The journal could not connect this machine’s login.";
             goBack();

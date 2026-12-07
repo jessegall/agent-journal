@@ -52,7 +52,7 @@ watch([choice.accounts, addedAccountId], ([accounts, accountId]) => {
     }
 });
 watch(profileKey, () => {
-    const account = choice.chosenAccount.value;
+    const account = choice.selectedAccount.value;
     if (account !== undefined) choice.chooseAccount(account);
 });
 const title = ref("");
@@ -94,10 +94,10 @@ function refuse(reason: string): void {
  * is not, so New chat opens on the new defaults.
  */
 function changeDefaults(): void {
-    const chosen = choice.choice();
+    const selected = choice.choice();
 
-    if (chosen !== null && !choice.isDefault.value) {
-        keepNewChatDraft(viewerId, chosen);
+    if (selected !== null && !choice.isDefault.value) {
+        keepNewChatDraft(viewerId, selected);
     }
 
     router.visit(accountsPage.url({ query: { back: newChat.url() } }));
@@ -110,9 +110,9 @@ function start(): void {
         return;
     }
 
-    const chosen = choice.choice();
+    const selected = choice.choice();
 
-    if (chosen === null || notReady.value !== null || isStarting.value) {
+    if (selected === null || notReady.value !== null || isStarting.value) {
         return;
     }
 
@@ -122,10 +122,10 @@ function start(): void {
         {
             title: title.value.trim() || null,
             profileKey: profileKey.value,
-            driver: chosen.family,
-            accountId: chosen.accountId,
-            model: chosen.model,
-            effort: chosen.effort,
+            driver: selected.family,
+            accountId: selected.accountId,
+            model: selected.model,
+            effort: selected.effort,
             ...projects.body.value,
         },
         newRequestId(),

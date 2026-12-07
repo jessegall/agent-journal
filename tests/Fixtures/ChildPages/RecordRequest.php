@@ -6,10 +6,10 @@ namespace Tests\Fixtures\ChildPages;
 
 final class RecordRequest
 {
-    use ReadsChosenTab;
+    use ReadsSelectedTab;
 
     public function showsHistory(): bool
     {
-        return $this->chosenTab() === 'history';
+        return $this->selectedTab() === 'history';
     }
 }

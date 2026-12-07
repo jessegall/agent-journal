@@ -38,7 +38,7 @@ final readonly class SelectProject
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $this->chosenOf($request)->forAll($this->selectChosen(...));
+        $this->selectedOf($request)->forAll($this->selectSelected(...));
 
         return $next($request);
     }
@@ -48,7 +48,7 @@ final readonly class SelectProject
      *
      * @return Option<string>
      */
-    private function chosenOf(Request $request): Option
+    private function selectedOf(Request $request): Option
     {
         return Option::fromValue($request->headers->get(self::HEADER));
     }
@@ -67,7 +67,7 @@ final readonly class SelectProject
         }
     }
 
-    private function selectChosen(string $projectId): void
+    private function selectSelected(string $projectId): void
     {
         $this->assertChoosable($projectId);
         $this->selections->select(ProjectSelection::of($projectId));

@@ -28,7 +28,7 @@ final class CurrentProject implements CurrentProjectContract
      *
      * @var Option<ProjectSelection>
      */
-    private Option $chosen;
+    private Option $selected;
 
     /**
      * The selection the journal holds while it works for one stack target or walks a share.
@@ -49,7 +49,7 @@ final class CurrentProject implements CurrentProjectContract
         private readonly AgentProjects $agents,
         private readonly OwnerAuthorizerProvider $owners,
     ) {
-        $this->chosen = None::create();
+        $this->selected = None::create();
         $this->pinned = None::create();
     }
 
@@ -74,7 +74,7 @@ final class CurrentProject implements CurrentProjectContract
         }
 
         if ($this->owners->isOwner($actor)) {
-            return $this->chosen->getOrElse(ProjectSelection::all());
+            return $this->selected->getOrElse(ProjectSelection::all());
         }
 
         return ProjectSelection::none();
@@ -85,7 +85,7 @@ final class CurrentProject implements CurrentProjectContract
      */
     public function select(ProjectSelection $selection): void
     {
-        $this->chosen = new Some($selection);
+        $this->selected = new Some($selection);
     }
 
     /**

@@ -7,7 +7,7 @@ import { visibleChatReads } from "../../composables/chatReadReceipts";
 import { arrivalAnnouncement } from "../../composables/arrivalAnnouncement";
 import { useChatTimeline } from "../../composables/useChatTimeline";
 import { openedRecordOf, recordKey } from "../../recordPanel";
-import { useChosenAgent, useOpenSessionDialog } from "../../composables/useChosenAgent";
+import { useSelectedAgent, useOpenSessionDialog } from "../../composables/useSelectedAgent";
 import { useConversationIntents } from "../../composables/useConversationIntents";
 import { panelContentOf } from "@shared/panelContents";
 import { useChatSplit } from "../../composables/useChatSplit";
@@ -52,7 +52,7 @@ const conversation = computed(() => props.chat.conversation);
  * agent in it. Each agent keeps its own controls, keyed by its id and session generation; a chat with no agent has
  * none.
  */
-const chosenAgentId = ref<string | null>(null);
+const selectedAgentId = ref<string | null>(null);
 const agentIdsInChat = computed(() =>
     (conversation.value?.participants ?? [])
         .filter((member) => member.actor.startsWith("agent:"))
@@ -64,17 +64,17 @@ const removal = computed(() =>
         ? { inboxId: conversation.value.inboxId, agentIds: agentIdsInChat.value }
         : null,
 );
-const chosenStore = computed(() => {
+const selectedStore = computed(() => {
     const userId = viewer.value.id;
 
     return conversation.value === undefined || userId === undefined
         ? undefined
-        : useChosenAgent(userId, conversation.value.inboxId);
+        : useSelectedAgent(userId, conversation.value.inboxId);
 });
 
 // Each chat shows the agent last chosen there in this tab; one removed from the chat is forgotten and drops its controls.
 watch(
-    [chosenStore, agentIdsInChat],
+    [selectedStore, agentIdsInChat],
     ([store, ids]) => {
         const kept = store?.read() ?? null;
 
@@ -82,7 +82,7 @@ watch(
             store?.forget();
         }
 
-        chosenAgentId.value = kept !== null && ids.includes(kept) ? kept : null;
+        selectedAgentId.value = kept !== null && ids.includes(kept) ? kept : null;
     },
     { immediate: true },
 );
@@ -90,8 +90,8 @@ watch(
 const selected = computed(() => {
     const ids = agentIdsInChat.value;
     const wanted =
-        chosenAgentId.value !== null && ids.includes(chosenAgentId.value)
-            ? chosenAgentId.value
+        selectedAgentId.value !== null && ids.includes(selectedAgentId.value)
+            ? selectedAgentId.value
             : (conversation.value?.agentId ?? ids[0]);
 
     return props.chat.selectedAgents.find((agent) => agent.id === wanted);
@@ -253,13 +253,13 @@ function slideFrom(element: HTMLElement, previousTop: number): void {
 /**
  * The record a chat mark opens in its dialog: the one the user clicked, following its newest card.
  */
-const chosenRecord = ref<string | null>(null);
+const selectedRecord = ref<string | null>(null);
 const panelCards = computed(() =>
     timeline.entries.value.flatMap((entry) => (entry.event === undefined ? [] : [entry.event])),
 );
-const openedRecord = computed(() => openedRecordOf(panelCards.value, chosenRecord.value));
+const openedRecord = computed(() => openedRecordOf(panelCards.value, selectedRecord.value));
 const openedEntry = computed(
-    () => timeline.entries.value.findLast((entry) => entry.event !== undefined && recordKey(entry.event) === chosenRecord.value) ?? null,
+    () => timeline.entries.value.findLast((entry) => entry.event !== undefined && recordKey(entry.event) === selectedRecord.value) ?? null,
 );
 
 const split = useChatSplit();
@@ -275,11 +275,11 @@ function openRecord(card: DockCardEnvelope): void {
         return;
     }
 
-    chosenRecord.value = recordKey(card);
+    selectedRecord.value = recordKey(card);
 }
 
 function closeRecord(): void {
-    chosenRecord.value = null;
+    selectedRecord.value = null;
 }
 
 // A read that returned the user's own sends settles them.

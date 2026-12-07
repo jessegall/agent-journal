@@ -14,8 +14,8 @@ enum StartUnavailableReason: string
     case NoAccount = 'no-account';
     case NeedsSignIn = 'needs-sign-in';
     case Maintenance = 'maintenance';
-    case ChosenAccountMissing = 'chosen-account-missing';
-    case ChosenAccountChanged = 'chosen-account-changed';
+    case SelectedAccountMissing = 'chosen-account-missing';
+    case SelectedAccountChanged = 'chosen-account-changed';
 
     public function sentence(): string
     {
@@ -23,8 +23,8 @@ enum StartUnavailableReason: string
             self::NoAccount => 'no default account is chosen for it; choose one in Accounts',
             self::NeedsSignIn => 'its account needs to sign in again',
             self::Maintenance => 'its account is being signed in again or removed',
-            self::ChosenAccountMissing => 'the chosen account is not one you can start it with',
-            self::ChosenAccountChanged => 'the chosen account changed since you reviewed it; review it again',
+            self::SelectedAccountMissing => 'the chosen account is not one you can start it with',
+            self::SelectedAccountChanged => 'the chosen account changed since you reviewed it; review it again',
         };
     }
 
@@ -37,8 +37,8 @@ enum StartUnavailableReason: string
             self::NoAccount => 'No account is chosen for this driver.',
             self::NeedsSignIn => 'This account needs to sign in again.',
             self::Maintenance => 'This account is being signed in again or removed.',
-            self::ChosenAccountMissing => 'The chosen account is unavailable.',
-            self::ChosenAccountChanged => 'The chosen account changed since you reviewed it.',
+            self::SelectedAccountMissing => 'The chosen account is unavailable.',
+            self::SelectedAccountChanged => 'The chosen account changed since you reviewed it.',
         };
     }
 
@@ -48,11 +48,11 @@ enum StartUnavailableReason: string
             self::NoAccount => StartRemedy::forEveryone(StartRemedyType::ChooseAccount, 'Choose an account'),
             self::NeedsSignIn => StartRemedy::forEveryone(StartRemedyType::ChooseAccount, 'Sign in'),
             self::Maintenance => StartRemedy::forEveryone(StartRemedyType::RetryStart, 'Retry start when eligible'),
-            self::ChosenAccountMissing => StartRemedy::forEveryone(
+            self::SelectedAccountMissing => StartRemedy::forEveryone(
                 StartRemedyType::ChooseAccount,
                 'Choose another account',
             ),
-            self::ChosenAccountChanged => StartRemedy::forEveryone(
+            self::SelectedAccountChanged => StartRemedy::forEveryone(
                 StartRemedyType::ChooseAccount,
                 'Review the account',
             ),

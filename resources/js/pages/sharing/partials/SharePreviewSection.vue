@@ -28,8 +28,8 @@ const form = useForm({
 /**
  * Puts a linked record in the share or takes it out.
  */
-function choose(id: string, isChosen: boolean): void {
-    form.selected = withChoice(form.selected, id, isChosen);
+function choose(id: string, isSelected: boolean): void {
+    form.selected = withChoice(form.selected, id, isSelected);
 }
 
 function save(): void {

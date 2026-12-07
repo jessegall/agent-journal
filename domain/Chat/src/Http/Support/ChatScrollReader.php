@@ -249,7 +249,7 @@ final readonly class ChatScrollReader
     /** @return list<TerminalScrollScopeData> */
     private function terminalScopes(ChatScrollSubject|null $subject): array
     {
-        if ($subject === null && ($this->chat->chosenInbox()->isDefined() || is_string($this->script->route('profile')))) {
+        if ($subject === null && ($this->chat->selectedInbox()->isDefined() || is_string($this->script->route('profile')))) {
             return [];
         }
 
@@ -267,7 +267,7 @@ final readonly class ChatScrollReader
             return $this->editorSubject();
         }
 
-        $inbox = $this->chat->chosenInbox();
+        $inbox = $this->chat->selectedInbox();
 
         if ($inbox->isEmpty()) {
             return null;

@@ -9,7 +9,7 @@ vi.mock("@inertiajs/vue3", () => ({
 }));
 vi.mock("./partials/ChatTabs.vue", () => ({ default: { name: "ChatTabs", template: "<div data-chat-tabs />" } }));
 
-const { default: ChosenAgent } = await import("./ChosenAgent.vue");
+const { default: SelectedAgent } = await import("./SelectedAgent.vue");
 
 function chatWith(agent: Partial<AgentOptionData>): ChatData {
     return {
@@ -25,9 +25,9 @@ function chatWith(agent: Partial<AgentOptionData>): ChatData {
     } as unknown as ChatData;
 }
 
-describe("ChosenAgent", () => {
+describe("SelectedAgent", () => {
     it("is the chat bar's tabs alone: no agent picker, status or session actions of its own", () => {
-        const bar = mount(ChosenAgent, { props: chatWith({}) });
+        const bar = mount(SelectedAgent, { props: chatWith({}) });
 
         expect(bar.find("[data-chat-tabs]").exists()).toBe(true);
         expect(bar.find("[data-chat-list-trigger]").exists()).toBe(false);

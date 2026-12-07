@@ -125,14 +125,14 @@ const PASS_LIMIT = 8;
 const LINE_LIMIT = 120;
 
 $isApplying = in_array('--apply', $argv, true);
-$chosenNames = chosenNamesIn($argv);
+$selectedNames = selectedNamesIn($argv);
 $paths = array_values(array_filter(array_slice($argv, 1), fn (string $argument) => ! str_starts_with($argument, '--')));
 $moved = 0;
 $listed = [];
 
 foreach (phpFilesIn($paths) as $file) {
     for ($pass = 0; $pass < PASS_LIMIT; $pass++) {
-        [$changed, $skipped, $count] = hoistIn($file, (string) file_get_contents($file), $chosenNames);
+        [$changed, $skipped, $count] = hoistIn($file, (string) file_get_contents($file), $selectedNames);
         $listed[$file] = $skipped;
         $moved += $count;
 
@@ -159,7 +159,7 @@ echo ($isApplying ? 'moved ' : 'would move ')."{$moved} arguments; {$listedCount
  * @param  list<string>  $arguments
  * @return array<string, string>
  */
-function chosenNamesIn(array $arguments): array
+function selectedNamesIn(array $arguments): array
 {
     $option = array_values(array_filter($arguments, fn (string $argument) => str_starts_with($argument, '--names=')));
 
@@ -214,9 +214,9 @@ function phpFilesIn(array $paths): array
  * @return array{string, list<string>, int}
  */
 /**
- * @param  array<string, string>  $chosenNames
+ * @param  array<string, string>  $selectedNames
  */
-function hoistIn(string $file, string $code, array $chosenNames = []): array
+function hoistIn(string $file, string $code, array $selectedNames = []): array
 {
     $statements = ParsedFile::fromCode($file, $code)->statements;
 
@@ -245,7 +245,7 @@ function hoistIn(string $file, string $code, array $chosenNames = []): array
         $names = $reason === null ? namesFor([
             ...$previous,
             $argument,
-        ], $function, $taken, chosenFor($file, $chosenNames)) : null;
+        ], $function, $taken, selectedFor($file, $selectedNames)) : null;
 
         if ($reason !== null || $names === null) {
             $call = $argument->getAttribute('parent');
@@ -472,22 +472,22 @@ function isPure(Node $node): bool
 /**
  * The names chosen by hand for the file, by line.
  *
- * @param  array<string, string>  $chosenNames
+ * @param  array<string, string>  $selectedNames
  * @return array<int, string>
  */
-function chosenFor(string $file, array $chosenNames): array
+function selectedFor(string $file, array $selectedNames): array
 {
-    $chosen = [];
+    $selected = [];
 
-    foreach ($chosenNames as $location => $name) {
+    foreach ($selectedNames as $location => $name) {
         [$path, $line] = explode(':', $location) + [1 => '0'];
 
         if (str_ends_with($file, $path)) {
-            $chosen[(int) $line] = $name;
+            $selected[(int) $line] = $name;
         }
     }
 
-    return $chosen;
+    return $selected;
 }
 
 /**
@@ -495,16 +495,16 @@ function chosenFor(string $file, array $chosenNames): array
  *
  * @param  list<Arg>  $arguments
  * @param  array<int, array<string, true>>  $taken
- * @param  array<int, string>  $chosen  a name chosen by hand for the argument on each line
+ * @param  array<int, string>  $selected  a name chosen by hand for the argument on each line
  * @return list<string>|null
  */
-function namesFor(array $arguments, FunctionLike $function, array $taken, array $chosen = []): array|null
+function namesFor(array $arguments, FunctionLike $function, array $taken, array $selected = []): array|null
 {
     $names = [];
 
     foreach ($arguments as $argument) {
         $call = $argument->getAttribute('parent');
-        $name = $chosen[$argument->getStartLine()] ?? ($call instanceof CallLike ? nameFor($argument, $call, $function, $taken) : null);
+        $name = $selected[$argument->getStartLine()] ?? ($call instanceof CallLike ? nameFor($argument, $call, $function, $taken) : null);
 
         if ($name === null) {
             return null;

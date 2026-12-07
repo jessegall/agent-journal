@@ -38,7 +38,7 @@ final class DockAddTool extends JournalWriteTool
 
     protected function command(ToolArgumentSet $arguments): DockSourceCommand
     {
-        $chat = $this->requests->chosenInbox($arguments->optionalString('chat'))->id;
+        $chat = $this->requests->selectedInbox($arguments->optionalString('chat'))->id;
         $type = $arguments->text('type');
         $id = $arguments->text('id');
 

@@ -19,12 +19,12 @@ use PhpParser\NodeFinder;
 $isApplying = in_array('--apply', $argv, true);
 $listFile = (string) (array_values(array_filter(array_slice($argv, 1), fn (string $argument) => ! str_starts_with($argument, '--')))[0] ?? '');
 $locations = locationsIn($listFile);
-$chosenNames = chosenNamesIn($argv);
+$selectedNames = selectedNamesIn($argv);
 $sites = [];
 $listed = [];
 
 foreach ($locations as $file => $lines) {
-    [$found, $skipped] = sitesIn($file, $lines, $chosenNames);
+    [$found, $skipped] = sitesIn($file, $lines, $selectedNames);
     array_push($sites, ...$found);
     array_push($listed, ...$skipped);
 }
@@ -54,10 +54,10 @@ $isApplying ? ' files' : ' files (dry run)', '; ', count($listed), " listed to f
  * The ternaries on the lines that can become a method: their name, variables and where they stand.
  *
  * @param  list<int>  $lines
- * @param  array<string, string>  $chosenNames
+ * @param  array<string, string>  $selectedNames
  * @return array{list<array<string, mixed>>, list<string>}
  */
-function sitesIn(string $file, array $lines, array $chosenNames): array
+function sitesIn(string $file, array $lines, array $selectedNames): array
 {
     $code = (string) file_get_contents(ROOT.'/'.$file);
     $finder = new NodeFinder();
@@ -70,7 +70,7 @@ function sitesIn(string $file, array $lines, array $chosenNames): array
         }
 
         $location = "{$file}:{$ternary->getStartLine()}";
-        $name = $chosenNames[$location] ?? nameOf($ternary);
+        $name = $selectedNames[$location] ?? nameOf($ternary);
         $statement = statementOf($ternary);
         $class = classOf($ternary);
         $method = enclosingMethodOf($ternary);

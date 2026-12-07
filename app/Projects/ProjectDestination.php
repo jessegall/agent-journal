@@ -7,7 +7,7 @@ namespace App\Projects;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Contracts\ProjectDestination as ProjectDestinationContract;
 use App\Projects\Dtos\ProjectOwner;
-use App\Projects\Exceptions\ProjectNotChosen;
+use App\Projects\Exceptions\ProjectNotSelected;
 use PhpOption\None;
 use PhpOption\Option;
 
@@ -18,15 +18,15 @@ final readonly class ProjectDestination implements ProjectDestinationContract
 {
     public function __construct(private CurrentProject $projects) {}
 
-    public function projectFor(Option $chosen): string
+    public function projectFor(Option $selected): string
     {
         $selection = $this->projects->selection();
 
         if ($selection->isForUnassignedAgent()) {
-            throw ProjectNotChosen::forAgentWithoutProject();
+            throw ProjectNotSelected::forAgentWithoutProject();
         }
 
-        return $chosen->getOrCall($selection->projectId(...));
+        return $selected->getOrCall($selection->projectId(...));
     }
 
     public function selectedProject(): string
@@ -34,10 +34,10 @@ final readonly class ProjectDestination implements ProjectDestinationContract
         return $this->projectFor(None::create());
     }
 
-    public function ownerFor(Option $chosen): ProjectOwner
+    public function ownerFor(Option $selected): ProjectOwner
     {
-        if ($chosen->isDefined()) {
-            return ProjectOwner::fromKey($chosen->get());
+        if ($selected->isDefined()) {
+            return ProjectOwner::fromKey($selected->get());
         }
 
         $selection = $this->projects->selection();

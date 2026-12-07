@@ -31,26 +31,26 @@ final readonly class GatewayConfigurationScope implements RefusingSourcedScope
 
     public function restrict(JournalBuilder $query, ResolverContext $context): void
     {
-        $chosen = $this->sourceValue($context, 'string');
+        $selected = $this->sourceValue($context, 'string');
 
-        if ($chosen->isEmpty()) {
+        if ($selected->isEmpty()) {
             $query->scopes(['enabled', 'markedDefault']);
 
             return;
         }
 
-        $query->scopes(['enabled'])->whereKey($chosen->get());
+        $query->scopes(['enabled'])->whereKey($selected->get());
     }
 
     public function missing(ResolverContext $context): Exception
     {
-        $chosen = $this->sourceValue($context, 'string');
+        $selected = $this->sourceValue($context, 'string');
 
-        return $chosen->map(ShareGatewayUnavailable::forConfiguration(...))->getOrCall(ShareGatewayUnavailable::noDefault(...));
+        return $selected->map(ShareGatewayUnavailable::forConfiguration(...))->getOrCall(ShareGatewayUnavailable::noDefault(...));
     }
 
     protected static function conventionalPath(): string
     {
-        return 'chosenGatewayId';
+        return 'selectedGatewayId';
     }
 }

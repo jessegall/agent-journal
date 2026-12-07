@@ -2,7 +2,7 @@
 import type { AccountSummaryData, SignInMethodData } from "@generated/types/accounts";
 import Field from "@components/form/Field.vue";
 import { nextTick, onMounted, ref, useId } from "vue";
-import ChosenSignIn from "./ChosenSignIn.vue";
+import SelectedSignIn from "./SelectedSignIn.vue";
 import { useAccountNaming } from "../../accountNaming";
 
 /**
@@ -47,7 +47,7 @@ function saveOrSkip(): void {
 </script>
 
 <template>
-    <ChosenSignIn :driver="driver" :method="method" />
+    <SelectedSignIn :driver="driver" :method="method" />
     <form :id="formId" ref="form" class="flex flex-1 flex-col gap-3" @submit.prevent="saveOrSkip">
         <p class="text-field text-brand-text" data-mark="done">✓ {{ method.title }} works.</p>
         <div class="flex flex-col gap-1">

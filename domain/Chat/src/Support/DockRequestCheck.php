@@ -57,7 +57,7 @@ final readonly class DockRequestCheck
      *
      * @throws ChatUnavailable
      */
-    public function chosenInbox(string|null $chat): Inbox
+    public function selectedInbox(string|null $chat): Inbox
     {
         if ($chat !== null) {
             return $this->attachedChat($chat);

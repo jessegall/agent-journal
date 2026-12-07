@@ -44,7 +44,7 @@ final class ChangeAgentEffortTest extends TestCase
         $this->journal->asOwner(new ChangeAgentEffortCommand($session->agent_id, $session->id, 'extreme'));
     }
 
-    public function test_a_terminal_chat_keeps_the_effort_chosen_in_its_terminal(): void
+    public function test_a_terminal_chat_keeps_the_effort_selected_in_its_terminal(): void
     {
         $session = $this->journal->idleAgent('Chat')->startSession('Chat', 'Chat', 'terminal-claude')->sessionOf('Chat');
         $this->expectException(TerminalDriverFixed::class);

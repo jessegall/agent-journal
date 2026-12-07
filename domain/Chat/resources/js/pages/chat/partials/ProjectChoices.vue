@@ -30,10 +30,10 @@ function modes(allowsWorktrees: boolean): readonly { value: Access; label: strin
 }
 
 const items = computed(() => {
-    const chosen = props.choices.chosen.value;
+    const selected = props.choices.chosen.value;
     const main = props.choices.body.value.mainProjectId;
     return props.projects.map((project) => {
-        const choice = chosen.find((each) => each.projectId === project.id);
+        const choice = selected.find((each) => each.projectId === project.id);
         const mode: Access = project.isReady && choice ? choice.mode : "off";
         return { project, mode, isMain: mode !== "off" && project.id === main };
     }).sort((first, second) =>

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\ChooseNextSessionOptions;
 
 use App\Agents\AgentCommand;
-use App\Agents\Dtos\ChosenAccount;
+use App\Agents\Dtos\SelectedAccount;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Drivers\DriverKey;
@@ -23,7 +23,7 @@ final readonly class ChooseNextSessionOptionsCommand extends AgentCommand
     public function __construct(
         public string $agentId,
         public DriverKey $driver,
-        public ChosenAccount $account,
+        public SelectedAccount $account,
         public string $model,
     ) {}
 }

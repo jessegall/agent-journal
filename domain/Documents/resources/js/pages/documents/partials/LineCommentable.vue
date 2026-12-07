@@ -73,11 +73,11 @@ async function step(line: number, direction: -1 | 1, extend: boolean): Promise<v
 }
 
 function comment(): void {
-    const chosen = range.value ?? { from: cursor.value, to: cursor.value };
+    const selected = range.value ?? { from: cursor.value, to: cursor.value };
 
-    range.value = chosen;
+    range.value = selected;
     isComposing.value = true;
-    emit("comment", chosen.from, chosen.to);
+    emit("comment", selected.from, selected.to);
 }
 
 function commentOnAll(): void {
@@ -96,14 +96,14 @@ function lineOf(node: Node | null): number | undefined {
 }
 
 function onTextSelected(): void {
-    const chosen = window.getSelection();
+    const selected = window.getSelection();
 
-    if (!chosen || chosen.isCollapsed) {
+    if (!selected || selected.isCollapsed) {
         return;
     }
 
-    const first = lineOf(chosen.anchorNode);
-    const last = lineOf(chosen.focusNode);
+    const first = lineOf(selected.anchorNode);
+    const last = lineOf(selected.focusNode);
 
     if (first !== undefined && last !== undefined) {
         anchor.value = first;

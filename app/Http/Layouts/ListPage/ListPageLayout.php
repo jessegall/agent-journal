@@ -283,7 +283,7 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
         $query = $this->query();
         $words = $this->searchWords();
         $provider = $this->searchProvider();
-        $filter = $this->chosenFilter();
+        $filter = $this->selectedFilter();
 
         if ($provider !== null && $words !== '') {
             $this->searchIn($query, $provider, $words);
@@ -324,15 +324,15 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
      */
     private function isUnnarrowed(): bool
     {
-        $chosen = $this->layoutRequest->string(self::FILTER_PARAMETER)->toString();
+        $selected = $this->layoutRequest->string(self::FILTER_PARAMETER)->toString();
 
-        return $this->searchWords() === '' && $chosen === '';
+        return $this->searchWords() === '' && $selected === '';
     }
 
     /**
      * @return (ListFilter&BackedEnum)|(ItemFilter<TItem>&BackedEnum)|null
      */
-    private function chosenFilter(): ListFilter|ItemFilter|null
+    private function selectedFilter(): ListFilter|ItemFilter|null
     {
         $type = $this->filterType();
 
@@ -340,9 +340,9 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
             return null;
         }
 
-        $chosen = $this->layoutRequest->string(self::FILTER_PARAMETER)->toString();
+        $selected = $this->layoutRequest->string(self::FILTER_PARAMETER)->toString();
 
-        return $type::tryFrom($chosen) ?? $type::cases()[0];
+        return $type::tryFrom($selected) ?? $type::cases()[0];
     }
 
     private function search(): ListPageSearchData|Optional
@@ -390,7 +390,7 @@ abstract class ListPageLayout extends PageObject implements ChildPageProvider
     {
         $href = $this->hrefWith([self::FILTER_PARAMETER => (string) $filter->value]);
 
-        return new PageLinkData($filter->label(), $href, $filter === $this->chosenFilter());
+        return new PageLinkData($filter->label(), $href, $filter === $this->selectedFilter());
     }
 
     /**

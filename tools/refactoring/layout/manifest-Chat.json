@@ -781,9 +781,9 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "92e9e89cbb46250ed83c322a7bb648b4a74efb6d",
-        "old_path": "domain/Chat/resources/js/composables/useChosenAgent.test.ts",
+        "old_path": "domain/Chat/resources/js/composables/useSelectedAgent.test.ts",
         "old_class": null,
-        "final_path": "domain/Chat/resources/js/composables/useChosenAgent.test.ts",
+        "final_path": "domain/Chat/resources/js/composables/useSelectedAgent.test.ts",
         "final_class": null,
         "status": "stay",
         "kind": "vue/ts",
@@ -800,9 +800,9 @@
     {
         "revision": "bdce732c50505d415f2bec306606553eb3acdbeb",
         "blob": "7eba9487891984714a9a84fc8069a706fa943dd3",
-        "old_path": "domain/Chat/resources/js/composables/useChosenAgent.ts",
+        "old_path": "domain/Chat/resources/js/composables/useSelectedAgent.ts",
         "old_class": null,
-        "final_path": "domain/Chat/resources/js/composables/useChosenAgent.ts",
+        "final_path": "domain/Chat/resources/js/composables/useSelectedAgent.ts",
         "final_class": null,
         "status": "stay",
         "kind": "vue/ts",

@@ -19,7 +19,7 @@ use Tests\Support\Seeding\TestJournal;
 #[TestsRoute('GET', 'accounts.account')]
 final class AccountsControllerAccountGetTest extends GuardedRouteEntryTestCase
 {
-    public function test_the_page_reads_the_chosen_account_beside_the_list(): void
+    public function test_the_page_reads_the_selected_account_beside_the_list(): void
     {
         $journal = $this->journal->owner()->account('Home');
         $work = $journal->createAccount('Work');

@@ -18,7 +18,7 @@ final class PropsReader
         return array_values(array_unique([...explode(',', $header), ...array_values($childProperties)]));
     }
 
-    public function chosen(bool $isChild): array
+    public function selected(bool $isChild): array
     {
         return $isChild ? $this->childProps() : $this->wholePage();
     }

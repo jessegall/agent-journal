@@ -12,7 +12,7 @@ use Spatie\LaravelData\Optional;
 /**
  * A menu item its owner chose to show on the record, with what it does there.
  */
-final readonly class ChosenMenuItem
+final readonly class SelectedMenuItem
 {
     public function __construct(public RegisteredMenuItem $item, public RecordMenuChoice $choice) {}
 

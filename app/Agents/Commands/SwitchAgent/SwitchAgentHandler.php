@@ -163,9 +163,9 @@ final readonly class SwitchAgentHandler implements CommandHandler
      * The running session is asked to stop, and what the agent switches to, with its effort, is remembered for when
      * it has.
      */
-    private function rememberSwitch(SessionOptions $chosen, AgentSession $session): void
+    private function rememberSwitch(SessionOptions $selected, AgentSession $session): void
     {
-        $options = $chosen->withEffort($session->effort);
+        $options = $selected->withEffort($session->effort);
         $switch = $session->switch;
 
         if ($switch === null) {

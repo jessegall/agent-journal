@@ -107,9 +107,9 @@ final readonly class CommentRepository implements CommentResolverContract
 
         $text = $this->text($record, $anchor, $target);
 
-        $chosen = $this->chosen($selection, $anchor);
+        $selected = $this->selected($selection, $anchor);
 
-        return new TextCommentLocation($card, $anchor, MarkdownText::body($text->text)->excerpt($chosen));
+        return new TextCommentLocation($card, $anchor, MarkdownText::body($text->text)->excerpt($selected));
     }
 
     /**
@@ -160,7 +160,7 @@ final readonly class CommentRepository implements CommentResolverContract
         return new TextCommentView($card, $details, $anchor);
     }
 
-    private function chosen(TextSelection $selection, TextAnchor $anchor): TextSelection
+    private function selected(TextSelection $selection, TextAnchor $anchor): TextSelection
     {
         if (! $selection->isOutlineOnly()) {
             return $selection;

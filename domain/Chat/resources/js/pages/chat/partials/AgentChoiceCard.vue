@@ -31,7 +31,7 @@ const anchor = computed<HTMLElement | null>(() => trigger.value?.$el ?? null);
 const list = useTemplateRef<InstanceType<typeof ListBox>>("list");
 
 const { driverLabel } = useAppContext();
-const entry = computed(() => props.choice.chosenAccount.value);
+const entry = computed(() => props.choice.selectedAccount.value);
 // The driver shown: the chosen account's.
 const driver = computed(() => entry.value?.driver);
 const settings = computed(() => `${props.choice.model.value ?? ""} · ${props.choice.effort.value ?? ""}`);
@@ -52,7 +52,7 @@ function optionId(account: StartAccount): string {
 
 
 // The list's option of what is chosen now: the account; none before a choice.
-const chosenOptionId = computed<string | null>(() => {
+const selectedOptionId = computed<string | null>(() => {
     return entry.value === undefined ? null : optionId(entry.value);
 });
 
@@ -61,7 +61,7 @@ async function open(): Promise<void> {
         return;
     }
 
-    activeId.value = chosenOptionId.value;
+    activeId.value = selectedOptionId.value;
     isOpen.value = true;
     await nextTick();
     choices.value?.focus();

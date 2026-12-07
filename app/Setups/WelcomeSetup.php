@@ -80,7 +80,7 @@ final readonly class WelcomeSetup
             'repository',
             RepositoryPage::class,
             ['back' => 'connect', 'cli' => 'local-command'],
-            [ChooseSetupRepositoryCommand::CHOSEN => 'projects-connected'],
+            [ChooseSetupRepositoryCommand::SELECTED => 'projects-connected'],
         )->atStage(2);
     }
 

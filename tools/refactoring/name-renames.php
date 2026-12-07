@@ -18,19 +18,19 @@ function renameNames(array $arguments): int
     $options = renameOptions($arguments);
     $files = projectFiles($options['paths']);
     $phpFiles = array_values(array_filter($files, fn (string $file) => str_ends_with($file, '.php')));
-    $chosen = array_filter(declaredNames($phpFiles), fn (DeclaredName $declared) => isChosen($declared, $options));
-    $frontendChosen = array_values(array_filter(
+    $selected = array_filter(declaredNames($phpFiles), fn (DeclaredName $declared) => isChosen($declared, $options));
+    $frontendSelected = array_values(array_filter(
         frontendNames($options['paths']),
         fn (DeclaredName $declared) => in_array(preg_replace('/:\d+$/', '', $declared->location), $files, true) && isChosen($declared, $options),
     ));
     $typeLines = [];
     $memberLines = [];
 
-    foreach ($frontendChosen as $declared) {
+    foreach ($frontendSelected as $declared) {
         echo 'frontend '.frontendRenameLine($declared, $options)."\n";
     }
 
-    foreach ($chosen as $declared) {
+    foreach ($selected as $declared) {
         $line = renameLine($declared, $options);
         $declared->owner !== '' && in_array($declared->declarationType, ['class', 'interface', 'trait', 'enum'], true)
             ? $typeLines[] = $line
@@ -45,7 +45,7 @@ function renameNames(array $arguments): int
 
     return max(
         applyRenames(array_values(array_unique($typeLines)), array_values(array_unique($memberLines))),
-        applyFrontendRenames($frontendChosen, $options),
+        applyFrontendRenames($frontendSelected, $options),
     );
 }
 

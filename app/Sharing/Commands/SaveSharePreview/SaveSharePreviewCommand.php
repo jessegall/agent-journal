@@ -40,7 +40,7 @@ final readonly class SaveSharePreviewCommand extends SharingCommand
      *
      * @return Option<string>
      */
-    public function chosenGatewayId(): Option
+    public function selectedGatewayId(): Option
     {
         return Option::fromValue($this->gatewayConfigurationId);
     }

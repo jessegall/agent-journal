@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Agents;
 
 use App\Agents\Commands\ChooseNextSessionOptions\ChooseNextSessionOptionsCommand;
-use App\Agents\Dtos\ChosenAccount;
+use App\Agents\Dtos\SelectedAccount;
 use App\Agents\Models\AgentStartChoice;
 use App\Drivers\DriverKey;
 use App\Resolvers\Agents\AgentResolver;
@@ -31,11 +31,11 @@ final class ChooseNextSessionOptionsTest extends TestCase
         $agentId = $this->journal->owner()->idleAgent('Main', 'agent')->agentCalled('Main')->id;
 
         $this->journal->asOwner(
-            new ChooseNextSessionOptionsCommand($agentId, DriverKey::fromString('claude-code-headless'), model: 'opus', account: new ChosenAccount(self::FIRST_ACCOUNT, 1)),
+            new ChooseNextSessionOptionsCommand($agentId, DriverKey::fromString('claude-code-headless'), model: 'opus', account: new SelectedAccount(self::FIRST_ACCOUNT, 1)),
         );
         $first = AgentResolver::one($agentId)->resolve()->startChoice;
         $this->journal->asOwner(
-            new ChooseNextSessionOptionsCommand($agentId, DriverKey::fromString('codex-headless'), model: 'gpt-6-luna', account: new ChosenAccount(self::LATER_ACCOUNT, 2)),
+            new ChooseNextSessionOptionsCommand($agentId, DriverKey::fromString('codex-headless'), model: 'gpt-6-luna', account: new SelectedAccount(self::LATER_ACCOUNT, 2)),
         );
         $later = AgentResolver::one($agentId)->resolve()->startChoice;
 
@@ -63,7 +63,7 @@ final class ChooseNextSessionOptionsTest extends TestCase
             $agentId,
             DriverKey::fromString('claude-code-headless'),
             model: 'opus',
-            account: new ChosenAccount(self::FIRST_ACCOUNT, 1),
+            account: new SelectedAccount(self::FIRST_ACCOUNT, 1),
         );
 
         $this->journal->asOwner($switch);

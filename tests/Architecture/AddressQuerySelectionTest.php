@@ -24,7 +24,7 @@ final class AddressQuerySelectionTest extends TestCase
         $this->assertSame(
             [
                 'domain/Notes/resources/js/NoteTab.vue:3',
-                'resources/js/composables/useChosenNote.ts:3',
+                'resources/js/composables/useSelectedNote.ts:3',
             ],
             new AddressQueryReadScan(base_path('tests/Fixtures/AddressQueryReads'))->findings(),
         );

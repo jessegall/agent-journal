@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Agents;
 
 use App\Agents\Commands\ChooseNextSessionOptions\ChooseNextSessionOptionsCommand;
-use App\Agents\Dtos\ChosenAccount;
+use App\Agents\Dtos\SelectedAccount;
 use App\Drivers\DriverKey;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -21,7 +21,7 @@ final class ChooseNextSessionOptionsControllerNextStartPostTest extends GuardedR
         $agent = $journal->owner()->createAgent('Main');
         $account = $journal->createAccount('Home', 'codex');
         $driver = DriverKey::fromString('codex');
-        $choice = new ChosenAccount($account->id, 1);
+        $choice = new SelectedAccount($account->id, 1);
 
         return RouteCall::as(Caller::User)
             ->parameters(['agent' => $agent->id])

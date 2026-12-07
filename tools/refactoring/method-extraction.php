@@ -24,7 +24,7 @@ const PHPSTAN = 'sh tools/container-run.sh app -- vendor/bin/phpstan analyse --m
  * @param  list<string>  $arguments
  * @return array<string, string>
  */
-function chosenNamesIn(array $arguments): array
+function selectedNamesIn(array $arguments): array
 {
     $option = array_values(array_filter($arguments, fn (string $argument) => str_starts_with($argument, '--names=')));
     $names = [];

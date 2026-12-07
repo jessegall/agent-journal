@@ -41,7 +41,7 @@ const coordinates = ref({ left: 0, top: 0, minWidth: 0 });
 const activeId = ref<string | null>(null);
 const words = ref("");
 const listId = `select-${useId()}`;
-const chosen = computed(() => props.options.find((option) => option.value === value.value));
+const selected = computed(() => props.options.find((option) => option.value === value.value));
 const isSearchable = computed(() => props.options.length > SEARCH_FROM);
 const shown = computed(() => {
     const query = words.value.trim().toLowerCase();
@@ -65,7 +65,7 @@ async function open(): Promise<void> {
     await nextTick();
     locationList();
     window.addEventListener("scroll", closeOnOutsideScroll, { capture: true });
-    activeId.value = chosen.value === undefined ? null : optionId(chosen.value);
+    activeId.value = selected.value === undefined ? null : optionId(selected.value);
 
     if (isSearchable.value) {
         search.value?.focus();
@@ -153,12 +153,12 @@ function passOrOpen(event: KeyboardEvent): void {
             @keydown.esc="shut"
             @keydown.tab="shut"
         >
-            <template v-if="chosen?.item">
-                <ResourceItem :item="chosen.item" is-one-line />
+            <template v-if="selected?.item">
+                <ResourceItem :item="selected.item" is-one-line />
             </template>
             <template v-else>
-                <span class="truncate" :class="{ 'text-text-4': chosen === undefined }">{{
-                    chosen?.label ?? placeholder
+                <span class="truncate" :class="{ 'text-text-4': selected === undefined }">{{
+                    selected?.label ?? placeholder
                 }}</span>
             </template>
             <Icon name="caret" :size="14" class="shrink-0 text-text-3" />

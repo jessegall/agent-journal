@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Projects\Contracts;
 
 use App\Projects\Dtos\ProjectOwner;
-use App\Projects\Exceptions\ProjectNotChosen;
+use App\Projects\Exceptions\ProjectNotSelected;
 use PhpOption\Option;
 
 /**
@@ -16,16 +16,16 @@ interface ProjectDestination
     /**
      * The id of the project a create goes to.
      *
-     * @param  Option<string>  $chosen
+     * @param  Option<string>  $selected
      *
-     * @throws ProjectNotChosen when nothing was chosen and no single project is selected
+     * @throws ProjectNotSelected when nothing was chosen and no single project is selected
      */
-    public function projectFor(Option $chosen): string;
+    public function projectFor(Option $selected): string;
 
     /**
      * The id of the project a create goes to when its sender chose none: the one selected.
      *
-     * @throws ProjectNotChosen when no single project is selected
+     * @throws ProjectNotSelected when no single project is selected
      */
     public function selectedProject(): string;
 
@@ -33,9 +33,9 @@ interface ProjectDestination
      * The owner of a may-be-global create: the named or selected owner. With no choice an unassigned agent writes
      * Global.
      *
-     * @param  Option<string>  $chosen  a project id or GLOBAL
+     * @param  Option<string>  $selected  a project id or GLOBAL
      *
-     * @throws ProjectNotChosen when nothing was chosen and no single project is selected
+     * @throws ProjectNotSelected when nothing was chosen and no single project is selected
      */
-    public function ownerFor(Option $chosen): ProjectOwner;
+    public function ownerFor(Option $selected): ProjectOwner;
 }

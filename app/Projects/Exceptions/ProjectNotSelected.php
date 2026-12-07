@@ -13,7 +13,7 @@ use RuntimeException;
 /**
  * A write that needs one project was sent while no single project was chosen, such as from All projects.
  */
-final class ProjectNotChosen extends RuntimeException implements CodedRefusal, CommandRefusal
+final class ProjectNotSelected extends RuntimeException implements CodedRefusal, CommandRefusal
 {
     use RendersRefusal;
 

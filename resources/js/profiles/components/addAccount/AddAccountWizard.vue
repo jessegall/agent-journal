@@ -18,7 +18,7 @@ import DialogHeader from "@components/dialog/DialogHeader.vue";
 import StepBars from "@components/feedback/StepBars.vue";
 import { computed, ref, useId, watch } from "vue";
 import ChooseSignIn from "./ChooseSignIn.vue";
-import ChosenSignIn from "./ChosenSignIn.vue";
+import SelectedSignIn from "./SelectedSignIn.vue";
 import NameAccountStep from "./NameAccountStep.vue";
 import SignInOutcome from "./SignInOutcome.vue";
 import SignInTask from "./SignInTask.vue";
@@ -244,12 +244,12 @@ function startAgain(ended: SignInAttemptData): void {
     actions.beginAgain(ended.accountId);
 }
 
-function begin(of: string, chosen: SignInMethod): void {
+function begin(of: string, selected: SignInMethod): void {
     followedId.value = null;
     driver.value = of;
-    method.value = chosen;
+    method.value = selected;
     awaited.value = { driver: of, accountId: null };
-    actions.begin(of, chosen);
+    actions.begin(of, selected);
 }
 
 /**
@@ -360,7 +360,7 @@ function cancelAndClose(): void {
         </template>
         <div class="flex min-h-[420px] flex-col gap-4" data-wizard-steps>
             <template v-if="isAskingToClose && shownMethod !== undefined">
-                <ChosenSignIn :driver="shownDriver" :method="shownMethod" />
+                <SelectedSignIn :driver="shownDriver" :method="shownMethod" />
                 <CenteredState>
                     <OutcomeMark tone="quiet">?</OutcomeMark>
                     <h4 class="mt-1 font-semibold text-card text-text">Keep the sign-in waiting?</h4>
@@ -386,7 +386,7 @@ function cancelAndClose(): void {
                 <LoadingState>Cancelling the sign-in…</LoadingState>
             </template>
             <template v-else-if="step === 2 && isOtherMethodRunning">
-                <ChosenSignIn :driver="shownDriver" :method="shownMethod!" />
+                <SelectedSignIn :driver="shownDriver" :method="shownMethod!" />
                 <CenteredState role="status">
                     <h4 class="mt-1 font-semibold text-card text-text">This sign-in is already running</h4>
                     <OutcomeText>

@@ -75,12 +75,12 @@ const shown = computed(() => (editing.value ? form.value : active.value));
 const drivers = computed(() => props.editor.drivers.map((driver) => ({ value: driver.key, label: driver.label })));
 const tiers = computed(() => Object.entries(props.editor.tiers).map(([value, label]) => ({ value, label })));
 const tierChoice = computed(() => String(shown.value.preferredTier));
-const chosenDriver = computed(() => form.value.preferredDriver?.driver);
+const selectedDriver = computed(() => form.value.preferredDriver?.driver);
 const offeredDrivers = computed(() => [
     { value: "", label: props.texts.noPreferredDriver },
     ...drivers.value,
-    ...(hasBadDriver.value && chosenDriver.value
-        ? [{ value: chosenDriver.value, label: chosenDriver.value, disabled: true }]
+    ...(hasBadDriver.value && selectedDriver.value
+        ? [{ value: selectedDriver.value, label: selectedDriver.value, disabled: true }]
         : []),
 ]);
 const driverLabel = computed(
@@ -96,7 +96,7 @@ const selectedDrivers = computed(() =>
     ),
 );
 const hasBadDriver = computed(
-    () => typeof chosenDriver.value === "string" && !drivers.value.some(({ value }) => value === chosenDriver.value),
+    () => typeof selectedDriver.value === "string" && !drivers.value.some(({ value }) => value === selectedDriver.value),
 );
 const hasBadChoice = computed(
     () =>
@@ -362,7 +362,7 @@ const changed = (field: keyof Settings) =>
                 <template v-if="editing">
                     <Select
                         :aria-label="texts.preferredDriver"
-                        :model-value="chosenDriver ?? ''"
+                        :model-value="selectedDriver ?? ''"
                         :disabled="isBusy"
                         :invalid="hasBadDriver"
                         :options="offeredDrivers"

@@ -29,7 +29,7 @@ final class ChatRequest extends FormRequest
      *
      * @return Option<string>
      */
-    public function chosenInbox(): Option
+    public function selectedInbox(): Option
     {
         return $this->routed('chat');
     }

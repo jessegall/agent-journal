@@ -50,8 +50,8 @@ const summary = computed(() => {
     return `${mandatory} mandatory · ${props.skills.given.length - mandatory} with access`;
 });
 
-function choose(key: string, chosen: SkillAccess): void {
-    sendPageAction(skillAccess({ skill: key, profile: props.profileKey }), { access: chosen }, { only: ["skills"] });
+function choose(key: string, selected: SkillAccess): void {
+    sendPageAction(skillAccess({ skill: key, profile: props.profileKey }), { access: selected }, { only: ["skills"] });
 }
 
 function takeAway(given: GivenSkill): void {

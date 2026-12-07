@@ -104,8 +104,8 @@ function pickFiles(): void {
     picker.value?.open();
 }
 
-function addPicked(chosen: File[]): void {
-    files.value = [...files.value, ...chosen];
+function addPicked(selected: File[]): void {
+    files.value = [...files.value, ...selected];
 }
 
 function removeFile(index: number): void {
