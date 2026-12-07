@@ -7,6 +7,7 @@ namespace Tests\Commands\Projects;
 use App\Projects\Commands\IssueProjectExportAttempt\IssueProjectExportAttemptCommand;
 use App\Projects\Enums\ProjectExportAttemptStatus;
 use App\Projects\Models\ProjectExportAttempt;
+use App\Resolvers\Projects\ProjectExportAttemptResolver;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -37,7 +38,7 @@ final class IssueProjectExportAttemptTest extends TestCase
 
         $this->journal->asOwner(new IssueProjectExportAttemptCommand('digest-2', null));
 
-        $ended = ProjectExportAttempt::query()->acrossActors()->findOrFail($firstAttempt);
+        $ended = ProjectExportAttemptResolver::one($firstAttempt)->resolve();
         $this->assertSame([ProjectExportAttemptStatus::Cancelled, null], [$ended->status, $ended->code_digest]);
     }
 }

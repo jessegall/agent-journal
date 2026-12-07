@@ -69,13 +69,14 @@ final readonly class SwitchAgentHandler implements CommandHandler
     {
         $agent = $this->agent->resolve();
         $agent->assertNotRetired();
+        $agentId = $agent->id;
         $options = $this->startableOptions($command);
 
         $session = $this->changeableSession($agent);
 
         if ($session !== null && ! $session->isDeparting()
             && $session->driver_key->equals($options->driver) && $session->account_id === $options->accountId) {
-            yield new ChangeAgentModelCommand($agent->id, $session->id, $command->model);
+            yield new ChangeAgentModelCommand($agentId, $session->id, $command->model);
 
             return;
         }
@@ -86,7 +87,7 @@ final readonly class SwitchAgentHandler implements CommandHandler
             return;
         }
 
-        yield new OpenSessionCommand($agent->id, $options);
+        yield new OpenSessionCommand($agentId, $options);
     }
 
     /**
@@ -139,10 +140,12 @@ final readonly class SwitchAgentHandler implements CommandHandler
     {
         $departing = $this->lockedAgentSessionResolver->one($session->id)->resolve();
 
-        if ($departing->switch === null) {
+        $switch = $departing->switch;
+
+        if ($switch === null) {
             $departing->createSessionSwitch($options);
         } else {
-            $departing->switch->remember($options);
+            $switch->remember($options);
         }
 
         $departing->requestDeparture(CarbonImmutable::now());

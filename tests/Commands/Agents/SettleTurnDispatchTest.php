@@ -40,11 +40,12 @@ final class SettleTurnDispatchTest extends TestCase
     public function test_a_turn_past_its_reservation_ends_the_dispatch_and_drops_its_prompt(): void
     {
         $claim = $this->admitted();
-        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand((string) TurnDispatch::query()->findOrFail($claim->id)->request?->sessionId, $claim->id));
+        $sessionId = (string) TurnDispatchResolver::one($claim->id)->resolve()->request?->sessionId;
+        $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn failure', new FailTurnCommand($sessionId, $claim->id));
 
         $this->settle($claim);
 
-        $dispatch = TurnDispatch::query()->findOrFail($claim->id);
+        $dispatch = TurnDispatchResolver::one($claim->id)->resolve();
         $this->assertSame([null, null, null], [$dispatch->claim, $dispatch->due_at, $dispatch->request]);
     }
 

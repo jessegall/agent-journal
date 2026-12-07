@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Drivers\Commands\ReserveContainerStart;
 
-use App\Resolvers\Agents\AgentSessionResolver;
 use App\Agents\AgentContainerHandoff;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Bus\Routines\RoutineCommandScope;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\ReplaceSessionToken\ReplaceSessionTokenCommand;
 use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionToken;
@@ -33,7 +33,8 @@ final readonly class ReserveContainerStartHandler implements CommandHandler
      */
     public function handle(ReserveContainerStartCommand $command): Generator
     {
-        $isReserved = $this->handoff->run($command->sessionId, $command->turnId, fn (SessionTurn $turn) => $this->reserve($turn, $command->digest));
+        $sessionId = $command->sessionId;
+        $isReserved = $this->handoff->run($sessionId, $command->turnId, fn (SessionTurn $turn) => $this->reserve($turn, $command->digest));
 
         if (! $isReserved) {
             $this->routine->recordDecision($command, false);
@@ -41,7 +42,7 @@ final readonly class ReserveContainerStartHandler implements CommandHandler
             return false;
         }
 
-        $turn = AgentSessionResolver::one($command->sessionId)->resolve()->turnOf($command->turnId)->get();
+        $turn = AgentSessionResolver::one($sessionId)->resolve()->turnOf($command->turnId)->get();
         $digest = SessionToken::digestOf($this->tokens->make($turn));
 
         yield new ReplaceSessionTokenCommand($turn->session_id, $digest);

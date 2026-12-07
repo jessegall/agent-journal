@@ -14,5 +14,7 @@ trait ChatRelationApi
     use ChatInboxApi;
     use ChatPinsApi;
     use ChatDockEntriesApi;
+    use ChatDefaultingAgentsApi;
+    use ChatDefaultingUsersApi;
     use ChatMarksApi;
 }

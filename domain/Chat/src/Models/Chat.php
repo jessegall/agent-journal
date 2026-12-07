@@ -157,6 +157,26 @@ final class Chat extends Inbox implements RootModel
     }
 
     /**
+     * The agents that keep this inbox as their own mail inbox.
+     *
+     * @return HasMany<Agent, $this>
+     */
+    public function defaultingAgents(): HasMany
+    {
+        return $this->hasMany(Agent::class, 'default_inbox_id');
+    }
+
+    /**
+     * The users that keep this inbox as their own mail inbox.
+     *
+     * @return HasMany<User, $this>
+     */
+    public function defaultingUsers(): HasMany
+    {
+        return $this->hasMany(User::class, 'default_inbox_id');
+    }
+
+    /**
      * @return HasMany<ActivityMark, $this>
      */
     public function marks(): HasMany
@@ -217,8 +237,8 @@ final class Chat extends Inbox implements RootModel
         $query->active()
             ->unnamed()
             ->whereDoesntHave('scriptEditor')
-            ->withoutIds(Agent::query()->defaultInboxIds())
-            ->withoutIds(User::query()->defaultInboxIds());
+            ->whereDoesntHave('defaultingAgents')
+            ->whereDoesntHave('defaultingUsers');
     }
 
     /**

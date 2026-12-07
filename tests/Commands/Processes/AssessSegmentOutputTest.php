@@ -14,6 +14,7 @@ use App\Processes\Events\EvidenceFoundInvalid;
 use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\ResultReceipt;
 use App\Processes\Models\SegmentRun;
+use App\Resolvers\Processes\ResultReceiptResolver;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\Processes\StartsWithApprovedAcmePair;
@@ -112,14 +113,10 @@ final class AssessSegmentOutputTest extends TestCase
             $this->start->session->id,
         )->runUnkeyed(new AssessSegmentOutputCommand($segment->id))->get();
 
-        $assessments = OutputAssessment::query()
-            ->where('segment_run_id', $segment->id)
-            ->orderBy('created_at')
-            ->orderBy('id')
-            ->get();
+        $assessments = $segment->assessments()->oldestFirst()->get();
         $this->assertCount(2, $assessments);
         $this->assertSame($assessments[0]->id, $assessments[1]->replaces_assessment_id);
-        $this->assertSame($second, ResultReceipt::query()->findOrFail($first)->superseded_by_id);
+        $this->assertSame($second, ResultReceiptResolver::one($first)->resolve()->superseded_by_id);
     }
 
     /**

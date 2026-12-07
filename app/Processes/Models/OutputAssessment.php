@@ -199,6 +199,17 @@ final class OutputAssessment extends JournalModel implements ProjectOwned
     // ----------[ Scopes ]----------
 
     /**
+     * The assessments in the order they were made, the oldest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function oldestFirst(Builder $query): void
+    {
+        $query->orderBy('created_at')->orderBy('id');
+    }
+
+    /**
      * The segment's assessments.
      *
      * @param  Builder<self>  $query

@@ -138,9 +138,6 @@
     "Sessions/Models/SessionTurn.php": {
         "App\\Sessions\\Models\\SessionTurn::inLiveSessions starts AgentSession::query": 1
     },
-    "Sharing/Commands/PruneShareAudit/PruneShareAuditHandler.php": {
-        "App\\Sharing\\Commands\\PruneShareAudit\\PruneShareAuditHandler::removeAll starts ShareAudit::query": 1
-    },
     "Sharing/Listeners/InvalidateRemovedLinkMember.php": {
         "App\\Sharing\\Listeners\\InvalidateRemovedLinkMember::invalidateForLinks starts ShareMember::query": 1
     },
@@ -159,9 +156,6 @@
     "Support/Eloquent/Concerns/HasNumber.php": {
         "App\\Support\\Eloquent\\Concerns\\HasNumber::numberHolder starts GlobalGroup::findJournal": 1,
         "App\\Support\\Eloquent\\Concerns\\HasNumber::numberedInJournal starts NumberGroup::query": 1
-    },
-    "domain/Chat/src/Commands/UnpinMessage/UnpinMessageHandler.php": {
-        "Domain\\Chat\\Commands\\UnpinMessage\\UnpinMessageHandler::handle starts MessagePin::query": 1
     },
     "domain/Chat/src/Http/Support/AgentList.php": {
         "Domain\\Chat\\Http\\Support\\AgentList::ranked starts ChatMessage::query": 1,
@@ -378,10 +372,6 @@
     "tests/Commands/Agents/SaveFrameTimesTest.php": {
         "Tests\\Commands\\Agents\\SaveFrameTimesTest::setUp starts AgentStackRecord::query": 1
     },
-    "tests/Commands/Agents/SettleTurnDispatchTest.php": {
-        "Tests\\Commands\\Agents\\SettleTurnDispatchTest::test_a_turn_past_its_reservation_ends_the_dispatch_and_drops_its_prompt starts TurnDispatch::query": 1,
-        "Tests\\Commands\\Agents\\SettleTurnDispatchTest::test_a_turn_still_reserved_after_its_start_is_tried_again_shortly starts TurnDispatch::query": 1
-    },
     "tests/Commands/Agents/ShareClosingWordsTest.php": {
         "Tests\\Commands\\Agents\\ShareClosingWordsTest::messagesIn starts Message::query": 1,
         "Tests\\Commands\\Agents\\ShareClosingWordsTest::test_a_root_agents_closing_words_go_nowhere starts Message::query": 2
@@ -429,8 +419,6 @@
     },
     "tests/Commands/Processes/AssessSegmentOutputTest.php": {
         "Tests\\Commands\\Processes\\AssessSegmentOutputTest::codesOf starts OutputAssessment::query": 1,
-        "Tests\\Commands\\Processes\\AssessSegmentOutputTest::test_a_replay_appends_an_result_and_supersedes_the_earlier_receipt starts OutputAssessment::query": 1,
-        "Tests\\Commands\\Processes\\AssessSegmentOutputTest::test_a_replay_appends_an_result_and_supersedes_the_earlier_receipt starts ResultReceipt::query": 1,
         "Tests\\Commands\\Processes\\AssessSegmentOutputTest::test_a_valid_passing_run_gets_a_receipt_bound_to_its_revisions starts ResultReceipt::query": 1,
         "Tests\\Commands\\Processes\\AssessSegmentOutputTest::test_an_evidence_run_never_gets_a_receipt starts ResultReceipt::query": 1,
         "Tests\\Commands\\Processes\\AssessSegmentOutputTest::test_an_undeclared_exit_status_is_an_execution_error_not_results starts OutputAssessment::query": 1,
@@ -522,7 +510,6 @@
         "Tests\\Commands\\Projects\\GiveProjectToAgentTest::test_a_running_agent_takes_the_new_folder_through_a_restart starts AgentRestart::query": 1
     },
     "tests/Commands/Projects/IssueProjectExportAttemptTest.php": {
-        "Tests\\Commands\\Projects\\IssueProjectExportAttemptTest::test_a_new_request_ends_the_earlier_one starts ProjectExportAttempt::query": 1,
         "Tests\\Commands\\Projects\\IssueProjectExportAttemptTest::test_a_request_waits_under_its_digest_with_the_folder_name starts ProjectExportAttempt::query": 1
     },
     "tests/Commands/Projects/ProvisionLocalProjectTest.php": {
@@ -855,14 +842,10 @@
         "Tests\\Machinery\\Seeding\\TestJournalSetupsTest::test_the_owners_setups_are_set_aside starts SetupRun::query": 1
     },
     "tests/Machinery/Sessions/SessionTurnTest.php": {
-        "Tests\\Machinery\\Sessions\\SessionTurnTest::test_a_turn_keeps_the_exact_origins_it_replies starts TurnOriginReceipt::query": 1,
-        "Tests\\Machinery\\Sessions\\SessionTurnTest::test_the_same_request_reserved_twice_keeps_one_record starts SessionTurn::query": 1
+        "Tests\\Machinery\\Sessions\\SessionTurnTest::test_a_turn_keeps_the_exact_origins_it_replies starts TurnOriginReceipt::query": 1
     },
     "tests/Machinery/Sharing/SharedPageLinkedShareReadsTest.php": {
         "Tests\\Machinery\\Sharing\\SharedPageLinkedShareReadsTest::approve starts Share::query": 1
-    },
-    "tests/Machinery/Skills/SkillReadEntryTest.php": {
-        "Tests\\Machinery\\Skills\\SkillReadEntryTest::test_a_read_writes_a_record_with_the_agent_and_session_and_raises_one_fact starts SkillReadEntry::query": 1
     },
     "tests/Machinery/Web/BroadcastRunningCommandTest.php": {
         "Tests\\Machinery\\Web\\BroadcastRunningCommandTest::test_a_removed_member_receives_no_further_lines starts InboxMember::query": 1
@@ -1030,7 +1013,6 @@
         "Tests\\Unit\\Sharing\\ShareScopeTest::linkTargets starts Link::query": 1
     },
     "tests/Wire/Drivers/ScenarioDriverTest.php": {
-        "Tests\\Wire\\Drivers\\ScenarioDriverTest::test_replay_opens_and_continues_the_chat_and_delivers_output_and_a_tagged_reply starts Message::query": 2,
-        "Tests\\Wire\\Drivers\\ScenarioDriverTest::test_replay_opens_and_continues_the_chat_and_delivers_output_and_a_tagged_reply starts SkillReadEntry::query": 1
+        "Tests\\Wire\\Drivers\\ScenarioDriverTest::test_replay_opens_and_continues_the_chat_and_delivers_output_and_a_tagged_reply starts Message::query": 2
     }
 }

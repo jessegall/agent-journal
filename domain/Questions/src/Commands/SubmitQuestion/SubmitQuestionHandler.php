@@ -80,12 +80,14 @@ final readonly class SubmitQuestionHandler extends QuestionCommandHandler
             throw InboxUnavailable::forActor($command->inboxId);
         }
 
-        if (! $this->actors->get($command->target) instanceof RecipientActor) {
-            throw QuestionRefused::targetCannotAnswer($command->target);
+        $target = $command->target;
+
+        if (! $this->actors->get($target) instanceof RecipientActor) {
+            throw QuestionRefused::targetCannotAnswer($target);
         }
 
-        if (! $inbox->hasActiveMember($command->target)) {
-            throw QuestionRefused::targetNotInInbox($command->target);
+        if (! $inbox->hasActiveMember($target)) {
+            throw QuestionRefused::targetNotInInbox($target);
         }
     }
 

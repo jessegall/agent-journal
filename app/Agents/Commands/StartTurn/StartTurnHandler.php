@@ -55,8 +55,9 @@ final readonly class StartTurnHandler implements CommandHandler
             return $refused;
         }
 
-        $isNewTurn = $session->turnOf($command->request->id)->isEmpty();
-        $admission = $this->reserveTurn($command->request, $session);
+        $request = $command->request;
+        $isNewTurn = $session->turnOf($request->id)->isEmpty();
+        $admission = $this->reserveTurn($request, $session);
 
         if ($isNewTurn && $admission === TurnAdmission::Admitted) {
             yield new AdmitSessionProjectsCommand($session->id);
