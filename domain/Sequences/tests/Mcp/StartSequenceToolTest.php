@@ -29,7 +29,7 @@ final class StartSequenceToolTest extends McpToolEntryTestCase
         $session = $journal->sessionOf('Builder');
 
         return ToolCall::by($start)
-            ->arguments(['sequence_run_id' => $run->id, 'session_id' => $session->id, 'request_key' => 'tool-1'])
+            ->arguments(['sequence_run_id' => $run->id, 'request_key' => 'tool-1'])
             ->expects(StartSequenceCommand::class, ['sequenceRunId' => $run->id, 'sessionId' => $session->id]);
     }
 }

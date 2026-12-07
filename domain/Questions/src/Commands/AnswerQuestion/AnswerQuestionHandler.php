@@ -10,7 +10,8 @@ use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Time\Contracts\ServerClock;
 use Domain\Questions\Commands\RecordQuestionAnswerNotice\RecordQuestionAnswerNoticeCommand;
-use Domain\Questions\Commands\Support\QuestionTargetHandler;
+use Domain\Questions\Commands\Support\QuestionCommandHandler;
+use Domain\Questions\Contracts\QuestionTargetHandler;
 use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Resolvers\QuestionResolver;
@@ -21,7 +22,7 @@ use Generator;
  * the asking agent's notice and work are written in the same transaction.
  */
 #[Atomic]
-final readonly class AnswerQuestionHandler extends QuestionTargetHandler
+final readonly class AnswerQuestionHandler extends QuestionCommandHandler implements QuestionTargetHandler
 {
     /**
      * @param  QuestionResolver<Question>  $question

@@ -23,18 +23,19 @@ use PhpOption\Option;
 #[Description('Start an assigned sequence run in your session.')]
 final class StartSequenceTool extends JournalWriteTool
 {
+    public function __construct(private readonly CurrentSession $session) {}
+
     protected function writeSchema(JsonSchema $schema): array
     {
         return [
             'sequence_run_id' => $this->recordIdArgument($schema),
-            'session_id' => $this->recordIdArgument($schema),
         ];
     }
 
     protected function command(ToolArgumentSet $arguments): StartSequenceCommand
     {
         $sequenceRunId = $arguments->ulid('sequence_run_id');
-        $sessionId = $arguments->ulid('session_id');
+        $sessionId = $this->session->sessionId();
 
         return new StartSequenceCommand($sequenceRunId, $sessionId);
     }

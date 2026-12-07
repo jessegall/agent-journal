@@ -7,7 +7,8 @@ namespace Domain\Questions\Commands\ReadQuestion;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use Carbon\CarbonImmutable;
-use Domain\Questions\Commands\Support\QuestionTargetHandler;
+use Domain\Questions\Commands\Support\QuestionCommandHandler;
+use Domain\Questions\Contracts\QuestionTargetHandler;
 use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Models\QuestionAnswerNotice;
@@ -17,7 +18,7 @@ use Domain\Questions\Support\ShownQuestion;
 /**
  * Only the question's sender and its target read it.
  */
-final readonly class ReadQuestionHandler extends QuestionTargetHandler
+final readonly class ReadQuestionHandler extends QuestionCommandHandler implements QuestionTargetHandler
 {
     /**
      * @param  QuestionResolver<Question>  $question

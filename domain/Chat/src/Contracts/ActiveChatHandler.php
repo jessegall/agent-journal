@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Commands\Contracts;
+namespace Domain\Chat\Contracts;
 
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\Active;

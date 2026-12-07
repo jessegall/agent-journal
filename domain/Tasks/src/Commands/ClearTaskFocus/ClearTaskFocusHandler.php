@@ -6,11 +6,12 @@ namespace Domain\Tasks\Commands\ClearTaskFocus;
 
 use App\States\Contracts\Work\AgentFocusStore;
 use App\Support\Resolver\Attributes\Lock;
-use Domain\Tasks\Commands\Support\TaskTargetHandler;
+use Domain\Tasks\Commands\Support\TaskCommandHandler;
+use Domain\Tasks\Contracts\TaskTargetHandler;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
 
-final readonly class ClearTaskFocusHandler extends TaskTargetHandler
+final readonly class ClearTaskFocusHandler extends TaskCommandHandler implements TaskTargetHandler
 {
     /**
      * @param  TaskResolver<Task>  $task

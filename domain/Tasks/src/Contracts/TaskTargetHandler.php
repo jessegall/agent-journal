@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Domain\Tasks\Commands\Support;
+namespace Domain\Tasks\Contracts;
 
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\IdScope;
 use Domain\Tasks\Models\Task;
 
-// ----------[ Resolver Scopes ]----------
-
+/**
+ * A task handler that acts on the one task its command names: the task it reads is limited to that one.
+ */
 #[Scoped(Task::class, new IdScope('taskId'))]
-
-abstract readonly class TaskTargetHandler extends TaskCommandHandler {}
+interface TaskTargetHandler {}

@@ -6,8 +6,8 @@ namespace Domain\Chat\Commands\DockSource;
 
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
-use Domain\Chat\Commands\Contracts\ActiveChatHandler;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
+use Domain\Chat\Contracts\ActiveChatHandler;
 use Domain\Chat\Data\DockResult;
 use Domain\Chat\Enums\DockOutcome;
 use Domain\Chat\Models\Chat;
