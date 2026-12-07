@@ -72,7 +72,7 @@ final class ProposeRuleTest extends TestCase
     {
         $reason = 'The old one is too vague.';
         $old = $this->journal->fixtures(RuleFixtureBuilder::class)
-            ->holdingRule('Old', 'Old rule.', proposer: 'Planner', approver: 'Owner')
+            ->holdingRule('Old', 'Old rule.', proposer: 'Planner')
             ->ruleCalled('Old');
 
         $ruleId = $this->journal->run($this->proposal('New rule.', $reason, $old->id))->get();

@@ -44,7 +44,7 @@ final class RemoveRuleTest extends TestCase
         $this->journal->agent('Planner')->owner();
 
         $this->active = $this->journal->fixtures(RuleFixtureBuilder::class)
-            ->holdingRule('Held', 'Held rule.', proposer: 'Planner', approver: 'Owner')
+            ->holdingRule('Held', 'Held rule.', proposer: 'Planner')
             ->ruleCalled('Held');
     }
 

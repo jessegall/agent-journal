@@ -42,7 +42,7 @@ final class RulesStateTest extends TestCase
         parent::setUp();
 
         $this->journal->agent('Planner')->owner()->agent('Writer');
-        $this->journal->fixtures(RuleFixtureBuilder::class)->holdingRule('Held', self::RULE, proposer: 'Planner', approver: 'Owner');
+        $this->journal->fixtures(RuleFixtureBuilder::class)->holdingRule('Held', self::RULE, proposer: 'Planner');
     }
 
     public function test_the_active_rules_are_notified_at_the_start_and_after_each_compaction(): void

@@ -24,7 +24,6 @@ use Domain\Rules\Events\RuleApproved;
 use Domain\Rules\Events\RuleRefused;
 use Domain\Rules\Events\RuleRemoved;
 use Domain\Rules\Exceptions\RuleNotProposed;
-use Domain\Rules\Exceptions\RuleSelfApproval;
 use Domain\Rules\Policies\RulePolicy;
 use Domain\Rules\Resources\RuleResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -117,12 +116,10 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned, RootMod
      * Makes the proposal hold, approved by an actor other than the one who proposed it, for its own project or as
      * Global; the one change of a rule's project, and only from a project to Global.
      *
-     * @throws RuleSelfApproval
      * @throws CrossProjectEdge when the owner is another project, or a replacement would end with another owner
      */
-    public function approveBy(ActorReference $approver, ProjectOwner $owner): void
+    public function approve(ProjectOwner $owner): void
     {
-        $this->assertNotProposedBy($approver);
         $this->assertOwnerFits($owner);
         $this->assignOwner($owner);
         $this->closeProposal(RuleStatus::Active);
@@ -139,6 +136,18 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned, RootMod
     }
 
     // ----------[ Predicates ]----------
+
+    /**
+     * Whether this actor proposed the rule; a rule made without a proposal was proposed by no one.
+     */
+    public function isProposedBy(ActorReference $actor): bool
+    {
+        if ($this->proposer_type === null) {
+            return false;
+        }
+
+        return ActorReference::fromStored($this->proposer_type, (string) $this->proposer_id)->isSameAs($actor);
+    }
 
     public function canBeReviewed(): bool
     {
@@ -186,24 +195,6 @@ final class Rule extends JournalModel implements Numbered, ProjectOwned, RootMod
 
         if ($replaced->key() !== $owner->key()) {
             throw CrossProjectEdge::forRecord("rule {$this->number}");
-        }
-    }
-
-    /**
-     * Refuses an approval by the actor who proposed the rule.
-     *
-     * @throws RuleSelfApproval
-     */
-    private function assertNotProposedBy(ActorReference $approver): void
-    {
-        if ($this->proposer_type === null) {
-            return;
-        }
-
-        $proposer = ActorReference::fromStored($this->proposer_type, (string) $this->proposer_id);
-
-        if ($proposer->isSameAs($approver)) {
-            throw RuleSelfApproval::forRule();
         }
     }
 

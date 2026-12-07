@@ -144,7 +144,7 @@ final class ApproveRuleTest extends TestCase
             ->proposedRule('Global', 'Every phase ends with its tests.', 'Planner')
             ->ruleCalled('Global');
 
-        $global->approveBy($this->journal->actorCalled('Owner'), ProjectOwner::global());
+        $global->approve(ProjectOwner::global());
 
         $replacement = Rule::create(
             'Every phase ends with its tests and its checks.',
