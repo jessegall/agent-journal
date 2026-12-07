@@ -207,7 +207,7 @@ final class NotificationScope extends JournalModel implements RootModel
     /**
      * The visible receipts of occurrences that target one of these records, at most this many.
      *
-     * @param  Builder<\Illuminate\Database\Eloquent\Model>  $ids
+     * @param  Builder<*>  $ids
      * @return list<NotificationReceipt>
      */
     public function visibleReceiptsTargeting(string $targetKey, Builder $ids, int $limit): array

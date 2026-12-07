@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support;
 
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use App\Actors\Contracts\CurrentActor;
 use App\Assignments\Contracts\Assignable;
 use App\Assignments\Contracts\AssignableProvider;
@@ -116,7 +117,7 @@ final readonly class PhaseAssignmentProvider implements AssignableProvider
     {
         $taskGroups = array_fill_keys($ids, []);
 
-        foreach (PhaseResolver::collection(...$ids)->resolve()->load('phaseTasks') as $phase) {
+        foreach (EloquentCollection::make(PhaseResolver::collection(...$ids)->resolve()->all())->load('phaseTasks') as $phase) {
             $taskGroups[$phase->id] = $phase->taskIds();
         }
 

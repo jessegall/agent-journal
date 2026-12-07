@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Access\Models;
 
+use App\Actors\PresenceWindow;
 use App\Sessions\Models\UserPresence;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use App\Actors\Concerns\HasDefaultInbox;

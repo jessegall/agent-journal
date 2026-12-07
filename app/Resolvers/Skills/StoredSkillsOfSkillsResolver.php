@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Skills;
 
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use App\Skills\ConditionTree;
 use App\Skills\Models\Skill;
 use App\Skills\Models\SkillRevision;
@@ -41,7 +42,7 @@ final class StoredSkillsOfSkillsResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        $this->skills->load('currentRevision');
+        EloquentCollection::make($this->skills->all())->load('currentRevision');
         $revised = $this->skills->filter(static fn (Skill $skill) => $skill->currentRevision !== null);
 
         return $revised->map(fn (Skill $skill) => $this->storedSkillOf($skill, $skill->revision()))->values();

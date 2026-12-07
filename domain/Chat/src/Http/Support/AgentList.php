@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Support;
 
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use App\Agents\Models\AgentRestart;
 use App\Resolvers\Agents\AgentResolver;
 use App\Access\Contracts\JournalAdmission;
@@ -392,7 +393,7 @@ final readonly class AgentList
      */
     private function openRestartsOf(array $agentIds): array
     {
-        $agents = AgentResolver::collection(...$agentIds)->resolve()->load('openRestart');
+        $agents = EloquentCollection::make(AgentResolver::collection(...$agentIds)->resolve()->all())->load('openRestart');
         $holding = $agents->filter(static fn (Agent $agent) => $agent->openRestart !== null);
 
         return $holding->mapWithKeys(static fn (Agent $agent) => [$agent->id => $agent->openRestart])->all();

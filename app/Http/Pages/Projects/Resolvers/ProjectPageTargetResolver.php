@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Projects\Resolvers;
 
+use App\Resolvers\Projects\ProjectResolver;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Connections\ProjectsRequest;
 use App\Http\View\Projects\LinkedFolderSection;
@@ -47,7 +48,7 @@ final class ProjectPageTargetResolver extends PageDataResolver
         $worktreesPage = ProjectWorktreeResolver::pageForProject($project->id, $this->request->worktreePage())->resolve();
         $worktrees = $worktreesPage->setPageName(ProjectsRequest::WORKTREE_PAGE)->appends($query);
         $folder = ProjectFolderResolver::readyForProject($project->id)->optional()->resolve()->getOrElse(null);
-        $linked = $project->linkedFolder;
+        $linked = ProjectResolver::one($project->id)->resolve()->linkedFolder;
 
         return ProjectPageTargetData::from([
             'project' => $project,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Access;
 
+use App\Actors\PresenceWindow;
 use Carbon\CarbonImmutable;
 use App\Access\Models\User;
 use App\Support\Eloquent\JournalBuilder;

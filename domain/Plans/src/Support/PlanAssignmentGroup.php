@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support;
 
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use App\Assignments\AssignmentGroup;
 use App\Assignments\Exceptions\AssignmentGroupTooLarge;
 use App\Processes\Data\RecoveryCall;
@@ -80,7 +81,7 @@ final readonly class PlanAssignmentGroup
      */
     private function taskIdsOf(Collection $phases): array
     {
-        $taskIds = $phases->load('phaseTasks')->flatMap(static fn (Phase $phase) => $phase->taskIds());
+        $taskIds = EloquentCollection::make($phases->all())->load('phaseTasks')->flatMap(static fn (Phase $phase) => $phase->taskIds());
 
         return array_values($taskIds->all());
     }

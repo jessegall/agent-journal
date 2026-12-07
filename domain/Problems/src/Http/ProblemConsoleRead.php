@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Http;
 
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use App\Messages\Models\Message;
 use App\Resolvers\Messages\MessageResolver;
 use App\Actors\ActorReference;
@@ -225,7 +226,7 @@ final readonly class ProblemConsoleRead
         }
 
         $messageIds = array_values(array_map(strval(...), $messages));
-        $entries = MessageResolver::collection(...$messageIds)->resolve()->load('reads')->flatMap(static fn (Message $message) => $message->reads);
+        $entries = EloquentCollection::make(MessageResolver::collection(...$messageIds)->resolve()->all())->load('reads')->flatMap(static fn (Message $message) => $message->reads);
 
         return $entries
             ->map(fn (MessageReadEntry $entry) => "{$entry->message_id}|{$entry->reader_type}|{$entry->reader_id}")

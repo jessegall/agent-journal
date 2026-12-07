@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Commands\CleanProcessOutput;
 
+use App\Resolvers\Processes\SegmentRunResolver;
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Data\CleanPreview;
 use App\Processes\Enums\CaptureStatus;

@@ -136,7 +136,7 @@ final readonly class ChatAgentReader
     {
         $ids = $agents->modelKeys();
         $latestSessions = $this->session->latestForAgents($ids)->resolve();
-        $choices = $agents->load('startChoice')->filter(static fn (Agent $agent) => $agent->startChoice !== null)->mapWithKeys(static fn (Agent $agent) => [$agent->id => $agent->startChoice])->all();
+        $choices = $this->startChoicesOf($agents);
 
         $latest = array_map(fn (AgentSession $session) => [
             $session->model,
@@ -248,5 +248,24 @@ final readonly class ChatAgentReader
         }
 
         return $this->drivers->get($session->driver_key)->label();
+    }
+
+    /**
+     * The chosen next start of each agent that has one, by agent id.
+     *
+     * @param  EloquentCollection<int, Agent>  $agents
+     * @return array<string, AgentStartChoice>
+     */
+    private function startChoicesOf(EloquentCollection $agents): array
+    {
+        $choices = [];
+
+        foreach ($agents->load('startChoice') as $agent) {
+            if ($agent->startChoice !== null) {
+                $choices[$agent->id] = $agent->startChoice;
+            }
+        }
+
+        return $choices;
     }
 }
