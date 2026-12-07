@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use Tests\Support\ScanCache\DomainFileReader;
+
+/**
+ * The Models folders of app and every domain, and the PHP files in them.
+ */
+final class ModelFileList
+{
+    /**
+     * @var list<string>|null
+     */
+    private static array|null $files = null;
+
+    private static string|null $digest = null;
+
+    /**
+     * @return list<string>
+     */
+    public static function folders(string $projectRoot): array
+    {
+        return [
+            ...glob("{$projectRoot}/app/*/Models", GLOB_ONLYDIR) ?: [],
+            ...glob("{$projectRoot}/domain/*/src/Models", GLOB_ONLYDIR) ?: [],
+        ];
+    }
+
+    /**
+     * One digest of the contents of every model file, so a cache keyed on it is dropped when any model changes.
+     */
+    public static function digest(): string
+    {
+        return self::$digest ??= sha1(implode('', array_map(sha1_file(...), self::all())));
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function all(): array
+    {
+        return self::$files ??= DomainFileReader::in(self::folders(base_path()));
+    }
+}

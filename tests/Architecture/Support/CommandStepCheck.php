@@ -4,176 +4,280 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
-use App\Bus\Contracts\CommandHandler;
-use App\Support\Reflection\DeclaredType;
-use App\Support\Reflection\ReflectedParameter;
-use App\Support\Reflection\Reflector;
-use Illuminate\Database\Eloquent\Model;
-use PhpOption\Option;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 
 /**
- * Finds code that makes by hand a change a command already makes. A command whose handler runs exactly one model
- * transition owns that transition; any other handler, listener or state that runs it is a finding naming the command
- * to yield instead, the way a composite yields its steps.
+ * Finds every model change that more than one command reaches. A change is a public model method that writes its own
+ * rows; a handler reaches it through anything it calls (a model method, a parent's relation API, a support class or a
+ * service), but not through a command it yields. Each change has one command that makes it, and the others yield it.
  *
- * @phpstan-import-type TransitionCall from TransitionCallScan
+ * What a method reaches is worked out once for every method, with the methods that call each other in a circle taken
+ * as one group (Tarjan's strongly connected components), so shared code is walked a single time.
  *
- * @phpstan-type TransitionUse array{file: string, line: int, type: string, site: string, transition: string}
+ * @phpstan-import-type GraphFact from CallGraphScan
  */
-final readonly class CommandStepCheck
+final class CommandStepCheck
 {
     /**
-     * @param  list<string>  $transitions  each transition as Class::method
+     * The methods each method calls.
+     *
+     * @var array<string, list<string>>
      */
-    public function __construct(private string $projectRoot, private array $transitions) {}
+    private array $calls = [];
 
     /**
-     * Each hand-made step in the folders, as its file, line, caller and the command that owns it.
+     * @var array<string, true>
+     */
+    private array $changes = [];
+
+    /**
+     * Each handler's handle(), as Class::handle.
      *
+     * @var list<string>
+     */
+    private array $entries = [];
+
+    /**
+     * The method names of the changes, for the calls whose receiver is unknown.
+     *
+     * @var array<string, true>
+     */
+    private array $changeNames = [];
+
+    /**
+     * What each group of methods reaches: "change:Class::method" for a change, "unknown:<line>" for a call named like a
+     * change on a receiver whose class the code does not show.
+     *
+     * @var array<int, array<string, true>>
+     */
+    private array $marksByGroup = [];
+
+    /**
+     * The group each method belongs to, once Tarjan's walk has met it.
+     *
+     * @var array<string, int>
+     */
+    private array $groupOf = [];
+
+    /**
+     * Tarjan's walk: each method's visit number, its lowest reachable visit number, and the methods on the stack.
+     *
+     * @var array<string, int>
+     */
+    private array $visitOf = [];
+
+    /**
+     * @var array<string, int>
+     */
+    private array $lowestOf = [];
+
+    /**
+     * @var list<string>
+     */
+    private array $stack = [];
+
+    /**
+     * @var array<string, true>
+     */
+    private array $isOnStack = [];
+
+    private int $visits = 0;
+
+    /**
      * @param  list<string>  $folders
+     */
+    public function __construct(array $folders)
+    {
+        $facts = ScanCache::findings(new CallGraphScan(), DomainFileReader::in($folders));
+
+        foreach ($facts as $fact) {
+            $this->add($fact);
+        }
+
+        foreach (array_keys($this->changes) as $change) {
+            $this->changeNames[self::methodOf($change)] = true;
+        }
+
+        foreach ($this->entries as $entry) {
+            if (! isset($this->visitOf[$entry])) {
+                $this->visit($entry);
+            }
+        }
+    }
+
+    /**
+     * Each change more than one command reaches, with those commands.
+     *
      * @return list<string>
      */
-    public function findingsIn(array $folders): array
+    public function findings(): array
     {
-        $uses = $this->transitionUsesIn($folders);
-        $owners = self::ownersOf($uses);
+        $commandsByChange = [];
+
+        foreach ($this->entries as $entry) {
+            foreach ($this->marksOf($entry, 'change:') as $change) {
+                $commandsByChange[$change][] = self::commandOf($entry);
+            }
+        }
+
         $findings = [];
 
-        foreach ($uses as $use) {
-            $transition = $use['transition'];
-            $callerCommand = self::commandOf($use['type']);
-            $others = array_values(array_diff($owners[$transition] ?? [], [$callerCommand]));
-
-            if ($others === [] || self::isModel($use['type'])) {
-                continue;
+        foreach ($commandsByChange as $change => $commands) {
+            if (count($commands) > 1) {
+                sort($commands);
+                $findings[] = self::shortNameOf($change).' is made by '.implode(', ', $commands);
             }
-
-            $commands = implode(' or ', $others);
-            $findings[] = "{$use['file']}:{$use['line']} {$use['site']} calls {$transition}, which {$commands} makes: yield it";
         }
 
         sort($findings);
 
-        return array_values(array_unique($findings));
+        return $findings;
     }
 
     /**
-     * Every call in the folders that runs a listed transition.
+     * Each call a handler makes, directly or through what it calls, whose receiver's class the code does not show,
+     * when a change has that method name: the walk cannot tell whether it reaches the change.
      *
-     * @param  list<string>  $folders
-     * @return list<TransitionUse>
+     * @return list<string>
      */
-    private function transitionUsesIn(array $folders): array
+    public function unknownReceivers(): array
     {
-        $byFile = ScanCache::findingsByFile(new TransitionCallScan($this->transitions), DomainFileReader::in($folders));
-        $uses = [];
+        $unknowns = [];
 
-        foreach ($byFile as $path => $calls) {
-            $relative = substr($path, strlen($this->projectRoot) + 1);
+        foreach ($this->entries as $entry) {
+            array_push($unknowns, ...$this->marksOf($entry, 'unknown:'));
+        }
 
-            foreach ($calls as $call) {
-                $transition = TransitionCallScan::transitionOf($call, $this->transitions);
+        $unknowns = array_values(array_unique($unknowns));
+        sort($unknowns);
 
-                if ($transition !== null) {
-                    $uses[] = [
-                        'file' => $relative,
-                        'line' => $call['line'],
-                        'type' => $call['type'],
-                        'site' => $call['site'],
-                        'transition' => $transition,
-                    ];
+        return $unknowns;
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * @param  GraphFact  $fact
+     */
+    private function add(array $fact): void
+    {
+        match ($fact['kind']) {
+            'edge' => $this->calls[$fact['from']][] = $fact['to'],
+            'change' => $this->changes[$fact['from']] = true,
+            'entry' => $this->entries[] = $fact['from'],
+        };
+    }
+
+    /**
+     * The marks the method reaches that start with the prefix, without it.
+     *
+     * @return list<string>
+     */
+    private function marksOf(string $method, string $prefix): array
+    {
+        $marks = array_keys($this->marksByGroup[$this->groupOf[$method]] ?? []);
+        $kept = array_filter($marks, static fn (string $mark) => str_starts_with($mark, $prefix));
+
+        return array_values(array_map(static fn (string $mark) => substr($mark, strlen($prefix)), $kept));
+    }
+
+    /**
+     * Tarjan's visit: numbers the method, walks what it calls, and closes its group when it is the group's root,
+     * giving the group its own marks and those of every group it calls.
+     */
+    private function visit(string $method): void
+    {
+        $this->visitOf[$method] = $this->lowestOf[$method] = $this->visits++;
+        $this->stack[] = $method;
+        $this->isOnStack[$method] = true;
+
+        foreach ($this->calls[$method] ?? [] as $callee) {
+            if (str_starts_with($callee, '?::')) {
+                continue;
+            }
+
+            if (! isset($this->visitOf[$callee])) {
+                $this->visit($callee);
+                $this->lowestOf[$method] = min($this->lowestOf[$method], $this->lowestOf[$callee]);
+            } elseif (isset($this->isOnStack[$callee])) {
+                $this->lowestOf[$method] = min($this->lowestOf[$method], $this->visitOf[$callee]);
+            }
+        }
+
+        if ($this->lowestOf[$method] === $this->visitOf[$method]) {
+            $this->closeGroup($method);
+        }
+    }
+
+    private function closeGroup(string $root): void
+    {
+        $group = count($this->marksByGroup);
+        $members = [];
+
+        do {
+            $member = array_pop($this->stack);
+            unset($this->isOnStack[$member]);
+            $this->groupOf[$member] = $group;
+            $members[] = $member;
+        } while ($member !== $root);
+
+        $marks = [];
+
+        foreach ($members as $member) {
+            $marks += $this->marksOfMethodAlone($member);
+
+            foreach ($this->calls[$member] ?? [] as $callee) {
+                $calleeGroup = $this->groupOf[$callee] ?? null;
+
+                if ($calleeGroup !== null && $calleeGroup !== $group) {
+                    $marks += $this->marksByGroup[$calleeGroup];
                 }
             }
         }
 
-        return $uses;
+        $this->marksByGroup[$group] = $marks;
     }
 
     /**
-     * The commands that own each transition: those whose handler runs that one transition and no other, and whose name
-     * names the record it changes, so a command that only takes a number on the way is no owner of numbering.
+     * The marks of the method alone: itself when it is a change, and each untyped call it makes named like a change.
      *
-     * @param  list<TransitionUse>  $uses
-     * @return array<string, list<string>>
+     * @return array<string, true>
      */
-    private static function ownersOf(array $uses): array
+    private function marksOfMethodAlone(string $method): array
     {
-        $byHandler = [];
+        $marks = isset($this->changes[$method]) ? ["change:{$method}" => true] : [];
 
-        foreach ($uses as $use) {
-            if (self::isHandler($use['type'])) {
-                $byHandler[$use['type']][$use['transition']] = true;
+        foreach ($this->calls[$method] ?? [] as $callee) {
+            $name = self::methodOf($callee);
+
+            if (str_starts_with($callee, '?::') && isset($this->changeNames[$name])) {
+                $marks['unknown:'.self::shortNameOf($method)." calls {$name}() on a value whose class it does not show"] = true;
             }
         }
 
-        $owners = [];
-
-        foreach ($byHandler as $handler => $transitions) {
-            $command = self::commandOf($handler);
-
-            $transition = (string) array_key_first($transitions);
-
-            if (count($transitions) === 1 && $command !== null && self::namesRecordOf($command, $transition)) {
-                $owners[$transition][] = $command;
-            }
-        }
-
-        return $owners;
+        return $marks;
     }
 
     /**
-     * Whether the command's name holds the last word of the changed model's name: OpenObservedTurn for SessionTurn.
+     * The command a handler's entry handles: ShipOrder for ShipOrderHandler::handle.
      */
-    private static function namesRecordOf(string $command, string $transition): bool
+    private static function commandOf(string $entry): string
     {
-        $model = explode('::', $transition)[0];
-        $words = preg_split('/(?=[A-Z])/', $model, -1, PREG_SPLIT_NO_EMPTY) ?: [$model];
-        $commandWords = preg_split('/(?=[A-Z])/', $command, -1, PREG_SPLIT_NO_EMPTY) ?: [$command];
+        $handler = class_basename(explode('::', $entry)[0]);
 
-        return in_array(end($words), $commandWords, true);
+        return str_ends_with($handler, 'Handler') ? substr($handler, 0, -7) : $handler;
     }
 
-    /**
-     * @phpstan-assert-if-true class-string $type
-     */
-    private static function isHandler(string $type): bool
+    private static function methodOf(string $method): string
     {
-        return Reflector::exists($type) && Reflector::of($type)->implements(CommandHandler::class);
+        return explode('::', $method)[1] ?? $method;
     }
 
-    private static function isModel(string $type): bool
+    private static function shortNameOf(string $method): string
     {
-        return Reflector::exists($type) && Reflector::of($type)->isSubclassOf(Model::class);
-    }
+        [$class, $name] = explode('::', $method) + [1 => ''];
 
-    /**
-     * The short name of the command a handler's handle() takes, without its Command ending; none for another class.
-     */
-    private static function commandOf(string $type): string|null
-    {
-        if (! self::isHandler($type) || ! Reflector::of($type)->hasMethod('handle')) {
-            return null;
-        }
-
-        $parameters = Reflector::of($type)->method('handle')->parameters();
-        $command = Option::fromArraysValue($parameters, 0)->flatMap(self::typeOf(...));
-
-        if ($command->isEmpty()) {
-            return null;
-        }
-
-        $shortName = class_basename($command->get()->name());
-
-        return str_ends_with($shortName, 'Command') ? substr($shortName, 0, -7) : $shortName;
-    }
-
-    /**
-     * @return Option<DeclaredType>
-     */
-    private static function typeOf(ReflectedParameter $parameter): Option
-    {
-        return $parameter->type();
+        return class_basename($class)."::{$name}";
     }
 }

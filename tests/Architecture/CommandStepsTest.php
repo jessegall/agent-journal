@@ -5,43 +5,48 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use Tests\Architecture\Support\CommandStepCheck;
-use Tests\Architecture\Support\RaiseCallerScan;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * An action made of changes other commands already make is a composite: it yields those commands. A command whose
- * handler runs exactly one model transition owns it, and any other handler, listener or state that runs it fails.
+ * Every model change is made by one command: no two command handlers reach the same public model method that writes
+ * its rows, whatever they call on the way. A handler that needs the change yields that command; two commands that
+ * only make it are one command; commands under different policies yield one child-only command that makes it.
  */
-#[TimeLimit(seconds: 60, reason: 'It parses every PHP file of app and the domains and reflects every handler it finds.')]
+#[TimeLimit(seconds: 5, reason: 'It parses every PHP file of app and the domains and walks every handler through all it calls.')]
 final class CommandStepsTest extends TestCase
 {
     private const string FIXTURES = 'tests/Fixtures/CompositeSteps';
 
-    private const string FIX = 'Yield the command that makes this change instead of making it by hand '
-        .'(.ai/guidelines/composing-commands.md, "An action made of other actions is a composite command"):';
+    private const string FIX = 'One command makes each change; every other command yields it, or two that only make '
+        .'it merge (.ai/guidelines/composing-commands.md, "An action made of other actions is a composite command"):';
 
-    public function test_a_hand_made_step_is_found_and_a_yielded_one_is_not(): void
+    private const string UNKNOWN = 'Give the value a declared type, so the walk can tell which change it reaches:';
+
+    public function test_a_change_two_commands_reach_is_found_and_a_yielded_one_is_not(): void
     {
-        $check = new CommandStepCheck(base_path(), ['Order::ship', 'Order::unpack']);
+        $check = new CommandStepCheck([base_path(self::FIXTURES)]);
 
-        $findings = $check->findingsIn([base_path(self::FIXTURES)]);
-        $locations = array_map(self::locationOf(...), $findings);
-
-        $this->assertSame([self::FIXTURES.'/Commands/HandOverOrderHandler.php:19'], $locations);
-        $this->assertStringContainsString('ShipOrder', $findings[0]);
+        $this->assertSame([
+            'Order::ship is made by HandOverOrder, ShipOrder',
+            'Order::unpack is made by HandOverOrder, PackOrder',
+        ], $check->findings());
+        $this->assertSame([
+            'GuessOrderHandler::handle calls ship() on a value whose class it does not show',
+        ], $check->unknownReceivers());
     }
 
-    public function test_no_code_makes_a_step_a_command_makes(): void
+    public function test_no_change_is_made_by_two_commands(): void
     {
-        $check = new CommandStepCheck(base_path(), RaiseCallerScan::migrated(base_path()));
-        $findings = $check->findingsIn([app_path(), ...DomainFileReader::domainCode()]);
+        $findings = new CommandStepCheck([app_path(), ...DomainFileReader::domainCode()])->findings();
 
         $this->assertNoResults($findings, self::FIX."\n".implode("\n", $findings));
     }
 
-    private static function locationOf(string $finding): string
+    public function test_every_call_a_command_makes_shows_its_receivers_class(): void
     {
-        return strtok($finding, ' ');
+        $unknowns = new CommandStepCheck([app_path(), ...DomainFileReader::domainCode()])->unknownReceivers();
+
+        $this->assertNoResults($unknowns, self::UNKNOWN."\n".implode("\n", $unknowns));
     }
 }

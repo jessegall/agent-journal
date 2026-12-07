@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 use Generator;
 
 /**
- * A composite: it sends a order by yielding the command that ships it.
+ * A composite: it sends an order by yielding the command that ships it.
  */
 final readonly class SendOrderHandler implements CommandHandler
 {
