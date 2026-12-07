@@ -57,7 +57,7 @@ final class ReviseSkillTest extends TestCase
     public function test_create_gives_revision_1_and_revise_gives_2_keeping_1_readable(): void
     {
         $created = $this->runCommand(
-            new CreateSkillCommand(key: 'user-review-notes', requestId: 'create-1', draft: $this->draft('First.')),
+            new CreateSkillCommand('create-1', 'user-review-notes', $this->draft('First.')),
         );
         $revised = $this->runCommand(
             new ReviseSkillCommand('revise-1', $created->skillId, 1, $this->draft('Second.')),
@@ -77,7 +77,7 @@ final class ReviseSkillTest extends TestCase
     public function test_a_revise_against_an_old_revision_is_refused_naming_the_latest(): void
     {
         $created = $this->runCommand(
-            new CreateSkillCommand(key: 'user-review-notes', requestId: 'create-1', draft: $this->draft('First.')),
+            new CreateSkillCommand('create-1', 'user-review-notes', $this->draft('First.')),
         );
         $this->runCommand(
             new ReviseSkillCommand('revise-1', $created->skillId, 1, $this->draft('Second.')),
@@ -97,16 +97,19 @@ final class ReviseSkillTest extends TestCase
         $this->journal->actAsUserId(TestId::of(7));
         $created = $this->app->make(CommandBus::class)->run(
             new CreateSkillCommand(
-                key: 'user-review-notes',
-                requestId: 'create-1',
-                draft: new SkillDraft('Review notes', 'Read.', [new SectionDraft('notes', 'Notes', 'Text.')], ''),
+                'create-1',
+                'user-review-notes',
+                new SkillDraft('Review notes', 'Read.', [new SectionDraft('notes', 'Notes', 'Text.')], ''),
             ),
         )->get();
 
         $draft = new SkillDraft('Review notes', 'Read.', [new SectionDraft('notes', 'Notes', 'Other.')], '');
         $this->journal->assertRefused(
             CommandAdmissionRefused::class,
-            fn () => $this->journal->runAsStart($start, new ReviseSkillCommand('revise-1', $created->skillId, 1, $draft)),
+            fn () => $this->journal->runAsStart(
+                $start,
+                new ReviseSkillCommand('revise-1', $created->skillId, 1, $draft),
+            ),
         );
 
         $this->assertSame(1, SkillRevision::query()->count());
@@ -115,7 +118,7 @@ final class ReviseSkillTest extends TestCase
     public function test_restore_appends_the_old_content_as_a_new_revision(): void
     {
         $created = $this->runCommand(
-            new CreateSkillCommand(key: 'user-review-notes', requestId: 'create-1', draft: $this->draft('First.')),
+            new CreateSkillCommand('create-1', 'user-review-notes', $this->draft('First.')),
         );
         $this->runCommand(
             new ReviseSkillCommand('revise-1', $created->skillId, 1, $this->draft('Second.')),

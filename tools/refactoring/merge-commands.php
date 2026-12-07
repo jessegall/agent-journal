@@ -178,11 +178,14 @@ final class CommandMergeFixer extends RefactoringTool
             return null;
         }
 
-        $mapped = $this->mappedArguments($file, $use, $merge['template']);
+        $values = $this->argumentValues($file, $use);
+        preg_match_all('/\{\w+\}/', $merge['template'], $placeholders);
 
-        if (str_contains($mapped, '{')) {
+        if (array_diff($placeholders[0], array_keys($values)) !== []) {
             return null;
         }
+
+        $mapped = strtr($merge['template'], $values);
 
         return SourceEdit::replacing($use, "new {$shortName}({$mapped})");
     }
@@ -229,10 +232,12 @@ final class CommandMergeFixer extends RefactoringTool
     }
 
     /**
-     * The template with each placeholder filled: {n} is the call's n-th argument, {name} the argument the old
-     * command's constructor names so, given by place or by name. A placeholder left means the call lacks it.
+     * The call's arguments by placeholder: {n} is its n-th argument, {name} the argument the old command's
+     * constructor names so, given by place or by name.
+     *
+     * @return array<string, string>
      */
-    private function mappedArguments(ParsedFile $file, New_ $call, string $template): string
+    private function argumentValues(ParsedFile $file, New_ $call): array
     {
         $parameters = $this->parameterNamesOf($call);
         $values = [];
@@ -244,7 +249,7 @@ final class CommandMergeFixer extends RefactoringTool
             $values['{'.$name.'}'] = $code;
         }
 
-        return strtr($template, $values);
+        return $values;
     }
 
     /**
@@ -257,7 +262,10 @@ final class CommandMergeFixer extends RefactoringTool
         $class = $call->class instanceof Name ? $call->class->toString() : '';
         $constructor = class_exists($class) ? new ReflectionClass($class)->getConstructor() : null;
 
-        return array_map(static fn (ReflectionParameter $parameter) => $parameter->getName(), $constructor?->getParameters() ?? []);
+        return array_map(
+            static fn (ReflectionParameter $parameter) => $parameter->getName(),
+            $constructor?->getParameters() ?? [],
+        );
     }
 
     private function hasPlainArguments(New_ $call): bool

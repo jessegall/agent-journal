@@ -13,8 +13,9 @@ use App\Skills\Policies\SkillPolicy;
 use App\Skills\SkillCommand;
 
 /**
- * A user stores a new skill under a user- key; its first revision is the draft. A retry under the same request id
- * answers the same result.
+ * A user stores a new skill under a user- key; its first revision is the draft, or a snapshot of a skill they may
+ * read, with its source key and digest, never a live include. A retry under the same request id answers the same
+ * result.
  *
  * @extends SkillCommand<SkillRevisionResult>
  */
@@ -23,8 +24,9 @@ final readonly class CreateSkillCommand extends SkillCommand
 {
     public function __construct(
         public string $requestId,
-        public SkillDraft $draft,
         public string $key,
+        public SkillDraft|null $draft = null,
+        public string|null $sourceKey = null,
     ) {}
 
     /**

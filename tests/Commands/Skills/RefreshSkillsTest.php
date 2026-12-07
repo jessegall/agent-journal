@@ -102,9 +102,9 @@ final class RefreshSkillsTest extends TestCase
         $this->journal->actAsUserId(TestId::of(7));
         $this->app->make(CommandBus::class)->run(
             new CreateSkillCommand(
-                key: 'user-review-notes',
-                requestId: 'create-1',
-                draft: new SkillDraft('Review notes', 'Read.', [new SectionDraft('notes', 'Notes', 'Text.')], ''),
+                'create-1',
+                'user-review-notes',
+                new SkillDraft('Review notes', 'Read.', [new SectionDraft('notes', 'Notes', 'Text.')], ''),
             ),
         );
 

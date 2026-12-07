@@ -6,6 +6,7 @@ namespace App\Skills\Commands\CreateSkill;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Skills\SkillResolver;
+use App\Skills\Contracts\SkillRepository;
 use App\Skills\Data\SkillRecipient;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Dtos\SkillDraft;
@@ -37,20 +38,35 @@ final readonly class CreateSkillHandler implements CommandHandler
         // ----------[ Dependencies ]----------
 
         private StoredSkillWriter $writes,
+        private SkillRepository $skills,
 
     ) {}
 
     public function handle(CreateSkillCommand $command): SkillRevisionResult
     {
         $key = $command->skillKey();
-        $draft = $command->draft;
+        $inputDigest = $this->inputDigest($command, $key);
 
-        $inputDigest = hash('sha256', $key->key.'|'.$draft->digest());
-
-        return $this->writes->once($command->requestId, $inputDigest, fn (): mixed => $this->createOnce($key, $draft));
+        return $this->writes->once(
+            $command->requestId,
+            $inputDigest,
+            fn (): mixed => $this->createOnce($key, $command),
+        );
     }
 
-    private function createOnce(SkillKey $key, SkillDraft $draft): mixed
+    /**
+     * What a retry of the same request must repeat: the key, and the draft or the skill copied.
+     */
+    private function inputDigest(CreateSkillCommand $command, SkillKey $key): string
+    {
+        if ($command->draft instanceof SkillDraft) {
+            return hash('sha256', $key->key.'|'.$command->draft->digest());
+        }
+
+        return hash('sha256', "copy|{$command->sourceKey}|{$key->key}");
+    }
+
+    private function createOnce(SkillKey $key, CreateSkillCommand $command): mixed
     {
         if (! $key->isUserAuthored()) {
             throw SkillDeclarationInvalid::reservedKey(SkillOwner::STORED, $key->key);
@@ -60,16 +76,27 @@ final readonly class CreateSkillHandler implements CommandHandler
             throw SkillKeyTaken::for($key->key);
         }
 
-        $condition = $this->writes->checkedCondition($key->key, $draft);
         $author = $this->writes->author();
 
+        if ($command->draft instanceof SkillDraft) {
+            $condition = $this->writes->checkedCondition($key->key, $command->draft);
+            $skill = Skill::create($key, $author, SkillRecipient::ENVIRONMENT);
+
+            return $this->writes->appendRevision($skill, $command->draft, $condition, $author);
+        }
+
+        $source = $this->skills->find(SkillKey::fromString((string) $command->sourceKey));
+        $draft = $source->copyDraft();
         $skill = Skill::create($key, $author, SkillRecipient::ENVIRONMENT);
+        $condition = $this->writes->checkedCondition($key->key, $draft);
 
         return $this->writes->appendRevision(
             $skill,
             $draft,
             $condition,
             $author,
+            $source->key->key,
+            $source->rendered->digest,
         );
     }
 }
