@@ -4,16 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Declarations;
 
+use App\Agents\Enums\AccessType;
 use App\Http\Navigation\Contracts\NavigationProvider;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\NavigationItem;
 use App\Http\Navigation\Enums\Icon;
-use App\Projects\ConnectionsOwnerCheck;
 use App\Projects\Data\CloneProgressData;
 use App\Projects\Data\RepositoryData;
 use App\Projects\Data\RepositoryImportData;
 use App\Projects\Data\RepositoryPageData;
 use App\Projects\Data\RepositoryPageInput;
+use App\Projects\Models\Project;
 use App\Records\Contracts\TypeProvider;
 
 /**
@@ -28,7 +29,7 @@ final class ConnectionPageCatalogue implements NavigationProvider, TypeProvider
     {
         return [
             NavigationItem::link('projects', 'Projects', 'connections.projects', Icon::Project, position: 55)
-                ->visibleWhen(ConnectionsOwnerCheck::class),
+                ->visibleWhen(AccessType::Create, Project::class),
         ];
     }
 

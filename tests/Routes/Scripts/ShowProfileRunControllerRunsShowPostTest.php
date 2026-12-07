@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Scripts;
 
 use App\Actors\ActorReference;
-use App\Profiles\Models\ProfileRun;
+use Domain\Profiles\Models\ProfileRun;
 use App\Profiles\ProfileKey;
 use App\States\Dtos\WorkReference;
 use Tests\Support\Entries\Attributes\TestsRoute;

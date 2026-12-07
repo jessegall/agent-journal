@@ -12,7 +12,7 @@ use App\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\Concerns\Api\ProfileDraftRelationApi;
 use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ProfileDraftResource;
-use App\Profiles\Support\DraftLineReader;
+use Domain\Profiles\Support\DraftLineReader;
 use Domain\Scripts\Data\ScriptSource;
 use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
@@ -25,7 +25,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
-use App\Profiles\Models\ProfileDraftEdit;
+use Domain\Profiles\Models\ProfileDraftEdit;
 
 /**
  * @property string $id

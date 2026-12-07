@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Support\Declarations;
 
-use App\Access\Contracts\VisibilityCheck;
 use App\Http\Navigation\Contracts\NavigationChildren;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\NavigationItem;
@@ -35,7 +34,6 @@ final readonly class RegisteredNavigation
         $namedClasses = [
             NavigationChildren::class => $item->childrenResolver,
             CountQuery::class => $item->count,
-            VisibilityCheck::class => $item->visibility,
         ];
 
         foreach (array_filter($namedClasses) as $interface => $className) {

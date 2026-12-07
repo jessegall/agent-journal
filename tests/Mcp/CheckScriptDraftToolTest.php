@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Mcp;
 
-use App\Mcp\Tools\CheckScriptDraftTool;
+use Domain\Profiles\Mcp\Tools\CheckScriptDraftTool;
 use Domain\Profiles\Commands\CheckScriptDraft\CheckScriptDraftCommand;
 use Domain\Profiles\Data\ProfileDraftData;
 use App\Profiles\ProfileKey;

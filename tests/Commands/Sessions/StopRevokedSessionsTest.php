@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Sessions;
 
 use App\Bus\Enums\CommandEntry;
-use App\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
+use Domain\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\StopRevokedSessions\StopRevokedSessionsCommand;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Declarations;
 
-use App\Access\Contracts\VisibilityCheck;
+use App\Access\Dtos\Ability;
 use App\Http\Navigation\Declarations\DomainClient;
 use App\Http\Navigation\Declarations\MenuItem;
 use App\Support\Declarations\Exceptions\InvalidMenuDeclaration;
@@ -33,10 +33,6 @@ final readonly class RegisteredMenuItem
             throw InvalidMenuDeclaration::menuMissing($owner->name, $key, $item->menu);
         }
 
-        if ($item->visibility !== null) {
-            $owner->assertImplements($key, $item->visibility, VisibilityCheck::class);
-        }
-
         if ($item->choice !== null) {
             self::assertSubjectChoice($owner, $key, $item->choice, $menus[$item->menu]);
         }
@@ -63,9 +59,9 @@ final readonly class RegisteredMenuItem
     }
 
     /**
-     * The checks an actor must pass to see the item.
+     * The abilities an actor must hold to see the item.
      *
-     * @return list<class-string<VisibilityCheck>>
+     * @return list<Ability>
      */
     public function visibilityChecks(): array
     {

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Accounts;
 
-use App\Http\Layouts\Profiles\ProfilesPageLayout;
+use Domain\Profiles\Http\Layouts\Profiles\ProfilesPageLayout;
 use App\Profiles\ProfileKey;
-use App\Skills\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
+use Domain\Profiles\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use App\Skills\Enums\SkillAccess;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;

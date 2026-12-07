@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Http\Accounts\AccountOwnerCheck;
+use App\Accounts\Models\Account;
 use App\Http\Controllers\Agents\AgentsController;
 use App\Http\Controllers\Agents\ChangeAgentEffortController;
 use App\Http\Controllers\Agents\ChangeAgentModelController;
@@ -23,28 +23,28 @@ Route::post('/agents/retire', RetireAgentController::class)
 Route::middleware(['web', 'auth', 'journal.user'])->group(function (): void {
     Route::get('/agents', [AgentsController::class, 'index'])
         ->name('agents.list')
-        ->middleware('journal.check:'.AccountOwnerCheck::class)
+        ->middleware('can:read,'.Account::class)
         ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
     // Each tab of an agent's page is a page of its own at its own address; General is the agent's own.
     Route::get('/agents/{agent}', [AgentsController::class, 'general'])
         ->whereUlid('agent')
         ->name('agents.agent')
-        ->middleware('journal.check:'.AccountOwnerCheck::class)
+        ->middleware('can:read,'.Account::class)
         ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
     Route::get('/agents/{agent}/sessions', [AgentsController::class, 'sessions'])
         ->whereUlid('agent')
         ->name('agents.sessions')
-        ->middleware('journal.check:'.AccountOwnerCheck::class)
+        ->middleware('can:read,'.Account::class)
         ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
     Route::get('/agents/{agent}/subagents', [AgentsController::class, 'subagents'])
         ->whereUlid('agent')
         ->name('agents.subagents')
-        ->middleware('journal.check:'.AccountOwnerCheck::class)
+        ->middleware('can:read,'.Account::class)
         ->defaults(DeclaredPageCatalogue::PAGE_MARK, true);
     Route::post('/agents/{agent}/delete', DeleteAgentController::class)
         ->whereUlid('agent')
         ->name('agents.delete')
-        ->middleware('journal.check:'.AccountOwnerCheck::class);
+        ->middleware('can:read,'.Account::class);
     Route::post('/agents/{agent}/rename', RenameAgentController::class)->whereUlid('agent')->name('agents.rename');
     Route::post('/agents/{agent}/stop', StopAgentController::class)->whereUlid('agent')->name('agents.stop');
     Route::post('/agents/{agent}/model', ChangeAgentModelController::class)->whereUlid('agent')->name('agents.model');

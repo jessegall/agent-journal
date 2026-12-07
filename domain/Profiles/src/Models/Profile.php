@@ -18,7 +18,7 @@ use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ProfileResource;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Enums\SkillAccess;
-use App\Skills\Models\ProfileSkill;
+use Domain\Profiles\Models\ProfileSkill;
 use App\Support\Eloquent\Accessor;
 use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\Contracts\RootModel;
@@ -31,7 +31,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use PhpOption\Option;
-use App\Profiles\Models\ProfileRevisionRetirement;
+use Domain\Profiles\Models\ProfileRevisionRetirement;
 
 /**
  * @property string $id

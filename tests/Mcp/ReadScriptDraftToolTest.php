@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Mcp;
 
-use App\Mcp\Tools\ReadScriptDraftTool;
+use Domain\Profiles\Mcp\Tools\ReadScriptDraftTool;
 use Domain\Profiles\Commands\ReadScriptDraft\ReadScriptDraftCommand;
 use Domain\Profiles\Data\ProfileDraftData;
 use App\Profiles\ProfileKey;

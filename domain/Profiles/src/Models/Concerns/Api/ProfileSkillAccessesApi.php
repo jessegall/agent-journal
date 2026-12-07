@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Models\Concerns\Api;
 
-use App\Skills\Models\ProfileSkill;
+use Domain\Profiles\Models\ProfileSkill;
 use Illuminate\Database\Eloquent\Collection;
 
 /**

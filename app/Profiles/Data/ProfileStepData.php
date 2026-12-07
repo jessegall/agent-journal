@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Data;
 
-use App\Profiles\Models\ProfileStepResult;
+use Domain\Profiles\Models\ProfileStepResult;
 use App\States\Engine\Enums\StepStatus;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Data;

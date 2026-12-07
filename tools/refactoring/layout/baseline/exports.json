@@ -1258,7 +1258,7 @@
     "App\\Access\\Data\\AccessPolicy",
     "App\\Skills\\Dtos\\AccessRequirement",
     "App\\Data\\AccountUse",
-    "App\\Profiles\\Data\\ActivatedProfile",
+    "Domain\\Profiles\\Data\\ActivatedProfile",
     "App\\Shell\\Data\\ArgumentGrammar",
     "App\\Data\\AskTypeKey",
     "App\\Projects\\Data\\BindingFolder",

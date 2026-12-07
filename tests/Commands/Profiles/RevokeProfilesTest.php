@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Profiles;
 
-use App\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
-use App\Profiles\Models\ProfileRevisionRetirement;
+use Domain\Profiles\Commands\RevokeProfiles\RevokeProfilesCommand;
+use Domain\Profiles\Models\ProfileRevisionRetirement;
 use App\Profiles\ProfileKey;
 use Domain\Profiles\Resolvers\ProfileResolver;
 use Tests\Support\Entries\Attributes\TestsCommand;

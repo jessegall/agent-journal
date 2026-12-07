@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Accounts;
 
-use App\Http\Layouts\Profiles\ProfilesPageLayout;
+use Domain\Profiles\Http\Layouts\Profiles\ProfilesPageLayout;
 use App\Http\Navigation\Enums\Icon;
 use App\Profiles\Data\ProfileBase;
 use Illuminate\Support\Collection;

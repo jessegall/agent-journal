@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Profiles;
 
 use App\Bus\Exceptions\CommandAdmissionRefused;
-use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
+use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use App\Profiles\Exceptions\ProfilePolicyRefused;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileRevision;

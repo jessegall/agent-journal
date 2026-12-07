@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Support;
 
-use App\Actors\Contracts\CurrentActor;
+use App\Accounts\Models\Account;
 use App\Agents\Dtos\EditorConversation;
+use App\Agents\Enums\AccessType;
 use App\Sessions\Contracts\ProfileRepository;
-use App\Http\Accounts\AccountOwnerCheck;
 use Domain\Chat\Data\ScriptEditorChatData;
+use Illuminate\Contracts\Auth\Access\Gate;
 
 final readonly class EmbeddedEditorChat
 {
     public function __construct(
 
-        private CurrentActor $actors,
-        private AccountOwnerCheck $access,
+        private Gate $gate,
         private ScriptEditorChat $editor,
         private ProfileRepository $profiles,
 
@@ -56,7 +56,7 @@ final readonly class EmbeddedEditorChat
 
     private function profile(string $record): string|null
     {
-        if (! $this->access->allows($this->actors->actor())) {
+        if (! $this->gate->allows(AccessType::Read->ability(), Account::class)) {
             return null;
         }
 

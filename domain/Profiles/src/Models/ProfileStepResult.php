@@ -1,0 +1,103 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Profiles\Models;
+
+use App\Mcp\Concerns\Linkable;
+use App\Profiles\Resources\ProfileStepResultResource;
+use App\States\Engine\Enums\StepStatus;
+use App\States\Engine\Dtos\StepOutcome;
+use App\Support\Eloquent\Accessor;
+use App\Support\Eloquent\JournalModel;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * @property string $id
+ * @property string $profile_run_id
+ * @property string $step_reference
+ * @property StepStatus $status
+ * @property string|null $port
+ * @property string|null $evidence
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ * @property-read mixed $outcome
+ *
+ * @mixin \Eloquent
+ */
+#[Table('profile_step_results')]
+final class ProfileStepResult extends JournalModel
+{
+    use Linkable;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['status' => StepStatus::class];
+    }
+
+    // ----------[ Constructors ]----------
+
+    public static function create(ProfileRun $run, string $reference, StepOutcome $outcome): self
+    {
+        $result = new self();
+        $result->profile_run_id = $run->id;
+        $result->step_reference = $reference;
+        $result->status = $outcome->status;
+        $result->port = $outcome->port;
+        $result->evidence = $outcome->evidence;
+        $result->save();
+
+        return $result;
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): ProfileStepResultResource
+    {
+        return ProfileStepResultResource::from($this);
+    }
+
+    // ----------[ Accessors ]----------
+
+    /**
+     * @return Attribute<StepOutcome, never>
+     */
+    protected function outcome(): Attribute
+    {
+        return Accessor::get(fn () => StepOutcome::reported($this->status, $this->port, $this->evidence));
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * The result of the step of that reference.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forStep(Builder $query, string $reference): void
+    {
+        $query->where('step_reference', $reference);
+    }
+
+    /**
+     * The profile run the record belongs to.
+     *
+     * @return BelongsTo<ProfileRun, $this>
+     */
+    public function profileRun(): BelongsTo
+    {
+        return $this->belongsTo(ProfileRun::class, 'profile_run_id');
+    }
+}

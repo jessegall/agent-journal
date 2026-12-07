@@ -73,10 +73,6 @@ final readonly class SendMessageHandler implements CommandHandler
         $inbox = $this->inboxFor($sender);
         $message = $this->newMessage($command, $inbox, $sender);
 
-        if (! $command->purpose->wakesReaders()) {
-            return $message;
-        }
-
         yield from $this->attentionRequests($inbox, $sender, $message->id);
 
         return $message;

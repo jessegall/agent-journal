@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use App\Http\Accounts\AccountOwnerCheck;
+use App\Accounts\Models\Account;
 use App\Http\Navigation\DeclaredPageCatalogue;
-use App\Projects\ConnectionsOwnerCheck;
+use App\Projects\Models\Project;
 use Domain\Chat\Http\Controllers\AgentChatsController;
 use Domain\Chat\Http\Controllers\AgentSheetsController;
 use Domain\Chat\Http\Controllers\AnswerQuestionController;
@@ -61,7 +61,7 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Chat'])->group
     Route::post('chat/agents/{agent}/projects', ChangeAgentProjectsController::class)
         ->whereUlid('agent')
         ->name('chat.change-projects')
-        ->middleware('journal.check:'.ConnectionsOwnerCheck::class);
+        ->middleware('can:create,'.Project::class);
 
     Route::post('chat/messages/read', ReadShownController::class)
         ->name('chat.read');
@@ -108,7 +108,7 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Chat'])->group
 });
 
 // An agent's Chats tab, a page of the agent's own that this domain adds.
-Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Chat', 'journal.check:'.AccountOwnerCheck::class])
+Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Chat', 'can:read,'.Account::class])
     ->group(function (): void {
         Route::get('/agents/{agent}/chats', AgentChatsController::class)
             ->whereUlid('agent')

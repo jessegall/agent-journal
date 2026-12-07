@@ -7,7 +7,7 @@ namespace App\Console\Commands;
 use App\Bus\Contracts\CommandBus;
 use App\Console\Concerns\PrintsSkillRefusals;
 use App\Profiles\ProfileKey;
-use App\Skills\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
+use Domain\Profiles\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\SkillAuthoringService;
 use Illuminate\Console\Command;

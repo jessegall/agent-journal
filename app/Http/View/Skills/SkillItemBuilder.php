@@ -11,7 +11,7 @@ use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillEntry;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Enums\SkillOrigin;
-use App\Skills\Models\ProfileSkill;
+use Domain\Profiles\Models\ProfileSkill;
 use App\Skills\Shipped\JournalSkill;
 use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Support\Collection;

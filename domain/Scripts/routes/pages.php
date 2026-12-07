@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Http\Accounts\AccountOwnerCheck;
+use App\Accounts\Models\Account;
 use Domain\Scripts\Http\Controllers\Pages\RemoveScriptTemplateController;
 use Domain\Scripts\Http\Controllers\Pages\RenameScriptTemplateController;
 use Domain\Scripts\Http\Controllers\Pages\SaveScriptTemplateController;
@@ -11,7 +11,7 @@ use App\Http\Navigation\DeclaredPageCatalogue;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Scripts'])
-    ->middleware('journal.check:'.AccountOwnerCheck::class)
+    ->middleware('can:read,'.Account::class)
     ->group(function (): void {
         Route::get('scripts', [ScriptTemplatesController::class, 'index'])
             ->name('scripts.templates')

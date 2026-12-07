@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Contracts\SharePolicy;
 use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Domains\DomainRegistry;
@@ -19,7 +18,6 @@ use App\Sharing\Contracts\ShareGatewayProvider;
 use App\Sharing\Policies\SharingPolicy;
 use App\Sharing\Support\Gateways\NgrokGateway;
 use App\Sharing\Support\Gateways\TunlerGateway;
-use App\Sharing\Support\OwnerSharePolicy;
 use App\Sharing\Support\Share\ShareRecordRegistry;
 use App\Sharing\Support\ShareGatewayRegistry;
 use App\Support\ProjectCode;
@@ -40,7 +38,6 @@ final class SharingServiceProvider extends ServiceProvider
         $this->app->scoped(ShareResolver::class);
         $this->app->singleton(ShareGatewayRegistry::class);
 
-        $this->app->bind(SharePolicy::class, OwnerSharePolicy::class);
         $this->app->singleton(ShareRecordRegistry::class);
     }
 

@@ -8,7 +8,7 @@ use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Exceptions\GrantNotRegistered;
 use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
-use App\Profiles\Data\ActivatedProfile;
+use Domain\Profiles\Data\ActivatedProfile;
 use App\Profiles\Data\ProfileActivation;
 use Domain\Profiles\Data\ScriptDiff;
 use App\Profiles\Dtos\DraftExpectation;

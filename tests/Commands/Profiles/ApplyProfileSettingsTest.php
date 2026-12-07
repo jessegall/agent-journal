@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Profiles;
 
-use App\Profiles\Commands\ApplyProfileSettings\ApplyProfileSettingsCommand;
+use Domain\Profiles\Commands\ApplyProfileSettings\ApplyProfileSettingsCommand;
 use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
-use App\Profiles\Commands\SaveProfileSettingsDraft\SaveProfileSettingsDraftCommand;
+use Domain\Profiles\Commands\SaveProfileSettingsDraft\SaveProfileSettingsDraftCommand;
 use App\Profiles\Data\ProfileDriverDefaultSet;
 use App\Profiles\Data\ProfileDriverPreference;
 use App\Profiles\Data\ProfileSettingsData;

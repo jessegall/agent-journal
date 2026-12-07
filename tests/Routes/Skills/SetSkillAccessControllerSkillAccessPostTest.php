@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Routes\Skills;
 
 use App\Profiles\ProfileKey;
-use App\Skills\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
+use Domain\Profiles\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use App\Skills\Enums\SkillAccess;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;

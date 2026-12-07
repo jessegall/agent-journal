@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Mcp;
 
-use App\Mcp\Tools\EditScriptDraftTool;
+use Domain\Profiles\Mcp\Tools\EditScriptDraftTool;
 use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
 use Domain\Profiles\Data\ProfileDraftData;
 use App\Profiles\ProfileKey;

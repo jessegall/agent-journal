@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Commands\Profiles;
 
 use App\Bus\Enums\CommandEntry;
-use App\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
+use Domain\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
 use Domain\Profiles\Models\Profile;
 use App\Profiles\ProfileKey;
 use Domain\Profiles\Resolvers\ProfileResolver;

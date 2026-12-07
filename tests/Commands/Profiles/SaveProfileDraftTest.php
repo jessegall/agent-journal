@@ -6,7 +6,7 @@ namespace Tests\Commands\Profiles;
 
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandAdmissionRefused;
-use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
+use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use Domain\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
 use App\Profiles\Dtos\DraftExpectation;
 use Domain\Scripts\Enums\CommandFolder;

@@ -8,7 +8,7 @@ use App\Profiles\Exceptions\ProfileMissing;
 use Domain\Profiles\Models\Profile;
 use App\Profiles\ProfileKey;
 use Domain\Profiles\Resolvers\ProfileResolver;
-use App\Skills\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
+use Domain\Profiles\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use App\Skills\Enums\SkillAccess;
 use App\Skills\Exceptions\SkillAlwaysOn;
 use Tests\Support\Entries\Attributes\TestsCommand;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Models\Concerns\Api;
 
-use App\Profiles\Models\ProfileRevisionRetirement;
+use Domain\Profiles\Models\ProfileRevisionRetirement;
 use Illuminate\Database\Eloquent\Collection;
 
 /**

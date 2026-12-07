@@ -1400,8 +1400,8 @@
     [
         "Profiles",
         "ActivateProfiles",
-        "App\\Profiles\\Commands\\ActivateProfiles\\ActivateProfilesCommand",
-        "App\\Profiles\\Commands\\ActivateProfiles\\ActivateProfilesHandler"
+        "Domain\\Profiles\\Commands\\ActivateProfiles\\ActivateProfilesCommand",
+        "Domain\\Profiles\\Commands\\ActivateProfiles\\ActivateProfilesHandler"
     ],
     [
         "Profiles",
@@ -1484,8 +1484,8 @@
     [
         "Profiles",
         "InstallBuiltInProfiles",
-        "App\\Profiles\\Commands\\InstallBuiltInProfiles\\InstallBuiltInProfilesCommand",
-        "App\\Profiles\\Commands\\InstallBuiltInProfiles\\InstallBuiltInProfilesHandler"
+        "Domain\\Profiles\\Commands\\InstallBuiltInProfiles\\InstallBuiltInProfilesCommand",
+        "Domain\\Profiles\\Commands\\InstallBuiltInProfiles\\InstallBuiltInProfilesHandler"
     ],
     [
         "Profiles",
@@ -1592,8 +1592,8 @@
     [
         "Profiles",
         "RevokeProfiles",
-        "App\\Profiles\\Commands\\RevokeProfiles\\RevokeProfilesCommand",
-        "App\\Profiles\\Commands\\RevokeProfiles\\RevokeProfilesHandler"
+        "Domain\\Profiles\\Commands\\RevokeProfiles\\RevokeProfilesCommand",
+        "Domain\\Profiles\\Commands\\RevokeProfiles\\RevokeProfilesHandler"
     ],
     [
         "Profiles",

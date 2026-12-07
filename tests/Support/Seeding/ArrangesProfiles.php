@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Support\Seeding;
 
 use App\Bus\Enums\CommandEntry;
-use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
-use App\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
+use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
+use Domain\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
 use Domain\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileDraft;

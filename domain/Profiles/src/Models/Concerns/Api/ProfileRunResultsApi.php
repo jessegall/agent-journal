@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Models\Concerns\Api;
 
-use App\Profiles\Models\ProfileStepResult;
+use Domain\Profiles\Models\ProfileStepResult;
 use Illuminate\Database\Eloquent\Collection;
 
 /**

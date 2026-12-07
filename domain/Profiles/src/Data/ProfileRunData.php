@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Data;
 
 use App\Profiles\Enums\ProfileRunStatus;
-use App\Profiles\Models\ProfileRun;
+use Domain\Profiles\Models\ProfileRun;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;

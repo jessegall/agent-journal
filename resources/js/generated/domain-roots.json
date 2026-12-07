@@ -1,5 +1,5 @@
 {
-    "hash": "fe2eedadbdf2",
+    "hash": "5e2f7bc864eb",
     "owners": {
         "accounts": "resources/js/profiles",
         "chat": "domain/Chat/resources/js",
@@ -8,10 +8,11 @@
         "integrations": "domain/Integrations/resources/js",
         "plans": "domain/Plans/resources/js",
         "problems": "domain/Problems/resources/js",
+        "profiles": "domain/Profiles/resources/js",
         "reminders": "domain/Reminders/resources/js",
         "reporting": "domain/Reporting/resources/js",
         "rules": "domain/Rules/resources/js",
-        "scripts": "resources/js/scripts",
+        "scripts": "domain/Scripts/resources/js",
         "sequences": "domain/Sequences/resources/js",
         "settings": "resources/js/settings",
         "tasks": "domain/Tasks/resources/js"

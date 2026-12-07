@@ -11,7 +11,6 @@ use App\Agents\Models\Concerns\Api\AgentSessionRelationApi;
 use App\Agents\Resources\AgentSessionResource;
 use App\Drivers\DriverKey;
 use App\Mcp\Concerns\Linkable;
-use Domain\Profiles\Models\Profile;
 use App\Profiles\ProfileKey;
 use App\Profiles\StartProfilePin;
 use App\Projects\Models\HostMachineFolder;
@@ -364,14 +363,6 @@ final class AgentSession extends JournalModel implements RootModel
     public function hasSkill(string $key): bool
     {
         return in_array($key, $this->skill_keys, true);
-    }
-
-    /**
-     * Whether the profile revision the session started from was retired.
-     */
-    public function isOnRetiredProfile(): bool
-    {
-        return $this->profile->isRevisionRetired($this->profile_revision);
     }
 
     // ----------[ Getters ]----------
@@ -999,13 +990,4 @@ final class AgentSession extends JournalModel implements RootModel
         return $this->hasMany(SkillReadEntry::class, 'session_id');
     }
 
-    /**
-     * The profile the record runs a revision of.
-     *
-     * @return BelongsTo<Profile, $this>
-     */
-    public function profile(): BelongsTo
-    {
-        return $this->belongsTo(Profile::class, 'profile_key', 'key');
-    }
 }

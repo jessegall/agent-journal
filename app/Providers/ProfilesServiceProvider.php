@@ -25,7 +25,7 @@ use App\Http\Pages\Profiles\Contracts\ProfileRuleSource;
 use App\Http\Profiles\UnreadProfileRuleSource;
 use App\Profiles\BuiltInAuthorizationCatalogue;
 use App\Profiles\OperationNameCatalogue;
-use App\Profiles\Queries\CommandPermissionQuery;
+use Domain\Profiles\Queries\CommandPermissionQuery;
 use App\Sessions\DefaultAgentProfile;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Sessions\Contracts\ProfileRepository as ProfileRepositoryContract;

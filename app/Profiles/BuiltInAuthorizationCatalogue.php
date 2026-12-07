@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles;
 
+use App\Access\Contracts\ScriptEditorPolicy;
 use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Agents\Policies\AgentPolicy;
@@ -17,7 +18,6 @@ use App\Profiles\Data\ProfileAuthorization;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ScopedRead;
 use App\Profiles\Enums\AuthorizationType;
-use Domain\Profiles\Policies\ProfilePolicy;
 
 /**
  * The grants of each built-in kind of profile: every pair a registered policy accepts, its definition's owner,
@@ -82,8 +82,8 @@ final class BuiltInAuthorizationCatalogue
         ];
 
         foreach ($definitions as $definition) {
-            if ($definition->policy === ProfilePolicy::class) {
-                foreach (ProfilePolicy::EDITOR_ACCESSES as $access) {
+            if (is_a($definition->policy, ScriptEditorPolicy::class, true)) {
+                foreach ($definition->policy::editorAccesses() as $access) {
                     $grants[] = new PolicyGrant($definition->policy, $access);
                 }
             }

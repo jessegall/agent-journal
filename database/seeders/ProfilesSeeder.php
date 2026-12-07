@@ -6,7 +6,7 @@ namespace Database\Seeders;
 
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
-use App\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
+use Domain\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
 use Illuminate\Database\Seeder;
 
 /**

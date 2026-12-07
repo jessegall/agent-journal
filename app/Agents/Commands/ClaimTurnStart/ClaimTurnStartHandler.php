@@ -10,6 +10,7 @@ use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
 use App\Resolvers\Accounts\AccountResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
+use App\Sessions\Contracts\ProfileRepository;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionDriverLock;
 use App\Skills\SessionSkillService;
@@ -33,6 +34,7 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
         private SessionSkillService $skills,
         private SessionDriverLock $locks,
         private DriverService $drivers,
+        private ProfileRepository $profiles,
 
     ) {}
 
@@ -57,7 +59,7 @@ final readonly class ClaimTurnStartHandler implements CommandHandler
     {
         $this->drivers->get($session->driver_key)->assertStartableByJournal();
 
-        if ($session->isOnRetiredProfile()) {
+        if ($this->profiles->isRevisionRetired($session->profile_key, $session->profile_revision)) {
             throw ProfileRefused::retiredRevision();
         }
 

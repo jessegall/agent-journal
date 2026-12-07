@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Settings\Setting;
 
+use App\Agents\Enums\AccessType;
 use App\Http\Navigation\Contracts\GroupDeclaration;
 use App\Records\Models\SettingsRecord;
 use App\Resolvers\Records\SettingsRecordResolver;
@@ -26,6 +27,7 @@ use App\Settings\Exceptions\SettingStorageInvalid;
 use App\Settings\Storage\EncodedEntry;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Storage\SettingsDocument;
+use Illuminate\Contracts\Auth\Access\Gate;
 use PhpOption\Option;
 use Spatie\LaravelData\Optional;
 
@@ -46,7 +48,7 @@ final readonly class SettingsCatalogue implements SettingsCatalogueContract
 
         // ----------[ Dependencies ]----------
 
-        private SettingsAccessGate $gate,
+        private Gate $gate,
         private SettingRegistry $registry,
         private SettingCodec $codec,
 
@@ -54,7 +56,7 @@ final readonly class SettingsCatalogue implements SettingsCatalogueContract
 
     public function owner(string $owner): SettingsCatalogueData
     {
-        $this->gate->assertAllowed();
+        $this->gate->authorize(AccessType::Edit->ability(), SettingsRecord::class);
 
         if (! array_key_exists($owner, $this->registry->definitions())) {
             throw SettingsOwnerUnknown::for($owner);
@@ -65,7 +67,7 @@ final readonly class SettingsCatalogue implements SettingsCatalogueContract
 
     public function everyOwner(): array
     {
-        $this->gate->assertAllowed();
+        $this->gate->authorize(AccessType::Edit->ability(), SettingsRecord::class);
         $owners = array_keys($this->registry->definitions());
         $records = $this->record->sharedRuntimeForOwners($owners)->resolve();
 

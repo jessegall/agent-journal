@@ -38,8 +38,6 @@ use App\Inboxes\Contracts\InboxMemberRouteRegistry;
 use App\Notifications\Contracts\Refusals\FieldRefusal;
 use App\Providers\Concerns\LoadsCoreRoutes;
 use App\Sessions\Policies\PresencePolicy;
-use App\Settings\Contracts\SettingsAccessPolicy;
-use App\Settings\OwnerSettingsAccess;
 use App\Sharing\Contracts\Refusals\CodedRefusal;
 use App\Support\ClientDeclarationSet;
 use App\Support\Files\Contracts\FileService;
@@ -297,7 +295,6 @@ final class WebServiceProvider extends ServiceProvider
         $this->app->bind(InstallationFaultReader::class, $this->installationFaults(...));
 
         $this->app->bind(ClientOwnerAvailabilityContract::class, ClientOwnerAvailability::class);
-        $this->app->bind(SettingsAccessPolicy::class, OwnerSettingsAccess::class);
     }
 
     private function bindPageDeclarations(): void
@@ -323,7 +320,6 @@ final class WebServiceProvider extends ServiceProvider
             'connections',
             'processes',
             'profiles',
-            'scripts',
             'settings',
             'setups',
             'sharing',

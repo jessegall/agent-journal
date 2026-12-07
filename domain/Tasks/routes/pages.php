@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Http\Accounts\AccountOwnerCheck;
+use App\Accounts\Models\Account;
 use App\Http\Navigation\DeclaredPageCatalogue;
 use Domain\Tasks\Http\Controllers\AddTaskDependencyPageController;
 use Domain\Tasks\Http\Controllers\AgentTasksController;
@@ -76,7 +76,7 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Tasks'])->grou
 });
 
 // An agent's Tasks tab, a page of the agent's own that this domain adds.
-Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Tasks', 'journal.check:'.AccountOwnerCheck::class])
+Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Tasks', 'can:read,'.Account::class])
     ->group(function (): void {
         Route::get('/agents/{agent}/tasks', AgentTasksController::class)
             ->whereUlid('agent')

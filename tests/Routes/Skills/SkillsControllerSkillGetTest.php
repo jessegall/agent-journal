@@ -7,7 +7,7 @@ namespace Tests\Routes\Skills;
 use App\Http\Layouts\Skills\SkillsPageLayout;
 use App\Profiles\ProfileKey;
 use App\Skills\Commands\DisableSkill\DisableSkillCommand;
-use App\Skills\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
+use Domain\Profiles\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use App\Skills\Enums\SkillAccess;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Entries\Attributes\TestsRoute;

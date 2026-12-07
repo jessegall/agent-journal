@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Resolvers;
 
-use App\Profiles\Models\PermissionRevocation;
+use Domain\Profiles\Models\PermissionRevocation;
 use App\Shell\Dtos\ShellPermission;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Delegates\CollectionResolver;

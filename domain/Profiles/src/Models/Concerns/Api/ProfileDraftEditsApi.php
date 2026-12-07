@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Models\Concerns\Api;
 
-use App\Profiles\Models\ProfileDraftEdit;
+use Domain\Profiles\Models\ProfileDraftEdit;
 use Illuminate\Database\Eloquent\Collection;
 
 /**

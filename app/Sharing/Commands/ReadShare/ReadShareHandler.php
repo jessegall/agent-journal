@@ -6,6 +6,7 @@ namespace App\Sharing\Commands\ReadShare;
 
 use App\Actors\ActorReference;
 use App\Bus\CurrentTransaction;
+use App\Messages\Contracts\AdmittedAudience;
 use App\Records\Contracts\ShareBudget as ShareBudgetContract;
 use App\Records\Enums\ShareRelationType;
 use App\Records\Exceptions\ShareBudgetExceeded;
@@ -17,7 +18,6 @@ use App\Sharing\Exceptions\ShareReadRefused;
 use App\Sharing\Exceptions\UnknownShareRecordType;
 use App\Sharing\Exceptions\UnknownShareRelation;
 use App\Sharing\Models\Share;
-use App\Sharing\Support\OwnerSharePolicy;
 use App\Sharing\Support\ReadPermitIssuer;
 use App\Sharing\Support\Share\ShareBudget;
 use App\Sharing\Support\Share\ShareCursor;
@@ -49,7 +49,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
 
         private CurrentTransaction $currentTransaction,
         private ReadPermitIssuer $permits,
-        private OwnerSharePolicy $policy,
+        private AdmittedAudience $recipients,
         private ShareRecordRegistry $records,
         private ShareCursorSigner $cursors,
         private ReadMeter $meter,
@@ -73,7 +73,7 @@ final readonly class ReadShareHandler extends SharingCommandHandler
         $root = $share->root;
 
         if (! $share->isReadableNow()
-            || ! $this->policy->grantHolds($share)
+            || ! $share->isGrantedByOneOf($this->recipients->userIds())
             || ! $this->records->provider($root->type)->canDisclose($root)) {
             return $this->deny($share, 'share');
         }

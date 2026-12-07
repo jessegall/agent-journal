@@ -11,7 +11,7 @@ use App\Processes\Dtos\StopPreparation;
 use App\Processes\Dtos\StopPreparationRequest;
 use Domain\Scripts\Data\CompiledSource;
 use App\Profiles\Enums\ProfileRunStatus;
-use App\Profiles\Models\ProfileRun;
+use Domain\Profiles\Models\ProfileRun;
 use Domain\Profiles\Contracts\ProfileScripts;
 use Domain\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use Domain\Scripts\Data\CompiledScript;
