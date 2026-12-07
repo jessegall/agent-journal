@@ -9,9 +9,12 @@ use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\Events\Listener;
 use App\Processes\Commands\ReadSegmentLive\ReadSegmentLiveCommand;
 use App\Processes\Events\OutputChunkCommitted;
+use App\Processes\Models\SegmentRun;
 use App\Processes\SegmentAssessor;
 use App\Resolvers\Processes\SegmentRunResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Optional;
+use PhpOption\Option;
 
 /**
  * A committed chunk of a check's segment is read at once by the segment's approved reader; a segment with no approved pair is
@@ -20,12 +23,15 @@ use App\Support\Resolver\Attributes\Resolver;
 #[InCommandTransaction]
 final readonly class ReadOutputLive implements Listener
 {
+    /**
+     * @param  SegmentRunResolver<Option<SegmentRun>>  $segment
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private SegmentRunResolver $run,
+        #[Optional, Bind('segmentRunId')]
+        private SegmentRunResolver $segment,
 
         // ----------[ Dependencies ]----------
 
@@ -36,7 +42,7 @@ final readonly class ReadOutputLive implements Listener
 
     public function handle(OutputChunkCommitted $committed): void
     {
-        $found = $this->run->option($committed->segmentRunId)->resolve();
+        $found = $this->segment->resolve();
 
         if ($found->isEmpty()) {
             return;

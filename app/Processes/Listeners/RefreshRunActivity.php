@@ -7,9 +7,12 @@ namespace App\Processes\Listeners;
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
 use App\Processes\Events\OutputChunkCommitted;
+use App\Processes\Models\SegmentRun;
 use App\Processes\RunUpdateSender;
 use App\Resolvers\Processes\SegmentRunResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Optional;
+use PhpOption\Option;
 
 /**
  * A committed chunk changes its segment's activity view: the pages that show the run get a live update, at most one a
@@ -18,12 +21,15 @@ use App\Support\Resolver\Attributes\Resolver;
 #[InCommandTransaction]
 final readonly class RefreshRunActivity implements Listener
 {
+    /**
+     * @param  SegmentRunResolver<Option<SegmentRun>>  $segment
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private SegmentRunResolver $run,
+        #[Optional, Bind('segmentRunId')]
+        private SegmentRunResolver $segment,
 
         // ----------[ Dependencies ]----------
 
@@ -33,7 +39,7 @@ final readonly class RefreshRunActivity implements Listener
 
     public function handle(OutputChunkCommitted $committed): void
     {
-        $segment = $this->run->option($committed->segmentRunId)->resolve();
+        $segment = $this->segment->resolve();
         $segment->forAll($this->updates->progressed(...));
     }
 }

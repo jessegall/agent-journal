@@ -10,26 +10,44 @@ use App\Actors\Enums\ActorAbility;
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
 use App\Processes\Events\RunOutcomeRecorded;
+use App\Processes\Models\ProcessOutput;
+use App\Processes\Models\ProcessRun;
 use App\Resolvers\Processes\ProcessOutputResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
+use Illuminate\Support\Collection;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(ProcessRun::class, [new PredicateScope('acrossActors'), new PredicateScope('acrossProjects')])]
+#[Scoped(ProcessOutput::class, [new PredicateScope('ofRun', new Bind('runId')), new PredicateScope('movedOn')])]
+
+// ----------[ Attributes ]----------
+
+#[InCommandTransaction]
 
 /**
  * Asks the agent whose command went on past its wait under a number for its attention once that command ended, so an
  * idle agent takes a turn and is told the output ended; a run of no agent, or one that never moved on, asks nobody.
  */
-#[InCommandTransaction]
 final readonly class RequestTurnForEndedOutput implements Listener
 {
+    /**
+     * @param  ProcessRunResolver<ProcessRun>  $run
+     * @param  ProcessOutputResolver<Collection<int, ProcessOutput>>  $movedOnOutputs
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
+        #[Bind('runId')]
         private ProcessRunResolver $run,
 
-        #[Resolver]
-        private ProcessOutputResolver $output,
+        #[Resolve(Resolve::COLLECTION)]
+        private ProcessOutputResolver $movedOnOutputs,
 
         // ----------[ Dependencies ]----------
 
@@ -39,10 +57,10 @@ final readonly class RequestTurnForEndedOutput implements Listener
 
     public function handle(RunOutcomeRecorded $event): void
     {
-        $run = $this->run->forAnyoneWithId($event->runId)->one()->resolve();
+        $run = $this->run->resolve();
         $actor = $run->owningActor();
 
-        if (ActorAbility::WorksInSessions->isHeldBy($actor) && $this->output->hasMovedOnFor($run->id)->resolve()) {
+        if (ActorAbility::WorksInSessions->isHeldBy($actor) && $this->movedOnOutputs->exists()) {
             $this->attention->request($actor, AttentionOrigin::output($event->runId, $event->attemptId));
         }
     }

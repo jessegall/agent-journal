@@ -26,7 +26,6 @@ use PhpOption\Option;
  * @method ProcessOutputResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forRun(string $runId)
  * @method ScopedRecordSelection byNumber(int $number)
- * @method ProcessOutputResolver hasMovedOnFor(string $runId)
  */
 class ProcessOutputResolver extends ModelResolver
 {
@@ -56,23 +55,5 @@ class ProcessOutputResolver extends ModelResolver
     protected static function scopeByNumber(int $number): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->numbered($number));
-    }
-
-    /**
-     * Whether the run went on in the background under its number.
-     *
-     * @return ProcessOutputResolver<bool>
-     */
-    protected static function scopeHasMovedOnFor(string $runId): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readHasMovedOnFor($query, $runId));
-    }
-
-    /**
-     * @param  JournalBuilder<ProcessOutput>  $query
-     */
-    private static function readHasMovedOnFor(JournalBuilder $query, string $runId): bool
-    {
-        return $query->ofRun($runId)->movedOn()->exists();
     }
 }
