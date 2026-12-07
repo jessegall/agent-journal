@@ -6,7 +6,6 @@ namespace App\Console\Commands;
 
 use App\Console\Concerns\NamesStoredSkill;
 use App\Console\Concerns\PrintsSkillRefusals;
-use App\Resolvers\Skills\SkillRevisionResolver;
 use App\Skills\Models\SkillRevision;
 use App\Skills\SkillAuthoringService;
 use Illuminate\Console\Command;
@@ -37,7 +36,7 @@ final class SkillRevisionsCommand extends Command
     {
         $skill = $console->storedSkill($this->skillNumber());
 
-        $findHistory = SkillRevisionResolver::historyFor($skill, self::RECORDS)->many()->resolve()->values();
+        $findHistory = $skill->newestRevisions(self::RECORDS);
 
         $records = $findHistory->map(
             fn (SkillRevision $revision) => [

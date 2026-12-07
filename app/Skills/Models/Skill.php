@@ -24,6 +24,8 @@ use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 
 /**
  * @property string $id
@@ -130,7 +132,51 @@ final class Skill extends JournalModel implements Numbered, RootModel
         return Accessor::get(fn () => SkillKey::fromString($this->key));
     }
 
+    // ----------[ Revisions ]----------
+
+    /**
+     * The revision the skill is delivered from now.
+     */
+    public function revision(): SkillRevision
+    {
+        return $this->currentRevision()->firstOrFail();
+    }
+
+    /**
+     * The skill's revision with this number.
+     */
+    public function revisionNumbered(int $number): SkillRevision
+    {
+        return $this->revisions()->atRevision($number)->firstOrFail();
+    }
+
+    /**
+     * The number a new revision of the skill takes.
+     */
+    public function nextRevisionNumber(): int
+    {
+        return (int) $this->revisions()->max('revision') + 1;
+    }
+
+    /**
+     * The newest revisions, newest first, at most this many.
+     *
+     * @return Collection<int, SkillRevision>
+     */
+    public function newestRevisions(int $limit): Collection
+    {
+        return $this->revisions()->newestRevisionFirst()->limit($limit)->get();
+    }
+
     // ----------[ Relations ]----------
+
+    /**
+     * @return HasMany<SkillRevision, $this>
+     */
+    public function revisions(): HasMany
+    {
+        return $this->hasMany(SkillRevision::class);
+    }
 
     /**
      * @return BelongsTo<SkillRevision, $this>

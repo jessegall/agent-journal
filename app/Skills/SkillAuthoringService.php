@@ -6,10 +6,7 @@ namespace App\Skills;
 
 use App\Bus\ConsoleOwner;
 use App\Bus\Exceptions\ConsoleOwnerMissing;
-use App\Resolvers\Skills\Scopes\CurrentSkillRevisionScope;
-use App\Resolvers\Skills\Scopes\NumberedSkillRevisionScope;
 use App\Resolvers\Skills\SkillResolver;
-use App\Resolvers\Skills\SkillRevisionResolver;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Data\SkillSection;
@@ -46,8 +43,6 @@ final readonly class SkillAuthoringService
         #[Resolver]
         private SkillResolver $skill,
 
-        #[Resolver]
-        private SkillRevisionResolver $revision,
 
         // ----------[ Dependencies ]----------
 
@@ -221,7 +216,7 @@ final readonly class SkillAuthoringService
      */
     public function statusLines(Skill $skill): array
     {
-        $current = $this->revision->withScope(new CurrentSkillRevisionScope($skill))->one()->resolve();
+        $current = $skill->revision();
 
         return [
             'Source: stored',
@@ -237,7 +232,7 @@ final readonly class SkillAuthoringService
      */
     public function currentDraft(Skill $skill): SkillDraft
     {
-        $current = $this->revision->withScope(new CurrentSkillRevisionScope($skill))->one()->resolve();
+        $current = $skill->revision();
 
         return $current->draft;
     }

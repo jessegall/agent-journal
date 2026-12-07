@@ -8,7 +8,6 @@ use App\Actors\ActorReference;
 use App\Actors\Contracts\CurrentActor;
 use App\Resolvers\Skills\SkillRequestResolver;
 use App\Resolvers\Skills\SkillResolver;
-use App\Resolvers\Skills\SkillRevisionResolver;
 use App\Skills\Contracts\SkillCondition;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\Dtos\SkillDraft;
@@ -35,8 +34,6 @@ final readonly class StoredSkillWriter
         #[Resolver]
         private SkillRequestResolver $request,
 
-        #[Resolver]
-        private SkillRevisionResolver $revision,
 
         #[Resolver]
         private SkillResolver $skill,
@@ -70,7 +67,7 @@ final readonly class StoredSkillWriter
             $earlier = $found->get();
 
             if ($earlier->hasInputDigest($inputDigest)) {
-                $earlierRevision = $this->revision->one($earlier->skill_revision_id)->resolve();
+                $earlierRevision = $earlier->revision()->firstOrFail();
 
                 return $this->resultOf($earlierRevision, $requestId);
             }
@@ -95,7 +92,7 @@ final readonly class StoredSkillWriter
         string|null $sourceKey = null,
         string|null $sourceDigest = null,
     ): SkillRevision {
-        $number = $this->revision->nextNumberFor($skill)->resolve();
+        $number = $skill->nextRevisionNumber();
         $revision = SkillRevision::create($skill, $draft, $condition, $author, $sourceKey, $sourceDigest, $number);
         $skill->makeCurrent($revision);
 

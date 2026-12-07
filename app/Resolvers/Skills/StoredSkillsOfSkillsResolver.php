@@ -41,11 +41,10 @@ final class StoredSkillsOfSkillsResolver extends AbstractResolver
      */
     protected function resolveValue(): Collection
     {
-        $currentIds = $this->skills->pluck('current_revision_id')->filter()->values()->all();
-        $revisions = SkillRevisionResolver::collection(...$currentIds)->resolve()->keyBy('skill_id');
-        $revised = $this->skills->filter(fn (Skill $skill) => $revisions->has($skill->id));
+        $this->skills->load('currentRevision');
+        $revised = $this->skills->filter(static fn (Skill $skill) => $skill->currentRevision !== null);
 
-        return $revised->map(fn (Skill $skill) => $this->storedSkillOf($skill, $revisions[$skill->id]))->values();
+        return $revised->map(fn (Skill $skill) => $this->storedSkillOf($skill, $skill->revision()))->values();
     }
 
     private function storedSkillOf(Skill $skill, SkillRevision $revision): StoredSkill

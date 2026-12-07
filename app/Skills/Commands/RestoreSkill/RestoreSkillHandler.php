@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace App\Skills\Commands\RestoreSkill;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Resolvers\Skills\Scopes\NumberedSkillRevisionScope;
 use App\Resolvers\Skills\Scopes\VisibleSkillScope;
 use App\Resolvers\Skills\SkillResolver;
-use App\Resolvers\Skills\SkillRevisionResolver;
 use App\Skills\Data\SkillRevisionResult;
 use App\Skills\StoredSkillWriter;
 use App\Support\Resolver\Attributes\Resolver;
@@ -22,8 +20,6 @@ final readonly class RestoreSkillHandler implements CommandHandler
         #[Resolver]
         private SkillResolver $skill,
 
-        #[Resolver]
-        private SkillRevisionResolver $revision,
 
         // ----------[ Dependencies ]----------
 
@@ -46,9 +42,7 @@ final readonly class RestoreSkillHandler implements CommandHandler
         $revision = $skill->currentRevision()->firstOrFail();
         $skill->assertWritableAt($revision, $command->expectedRevision);
 
-        $earlier = $this->revision->withScope(new NumberedSkillRevisionScope($skill, $command->revision))
-            ->one()
-            ->resolve();
+        $earlier = $skill->revisionNumbered($command->revision);
 
         $condition = $this->writes->checkedCondition($skill->key, $earlier->draft);
 

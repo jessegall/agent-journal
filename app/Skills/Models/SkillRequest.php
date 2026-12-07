@@ -12,6 +12,7 @@ use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $id
@@ -63,6 +64,16 @@ final class SkillRequest extends JournalModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The revision the request wrote.
+     *
+     * @return BelongsTo<SkillRevision, $this>
+     */
+    public function revision(): BelongsTo
+    {
+        return $this->belongsTo(SkillRevision::class, 'skill_revision_id');
+    }
 
     /**
      * The row as its one Resource, the value it is sent out as.
