@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Profiles\Models;
 
 use App\Accounts\Events\ProfileRetired;
+use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Events\ProfileActivated;
@@ -75,6 +76,22 @@ final class Profile extends JournalModel implements RootModel
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Sets the access the profile gives a skill: the usual access drops the profile's own record of it.
+     */
+    public function setSkillAccess(SkillKey $key, SkillAccess $access, ActorReference $actor): void
+    {
+        $known = $this->skillAccessOf($key);
+
+        if ($known->isDefined() && $access === SkillAccess::Access) {
+            $this->deleteProfileSkill($known->get()->id);
+        } elseif ($known->isDefined()) {
+            $known->get()->changeAccess($access, $actor);
+        } elseif ($access !== SkillAccess::Access) {
+            $this->createProfileSkill($key, $access, $actor);
+        }
+    }
 
     /**
      * Puts the profile back into new starts under the label and description given, when it was retired.
