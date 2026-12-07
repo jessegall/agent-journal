@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\SaveSharePreview;
 
-use App\Access\Contracts\SharePolicy;
 use App\Resolvers\Sharing\Scopes\GatewayConfigurationScope;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
@@ -32,7 +31,6 @@ final readonly class SaveSharePreviewHandler extends SharingCommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private SharePolicy $policy,
         private ShareScopeFinder $scope,
         private ReadMeter $meter,
 
@@ -41,7 +39,6 @@ final readonly class SaveSharePreviewHandler extends SharingCommandHandler
     public function handle(SaveSharePreviewCommand $command): SavedSharePreview
     {
         $owner = $command->actor();
-        $this->policy->assertEditor($owner);
         $root = $command->root;
 
         $configuration = $this->configuration->resolve();

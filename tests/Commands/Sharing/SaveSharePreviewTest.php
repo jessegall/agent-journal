@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Sharing;
 
-use App\Access\Exceptions\SharingNotAllowed;
 use App\Bus\Contracts\CommandBus;
+use App\Bus\Exceptions\CommandNotRegistered;
 use App\Projects\Dtos\ProjectOwner;
 use App\Records\Models\Link;
 use App\Sharing\Commands\SaveSharePreview\SaveSharePreviewCommand;
@@ -102,9 +102,9 @@ final class SaveSharePreviewTest extends SharingTestCase
 
     public function test_a_user_who_is_not_the_owner_is_refused(): void
     {
-        $this->journal->actAsUserId(TestId::of(8));
+        $this->journal->user('Guest')->admitInboxMember('Guest')->actAsInboxMember('Guest');
 
-        $this->expectException(SharingNotAllowed::class);
+        $this->expectException(CommandNotRegistered::class);
 
         $this->app->make(CommandBus::class)->run(
             new SaveSharePreviewCommand($this->root, [], $this->configuration->id),

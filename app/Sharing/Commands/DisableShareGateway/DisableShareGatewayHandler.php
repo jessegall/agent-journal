@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\DisableShareGateway;
 
-use App\Access\Contracts\SharePolicy;
 use App\Actors\ActorReference;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
@@ -39,7 +38,6 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private SharePolicy $policy,
         private ShareEnding $endings,
 
     ) {}
@@ -47,7 +45,6 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
     public function handle(DisableShareGatewayCommand $command): GatewayConfiguration
     {
         $owner = $command->actor();
-        $this->policy->assertEditor($owner);
         ShareInstallation::create();
         $configuration = $this->configuration->resolve();
 

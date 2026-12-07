@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\ConfigureShareGateway;
 
-use App\Access\Contracts\SharePolicy;
-use App\Actors\ActorReference;
 use App\Bus\Attributes\Atomic;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Sharing\Commands\RecordShareAudit\RecordShareAuditCommand;
@@ -24,7 +22,7 @@ use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 
 /**
- * Checks the owner, the registered gateway and that every named secret is stored, then under the installation lock
+ * Checks the registered gateway and that every named secret is stored, then under the installation lock
  * writes the gateway's next settings revision and audits the change. Making it the default asks the gateway whether
  * it is ready, a read only, and refuses when it is not.
  */
@@ -40,7 +38,6 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private SharePolicy $policy,
         private ShareGatewayRegistry $gateways,
         private GatewaySecretStore $secrets,
 
@@ -51,8 +48,7 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
      */
     public function handle(ConfigureShareGatewayCommand $command): Generator
     {
-        $owner = $command->actor();
-        $this->assertConfigurable($command, $owner);
+        $this->assertConfigurable($command);
 
         $configuration = $this->newConfiguration($command);
 
@@ -87,10 +83,8 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
         return ShareGatewayConfiguration::create($settings, $version);
     }
 
-    private function assertConfigurable(ConfigureShareGatewayCommand $command, ActorReference $owner): void
+    private function assertConfigurable(ConfigureShareGatewayCommand $command): void
     {
-        $this->policy->assertEditor($owner);
-
         if (! $this->gateways->has($command->gatewayKey)) {
             throw UnknownShareGateway::forKey($command->gatewayKey);
         }

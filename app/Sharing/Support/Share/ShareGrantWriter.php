@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sharing\Support\Share;
 
-use App\Access\Contracts\SharePolicy;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
@@ -47,7 +46,6 @@ final readonly class ShareGrantWriter
 
         // ----------[ Dependencies ]----------
 
-        private SharePolicy $policy,
         private ShareScopeFinder $scope,
         private ReadMeter $meter,
         private ShareRecordRegistry $shareable,
@@ -140,7 +138,6 @@ final readonly class ShareGrantWriter
      */
     private function consume(Actor $owner, string $previewId, string $previewDigest): ConsumedPreview
     {
-        $this->policy->assertEditor($owner);
         $configurationId = SharePreviewResolver::one($previewId)->resolve()->share_gateway_configuration_id;
 
         ShareInstallation::create();

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\RetryShare;
 
-use App\Access\Contracts\SharePolicy;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Enums\GatewayOperationType;
 use App\Sharing\Enums\ShareAuditType;
@@ -20,12 +19,9 @@ use PhpOption\Option;
  */
 final readonly class RetryShareHandler extends SharingCommandHandler
 {
-    public function __construct(private SharePolicy $policy) {}
-
     public function handle(RetryShareCommand $command): ShareSummary
     {
         $owner = $command->actor();
-        $this->policy->assertEditor($owner);
         $share = Share::ownedForUpdate($command->shareId);
         $share->retryOpening();
 

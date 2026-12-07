@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Access\Contracts;
 
-use App\Access\Exceptions\SharingNotAllowed;
 use App\Actors\Contracts\Actor;
 use App\Support\Data\RecordIdentity;
 
@@ -18,11 +17,6 @@ interface SharePolicy
      * Whether the actor may create and change shares.
      */
     public function canEdit(Actor $actor): bool;
-
-    /**
-     * @throws SharingNotAllowed
-     */
-    public function assertEditor(Actor $actor): void;
 
     /**
      * Whether the record may be shown outside the journal.

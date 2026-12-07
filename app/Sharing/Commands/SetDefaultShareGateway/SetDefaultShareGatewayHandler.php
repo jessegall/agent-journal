@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Sharing\Commands\SetDefaultShareGateway;
 
-use App\Access\Contracts\SharePolicy;
 use App\Resolvers\Sharing\ShareGatewayConfigurationResolver;
 use App\Sharing\Commands\Support\SharingCommandHandler;
 use App\Sharing\Exceptions\GatewayNotSetUp;
@@ -45,14 +44,12 @@ final readonly class SetDefaultShareGatewayHandler extends SharingCommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private SharePolicy $policy,
         private ShareGatewayRegistry $gateways,
 
     ) {}
 
     public function handle(SetDefaultShareGatewayCommand $command): void
     {
-        $this->policy->assertEditor($command->actor());
         ShareInstallation::create();
         $configuration = $this->configuration->resolve();
         $setupCheck = $this->gateways->setupCheckOf($configuration);
