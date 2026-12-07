@@ -6,10 +6,12 @@ namespace App\Messages;
 
 use App\Messages\Models\Message;
 use App\Resolvers\Messages\MessageResolver;
+use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Search\Data\OpenAction;
 use App\Search\Data\RecordLocation;
 use App\Search\Dtos\SearchReader;
 use App\Search\ReadToolSearchAccess;
+use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Support\Str;
 
 /**
@@ -25,10 +27,22 @@ final readonly class MessageSearchAccess extends ReadToolSearchAccess
 
     private const string REQUEST_KEY_ARGUMENT = 'request_key';
 
+    public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private MessageResolver $message,
+
+        #[Resolver]
+        private ScriptEditorBindingResolver $binding,
+
+    ) {}
+
     public function admitsOpen(SearchReader $reader, string $recordId): bool
     {
         return parent::admitsOpen($reader, $recordId)
-            && ! MessageResolver::isInScriptEditorInbox($recordId)->resolve();
+            && ! $this->message->isInInboxQuery($recordId, $this->binding->inboxIds()->resolve())->resolve();
     }
 
     public function openAction(string $recordId, RecordLocation|null $location): OpenAction

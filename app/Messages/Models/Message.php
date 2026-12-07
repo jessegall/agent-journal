@@ -544,20 +544,6 @@ final class Message extends JournalModel implements AuthoredModel, RootModel
         $query->whereNotIn('inbox_id', $inboxes);
     }
 
-    /** @param Builder<self> $query */
-    #[Scope]
-    protected function inScriptEditorInbox(Builder $query): void
-    {
-        $query->whereHas('inbox.scriptEditorBindings');
-    }
-
-    /** @param Builder<self> $query */
-    #[Scope]
-    protected function outsideScriptEditorInboxes(Builder $query): void
-    {
-        $query->whereDoesntHave('inbox.scriptEditorBindings');
-    }
-
     /**
      * Messages stored in an inbox the participant is attached to now, sent at or after it joined.
      *

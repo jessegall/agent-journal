@@ -16,6 +16,7 @@ use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ScriptEditorBindingResource;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Eloquent\Casts\StringValueCast;
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -36,7 +37,7 @@ use PhpOption\Option;
  * @property int|null $save_version
  * @property string|null $save_message_id
  */
-final class ScriptEditorBinding extends JournalModel
+final class ScriptEditorBinding extends JournalModel implements RootModel
 {
     use Linkable;
 
@@ -57,16 +58,16 @@ final class ScriptEditorBinding extends JournalModel
     // ----------[ Constructors ]----------
 
     public static function create(
-        Agent $agent,
         ProfileKey $profile,
         ActorReference $owner,
+        string $agent,
         string $inbox,
         CarbonImmutable $now,
     ): self {
         $binding = new self();
         $binding->profile_key = $profile;
         $binding->owner_id = $owner->id;
-        $binding->agent_id = $agent->id;
+        $binding->agent_id = $agent;
         $binding->chat_id = $inbox;
         $binding->generation = 0;
         $binding->advanceDeadline($now);

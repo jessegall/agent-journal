@@ -16,7 +16,7 @@ use App\Profiles\Models\ProfileDraftRevision;
 use App\Profiles\Models\ProfileRevision;
 use App\Profiles\ProfileKey;
 use App\Profiles\ProfileProposal;
-use App\Resolvers\Agents\AgentResolver;
+use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Scripts\Data\ScriptSource;
 use App\Scripts\Exceptions\InvalidScript;
 use Domain\Chat\ChatDomain;
@@ -106,8 +106,7 @@ final class SaveProfileDraftTest extends TestCase
         $this->journal->owner()->installProfiles()->account('Editor account')->signInAccount('Editor account');
         $profile = ProfileKey::fromString('agent');
         $bindingId = $this->journal->asOwner(new StartScriptEditorChatCommand($profile))->get()->id;
-        $editor = AgentResolver::scriptEditorFor($profile, $this->journal->ownerUser()->id)->one()->resolve();
-        $binding = $editor->getScriptEditorBinding($bindingId);
+        $binding = ScriptEditorBindingResolver::one($bindingId)->resolve();
         $this->journal->asOwner(new PostChatMessageCommand($binding->chat_id, 'Save it.', editorSaveVersion: 0));
         $this->journal->actAsAgentIds($binding->agent_id, $binding->agent->latestSession->id);
         $save = new SaveProfileDraftCommand($profile, ScriptSource::none(), expectedRevision: 0, expectedWorkingVersion: 0);

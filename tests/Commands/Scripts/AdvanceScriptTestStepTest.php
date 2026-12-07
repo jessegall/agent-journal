@@ -7,7 +7,7 @@ namespace Tests\Commands\Scripts;
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use App\Profiles\ProfileKey;
-use App\Resolvers\Agents\AgentResolver;
+use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Resolvers\Scripts\ScriptTestRunResolver;
 use App\Scripts\Commands\AdvanceScriptTestStep\AdvanceScriptTestStepCommand;
 use App\Scripts\Commands\RunScriptTest\RunScriptTestCommand;
@@ -107,7 +107,7 @@ final class AdvanceScriptTestStepTest extends TestCase
         $this->journal->owner()->installProfiles()->account('Editor account')->signInAccount('Editor account');
         $profile = ProfileKey::fromString('agent');
         $bindingId = $this->journal->asOwner(new StartScriptEditorChatCommand($profile))->get()->id;
-        $editor = AgentResolver::scriptEditorFor($profile, $this->journal->ownerUser()->id)->one()->resolve();
+        $editor = ScriptEditorBindingResolver::one($bindingId)->resolve()->agent;
         $this->journal->actAsAgentIds($editor->id, $editor->latestSession->id);
         $steps = [new ScriptScenarioStep('stop'), new ScriptScenarioStep('stop')];
         $rehearsal = new RunScriptTestCommand($profile, workingVersion: 0, scenario: new ScriptScenario('claude-code', $steps));

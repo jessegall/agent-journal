@@ -7,8 +7,9 @@ namespace Domain\Chat\Http\Support;
 use App\Actors\Contracts\CurrentActor;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
-use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
+use App\Resolvers\Profiles\ScriptEditorBindingResolver;
+use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\ChatData;
 use Domain\Chat\Data\ScriptEditorChatData;
@@ -20,6 +21,11 @@ use Spatie\LaravelData\Optional;
 final readonly class ScriptEditorChat
 {
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Resolver]
+        private ScriptEditorBindingResolver $binding,
 
         // ----------[ Dependencies ]----------
 
@@ -33,17 +39,13 @@ final readonly class ScriptEditorChat
     public function currentBinding(ProfileKey $profile): ScriptEditorBinding|null
     {
         $owner = $this->actors->actor();
-        $found = AgentResolver::scriptEditorFor($profile, $owner->id)->optional()->resolve();
+        $found = $this->binding->currentFor($profile, $owner->id)->optional()->resolve();
 
         if ($found->isEmpty()) {
             return null;
         }
 
-        $binding = $found->get()->currentScriptEditorBinding;
-
-        if ($binding === null) {
-            return null;
-        }
+        $binding = $found->get();
 
         if (! InboxResolver::one($binding->chat_id)->resolve()->hasActiveMember($owner)) {
             return null;

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Resolvers\Agents;
 
 use App\Agents\Models\Agent;
-use App\Profiles\ProfileKey;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Models\Project;
 use App\Support\Data\RecordIdentity;
@@ -16,7 +15,6 @@ use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
-use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -76,26 +74,6 @@ class AgentResolver extends ModelResolver
     private const int CHILD_LIMIT = 100;
 
     private const int PROJECT_LIST_MAXIMUM = 100;
-
-    /** @return ScopedRecordSelection<Agent> */
-    public static function scriptEditorFor(ProfileKey $profile, string $owner): ScopedRecordSelection
-    {
-        return self::withScope(
-            static fn (JournalBuilder $query) => $query->editsScriptFor($profile, $owner)->with('currentScriptEditorBinding'),
-        );
-    }
-
-    /** @return ScopedRecordSelection<Agent> */
-    public static function scriptEditorInInbox(string $inbox): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->editsScriptInInbox($inbox));
-    }
-
-    /** @return ScopedRecordSelection<Agent> */
-    public static function dueScriptEditors(CarbonImmutable $now, int $limit): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->withDueScriptEditor($now)->limit($limit));
-    }
 
     /**
      * The agent that holds the restart.

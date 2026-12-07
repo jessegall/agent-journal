@@ -9,7 +9,6 @@ use App\Actors\ActorReference;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Agents\Dtos\AgentStart;
 use App\Agents\Dtos\AgentStartConfiguration;
-use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Results\AfterCommit;
@@ -20,10 +19,9 @@ use App\Profiles\Jobs\StopIdleScriptEditor;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
-use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Profiles\ProfileResolver;
+use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
@@ -38,7 +36,11 @@ use PhpOption\Option;
 
 #[Scoped(Profile::class, new PredicateScope('withKey', new Bind('profile')))]
 
-#[Scoped(Agent::class, new PredicateScope('editsScriptFor', new Bind('profile'), new Bind('actor.id')))]
+#[Scoped(ScriptEditorBinding::class, [
+    new PredicateScope('current'),
+    new PredicateScope('forProfile', new Bind('profile')),
+    new PredicateScope('ofOwner', new Bind('actor.id')),
+])]
 
 // ----------[ Attributes ]----------
 
@@ -47,15 +49,15 @@ use PhpOption\Option;
 final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
 {
     /**
-     * @param  AgentResolver<Option<Agent>>  $agent
+     * @param  ScriptEditorBindingResolver<Option<ScriptEditorBinding>>  $binding
      * @param  ProfileResolver<Profile>  $profile
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Optional, Lock, Load('currentScriptEditorBinding')]
-        private AgentResolver $agent,
+        #[Optional, Lock]
+        private ScriptEditorBindingResolver $binding,
 
         #[Lock]
         private ProfileResolver $profile,
@@ -77,7 +79,7 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
 
         $owner = $command->actor();
 
-        $found = $this->currentBinding();
+        $found = $this->binding->resolve();
 
         if ($found->isDefined()) {
             return $found->get();
@@ -85,29 +87,14 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
 
         $profile = $command->profile;
 
-        $start = $this->startFor($profile);
+        $agent = yield from Child::result(new StartAgentCommand($this->startFor($profile)));
+        $inbox = yield from Child::result(new StartChatCommand([$owner, ActorReference::forAgent($agent->id)]));
 
-        $agent = yield from Child::result(new StartAgentCommand($start));
+        $binding = ScriptEditorBinding::create($profile, $owner, $agent->id, $inbox->id, $this->clock->now());
 
-        $editor = ActorReference::forAgent($agent->id);
-
-        $inbox = yield from Child::result(new StartChatCommand([$owner, $editor]));
-
-        $now = $this->clock->now();
-        $binding = $agent->createScriptEditorBinding($profile, $owner, $inbox->id, $now);
-        $stop = StopIdleScriptEditor::forBinding($binding);
-
-        yield AfterCommit::job($stop);
+        yield AfterCommit::job(new StopIdleScriptEditor($binding->id, $binding->generation)->delay($binding->due_at));
 
         return $binding;
-    }
-
-    /** @return Option<ScriptEditorBinding> */
-    private function currentBinding(): Option
-    {
-        $editors = $this->agent->resolve();
-
-        return $editors->flatMap(static fn (Agent $editor) => Option::fromValue($editor->currentScriptEditorBinding));
     }
 
     private function startFor(ProfileKey $profile): AgentStart

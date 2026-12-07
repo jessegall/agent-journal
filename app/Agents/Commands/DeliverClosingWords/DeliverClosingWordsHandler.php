@@ -16,17 +16,19 @@ use App\Profiles\Models\ScriptEditorBinding;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Resolvers\Messages\MessageResolver;
+use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
-use PhpOption\Option;
 
 #[Atomic]
 final readonly class DeliverClosingWordsHandler implements CommandHandler
 {
     /**
      * @param  AgentResolver<Agent>  $agent
+     * @param  ScriptEditorBindingResolver<ScriptEditorBinding>  $binding
      */
     public function __construct(
 
@@ -34,6 +36,9 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
 
         #[Bind('stack.agentId')]
         private AgentResolver $agent,
+
+        #[Lock]
+        private ScriptEditorBindingResolver $binding,
 
         #[Resolver]
         private MessageResolver $message,
@@ -78,8 +83,7 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
      */
     private function replyWith(TaggedReply $reply, Agent $agent): Generator
     {
-        $editors = AgentResolver::scriptEditorInInbox($reply->inboxId)->locked()->optional()->resolve();
-        $binding = $editors->flatMap(static fn (Agent $editor) => Option::fromValue($editor->scriptEditorBinding));
+        $binding = $this->binding->forInbox($reply->inboxId)->locked()->optional()->resolve();
 
         if ($binding->filterNot(fn (ScriptEditorBinding $held) => $this->isBoundTo($held, $agent))->isDefined()) {
             return;
@@ -105,6 +109,6 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
     {
         $binding->admitMessage($this->clock->now());
 
-        return AfterCommit::job(StopIdleScriptEditor::forBinding($binding));
+        return AfterCommit::job(new StopIdleScriptEditor($binding->id, $binding->generation)->delay($binding->due_at));
     }
 }
