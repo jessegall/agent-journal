@@ -64,6 +64,28 @@ class MessageResolver extends ModelResolver
     }
 
     /**
+     * The ids, among these, of the messages the reader read.
+     *
+     * @param  list<string>  $ids
+     * @return MessageResolver<list<string>>
+     */
+    protected static function scopeIdsReadBy(MessageParticipant $reader, array $ids): self
+    {
+        return self::reading(static fn (JournalBuilder $query) => array_values(array_map(strval(...), $query->whereKey($ids)->readBy($reader)->pluck('id')->all())));
+    }
+
+    /**
+     * The ids, among these, of the messages someone other than the reader read.
+     *
+     * @param  list<string>  $ids
+     * @return MessageResolver<list<string>>
+     */
+    protected static function scopeIdsReadByOthersThan(MessageParticipant $reader, array $ids): self
+    {
+        return self::reading(static fn (JournalBuilder $query) => array_values(array_map(strval(...), $query->whereKey($ids)->readByOthersThan($reader)->pluck('id')->all())));
+    }
+
+    /**
      * The newest messages sent in the window, in any inbox, newest first.
      *
      * @return ScopedRecordSelection<Message>

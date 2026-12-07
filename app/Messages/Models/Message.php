@@ -281,6 +281,24 @@ final class Message extends JournalModel implements AuthoredModel, RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
+    protected function readBy(Builder $query, MessageParticipant $reader): void
+    {
+        $query->whereHas('reads', static fn (Builder $read) => $read->ofReader($reader));
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function readByOthersThan(Builder $query, MessageParticipant $reader): void
+    {
+        $query->whereHas('reads', static fn (Builder $read) => $read->notOfReader($reader));
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
     protected function ofTurnOrigins(Builder $query, MessageParticipant $reader, string $turnId): void
     {
         $prefix = 'attention:'.AttentionOrigin::MESSAGE.':';

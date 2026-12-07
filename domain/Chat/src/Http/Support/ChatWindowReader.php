@@ -19,7 +19,6 @@ use App\Messages\Enums\InboxPermission;
 use App\Messages\Message\MessageParticipantSource;
 use App\Messages\Models\Message;
 use App\Resolvers\Agents\AgentRunningToolResolver;
-use App\Resolvers\Messages\MessageReadEntryResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Support\MarkdownText;
 use App\Support\Resolver\Attributes\Resolver;
@@ -68,8 +67,6 @@ final readonly class ChatWindowReader
         #[Resolver]
         private ChatMessageResolver $chat,
 
-        #[Resolver]
-        private MessageReadEntryResolver $entry,
 
         // ----------[ Dependencies ]----------
 
@@ -381,7 +378,7 @@ final readonly class ChatWindowReader
         $sourceIds = $records->where('source_type', Message::linkType())->pluck('source_id')->all();
         $messageIds = array_values(array_map(strval(...), $sourceIds));
 
-        return $this->entry->messageIdsReadBy($reader, $messageIds)->resolve();
+        return MessageResolver::idsReadBy($reader, $messageIds)->resolve();
     }
 
     /**
@@ -395,7 +392,7 @@ final readonly class ChatWindowReader
         $sourceIds = $records->where('source_type', Message::linkType())->pluck('source_id')->all();
         $messageIds = array_values(array_map(strval(...), $sourceIds));
 
-        $read = $this->entry->messageIdsReadByOthers($reader, $messageIds)->resolve();
+        $read = MessageResolver::idsReadByOthersThan($reader, $messageIds)->resolve();
         $replied = $this->message->idsRepliedToByOthers($reader, $messageIds)->resolve();
 
         return array_values(array_unique([...$read, ...$replied]));

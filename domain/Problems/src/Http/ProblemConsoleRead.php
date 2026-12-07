@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Http;
 
+use App\Messages\Models\Message;
+use App\Resolvers\Messages\MessageResolver;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\Inboxes\Contracts\ProblemHandoff;
 use App\Messages\Models\MessageReadEntry;
-use App\Resolvers\Messages\MessageReadEntryResolver;
 use App\Support\ActorNameRegistry;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\Attributes\Resolver;
@@ -49,8 +50,6 @@ final readonly class ProblemConsoleRead
         #[Resolver]
         private ProblemResolver $problem,
 
-        #[Resolver]
-        private MessageReadEntryResolver $entry,
 
         // ----------[ Dependencies ]----------
 
@@ -226,7 +225,7 @@ final readonly class ProblemConsoleRead
         }
 
         $messageIds = array_values(array_map(strval(...), $messages));
-        $entries = $this->entry->forMessages($messageIds)->many()->resolve();
+        $entries = MessageResolver::collection(...$messageIds)->resolve()->load('reads')->flatMap(static fn (Message $message) => $message->reads);
 
         return $entries
             ->map(fn (MessageReadEntry $entry) => "{$entry->message_id}|{$entry->reader_type}|{$entry->reader_id}")
