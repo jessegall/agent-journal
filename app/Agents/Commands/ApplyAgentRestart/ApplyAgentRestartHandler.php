@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Agents\Commands\ApplyAgentRestart;
 
 use App\Actors\Contracts\AgentTextRenderer;
-use App\Agents\AgentProjectAssignment;
 use App\Agents\Commands\NotifyAgent\NotifyAgentCommand;
 use App\Agents\Dtos\AgentText;
 use App\Agents\Enums\RestartFailure;
@@ -37,7 +36,6 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private AgentProjectAssignment $assignment,
         private AgentTextRenderer $texts,
 
     ) {}
@@ -65,6 +63,7 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
         }
 
         $notice = $this->wakeNotice($restart);
+
         $isWoken = $restart->turn_id === null || (yield from Child::result($notice));
 
         if ($this->settle($restart, $isWoken)) {
@@ -94,7 +93,7 @@ final readonly class ApplyAgentRestartHandler implements CommandHandler
     {
         $change = $restart->project_change;
 
-        return $change !== null && $this->assignment->restore($restart->agent_id, $change);
+        return $change !== null && $restart->agent->restoreProjects($change);
     }
 
     /**

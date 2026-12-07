@@ -4,7 +4,6 @@
     "app/Actors/ActorAttention.php request": 1,
     "app/Actors/ActorProviderRegistry.php ownedRecords": 1,
     "app/Agents/AgentContainerHandoff.php run": 1,
-    "app/Agents/AgentProjectAssignment.php change": 1,
     "app/Agents/Commands/AcceptTurnPrompt/AcceptTurnPromptHandler.php handle": 1,
     "app/Agents/Commands/ChangeAgentEffort/ChangeAgentEffortHandler.php handle": 1,
     "app/Agents/Commands/ChangeAgentModel/ChangeAgentModelHandler.php handle": 1,

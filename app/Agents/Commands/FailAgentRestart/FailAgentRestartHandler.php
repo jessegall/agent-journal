@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\FailAgentRestart;
 
-use App\Agents\AgentProjectAssignment;
 use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
@@ -26,10 +25,6 @@ final readonly class FailAgentRestartHandler implements CommandHandler
         #[Bind, Lock]
         private AgentResolver $agent,
 
-        // ----------[ Dependencies ]----------
-
-        private AgentProjectAssignment $assignment,
-
     ) {}
 
     public function handle(FailAgentRestartCommand $command): void
@@ -39,7 +34,7 @@ final readonly class FailAgentRestartHandler implements CommandHandler
 
         if ($restart->stage->isOpen()) {
             $change = $restart->project_change;
-            $restored = $change !== null && $this->assignment->restore($restart->agent_id, $change);
+            $restored = $change !== null && $agent->restoreProjects($change);
             $restart->fail($command->reason, $restored);
         }
     }

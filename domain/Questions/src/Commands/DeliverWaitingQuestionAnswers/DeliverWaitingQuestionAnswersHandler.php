@@ -62,6 +62,7 @@ final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionComman
 
         foreach ($waiting->flatMap(self::undeliveredNotice(...)) as $notice) {
             $text = $this->answeredText($notice);
+
             $isDelivered = yield from Child::result(new NotifyAgentCommand($notice->recipient_id, $notice->delivery_key, $text));
 
             $this->markDelivered($notice, $isDelivered);

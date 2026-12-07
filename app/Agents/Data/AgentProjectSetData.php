@@ -7,6 +7,7 @@ namespace App\Agents\Data;
 use App\Agents\Models\AgentProject;
 use App\Projects\Enums\WorkspaceMode;
 use App\Resolvers\Agents\AgentResolver;
+use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
 
@@ -56,9 +57,39 @@ final class AgentProjectSetData extends Data
         return $this->mainProjectId === $other->mainProjectId && $this->sortedKeys() === $other->sortedKeys();
     }
 
+    /**
+     * The choices that are new beside the earlier set, or chosen there in another mode.
+     *
+     * @return list<AgentProjectChoiceData>
+     */
+    public function changedFrom(self $before): array
+    {
+        $changed = array_filter($this->projects, $before->lacks(...));
+
+        return array_values($changed);
+    }
+
+    /**
+     * The choice of the project in this set, if it holds one.
+     *
+     * @return Option<AgentProjectChoiceData>
+     */
+    public function choiceOf(string $projectId): Option
+    {
+        return Option::fromValue(array_find($this->projects, fn (AgentProjectChoiceData $choice) => $choice->projectId === $projectId));
+    }
+
     private static function choiceOfRecord(AgentProject $record): AgentProjectChoiceData
     {
         return $record->asResource()->projectChoice;
+    }
+
+    /**
+     * Whether this set holds no choice of the project in that mode.
+     */
+    private function lacks(AgentProjectChoiceData $choice): bool
+    {
+        return $this->choiceOf($choice->projectId)->filter(fn (AgentProjectChoiceData $held) => $held->mode === $choice->mode)->isEmpty();
     }
 
     /**

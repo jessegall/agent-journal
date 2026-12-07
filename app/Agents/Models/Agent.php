@@ -8,6 +8,7 @@ use App\Actors\Concerns\HasDefaultInbox;
 use App\Actors\Contracts\DefaultInboxHolder;
 use App\Actors\Contracts\RecipientActor;
 use App\Agents\Concerns\HasProjectColumn;
+use App\Agents\Data\AgentProjectChangeData;
 use App\Agents\Data\AgentProjectChoiceData;
 use App\Agents\Data\AgentProjectSetData;
 use App\Agents\Dtos\ToolLine;
@@ -193,6 +194,39 @@ final class Agent extends JournalModel implements
 
         $projectIds = array_map(fn (AgentProjectChoiceData $choice) => $choice->projectId, $projects->projects);
         $this->raise(new AgentProjectsChanged($this->id, $projects->mainProjectId, $projectIds, $previousOwnerKey));
+    }
+
+    /**
+     * The agent's project records become the set and it works in it; the left and old main records go first, so one
+     * main record is held at every moment.
+     */
+    public function setProjects(AgentProjectSetData $projects): void
+    {
+        $previousOwnerKey = $this->projectOwner()->key();
+        $kept = $this->keepProjectRecordsOf($projects);
+
+        foreach ($projects->projects as $choice) {
+            $isMain = $choice->projectId === $projects->mainProjectId;
+            $this->writeProjectRecord($choice, $isMain, Option::fromValue($kept[$choice->projectId] ?? null));
+        }
+
+        $this->unsetRelation('projectRecords');
+        $this->workIn($projects, $previousOwnerKey);
+    }
+
+    /**
+     * Puts the agent back in the projects it had before the change, unless its projects changed again since; answers
+     * whether they were put back.
+     */
+    public function restoreProjects(AgentProjectChangeData $change): bool
+    {
+        if ($this->project_revision !== $change->revision) {
+            return false;
+        }
+
+        $this->setProjects($change->previous);
+
+        return true;
     }
 
     /** Changes the name shown for this agent. */
@@ -564,6 +598,46 @@ final class Agent extends JournalModel implements
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Deletes the project records the set leaves and keeps the others as no longer main, by project.
+     *
+     * @return array<string, AgentProject>
+     */
+    private function keepProjectRecordsOf(AgentProjectSetData $projects): array
+    {
+        $kept = [];
+        $this->load('projectRecords');
+
+        foreach ($this->projectRecords->values() as $record) {
+            $choice = $projects->choiceOf($record->project_id);
+
+            if ($choice->isEmpty()) {
+                $this->deleteAgentProject($record->id);
+
+                continue;
+            }
+
+            $record->keep($choice->get(), false);
+            $kept[$record->project_id] = $record;
+        }
+
+        return $kept;
+    }
+
+    /**
+     * @param  Option<AgentProject>  $kept
+     */
+    private function writeProjectRecord(AgentProjectChoiceData $choice, bool $isMain, Option $kept): void
+    {
+        if ($kept->isEmpty()) {
+            $this->createAgentProject($choice, $isMain);
+
+            return;
+        }
+
+        $kept->get()->keep($choice, $isMain);
+    }
 
     private static function workspaceOf(AgentProject $record): ProjectWorkspace
     {

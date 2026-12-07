@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\RemoveProject;
 
-use App\Agents\AgentProjectAssignment;
+use App\Agents\Data\AgentProjectSetData;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
@@ -67,10 +67,6 @@ final readonly class RemoveProjectHandler implements CommandHandler
         #[Resolve(Resolve::COLLECTION)]
         private AgentResolver $agents,
 
-        // ----------[ Dependencies ]----------
-
-        private AgentProjectAssignment $assignment,
-
     ) {}
 
     /**
@@ -92,7 +88,8 @@ final readonly class RemoveProjectHandler implements CommandHandler
         }
 
         foreach ($this->agents->resolve() as $agent) {
-            $this->assignment->leave($agent, $command->projectId);
+            $projects = AgentProjectSetData::ofAgent($agent->id)->withoutProject($command->projectId);
+            $agent->setProjects($projects);
         }
 
         $folder->forAll(static fn (ProjectFolder $removed) => $removed->remove());

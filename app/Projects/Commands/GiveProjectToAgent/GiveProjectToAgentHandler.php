@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Projects\Commands\GiveProjectToAgent;
 
-use App\Agents\AgentProjectAssignment;
 use App\Agents\Commands\RestartAgent\RestartAgentCommand;
+use App\Agents\Commands\SetAgentProjects\SetAgentProjectsCommand;
+use App\Agents\Data\AgentProjectSetData;
 use App\Agents\Enums\RestartSetting;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
+use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\Attributes\Bind;
@@ -32,22 +34,22 @@ final readonly class GiveProjectToAgentHandler implements CommandHandler
         #[Bind, Lock]
         private AgentResolver $agent,
 
-        // ----------[ Dependencies ]----------
-
-        private AgentProjectAssignment $assignment,
-
     ) {}
 
     /**
      * The agent works in the project too; a running agent restarts to take it.
      *
-     * @return Generator<int, RestartAgentCommand>
+     * @return Generator<int, SetAgentProjectsCommand|RestartAgentCommand, mixed, void>
      */
     public function handle(GiveProjectToAgentCommand $command): Generator
     {
         $agent = $this->agent->resolve();
 
-        if ($this->assignment->give($agent, $command->projectId, $command->mode)) {
+        $projects = AgentProjectSetData::ofAgent($agent->id)->withProject($command->projectId, $command->mode);
+
+        $isChanged = yield from Child::result(new SetAgentProjectsCommand($agent->id, $projects));
+
+        if ($isChanged) {
             yield new RestartAgentCommand($agent->id, [RestartSetting::Projects]);
         }
     }

@@ -7,7 +7,7 @@ namespace App\Agents\Commands\StartAgent;
 use App\Actors\ActorReference;
 use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxCommand;
 use App\Actors\Contracts\CurrentActor;
-use App\Agents\AgentProjectAssignment;
+use App\Agents\Commands\SetAgentProjects\SetAgentProjectsCommand;
 use App\Agents\Dtos\AgentStart;
 use App\Agents\Exceptions\StartRefused;
 use App\Agents\Models\Agent;
@@ -36,13 +36,12 @@ final readonly class StartAgentHandler implements CommandHandler
         private DriverService $drivers,
         private ProfileRepository $profiles,
         private AgentProfileProvider $agentProfiles,
-        private AgentProjectAssignment $projects,
         private CurrentActor $actors,
 
     ) {}
 
     /**
-     * @return Generator<int, ProvisionActorInboxCommand|OpenSessionCommand, mixed, string>
+     * @return Generator<int, SetAgentProjectsCommand|ProvisionActorInboxCommand|OpenSessionCommand, mixed, string>
      *
      * @throws StartRefused
      * @throws CommandRefusal when the driver's agents start only in their own terminal
@@ -54,8 +53,9 @@ final readonly class StartAgentHandler implements CommandHandler
         $parent = $this->parentFor($start, $driver, $command->actor());
         $profile = $this->startableProfile($start, $parent);
 
-        $agent = $this->startInProjects($start, $parent, $profile);
+        $agent = $this->agentStartedBy($parent, $start, $profile->key);
 
+        yield new SetAgentProjectsCommand($agent->id, $start->projectSet());
         yield new ProvisionActorInboxCommand(ActorReference::of($agent), $agent->name);
         yield new OpenSessionCommand($agent->id, $start->sessionOptions());
 
@@ -128,18 +128,5 @@ final readonly class StartAgentHandler implements CommandHandler
         }
 
         return $profile;
-    }
-
-    /** @param Option<Agent> $parent */
-    private function startInProjects(AgentStart $start, Option $parent, ProfileSnapshot $profile): Agent
-    {
-        $projects = $start->projectSet();
-        $agent = $this->agentStartedBy($parent, $start, $profile->key);
-
-        if ($projects->projects !== []) {
-            $this->projects->change($agent, $projects);
-        }
-
-        return $agent;
     }
 }
