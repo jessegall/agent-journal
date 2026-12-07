@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Support\Entries;
 
+use App\Agents\Commands\RecordToolCall\RecordToolCallCommand;
 use App\Mcp\Enums\DiscoveryProfile;
 use App\Mcp\Support\McpCatalogue;
 use App\Mcp\Tools\JournalTool;
 use App\Support\Reflection\Reflector;
+use Tests\Fixtures\Agents\TestStart;
+use Tests\Support\Bus\ExpectedCommand;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Seeding\TestJournal;
@@ -54,7 +57,7 @@ abstract class McpToolEntryTestCase extends TestCase
         $this->assertFalse($result['isError'], json_encode($result, JSON_THROW_ON_ERROR));
 
         $this->journal->assertDispatchedOnlyDeclared(DeclaredCommandReader::ofTool($this->tool()), $this->tool())
-            ->assertDispatchedExactly($call->expected);
+            ->assertDispatchedExactly([...$call->expected, $this->loggedCall($call)]);
         $this->assertNotSame('', (string) $result['content'][0]['text'], 'The tool answered no text.');
     }
 
@@ -85,6 +88,16 @@ abstract class McpToolEntryTestCase extends TestCase
             "{$this->toolName()} answered a start of {$profile->value}, which does not see it.",
         );
         $this->journal->assertNothingDispatched();
+    }
+
+    /**
+     * The command that keeps the call in the agent's tool call log, sent last by every tool call.
+     */
+    private function loggedCall(ToolCall $call): ExpectedCommand
+    {
+        $start = $call->start instanceof TestStart ? $call->start : $this->journal->testStartCalled($call->start);
+
+        return ExpectedCommand::of(RecordToolCallCommand::class, ['agentId' => $start->agent->id]);
     }
 
     /**

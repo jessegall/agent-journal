@@ -6,6 +6,7 @@ namespace Tests\Support\Entries;
 
 use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\Command;
+use App\Mcp\Support\McpCall;
 use App\Mcp\Tools\JournalTool;
 use App\Support\Reflection\AttributeList;
 use App\Support\Reflection\Reflector;
@@ -65,7 +66,10 @@ final readonly class DeclaredCommandReader
      */
     public static function ofTool(string $tool): array
     {
-        return self::commandsOf(Reflector::of($tool)->attributes(DispatchesCommand::class));
+        $ownCommands = self::commandsOf(Reflector::of($tool)->attributes(DispatchesCommand::class));
+        $callCommands = self::commandsOf(Reflector::of(McpCall::class)->attributes(DispatchesCommand::class));
+
+        return [...$ownCommands, ...$callCommands];
     }
 
     /**

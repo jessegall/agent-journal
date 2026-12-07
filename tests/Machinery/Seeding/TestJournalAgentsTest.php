@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Machinery\Seeding;
 
 use App\Drivers\Hooks\Enums\ContextStartType;
+use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Enums\SessionStatus;
 use Tests\Support\Agents\TestAgent;
 use Tests\Support\Agents\TestSession;
@@ -91,6 +92,14 @@ final class TestJournalAgentsTest extends TestCase
                 )),
             );
         }
+    }
+
+    public function test_an_agent_keeps_the_tool_calls_logged_for_it(): void
+    {
+        $this->journal->owner()->idleAgent('Planner')->withAgent('Planner', fn (TestAgent $planner) => $planner->logToolCalls(2));
+
+        $kept = AgentResolver::one($this->journal->agentCalled('Planner')->id)->resolve()->newest_tool_calls;
+        $this->assertSame(['tool_1', 'tool_0'], $kept->pluck('tool')->all());
     }
 
     public function test_an_agent_the_test_did_not_seed_is_refused_by_its_name(): void

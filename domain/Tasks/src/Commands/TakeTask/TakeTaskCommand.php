@@ -10,7 +10,7 @@ use Domain\Tasks\TaskCommand;
  * The acting actor takes a started task's run: the task is assigned to them, or kept when they hold it already; only
  * starting a task and resuming its run run it.
  *
- * @extends TaskCommand<void>
+ * @extends TaskCommand<null>
  */
 final readonly class TakeTaskCommand extends TaskCommand
 {

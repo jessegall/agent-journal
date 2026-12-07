@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Support\Agents;
 
+use App\Agents\Dtos\RecordedToolCall;
 use App\Agents\Models\AgentSession;
+use App\Agents\Models\AgentToolCall;
 use App\Drivers\DriverKey;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -34,6 +36,21 @@ final class TestAgent
     public function retire(): self
     {
         $this->journal->agentCalled($this->name)->retireAt(CarbonImmutable::now());
+
+        return $this;
+    }
+
+    /**
+     * The agent's tool call log holds so many calls, named tool_0 onwards, the newest last.
+     */
+    public function logToolCalls(int $count): self
+    {
+        $agent = $this->journal->agentCalled($this->name);
+
+        foreach (range(0, $count - 1) as $number) {
+            $call = new RecordedToolCall("tool_{$number}", '{}', '{}', AgentToolCall::OUTCOME_SUCCEEDED, 1);
+            $agent->createAgentToolCall($call);
+        }
 
         return $this;
     }

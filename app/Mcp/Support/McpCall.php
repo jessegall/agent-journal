@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Mcp\Support;
 
-use App\Actors\ActorReference;
 use App\Agents\AgentContext;
-use App\Agents\AgentToolCallLogService;
+use App\Agents\Commands\RecordToolCall\RecordToolCallCommand;
 use App\Agents\Dtos\RecordedToolCall;
 use App\Agents\Models\AgentToolCall;
+use App\Bus\Attributes\DispatchesCommand;
+use App\Bus\Contracts\CommandBus;
 use App\Bus\Contracts\Refusals\RefusalMapper;
 use App\Mcp\Contracts\McpCall as McpCallContract;
 use App\Mcp\Data\ToolResult;
@@ -23,6 +24,7 @@ use Throwable;
  * one line with who called, how long it took and its outcome, never the arguments or the body; a failure also names
  * its class and message and carries itself as the cause. A tool call is also kept, whole, in the agent's tool call log.
  */
+#[DispatchesCommand(RecordToolCallCommand::class)]
 final readonly class McpCall implements McpCallContract
 {
     public function __construct(
@@ -30,7 +32,7 @@ final readonly class McpCall implements McpCallContract
         private RefusalMapper $refusals,
         private ResultBudget $budget,
         private LoggerInterface $logger,
-        private AgentToolCallLogService $toolCalls,
+        private CommandBus $commands,
     ) {}
 
     /**
@@ -46,8 +48,6 @@ final readonly class McpCall implements McpCallContract
             fn (Refusal $refusal) => $refusal->toolResponse(),
         );
 
-        $agent = ActorReference::forAgent($this->agent->agentId);
-
         $argumentText = json_encode(
             (object) $arguments,
             JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
@@ -56,13 +56,8 @@ final readonly class McpCall implements McpCallContract
         $replyPieces = $replied->response->responses()->map(fn (Response $piece) => (string) $piece->content());
         $replyText = $replyPieces->implode("\n");
 
-        $this->toolCalls->record($agent, new RecordedToolCall(
-            $tool,
-            $argumentText,
-            $replyText,
-            $replied->outcome,
-            $replied->milliseconds,
-        ));
+        $call = new RecordedToolCall($tool, $argumentText, $replyText, $replied->outcome, $replied->milliseconds);
+        $this->commands->run(new RecordToolCallCommand($this->agent->agentId, $call));
 
         return $replied->response;
     }

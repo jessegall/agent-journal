@@ -24,7 +24,7 @@ return [
         'migrated' => false,
         'builders' => [
             'app/Accounts/Listeners/NotifySignInReceipt.php',
-            'app/Agents/AgentToolCallLogService.php',
+            'app/Agents/Commands/RecordToolCall/RecordToolCallHandler.php',
             'app/Http/InstallationChangePublisher.php',
             'app/Http/Middleware/Support/RecordRequest.php',
         ],
