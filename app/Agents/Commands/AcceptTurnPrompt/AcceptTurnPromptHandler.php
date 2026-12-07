@@ -15,7 +15,7 @@ use App\Messages\Models\Message;
 use App\Messages\ShownMessage;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
-use App\Resolvers\Messages\MessageResolver;
+use App\Resolvers\Inboxes\InboxResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Support\Resolver\Attributes\Bind;
@@ -41,9 +41,6 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
 
         #[Resolver]
         private ScriptEditorBindingResolver $binding,
-
-        #[Resolver]
-        private MessageResolver $message,
 
     ) {}
 
@@ -92,7 +89,8 @@ final readonly class AcceptTurnPromptHandler implements CommandHandler
         $binding = $found->get();
 
         $reader = AgentResolver::one($actor->id)->resolve();
-        $messages = $this->message->unreadIn($binding->chat_id, $reader, self::EDITOR_MESSAGE_LIMIT)->many()->resolve();
+        $chat = InboxResolver::one($binding->chat_id)->resolve();
+        $messages = $chat->unreadMessagesOf($reader, self::EDITOR_MESSAGE_LIMIT);
         $origins = $messages->mapWithKeys(fn (Message $message) => [AttentionOrigin::message($message->id)->keyFor($actor) => $message->id]);
         $accepted = $turn->receivedOrigins([...$origins->keys()->values()]);
 

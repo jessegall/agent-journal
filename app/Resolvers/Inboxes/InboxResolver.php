@@ -18,6 +18,7 @@ use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
+use Carbon\CarbonImmutable;
 use Exception;
 use Illuminate\Support\Collection;
 use PhpOption\None;
@@ -120,6 +121,37 @@ class InboxResolver extends ModelResolver
     public static function notRemovingWithId(string $inboxId): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->active()->whereKey($inboxId));
+    }
+
+    /**
+     * The inbox that holds the message.
+     *
+     * @return ScopedRecordSelection<Inbox>
+     */
+    public static function holdingMessage(string $messageId): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->holdingMessage($messageId));
+    }
+
+    /**
+     * The inboxes that hold these messages, with those messages and their reads.
+     *
+     * @param  list<string>  $messageIds
+     * @return ScopedRecordSelection<Inbox>
+     */
+    public static function holdingMessagesWithReads(array $messageIds): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->holdingMessagesWithReads($messageIds));
+    }
+
+    /**
+     * The inboxes with messages sent in the window, with those messages.
+     *
+     * @return ScopedRecordSelection<Inbox>
+     */
+    public static function withMessagesSentBetween(CarbonImmutable $from, CarbonImmutable $until): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->withMessagesSentBetween($from, $until));
     }
 
     /**

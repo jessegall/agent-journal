@@ -15,7 +15,6 @@ use App\Profiles\Jobs\StopIdleScriptEditor;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Resolvers\Messages\MessageResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
@@ -39,9 +38,6 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
 
         #[Lock]
         private ScriptEditorBindingResolver $binding,
-
-        #[Resolver]
-        private MessageResolver $message,
 
         #[Resolver]
         private InboxResolver $inbox,
@@ -89,7 +85,9 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
             return;
         }
 
-        if ($this->message->isRepliedBy($reply->inboxId, $reply->messageNumber, $agent)->resolve()) {
+        $inbox = InboxResolver::one($reply->inboxId)->resolve();
+
+        if ($inbox->isMessageRepliedBy($reply->messageNumber, $agent)) {
             return;
         }
 

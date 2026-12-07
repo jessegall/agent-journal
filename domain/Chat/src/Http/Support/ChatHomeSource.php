@@ -10,8 +10,6 @@ use App\Http\Pages\Home\Data\HomeNeedData;
 use App\Http\Pages\Home\Data\HomeUnreadData;
 use App\Messages\Message\MessageParticipantSource;
 use App\Processes\Enums\Tone;
-use App\Resolvers\Messages\MessageResolver;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Questions\Contracts\QuestionSummaryReader;
 use Domain\Questions\Dtos\QuestionSummary;
 use Spatie\LaravelData\Optional;
@@ -24,13 +22,6 @@ final readonly class ChatHomeSource implements HomeUnreadSource
     private const int QUESTIONS_SHOWN_LIMIT = 3;
 
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private MessageResolver $message,
-
-        // ----------[ Dependencies ]----------
 
         private QuestionSummaryReader $questions,
         private MessageParticipantSource $participants,
@@ -53,7 +44,7 @@ final readonly class ChatHomeSource implements HomeUnreadSource
     public function unread(): HomeUnreadData|Optional
     {
         $reader = $this->participants->reader($this->actors->actor());
-        $count = $this->message->unreadCountFor($reader)->resolve();
+        $count = $reader->unreadMessageCount();
 
         if ($count === 0) {
             return Optional::create();

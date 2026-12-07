@@ -44,7 +44,7 @@ final readonly class ReactToMessageHandler extends ChatCommandHandler
             throw ReactionRefused::notOneEmoji();
         }
 
-        $message = $this->inbox->resolve()->messages()->findOrFail($command->messageId);
+        $message = $this->inbox->resolve()->getMessage($command->messageId);
 
         return yield from Child::result(new SendMessageCommand(
             $message->inbox_id,

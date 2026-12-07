@@ -12,7 +12,6 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Profiles\Data\ProfileBase;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Messages\MessageResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Events\TurnWorkArrived;
@@ -69,7 +68,7 @@ final readonly class ActorAttention implements ActorAttentionContract
             return $this->texts->render('core.messages.attention');
         }
 
-        $message = MessageResolver::withId($origin->id)->resolve();
+        $message = $session->agent->getInboxMessage($origin->id);
 
         if ($isTerminal) {
             $text = AgentText::of('core.messages.terminal_prompt', ['body' => $message->body]);

@@ -14,11 +14,13 @@ use App\Http\Data\RunningCommandData;
 use App\Http\Navigation\Layout\Data\RecordMenuTargetData;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Contracts\MessageParticipant;
+use App\Messages\Contracts\MessageReceiver;
+use App\Messages\Contracts\MessageSender;
 use App\Messages\Message\MessageParticipantSource;
 use App\Messages\Models\Message;
 use App\Resolvers\Actors\ActorNameResolver;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Messages\MessageResolver;
+use App\Resolvers\Inboxes\InboxResolver;
 use App\Support\MarkdownText;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Chat\ChatDomain;
@@ -59,9 +61,6 @@ final readonly class ChatWindowReader
         // ----------[ Resolvers ]----------
 
         #[Resolver]
-        private MessageResolver $message,
-
-        #[Resolver]
         private ChatMessageResolver $chat,
 
         // ----------[ Dependencies ]----------
@@ -94,7 +93,7 @@ final readonly class ChatWindowReader
             'participants' => $participants,
             'canEditParticipants' => $capabilities->canAdd || $capabilities->canRemove,
             'capabilities' => $capabilities,
-            'unreadCount' => $this->message->countUnreadIn($inboxResource->id, $reader)->resolve(),
+            'unreadCount' => InboxResolver::one($inboxResource->id)->resolve()->unreadMessageCountOf($reader),
             'runningCommand' => $this->runningCommand($agent),
         ]);
     }
@@ -201,7 +200,7 @@ final readonly class ChatWindowReader
     public function summariesOf(Collection $chats): array
     {
         $inboxIds = array_values($chats->map(fn (Chat $inbox) => $inbox->id)->all());
-        $unread = $this->message->unreadCountsIn($inboxIds, $this->viewerModel())->resolve();
+        $unread = $this->viewerModel()->unreadCountsIn($inboxIds);
 
         $summaries = $chats->map(fn (Chat $inbox) => ChatSummaryData::from([
             'inboxId' => $inbox->id,
@@ -363,6 +362,19 @@ final readonly class ChatWindowReader
     }
 
     /**
+     * The inbox the rows of one chat page belong to, or none for an empty page.
+     *
+     * @param  Collection<int, ChatMessage>  $records
+     * @return Option<Inbox>
+     */
+    private function inboxOfRecords(Collection $records): Option
+    {
+        $first = Option::fromValue($records->first());
+
+        return $first->map(static fn (ChatMessage $record) => InboxResolver::one($record->inbox_id)->resolve());
+    }
+
+    /**
      * The messages among the rows the viewer has read.
      *
      * @param  Collection<int, ChatMessage>  $records
@@ -373,7 +385,9 @@ final readonly class ChatWindowReader
         $sourceIds = $records->where('source_type', Message::linkType())->pluck('source_id')->all();
         $messageIds = array_values(array_map(strval(...), $sourceIds));
 
-        return MessageResolver::idsReadBy($reader, $messageIds)->resolve();
+        $inbox = $this->inboxOfRecords($records);
+
+        return $inbox->map(static fn (Inbox $held) => $held->messageIdsReadBy($reader, $messageIds))->getOrElse([]);
     }
 
     /**
@@ -387,8 +401,9 @@ final readonly class ChatWindowReader
         $sourceIds = $records->where('source_type', Message::linkType())->pluck('source_id')->all();
         $messageIds = array_values(array_map(strval(...), $sourceIds));
 
-        $read = MessageResolver::idsReadByOthersThan($reader, $messageIds)->resolve();
-        $replied = $this->message->idsRepliedToByOthers($reader, $messageIds)->resolve();
+        $inbox = $this->inboxOfRecords($records);
+        $read = $inbox->map(static fn (Inbox $held) => $held->messageIdsReadByOthersThan($reader, $messageIds))->getOrElse([]);
+        $replied = $inbox->map(static fn (Inbox $held) => $held->messageIdsRepliedToByOthersThan($reader, $messageIds))->getOrElse([]);
 
         return array_values(array_unique([...$read, ...$replied]));
     }
@@ -410,7 +425,7 @@ final readonly class ChatWindowReader
         ]);
     }
 
-    private function viewerModel(): MessageParticipant
+    private function viewerModel(): MessageSender&MessageReceiver
     {
         return $this->participants->reader($this->actors->actor());
     }

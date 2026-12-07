@@ -40,7 +40,7 @@ final readonly class RecordReplyDeliveryHandler implements CommandHandler
 
     public function handle(RecordReplyDeliveryCommand $command): void
     {
-        $message = $this->inbox->resolve()->messages()->findOrFail($command->messageId);
+        $message = $this->inbox->resolve()->getMessage($command->messageId);
         $found = $message->handlingBy($command->reader);
         $undelivered = $found->filter(static fn (MessageHandling $handling) => $handling->delivered_at === null);
 

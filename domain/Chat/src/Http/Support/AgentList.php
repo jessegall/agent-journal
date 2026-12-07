@@ -12,7 +12,6 @@ use App\Inboxes\Models\InboxMember;
 use App\Messages\Message\MessageParticipantSource;
 use App\Projects\ConnectionsOwnerAccess;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Messages\MessageResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\AgentOptionData;
@@ -57,9 +56,6 @@ final readonly class AgentList
     public function __construct(
 
         // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private MessageResolver $message,
 
         #[Resolver]
         private ChatMessageResolver $chat,
@@ -306,7 +302,9 @@ final readonly class AgentList
      */
     private function unreadIn(array $inboxIds): array
     {
-        return $this->message->unreadCountsIn($inboxIds, $this->participants->reader($this->actors->actor()))->resolve();
+        $reader = $this->participants->reader($this->actors->actor());
+
+        return $reader->unreadCountsIn($inboxIds);
     }
 
     /**

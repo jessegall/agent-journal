@@ -43,7 +43,7 @@ final readonly class RetryDeliveryHandler implements CommandHandler
      */
     public function handle(RetryDeliveryCommand $command): void
     {
-        $message = $this->inbox->resolve()->messages()->findOrFail($command->messageId);
+        $message = $this->inbox->resolve()->getMessage($command->messageId);
         $sender = ActorReference::of($this->participants->sender($command->actor()));
 
         if (! $message->sender->isSameAs($sender)) {

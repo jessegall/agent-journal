@@ -63,7 +63,7 @@ final readonly class ReadMessageHandler implements CommandHandler
     {
         $actor = $command->actor();
         $reader = $this->participants->reader($actor);
-        $message = $this->inbox->resolve()->messages()->findOrFail($command->messageId);
+        $message = $this->inbox->resolve()->getMessage($command->messageId);
 
         $this->assertActiveMember($message, $reader);
 

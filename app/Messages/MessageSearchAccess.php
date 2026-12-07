@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace App\Messages;
 
+use App\Inboxes\Models\Inbox;
 use App\Messages\Models\Message;
-use App\Resolvers\Messages\MessageResolver;
-use App\Resolvers\Profiles\ScriptEditorBindingResolver;
+use App\Resolvers\Inboxes\InboxResolver;
 use App\Search\Data\OpenAction;
 use App\Search\Data\RecordLocation;
 use App\Search\Dtos\SearchReader;
 use App\Search\ReadToolSearchAccess;
-use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Support\Str;
 
 /**
@@ -27,22 +26,25 @@ final readonly class MessageSearchAccess extends ReadToolSearchAccess
 
     private const string REQUEST_KEY_ARGUMENT = 'request_key';
 
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private MessageResolver $message,
-
-        #[Resolver]
-        private ScriptEditorBindingResolver $binding,
-
-    ) {}
-
     public function admitsOpen(SearchReader $reader, string $recordId): bool
     {
         return parent::admitsOpen($reader, $recordId)
-            && ! $this->message->isInInboxQuery($recordId, $this->binding->inboxIds()->resolve())->resolve();
+            && ! $this->isInScriptEditorChat($recordId);
+    }
+
+    /**
+     * Whether the message is in the chat of a script editor, which search never opens.
+     */
+    private function isInScriptEditorChat(string $messageId): bool
+    {
+        $inbox = InboxResolver::holdingMessage($messageId)->optional()->resolve();
+
+        return $inbox->filter($this->hasScriptEditor(...))->isDefined();
+    }
+
+    private function hasScriptEditor(Inbox $inbox): bool
+    {
+        return $inbox->hasScriptEditorBindings();
     }
 
     public function openAction(string $recordId, RecordLocation|null $location): OpenAction
