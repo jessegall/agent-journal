@@ -9,6 +9,7 @@ use App\Mcp\Tools\OperationsReadTool;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Models\Message;
 use App\Shell\Enums\ReceiptStatus;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
 use Tests\Support\Entries\ToolCall;
@@ -41,6 +42,11 @@ final class OperationsReadToolTest extends McpToolEntryTestCase
             ->assertJsonPath('result.structuredContent.command', CommandName::of(SendMessageCommand::class))
             ->assertJsonPath('result.structuredContent.state', ReceiptStatus::Completed->value)
             ->assertJsonPath('result.structuredContent.result', ['type' => Message::linkType(), 'id' => $messageId]);
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 
     protected function arrange(TestJournal $journal): ToolCall
