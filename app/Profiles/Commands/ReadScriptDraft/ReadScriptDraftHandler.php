@@ -9,7 +9,14 @@ use App\Processes\Readers\ProfileDraftReader;
 use App\Profiles\Data\ProfileDraftData;
 use App\Profiles\Models\Profile;
 use App\Resolvers\Profiles\ProfileResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(Profile::class, new PredicateScope('scriptsEditableBy', new Bind('profile'), new Bind('actor')))]
 
 final readonly class ReadScriptDraftHandler implements CommandHandler
 {
@@ -31,7 +38,7 @@ final readonly class ReadScriptDraftHandler implements CommandHandler
 
     public function handle(ReadScriptDraftCommand $command): ProfileDraftData
     {
-        $this->profile->scriptsEditableBy($command->profile, $command->actor())->resolve();
+        $this->profile->resolve();
 
         return $this->drafts->draft($command->profile);
     }

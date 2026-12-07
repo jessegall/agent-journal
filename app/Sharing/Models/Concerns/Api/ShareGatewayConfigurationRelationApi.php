@@ -13,6 +13,9 @@ trait ShareGatewayConfigurationRelationApi
 {
     use ShareGatewayConfigurationEndpointsApi;
     use ShareGatewayConfigurationRunningEndpointsApi;
+    use ShareGatewayConfigurationOpenSharesApi;
+    use ShareGatewayConfigurationUnfinishedOpensApi;
+    use ShareGatewayConfigurationLiveSharesApi;
     use ShareGatewayConfigurationShareGatewayOperationsApi;
     use ShareGatewayConfigurationSharePreviewsApi;
     use ShareGatewayConfigurationSharesApi;

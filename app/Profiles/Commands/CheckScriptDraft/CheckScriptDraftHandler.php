@@ -10,8 +10,15 @@ use App\Profiles\Data\ProfileDraftData;
 use App\Profiles\Models\Profile;
 use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Resolvers\Profiles\ProfileResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(Profile::class, new PredicateScope('scriptsEditableBy', new Bind('profile'), new Bind('actor')))]
 
 final readonly class CheckScriptDraftHandler implements CommandHandler
 {
@@ -36,7 +43,7 @@ final readonly class CheckScriptDraftHandler implements CommandHandler
 
     public function handle(CheckScriptDraftCommand $command): ProfileDraftData
     {
-        $this->profile->scriptsEditableBy($command->profile, $command->actor())->resolve();
+        $this->profile->resolve();
         $draft = $this->draft->forProfileOrNew($command->profile)->resolve();
         $draft->assertWorkingVersion($command->workingVersion);
 

@@ -13,5 +13,6 @@ trait ProfileRelationApi
 {
     use ProfileSkillAccessesApi;
     use ProfileRevisionsApi;
+    use ProfileScriptEditorBindingsApi;
     use ProfileRetirementsApi;
 }

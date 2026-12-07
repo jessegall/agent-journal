@@ -11,6 +11,7 @@ namespace Domain\Tasks\Models\Concerns\Api;
  */
 trait TaskRelationApi
 {
+    use TaskAssignmentApi;
     use TaskRunsApi;
     use TaskChecksApi;
     use TaskLogEntriesApi;

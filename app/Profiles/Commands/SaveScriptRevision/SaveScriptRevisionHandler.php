@@ -13,14 +13,17 @@ use App\Profiles\Models\ProfileDraft;
 use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\Scopes\ProfileDraftScope;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
 
 // ----------[ Scopes ]----------
 
 #[Scoped(ProfileDraft::class, new ProfileDraftScope())]
+#[Scoped(Profile::class, new PredicateScope('scriptsEditableBy', new Bind('profile'), new Bind('actor')))]
 
 // ----------[ Attributes ]----------
 
@@ -52,7 +55,7 @@ final readonly class SaveScriptRevisionHandler implements CommandHandler
      */
     public function handle(SaveScriptRevisionCommand $command): Generator
     {
-        $this->profile->scriptsEditableBy($command->profile, $command->actor())->resolve();
+        $this->profile->resolve();
         ProfileDraft::createForKeys([$command->profile->key]);
         $draft = $this->draft->resolve();
         $draft->assertWorkingVersion($command->workingVersion);

@@ -6,6 +6,7 @@ namespace App\Profiles\Models;
 
 use App\Accounts\Events\ProfileRetired;
 use App\Actors\ActorReference;
+use App\Actors\Enums\ActorAbility;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Events\ProfileActivated;
@@ -200,6 +201,14 @@ final class Profile extends JournalModel implements RootModel
     }
 
     /**
+     * @return HasMany<ScriptEditorBinding, $this>
+     */
+    public function scriptEditorBindings(): HasMany
+    {
+        return $this->hasMany(ScriptEditorBinding::class, 'profile_key', 'key');
+    }
+
+    /**
      * @return BelongsTo<ProfileRevision, $this>
      */
     public function currentRevision(): BelongsTo
@@ -244,6 +253,21 @@ final class Profile extends JournalModel implements RootModel
     protected function withKey(Builder $query, ProfileKey $key): void
     {
         $query->where('key', $key->key);
+    }
+
+    /**
+     * The profile with this key whose scripts the actor may edit: an agent edits only through a current binding.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function scriptsEditableBy(Builder $query, ProfileKey $key, ActorReference $actor): void
+    {
+        $query->withKey($key);
+
+        if (ActorAbility::EditsScriptsThroughBinding->isHeldBy($actor)) {
+            $query->whereHas('scriptEditorBindings', static fn (Builder $bindings) => $bindings->current()->ofAgent($actor->id));
+        }
     }
 
     /**

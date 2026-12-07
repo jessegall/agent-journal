@@ -12,13 +12,16 @@ use App\Profiles\Models\ProfileDraft;
 use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\Scopes\ProfileDraftScope;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 
 // ----------[ Scopes ]----------
 
 #[Scoped(ProfileDraft::class, new ProfileDraftScope())]
+#[Scoped(Profile::class, new PredicateScope('scriptsEditableBy', new Bind('profile'), new Bind('actor')))]
 
 final readonly class EditScriptDraftHandler implements CommandHandler
 {
@@ -44,7 +47,7 @@ final readonly class EditScriptDraftHandler implements CommandHandler
 
     public function handle(EditScriptDraftCommand $command): ProfileDraftData
     {
-        $this->profile->scriptsEditableBy($command->profile, $command->actor())->resolve();
+        $this->profile->resolve();
         ProfileDraft::createForKeys([$command->profile->key]);
         $draft = $this->draft->resolve();
         $change = $draft->rebase($command->change);

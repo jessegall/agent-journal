@@ -13,6 +13,7 @@ trait ProcessRunRelationApi
 {
     use ProcessRunAttemptOutcomeApi;
     use ProcessRunOutcomesApi;
+    use ProcessRunNewestSegmentApi;
     use ProcessRunSegmentsApi;
     use ProcessRunEventsApi;
     use ProcessRunEvidencePermitsApi;

@@ -39,7 +39,6 @@ use PhpOption\Option;
  * @method ScriptEditorBindingResolver dueBefore(CarbonImmutable $now)
  * @method ScriptEditorBindingResolver inboxIds()
  * @method ScriptEditorBindingResolver hasSaveMessageReached(ScriptEditorBinding $binding)
- * @method ScriptEditorBindingResolver boundEditorFor(ProfileKey $profile, ActorReference $actor)
  */
 class ScriptEditorBindingResolver extends ModelResolver
 {
@@ -212,30 +211,5 @@ class ScriptEditorBindingResolver extends ModelResolver
         $origin = AttentionOrigin::message($messageId)->keyFor($actor);
 
         return $turn->receivedOrigins([$origin]) !== [];
-    }
-
-    /**
-     * The actor's current binding as the profile's script editor, locked; an actor not bound to it is refused.
-     *
-     * @return ScriptEditorBindingResolver<ScriptEditorBinding>
-     */
-    protected static function scopeBoundEditorFor(ProfileKey $profile, ActorReference $actor): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readBoundEditorFor($query, $profile, $actor));
-    }
-
-    /**
-     * @param  JournalBuilder<ScriptEditorBinding>  $query
-     *
-     * @throws ProfileDraftRefused
-     */
-    private static function readBoundEditorFor(
-        JournalBuilder $query,
-        ProfileKey $profile,
-        ActorReference $actor,
-    ): ScriptEditorBinding {
-        $unbound = ProfileDraftRefused::throwing()->scriptEditorNotBound();
-
-        return $query->locked()->current()->forProfile($profile)->ofAgent($actor->id)->firstOr($unbound);
     }
 }

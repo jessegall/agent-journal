@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Profiles;
 
-use App\Actors\ActorReference;
-use App\Actors\Enums\ActorAbility;
-use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Exceptions\ProfileMissing;
 use App\Profiles\Models\Profile;
 use App\Profiles\ProfileKey;
@@ -33,7 +30,6 @@ use PhpOption\Option;
  * @method ScopedRecordSelection currentWithKeys(list $keys)
  * @method ScopedRecordSelection listed(int $limit)
  * @method ProfileResolver hasCurrent(ProfileKey $key)
- * @method ProfileResolver scriptsEditableBy(ProfileKey $profile, ActorReference $actor)
  */
 class ProfileResolver extends ModelResolver
 {
@@ -118,36 +114,5 @@ class ProfileResolver extends ModelResolver
     private static function readHasCurrent(JournalBuilder $query, ProfileKey $key): bool
     {
         return $query->withKey($key)->unretired()->exists();
-    }
-
-    /**
-     * The profile, locked, for an actor about to work on its script; an actor that edits scripts only through a
-     * binding must be bound to it.
-     *
-     * @return ProfileResolver<Profile>
-     */
-    protected static function scopeScriptsEditableBy(ProfileKey $profile, ActorReference $actor): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readScriptsEditableBy($query, $profile, $actor));
-    }
-
-    /**
-     * @param  JournalBuilder<Profile>  $query
-     *
-     * @throws ProfileMissing
-     * @throws ProfileDraftRefused when the actor edits through a binding and is not bound to the profile
-     */
-    private static function readScriptsEditableBy(
-        JournalBuilder $query,
-        ProfileKey $profile,
-        ActorReference $actor,
-    ): Profile {
-        $record = $query->withKey($profile)->firstOr(ProfileMissing::throwing()->for($profile));
-
-        if (ActorAbility::EditsScriptsThroughBinding->isHeldBy($actor)) {
-            ScriptEditorBindingResolver::boundEditorFor($profile, $actor)->resolve();
-        }
-
-        return $record;
     }
 }

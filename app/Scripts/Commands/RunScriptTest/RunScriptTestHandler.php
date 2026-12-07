@@ -20,13 +20,16 @@ use App\Scripts\Models\ScriptTestRun;
 use App\Scripts\Rehearsal\ScriptEventFactory;
 use App\Scripts\ScriptExampleLibrary;
 use App\Sessions\Contracts\ProfileRepository;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 
 // ----------[ Scopes ]----------
 
 #[Scoped(ProfileDraft::class, new ProfileDraftScope())]
+#[Scoped(Profile::class, new PredicateScope('scriptsEditableBy', new Bind('profile'), new Bind('actor')))]
 
 final readonly class RunScriptTestHandler implements CommandHandler
 {
@@ -56,7 +59,7 @@ final readonly class RunScriptTestHandler implements CommandHandler
 
     public function handle(RunScriptTestCommand $command): ScriptTestRunReceipt
     {
-        $this->profile->scriptsEditableBy($command->profile, $command->actor())->resolve();
+        $this->profile->resolve();
         ProfileDraft::createForKeys([$command->profile->key]);
         $draft = $this->draft->resolve();
         $draft->assertWorkingVersion($command->workingVersion);
