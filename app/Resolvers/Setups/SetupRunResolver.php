@@ -22,8 +22,6 @@ use App\Support\Resolver\RecordPage;
  * @method SetupRunResolver collection(string ...$ids)
  * @method SetupRunResolver paginator(RecordPage $page, string ...$ids)
  * @method SetupRunResolver ownedWithId(string $id)
- * @method SetupRunResolver setupKeysForOwner()
- * @method SetupRunResolver openRunIdsForOwner()
  */
 class SetupRunResolver extends ModelResolver
 {
@@ -51,45 +49,5 @@ class SetupRunResolver extends ModelResolver
     private static function readOwnedWithId(JournalBuilder $query, string $id): SetupRun
     {
         return $query->whereKey($id)->firstOrFail();
-    }
-
-    /**
-     * The keys of the setups the acting owner already has a run of.
-     *
-     * @return SetupRunResolver<list<string>>
-     */
-    protected static function scopeSetupKeysForOwner(): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readSetupKeysForOwner($query));
-    }
-
-    /**
-     * @param  JournalBuilder<SetupRun>  $query
-     * @return list<string>
-     */
-    private static function readSetupKeysForOwner(JournalBuilder $query): array
-    {
-        return array_values($query->limit(SetupRun::MOST_SETUPS)->pluck('setup_key')->all());
-    }
-
-    /**
-     * The ids of the acting owner's runs still open, neither set aside nor finished, in the order the Setups list shows.
-     *
-     * @return SetupRunResolver<list<string>>
-     */
-    protected static function scopeOpenRunIdsForOwner(): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readOpenRunIdsForOwner($query));
-    }
-
-    /**
-     * @param  JournalBuilder<SetupRun>  $query
-     * @return list<string>
-     */
-    private static function readOpenRunIdsForOwner(JournalBuilder $query): array
-    {
-        $runs = $query->stillOpen()->inSetupOrder()->limit(SetupRun::MOST_SETUPS);
-
-        return array_values($runs->pluck('id')->all());
     }
 }

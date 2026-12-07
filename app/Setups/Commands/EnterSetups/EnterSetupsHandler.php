@@ -9,18 +9,35 @@ use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Setups\SetupRunResolver;
 use App\Setups\Commands\OfferSetups\OfferSetupsCommand;
 use App\Setups\Data\SetupEntryData;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Setups\Models\SetupRun;
+use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
+use Illuminate\Support\Collection;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(SetupRun::class, new PredicateScope('openInSetupOrder'))]
+
+// ----------[ Attributes ]----------
 
 #[Atomic]
+
+/**
+ * Offers the actor any setup it has no run of yet, then answers its open runs in setup order.
+ */
 final readonly class EnterSetupsHandler implements CommandHandler
 {
+    /**
+     * @param  SetupRunResolver<Collection<int, SetupRun>>  $openRuns
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private SetupRunResolver $run,
+        #[Resolve(Resolve::COLLECTION)]
+        private SetupRunResolver $openRuns,
 
     ) {}
 
@@ -31,8 +48,9 @@ final readonly class EnterSetupsHandler implements CommandHandler
     {
         yield new OfferSetupsCommand();
 
-        $openRunIds = $this->run->openRunIdsForOwner()->resolve();
+        $openRuns = $this->openRuns->resolve();
+        $openRunIds = $openRuns->pluck('id')->all();
 
-        return new SetupEntryData($openRunIds);
+        return new SetupEntryData(array_values($openRunIds));
     }
 }

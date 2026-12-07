@@ -283,6 +283,28 @@ final class SetupRun extends JournalModel implements RootModel
     }
 
     /**
+     * The open runs in setup order, at most as many as there are setups.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function openInSetupOrder(Builder $query): void
+    {
+        $query->stillOpen()->inSetupOrder()->limit(self::MOST_SETUPS);
+    }
+
+    /**
+     * The runs, at most as many as there are setups.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withinSetupLimit(Builder $query): void
+    {
+        $query->limit(self::MOST_SETUPS);
+    }
+
+    /**
      * Runs neither set aside nor finished.
      *
      * @param  Builder<self>  $query
