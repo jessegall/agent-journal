@@ -41,7 +41,7 @@ return [
         'role' => EventRole::Request,
         'migrated' => false,
         'builders' => [
-            'app/Drivers/Hooks/FinishedToolCallNotifier.php',
+            'app/Drivers/Hooks/Pipes/Answer/PrepareCall.php',
         ],
     ],
     HookCallRecorded::class => [

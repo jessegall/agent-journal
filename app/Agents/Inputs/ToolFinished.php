@@ -59,6 +59,11 @@ final readonly class ToolFinished implements HookInput
         return None::create();
     }
 
+    public function finishedTool(): Option
+    {
+        return Option::fromValue($this->finishedTool);
+    }
+
     public function recordTool(Agent $agent, StateReplyDecision $decision): void
     {
         $agent->finishTool();

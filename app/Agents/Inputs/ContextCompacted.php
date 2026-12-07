@@ -17,6 +17,7 @@ use App\States\Decisions\StateReplyDecision;
 use App\States\Inputs\Contracts\HookHandler;
 use App\Support\Inputs\Data\HookIdentity;
 use Generator;
+use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -63,6 +64,11 @@ final readonly class ContextCompacted implements HookInput
     public function contextStart(): Option
     {
         return Some::create(ContextStartType::Compact);
+    }
+
+    public function finishedTool(): Option
+    {
+        return None::create();
     }
 
     public function recordTool(Agent $agent, StateReplyDecision $decision): void

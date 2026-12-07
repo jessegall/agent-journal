@@ -10,9 +10,9 @@ use App\Agents\Inputs\ContextCompacted;
 use App\Agents\Inputs\SessionStarted;
 use App\Agents\Inputs\ToolFinished;
 use App\Agents\Models\AgentSession;
+use App\Drivers\Events\ToolCallFinished;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Drivers\Hooks\Enums\ToolOutcome;
-use App\Drivers\Hooks\FinishedToolCallNotifier;
 use App\Drivers\Inputs\Data\SessionStartDetail;
 use App\Drivers\Inputs\Dtos\CompactionDetail;
 use App\States\Data\StackTarget;
@@ -20,6 +20,7 @@ use App\Support\Inputs\Data\DriverToolInput;
 use App\Support\Inputs\Data\HookIdentity;
 use App\Support\Inputs\Data\ToolResult;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Events\Dispatcher;
 use Tests\Support\Seeding\TestJournal;
 
 /**
@@ -121,10 +122,8 @@ final class TestSession
             ),
             new ToolResult($tool, $outcome, new DriverToolInput($arguments)),
         );
-        $this->journal->service(FinishedToolCallNotifier::class)->announce(
-            new StackTarget($this->session->agent_id, $this->session->id),
-            $input,
-        );
+        $target = new StackTarget($this->session->agent_id, $this->session->id);
+        $this->journal->service(Dispatcher::class)->dispatch(new ToolCallFinished($target, $input->finishedTool));
 
         return $this;
     }

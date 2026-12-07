@@ -80,6 +80,11 @@ final readonly class ShellCommandRequested implements HookInput
         return None::create();
     }
 
+    public function finishedTool(): Option
+    {
+        return None::create();
+    }
+
     public function recordTool(Agent $agent, StateReplyDecision $decision): void
     {
         if ($decision->replyType() === ReplyType::Deny) {

@@ -6,9 +6,9 @@ namespace App\Drivers\Hooks\Pipes\Answer;
 
 use App\Agents\Events\ContextStarted;
 use App\Bus\Contracts\Pipe;
+use App\Drivers\Events\ToolCallFinished;
 use App\Drivers\Hooks\CallStages\LockedCall;
 use App\Drivers\Hooks\CallStages\PreparedCall;
-use App\Drivers\Hooks\FinishedToolCallNotifier;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
@@ -19,7 +19,6 @@ final readonly class PrepareCall implements Pipe
 {
     public function __construct(
         private Dispatcher $events,
-        private FinishedToolCallNotifier $toolCalls,
     ) {}
 
     public function handle(LockedCall $locked): PreparedCall
@@ -32,7 +31,11 @@ final readonly class PrepareCall implements Pipe
             $this->events->dispatch(new ContextStarted($call->target, $hook->hookId, $type));
         }
 
-        $this->toolCalls->announce($call->target, $call->input);
+        $finished = $call->input->finishedTool();
+
+        if ($finished->isDefined()) {
+            $this->events->dispatch(new ToolCallFinished($call->target, $finished->get()));
+        }
 
         return $locked->prepared();
     }

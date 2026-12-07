@@ -14,6 +14,7 @@ use App\States\Decisions\Contracts\ReplyPiece;
 use App\States\Decisions\StateReplyDecision;
 use App\States\Inputs\Contracts\HookHandler;
 use App\Support\Inputs\Data\HookIdentity;
+use App\Support\Inputs\Data\ToolResult;
 use Generator;
 use PhpOption\Option;
 
@@ -56,6 +57,13 @@ interface HookInput
      * @return Option<ContextStartType>
      */
     public function contextStart(): Option;
+
+    /**
+     * The tool call this hook says finished; any other hook finishes none.
+     *
+     * @return Option<ToolResult>
+     */
+    public function finishedTool(): Option;
 
     /**
      * Records an admitted tool call starting or finishing. A new turn or context clears the running call.
