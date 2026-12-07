@@ -30,8 +30,6 @@ final class RequestKey implements RequestKeyContract
 
     private int $depth = 0;
 
-    private bool $isReceiptTaken = false;
-
     /**
      * @throws RequestKeyInvalid
      */
@@ -42,15 +40,6 @@ final class RequestKey implements RequestKeyContract
         }
 
         $this->key = $key;
-        $this->isReceiptTaken = false;
-    }
-
-    /**
-     * Notes that the outermost command took its receipt under the request's key.
-     */
-    public function markReceiptTaken(): void
-    {
-        $this->isReceiptTaken = true;
     }
 
     /**
@@ -103,7 +92,6 @@ final class RequestKey implements RequestKeyContract
         $before = [
             $this->key,
             $this->depth,
-            $this->isReceiptTaken,
         ];
 
         $this->set($key);
@@ -112,7 +100,7 @@ final class RequestKey implements RequestKeyContract
         try {
             return $work();
         } finally {
-            [$this->key, $this->depth, $this->isReceiptTaken] = $before;
+            [$this->key, $this->depth] = $before;
         }
     }
 
@@ -161,12 +149,6 @@ final class RequestKey implements RequestKeyContract
         }
 
         return null;
-    }
-
-    /** The key a command may still take for a receipt, before the request’s write takes it. */
-    public function receiptKeyOfCurrentCommand(): string|null
-    {
-        return $this->isReceiptTaken ? null : $this->keyOfCurrentCommand();
     }
 
     /**

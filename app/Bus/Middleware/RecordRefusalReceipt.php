@@ -82,7 +82,7 @@ final readonly class RecordRefusalReceipt implements CommandMiddleware
      */
     private function dispatchKeepingRefusal(CommandCall $call, Closure $next): mixed
     {
-        $key = $this->key->receiptKeyOfCurrentCommand();
+        $key = $this->key->keyOfCurrentCommand();
 
         try {
             return $next($call);
