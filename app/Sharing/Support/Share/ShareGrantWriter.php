@@ -156,7 +156,7 @@ final readonly class ShareGrantWriter
 
     private function publish(Actor $owner, Share $share, ConsumedPreview $consumed, ShareAuditType $type): void
     {
-        ShareMember::createMany($share, $consumed);
+        $share->createShareMembers($consumed);
 
         $share->createShareAudit($type, ActorReference::of($owner), null);
     }

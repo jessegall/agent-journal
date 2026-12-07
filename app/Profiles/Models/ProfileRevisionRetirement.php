@@ -52,8 +52,9 @@ final class ProfileRevisionRetirement extends JournalModel
     /**
      * Retires the revision once and raises its revocation; retiring it again changes and raises nothing.
      */
-    public static function create(ProfileKey $key, ProfileRevision $revision, CarbonImmutable $retiredAt): void
+    public static function create(Profile $profile, ProfileRevision $revision, CarbonImmutable $retiredAt): void
     {
+        $key = $profile->key;
         $retirement = new self();
         $retirement->profile_key = $key;
         $retirement->profile_revision = $revision->revision;

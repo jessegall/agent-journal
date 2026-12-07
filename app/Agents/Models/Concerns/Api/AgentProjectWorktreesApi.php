@@ -54,4 +54,12 @@ trait AgentProjectWorktreesApi
     {
         return $this->projectWorktrees()->count();
     }
+
+    /**
+     * Makes a project worktree of the record through ProjectWorktree::create.
+     */
+    public function createProjectWorktree(\App\Projects\Models\ProjectFolder $folder): ProjectWorktree|null
+    {
+        return ProjectWorktree::create($folder, $this->getKey());
+    }
 }

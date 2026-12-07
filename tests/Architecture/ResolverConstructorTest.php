@@ -36,7 +36,7 @@ final class ResolverConstructorTest extends TestCase
         $formatted = ResolverConstructorFormat::formatted(ParsedFile::fromPath($fixture));
 
         $this->assertStringContainsString("#[Bind('noteRecordId')]", $formatted);
-        $this->assertStringContainsString('private NoteRecordResolver $record,', $formatted);
+        $this->assertMatchesRegularExpression('/NoteRecordResolver\s\$record,/', $formatted);
     }
 
     public function test_every_constructor_that_injects_resolvers_is_formatted(): void

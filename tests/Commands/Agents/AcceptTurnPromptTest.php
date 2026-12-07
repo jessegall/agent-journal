@@ -7,7 +7,6 @@ namespace Tests\Commands\Agents;
 use App\Agents\Commands\AcceptTurnPrompt\AcceptTurnPromptCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Sessions\Data\TurnRequest;
-use App\Sessions\Models\SessionTurn;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -27,7 +26,7 @@ final class AcceptTurnPromptTest extends TestCase
     {
         $this->journal->owner()->agent('Writer')->actAs('Writer');
         $session = $this->journal->sessionCalled('Writer');
-        $turn = SessionTurn::create(TurnRequest::forSession($session, self::PROMPT, ['message:1']));
+        $turn = $session->createSessionTurn(TurnRequest::forSession($session, self::PROMPT, ['message:1']));
         $bus = $this->app->make(CommandBus::class);
 
         $bus->run(new AcceptTurnPromptCommand($session->id, $turn->id, 'Something else.'));

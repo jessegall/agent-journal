@@ -133,6 +133,6 @@ final readonly class StartTurnHandler implements CommandHandler
     {
         $session->assertPolicyFrozen();
 
-        return SessionTurn::create($request);
+        return $session->createSessionTurn($request);
     }
 }

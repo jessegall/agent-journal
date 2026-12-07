@@ -7,7 +7,6 @@ namespace Tests\Commands\Projects;
 use App\Projects\Commands\AdmitSessionProjects\AdmitSessionProjectsCommand;
 use App\Projects\Commands\ReleaseSessionProjects\ReleaseSessionProjectsCommand;
 use App\Sessions\Data\TurnRequest;
-use App\Sessions\Models\SessionTurn;
 use Tests\Fixtures\Projects\SessionProjectFixture;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
@@ -28,7 +27,7 @@ final class ReleaseSessionProjectsTest extends TestCase
         $this->journal->asSystem($command);
         $this->assertTrue($project->refresh()->isHolding());
 
-        SessionTurn::create(TurnRequest::forSession($session, 'Read the new messages.', []));
+        $session->createSessionTurn(TurnRequest::forSession($session, 'Read the new messages.', []));
         $this->journal->asSystem($command);
 
         $this->assertFalse($project->refresh()->isHolding());

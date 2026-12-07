@@ -39,7 +39,7 @@ final class ReassessSegmentOutputTest extends TestCase
         )->runUnkeyed(new AssessSegmentOutputCommand($segment->id))->get()->text;
         $runs = ProcessRun::query()->withoutGlobalScopes()->count();
 
-        $second = $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(new ReassessSegmentOutputCommand($segment->id))->get();
+        $second = $this->journal->actAsUserId(TestId::of(7))->runUnkeyed(new ReassessSegmentOutputCommand($segment->id))->get()->id;
 
         $assessments = OutputAssessment::query()
             ->where('segment_run_id', $segment->id)

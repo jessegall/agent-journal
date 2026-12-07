@@ -56,6 +56,14 @@ trait AgentSessionTurnsApi
     }
 
     /**
+     * Makes a session turn of the record through SessionTurn::create.
+     */
+    public function createSessionTurn(\App\Sessions\Data\TurnRequest $request): SessionTurn|null
+    {
+        return SessionTurn::create($this, $request);
+    }
+
+    /**
      * Deletes the session turn with this id; refused when the record does not have it.
      */
     public function deleteSessionTurn(string $id): void

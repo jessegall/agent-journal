@@ -7,7 +7,7 @@ declare(strict_types=1);
  * or a model (ModelRaiseCallerTest).
  */
 return [
-    'Rule::approveBy',
+    'Rule::approve',
     'Rule::deny',
     'Rule::remove',
 ];

@@ -50,6 +50,30 @@ final class GeneratedMethodList
     }
 }
 
+/**
+ * Every named constructor of a child, and those a parent's relation fills the parent of, so a constructor that names
+ * no parent fails the run instead of being left without a create method.
+ */
+final class ChildConstructorList
+{
+    /** @var array<string, true> */
+    public static array $seen = [];
+
+    /** @var array<string, true> */
+    public static array $bound = [];
+
+    /**
+     * @return list<string>
+     */
+    public static function unbound(): array
+    {
+        $unbound = array_keys(array_diff_key(self::$seen, self::$bound));
+        sort($unbound);
+
+        return $unbound;
+    }
+}
+
 main(in_array('--write', $_SERVER['argv'] ?? [], true));
 
 function main(bool $isWriting): void
@@ -78,6 +102,26 @@ function main(bool $isWriting): void
     }
 
     echo "{$written} relation traits".($isWriting ? ' written' : ' to write; add --write')."\n";
+
+    failOnUnboundConstructors();
+}
+
+/**
+ * Fails the run on each named constructor of a child that takes none of its parents, which no parent can make.
+ */
+function failOnUnboundConstructors(): void
+{
+    $unbound = ChildConstructorList::unbound();
+
+    if ($unbound === []) {
+        return;
+    }
+
+    foreach ($unbound as $constructor) {
+        fwrite(STDERR, "{$constructor} makes a child row but takes no parent: give it the parent model as a parameter.\n");
+    }
+
+    exit(1);
 }
 
 /**
@@ -517,9 +561,16 @@ function changeMethods(string $class, string $method, Relation $relation): array
     $methods = [];
 
     foreach (new ReflectionClass($related)->getMethods(ReflectionMethod::IS_PUBLIC | ReflectionMethod::IS_STATIC) as $constructor) {
+        $name = "{$related}::{$constructor->getName()}";
+
+        if ($isChild && isConstructorOf($constructor, $related)) {
+            ChildConstructorList::$seen[$name] = true;
+        }
+
         $code = createMethodOf($class, $relation, $record, $constructor);
 
         if ($code !== null) {
+            ChildConstructorList::$bound[$name] = true;
             $methods[$code[0]] = $code[1];
         }
     }
@@ -592,12 +643,8 @@ function isParentModelType(string $class, string $type): bool
 function createMethodOf(string $class, HasOneOrMany $relation, string $record, ReflectionMethod $constructor): array|null
 {
     $related = $relation->getRelated()::class;
-    $returns = (string) $constructor->getReturnType();
-    $returnsChainable = in_array($returns, ['self', 'static', 'void', $related], true);
-    $isPublicStatic = $constructor->isPublic() && $constructor->isStatic();
-    $isConstructor = $isPublicStatic && $constructor->getDeclaringClass()->getName() === $related && $returnsChainable && makesRow($constructor);
 
-    if (! $isConstructor) {
+    if (! isConstructorOf($constructor, $related)) {
         return null;
     }
 
@@ -633,7 +680,7 @@ function createMethodOf(string $class, HasOneOrMany $relation, string $record, R
     $signature = implode(', ', $parameters);
     $call = implode(', ', $arguments);
     $words = wordsOf($record);
-    $returns = (string) $constructor->getReturnType() === 'void' ? 'void' : $type;
+    $returns = returnTypeOfCreate($constructor, $type);
     $return = $returns === 'void' ? '' : 'return ';
 
     return [$name, <<<PHP
@@ -645,6 +692,35 @@ function createMethodOf(string $class, HasOneOrMany $relation, string $record, R
                 {$return}{$type}::{$constructor->getName()}({$call});
             }
         PHP];
+}
+
+/**
+ * Whether the method is a named constructor of the model: public, static, declared on it and making its rows,
+ * whatever it gives back.
+ */
+function isConstructorOf(ReflectionMethod $constructor, string $related): bool
+{
+    $isPublicStatic = $constructor->isPublic() && $constructor->isStatic();
+    $isDeclared = $constructor->getDeclaringClass()->getName() === $related;
+
+    return $isPublicStatic && $isDeclared && makesRow($constructor);
+}
+
+/**
+ * The create method's return type: the constructor's own, with the child named where it gives itself.
+ */
+function returnTypeOfCreate(ReflectionMethod $constructor, string $type): string
+{
+    $returnType = $constructor->getReturnType();
+    $returns = ltrim((string) $returnType, '?');
+    $isNullable = $returnType !== null && $returnType->allowsNull() && $returns !== 'mixed';
+    $isItself = in_array($returns, ['self', 'static', $constructor->getDeclaringClass()->getName()], true);
+
+    if (! $isItself) {
+        return $returnType === null ? 'mixed' : typeCodeOf($returnType);
+    }
+
+    return $isNullable ? "{$type}|null" : $type;
 }
 
 function parameterCodeOf(ReflectionParameter $parameter): string
@@ -789,7 +865,7 @@ function makesRow(ReflectionMethod $method): bool
 }
 
 /**
- * The parent's name for a constructor of its child: createX for create, with what follows create kept
+ * The parent's name for a constructor of its child: createX for create, createXs for createMany, with what follows create kept
  * (createForHolder is createXForHolder), the constructor's own verb before the child for any other (issueX), and the
  * name tools/refactoring/relation-names.php prefers in place of createX.
  *
@@ -797,6 +873,10 @@ function makesRow(ReflectionMethod $method): bool
  */
 function nameOfCreate(string $related, string $record, string $constructor): string
 {
+    if ($constructor === 'createMany') {
+        return 'create'.Str::plural($record);
+    }
+
     if (! str_starts_with($constructor, 'create')) {
         return $constructor.$record;
     }

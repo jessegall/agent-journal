@@ -10,7 +10,6 @@ use App\Bus\Contracts\CommandHandler;
 use App\Messages\Commands\GrantMessageWork\GrantMessageWorkCommand;
 use App\Messages\Message\MessageParticipantSource;
 use App\Messages\Models\Message;
-use App\Messages\Models\MessageReadEntry;
 use App\Messages\ShownMessage;
 use App\Messages\ShownMessageList;
 use App\Resolvers\Inboxes\InboxResolver;
@@ -45,7 +44,7 @@ final readonly class ReadUnreadMessagesHandler implements CommandHandler
         $at = $this->clock->now();
 
         foreach ($readable as $message) {
-            if (MessageReadEntry::create($message, $reader, $at)) {
+            if ($message->createMessageReadEntry($reader, $at)) {
                 yield new GrantMessageWorkCommand($message->id);
             }
         }

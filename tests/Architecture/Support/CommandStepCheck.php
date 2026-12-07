@@ -92,7 +92,8 @@ final readonly class CommandStepCheck
     }
 
     /**
-     * The commands that own each transition: those whose handler runs that one transition and no other.
+     * The commands that own each transition: those whose handler runs that one transition and no other, and whose name
+     * names the record it changes, so a command that only takes a number on the way is no owner of numbering.
      *
      * @param  list<TransitionUse>  $uses
      * @return array<string, list<string>>
@@ -112,14 +113,31 @@ final readonly class CommandStepCheck
         foreach ($byHandler as $handler => $transitions) {
             $command = self::commandOf($handler);
 
-            if (count($transitions) === 1 && $command !== null) {
-                $owners[array_key_first($transitions)][] = $command;
+            $transition = (string) array_key_first($transitions);
+
+            if (count($transitions) === 1 && $command !== null && self::namesRecordOf($command, $transition)) {
+                $owners[$transition][] = $command;
             }
         }
 
         return $owners;
     }
 
+    /**
+     * Whether the command's name holds the last word of the changed model's name: OpenObservedTurn for SessionTurn.
+     */
+    private static function namesRecordOf(string $command, string $transition): bool
+    {
+        $model = explode('::', $transition)[0];
+        $words = preg_split('/(?=[A-Z])/', $model, -1, PREG_SPLIT_NO_EMPTY) ?: [$model];
+        $commandWords = preg_split('/(?=[A-Z])/', $command, -1, PREG_SPLIT_NO_EMPTY) ?: [$command];
+
+        return in_array(end($words), $commandWords, true);
+    }
+
+    /**
+     * @phpstan-assert-if-true class-string $type
+     */
     private static function isHandler(string $type): bool
     {
         return Reflector::exists($type) && Reflector::of($type)->implements(CommandHandler::class);

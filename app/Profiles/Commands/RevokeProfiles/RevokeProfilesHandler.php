@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Profiles\Commands\RevokeProfiles;
 
 use App\Bus\Contracts\CommandHandler;
-use App\Profiles\Models\ProfileRevisionRetirement;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\Scopes\ProfileKeyScope;
 use App\Support\Resolver\Attributes\Resolver;
@@ -39,7 +38,7 @@ final readonly class RevokeProfilesHandler implements CommandHandler
             $profile->assertHasRevision();
             $revision = $profile->currentRevision;
             $profile->retire();
-            ProfileRevisionRetirement::create($profile->key, $revision, $this->clock->now());
+            $profile->createProfileRevisionRetirement($revision, $this->clock->now());
         }
 
         return count($keys);

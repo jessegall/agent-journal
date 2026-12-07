@@ -14,11 +14,15 @@ use App\Processes\Enums\PositionPurpose;
 use App\Processes\Events\EvidenceFoundInvalid;
 use App\Processes\Models\OutputAssessment;
 use App\Processes\Models\ProcessRun;
+use App\Processes\Models\ResultReceipt;
 use App\Processes\Models\SegmentRun;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Processes\ReaderRevisionResolver;
 use App\Shell\ActiveRuleSet;
 use App\Support\Resolver\Attributes\Resolver;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Assesses an ended segment with the active approved pair of its operation: the reader replayed over the retained bytes
@@ -67,9 +71,11 @@ final readonly class SegmentAssessor
     }
 
     /**
-     * The receipt id of the new assessment, or empty when it found problems.
+     * The receipt of the new assessment, none when it found problems.
+     *
+     * @return Option<ResultReceipt>
      */
-    public function assess(SegmentRun $segment, ApprovedPair $pair): string
+    public function assess(SegmentRun $segment, ApprovedPair $pair): Option
     {
         $replayed = $this->replays->replay($pair->reader, $pair->contract, $segment);
         $this->rewindReader($segment, $pair, $replayed->consumed);
@@ -116,23 +122,26 @@ final readonly class SegmentAssessor
         $this->replies->afterCommit($invalid);
     }
 
+    /**
+     * @return Option<ResultReceipt>
+     */
     private function publishAssessment(
         ProcessRun $run,
         SegmentRun $segment,
         OutputAssessment $result,
         OutputValidation $validation,
-    ): string {
+    ): Option {
         $this->updates->settled($segment);
 
         if (! $validation->isValid()) {
             $this->notifyInvalid($run, $segment, $result, $validation);
 
-            return '';
+            return None::create();
         }
 
         $verified = $this->validator->verify($result);
         $published = $this->publisher->publish($verified);
 
-        return $published->id;
+        return new Some($published);
     }
 }

@@ -42,10 +42,10 @@ final class RunResultConflict extends JournalModel
 
     // ----------[ Constructors ]----------
 
-    public static function create(RunOutcome $kept, RunLogicalResult $offered): self
+    public static function create(ProcessRun $run, RunOutcome $kept, RunLogicalResult $offered): self
     {
         $conflict = new self();
-        $conflict->run_id = $kept->run_id;
+        $conflict->run_id = $run->id;
         $conflict->attempt_id = $kept->attempt_id;
         $conflict->kept_result = $kept->result;
         $conflict->offered_result = $offered;

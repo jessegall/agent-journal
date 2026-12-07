@@ -6,6 +6,7 @@ namespace App\Processes\Commands\AssessSegmentOutput;
 
 use App\Bus\Contracts\CommandHandler;
 use App\Processes\Data\SegmentText;
+use App\Processes\Models\ResultReceipt;
 use App\Processes\Models\SegmentRun;
 use App\Processes\SegmentAssessor;
 
@@ -25,8 +26,14 @@ final readonly class AssessSegmentOutputHandler implements CommandHandler
             return SegmentText::from(['text' => '']);
         }
 
-        $text = $this->assessments->assess($segment, $pairs[0]);
+        $receipt = $this->assessments->assess($segment, $pairs[0]);
+        $text = $receipt->map(self::idOf(...))->getOrElse('');
 
         return SegmentText::from(['text' => $text]);
+    }
+
+    private static function idOf(ResultReceipt $receipt): string
+    {
+        return $receipt->id;
     }
 }

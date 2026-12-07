@@ -54,4 +54,12 @@ trait ProjectFoldersApi
     {
         return $this->folders()->count();
     }
+
+    /**
+     * Makes a project folder of the record through ProjectFolder::create.
+     */
+    public function createProjectFolder(string $export): ProjectFolder|null
+    {
+        return ProjectFolder::create($this, $export);
+    }
 }

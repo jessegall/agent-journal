@@ -39,8 +39,8 @@ final class SessionTurnTest extends TestCase
     {
         $request = $this->request();
 
-        $first = SessionTurn::create($request);
-        $again = SessionTurn::create($request);
+        $first = $this->session->createSessionTurn($request);
+        $again = $this->session->createSessionTurn($request);
 
         $this->assertSame([null, 1], [$again, $this->session->turns()->count()]);
         $this->assertSame("journal-agent-{$this->session->agent_id}-{$request->id}", $first?->container_name);
@@ -48,20 +48,24 @@ final class SessionTurnTest extends TestCase
 
     public function test_another_request_waits_until_the_live_turn_exits(): void
     {
-        $live = SessionTurn::create($this->request());
+        [$first, $second, $third] = [$this->request(), $this->request(), $this->request()];
+        $live = $this->session->createSessionTurn($first) ?? $this->fail('No turn was reserved.');
 
-        $this->assertNull(SessionTurn::create($this->request()));
+        $refused = $this->session->createSessionTurn($second);
 
-        $live?->run('container-1');
-        $live?->exit();
-        $next = SessionTurn::create($this->request());
+        $this->assertNull($refused);
 
-        $this->assertSame([SessionTurnStatus::Exited, SessionTurnStatus::Reserved], [$live?->refresh()->status, $next?->status]);
+        $live->run('container-1');
+        $live->exit();
+        $next = $this->session->createSessionTurn($third) ?? $this->fail('No next turn was reserved.');
+        $statuses = [$live->refresh()->status, $next->status];
+
+        $this->assertSame([SessionTurnStatus::Exited, SessionTurnStatus::Reserved], $statuses);
     }
 
     public function test_a_turn_keeps_the_exact_origins_it_replies(): void
     {
-        $turn = SessionTurn::create($this->request()) ?? $this->fail('No turn was reserved.');
+        $turn = $this->session->createSessionTurn($this->request()) ?? $this->fail('No turn was reserved.');
 
         $turn->createTurnOriginReceipt('message:1');
         $turn->createTurnOriginReceipt('message:1');

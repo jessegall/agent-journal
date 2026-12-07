@@ -56,6 +56,14 @@ trait ProcessRunRunResultConflictsApi
     }
 
     /**
+     * Makes a run result conflict of the record through RunResultConflict::create.
+     */
+    public function createRunResultConflict(\App\Processes\Models\RunOutcome $kept, \App\Processes\Enums\RunLogicalResult $offered): RunResultConflict
+    {
+        return RunResultConflict::create($this, $kept, $offered);
+    }
+
+    /**
      * Deletes the run result conflict with this id; refused when the record does not have it.
      */
     public function deleteRunResultConflict(string $id): void

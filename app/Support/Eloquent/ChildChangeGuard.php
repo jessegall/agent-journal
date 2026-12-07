@@ -62,6 +62,20 @@ final class ChildChangeGuard
         $this->assertChangedByParent($child, ChildChange::Delete);
     }
 
+    /**
+     * A write on a child model's query, which reaches the rows without their model: only the parent may make it.
+     *
+     * @throws ChildChangedOutsideParent
+     */
+    public function assertQueryWrittenByParent(JournalModel $child, ChildChange $change): void
+    {
+        if (! $this->isEnabled || $child->isRoot()) {
+            return;
+        }
+
+        $this->assertCalledByParent($child, $change);
+    }
+
     // ----------[ Internals ]----------
 
     /**
@@ -73,6 +87,14 @@ final class ChildChangeGuard
             return;
         }
 
+        $this->assertCalledByParent($child, $change);
+    }
+
+    /**
+     * @throws ChildChangedOutsideParent
+     */
+    private function assertCalledByParent(JournalModel $child, ChildChange $change): void
+    {
         $callSite = $this->callSiteOf($child);
 
         if ($callSite->filter(self::isGenerated(...))->isEmpty()) {
@@ -113,6 +135,7 @@ final class ChildChangeGuard
         return $class === $child::class
             || $class === self::class
             || $class === JournalModel::class
+            || $class === JournalBuilder::class
             || str_starts_with($class, 'Illuminate\\');
     }
 
