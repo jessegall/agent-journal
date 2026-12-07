@@ -31,7 +31,7 @@ final class QueryCallbackResolver extends ModelResolverDelegate
         return clone (self::inScope(self::everyRecord(...)), ['read' => $read]);
     }
 
-    public function selected(JournalBuilder $query): JournalBuilder
+    public function selectionOf(JournalBuilder $query): JournalBuilder
     {
         return $query;
     }

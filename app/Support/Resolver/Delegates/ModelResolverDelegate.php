@@ -97,7 +97,7 @@ abstract class ModelResolverDelegate extends AbstractResolver
      */
     final public function withQuery(JournalBuilder $query): static
     {
-        return clone ($this, ['query' => $this->selected($query)]);
+        return clone ($this, ['query' => $this->selectionOf($query)]);
     }
 
     /**
@@ -108,7 +108,7 @@ abstract class ModelResolverDelegate extends AbstractResolver
      * @param  JournalBuilder<Q>  $query
      * @return JournalBuilder<Q>
      */
-    public function selected(JournalBuilder $query): JournalBuilder
+    public function selectionOf(JournalBuilder $query): JournalBuilder
     {
         if ($this->scope->isDefined()) {
             return ModelResolver::scopedQuery($query, $this->scope->get());

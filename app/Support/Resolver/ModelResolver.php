@@ -328,7 +328,7 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
 
         $query = $this->options->restrict(self::targetQuery(), static::class);
 
-        return $delegate->selected($query)->exists();
+        return $delegate->selectionOf($query)->exists();
     }
 
     /**
