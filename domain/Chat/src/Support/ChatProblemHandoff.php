@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
-use App\Access\Contracts\CurrentAuthorizer;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Enums\AccessType;
 use App\Inboxes\Contracts\ProblemHandoff;
 use App\Inboxes\Models\Inbox;
 use Domain\Chat\Exceptions\ChatUnavailable;
 use Domain\Chat\Resolvers\ChatResolver;
+use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\Routing\UrlGenerator;
 
 /**
@@ -21,13 +21,13 @@ final readonly class ChatProblemHandoff implements ProblemHandoff
 {
     public function __construct(
         private CurrentActor $actors,
-        private CurrentAuthorizer $authorizer,
+        private Gate $authorizer,
         private UrlGenerator $urls,
     ) {}
 
     public function isAvailable(): bool
     {
-        return $this->authorizer->isAuthorizedForModel(Inbox::class, AccessType::Create);
+        return $this->authorizer->allows(AccessType::Create->ability(), Inbox::class);
     }
 
     /**

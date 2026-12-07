@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support;
 
-use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\Enums\AccessType;
 use App\Assignments\Contracts\AssigneeRepository;
 use App\Http\Navigation\Enums\Icon;
@@ -17,6 +16,7 @@ use App\Support\AssignmentHolderReader;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
+use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Support\Collection;
 
 /**
@@ -35,7 +35,7 @@ final readonly class TaskSummaryReader implements SummaryProvider
         // ----------[ Dependencies ]----------
 
         private AssigneeRepository $assignees,
-        private CurrentAuthorizer $authorizer,
+        private Gate $authorizer,
 
     ) {}
 
@@ -84,6 +84,6 @@ final readonly class TaskSummaryReader implements SummaryProvider
 
     private function isReadable(Task $task): bool
     {
-        return $this->authorizer->isAuthorized($task, AccessType::Read);
+        return $this->authorizer->allows(AccessType::Read->ability(), $task);
     }
 }

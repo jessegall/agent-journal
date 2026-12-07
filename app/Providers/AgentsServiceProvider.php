@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Access\Contracts\AgentAuthority as AgentAuthorityContract;
-use App\Access\Contracts\AuthorizerProviderRegistry;
+use App\Access\Contracts\GrantRegistry;
 use App\Access\Contracts\PolicyCatalogue;
 use App\Access\Contracts\ReadGrant as ReadGrantContract;
 use App\Access\Dtos\PolicyDefinition;
 use App\Access\ReadGrant;
 use App\Access\Repositories\Support\AgentAuthority;
-use App\Access\System\SystemEntryPolicyRegistry;
 use App\Accounts\AccountSignInService;
 use App\Accounts\Policies\AccountPolicy;
 use App\Actors\ActiveActorCounterRegistry;
@@ -89,11 +88,10 @@ final class AgentsServiceProvider extends ServiceProvider
     }
 
     public function boot(
-        SystemEntryPolicyRegistry $systemEntries,
+        GrantRegistry $systemEntries,
         AssignmentRegistration $assignments,
         ActorProviderRegistration $actors,
         ActiveActorCounterRegistry $presentActors,
-        AuthorizerProviderRegistry $authorizers,
         PolicyCatalogue $policies,
         Dispatcher $events,
         RoutineQueue $routines,
@@ -214,7 +212,7 @@ final class AgentsServiceProvider extends ServiceProvider
 
     }
 
-    private function allowSystemEntries(SystemEntryPolicyRegistry $entries): void
+    private function allowSystemEntries(GrantRegistry $entries): void
     {
         $entries->allowAccesses('account reconciliation', AgentPolicy::class, AgentPolicy::CLEANUP_ACCESSES);
         $entries->allowAccesses('driver switch', AgentPolicy::class, AgentPolicy::AGENT_ACCESSES);

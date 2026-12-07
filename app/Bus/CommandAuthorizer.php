@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Bus;
 
-use App\Access\Contracts\CurrentAuthorizer;
-use App\Access\Contracts\RecordPolicy;
 use App\Access\Exceptions\ActorNotAllowed;
+use App\Actors\Contracts\Actor;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\Command;
 use App\Support\CommandRegistry;
@@ -14,18 +13,21 @@ use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\ResolverFactory;
 use Closure;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Contracts\Auth\Access\Gate;
 
 /**
- * Authorizes a declared command inside its transaction: on its policy's model class, or, for a record policy, on the
- * one record of that model its handler reads, just before the handler runs. A retried attempt is authorized again.
+ * Authorizes a declared command inside its transaction through Laravel's Gate, for the command's actor: on its
+ * policy's model class, or, when the policy decides the access on a record, on the one record of that model its
+ * handler reads, just before the handler runs. A retried attempt is authorized again.
  */
 #[Scoped]
 final readonly class CommandAuthorizer
 {
     public function __construct(
         private CommandRegistry $registry,
-        private CurrentAuthorizer $authorizer,
+        private Gate $gate,
         private CreationAccessCheck $creationAccesses,
     ) {}
 
@@ -46,7 +48,7 @@ final readonly class CommandAuthorizer
         $model = $authorize->policy::model();
 
         if (! self::needsRecord($authorize) && $this->isChecked($call->name(), $authorize)) {
-            $this->authorizer->authorize($authorize->policy, $model, $authorize->access);
+            $this->authorizeOn($call->command()->actor(), $authorize, $model);
         }
 
         return $call->authorizedOn($model);
@@ -96,14 +98,34 @@ final readonly class CommandAuthorizer
         $reader = ResolverFactory::recordReaderOf($handler, $authorize->policy::model())->get();
         $record = $readers[$reader]->resolve();
 
-        $this->authorizer->authorize($authorize->policy, $record, $authorize->access);
+        $this->authorizeOn($command->actor(), $authorize, $record);
     }
 
+    /**
+     * @param  object|class-string  $subject
+     *
+     * @throws ActorNotAllowed
+     */
+    private function authorizeOn(Actor $actor, Authorize $authorize, object|string $subject): void
+    {
+        try {
+            $this->gate->forUser($actor)->authorize($authorize->access->ability(), [$subject]);
+        } catch (AuthorizationException $denial) {
+            $model = class_basename($authorize->policy::model());
+
+            throw ActorNotAllowed::fromDenial($denial, $authorize->access, $model);
+        }
+    }
+
+    /**
+     * Whether the policy decides the access on a record: it has a method for the access that takes the record.
+     */
     private static function needsRecord(Authorize $authorize): bool
     {
-        $policy = $authorize->policy;
+        $ability = $authorize->access->ability();
+        $policy = Reflector::of($authorize->policy);
 
-        return Reflector::extendsType($policy, RecordPolicy::class) && $policy::requiresRecord($authorize->access);
+        return $policy->hasMethod($ability) && $policy->method($ability)->requiredParameterCount() > 1;
     }
 
     /**

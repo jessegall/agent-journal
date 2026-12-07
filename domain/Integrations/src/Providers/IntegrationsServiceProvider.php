@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Providers;
 
-use App\Access\Contracts\SystemEntryPolicyRegistry;
+use App\Access\Contracts\GrantRegistry;
 use App\Projects\Contracts\ProjectCloneAccess;
 use App\Projects\Contracts\RepositoryAccountSource;
 use App\Projects\Policies\ConnectionsPolicy;
@@ -23,7 +23,7 @@ final class IntegrationsServiceProvider extends ServiceProvider
         $this->app->bind(GithubCredentialClientContract::class, GithubCredentialClient::class);
     }
 
-    public function boot(SystemEntryPolicyRegistry $systemEntries): void
+    public function boot(GrantRegistry $systemEntries): void
     {
         // The clone worker connects the folder it cloned into as a project.
         $systemEntries->allow('repository clone', ConnectionsPolicy::class);

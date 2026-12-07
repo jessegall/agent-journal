@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Pages\Tasks\Resolvers;
 
-use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\Enums\AccessType;
 use App\Http\Pages\PageDataResolver;
 use App\Support\NumberedPage;
@@ -17,6 +16,7 @@ use Domain\Tasks\Http\Requests\TaskRequest;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Contracts\Auth\Access\Gate;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -33,7 +33,7 @@ final class TaskDependencyActionsResolver extends PageDataResolver
     public function __construct(
         private readonly TaskRequest $request,
         private readonly TaskRepository $tasks,
-        private readonly CurrentAuthorizer $authorizer,
+        private readonly Gate $authorizer,
     ) {}
 
     protected function resolveValue(): TaskDependencyActionsData
@@ -49,8 +49,8 @@ final class TaskDependencyActionsResolver extends PageDataResolver
     {
         $task = TaskResolver::forId($taskId)->one()->resolve();
 
-        $canEdit = $this->authorizer->isAuthorized($task, AccessType::Edit);
-        $canSkip = $this->authorizer->isAuthorized($task, AccessType::Admin);
+        $canEdit = $this->authorizer->allows(AccessType::Edit->ability(), $task);
+        $canSkip = $this->authorizer->allows(AccessType::Admin->ability(), $task);
 
         $hasEnded = $task->status->hasEnded();
         $search = $input->prerequisiteSearch();

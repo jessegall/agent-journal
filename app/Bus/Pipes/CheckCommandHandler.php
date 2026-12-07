@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace App\Bus\Pipes;
 
 use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Contracts\RecordPolicy;
 use App\Access\Exceptions\GrantNotRegistered;
 use App\Actors\Contracts\Actor;
-use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\CommandDeclarationSet;
 use App\Bus\Contracts\Pipe;
@@ -107,26 +105,26 @@ final readonly class CheckCommandHandler implements Pipe
             throw CommandAuthorizationInvalid::grantUnsupported($command, $unsupported);
         }
 
-        $declaredPolicy = $this->reflectors->make($policy);
+        $ability = $authorize->access->ability();
+        $declaration = Reflector::of($policy);
+        $decidesOnRecord = $declaration->hasPublicInstanceMethod($ability)
+            && $declaration->method($ability)->requiredParameterCount() > 1;
 
-        $isRecordPolicy = $declaredPolicy->implements(RecordPolicy::class)
-            && $declaredPolicy->name()::requiresRecord($authorize->access);
-
-        $model = $policy::model();
-
-        if (! $isRecordPolicy) {
+        if (! $decidesOnRecord) {
             return;
         }
+
+        $model = $policy::model();
 
         if (ResolverFactory::recordReaderOf($handler, $model)->isEmpty()) {
             throw CommandAuthorizationInvalid::recordPolicyWithoutRecord($command, $policy);
         }
 
-        self::assertPermits($command, $policy, $model);
+        self::assertDecidesOnRecord($command, $policy, $model, $declaration->method($ability));
     }
 
     /**
-     * A record policy decides through a public permits(Actor, its model, AccessType): Response.
+     * A policy method that decides on a record takes the caller and its model, and answers a Laravel response.
      *
      * @param  class-string  $command
      * @param  class-string  $policy
@@ -134,30 +132,17 @@ final readonly class CheckCommandHandler implements Pipe
      *
      * @throws CommandAuthorizationInvalid
      */
-    private static function assertPermits(string $command, string $policy, string $model): void
+    private static function assertDecidesOnRecord(string $command, string $policy, string $model, ReflectedMethod $method): void
     {
-        $declaration = Reflector::of($policy);
-
-        if (! $declaration->hasPublicInstanceMethod('permits')) {
-            throw CommandAuthorizationInvalid::permitsMissing($command, $policy, $model);
-        }
-
-        $permits = $declaration->method('permits');
-
         $types = array_map(
             fn (ReflectedParameter $parameter) => self::textOf($parameter->type()),
-            $permits->parameters(),
+            $method->parameters(),
         );
 
-        $fits = $types === [
-            Actor::class,
-            $model,
-            AccessType::class,
-        ]
-            && self::textOf($permits->returnType()) === Response::class;
+        $fits = $types === [Actor::class, $model] && self::textOf($method->returnType()) === Response::class;
 
         if (! $fits) {
-            throw CommandAuthorizationInvalid::permitsMissing($command, $policy, $model);
+            throw CommandAuthorizationInvalid::recordMethodInvalid($command, $policy, $model);
         }
     }
 

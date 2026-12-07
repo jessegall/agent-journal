@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Projects;
 
-use App\Access\OwnerAuthorizerProvider;
 use App\Actors\Contracts\CurrentActor;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\Contracts\CurrentProject as CurrentProjectContract;
@@ -47,7 +46,6 @@ final class CurrentProject implements CurrentProjectContract
     public function __construct(
         private readonly CurrentActor $actors,
         private readonly AgentProjects $agents,
-        private readonly OwnerAuthorizerProvider $owners,
     ) {
         $this->selected = None::create();
         $this->pinned = None::create();
@@ -73,7 +71,7 @@ final class CurrentProject implements CurrentProjectContract
             return ProjectSelection::all();
         }
 
-        if ($this->owners->isOwner($actor)) {
+        if ($this->actors->authority()->isOwner()) {
             return $this->selected->getOrElse(ProjectSelection::all());
         }
 

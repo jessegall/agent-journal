@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Providers;
 
+use App\Access\Contracts\GrantRegistry;
 use App\Access\Contracts\ReadEntitlementRegistry;
-use App\Access\Contracts\SystemEntryPolicyRegistry;
 use App\Access\Dtos\ReadEntitlement;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Home\HomeSourceRegistry;
@@ -65,7 +65,7 @@ final class TasksServiceProvider extends ServiceProvider
         ChildPageRegistry $children,
         ReadEntitlementRegistry $reads,
         RecordSummaryRegistryContract $summaries,
-        SystemEntryPolicyRegistry $systemEntries,
+        GrantRegistry $systemEntries,
         HomeSourceRegistry $homeSources,
         ChangeFeed $changes,
     ): void {

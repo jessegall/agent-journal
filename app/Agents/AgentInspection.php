@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Agents;
 
-use App\Access\Contracts\CurrentAuthorizer;
 use App\Actors\ActorReference;
 use App\Agents\Enums\AccessType;
 use App\Agents\Models\Agent;
+use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -16,11 +16,11 @@ use Illuminate\Database\Eloquent\Builder;
  */
 final readonly class AgentInspection
 {
-    public function __construct(private CurrentAuthorizer $authorizer) {}
+    public function __construct(private Gate $authorizer) {}
 
     public function seesEveryAgent(): bool
     {
-        return $this->authorizer->isAuthorizedForModel(Agent::class, AccessType::InspectAgentCleanup);
+        return $this->authorizer->allows(AccessType::InspectAgentCleanup->ability(), Agent::class);
     }
 
     /**

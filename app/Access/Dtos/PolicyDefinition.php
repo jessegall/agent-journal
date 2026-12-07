@@ -6,7 +6,6 @@ namespace App\Access\Dtos;
 
 use App\Access\Contracts\OwnerPolicy;
 use App\Access\Contracts\Policy;
-use App\Access\Contracts\RecordPolicy;
 use App\Access\Contracts\RestrictedPolicy;
 use App\Access\Contracts\WorkspacePolicy;
 use App\Agents\Enums\AccessType;
@@ -47,11 +46,6 @@ final class PolicyDefinition extends Dto
     public function supports(AccessType $access): bool
     {
         return in_array($access, $this->accesses, true);
-    }
-
-    public function isRecord(): bool
-    {
-        return Reflector::factory()->isSubclassOf($this->policy, RecordPolicy::class);
     }
 
     /**

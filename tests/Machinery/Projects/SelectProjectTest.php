@@ -49,7 +49,7 @@ final class SelectProjectTest extends TestCase
         $this->listed = $this->journal->owner()->createProject('Listed')->id;
 
         $this->actors = new ActorStore();
-        $this->store = $this->currentProject($this->actors, $this->createStub(AgentProjects::class), usesJournal: true);
+        $this->store = $this->currentProject($this->actors, $this->createStub(AgentProjects::class));
         $this->actors->set(ActorReference::forUser(self::USER), new OwnerAuthority('web'));
     }
 

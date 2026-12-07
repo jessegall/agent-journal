@@ -45,8 +45,6 @@ final class CurrentProjectTest extends TestCase
      */
     private int $projectReads = 0;
 
-    private bool $admitsUser = false;
-
     protected function setUp(): void
     {
         parent::setUp();
@@ -157,18 +155,16 @@ final class CurrentProjectTest extends TestCase
         $this->assertEquals(ProjectSelection::of(self::PROJECT_A), $store->selection());
     }
 
-    public function test_a_user_who_uses_the_journal_is_an_owner(): void
+    public function test_a_user_under_owner_authority_reads_every_project(): void
     {
-        $this->admitsUser = true;
         $store = $this->store();
-        $this->actors->set(ActorReference::forUser(self::USER), $this->createStub(AuthoritySource::class));
+        $this->actors->set(ActorReference::forUser(self::USER), new OwnerAuthority('web'));
 
         $this->assertEquals(ProjectSelection::all(), $store->selection());
     }
 
     public function test_an_inbox_member_reads_none_whatever_was_selected(): void
     {
-        $this->admitsUser = true;
         $store = $this->store();
         $this->actors->set(ActorReference::forUser(self::USER), new InboxMemberAuthority('web'));
 
@@ -177,7 +173,7 @@ final class CurrentProjectTest extends TestCase
         $this->assertEquals(ProjectSelection::none(), $store->selection());
     }
 
-    public function test_a_user_the_user_policy_refuses_reads_none(): void
+    public function test_a_user_under_another_authority_reads_none(): void
     {
         $store = $this->store();
         $this->actors->set(ActorReference::forUser(self::USER), $this->createStub(AuthoritySource::class));
@@ -200,7 +196,7 @@ final class CurrentProjectTest extends TestCase
 
     private function store(): CurrentProject
     {
-        return $this->currentProject($this->actors, $this->agentProjects(), $this->admitsUser);
+        return $this->currentProject($this->actors, $this->agentProjects());
     }
 
     private function agentProjects(): AgentProjects

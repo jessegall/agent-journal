@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Access\Dtos;
 
 use App\Access\Contracts\AuthoritySource;
+use App\Access\Contracts\GrantRegistry;
+use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\Command;
 use App\Profiles\Data\ProfileSnapshot;
+use App\Profiles\Enums\AuthorizationType;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -50,5 +53,20 @@ final class StartProfileAuthority extends Dto implements AuthoritySource
     public function profileKey(): string
     {
         return (string) $this->profile->key;
+    }
+
+    public function isUnrestricted(): bool
+    {
+        return $this->profile->authorization->type === AuthorizationType::AllowsEverything;
+    }
+
+    public function holds(string $policy, AccessType $access, GrantRegistry $grants): bool
+    {
+        return $this->profile->authorization->grants($policy, $access);
+    }
+
+    public function isOwner(): bool
+    {
+        return false;
     }
 }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Pages\Tasks\Resolvers;
 
-use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\Enums\AccessType;
 use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Contracts\RecordHolderLabel;
@@ -24,6 +23,7 @@ use Domain\Tasks\Http\Requests\TaskRequest;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resolvers\TaskResolver;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Contracts\Auth\Access\Gate;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -41,7 +41,7 @@ final class TaskPageTargetResolver extends PageDataResolver
         private readonly TaskRepository $tasks,
         private readonly RecordHolderLabel $holders,
         private readonly TaskDependencyRepository $waits,
-        private readonly CurrentAuthorizer $authorizer,
+        private readonly Gate $authorizer,
     ) {}
 
     protected function resolveValue(): TaskPageTargetData
@@ -79,8 +79,8 @@ final class TaskPageTargetResolver extends PageDataResolver
     {
         $task = TaskResolver::forId($taskId)->one()->resolve();
 
-        $canCreate = $this->authorizer->isAuthorized($task, AccessType::StartTaskRun);
-        $canEditRun = $this->authorizer->isAuthorized($task, AccessType::ChangeTaskRun);
+        $canCreate = $this->authorizer->allows(AccessType::StartTaskRun->ability(), $task);
+        $canEditRun = $this->authorizer->allows(AccessType::ChangeTaskRun->ability(), $task);
         $isWaiting = $this->waits->readyAmong([$task->id]) === [];
 
         $offersStart = ! $task->status->hasEnded() && $task->status !== TaskStatus::Started;

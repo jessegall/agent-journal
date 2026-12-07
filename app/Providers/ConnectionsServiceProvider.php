@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Access\Contracts\GrantRegistry;
 use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Contracts\SystemEntryPolicyRegistry;
 use App\Access\Dtos\PolicyDefinition;
 use App\Agents\Enums\AccessType;
 use App\Http\Pages\Projects\Resolvers\ProjectsResolver;
@@ -60,7 +60,7 @@ final class ConnectionsServiceProvider extends ServiceProvider
             ->everyMinute();
     }
 
-    public function boot(PolicyCatalogue $policies, SystemEntryPolicyRegistry $entries): void
+    public function boot(PolicyCatalogue $policies, GrantRegistry $entries): void
     {
         $entries->allow(ConnectFoundFolder::ENTRY, ConnectionsPolicy::class);
 

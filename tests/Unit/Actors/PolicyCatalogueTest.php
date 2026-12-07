@@ -117,10 +117,10 @@ final class PolicyCatalogueTest extends TestCase
 
     public function test_a_refused_actor_is_replied_as_forbidden(): void
     {
-        $response = ActorNotAllowed::asNonOwner()->render();
+        $response = ActorNotAllowed::to(AccessType::Read, 'task')->render();
 
         $this->assertSame(403, $response->getStatusCode());
-        $this->assertSame(['message' => ActorNotAllowed::asNonOwner()->getMessage()], $response->getData(true));
+        $this->assertSame(['message' => ActorNotAllowed::to(AccessType::Read, 'task')->getMessage()], $response->getData(true));
     }
 
     public function test_a_second_policy_of_the_same_owner_cannot_guard_the_same_model(): void

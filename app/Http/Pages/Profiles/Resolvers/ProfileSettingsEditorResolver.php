@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Profiles\Resolvers;
 
-use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\Enums\AccessType;
 use App\Http\Pages\PageDataResolver;
 use App\Http\Requests\Profiles\ProfilesRequest;
@@ -13,6 +12,7 @@ use App\Profiles\Models\Profile;
 use App\Profiles\ProfileSettingsService;
 use App\Resolvers\Profiles\ProfileResolver;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Contracts\Auth\Access\Gate;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -23,7 +23,7 @@ final class ProfileSettingsEditorResolver extends PageDataResolver
 {
     public function __construct(
         private readonly ProfilesRequest $request,
-        private readonly CurrentAuthorizer $access,
+        private readonly Gate $access,
         private readonly ProfileSettingsService $settings,
     ) {}
 
@@ -44,6 +44,6 @@ final class ProfileSettingsEditorResolver extends PageDataResolver
 
     private function canEditProfiles(): bool
     {
-        return $this->access->isAuthorizedForModel(Profile::class, AccessType::AdministerProfiles);
+        return $this->access->allows(AccessType::AdministerProfiles->ability(), Profile::class);
     }
 }

@@ -6,6 +6,8 @@ namespace App\Agents\Enums;
 
 use App\Agents\Exceptions\UnknownAccessType;
 use App\Profiles\Enums\ProfileAudience;
+use Illuminate\Support\Str;
+use PhpOption\Option;
 
 /**
  * A kind of access an operation needs and a policy grants, always on a resource area; an operation the journal
@@ -60,6 +62,26 @@ enum AccessType: string
     /**
      * Whether this access changes files or runs what changes them, which a read-only subagent's workspace never allows.
      */
+    /**
+     * The access whose ability the Gate is asked, or none for an ability of another kind.
+     *
+     * @return Option<self>
+     */
+    public static function ofAbility(string $ability): Option
+    {
+        $value = Str::snake($ability);
+
+        return Option::fromValue(self::tryFrom($value))->filter(fn (self $access): bool => $access->ability() === $ability);
+    }
+
+    /**
+     * The name Laravel's Gate asks this access by: its policy method.
+     */
+    public function ability(): string
+    {
+        return Str::camel($this->value);
+    }
+
     public function changesFiles(): bool
     {
         return in_array($this->baseAccess(), [self::Create, self::Edit, self::Delete, self::Test, self::Build], true);

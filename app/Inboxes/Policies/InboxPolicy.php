@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Policies;
 
-use App\Access\Contracts\RecordPolicy;
+use App\Access\Contracts\Policy;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
 use App\Agents\Enums\AccessType;
@@ -16,7 +16,7 @@ use Illuminate\Auth\Access\Response;
  * and only an actor granted Edit changes its members. Changing or leaving an inbox needs the caller in it, or the
  * journal.
  */
-final readonly class InboxPolicy implements RecordPolicy
+final readonly class InboxPolicy implements Policy
 {
     public const array MEMBER_ACCESSES = [
         AccessType::Create,
@@ -34,16 +34,27 @@ final readonly class InboxPolicy implements RecordPolicy
         return Inbox::class;
     }
 
-    public static function requiresRecord(AccessType $access): bool
+    /**
+     * Changing who is in an inbox needs the caller in it, or the journal.
+     */
+    public function edit(Actor $caller, Inbox $inbox): Response
     {
-        return $access === AccessType::Edit || $access === AccessType::Delete;
+        return $this->membership($caller, $inbox);
     }
 
-    public function permits(Actor $actor, Inbox $inbox, AccessType $access): Response
+    /**
+     * Leaving an inbox needs the caller in it, or the journal.
+     */
+    public function delete(Actor $caller, Inbox $inbox): Response
     {
-        $caller = ActorReference::of($actor);
+        return $this->membership($caller, $inbox);
+    }
 
-        if ($caller->isSameAs(ActorReference::system()) || $inbox->hasActiveMember($caller)) {
+    private function membership(Actor $caller, Inbox $inbox): Response
+    {
+        $reference = ActorReference::of($caller);
+
+        if ($reference->isSameAs(ActorReference::system()) || $inbox->hasActiveMember($reference)) {
             return Response::allow();
         }
 

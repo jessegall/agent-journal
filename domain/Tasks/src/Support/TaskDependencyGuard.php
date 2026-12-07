@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support;
 
-use App\Access\Contracts\CurrentAuthorizer;
 use App\Agents\Enums\AccessType;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Enums\TaskStatus;
@@ -14,6 +13,7 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskDependency;
 use Domain\Tasks\Resolvers\TaskDependencyResolver;
 use Domain\Tasks\Resolvers\TaskResolver;
+use Illuminate\Contracts\Auth\Access\Gate;
 
 /**
  * The rules every change of a wait follows, whether one wait changes or several at once, and the walk that refuses a
@@ -32,7 +32,7 @@ final readonly class TaskDependencyGuard
 
         // ----------[ Dependencies ]----------
 
-        private CurrentAuthorizer $authorizer,
+        private Gate $authorizer,
 
     ) {}
 
@@ -41,7 +41,7 @@ final readonly class TaskDependencyGuard
      */
     public function canChange(Task $task): bool
     {
-        $canEdit = $this->authorizer->isAuthorized($task, AccessType::Edit);
+        $canEdit = $this->authorizer->allows(AccessType::Edit->ability(), $task);
 
         return $canEdit && ! $task->status->hasEnded();
     }

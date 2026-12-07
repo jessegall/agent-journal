@@ -4,11 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
-use App\Access\Contracts\Authorizer;
-use App\Access\Contracts\AuthorizerProvider;
-use App\Access\Contracts\CurrentAuthorizer;
 use App\Access\Contracts\Policy;
-use App\Access\Contracts\TargetAuthorizer;
 use App\Bus\Contracts\CommandMiddleware;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Reflection\Reflector;
@@ -35,10 +31,6 @@ final class PermissionChecksTest extends TestCase
 
     private const array AUTHORIZATION_CONTRACTS = [
         Policy::class,
-        Authorizer::class,
-        AuthorizerProvider::class,
-        CurrentAuthorizer::class,
-        TargetAuthorizer::class,
         CommandMiddleware::class,
     ];
 
