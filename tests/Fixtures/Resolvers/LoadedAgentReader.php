@@ -27,4 +27,9 @@ final readonly class LoadedAgentReader
     {
         return $this->agent->resolve()->relationLoaded('restarts');
     }
+
+    public function restartCount(): int
+    {
+        return $this->agent->resolve()->restarts->count();
+    }
 }

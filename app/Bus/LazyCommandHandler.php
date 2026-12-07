@@ -12,6 +12,7 @@ use App\Bus\Results\ResultFrameFactory;
 use App\Support\Data\RecordIdentity;
 use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Resolver\Contracts\Resolver;
+use App\Support\Resolver\LoadUsageLog;
 use App\Support\Resolver\ResolverContext;
 use App\Support\Resolver\ResolverContextStack;
 use App\Support\Resolver\ResolverFactory;
@@ -75,7 +76,11 @@ final readonly class LazyCommandHandler
             return HandlerResult::drive($frame, null);
         }
 
-        return self::resultOf(HandlerResult::drive($frame, $handler->handle($command, ...$target)));
+        $returned = $handler->handle($command, ...$target);
+        $result = HandlerResult::drive($frame, $returned);
+        $this->container->make(LoadUsageLog::class)->record($this->handler, $readers);
+
+        return self::resultOf($result);
     }
 
     /**

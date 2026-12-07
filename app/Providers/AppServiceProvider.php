@@ -25,6 +25,7 @@ use App\Support\Eloquent\ChildChangeGuard;
 use App\Support\Eloquent\HandlerQueryGuard;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver as ResolverBase;
+use App\Support\Resolver\LoadUsageLog;
 use App\Support\Resolver\ResolverContextStack;
 use App\Support\WorkerHeartbeat;
 use Carbon\CarbonImmutable;
@@ -39,6 +40,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use PhpOption\None;
+use PhpOption\Some;
 use Spatie\LaravelData\Resolvers\DataValidationRulesResolver;
 
 class AppServiceProvider extends ServiceProvider
@@ -51,6 +54,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(TraitRequirementCheck::class);
         $this->app->singleton(ChildChangeGuard::class, $this->childChangeGuard(...));
         $this->app->singleton(HandlerQueryGuard::class, $this->handlerQueryGuard(...));
+        $this->app->singleton(LoadUsageLog::class, $this->loadUsageLog(...));
         $this->bindPageRegistries();
         $this->app->bind(DataValidationRulesResolver::class, BuiltValueRuleResolver::class);
         $this->app->scoped(AppContextContract::class, AppContext::class);
@@ -127,6 +131,20 @@ class AppServiceProvider extends ServiceProvider
     private function childChangeGuard(): ChildChangeGuard
     {
         return new ChildChangeGuard($this->app->environment('local', 'testing'));
+    }
+
+    /**
+     * The log of which loaded relationships each handler read, written in tests only.
+     */
+    private function loadUsageLog(): LoadUsageLog
+    {
+        if (! $this->app->environment('testing')) {
+            return new LoadUsageLog(None::create());
+        }
+
+        $folder = storage_path(LoadUsageLog::FOLDER);
+
+        return new LoadUsageLog(Some::create($folder));
     }
 
     /**

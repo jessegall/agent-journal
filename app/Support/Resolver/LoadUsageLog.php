@@ -1,0 +1,174 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support\Resolver;
+
+use App\Support\Eloquent\JournalModel;
+use App\Support\Reflection\ReflectedParameter;
+use App\Support\Reflection\Reflector;
+use App\Support\Resolver\Attributes\Load;
+use App\Support\Resolver\Contracts\Resolver;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Pagination\AbstractPaginator;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * Writes, after each handler runs in the tests, whether each relationship its #[Load] names was read; a load no run
+ * ever reads is listed by tools/refactoring/unread-loads.php.
+ */
+final readonly class LoadUsageLog
+{
+    public const string FOLDER = 'framework/testing/load-usage';
+
+    /**
+     * @param  Option<string>  $folder  where each process writes its lines; none when the log is off
+     */
+    public function __construct(private Option $folder) {}
+
+    /**
+     * @param  class-string  $handler
+     * @param  array<string, Resolver<mixed>>  $readers  the handler's readers by parameter name
+     */
+    public function record(string $handler, array $readers): void
+    {
+        if ($this->folder->isEmpty()) {
+            return;
+        }
+
+        $lines = self::handlerLines($handler, $readers);
+        $this->write($lines);
+    }
+
+    /**
+     * The lines of every reader of the handler that names a #[Load].
+     *
+     * @param  class-string  $handler
+     * @param  array<string, Resolver<mixed>>  $readers
+     * @return list<string>
+     */
+    private static function handlerLines(string $handler, array $readers): array
+    {
+        $lines = [];
+
+        foreach (self::parametersOf($handler) as $parameter) {
+            $load = $parameter->attributes(Load::class)->first();
+            $name = $parameter->name();
+
+            if ($load->isDefined() && array_key_exists($name, $readers)) {
+                $lines = [...$lines, ...self::usageLines($handler, $name, $load->get(), $readers[$name])];
+            }
+        }
+
+        return $lines;
+    }
+
+    /**
+     * @param  list<string>  $lines
+     */
+    private function write(array $lines): void
+    {
+        if ($lines === []) {
+            return;
+        }
+
+        $folder = $this->folder->get();
+
+        if (! is_dir($folder)) {
+            mkdir($folder, 0777, true);
+        }
+
+        $file = $folder.'/'.getmypid().'.txt';
+        $text = implode("\n", $lines)."\n";
+        file_put_contents($file, $text, FILE_APPEND);
+    }
+
+    /**
+     * @param  class-string  $handler
+     * @return list<ReflectedParameter>
+     */
+    private static function parametersOf(string $handler): array
+    {
+        $constructor = Reflector::of($handler)->constructor();
+
+        return $constructor->isDefined() ? $constructor->get()->parameters() : [];
+    }
+
+    /**
+     * One line per loaded relationship of a reader that was read: the handler, the parameter, the relationship and
+     * whether any of its records read it.
+     *
+     * @param  class-string  $handler
+     * @param  Resolver<mixed>  $reader
+     * @return list<string>
+     */
+    private static function usageLines(string $handler, string $parameter, Load $load, Resolver $reader): array
+    {
+        if (! $reader instanceof AbstractResolver) {
+            return [];
+        }
+
+        $records = self::loadedModelsOf($reader->resolvedValue());
+
+        if ($records === []) {
+            return [];
+        }
+
+        $lines = [];
+
+        foreach ($load->relationships as $relationship) {
+            $usage = self::isReadOnAny($records, $relationship) ? 'read' : 'unread';
+            $lines[] = "{$handler}\t{$parameter}\t{$relationship}\t{$usage}";
+        }
+
+        return $lines;
+    }
+
+    /**
+     * The records a reader gave, whatever shape it gave them in; none when it was never read.
+     *
+     * @param  Option<mixed>  $value
+     * @return list<JournalModel>
+     */
+    private static function loadedModelsOf(Option $value): array
+    {
+        if ($value->isEmpty()) {
+            return [];
+        }
+
+        $resolved = $value->get();
+
+        if ($resolved instanceof Option) {
+            return self::loadedModelsOf($resolved);
+        }
+
+        $records = match (true) {
+            $resolved instanceof Model => [$resolved],
+            $resolved instanceof Collection => $resolved->all(),
+            $resolved instanceof AbstractPaginator => $resolved->items(),
+            default => [],
+        };
+
+        return array_values(array_filter($records, self::recordsReads(...)));
+    }
+
+    private static function recordsReads(mixed $record): bool
+    {
+        return $record instanceof JournalModel;
+    }
+
+    /**
+     * @param  list<JournalModel>  $records
+     */
+    private static function isReadOnAny(array $records, string $relationship): bool
+    {
+        foreach ($records as $record) {
+            if ($record->hasReadRelationship($relationship)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}

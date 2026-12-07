@@ -7,6 +7,7 @@ namespace App\Support\Eloquent;
 use App\Records\Concerns\RaisesEvents;
 use App\Records\RecordMetadata;
 use App\Support\Eloquent\Concerns\BuildsJournalQueries;
+use App\Support\Eloquent\Concerns\RecordsRelationshipReads;
 use App\Support\Eloquent\Contracts\EventSource;
 use App\Support\Eloquent\Contracts\Identifiable;
 use App\Support\Eloquent\Contracts\LockingModel;
@@ -28,6 +29,7 @@ abstract class JournalModel extends Model implements EventSource, Identifiable, 
     use BuildsJournalQueries;
     use HasUlidKey;
     use RaisesEvents;
+    use RecordsRelationshipReads;
 
     // ----------[ Mutations ]----------
 

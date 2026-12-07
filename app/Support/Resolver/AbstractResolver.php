@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Support\Resolver;
 
 use App\Support\Resolver\Contracts\Resolver;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The base every resolver extends: it works its value out once, on the first call, and answers that value after.
@@ -33,6 +36,20 @@ abstract class AbstractResolver implements Resolver
         }
 
         return $this->value;
+    }
+
+    /**
+     * What the resolver gave when it was read; none while it was never read.
+     *
+     * @return Option<T>
+     */
+    final public function resolvedValue(): Option
+    {
+        if (! $this->hasValue) {
+            return None::create();
+        }
+
+        return Some::create($this->value);
     }
 
     /**
