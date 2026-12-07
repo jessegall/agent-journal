@@ -153,21 +153,14 @@ domain's resolvers, such as `Domain\Questions\Resolvers\Scopes\QuestionScope` an
 
 ## A record that may be missing
 
-A resolver property has three forms:
-
-- With nothing, the record must be there: reading it refuses when it is missing. This is the usual form.
+- A resolver property with no attribute must find its record: reading it refuses when the record is missing. This is
+  the usual form.
 - `#[Optional]`: the record may be missing, and the handler deals with that.
-- `#[SkipWhenMissing]`: without the record the handler is not run at all. `handle` is not called, the command
-  answers nothing, and the skip is logged with the handler and the model. Use it only where a missing record is no
-  fault, such as a mark that arrives for a chat that was just removed.
-
-```php
-#[SkipWhenMissing, Lock]
-private ChatResolver $chat,
-```
-
-- Inside `handle` the record is then always there: no option, and no check that it exists.
-- A handler that should fail on a missing record takes no attribute.
+- A handler for which a missing record is no fault implements `App\Bus\Contracts\SkipsGracefully`, a marker with no
+  methods. Before its `handle` runs, each record it must find is looked for. When one is missing, `handle` is not
+  called, the command answers nothing, and the skip is logged with the handler and the model. Use it only where
+  nothing is wrong, such as a mark that arrives for a chat that was just removed.
+- Inside such a handler the record is always there: no option, and no check that it exists.
 
 ## Locks
 

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Chat\Commands\UpdateChatMark;
 
 use App\Bus\Attributes\Atomic;
+use App\Bus\Contracts\SkipsGracefully;
 use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Attributes\SkipWhenMissing;
 use Domain\Chat\Commands\AutoDockSource\AutoDockSourceCommand;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\Support\ChatCommandHandler;
@@ -44,7 +44,7 @@ use PhpOption\Some;
  * it stands for docked once and its one row refreshed after. A chat that is gone, a recipient no longer in it, or a
  * version already shown changes nothing.
  */
-final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements RequiresActiveChat
+final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements RequiresActiveChat, SkipsGracefully
 {
     /**
      * @param  ChatResolver<Chat>  $chat
@@ -54,7 +54,7 @@ final readonly class UpdateChatMarkHandler extends ChatCommandHandler implements
 
         // ----------[ Resolvers ]----------
 
-        #[SkipWhenMissing, Lock]
+        #[Lock]
         private ChatResolver $chat,
 
         #[Optional]

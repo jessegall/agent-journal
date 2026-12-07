@@ -11,7 +11,6 @@ use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Attributes\SkipWhenMissing;
 use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\Delegates\ModelResolverDelegate;
 use App\Support\Resolver\Delegates\OneResolver;
@@ -91,8 +90,8 @@ final class ResolverFactory
     }
 
     /**
-     * The model of the first resolver parameter marked #[SkipWhenMissing] that finds no record, none when each finds
-     * one: the class is not run when a model is given.
+     * The model of the first resolver parameter that must find one record and finds none, asked without reading it;
+     * none when each finds its record.
      *
      * @param  class-string  $class
      * @param  array<string, Resolver<mixed>>  $readers  the class's readers by parameter name
@@ -104,9 +103,9 @@ final class ResolverFactory
 
         foreach ($constructor->map(static fn (ReflectedMethod $made) => $made->parameters())->getOrElse([]) as $parameter) {
             $reader = $readers[$parameter->name()] ?? null;
-            $isSkipped = $parameter->attributes(SkipWhenMissing::class)->first()->isDefined();
+            $isOneRecord = self::delegateNamedBy($parameter) === ModelResolver::ONE;
 
-            if ($isSkipped && $reader instanceof ModelResolver && ! $reader->exists()) {
+            if ($isOneRecord && $reader instanceof ModelResolver && ! $reader->exists()) {
                 return Some::create($reader::modelClass());
             }
         }

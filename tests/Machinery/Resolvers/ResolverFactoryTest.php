@@ -18,8 +18,8 @@ use Tests\Fixtures\Resolvers\BoundUserReader;
 use Tests\Fixtures\Resolvers\EveryUserReader;
 use Tests\Fixtures\Resolvers\LoadedAgentReader;
 use Tests\Fixtures\Resolvers\MisloadedAgentReader;
+use Tests\Fixtures\Resolvers\OneUserReader;
 use Tests\Fixtures\Resolvers\PickedUserReader;
-use Tests\Fixtures\Resolvers\SkippingUserReader;
 use Tests\Fixtures\Resolvers\UserPick;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
@@ -50,19 +50,19 @@ final class ResolverFactoryTest extends TestCase
         $this->assertSame([$ada->id], $reader->pickedIds());
     }
 
-    public function test_a_class_that_skips_when_missing_misses_nothing_while_its_record_is_there(): void
+    public function test_no_record_is_missing_while_the_one_a_class_must_find_is_there(): void
     {
         $ada = $this->journal->createUser('Ada');
         $entry = ResolverContext::of(['command' => new UserPick($ada->id)]);
 
-        $this->assertTrue($this->missingRecordOf(SkippingUserReader::class, $entry)->isEmpty());
+        $this->assertTrue($this->missingRecordOf(OneUserReader::class, $entry)->isEmpty());
     }
 
-    public function test_a_class_that_skips_when_missing_names_the_model_it_did_not_find(): void
+    public function test_the_model_of_a_record_a_class_must_find_and_does_not_is_named(): void
     {
         $entry = ResolverContext::of(['command' => new UserPick(strtolower((string) Str::ulid()))]);
 
-        $this->assertSame(User::class, $this->missingRecordOf(SkippingUserReader::class, $entry)->get());
+        $this->assertSame(User::class, $this->missingRecordOf(OneUserReader::class, $entry)->get());
         $this->assertTrue($this->missingRecordOf(PickedUserReader::class, $entry)->isEmpty());
     }
 

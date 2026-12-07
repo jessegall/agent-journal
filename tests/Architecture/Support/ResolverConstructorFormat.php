@@ -13,7 +13,6 @@ use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
 use App\Support\Resolver\Attributes\Scoped;
-use App\Support\Resolver\Attributes\SkipWhenMissing;
 use App\Support\Resolver\ModelResolver;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -646,7 +645,7 @@ final class ResolverConstructorFormat
     private static function rankOf(Attribute $attribute): int
     {
         return match ($attribute->name->toString()) {
-            Resolve::class, Optional::class, SkipWhenMissing::class => 0,
+            Resolve::class, Optional::class => 0,
             Bind::class => 1,
             Lock::class => 2,
             Load::class => 3,

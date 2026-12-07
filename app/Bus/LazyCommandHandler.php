@@ -6,6 +6,7 @@ namespace App\Bus;
 
 use App\Actors\Contracts\CurrentActor;
 use App\Bus\Contracts\Command;
+use App\Bus\Contracts\SkipsGracefully;
 use App\Bus\Results\HandlerResult;
 use App\Bus\Results\ResultFrameFactory;
 use App\Support\Data\RecordIdentity;
@@ -15,6 +16,7 @@ use App\Support\Resolver\ResolverContextStack;
 use App\Support\Resolver\ResolverFactory;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Model;
+use PhpOption\None;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -57,9 +59,11 @@ final readonly class LazyCommandHandler
         // Resolved here, not in the bus: the frames' child commands run through the bus again.
         $frame = $this->container->make(ResultFrameFactory::class)->forHandler($handler);
 
-        $missing = ResolverFactory::missingRecordOf($this->handler, $readers);
+        $missing = $handler instanceof SkipsGracefully
+            ? ResolverFactory::missingRecordOf($this->handler, $readers)
+            : None::create();
 
-        // A handler that skips when a record is missing is not run: it answers nothing, and the skip is logged.
+        // A handler that skips gracefully is not run without a record it must find: it answers nothing.
         if ($missing->isDefined()) {
             $skipped = [
                 'handler' => $this->handler,
