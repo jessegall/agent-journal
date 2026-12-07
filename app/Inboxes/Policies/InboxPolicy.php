@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Inboxes\Policies;
 
 use App\Access\Contracts\Policy;
+use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\Actor;
+use App\Actors\Enums\ActorAbility;
 use App\Agents\Enums\AccessType;
 use App\Inboxes\Models\Inbox;
 use Illuminate\Auth\Access\Response;
+use Illuminate\Contracts\Auth\Access\Gate;
 
 /**
  * Who may open an inbox, change who is in one and leave one: every inbox member may open one and leave one it is in,
@@ -41,13 +44,16 @@ final readonly class InboxPolicy implements Policy
         AccessType::AdministerMessages,
     ];
 
+    public function __construct(private Gate $gate) {}
+
     public static function model(): string
     {
         return Inbox::class;
     }
 
     /**
-     * Opening an inbox needs the caller among its members, or the journal; only the journal opens one it is in.
+     * Opening an inbox needs the caller among its members, or the journal; only the journal opens one it is in, and
+     * a user among the members must be admitted to inboxes.
      *
      * @param  list<ActorReference>  $members
      */
@@ -68,7 +74,21 @@ final readonly class InboxPolicy implements Policy
             return Response::deny('The opener is not among the members.');
         }
 
+        if (array_any($members, $this->isBarredFromInboxes(...))) {
+            return Response::deny('A member is not admitted to inboxes.');
+        }
+
         return Response::allow();
+    }
+
+    /**
+     * Whether the member is a user who may not use inboxes, such as a disabled one.
+     */
+    private function isBarredFromInboxes(ActorReference $member): bool
+    {
+        $usesInboxes = ActorAbility::UsesInboxInBrowser->isHeldBy($member);
+
+        return $usesInboxes && $this->gate->forUser($member)->denies('useInboxes', User::class);
     }
 
     /**

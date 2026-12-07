@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Inboxes;
 
+use App\Access\Commands\DisableUser\DisableUserCommand;
 use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\ActorReference;
 use App\Bus\Exceptions\CommandInputInvalid;
@@ -81,6 +82,19 @@ final class OpenInboxTest extends TestCase
 
         $this->assertThrows(
             fn () => $this->journal->runAs('Planner', new OpenInboxCommand($members, 'Journal')),
+            ActorNotAllowed::class,
+        );
+    }
+
+    public function test_a_disabled_user_among_the_members_is_refused(): void
+    {
+        $this->journal->user('Guest');
+        $guest = $this->journal->actorCalled('Guest');
+        $this->journal->asOwner(new DisableUserCommand($guest->id));
+        $members = [$this->journal->actorCalled('Planner'), $guest];
+
+        $this->assertThrows(
+            fn () => $this->journal->runAs('Planner', new OpenInboxCommand($members, 'Guest')),
             ActorNotAllowed::class,
         );
     }

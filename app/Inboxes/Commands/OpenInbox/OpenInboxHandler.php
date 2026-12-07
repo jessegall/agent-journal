@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Inboxes\Commands\OpenInbox;
 
-use App\Access\Models\User;
 use App\Actors\ActorReference;
 use App\Actors\Contracts\ActorRepository;
-use App\Actors\Enums\ActorAbility;
 use App\Actors\Exceptions\ActorUnavailable;
 use App\Bus\Contracts\CommandHandler;
 use App\Inboxes\Dtos\InboxMemberGroup;
@@ -22,7 +20,6 @@ use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use App\Support\Time\Contracts\ServerClock;
-use Illuminate\Contracts\Auth\Access\Gate;
 use PhpOption\Option;
 
 // ----------[ Scopes ]----------
@@ -48,7 +45,6 @@ final readonly class OpenInboxHandler implements CommandHandler
         // ----------[ Dependencies ]----------
 
         private ActorRepository $actors,
-        private Gate $gate,
         private ServerClock $clock,
 
     ) {}
@@ -70,7 +66,7 @@ final readonly class OpenInboxHandler implements CommandHandler
     }
 
     /**
-     * Refuses a member who is unknown or not admitted; the journal is a member as it is.
+     * Refuses a member the journal does not know; the journal is a member as it is.
      *
      * @throws InvalidInboxMemberGroup
      */
@@ -84,7 +80,6 @@ final readonly class OpenInboxHandler implements CommandHandler
             }
 
             $this->assertKnown($member);
-            $this->assertAdmitted($member);
         }
     }
 
@@ -97,16 +92,6 @@ final readonly class OpenInboxHandler implements CommandHandler
             $this->actors->get($member);
         } catch (ActorUnavailable $missing) {
             throw InvalidInboxMemberGroup::unknownMember($member->text(), $missing);
-        }
-    }
-
-    /**
-     * @throws InvalidInboxMemberGroup
-     */
-    private function assertAdmitted(ActorReference $member): void
-    {
-        if (ActorAbility::UsesInboxInBrowser->isHeldBy($member) && $this->gate->forUser($member)->denies('useInboxes', User::class)) {
-            throw InvalidInboxMemberGroup::unknownMember($member->text());
         }
     }
 
