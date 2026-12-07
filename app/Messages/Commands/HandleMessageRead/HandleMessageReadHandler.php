@@ -6,8 +6,9 @@ namespace App\Messages\Commands\HandleMessageRead;
 
 use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
+use App\Messages\Contracts\MessageReaderPolicy;
 use App\Messages\Enums\ReaderAction;
-use App\Messages\Message\MessageWorkAccess;
+use App\Messages\Message\MessageParticipantSource;
 use App\Messages\Models\Message;
 use App\Resolvers\Messages\MessageResolver;
 use App\Support\Resolver\Attributes\Bind;
@@ -32,7 +33,8 @@ final readonly class HandleMessageReadHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private MessageWorkAccess $access,
+        private MessageParticipantSource $participants,
+        private MessageReaderPolicy $policy,
         private ServerClock $clock,
 
     ) {}
@@ -42,13 +44,27 @@ final readonly class HandleMessageReadHandler implements CommandHandler
         $message = $this->message->resolve();
         $reader = $command->actor();
 
-        if (! $this->access->allows($message, $reader, ReaderAction::Participate)) {
+        if (! $this->mayParticipate($message, $reader)) {
             return false;
         }
 
         $this->grant($message, $reader);
 
         return true;
+    }
+
+    /**
+     * Whether the reader may take part: the message expects a reply, the reader is attached to its inbox now, it read
+     * the message, and its reader policy answers taking part.
+     */
+    private function mayParticipate(Message $message, ActorReference $reader): bool
+    {
+        $entry = $this->participants->reader($reader);
+
+        return $message->expectsReply()
+            && $message->inbox->hasActiveMember($reader)
+            && $message->readEntryOf($entry)->isDefined()
+            && $this->policy->actionFor($reader) === ReaderAction::Participate;
     }
 
     /**

@@ -15,7 +15,6 @@ return [
     'NotificationScope::removeUnread',
     'NotificationReceipt::markRead',
     'NotificationReceipt::hide',
-    'NotificationReceipt::reveal',
     'Inbox::takeMessageNumber',
     'UserPresence::heartbeatAt',
     'InboxMemberSet::detach',

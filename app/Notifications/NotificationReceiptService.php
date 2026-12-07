@@ -133,11 +133,6 @@ final readonly class NotificationReceiptService
         return $this->change($receipt, fn (NotificationReceipt $locked) => $locked->hide($at));
     }
 
-    public function reveal(NotificationReceipt $receipt): bool
-    {
-        return $this->change($receipt, fn (NotificationReceipt $locked) => $locked->reveal());
-    }
-
     /**
      * @param  callable(NotificationReceipt): bool  $mutation
      */

@@ -9,7 +9,6 @@ use App\Processes\Readers\ProfileDraftReader;
 use App\Profiles\Data\ProfileDraftData;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ProfileDraft;
-use App\Profiles\Support\DraftHistory;
 use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Resolvers\Profiles\Scopes\ProfileDraftScope;
@@ -39,7 +38,6 @@ final readonly class EditScriptDraftHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private DraftHistory $history,
         private ProfileDraftReader $drafts,
 
     ) {}
@@ -49,7 +47,7 @@ final readonly class EditScriptDraftHandler implements CommandHandler
         $this->profile->scriptsEditableBy($command->profile, $command->actor())->resolve();
         ProfileDraft::createForKeys([$command->profile->key]);
         $draft = $this->draft->resolve();
-        $change = $this->history->translate($draft, $command->change);
+        $change = $draft->rebase($command->change);
         $draft->edit($change);
         $draft->createProfileDraftEdit($change, $command->actor());
 

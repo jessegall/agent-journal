@@ -12,6 +12,7 @@ use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\Concerns\Api\ProfileDraftRelationApi;
 use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ProfileDraftResource;
+use App\Profiles\Support\DraftLineReader;
 use App\Scripts\Data\ScriptSource;
 use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\Concerns\InsertsAbsentRecords;
@@ -46,6 +47,11 @@ final class ProfileDraft extends JournalModel implements RootModel
     use InsertsAbsentRecords;
     use Linkable;
     use ProfileDraftRelationApi;
+
+    /**
+     * The most saved edits a change may be behind and still be moved onto the working text.
+     */
+    private const int EDIT_LIMIT = 25;
 
     protected function casts(): array
     {
@@ -177,6 +183,28 @@ final class ProfileDraft extends JournalModel implements RootModel
     // ----------[ Getters ]----------
 
     /**
+     * The change moved onto the working text, past the edits saved since the version it was made on; a change that
+     * meets one of those edits, or is too far behind, is refused.
+     *
+     * @throws ProfileDraftRefused
+     */
+    public function rebase(DraftReplacement $change): DraftReplacement
+    {
+        $this->assertWithinReach($change);
+        $source = $this->workingSource()->text;
+
+        if ($change->version === $this->working_version) {
+            $change->assertMatches($source);
+
+            return $change;
+        }
+
+        $edits = $this->editsSince($change);
+
+        return self::rebaseOver($change, $source, $edits);
+    }
+
+    /**
      * The edits after this version, oldest first, at most this many.
      *
      * @return Collection<int, ProfileDraftEdit>
@@ -265,6 +293,75 @@ final class ProfileDraft extends JournalModel implements RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Refuses a change made on a version this draft never had, or one too many edits behind.
+     *
+     * @throws ProfileDraftRefused
+     */
+    private function assertWithinReach(DraftReplacement $change): void
+    {
+        $pending = $this->working_version - $change->version;
+
+        if ($change->version < 0 || $pending < 0 || $pending > self::EDIT_LIMIT) {
+            throw ProfileDraftRefused::changedText();
+        }
+    }
+
+    /**
+     * The edits saved since the change's version, in order; a gap among them is refused.
+     *
+     * @return list<DraftReplacement>
+     *
+     * @throws ProfileDraftRefused
+     */
+    private function editsSince(DraftReplacement $change): array
+    {
+        $found = $this->editsAfter($change->version, self::EDIT_LIMIT);
+        $versions = $found->map(fn (ProfileDraftEdit $edit) => $edit->version)->all();
+
+        if ($versions !== range($change->version + 1, $this->working_version)) {
+            throw ProfileDraftRefused::changedText();
+        }
+
+        return [...$found->map(fn (ProfileDraftEdit $edit) => $edit->replacement)];
+    }
+
+    /**
+     * The change moved past each edit in turn, from the text before the first of them.
+     *
+     * @param  list<DraftReplacement>  $edits
+     *
+     * @throws ProfileDraftRefused
+     */
+    private static function rebaseOver(DraftReplacement $change, string $source, array $edits): DraftReplacement
+    {
+        foreach (array_reverse($edits) as $edit) {
+            $length = strlen($edit->after);
+            $source = substr_replace($source, $edit->before, $edit->start, $length);
+        }
+
+        $rebased = $change;
+
+        foreach ($edits as $edit) {
+            $rebased->assertMatches($source);
+            $incoming = DraftLineReader::touchedBy($source, $rebased);
+            $committed = DraftLineReader::touchedBy($source, $edit);
+
+            if ($committed->isBefore($incoming)) {
+                $rebased = $rebased->shiftedBy(strlen($edit->after) - strlen($edit->before));
+            } elseif (! $incoming->isBefore($committed)) {
+                throw ProfileDraftRefused::changedText();
+            }
+
+            $length = strlen($edit->before);
+            $source = substr_replace($source, $edit->after, $edit->start, $length);
+        }
+
+        $rebased->assertMatches($source);
+
+        return $rebased;
+    }
 
     private function setEmptyDraft(ProfileKey $profile): void
     {

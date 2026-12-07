@@ -7,7 +7,6 @@ namespace App\Notifications\Models;
 use App\Mcp\Concerns\Linkable;
 use App\Notifications\Events\NotificationReceiptHidden;
 use App\Notifications\Events\NotificationReceiptRead;
-use App\Notifications\Events\NotificationReceiptRevealed;
 use App\Notifications\Resources\NotificationReceiptResource;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -96,22 +95,6 @@ final class NotificationReceipt extends JournalModel
         $this->hidden_at = $at;
         $this->saveAndAssert();
         $this->raise(new NotificationReceiptHidden($this->id));
-
-        return true;
-    }
-
-    /**
-     * Shows a hidden receipt again; a visible one stays as it is.
-     */
-    public function reveal(): bool
-    {
-        if ($this->hidden_at === null) {
-            return false;
-        }
-
-        $this->hidden_at = null;
-        $this->saveAndAssert();
-        $this->raise(new NotificationReceiptRevealed($this->id));
 
         return true;
     }

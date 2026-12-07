@@ -26,7 +26,6 @@ use App\Messages\Events\UploadAttached;
 use App\Messages\Events\UploadStored;
 use App\Notifications\Events\NotificationReceiptHidden;
 use App\Notifications\Events\NotificationReceiptRead;
-use App\Notifications\Events\NotificationReceiptRevealed;
 use App\Notifications\Events\NotificationsMarkAllAdvanced;
 use App\Notifications\Events\NotificationsMarkAllFinished;
 use App\Notifications\Events\NotificationsMarkAllStarted;
@@ -137,13 +136,6 @@ return [
         'migrated' => true,
         'builders' => [],
         'sample' => fn () => new NotificationReceiptHidden('receipt'),
-    ],
-    NotificationReceiptRevealed::class => [
-        'role' => EventRole::RecordFact,
-        'owner' => 'NotificationReceipt::reveal',
-        'migrated' => true,
-        'builders' => [],
-        'sample' => fn () => new NotificationReceiptRevealed('receipt'),
     ],
     InboxMessageNumberTaken::class => [
         'role' => EventRole::RecordFact,
