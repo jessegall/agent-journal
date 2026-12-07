@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Models;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectOwner;
@@ -148,6 +149,38 @@ final class TextUpload extends JournalModel implements ProjectOwned, RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The whole text received so far, its chunks joined in order.
+     */
+    public function body(): string
+    {
+        $body = '';
+
+        foreach ($this->chunks()->inPositionOrder()->limit($this->next_index)->cursor() as $chunk) {
+            $body .= $chunk->text;
+        }
+
+        return $body;
+    }
+
+    /**
+     * The text of the chunk at this position, none before it arrived.
+     *
+     * @return Option<string>
+     */
+    public function storedTextAt(int $position): Option
+    {
+        return Option::fromValue($this->chunks()->atPosition($position)->first())->map(static fn (TextUploadChunk $chunk) => $chunk->text);
+    }
+
+    /**
+     * @return HasMany<TextUploadChunk, $this>
+     */
+    public function chunks(): HasMany
+    {
+        return $this->hasMany(TextUploadChunk::class, 'upload_id');
+    }
 
     /**
      * The row as its one Resource, the value it is sent out as.

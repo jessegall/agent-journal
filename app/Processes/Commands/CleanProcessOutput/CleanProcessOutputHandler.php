@@ -12,9 +12,7 @@ use App\Processes\Models\OutputChunk;
 use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Processes\OutputRecorder;
-use App\Resolvers\Processes\OutputChunkResolver;
 use App\Resolvers\Processes\ProcessRunResolver;
-use App\Resolvers\Processes\SegmentRunResolver;
 use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Filesystem\Factory;
 use Illuminate\Support\Collection;
@@ -34,8 +32,6 @@ final readonly class CleanProcessOutputHandler implements CommandHandler
         #[Resolver]
         private SegmentRunResolver $segment,
 
-        #[Resolver]
-        private OutputChunkResolver $chunk,
 
         // ----------[ Dependencies ]----------
 
@@ -83,9 +79,7 @@ final readonly class CleanProcessOutputHandler implements CommandHandler
      */
     private function chunksOf(Collection $segments): Collection
     {
-        $segmentIds = array_values($segments->map(static fn (SegmentRun $segment) => $segment->id)->all());
-
-        return $this->chunk->forSegmentRunsAtMost($segmentIds, 100_000)->many()->resolve();
+        return $segments->flatMap(static fn (SegmentRun $segment) => $segment->chunks)->take(100_000);
     }
 
     /** @param Collection<int, ProcessRun> $runs */

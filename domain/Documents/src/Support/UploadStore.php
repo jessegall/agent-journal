@@ -14,7 +14,6 @@ use Domain\Documents\Exceptions\DocumentBodyMissing;
 use Domain\Documents\Exceptions\UploadLimitReached;
 use Domain\Documents\Models\TextUpload;
 use Domain\Documents\Models\TextUploadChunk;
-use Domain\Documents\Resolvers\TextUploadChunkResolver;
 use Domain\Documents\Resolvers\TextUploadResolver;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\Eloquent\Collection;
@@ -57,7 +56,7 @@ final readonly class UploadStore
     {
         $upload = $this->upload->unexpiredWithId($uploadId)->one()->resolve();
 
-        $storedText = TextUploadChunkResolver::storedTextAt($upload->id, $index)->resolve();
+        $storedText = $upload->storedTextAt($index);
 
         if ($upload->hasReceivedChunk($index, $text, $digest, $storedText)) {
             return;
@@ -80,7 +79,7 @@ final readonly class UploadStore
     public function seal(string $uploadId): void
     {
         $textUpload = $this->upload->unexpiredWithId($uploadId)->one()->resolve();
-        $body = TextUploadChunkResolver::bodyFor($textUpload)->resolve();
+        $body = $textUpload->body();
         $textUpload->seal($body);
     }
 
@@ -96,7 +95,7 @@ final readonly class UploadStore
 
         $textUpload = $this->upload->unexpiredWithId($uploadId)->one()->resolve();
 
-        $body = TextUploadChunkResolver::bodyFor($textUpload)->resolve();
+        $body = $textUpload->body();
 
         return $textUpload->consume($type, $body);
     }

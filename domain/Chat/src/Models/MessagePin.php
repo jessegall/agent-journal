@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\BelongsToOneActor;
@@ -25,7 +26,7 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * @mixin \Eloquent
  */
-final class MessagePin extends JournalModel
+final class MessagePin extends JournalModel implements RootModel
 {
     use BelongsToChat;
     use BelongsToOneActor;

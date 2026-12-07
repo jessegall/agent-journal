@@ -9,7 +9,6 @@ use App\Mcp\Data\ToolResult;
 use App\Mcp\Support\McpReadContinuation;
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Documents\Contracts\Attachments\AttachmentReader as AttachmentReaderContract;
-use Domain\Documents\Resolvers\TextUploadChunkResolver;
 use Domain\Documents\Resolvers\TextUploadResolver;
 use Domain\Documents\Support\Mcp\PublicationChunker;
 
@@ -37,7 +36,7 @@ final readonly class AttachmentReader implements AttachmentReaderContract
 
         $position = $this->position($continuation, $id);
 
-        return $this->chunks->page(TextUploadChunkResolver::bodyFor($upload)->resolve(), $position, 'attachment_id', ['attachment_id' => $id]);
+        return $this->chunks->page($upload->body(), $position, 'attachment_id', ['attachment_id' => $id]);
     }
 
     private function position(string|null $continuation, string $id): McpReadContinuation

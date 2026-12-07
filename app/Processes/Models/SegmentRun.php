@@ -394,6 +394,16 @@ final class SegmentRun extends JournalModel implements RootModel
     }
 
     /**
+     * The chunk at the furthest offset, none before any output was captured.
+     *
+     * @return Option<OutputChunk>
+     */
+    public function newestChunk(): Option
+    {
+        return Option::fromValue($this->chunks()->byOffsetDescending()->first());
+    }
+
+    /**
      * @return HasMany<OutputChunk, $this>
      */
     public function chunks(): HasMany
