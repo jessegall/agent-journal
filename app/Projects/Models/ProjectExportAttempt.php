@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Projects\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Projects\Enums\FolderReportStatus;
@@ -42,7 +43,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  *
  * @mixin \Eloquent
  */
-final class ProjectExportAttempt extends JournalModel
+final class ProjectExportAttempt extends JournalModel implements RootModel
 {
     use BelongsToOneActor;
     use Linkable;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Records\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Records\Events\SettingsRevised;
 use App\Records\Resources\SettingsRecordResource;
@@ -26,7 +27,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @mixin \Eloquent
  */
 #[Table('settings_records')]
-final class SettingsRecord extends JournalModel
+final class SettingsRecord extends JournalModel implements RootModel
 {
     use Linkable;
 

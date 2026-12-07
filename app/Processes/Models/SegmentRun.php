@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Processes\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Agents\Dtos\EvidenceRange;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Data\RunStatus;
@@ -68,7 +69,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @mixin \Eloquent
  */
-final class SegmentRun extends JournalModel
+final class SegmentRun extends JournalModel implements RootModel
 {
     use FindsForUpdate;
     use Linkable;

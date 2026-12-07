@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shell\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Processes\Enums\OutputStream;
@@ -50,7 +51,7 @@ use Illuminate\Support\Collection;
  * @mixin \Eloquent
  */
 #[UsePolicy(ProcessPolicy::class)]
-final class ShellRequest extends JournalModel implements ProjectOwned
+final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
 {
     use HasActorColumns;
     use Linkable;

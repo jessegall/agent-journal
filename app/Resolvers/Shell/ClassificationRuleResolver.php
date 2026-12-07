@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resolvers\Shell;
+
+use App\Projects\Models\Project;
+use App\Shell\Data\ShellRule;
+use App\Shell\Models\ClassificationRule;
+use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\ModelResolver;
+use App\Support\Resolver\RecordPage;
+use App\Support\Resolver\ScopedRecordSelection;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
+
+/**
+ * The ClassificationRule records a caller may read: every method reads within them. Its own makers go here; the standard
+ * ones stand on ModelResolver.
+ *
+ * @template T = mixed
+ *
+ * @extends ModelResolver<T, ClassificationRule>
+ *
+ * @method ClassificationRuleResolver one(string $id)
+ * @method ClassificationRuleResolver option(string $id)
+ * @method ClassificationRuleResolver collection(string ...$ids)
+ * @method ClassificationRuleResolver paginator(RecordPage $page, string ...$ids)
+ * @method ScopedRecordSelection forRule(Project $project, ShellRule $rule)
+ * @method ScopedRecordSelection withProjectById(string $id)
+ * @method ScopedRecordSelection activeWithRevision(int $limit)
+ */
+class ClassificationRuleResolver extends ModelResolver
+{
+    /**
+     * @return class-string<ClassificationRule>
+     */
+    public static function modelClass(): string
+    {
+        return ClassificationRule::class;
+    }
+
+    /**
+     * The rule's classification in the project; none before its first.
+     *
+     * @return ScopedRecordSelection<ClassificationRule>
+     */
+    protected static function scopeForRule(Project $project, ShellRule $rule): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->inProject($project->id)
+            ->ofRule($rule->scope, $rule->id));
+    }
+
+    /**
+     * The classification rule with this id, with its project.
+     *
+     * @return ScopedRecordSelection<ClassificationRule>
+     */
+    protected static function scopeWithProjectById(string $id): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query->withProject()->whereKey($id));
+    }
+
+    /**
+     * The active rules with their active revisions, at most this many.
+     *
+     * @return ScopedRecordSelection<ClassificationRule>
+     */
+    protected static function scopeActiveWithRevision(int $limit): ScopedRecordSelection
+    {
+        return self::withScope(static fn (JournalBuilder $query) => $query
+            ->active()
+            ->withActiveRevision()
+            ->limit($limit));
+    }
+}

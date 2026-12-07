@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\OfferTurnWork;
 
+use App\Support\Resolver\Attributes\Bind;
+use App\Resolvers\Agents\AgentSessionResolver;
 use App\Bus\Contracts\CommandHandler;
-use App\Resolvers\Sessions\SessionTurnResolver;
 use App\Sessions\Models\TurnOriginReceipt;
-use App\Support\Resolver\Attributes\Resolver;
 
 final readonly class OfferTurnWorkHandler implements CommandHandler
 {
@@ -15,8 +15,8 @@ final readonly class OfferTurnWorkHandler implements CommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private SessionTurnResolver $turn,
+        #[Bind]
+        private AgentSessionResolver $session,
 
     ) {}
 
@@ -25,7 +25,7 @@ final readonly class OfferTurnWorkHandler implements CommandHandler
      */
     public function handle(OfferTurnWorkCommand $command): void
     {
-        $found = $this->turn->withIdInSession($command->turnId, $command->sessionId)->optional()->resolve();
+        $found = $this->session->resolve()->turnOf($command->turnId);
 
         if ($found->isEmpty()) {
             return;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Skills\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Skills\Data\GeneratedSkillData;
 use App\Skills\Dtos\GenerationReport;
@@ -32,7 +33,7 @@ use Spatie\LaravelData\DataCollection;
  *
  * @mixin \Eloquent
  */
-final class SkillGeneration extends JournalModel
+final class SkillGeneration extends JournalModel implements RootModel
 {
     use Linkable;
     use OrdersById;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Sessions\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Events\TurnDispatchClaimed;
@@ -33,7 +34,7 @@ use Illuminate\Support\Str;
  * @mixin \Eloquent
  */
 #[Table('turn_dispatches')]
-final class TurnDispatch extends JournalModel
+final class TurnDispatch extends JournalModel implements RootModel
 {
     use InsertsAbsentRecords;
     use Linkable;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Events\ScriptEditorBindingChanged;
@@ -29,7 +30,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property int|null $save_version
  * @property string|null $save_message_id
  */
-final class ScriptEditorBinding extends JournalModel
+final class ScriptEditorBinding extends JournalModel implements RootModel
 {
     use Linkable;
 

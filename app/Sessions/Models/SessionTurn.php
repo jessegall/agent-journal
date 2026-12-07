@@ -250,6 +250,14 @@ final class SessionTurn extends JournalModel implements SessionRecord
     /**
      * The row as its one Resource, the value it is sent out as.
      */
+    /**
+     * Whether the turn's reservation still stands: it has not started, ended or failed.
+     */
+    public function isReserved(): bool
+    {
+        return $this->status === SessionTurnStatus::Reserved;
+    }
+
     public function asResource(): SessionTurnResource
     {
         return SessionTurnResource::from($this);

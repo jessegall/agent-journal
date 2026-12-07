@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\ProfileSettingsData;
 use App\Profiles\Dtos\DraftReplacement;
@@ -37,7 +38,7 @@ use Illuminate\Support\Str;
  *
  * @mixin \Eloquent
  */
-final class ProfileDraft extends JournalModel
+final class ProfileDraft extends JournalModel implements RootModel
 {
     use InsertsAbsentRecords;
     use Linkable;

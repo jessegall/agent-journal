@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Agents\Models;
 
+use PhpOption\Option;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Actors\PresenceWindow;
 use App\Agents\Events\SessionDepartureRequested;
 use App\Agents\Resources\AgentSessionResource;
@@ -405,6 +407,26 @@ final class AgentSession extends JournalModel implements RootModel
     public function switch(): HasOne
     {
         return $this->hasOne(SessionSwitch::class, 'session_id');
+    }
+
+    /**
+     * Every turn the session has taken.
+     *
+     * @return HasMany<SessionTurn, $this>
+     */
+    public function turns(): HasMany
+    {
+        return $this->hasMany(SessionTurn::class, 'session_id');
+    }
+
+    /**
+     * The session's turn of that id, none when the session has no such turn.
+     *
+     * @return Option<SessionTurn>
+     */
+    public function turnOf(string $turnId): Option
+    {
+        return Option::fromValue($this->turns()->find($turnId));
     }
 
     /**

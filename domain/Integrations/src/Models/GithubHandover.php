@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Models;
 
+use App\Support\Eloquent\Contracts\RootModel;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\BelongsToOneActor;
@@ -24,7 +25,7 @@ use Illuminate\Database\Eloquent\Builder;
  * @property GithubHandoverStatus $status
  * @property CarbonImmutable $expires_at
  */
-final class GithubHandover extends JournalModel
+final class GithubHandover extends JournalModel implements RootModel
 {
     use BelongsToOneActor;
     use Linkable;
