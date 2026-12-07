@@ -67,9 +67,9 @@ final readonly class AddTaskDependencyHandler extends TaskCommandHandler
         }
     }
 
-    private function prerequisiteFor(Task $dependent, Task|null $locked, string $prerequisiteTaskId): Task
+    private function prerequisiteFor(Task $dependent, Task|null $locked, string $taskId): Task
     {
-        $prerequisite = $this->rules->assertCanAdd($dependent, $locked, $prerequisiteTaskId);
+        $prerequisite = $this->rules->assertCanAdd($dependent, $locked, $taskId);
         $this->assertCanWait($dependent, $prerequisite);
 
         return $prerequisite;

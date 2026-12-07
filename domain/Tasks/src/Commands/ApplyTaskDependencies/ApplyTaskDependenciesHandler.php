@@ -96,8 +96,8 @@ final readonly class ApplyTaskDependenciesHandler extends TaskCommandHandler
     }
 
     /**
-     * @param list<TaskDependency> $removed
-     * @param array<string, Task> $locked
+     * @param  list<TaskDependency>  $removed
+     * @param  array<string, Task>  $locked
      */
     private function applyChanges(ApplyTaskDependenciesCommand $command, array $removed, array $locked): void
     {

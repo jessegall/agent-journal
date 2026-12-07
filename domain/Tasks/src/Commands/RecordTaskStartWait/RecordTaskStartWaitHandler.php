@@ -50,12 +50,12 @@ final readonly class RecordTaskStartWaitHandler extends TaskCommandHandler
             return;
         }
 
-        $this->endEarlierWaits($task);
+        $this->supersedeOpenWaits($task);
 
         $task->createTaskStartWait($command->actor(), $unmet);
     }
 
-    private function endEarlierWaits(Task $task): void
+    private function supersedeOpenWaits(Task $task): void
     {
         foreach ($task->openStartWaits()->get() as $older) {
             $older->endWith(TaskStartWaitEnd::Superseded);
