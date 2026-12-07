@@ -10,7 +10,9 @@ use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
+use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Models\RetainedDraft;
+use Exception;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -60,6 +62,11 @@ class RetainedDraftResolver extends ModelResolver
     public static function collection(string ...$ids): self
     {
         return self::delegateTo(CollectionResolver::byId(...$ids));
+    }
+
+    protected static function missing(string $id): Exception
+    {
+        return DraftMissing::unavailable();
     }
 
     /**
