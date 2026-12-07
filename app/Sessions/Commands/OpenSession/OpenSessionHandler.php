@@ -53,6 +53,7 @@ final readonly class OpenSessionHandler implements CommandHandler
     public function handle(OpenSessionCommand $command): Generator
     {
         $agent = AgentResolver::one($command->agentId)->resolve();
+
         $reserved = $this->reserve($agent, $command->options);
 
         yield new OpenSessionStackCommand($reserved->id);

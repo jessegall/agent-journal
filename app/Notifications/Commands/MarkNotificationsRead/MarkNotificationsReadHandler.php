@@ -28,6 +28,7 @@ final readonly class MarkNotificationsReadHandler implements CommandHandler
     public function handle(MarkNotificationsReadCommand $command): bool
     {
         $selection = $command->selection;
+
         $now = CarbonImmutable::now();
 
         if ($selection instanceof NotificationWatermark) {
@@ -36,6 +37,7 @@ final readonly class MarkNotificationsReadHandler implements CommandHandler
 
         $find = fn (NotificationScope $scope): Option => $this->receiptIn($scope, $selection);
         $receipt = $this->receipts->ownedBy($command->actor(), $find);
+
         $this->receipts->markRead($receipt, $now);
 
         return true;
