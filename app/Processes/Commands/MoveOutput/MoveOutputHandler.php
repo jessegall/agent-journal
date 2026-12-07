@@ -53,7 +53,7 @@ final readonly class MoveOutputHandler implements CommandHandler
             throw MoveRefused::ofAnotherActor($run->id);
         }
 
-        $numbered = Option::fromValue($run->processOutputs()->first());
+        $numbered = Option::fromValue($run->processOutputs->first());
         $movedOn = $numbered->filter(static fn (ProcessOutput $output) => $output->hasMovedOn());
 
         if ($movedOn->isDefined()) {

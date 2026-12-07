@@ -64,7 +64,7 @@ final readonly class ApproveSampleHandler implements CommandHandler
         $missing = SampleRefused::declarationMissing($request->id, $revision);
         $declaration = $request->proposalRevisionReplying($revision)->getOrThrow($missing);
 
-        $proposal = $declaration->proposal()->firstOrFail();
+        $proposal = $declaration->proposal;
 
         if ($proposal->current_revision !== $revision) {
             throw SampleRefused::stale($request->id, $revision, $proposal->current_revision);

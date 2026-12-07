@@ -64,14 +64,14 @@ final readonly class DisableShareGatewayHandler extends SharingCommandHandler
      */
     private function cancelOpensOf(ShareGatewayConfiguration $configuration): void
     {
-        foreach ($configuration->unfinishedOpens()->get() as $open) {
+        foreach ($configuration->unfinishedOpens as $open) {
             $open->finish(GatewayOutcome::Failed);
         }
     }
 
     private function closeAffected(ShareGatewayConfiguration $configuration, ActorReference $actor): void
     {
-        $openShares = array_values($configuration->openShares()->get()->all());
+        $openShares = array_values($configuration->openShares->all());
         $this->endings->revokeAll($openShares, $actor);
         $this->cancelOpensOf($configuration);
 

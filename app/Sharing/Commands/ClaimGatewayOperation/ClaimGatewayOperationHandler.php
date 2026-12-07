@@ -80,7 +80,7 @@ final readonly class ClaimGatewayOperationHandler extends SharingCommandHandler
         $configurationId = $found->share_gateway_configuration_id;
         $configuration = ShareGatewayConfigurationResolver::locking()->one($configurationId)->resolve();
         $running = $configuration->runningEndpointOf($runId);
-        $operation = $configuration->shareGatewayOperations()->findOrFail($found->id);
+        $operation = $configuration->getShareGatewayOperation($found->id);
 
         return $this->claim($operation, $running, $configuration, $runId);
     }

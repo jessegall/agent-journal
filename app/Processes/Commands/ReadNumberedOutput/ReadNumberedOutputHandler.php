@@ -44,7 +44,7 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
         $tail = OutputTail::ofNoSegment($command->stream);
 
         // A run that ran no segment has no newest node: its read is the explicit empty one, still told to its agent.
-        $newest = Option::fromValue($run->newestSegment()->first());
+        $newest = Option::fromValue($run->newestSegment);
 
         if ($newest->isDefined()) {
             $tail = yield from Child::result(new ReadOutputTailCommand(

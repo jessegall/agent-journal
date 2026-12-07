@@ -579,6 +579,17 @@ final class SegmentRun extends JournalModel implements RootModel
     }
 
     /**
+     * The newest attempt of the run's segment at this node.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function latestAttemptAt(Builder $query, string $runId, int $node): void
+    {
+        $query->ofProcessRun($runId)->atNode($node)->newestAttemptFirst();
+    }
+
+    /**
      * The rows of the given attempt.
      *
      * @param  Builder<self>  $query

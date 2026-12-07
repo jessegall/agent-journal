@@ -4,17 +4,15 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Profiles;
 
-use App\Actors\ActorReference;
-use App\Actors\AttentionOrigin;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
-use App\Resolvers\Agents\AgentSessionResolver;
 use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
+use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -30,7 +28,6 @@ use PhpOption\Option;
  * @method ScriptEditorBindingResolver option(string $id)
  * @method ScriptEditorBindingResolver collection(string ...$ids)
  * @method ScriptEditorBindingResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection forAgent(ProfileKey $profile, ActorReference $actor)
  * @method ScopedRecordSelection currentFor(ProfileKey $profile, string $owner)
  * @method ScopedRecordSelection currentForAgent(string $agent)
  * @method ScopedRecordSelection forInbox(string $inbox)
@@ -38,7 +35,6 @@ use PhpOption\Option;
  * @method ScriptEditorBindingResolver hasCurrentInbox(string $position, string $owner, string $inbox)
  * @method ScriptEditorBindingResolver dueBefore(CarbonImmutable $now)
  * @method ScriptEditorBindingResolver inboxIds()
- * @method ScriptEditorBindingResolver hasSaveMessageReached(ScriptEditorBinding $binding)
  */
 class ScriptEditorBindingResolver extends ModelResolver
 {
@@ -50,18 +46,12 @@ class ScriptEditorBindingResolver extends ModelResolver
         return ScriptEditorBinding::class;
     }
 
-    private const int DUE_LIMIT = 40;
-
-    /**
-     * The ScriptEditorBinding records named forAgent.
-     *
-     * @return ScopedRecordSelection<ScriptEditorBinding>
-     */
-    protected static function scopeForAgent(ProfileKey $profile, ActorReference $actor): ScopedRecordSelection
+    protected static function missingInScope(): Exception
     {
-        return self::withScope(static fn (JournalBuilder $query) => $query->current()->forProfile($profile)->ofAgent($actor->id))
-            ->refusing(ProfileDraftRefused::scriptEditorNotBound());
+        return ProfileDraftRefused::scriptEditorNotBound();
     }
+
+    private const int DUE_LIMIT = 40;
 
     /**
      * The ScriptEditorBinding records named currentFor.
@@ -173,43 +163,5 @@ class ScriptEditorBindingResolver extends ModelResolver
     private static function readInboxIds(JournalBuilder $query): Builder
     {
         return $query->select('chat_id');
-    }
-
-    /**
-     * Whether the owner's message that granted the binding's save has reached the editor: its agent runs a turn
-     * that accepted its prompt and received that message.
-     *
-     * @return ScriptEditorBindingResolver<bool>
-     */
-    protected static function scopeHasSaveMessageReached(ScriptEditorBinding $binding): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readHasSaveMessageReached($binding));
-    }
-
-    private static function readHasSaveMessageReached(ScriptEditorBinding $binding): bool
-    {
-        $messageId = $binding->save_message_id;
-        $session = AgentSessionResolver::liveFor($binding->agent_id)->optional()->resolve();
-
-        if ($messageId === null || $session->isEmpty()) {
-            return false;
-        }
-
-        $found = Option::fromValue($session->get()->liveTurn);
-
-        if ($found->isEmpty()) {
-            return false;
-        }
-
-        $turn = $found->get();
-
-        if ($turn->prompt_accepted_at === null) {
-            return false;
-        }
-
-        $actor = ActorReference::forAgent($binding->agent_id);
-        $origin = AttentionOrigin::message($messageId)->keyFor($actor);
-
-        return $turn->receivedOrigins([$origin]) !== [];
     }
 }

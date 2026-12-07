@@ -53,7 +53,7 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
 
         $opens = $claimed->type === GatewayOperationType::Open;
         $shares = self::shares($opens, $configuration);
-        $operation = $configuration->shareGatewayOperations()->findOrFail($command->operationId);
+        $operation = $configuration->getShareGatewayOperation($command->operationId);
 
         $this->applyOutcome($command, $operation, $endpoint, $configuration, $shares, $opens);
     }
@@ -99,7 +99,7 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
             $share->createShareAudit(ShareAuditType::Activated, ActorReference::system(), null);
         }
 
-        if (! $configuration->liveShares()->exists()) {
+        if (! $configuration->hasLiveShares()) {
             ShareGatewayOperation::create($configuration, GatewayOperationType::Close);
         }
     }
@@ -133,7 +133,7 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
             return [];
         }
 
-        return array_values($configuration->sharesAwaitingGateway()->get()->all());
+        return array_values($configuration->sharesAwaitingGateway->all());
     }
 
     /** @param list<Share> $shares */

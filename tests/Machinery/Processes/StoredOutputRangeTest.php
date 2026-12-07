@@ -8,8 +8,8 @@ use App\Bus\Contracts\CommandBus;
 use App\Processes\Commands\RecordRunChunk\RecordRunChunkCommand;
 use App\Processes\Dtos\SegmentKey;
 use App\Processes\Enums\OutputStream;
+use App\Processes\Models\SegmentRun;
 use App\Processes\StoredOutput;
-use App\Resolvers\Processes\SegmentRunResolver;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -47,7 +47,7 @@ final class StoredOutputRangeTest extends TestCase
             );
         }
 
-        $segment = SegmentRunResolver::latestAttemptAt($run->id, 1)->one()->resolve();
+        $segment = SegmentRun::query()->latestAttemptAt($run->id, 1)->firstOrFail();
         $output = $this->app->make(StoredOutput::class);
 
         $this->assertSame(
@@ -79,7 +79,7 @@ final class StoredOutputRangeTest extends TestCase
                 bytes: base64_encode($text),
             ),
         );
-        $segment = SegmentRunResolver::latestAttemptAt($run->id, 1)->one()->resolve();
+        $segment = SegmentRun::query()->latestAttemptAt($run->id, 1)->firstOrFail();
         $output = $this->app->make(StoredOutput::class);
 
         $back = $output->linesBefore($segment, OutputStream::Stdout, 200 * 100, 1_000);

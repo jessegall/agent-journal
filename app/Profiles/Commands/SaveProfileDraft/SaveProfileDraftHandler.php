@@ -4,35 +4,37 @@ declare(strict_types=1);
 
 namespace App\Profiles\Commands\SaveProfileDraft;
 
-use App\Actors\ActorReference;
 use App\Actors\Enums\ActorAbility;
 use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\ProfileDraft;
+use App\Profiles\Models\ScriptEditorBinding;
 use App\Resolvers\Profiles\ProfileDraftResolver;
-use App\Resolvers\Profiles\Scopes\AgentScriptEditorScope;
 use App\Resolvers\Profiles\Scopes\ProfileDraftScope;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Scripts\Contracts\ScriptCompilation;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 
 // ----------[ Scopes ]----------
 
 #[Scoped(ProfileDraft::class, new ProfileDraftScope())]
+#[Scoped(ScriptEditorBinding::class, new PredicateScope('boundTo', new Bind('profile'), new Bind('actor.id')))]
 
 final readonly class SaveProfileDraftHandler implements CommandHandler
 {
     /**
+     * @param  ScriptEditorBindingResolver<ScriptEditorBinding>  $binding
      * @param  ProfileDraftResolver<ProfileDraft>  $draft
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
+        #[Lock]
         private ScriptEditorBindingResolver $binding,
 
         #[Lock, Load('currentRevision')]
@@ -53,7 +55,7 @@ final readonly class SaveProfileDraftHandler implements CommandHandler
         $author = $command->actor();
 
         if (ActorAbility::EditsScriptsThroughBinding->isHeldBy($author)) {
-            $this->consumeBoundSave($command, $author);
+            $this->consumeBoundSave($command);
         }
 
         $this->scripts->compile($command->source);
@@ -69,13 +71,10 @@ final readonly class SaveProfileDraftHandler implements CommandHandler
      *
      * @throws ProfileDraftRefused when the granted save has expired
      */
-    private function consumeBoundSave(SaveProfileDraftCommand $command, ActorReference $author): void
+    private function consumeBoundSave(SaveProfileDraftCommand $command): void
     {
         $version = $command->expectedWorkingVersion ?? throw ProfileDraftRefused::savePermissionExpired();
-        $bound = new AgentScriptEditorScope($command->profile, $author);
-        $binding = $this->binding->withScope($bound)->locked()->one()->resolve();
-        $hasMessageReached = $this->binding->hasSaveMessageReached($binding)->resolve();
-        $binding->consumeSave($version, $hasMessageReached);
+        $this->binding->resolve()->consumeSave($version);
     }
 
     private function assertUnchanged(ProfileDraft $draft, SaveProfileDraftCommand $command): void

@@ -77,7 +77,7 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
             $agent = AgentResolver::locking()->one($agentId)->resolve();
             $locked[$agentId] = $agent;
 
-            array_push($pending, ...$agent->children()->pluck('id')->all());
+            array_push($pending, ...$agent->children->pluck('id')->all());
         }
 
         return $locked;

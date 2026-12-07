@@ -30,7 +30,6 @@ use PhpOption\Option;
  * @method ScopedRecordSelection forRunAtMost(string $runId, int $limit)
  * @method SegmentRunResolver sampledEndCodesFor(ShellRequest $request)
  * @method ScopedRecordSelection forRunAt(string $runId, int $node, int $attempt)
- * @method ScopedRecordSelection latestAttemptAt(string $runId, int $node)
  */
 class SegmentRunResolver extends ModelResolver
 {
@@ -122,15 +121,5 @@ class SegmentRunResolver extends ModelResolver
             ->ofProcessRun($runId)
             ->atNode($node)
             ->withAttempt($attempt));
-    }
-
-    /**
-     * The newest attempt of the run's segment at this node.
-     *
-     * @return ScopedRecordSelection<SegmentRun>
-     */
-    protected static function scopeLatestAttemptAt(string $runId, int $node): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->ofProcessRun($runId)->atNode($node)->newestAttemptFirst());
     }
 }

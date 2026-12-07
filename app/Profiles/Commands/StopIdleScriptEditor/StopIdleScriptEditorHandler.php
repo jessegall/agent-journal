@@ -47,7 +47,7 @@ final readonly class StopIdleScriptEditorHandler implements CommandHandler
             return null;
         }
 
-        if ($binding->agent->runningSessions()->exists()) {
+        if ($binding->agent->hasRunningAgentSessions()) {
             yield new StopAgentCommand($binding->agent_id);
         }
 

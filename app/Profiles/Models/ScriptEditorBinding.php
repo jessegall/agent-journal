@@ -6,6 +6,7 @@ namespace App\Profiles\Models;
 
 use App\Access\Models\User;
 use App\Actors\ActorReference;
+use App\Actors\AttentionOrigin;
 use App\Agents\Models\Agent;
 use App\Inboxes\Models\Inbox;
 use App\Mcp\Concerns\Linkable;
@@ -13,6 +14,7 @@ use App\Profiles\Events\ScriptEditorBindingChanged;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ScriptEditorBindingResource;
+use App\Sessions\Models\SessionTurn;
 use App\Support\Eloquent\Casts\StringValueCast;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
@@ -20,6 +22,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use PhpOption\Option;
 
 /**
  * @property string $id
@@ -96,9 +99,9 @@ final class ScriptEditorBinding extends JournalModel implements RootModel
     /**
      * Consumes the matching save grant once the owner's message that granted it has reached the editor.
      */
-    public function consumeSave(int $workingVersion, bool $hasMessageReachedEditor): void
+    public function consumeSave(int $workingVersion): void
     {
-        $this->assertSavePermission($workingVersion, $hasMessageReachedEditor);
+        $this->assertSavePermission($workingVersion);
         $this->clearSave();
         $this->saveChange();
     }
@@ -175,9 +178,33 @@ final class ScriptEditorBinding extends JournalModel implements RootModel
         }
     }
 
-    private function assertSavePermission(int $workingVersion, bool $hasMessageReachedEditor): void
+    /**
+     * Whether the owner's message that granted the save reached the editor's live turn, once its prompt was accepted.
+     */
+    public function hasSaveMessageReached(): bool
     {
-        if ($this->save_message_id === null || $this->save_version !== $workingVersion || ! $hasMessageReachedEditor) {
+        $messageId = $this->save_message_id;
+        $liveTurn = Option::fromValue($this->agent->liveSession?->liveTurn);
+        $turn = $liveTurn->filter(self::hasAcceptedPrompt(...));
+
+        if ($messageId === null || $turn->isEmpty()) {
+            return false;
+        }
+
+        $editor = ActorReference::forAgent($this->agent_id);
+        $origin = AttentionOrigin::message($messageId)->keyFor($editor);
+
+        return $turn->get()->receivedOrigins([$origin]) !== [];
+    }
+
+    private static function hasAcceptedPrompt(SessionTurn $turn): bool
+    {
+        return $turn->prompt_accepted_at !== null;
+    }
+
+    private function assertSavePermission(int $workingVersion): void
+    {
+        if ($this->save_message_id === null || $this->save_version !== $workingVersion || ! $this->hasSaveMessageReached()) {
             throw ProfileDraftRefused::savePermissionExpired();
         }
     }
@@ -218,6 +245,17 @@ final class ScriptEditorBinding extends JournalModel implements RootModel
     protected function ofOwner(Builder $query, string $owner): void
     {
         $query->where('owner_id', $owner);
+    }
+
+    /**
+     * The current binding of this agent to edit this profile's script.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function boundTo(Builder $query, ProfileKey $profile, string $agent): void
+    {
+        $query->current()->forProfile($profile)->ofAgent($agent);
     }
 
     /**
