@@ -7,9 +7,14 @@ namespace App\Resolvers\Sharing;
 use App\Sharing\Exceptions\GatewayLeaseRefused;
 use App\Sharing\Models\ShareGatewayOperation;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Exception;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The ShareGatewayOperation records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -27,6 +32,36 @@ class ShareGatewayOperationResolver extends ModelResolver
     public static function modelClass(): string
     {
         return ShareGatewayOperation::class;
+    }
+
+    /**
+     * The ShareGatewayOperation of the id; a missing one is refused by name.
+     *
+     * @return ShareGatewayOperationResolver<ShareGatewayOperation>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+
+    /**
+     * The ShareGatewayOperation of the id, or none.
+     *
+     * @return ShareGatewayOperationResolver<Option<ShareGatewayOperation>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+
+    /**
+     * Every ShareGatewayOperation of the ids, in key order; a missing one is refused by name.
+     *
+     * @return ShareGatewayOperationResolver<Collection<int, ShareGatewayOperation>>
+     */
+    public static function collection(string ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 
     /**

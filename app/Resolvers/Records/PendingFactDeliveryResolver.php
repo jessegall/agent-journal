@@ -6,8 +6,13 @@ namespace App\Resolvers\Records;
 
 use App\Records\Models\PendingFactDelivery;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The PendingFactDelivery records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -25,6 +30,36 @@ class PendingFactDeliveryResolver extends ModelResolver
     public static function modelClass(): string
     {
         return PendingFactDelivery::class;
+    }
+
+    /**
+     * The PendingFactDelivery of the id; a missing one is refused by name.
+     *
+     * @return PendingFactDeliveryResolver<PendingFactDelivery>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+
+    /**
+     * The PendingFactDelivery of the id, or none.
+     *
+     * @return PendingFactDeliveryResolver<Option<PendingFactDelivery>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+
+    /**
+     * Every PendingFactDelivery of the ids, in key order; a missing one is refused by name.
+     *
+     * @return PendingFactDeliveryResolver<Collection<int, PendingFactDelivery>>
+     */
+    public static function collection(string ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 
     /**

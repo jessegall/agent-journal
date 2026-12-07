@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace {{ namespace }};
 
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 use {{ modelClass }};
 
 /**
- * The {{ model }} records a caller may read: every method reads within them. Its own makers go here; the standard
- * ones stand on ModelResolver.
+ * The {{ model }} records a caller may read: every method reads within them. Its own makers go here; one, option and
+ * collection name what they resolve, so an editor knows what resolve() gives.
  *
  * @template T = mixed
  *
@@ -23,5 +28,35 @@ class {{ model }}Resolver extends ModelResolver
     public static function modelClass(): string
     {
         return {{ model }}::class;
+    }
+
+    /**
+     * The {{ model }} of the id; a missing one is refused by name.
+     *
+     * @return {{ model }}Resolver<{{ model }}>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+
+    /**
+     * The {{ model }} of the id, or none.
+     *
+     * @return {{ model }}Resolver<Option<{{ model }}>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+
+    /**
+     * Every {{ model }} of the ids, in key order; a missing one is refused by name.
+     *
+     * @return {{ model }}Resolver<Collection<int, {{ model }}>>
+     */
+    public static function collection(string ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 }

@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Tasks\Resolvers;
 
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
 use Carbon\CarbonImmutable;
@@ -13,6 +16,8 @@ use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Models\Task;
 use Exception;
 use Illuminate\Contracts\Database\Query\Builder as QueryBuilder;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The Task records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -30,6 +35,36 @@ class TaskResolver extends ModelResolver
     public static function modelClass(): string
     {
         return Task::class;
+    }
+
+    /**
+     * The Task of the id; a missing one is refused by name.
+     *
+     * @return TaskResolver<Task>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+
+    /**
+     * The Task of the id, or none.
+     *
+     * @return TaskResolver<Option<Task>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+
+    /**
+     * Every Task of the ids, in key order; a missing one is refused by name.
+     *
+     * @return TaskResolver<Collection<int, Task>>
+     */
+    public static function collection(string ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 
     protected static function missing(string $id): Exception

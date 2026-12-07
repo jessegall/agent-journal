@@ -5,8 +5,13 @@ declare(strict_types=1);
 namespace App\Resolvers\Records;
 
 use App\Records\Models\GlobalGroup;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\Scopes\PredicateScope;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The GlobalGroup records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -24,6 +29,36 @@ class GlobalGroupResolver extends ModelResolver
     public static function modelClass(): string
     {
         return GlobalGroup::class;
+    }
+
+    /**
+     * The GlobalGroup of the id; a missing one is refused by name.
+     *
+     * @return GlobalGroupResolver<GlobalGroup>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+
+    /**
+     * The GlobalGroup of the id, or none.
+     *
+     * @return GlobalGroupResolver<Option<GlobalGroup>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+
+    /**
+     * Every GlobalGroup of the ids, in key order; a missing one is refused by name.
+     *
+     * @return GlobalGroupResolver<Collection<int, GlobalGroup>>
+     */
+    public static function collection(string ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 
     /**

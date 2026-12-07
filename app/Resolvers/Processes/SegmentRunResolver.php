@@ -8,8 +8,13 @@ use App\Processes\Models\SegmentRun;
 use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\ShellRequest;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
+use Illuminate\Support\Collection;
+use PhpOption\Option;
 
 /**
  * The SegmentRun records a caller may read: every method reads within them. Its own makers go here; the standard
@@ -27,6 +32,36 @@ class SegmentRunResolver extends ModelResolver
     public static function modelClass(): string
     {
         return SegmentRun::class;
+    }
+
+    /**
+     * The SegmentRun of the id; a missing one is refused by name.
+     *
+     * @return SegmentRunResolver<SegmentRun>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+
+    /**
+     * The SegmentRun of the id, or none.
+     *
+     * @return SegmentRunResolver<Option<SegmentRun>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+
+    /**
+     * Every SegmentRun of the ids, in key order; a missing one is refused by name.
+     *
+     * @return SegmentRunResolver<Collection<int, SegmentRun>>
+     */
+    public static function collection(string ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 
     /**

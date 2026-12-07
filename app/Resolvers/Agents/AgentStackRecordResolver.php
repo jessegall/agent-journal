@@ -8,8 +8,12 @@ use App\Agents\Models\AgentStackRecord;
 use App\Resolvers\Exceptions\StackMissing;
 use App\States\Data\StackTarget;
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\OneResolver;
+use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
+use Illuminate\Support\Collection;
 use PhpOption\Option;
 
 /**
@@ -28,6 +32,36 @@ class AgentStackRecordResolver extends ModelResolver
     public static function modelClass(): string
     {
         return AgentStackRecord::class;
+    }
+
+    /**
+     * The AgentStackRecord of the id; a missing one is refused by name.
+     *
+     * @return AgentStackRecordResolver<AgentStackRecord>
+     */
+    public static function one(string $id): self
+    {
+        return self::delegateTo(OneResolver::byId($id));
+    }
+
+    /**
+     * The AgentStackRecord of the id, or none.
+     *
+     * @return AgentStackRecordResolver<Option<AgentStackRecord>>
+     */
+    public static function option(string $id): self
+    {
+        return self::delegateTo(OptionResolver::byId($id));
+    }
+
+    /**
+     * Every AgentStackRecord of the ids, in key order; a missing one is refused by name.
+     *
+     * @return AgentStackRecordResolver<Collection<int, AgentStackRecord>>
+     */
+    public static function collection(string ...$ids): self
+    {
+        return self::delegateTo(CollectionResolver::byId(...$ids));
     }
 
     /**
