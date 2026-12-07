@@ -118,13 +118,13 @@ class AccessServiceProvider extends ServiceProvider
             return false;
         }
 
-        if ($this->app->make(EngineAccess::class)->isGranted() || $authority->get()->isUnrestricted()) {
+        if ($this->app->make(EngineAccess::class)->isGranted() || $authority->get()->isOwner()) {
             return true;
         }
 
         $this->app->make(PolicyCatalogue::class)->assertGrantable($policy, $access);
 
-        if (! $authority->get()->holds($policy, $access, $this->app->make(GrantRegistry::class))) {
+        if (! $this->holdsGrant($authority->get(), $policy, $access)) {
             return false;
         }
 
@@ -133,6 +133,17 @@ class AccessServiceProvider extends ServiceProvider
         }
 
         return true;
+    }
+
+    /**
+     * Whether the authority holds the pair: an unrestricted profile holds every pair, and still meets a policy's record
+     * rule after.
+     *
+     * @param  class-string<Policy>  $policy
+     */
+    private function holdsGrant(AuthoritySource $authority, string $policy, AccessType $access): bool
+    {
+        return $authority->isUnrestricted() || $authority->holds($policy, $access, $this->app->make(GrantRegistry::class));
     }
 
     /**

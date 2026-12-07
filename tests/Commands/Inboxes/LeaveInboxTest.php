@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Inboxes;
 
+use App\Access\Exceptions\ActorNotAllowed;
 use App\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
-use App\Messages\Exceptions\InboxUnavailable;
 use App\Resolvers\Inboxes\InboxResolver;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -28,7 +28,7 @@ final class LeaveInboxTest extends TestCase
     {
         parent::setUp();
 
-        $this->journal->owner()->user('Sam')->admitInboxMember('Sam')->user('Kim')->admitInboxMember('Kim');
+        $this->journal->owner()->user('Sam')->admitInboxMember('Sam');
         $members = [$this->journal->actorCalled('Owner'), $this->journal->actorCalled('Sam')];
         $this->inboxId = $this->journal->run(new OpenInboxCommand($members, 'Design'))->get()->id;
     }
@@ -42,11 +42,13 @@ final class LeaveInboxTest extends TestCase
         $this->assertTrue($inbox->hasActiveMember($this->journal->actorCalled('Owner')));
     }
 
-    public function test_an_actor_that_is_no_member_is_refused(): void
+    public function test_an_agent_that_is_no_member_is_refused(): void
     {
+        $this->journal->agent('Kim');
+
         $this->assertThrows(
             fn () => $this->journal->runAs('Kim', new LeaveInboxCommand($this->inboxId)),
-            InboxUnavailable::class,
+            ActorNotAllowed::class,
         );
     }
 }

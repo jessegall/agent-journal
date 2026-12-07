@@ -137,7 +137,7 @@ final readonly class ChatWindowReader
     public function entriesAround(string $inboxId, string $anchorId): ChatItemsPageData
     {
         $chat = ChatResolver::one($inboxId)->resolve();
-        $anchor = $chat->getEntryWithSource($anchorId);
+        $anchor = $chat->entryWithSource($anchorId);
         $half = intdiv(ChatMessage::PAGE_SIZE, 2);
         $before = $chat->entriesBefore($anchor, $half + 1);
         $after = $chat->entriesAfter($anchor, $half + 1);

@@ -44,7 +44,7 @@ final readonly class RecordReplyDeliveryHandler implements CommandHandler
         $found = $message->handlingBy($command->reader);
         $undelivered = $found->filter(static fn (MessageHandling $handling) => $handling->delivered_at === null);
 
-        if ($undelivered->isEmpty() || ! $message->isAwaitingAnswerFrom($command->reader)) {
+        if ($undelivered->isEmpty() || ! $message->isAwaitingReplyFrom($command->reader)) {
             return;
         }
 

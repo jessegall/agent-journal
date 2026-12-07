@@ -20,7 +20,7 @@ trait HoldsMessages
     /**
      * The message of this number; refused when the inbox has none.
      */
-    public function getMessageNumbered(int $number): Message
+    public function messageNumbered(int $number): Message
     {
         return $this->messages()->withNumber($number)->firstOrFail();
     }

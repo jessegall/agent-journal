@@ -413,7 +413,7 @@ final class Message extends JournalModel implements AuthoredModel
     /**
      * Whether the reader holds a grant on this message and has not answered it yet.
      */
-    public function isAwaitingAnswerFrom(MessageParticipant $reader): bool
+    public function isAwaitingReplyFrom(MessageParticipant $reader): bool
     {
         return $this->newQuery()->whereKey($this->getKey())->grantedUnansweredBy($reader)->exists();
     }

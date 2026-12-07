@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\RetireAgent;
 
-use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\ActorReference;
-use App\Agents\Enums\AccessType;
-use App\Agents\Exceptions\AgentRetirementRefused;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Assignments\Contracts\AssignmentStorage;
@@ -30,7 +27,6 @@ use App\Support\Resolver\Scopes\AgentScope;
 use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
 use Generator;
-use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Support\Collection;
 
 // ----------[ Scopes ]----------
@@ -63,7 +59,6 @@ final readonly class RetireAgentHandler implements CommandHandler
 
         // ----------[ Dependencies ]----------
 
-        private Gate $gate,
         private AssignmentStorage $store,
 
     ) {}
@@ -77,7 +72,7 @@ final readonly class RetireAgentHandler implements CommandHandler
         $target = $this->agent->resolve();
         $caller = $command->actor();
 
-        if (! $this->retireIfActive($target, $caller)) {
+        if (! $this->retireIfActive($target)) {
             return new AssignmentResult([], []);
         }
 
@@ -95,20 +90,6 @@ final readonly class RetireAgentHandler implements CommandHandler
     }
 
     /**
-     * Nobody retires itself, whatever its grants; retiring another agent needs the grant, before anything ends.
-     */
-    private function assertRetirable(ActorReference $caller, Agent $target): void
-    {
-        if ($caller->isSameAs(ActorReference::of($target))) {
-            throw AgentRetirementRefused::forCaller($caller, $target->id);
-        }
-
-        if ($this->gate->denies(AccessType::Delete->ability(), Agent::class)) {
-            throw ActorNotAllowed::to(AccessType::Delete, 'agent');
-        }
-    }
-
-    /**
      * Each active session leaves as a stopped one does: its pending switch goes, then its departure is requested.
      */
     private function endSessions(): void
@@ -119,10 +100,8 @@ final readonly class RetireAgentHandler implements CommandHandler
         }
     }
 
-    private function retireIfActive(Agent $target, ActorReference $caller): bool
+    private function retireIfActive(Agent $target): bool
     {
-        $this->assertRetirable($caller, $target);
-
         if ($target->isRetired()) {
             return false;
         }

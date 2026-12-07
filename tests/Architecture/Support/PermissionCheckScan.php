@@ -203,7 +203,7 @@ final readonly class PermissionCheckScan implements FileScan
             return false;
         }
 
-        if (self::asksGate($call) && ! str_ends_with($class, 'Handler')) {
+        if (self::isGateCall($call) && ! str_ends_with($class, 'Handler')) {
             return false;
         }
 
@@ -222,7 +222,7 @@ final readonly class PermissionCheckScan implements FileScan
      *
      * @param  MethodCall|NullsafeMethodCall|StaticCall  $call
      */
-    private static function asksGate(Expr $call): bool
+    private static function isGateCall(Expr $call): bool
     {
         if ($call instanceof StaticCall) {
             return $call->class instanceof Name && $call->class->getLast() === 'Gate';
