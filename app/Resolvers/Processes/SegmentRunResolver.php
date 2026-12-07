@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Processes;
 
-use App\Processes\Models\ProcessRun;
 use App\Processes\Models\SegmentRun;
 use App\Shell\Models\EvidencePermit;
 use App\Shell\Models\ShellRequest;
@@ -27,7 +26,6 @@ use PhpOption\Option;
  * @method SegmentRunResolver option(string $id)
  * @method SegmentRunResolver collection(string ...$ids)
  * @method SegmentRunResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection endedUnassessedFor(ProcessRun $run, int $limit)
  * @method SegmentRunResolver operationFor(string $runId)
  * @method ScopedRecordSelection forRunAtMost(string $runId, int $limit)
  * @method SegmentRunResolver sampledEndCodesFor(ShellRequest $request)
@@ -43,16 +41,6 @@ class SegmentRunResolver extends ModelResolver
     public static function modelClass(): string
     {
         return SegmentRun::class;
-    }
-
-    /**
-     * The run's ended segments whose output nobody assessed yet, at most the limit.
-     *
-     * @return ScopedRecordSelection<SegmentRun>
-     */
-    protected static function scopeEndedUnassessedFor(ProcessRun $run, int $limit): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->endedUnassessedOf($run)->limit($limit));
     }
 
     /**

@@ -86,6 +86,11 @@ final class SegmentRun extends JournalModel implements RootModel
     public const int CATCH_UP_LIMIT = 100;
 
     /**
+     * The most ended segments of a run one batch of events sends to be assessed.
+     */
+    public const int ASSESSMENT_BATCH = 100;
+
+    /**
      * How far back a catch-up of the live readers looks for written segments.
      */
     public const int CATCH_UP_LOOKBACK_MINUTES = 10;
@@ -498,16 +503,17 @@ final class SegmentRun extends JournalModel implements RootModel
     // ----------[ Scopes ]----------
 
     /**
-     * The ended segments of a run that no reader assessed yet.
+     * A batch of the ended segments of a run that no reader assessed yet.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function endedUnassessedOf(Builder $query, ProcessRun $run): void
+    protected function assessmentBatch(Builder $query, string $runId): void
     {
-        $query->where('process_run_id', $run->id)
+        $query->where('process_run_id', $runId)
             ->where('lifecycle', LifecycleStatus::Ended->value)
-            ->whereDoesntHave('assessments');
+            ->whereDoesntHave('assessments')
+            ->limit(self::ASSESSMENT_BATCH);
     }
 
     /**

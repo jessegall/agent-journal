@@ -12,25 +12,40 @@ use App\Processes\Data\RunEventBatch;
 use App\Processes\Enums\RunEventType;
 use App\Processes\Execution\RunEventSink;
 use App\Processes\Models\ProcessRun;
+use App\Processes\Models\SegmentRun;
 use App\Processes\RunUpdateSender;
 use App\Processes\Support\Reads\Contracts\OutputRecorder;
 use App\Resolvers\Processes\ProcessRunResolver;
 use App\Resolvers\Processes\SegmentRunResolver;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Generator;
+use Illuminate\Support\Collection;
 
 #[Atomic]
+// ----------[ Scopes ]----------
+
+#[Scoped(ProcessRun::class, [new PredicateScope('acrossActors'), new PredicateScope('acrossProjects')])]
+#[Scoped(SegmentRun::class, new PredicateScope('assessmentBatch', new Bind('processRunId')))]
+
 final readonly class RecordRunEventsHandler implements CommandHandler
 {
+    /**
+     * @param  ProcessRunResolver<ProcessRun>  $run
+     * @param  SegmentRunResolver<Collection<int, SegmentRun>>  $endedSegments
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
+        #[Bind('processRunId'), Lock]
         private ProcessRunResolver $run,
 
-        #[Resolver]
-        private SegmentRunResolver $segment,
+        #[Resolve(Resolve::COLLECTION)]
+        private SegmentRunResolver $endedSegments,
 
         // ----------[ Dependencies ]----------
 
@@ -44,7 +59,7 @@ final readonly class RecordRunEventsHandler implements CommandHandler
      */
     public function handle(RecordRunEventsCommand $command): Generator
     {
-        $processRun = $this->run->forAnyoneWithId($command->processRunId)->one()->resolve();
+        $processRun = $this->run->resolve();
         $events = new RunEventSink($processRun, $this->recorder);
         $batch = RunEventBatch::from(json_decode($command->events, true, flags: JSON_THROW_ON_ERROR))->events;
 
@@ -58,7 +73,7 @@ final readonly class RecordRunEventsHandler implements CommandHandler
             $event->applyTo($events->at($event->sequence));
         }
 
-        foreach ($this->segment->endedUnassessedFor($processRun, 100)->many()->resolve() as $ended) {
+        foreach ($this->endedSegments->resolve() as $ended) {
             yield new AssessSegmentOutputCommand($ended->id);
         }
 
