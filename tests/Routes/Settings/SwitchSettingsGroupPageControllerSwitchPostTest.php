@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Settings;
 
-use App\Settings\Commands\DisableSettingGroup\DisableSettingGroupCommand;
-use App\Settings\Commands\EnableSettingGroup\EnableSettingGroupCommand;
+use App\Settings\Commands\SwitchSettingGroup\SwitchSettingGroupCommand;
 use App\Settings\Data\SettingsChange;
 use App\Settings\Dtos\GroupReference;
 use App\Settings\Enums\SettingsOutcome;
@@ -26,8 +25,8 @@ final class SwitchSettingsGroupPageControllerSwitchPostTest extends GuardedRoute
         $journal->owner();
 
         return RouteCall::recorded('settings-switch', [])
-            ->reply(EnableSettingGroupCommand::class, new SettingsChange('Core', 1, SettingsOutcome::Changed))
-            ->expects(EnableSettingGroupCommand::class, [
+            ->reply(SwitchSettingGroupCommand::class, new SettingsChange('Core', 1, SettingsOutcome::Changed))
+            ->expects(SwitchSettingGroupCommand::class, [
                 'group' => new GroupReference('Core', 'domain_reminders'),
                 'expectedRevision' => 0,
             ]);
@@ -42,8 +41,8 @@ final class SwitchSettingsGroupPageControllerSwitchPostTest extends GuardedRoute
                 'revision' => 0,
                 'enabled' => '0',
             ])
-            ->reply(DisableSettingGroupCommand::class, new SettingsChange('Core', 1, SettingsOutcome::Changed))
-            ->expects(DisableSettingGroupCommand::class, [
+            ->reply(SwitchSettingGroupCommand::class, new SettingsChange('Core', 1, SettingsOutcome::Changed))
+            ->expects(SwitchSettingGroupCommand::class, [
                 'group' => new GroupReference('Core', 'domain_reminders'),
                 'expectedRevision' => 0,
             ]);

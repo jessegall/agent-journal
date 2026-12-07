@@ -15,6 +15,7 @@ use App\Settings\Declarations\IntegerSetting;
 use App\Settings\Declarations\StringSetting;
 use App\Settings\Declarations\ToggleGroup;
 use App\Settings\Dtos\Decimal;
+use App\Settings\Enums\GroupSwitch;
 use PHPUnit\Framework\Assert;
 use Tests\Support\Seeding\Exceptions\FixtureRefused;
 
@@ -54,7 +55,7 @@ trait ArrangesSettings
     {
         $commands = $this->app->make(SettingCommandFactory::class);
         $revision = $this->settingsRevision($owner);
-        $this->run($commands->disable($group, $revision));
+        $this->run($commands->switchGroup($group, GroupSwitch::Off, $revision));
 
         return $this;
     }

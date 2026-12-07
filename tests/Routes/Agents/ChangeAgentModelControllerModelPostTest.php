@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Agents;
 
-use App\Agents\Commands\ChangeAgentModel\ChangeAgentModelCommand;
+use App\Agents\Commands\ChangeAgentRunSettings\ChangeAgentRunSettingsCommand;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -25,7 +25,7 @@ final class ChangeAgentModelControllerModelPostTest extends GuardedRouteEntryTes
         return RouteCall::as(Caller::User)
             ->parameters(['agent' => $agent->id])
             ->payload(['sessionId' => $sessionId, 'model' => 'opus'])
-            ->expects(ChangeAgentModelCommand::class, [
+            ->expects(ChangeAgentRunSettingsCommand::class, [
                 'agentId' => $agent->id,
                 'sessionId' => $sessionId,
                 'model' => 'opus',

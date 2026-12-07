@@ -1,0 +1,220 @@
+<?php
+
+declare(strict_types=1);
+
+use PhpParser\Node;
+use PhpParser\Node\Arg;
+use PhpParser\Node\Expr\ClassConstFetch;
+use PhpParser\Node\Expr\New_;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
+use PhpParser\Node\NullableType;
+use PhpParser\Node\Param;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Namespace_;
+use PhpParser\Node\Stmt\Property;
+use PhpParser\Node\UnionType;
+use PhpParser\Node\UseItem;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\ParsedFile;
+use Tools\Refactoring\RefactoringTool;
+use Tools\Refactoring\SourceEdit;
+
+/**
+ * Moves every caller of the commands a merge retires onto the command that replaces them: `new Old(a, b)` becomes
+ * `new New(...)` through the line's argument template, `Old::class` names the new command, and the imports follow.
+ * Any other use of an old command, and its own folder and tests, are listed for a hand fix.
+ *
+ *   php tools/refactoring/merge-commands.php --list=<file> [--apply] <file or folder>...
+ *
+ * A list line reads `Old\Command | New\Command | {0}, Switch::On, {1} | Extra\Import, ...`: {n} is the old call's
+ * n-th argument as written.
+ */
+
+require __DIR__.'/../../vendor/autoload.php';
+
+final class CommandMergeFixer extends RefactoringTool
+{
+    /**
+     * @param  array<string, array{replacement: string, template: string, imports: list<string>}>  $merges
+     */
+    public function __construct(private readonly array $merges) {}
+
+    /**
+     * The merges of the list file, by the old command's full name.
+     *
+     * @return array<string, array{replacement: string, template: string, imports: list<string>}>
+     */
+    public static function mergesIn(string $listFile): array
+    {
+        $merges = [];
+
+        foreach (file($listFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
+            $parts = array_map(trim(...), explode('|', $line));
+            $imports = array_values(array_filter(array_map(trim(...), explode(',', $parts[3] ?? ''))));
+            $merges[$parts[0]] = ['replacement' => $parts[1], 'template' => $parts[2], 'imports' => $imports];
+        }
+
+        return $merges;
+    }
+
+    protected function editsOf(ParsedFile $file): array
+    {
+        if ($this->isRetiredCommandFile($file)) {
+            $this->leaveForHand($file, 'belongs to a retired command: remove it');
+
+            return [];
+        }
+
+        $edits = [];
+        $replaced = [];
+        $usedMerges = [];
+
+        foreach (new NodeFinder()->find($file->statements, $this->isRetiredName(...)) as $name) {
+            $merge = $this->merges[$name->toString()];
+            $use = $this->useOf($name);
+            $isMoved = in_array($use, $replaced, true);
+            $edit = $isMoved ? null : $this->callerEdit($file, $use, $merge);
+
+            if ($edit === null && ! $isMoved) {
+                $this->leaveForHand($file, "uses {$name->toString()} on line {$name->getStartLine()}");
+
+                continue;
+            }
+
+            if ($edit !== null) {
+                $edits[] = $edit;
+                $replaced[] = $use;
+            }
+
+            $usedMerges[$name->toString()] = $merge;
+        }
+
+        $imports = [];
+
+        foreach ($usedMerges as $retired => $merge) {
+            $edits = [...$edits, ...$this->unusedImportEdits($file, $retired, $replaced)];
+            $imports = [...$imports, $merge['replacement'], ...$merge['imports']];
+        }
+
+        foreach (array_unique($imports) as $class) {
+            $edits = [...$edits, ...$this->importEdits($file, $class)];
+        }
+
+        return $edits;
+    }
+
+    /**
+     * Whether the file is one of a retired command's own: it shares the command's namespace.
+     */
+    private function isRetiredCommandFile(ParsedFile $file): bool
+    {
+        $namespace = new NodeFinder()->findFirstInstanceOf($file->statements, Namespace_::class);
+        $fileNamespace = $namespace?->name?->toString();
+
+        foreach (array_keys($this->merges) as $retired) {
+            if (substr($retired, 0, (int) strrpos($retired, '\\')) === $fileNamespace) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function isRetiredName(Node $node): bool
+    {
+        return $node instanceof Name
+            && ! $node->getAttribute('parent') instanceof UseItem
+            && isset($this->merges[$node->toString()]);
+    }
+
+    /**
+     * The node a use of the name changes as a whole: a union type, the name itself where it is a type, or its parent.
+     */
+    private function useOf(Name $name): Node
+    {
+        $parent = $name->getAttribute('parent');
+        $isType = $parent instanceof ClassMethod
+            || $parent instanceof Param
+            || $parent instanceof Property
+            || $parent instanceof NullableType;
+
+        if ($parent instanceof UnionType) {
+            return $parent;
+        }
+
+        return $isType ? $name : $parent;
+    }
+
+    /**
+     * The edit that moves one use of a retired command onto its replacement, none for a use the script cannot move.
+     *
+     * @param  array{replacement: string, template: string, imports: list<string>}  $merge
+     */
+    private function callerEdit(ParsedFile $file, Node $use, array $merge): SourceEdit|null
+    {
+        $shortName = self::shortName($merge['replacement']);
+
+        if ($use instanceof UnionType) {
+            return $this->unionEdit($file, $use);
+        }
+
+        if ($use instanceof Name) {
+            return SourceEdit::replacing($use, $shortName);
+        }
+
+        if ($use instanceof ClassConstFetch && $use->name instanceof Identifier && $use->name->toString() === 'class') {
+            return SourceEdit::replacing($use, "{$shortName}::class");
+        }
+
+        if (! $use instanceof New_ || ! $this->hasPlainArguments($use)) {
+            return null;
+        }
+
+        $arguments = array_map(fn (Arg $argument) => $this->codeOf($file, $argument), $use->getArgs());
+        $placeholders = array_map(static fn (int $index) => '{'.$index.'}', array_keys($arguments));
+        $mapped = str_replace($placeholders, $arguments, $merge['template']);
+
+        return SourceEdit::replacing($use, "new {$shortName}({$mapped})");
+    }
+
+    /**
+     * The union with each retired command written as its replacement, each type once.
+     */
+    private function unionEdit(ParsedFile $file, UnionType $union): SourceEdit
+    {
+        $types = array_map(fn (Node $type) => $type instanceof Name && isset($this->merges[$type->toString()])
+            ? self::shortName($this->merges[$type->toString()]['replacement'])
+            : $this->codeOf($file, $type), $union->types);
+
+        return SourceEdit::replacing($union, implode('|', array_values(array_unique($types))));
+    }
+
+    private static function shortName(string $class): string
+    {
+        return substr($class, (int) strrpos($class, '\\') + 1);
+    }
+
+    private function hasPlainArguments(New_ $call): bool
+    {
+        foreach ($call->args as $argument) {
+            if (! $argument instanceof Arg || $argument->name !== null || $argument->unpack) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function codeOf(ParsedFile $file, Node $node): string
+    {
+        $length = $node->getEndFilePos() - $node->getStartFilePos() + 1;
+
+        return substr($file->code, $node->getStartFilePos(), $length);
+    }
+}
+
+$listOption = array_values(array_filter($argv, static fn (string $argument) => str_starts_with($argument, '--list=')));
+$listFile = substr($listOption[0] ?? throw new InvalidArgumentException('Name the merges with --list=<file>.'), 7);
+
+exit(new CommandMergeFixer(CommandMergeFixer::mergesIn($listFile))->run($argv));

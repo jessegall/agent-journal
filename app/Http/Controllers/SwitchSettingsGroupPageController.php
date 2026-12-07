@@ -8,9 +8,9 @@ use App\Bus\Attributes\DispatchesCommand;
 use App\Bus\Contracts\CommandBus;
 use App\Http\Requests\Settings\SwitchSettingsGroupRequest;
 use App\Http\Responses\PageActionResponder;
-use App\Settings\Commands\DisableSettingGroup\DisableSettingGroupCommand;
-use App\Settings\Commands\EnableSettingGroup\EnableSettingGroupCommand;
+use App\Settings\Commands\SwitchSettingGroup\SwitchSettingGroupCommand;
 use App\Settings\Dtos\GroupReference;
+use App\Settings\Enums\GroupSwitch;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -19,8 +19,7 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class SwitchSettingsGroupPageController
 {
-    #[DispatchesCommand(EnableSettingGroupCommand::class)]
-    #[DispatchesCommand(DisableSettingGroupCommand::class)]
+    #[DispatchesCommand(SwitchSettingGroupCommand::class)]
     public function __invoke(
         SwitchSettingsGroupRequest $request,
         CommandBus $commands,
@@ -29,22 +28,10 @@ final readonly class SwitchSettingsGroupPageController
         $group = GroupReference::read($request->owner(), $request->group());
         $revision = $request->expectedRevision();
 
-        $commands->run(
-            $this->switchCommand($request, $group, $revision),
-        );
+        $switch = $request->isOn() ? GroupSwitch::On : GroupSwitch::Off;
+
+        $commands->run(new SwitchSettingGroupCommand($group, $switch, $revision));
 
         return $responses->back();
-    }
-
-    private function switchCommand(
-        SwitchSettingsGroupRequest $request,
-        GroupReference $group,
-        int $revision,
-    ): DisableSettingGroupCommand|EnableSettingGroupCommand {
-        if ($request->isOn()) {
-            return new EnableSettingGroupCommand($group, $revision);
-        }
-
-        return new DisableSettingGroupCommand($group, $revision);
     }
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Agents;
 
-use App\Agents\Commands\ChangeAgentEffort\ChangeAgentEffortCommand;
+use App\Agents\Commands\ChangeAgentRunSettings\ChangeAgentRunSettingsCommand;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -34,11 +34,12 @@ final class ChangeAgentEffortRequest extends FormRequest
         ];
     }
 
-    public function command(string $agentId): ChangeAgentEffortCommand
+    public function command(string $agentId): ChangeAgentRunSettingsCommand
     {
-        return new ChangeAgentEffortCommand(
+        return new ChangeAgentRunSettingsCommand(
             $agentId,
             $this->string('sessionId')->lower()->toString(),
+            null,
             $this->string('effort')->toString(),
         );
     }

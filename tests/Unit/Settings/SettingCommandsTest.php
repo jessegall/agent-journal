@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Tests\Unit\Settings;
 
 use App\Domains\DomainRegistry;
-use App\Settings\Commands\DisableSettingGroup\DisableSettingGroupCommand;
-use App\Settings\Commands\EnableSettingGroup\EnableSettingGroupCommand;
 use App\Settings\Commands\ResetSetting\ResetSettingCommand;
 use App\Settings\Commands\SetBooleanSetting\SetBooleanSettingCommand;
 use App\Settings\Commands\SetDecimalSetting\SetDecimalSettingCommand;
@@ -14,12 +12,14 @@ use App\Settings\Commands\SetIntegerChoice\SetIntegerChoiceCommand;
 use App\Settings\Commands\SetIntegerSetting\SetIntegerSettingCommand;
 use App\Settings\Commands\SetStringChoice\SetStringChoiceCommand;
 use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
+use App\Settings\Commands\SwitchSettingGroup\SwitchSettingGroupCommand;
 use App\Settings\Contracts\SettingCommandFactory as SettingCommandsContract;
 use App\Settings\CoreSettingCatalogue;
 use App\Settings\Declarations\IntegerSetting;
 use App\Settings\Dtos\Decimal;
 use App\Settings\Dtos\GroupReference;
 use App\Settings\Dtos\SettingReference;
+use App\Settings\Enums\GroupSwitch;
 use App\Settings\Exceptions\SettingHandleUnknown;
 use App\Settings\Setting\SettingCommandFactory;
 use App\Support\Reflection\CatalogueReflectorFactory;
@@ -80,12 +80,12 @@ final class SettingCommandsTest extends TestCase
             $this->commands->reset($reviews->retryLimit, 5),
         );
         $this->assertEquals(
-            new EnableSettingGroupCommand(new GroupReference('Reviews', 'review'), 5),
-            $this->commands->enable($reviews->review, 5),
+            new SwitchSettingGroupCommand(new GroupReference('Reviews', 'review'), GroupSwitch::On, 5),
+            $this->commands->switchGroup($reviews->review, GroupSwitch::On, 5),
         );
         $this->assertEquals(
-            new DisableSettingGroupCommand(new GroupReference('Reviews', 'review'), 5),
-            $this->commands->disable($reviews->review, 5),
+            new SwitchSettingGroupCommand(new GroupReference('Reviews', 'review'), GroupSwitch::Off, 5),
+            $this->commands->switchGroup($reviews->review, GroupSwitch::Off, 5),
         );
     }
 
