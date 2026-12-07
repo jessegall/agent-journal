@@ -29,8 +29,10 @@ final readonly class RecordEvidenceReadsHandler implements CommandHandler
         $reader = $command->actor();
         $run = $this->run->resolve();
 
-        EvidenceRead::createMany($run, $reader, $command->ranges, $command->shownRevision);
+        $ranges = $command->ranges;
 
-        return count($command->ranges);
+        EvidenceRead::createMany($run, $reader, $ranges, $command->shownRevision);
+
+        return count($ranges);
     }
 }

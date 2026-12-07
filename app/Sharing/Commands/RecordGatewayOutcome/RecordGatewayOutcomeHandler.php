@@ -145,8 +145,10 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
         array $shares,
         bool $opens,
     ): void {
+        $operationId = $command->operationId;
+
         if (! $operation->isHeldBy($command->runId, $command->endpointVersion, $command->leaseToken)) {
-            throw GatewayLeaseRefused::forOperation($command->operationId);
+            throw GatewayLeaseRefused::forOperation($operationId);
         }
 
         if ($operation->hasOutcome()) {
@@ -154,10 +156,12 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
         }
 
         if (! $operation->leaseIsLive()) {
-            throw GatewayLeaseRefused::forOperation($command->operationId);
+            throw GatewayLeaseRefused::forOperation($operationId);
         }
 
-        $operation->finish($command->outcome);
+        $outcome = $command->outcome;
+
+        $operation->finish($outcome);
 
         if (! $opens) {
             $endpoint->moveTo(GatewayEndpointStatus::Closed);
@@ -165,7 +169,7 @@ final readonly class RecordGatewayOutcomeHandler extends SharingCommandHandler
             return;
         }
 
-        if ($command->outcome === GatewayOutcome::Succeeded) {
+        if ($outcome === GatewayOutcome::Succeeded) {
             self::opened($endpoint, $configuration, $shares);
 
             return;

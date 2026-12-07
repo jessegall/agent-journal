@@ -61,12 +61,16 @@ final readonly class RecordRunChunkHandler implements CommandHandler
     {
         $bytes = base64_decode($command->bytes, true);
 
+        $id = $run->id;
+
         if ($bytes === false) {
-            throw ChunkRefused::malformed($run->id);
+            throw ChunkRefused::malformed($id);
         }
 
-        if ($command->offset > $stored) {
-            throw ChunkRefused::gap($run->id, $command->offset, $stored);
+        $offset = $command->offset;
+
+        if ($offset > $stored) {
+            throw ChunkRefused::gap($id, $offset, $stored);
         }
 
         return $bytes;

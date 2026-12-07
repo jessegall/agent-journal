@@ -33,8 +33,10 @@ final readonly class CancelPlanHandler extends PlanCommandHandler
         $plan = $this->plan->resolve();
         $plan->assertEditableAtRevision($command->expectedRevision);
 
-        if ($command->expectedState !== null) {
-            $plan->assertAtState($command->expectedState);
+        $expectedState = $command->expectedState;
+
+        if ($expectedState !== null) {
+            $plan->assertAtState($expectedState);
         }
 
         $plan->cancel($command->reason, $command->actor());

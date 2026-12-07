@@ -42,7 +42,9 @@ final readonly class SettleDocumentHandler extends DocumentCommandHandler
     public function handle(SettleDocumentCommand $command): void
     {
         $document = $this->document->resolve();
-        $this->assertDocumentRevision($document, $command->expectedRevision);
+        $expectedRevision = $command->expectedRevision;
+
+        $this->assertDocumentRevision($document, $expectedRevision);
 
         if ($document->isBeingEdited()) {
             throw SettlementRefused::beingEdited($document->number);
@@ -50,6 +52,6 @@ final readonly class SettleDocumentHandler extends DocumentCommandHandler
 
         $this->changes->requireChangeOf($document);
 
-        $this->settling->settle($document, $command->actor(), $command->reason, $command->expectedRevision);
+        $this->settling->settle($document, $command->actor(), $command->reason, $expectedRevision);
     }
 }

@@ -87,10 +87,12 @@ final readonly class SubmitCommentHandler extends CommentCommandHandler
      */
     private function commentable(SubmitCommentCommand $command): Model&Commentable
     {
-        $target = $this->records->requireReadable($command->target);
+        $identity = $command->target;
+
+        $target = $this->records->requireReadable($identity);
 
         if (! $target instanceof Commentable) {
-            throw TargetNotCommentable::for($command->target->type);
+            throw TargetNotCommentable::for($identity->type);
         }
 
         return $target;

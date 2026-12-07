@@ -56,10 +56,12 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
         $sample = $command->sample;
         $request = $this->request->resolve();
 
-        $permit = yield from Child::result(new ApproveSampleCommand($request->id, 1, $request->source_digest));
-        $runId = yield from Child::result(new StartSampleCommand($request->id, $permit, "shipped-{$reader->tool}-{$sample->file}"));
+        $id = $request->id;
+
+        $permit = yield from Child::result(new ApproveSampleCommand($id, 1, $request->source_digest));
+        $runId = yield from Child::result(new StartSampleCommand($id, $permit, "shipped-{$reader->tool}-{$sample->file}"));
         yield $this->recordOutput($runId, $command);
-        yield new SettleSampleCommand($request->id);
+        yield new SettleSampleCommand($id);
 
         return $runId;
     }
@@ -77,10 +79,12 @@ final readonly class RecordShippedSampleHandler implements CommandHandler
         $segment->finishDraining();
         $this->recorder->finish($segment, $sample->end());
 
-        $whole = EvidenceRange::whole($segment->id, EvidenceSource::of(OutputStream::Stdout), $bytes);
+        $id = $segment->id;
+
+        $whole = EvidenceRange::whole($id, EvidenceSource::of(OutputStream::Stdout), $bytes);
 
         $ranges = [
-            EvidenceRange::message($segment->id),
+            EvidenceRange::message($id),
             $whole,
         ];
 

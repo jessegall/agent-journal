@@ -58,13 +58,15 @@ final readonly class ChangeAgentModelHandler implements CommandHandler
     {
         $session = $this->sessionFor($command);
 
-        $this->assertModelOffered($session, $command->model);
+        $model = $command->model;
 
-        if ($session->model === $command->model) {
+        $this->assertModelOffered($session, $model);
+
+        if ($session->model === $model) {
             return;
         }
 
-        $session->changeRunSettings($command->model, $session->effort);
+        $session->changeRunSettings($model, $session->effort);
 
         yield new RestartAgentCommand($session->agent_id, [RestartSetting::Model]);
     }

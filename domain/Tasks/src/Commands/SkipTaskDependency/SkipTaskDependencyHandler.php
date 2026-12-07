@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\SkipTaskDependency;
 
+use App\Actors\ActorReference;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Enums\TaskDependencyChange;
 use Domain\Tasks\Exceptions\TaskDependencyRefused;
@@ -23,16 +24,25 @@ final readonly class SkipTaskDependencyHandler extends TaskCommandHandler
      */
     public function handle(SkipTaskDependencyCommand $command): void
     {
-        [$dependent, $prerequisite] = $this->lock->lock($command->dependentTaskId, $command->prerequisiteTaskId);
+        $prerequisiteTaskId = $command->prerequisiteTaskId;
+
+        [$dependent, $prerequisite] = $this->lock->lock($command->dependentTaskId, $prerequisiteTaskId);
 
         if ($dependent->status->hasEnded()) {
             throw TaskDependencyRefused::dependentEnded($dependent->number, $dependent->status->value);
         }
 
-        $wait = $this->unskippedWait($dependent, $command->prerequisiteTaskId, Option::fromValue($prerequisite));
+        $wait = $this->unskippedWait($dependent, $prerequisiteTaskId, Option::fromValue($prerequisite));
         $actor = $command->actor();
-        $wait->skipWait($actor, $command->reason);
-        $wait->createTaskDependencyHistory(TaskDependencyChange::Skipped, $actor, $command->reason, null);
+        $reason = $command->reason;
+
+        $this->recordSkip($wait, $actor, $reason);
+    }
+
+    private function recordSkip(TaskDependency $wait, ActorReference $actor, string $reason): void
+    {
+        $wait->skipWait($actor, $reason);
+        $wait->createTaskDependencyHistory(TaskDependencyChange::Skipped, $actor, $reason, null);
     }
 
     /**
@@ -58,10 +68,12 @@ final readonly class SkipTaskDependencyHandler extends TaskCommandHandler
      */
     private function refusal(Option $wait, Task $dependent, Option $prerequisite): TaskDependencyRefused
     {
+        $number = $dependent->number;
+
         if ($wait->isEmpty()) {
-            return TaskDependencyRefused::noWait($dependent->number, $prerequisite);
+            return TaskDependencyRefused::noWait($number, $prerequisite);
         }
 
-        return TaskDependencyRefused::alreadySkipped($dependent->number, $prerequisite);
+        return TaskDependencyRefused::alreadySkipped($number, $prerequisite);
     }
 }

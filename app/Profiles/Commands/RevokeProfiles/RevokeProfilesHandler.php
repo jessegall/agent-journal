@@ -32,7 +32,9 @@ final readonly class RevokeProfilesHandler implements CommandHandler
 
     public function handle(RevokeProfilesCommand $command): int
     {
-        foreach ($command->keys as $key) {
+        $keys = $command->keys;
+
+        foreach ($keys as $key) {
             $profile = $this->profile->withScope(new ProfileKeyScope($key))->locked()->one()->resolve();
             $profile->assertHasRevision();
             $revision = $profile->currentRevision;
@@ -40,6 +42,6 @@ final readonly class RevokeProfilesHandler implements CommandHandler
             ProfileRevisionRetirement::create($profile->key, $revision, $this->clock->now());
         }
 
-        return count($command->keys);
+        return count($keys);
     }
 }

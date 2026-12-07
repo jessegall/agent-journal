@@ -43,8 +43,10 @@ final readonly class JoinInboxHandler implements CommandHandler
     {
         $inbox = $this->inbox->resolve();
 
-        if ($inbox->activeMemberOf($command->actor)->isEmpty()) {
-            $inbox->createInboxMember($command->actor, $this->clock->now());
+        $actor = $command->actor;
+
+        if ($inbox->activeMemberOf($actor)->isEmpty()) {
+            $inbox->createInboxMember($actor, $this->clock->now());
         }
 
         yield new RecordInboxMemberSetCommand($inbox->id);

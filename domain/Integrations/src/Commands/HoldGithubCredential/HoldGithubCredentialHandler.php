@@ -12,6 +12,7 @@ use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Contracts\GithubCredentialClient;
 use Domain\Integrations\Data\HeldCredentialData;
+use Domain\Integrations\Dtos\VerifiedCredential;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resolvers\IntegrationAccountResolver;
@@ -43,16 +44,23 @@ final readonly class HoldGithubCredentialHandler extends IntegrationCommandHandl
     {
         $found = $this->account->resolve();
 
+        $credential = $command->credential;
+
         if ($found->isEmpty()) {
-            return IntegrationAccount::create($command->owner, $command->credential);
+            return IntegrationAccount::create($command->owner, $credential);
         }
 
         $account = $found->get();
 
-        $replaced = HeldCredentialData::ofAccount($account);
-        $account->hold($command->credential);
-        $this->credentials->erase($replaced);
+        $this->replaceCredential($account, $credential);
 
         return $account;
+    }
+
+    private function replaceCredential(IntegrationAccount $account, VerifiedCredential $credential): void
+    {
+        $replaced = HeldCredentialData::ofAccount($account);
+        $account->hold($credential);
+        $this->credentials->erase($replaced);
     }
 }

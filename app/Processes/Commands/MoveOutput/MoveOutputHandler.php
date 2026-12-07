@@ -80,13 +80,18 @@ final readonly class MoveOutputHandler implements CommandHandler
 
     private function assertWaitElapsed(ProcessRun $run): void
     {
+        $id = $run->id;
+
         if (! $run->isTimed()) {
-            throw MoveRefused::foreground($run->id);
+            throw MoveRefused::foreground($id);
         }
 
-        if ($run->started_at === null
-            || $run->started_at->addSeconds($run->foreground_seconds)->isAfter(CarbonImmutable::now())) {
-            throw MoveRefused::beforeDeadline($run->id, $run->foreground_seconds);
+        $foregroundSeconds = $run->foreground_seconds;
+        $startedAt = $run->started_at;
+
+        if ($startedAt === null
+            || $startedAt->addSeconds($foregroundSeconds)->isAfter(CarbonImmutable::now())) {
+            throw MoveRefused::beforeDeadline($id, $foregroundSeconds);
         }
     }
 

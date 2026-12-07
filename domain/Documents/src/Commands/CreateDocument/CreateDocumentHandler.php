@@ -42,13 +42,13 @@ final readonly class CreateDocumentHandler extends DocumentCommandHandler
         $this->publishInitialRevision($document, $command, $actor, $body);
 
         $this->recordProvenance($document);
-        $source = new RecordIdentity($document->getMorphClass(), $document->id);
+        $source = RecordIdentity::of($document);
 
         foreach (RecordIdentity::distinctInOrder($command->relatedRecords) as $target) {
             yield new LinkRecordsCommand($source, $target);
         }
 
-        return new CreatedRecord($document->id, $document->number, 'doc');
+        return new CreatedRecord($source->id, $document->number, 'doc');
     }
 
     private function publishInitialRevision(

@@ -32,12 +32,14 @@ final readonly class ReplaceSessionTokenHandler implements CommandHandler
         $session = $this->session->resolve();
         $credential = $session->sessionToken;
 
+        $digest = $command->digest;
+
         if ($credential === null) {
-            $session->issueSessionToken($command->digest);
+            $session->issueSessionToken($digest);
 
             return;
         }
 
-        $credential->rotateTo($command->digest);
+        $credential->rotateTo($digest);
     }
 }

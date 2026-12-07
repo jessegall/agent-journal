@@ -85,8 +85,10 @@ final readonly class ConfigureShareGatewayHandler extends SharingCommandHandler
 
     private function assertConfigurable(ConfigureShareGatewayCommand $command): void
     {
-        if (! $this->gateways->has($command->gatewayKey)) {
-            throw UnknownShareGateway::forKey($command->gatewayKey);
+        $gatewayKey = $command->gatewayKey;
+
+        if (! $this->gateways->has($gatewayKey)) {
+            throw UnknownShareGateway::forKey($gatewayKey);
         }
 
         foreach ($command->secretReferences as $reference) {

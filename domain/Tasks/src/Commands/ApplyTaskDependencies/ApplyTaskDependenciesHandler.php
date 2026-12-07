@@ -36,20 +36,17 @@ final readonly class ApplyTaskDependenciesHandler extends TaskCommandHandler
      */
     public function handle(ApplyTaskDependenciesCommand $command): string
     {
-        $locked = $this->lock->lockAll([...$command->taskIds, ...$this->tasksNamed($command)]);
+        $taskIds = $command->taskIds;
+
+        $locked = $this->lock->lockAll([...$taskIds, ...$this->tasksNamed($command)]);
 
         $this->assertGraphVersion($command);
 
         $removed = $this->removalTargets($command, $locked);
 
-        $actor = $command->actor();
-        $batchId = (string) str()->ulid();
+        $this->applyChanges($command, $removed, $locked);
 
-        $this->removeDependencies($removed, $actor, $batchId);
-
-        $this->addDependencies($command, $locked, $actor, $batchId);
-
-        return $this->version->current($command->taskIds);
+        return $this->version->current($taskIds);
     }
 
     /**
@@ -76,8 +73,10 @@ final readonly class ApplyTaskDependenciesHandler extends TaskCommandHandler
      */
     private function removalTargets(ApplyTaskDependenciesCommand $command, array $locked): array
     {
+        $removed = $command->removed;
+
         foreach ([
-            ...$command->removed,
+            ...$removed,
             ...$command->added,
         ] as $pair) {
             $dependent = $locked[$pair->dependentTaskId];
@@ -92,8 +91,22 @@ final readonly class ApplyTaskDependenciesHandler extends TaskCommandHandler
                 $locked[$pair->dependentTaskId],
                 $pair->prerequisiteTaskId,
             ),
-            $command->removed,
+            $removed,
         );
+    }
+
+    /**
+     * @param list<TaskDependency> $removed
+     * @param array<string, Task> $locked
+     */
+    private function applyChanges(ApplyTaskDependenciesCommand $command, array $removed, array $locked): void
+    {
+        $actor = $command->actor();
+        $batchId = (string) str()->ulid();
+
+        $this->removeDependencies($removed, $actor, $batchId);
+
+        $this->addDependencies($command, $locked, $actor, $batchId);
     }
 
     private function assertGraphVersion(ApplyTaskDependenciesCommand $command): void

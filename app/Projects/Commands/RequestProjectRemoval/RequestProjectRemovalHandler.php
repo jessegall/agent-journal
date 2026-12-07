@@ -57,12 +57,14 @@ final readonly class RequestProjectRemovalHandler implements CommandHandler
      */
     public function handle(RequestProjectRemovalCommand $command): void
     {
-        $request = new ProjectRemovalRequested($command->projectId);
+        $projectId = $command->projectId;
+
+        $request = new ProjectRemovalRequested($projectId);
         $expected = $this->sessions->resolve()->pluck('id')->all();
         $this->events->dispatch($request);
 
         if (array_diff($expected, $request->repliedSessionIds()) !== []) {
-            throw ProjectOccupancyUncertain::forProject($command->projectId);
+            throw ProjectOccupancyUncertain::forProject($projectId);
         }
 
         $this->assertNotBlocked($request);

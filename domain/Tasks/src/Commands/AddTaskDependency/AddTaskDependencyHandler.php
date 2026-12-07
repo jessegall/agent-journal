@@ -47,17 +47,32 @@ final readonly class AddTaskDependencyHandler extends TaskCommandHandler
      */
     public function handle(AddTaskDependencyCommand $command): string
     {
-        if ($command->dependentTaskId === $command->prerequisiteTaskId) {
-            throw TaskDependencyRefused::onItself($this->task->resolve()->number);
-        }
+        $dependentTaskId = $command->dependentTaskId;
+        $prerequisiteTaskId = $command->prerequisiteTaskId;
 
-        $this->tasks->requireVisible($command->prerequisiteTaskId);
-        [$dependent, $locked] = $this->lock->lock($command->dependentTaskId, $command->prerequisiteTaskId);
-        $prerequisite = $this->rules->assertCanAdd($dependent, $locked, $command->prerequisiteTaskId);
-        $this->assertCanWait($dependent, $prerequisite);
+        $this->assertDistinctTasks($dependentTaskId, $prerequisiteTaskId);
+
+        $this->tasks->requireVisible($prerequisiteTaskId);
+        [$dependent, $locked] = $this->lock->lock($dependentTaskId, $prerequisiteTaskId);
+        $prerequisite = $this->prerequisiteFor($dependent, $locked, $prerequisiteTaskId);
         $actor = $command->actor();
 
         return $this->recordWait($dependent, $prerequisite, $actor);
+    }
+
+    private function assertDistinctTasks(string $dependentTaskId, string $prerequisiteTaskId): void
+    {
+        if ($dependentTaskId === $prerequisiteTaskId) {
+            throw TaskDependencyRefused::onItself($this->task->resolve()->number);
+        }
+    }
+
+    private function prerequisiteFor(Task $dependent, Task|null $locked, string $prerequisiteTaskId): Task
+    {
+        $prerequisite = $this->rules->assertCanAdd($dependent, $locked, $prerequisiteTaskId);
+        $this->assertCanWait($dependent, $prerequisite);
+
+        return $prerequisite;
     }
 
     private function assertCanWait(Task $dependent, Task $prerequisite): void

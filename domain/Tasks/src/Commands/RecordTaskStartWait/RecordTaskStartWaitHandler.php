@@ -44,14 +44,21 @@ final readonly class RecordTaskStartWaitHandler extends TaskCommandHandler
         $task = $this->lock->lockForStart($task);
         $unmet = $this->waits->waitsOf($task->id)->unmetTaskIds();
 
-        if ($task->status === TaskStatus::Started || $task->status->hasEnded() || $unmet === []) {
+        $status = $task->status;
+
+        if ($status === TaskStatus::Started || $status->hasEnded() || $unmet === []) {
             return;
         }
 
+        $this->endEarlierWaits($task);
+
+        $task->createTaskStartWait($command->actor(), $unmet);
+    }
+
+    private function endEarlierWaits(Task $task): void
+    {
         foreach ($task->openStartWaits()->get() as $older) {
             $older->endWith(TaskStartWaitEnd::Superseded);
         }
-
-        $task->createTaskStartWait($command->actor(), $unmet);
     }
 }

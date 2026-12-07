@@ -41,7 +41,9 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
     public function handle(ReadNumberedOutputCommand $command): Generator
     {
         $run = $this->outputs->runOf($command->number);
-        $tail = OutputTail::ofNoSegment($command->stream);
+        $stream = $command->stream;
+
+        $tail = OutputTail::ofNoSegment($stream);
 
         // A run that ran no segment has no newest node: its read is the explicit empty one, still told to its agent.
         $newest = Option::fromValue($run->newestSegment);
@@ -50,7 +52,7 @@ final readonly class ReadNumberedOutputHandler implements CommandHandler
             $tail = yield from Child::result(new ReadOutputTailCommand(
                 $run->id,
                 segment: $newest->get()->syntax_node,
-                stream: $command->stream,
+                stream: $stream,
                 lines: $command->lines,
             ));
         }

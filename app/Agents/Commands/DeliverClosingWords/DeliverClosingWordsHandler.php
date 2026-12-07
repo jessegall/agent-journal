@@ -59,8 +59,10 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
     {
         $agent = $this->agent->resolve();
 
-        if (TaggedReply::isWrittenIn($command->closingWords)) {
-            $reply = TaggedReply::readFrom($command->closingWords);
+        $closingWords = $command->closingWords;
+
+        if (TaggedReply::isWrittenIn($closingWords)) {
+            $reply = TaggedReply::readFrom($closingWords);
 
             yield from $this->replyWith($reply, $agent);
 
@@ -70,7 +72,7 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
         $inbox = $this->inbox->sharedWithParentFor($agent)->resolve();
 
         if ($inbox->isDefined()) {
-            yield new SendMessageCommand($inbox->get()->id, $command->closingWords);
+            yield new SendMessageCommand($inbox->get()->id, $closingWords);
         }
     }
 

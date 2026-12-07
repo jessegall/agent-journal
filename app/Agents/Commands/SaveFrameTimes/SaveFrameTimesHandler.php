@@ -18,17 +18,19 @@ final readonly class SaveFrameTimesHandler implements CommandHandler
 
     public function handle(SaveFrameTimesCommand $command): void
     {
-        if ($command->settlements === []) {
+        $settlements = $command->settlements;
+
+        if ($settlements === []) {
             return;
         }
 
-        foreach ($command->settlements as $settlement) {
+        foreach ($settlements as $settlement) {
             $this->access->assertTargetOrCleanupGranted(
                 $settlement->target,
                 SaveFrameTimesCommand::CLEANUP_SCOPE,
             );
         }
 
-        $this->times->write($command->settlements);
+        $this->times->write($settlements);
     }
 }

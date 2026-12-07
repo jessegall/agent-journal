@@ -31,14 +31,16 @@ final readonly class ProposeRuleHandler extends RuleCommandHandler
      */
     public function handle(ProposeRuleCommand $command): Rule
     {
-        if ($command->replacesRuleId !== null && ! $this->rule->exists()) {
-            throw RuleMissing::withId($command->replacesRuleId);
+        $replacesRuleId = $command->replacesRuleId;
+
+        if ($replacesRuleId !== null && ! $this->rule->exists()) {
+            throw RuleMissing::withId($replacesRuleId);
         }
 
         return Rule::create(
             $command->text,
             $command->reason,
-            $command->replacesRuleId,
+            $replacesRuleId,
             $command->actor(),
             $command->owner(),
         );

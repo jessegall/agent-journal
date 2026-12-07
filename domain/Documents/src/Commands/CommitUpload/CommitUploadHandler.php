@@ -13,8 +13,10 @@ final readonly class CommitUploadHandler extends DocumentCommandHandler
 
     public function handle(CommitUploadCommand $command): string
     {
-        $this->uploads->seal($command->uploadId);
+        $uploadId = $command->uploadId;
 
-        return $command->uploadId;
+        $this->uploads->seal($uploadId);
+
+        return $uploadId;
     }
 }

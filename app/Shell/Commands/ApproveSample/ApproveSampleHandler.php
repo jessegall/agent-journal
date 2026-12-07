@@ -61,17 +61,21 @@ final readonly class ApproveSampleHandler implements CommandHandler
 
     private function declarationFor(ShellRequest $request, int $revision): RuleProposalRevision
     {
-        $missing = SampleRefused::declarationMissing($request->id, $revision);
+        $id = $request->id;
+
+        $missing = SampleRefused::declarationMissing($id, $revision);
         $declaration = $request->proposalRevisionReplying($revision)->getOrThrow($missing);
 
         $proposal = $declaration->proposal;
 
-        if ($proposal->current_revision !== $revision) {
-            throw SampleRefused::stale($request->id, $revision, $proposal->current_revision);
+        $currentRevision = $proposal->current_revision;
+
+        if ($currentRevision !== $revision) {
+            throw SampleRefused::stale($id, $revision, $currentRevision);
         }
 
         if ($declaration->payload->classes->isEmpty()) {
-            throw SampleRefused::effectsUnknown($request->id);
+            throw SampleRefused::effectsUnknown($id);
         }
 
         return $declaration;

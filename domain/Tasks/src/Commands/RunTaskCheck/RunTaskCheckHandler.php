@@ -69,14 +69,21 @@ final readonly class RunTaskCheckHandler extends TaskCommandHandler
         $run = $this->requireCurrentRun($task, $command->runNumber);
         $caller = $command->actor();
 
+        $processRunId = $command->processRunId;
+
+        $this->assertCheckAvailable($processRunId);
+
+        return $run->createTaskCheck($command->operation, $caller, $processRunId);
+    }
+
+    private function assertCheckAvailable(string $processRunId): void
+    {
         if (! $this->run->exists()) {
-            throw ProcessRunOfAnotherActor::forRun($command->processRunId);
+            throw ProcessRunOfAnotherActor::forRun($processRunId);
         }
 
         if ($this->checkedTask->exists()) {
-            throw TaskCheckRefused::alreadyRegistered($command->processRunId);
+            throw TaskCheckRefused::alreadyRegistered($processRunId);
         }
-
-        return $run->createTaskCheck($command->operation, $caller, $command->processRunId);
     }
 }

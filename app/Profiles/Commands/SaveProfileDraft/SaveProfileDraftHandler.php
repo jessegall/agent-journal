@@ -79,8 +79,10 @@ final readonly class SaveProfileDraftHandler implements CommandHandler
         $saved = $draft->sourceAt($command->expectedRevision);
         $working = $draft->workingSource();
 
-        if ($command->expectedWorkingVersion !== null) {
-            $draft->assertWorkingVersion($command->expectedWorkingVersion);
+        $expectedWorkingVersion = $command->expectedWorkingVersion;
+
+        if ($expectedWorkingVersion !== null) {
+            $draft->assertWorkingVersion($expectedWorkingVersion);
 
             if ($command->source->toArray() !== $working->toArray()) {
                 throw ProfileDraftRefused::changedText();

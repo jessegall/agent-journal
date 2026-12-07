@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\ImportGithubRepository;
 
+use App\Actors\ActorReference;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Results\AfterCommit;
@@ -61,8 +62,7 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
      */
     public function handle(ImportGithubRepositoryCommand $command): Generator
     {
-        $owner = $command->actor();
-        $this->repositories->connectedAccountOf($owner);
+        $owner = $this->ownerWithConnectedAccount($command);
         $exportId = $this->refusedExportId();
 
         if ($exportId->isEmpty()) {
@@ -75,9 +75,19 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
 
         $import = GithubImport::create($owner, $command->repositoryId, $command->fullName, $exportId->get());
 
-        yield AfterCommit::job(new CloneGithubRepository($import->id));
+        $id = $import->id;
 
-        return $import->id;
+        yield AfterCommit::job(new CloneGithubRepository($id));
+
+        return $id;
+    }
+
+    private function ownerWithConnectedAccount(ImportGithubRepositoryCommand $command): ActorReference
+    {
+        $owner = $command->actor();
+        $this->repositories->connectedAccountOf($owner);
+
+        return $owner;
     }
 
     /**

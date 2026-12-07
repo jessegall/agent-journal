@@ -34,12 +34,19 @@ final readonly class EditTaskHandler extends TaskCommandHandler implements TaskT
     {
         $task = $this->task->resolve();
 
-        if ($task->revision !== $command->expectedRevision) {
-            throw TaskRevisionChanged::for($task->number, $command->expectedRevision, $task->revision);
-        }
+        $this->assertRevision($task, $command->expectedRevision);
 
         $task->describe($command->title ?? $task->title, $command->brief ?? $task->brief);
 
         return $task->revision;
+    }
+
+    private function assertRevision(Task $task, int $expectedRevision): void
+    {
+        $revision = $task->revision;
+
+        if ($revision !== $expectedRevision) {
+            throw TaskRevisionChanged::for($task->number, $expectedRevision, $revision);
+        }
     }
 }

@@ -58,13 +58,15 @@ final readonly class ChangeAgentEffortHandler implements CommandHandler
     {
         $session = $this->sessionFor($command);
 
-        $this->assertEffortOffered($session, $command->effort);
+        $effort = $command->effort;
 
-        if ($session->effort === $command->effort) {
+        $this->assertEffortOffered($session, $effort);
+
+        if ($session->effort === $effort) {
             return;
         }
 
-        $session->changeRunSettings($session->model, $command->effort);
+        $session->changeRunSettings($session->model, $effort);
 
         yield new RestartAgentCommand($session->agent_id, [RestartSetting::Effort]);
     }

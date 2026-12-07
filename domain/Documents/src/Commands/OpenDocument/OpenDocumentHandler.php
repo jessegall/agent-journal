@@ -45,8 +45,10 @@ final readonly class OpenDocumentHandler extends DocumentCommandHandler
     {
         $document = $this->document->forReferenceWithCurrentRevision(RecordReference::idOrNumber($command->documentNumber))->locked()->resolve();
 
-        if ($command->expectedRevision !== null) {
-            $this->assertDocumentRevision($document, $command->expectedRevision);
+        $expectedRevision = $command->expectedRevision;
+
+        if ($expectedRevision !== null) {
+            $this->assertDocumentRevision($document, $expectedRevision);
         }
 
         $baseRevision = DocumentRevisionReader::current($document);

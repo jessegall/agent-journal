@@ -47,7 +47,9 @@ final readonly class FinishTaskHandler extends TaskCommandHandler
 
         $this->assertCurrentTaskRun($task, $command->runNumber);
 
-        if ($command->expectedRevision !== null && $command->expectedRevision !== $task->revision) {
+        $expectedRevision = $command->expectedRevision;
+
+        if ($expectedRevision !== null && $expectedRevision !== $task->revision) {
             throw TaskChangedSinceRead::now($task->number, $task->status, $task->run_number);
         }
 
@@ -61,10 +63,12 @@ final readonly class FinishTaskHandler extends TaskCommandHandler
      */
     private static function finishWithRun(FinishTaskCommand $command, Task $task, Option $run): void
     {
-        $task->finish($command->note);
+        $note = $command->note;
+
+        $task->finish($note);
 
         if ($run->isDefined()) {
-            $run->get()->finish($command->note);
+            $run->get()->finish($note);
         }
     }
 }

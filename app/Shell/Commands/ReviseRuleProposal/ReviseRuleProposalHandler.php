@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Shell\Commands\ReviseRuleProposal;
 
+use App\Actors\ActorReference;
 use App\Bus\Contracts\CommandHandler;
 use App\Shell\Data\ProposalReceipt;
+use App\Shell\Dtos\ProposedRule;
 use App\Shell\Exceptions\RequestTransitionRefused;
 use App\Shell\Exceptions\RuleProposalRefused;
 use App\Shell\Models\RuleProposal;
+use App\Shell\Models\ShellRequest;
 use App\Shell\ProposalCheck;
 use App\Shell\ShellRuleProposalService;
 
@@ -28,13 +31,25 @@ final readonly class ReviseRuleProposalHandler implements CommandHandler
         $actor = $command->actor();
         $proposal = RuleProposal::ownedForUpdate($command->proposalId);
         $request = $proposal->shellRequest()->locked()->first();
-        $this->checks->assertCanBeProposed($command->proposed->rule, $request !== null && $request->pause_reason->needsReader());
-        $this->proposals->revise($proposal, $command->expectedRevision, $command->proposed, $actor);
+        $proposed = $command->proposed;
+
+        $this->reviseProposal($proposal, $proposed, $request, $command->expectedRevision, $actor);
 
         if ($request !== null) {
             $request->replyWith($proposal);
         }
 
-        return ProposalReceipt::of($proposal, $command->proposed);
+        return ProposalReceipt::of($proposal, $proposed);
+    }
+
+    private function reviseProposal(
+        RuleProposal $proposal,
+        ProposedRule $proposed,
+        ShellRequest|null $request,
+        int $expectedRevision,
+        ActorReference $actor,
+    ): void {
+        $this->checks->assertCanBeProposed($proposed->rule, $request !== null && $request->pause_reason->needsReader());
+        $this->proposals->revise($proposal, $expectedRevision, $proposed, $actor);
     }
 }

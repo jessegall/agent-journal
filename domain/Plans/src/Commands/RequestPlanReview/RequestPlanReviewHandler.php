@@ -34,8 +34,10 @@ final readonly class RequestPlanReviewHandler extends PlanCommandHandler
     {
         $plan = $this->plan->resolve();
         $review = $plan->createPlanReviewEdition($command->actor());
-        $plan->openReview($review->id, $command->reviewers);
+        $id = $review->id;
 
-        return $review->id;
+        $plan->openReview($id, $command->reviewers);
+
+        return $id;
     }
 }
