@@ -124,7 +124,7 @@ final readonly class SendMessageHandler implements CommandHandler
             return null;
         }
 
-        return $inbox->getMessageNumbered($command->targetMessageNumber);
+        return $inbox->messageNumbered($command->targetMessageNumber);
     }
 
     /** @return Generator<int, AfterCommit, null, void> */

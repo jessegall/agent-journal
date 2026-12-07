@@ -22,7 +22,7 @@ use App\Support\Data\RecordIdentity;
  */
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]
-#[Authorize(AssignmentPolicy::class, AccessType::Edit)]
+#[Authorize(AssignmentPolicy::class, AccessType::Delete)]
 final readonly class UnassignRecordCommand extends AssignmentCommand
 {
     public function __construct(

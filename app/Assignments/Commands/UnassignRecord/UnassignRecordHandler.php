@@ -23,8 +23,6 @@ final readonly class UnassignRecordHandler extends AssignmentCommandHandler
     public function handle(UnassignRecordCommand $command): Generator
     {
         $this->transaction->assertOpen();
-        $this->assertCanUnassign();
-
         $actor = $command->actor();
 
         $change = $this->taken($command->record, $command->expected);

@@ -67,7 +67,7 @@ final readonly class PermissionCheckScan implements FileScan
 
     public function key(): string
     {
-        return 'permission-checks-9';
+        return 'permission-checks-11';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -107,7 +107,7 @@ final readonly class PermissionCheckScan implements FileScan
         $calls = new NodeFinder()->find($statements, self::isCall(...));
 
         foreach ($calls as $call) {
-            if (self::handsAccessToCheck($call)) {
+            if (self::handsAccessToCheck($call, $class)) {
                 $findings[] = ['line' => $call->getStartLine(), 'class' => $class, 'shape' => self::ACCESS_CHECKED];
             }
 
@@ -193,11 +193,17 @@ final readonly class PermissionCheckScan implements FileScan
     }
 
     /**
+     * Whether the call hands an access to a check; a page may ask the Gate, a handler never asks at all.
+     *
      * @param  MethodCall|NullsafeMethodCall|StaticCall  $call
      */
-    private static function handsAccessToCheck(Expr $call): bool
+    private static function handsAccessToCheck(Expr $call, string $class): bool
     {
         if (! $call->name instanceof Identifier || preg_match(self::CHECK_METHOD, $call->name->toString()) !== 1) {
+            return false;
+        }
+
+        if (self::isGateCall($call) && ! str_ends_with($class, 'Handler')) {
             return false;
         }
 
@@ -208,6 +214,31 @@ final readonly class PermissionCheckScan implements FileScan
         }
 
         return false;
+    }
+
+    /**
+     * Whether the call asks Laravel's Gate, which hands the question to the policy: the Gate facade, a property or
+     * variable named gate, or the Gate of one user.
+     *
+     * @param  MethodCall|NullsafeMethodCall|StaticCall  $call
+     */
+    private static function isGateCall(Expr $call): bool
+    {
+        if ($call instanceof StaticCall) {
+            return $call->class instanceof Name && $call->class->getLast() === 'Gate';
+        }
+
+        $receiver = $call->var;
+
+        if ($receiver instanceof MethodCall && $receiver->name instanceof Identifier) {
+            return $receiver->name->toString() === 'forUser';
+        }
+
+        $isGateProperty = $receiver instanceof PropertyFetch && $receiver->name instanceof Identifier
+            && $receiver->name->toString() === 'gate';
+        $isGateVariable = $receiver instanceof Variable && $receiver->name === 'gate';
+
+        return $isGateProperty || $isGateVariable;
     }
 
     /**

@@ -53,7 +53,7 @@ trait HoldsChatEntries
     /**
      * The entry of this id with its source; refused when the chat has none.
      */
-    public function getEntryWithSource(string $id): ChatMessage
+    public function entryWithSource(string $id): ChatMessage
     {
         return $this->chatMessages()->withSource()->findOrFail($id);
     }

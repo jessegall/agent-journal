@@ -23,7 +23,7 @@ final class ProfileSettingsEditorResolver extends PageDataResolver
 {
     public function __construct(
         private readonly ProfilesRequest $request,
-        private readonly Gate $access,
+        private readonly Gate $gate,
         private readonly ProfileSettingsService $settings,
     ) {}
 
@@ -44,6 +44,6 @@ final class ProfileSettingsEditorResolver extends PageDataResolver
 
     private function canEditProfiles(): bool
     {
-        return $this->access->allows(AccessType::AdministerProfiles->ability(), Profile::class);
+        return $this->gate->allows(AccessType::AdministerProfiles->ability(), Profile::class);
     }
 }

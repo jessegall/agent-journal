@@ -5,18 +5,16 @@ declare(strict_types=1);
 namespace Tests\Fixtures\PermissionChecks;
 
 use App\Agents\Enums\AccessType;
-use App\Inboxes\Models\Inbox;
-use Illuminate\Contracts\Auth\Access\Gate;
 
 /**
- * Asks the caller's access by hand: the check a policy should make.
+ * Asks the caller's access of something other than the Gate: the check a policy should make.
  */
 final readonly class AccessAskingHandler
 {
-    public function __construct(private Gate $gate) {}
+    public function __construct(private AccessHolder $holder) {}
 
     public function canEdit(): bool
     {
-        return $this->gate->allows(AccessType::Edit->ability(), Inbox::class);
+        return $this->holder->allows(AccessType::Edit);
     }
 }

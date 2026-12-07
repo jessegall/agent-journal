@@ -11,11 +11,12 @@ use App\Bus\Attributes\Authorize;
 use App\Support\AssignmentResult;
 
 /**
- * Retires an agent: the owner may retire any agent, a main agent any agent that is not a main agent.
+ * Retires an agent: the owner may retire any agent, a main agent any agent that is not a main agent, and no agent
+ * retires itself.
  *
  * @extends AgentCommand<AssignmentResult>
  */
-#[Authorize(AgentPolicy::class, AccessType::Edit)]
+#[Authorize(AgentPolicy::class, AccessType::Delete)]
 final readonly class RetireAgentCommand extends AgentCommand
 {
     public function __construct(public string $agentId) {}

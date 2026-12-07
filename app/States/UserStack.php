@@ -19,13 +19,13 @@ use Illuminate\Contracts\Auth\Access\Gate;
 final readonly class UserStack implements UserStackContract
 {
     public function __construct(
-        private Gate $authorizer,
+        private Gate $gate,
         private AddressedStackPush $addressed,
     ) {}
 
     public function push(StackTarget $target, AgentState $state): void
     {
-        if ($this->authorizer->denies(AccessType::ChangeAgentCleanup->ability(), Agent::class)) {
+        if ($this->gate->denies(AccessType::ChangeAgentCleanup->ability(), Agent::class)) {
             throw ActorNotAllowed::to(AccessType::ChangeAgentCleanup, 'agent');
         }
 

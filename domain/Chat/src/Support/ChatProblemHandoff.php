@@ -21,13 +21,13 @@ final readonly class ChatProblemHandoff implements ProblemHandoff
 {
     public function __construct(
         private CurrentActor $actors,
-        private Gate $authorizer,
+        private Gate $gate,
         private UrlGenerator $urls,
     ) {}
 
     public function isAvailable(): bool
     {
-        return $this->authorizer->allows(AccessType::Create->ability(), Inbox::class);
+        return $this->gate->allows(AccessType::Create->ability(), Inbox::class);
     }
 
     /**

@@ -33,7 +33,7 @@ final class TaskDependencyActionsResolver extends PageDataResolver
     public function __construct(
         private readonly TaskRequest $request,
         private readonly TaskRepository $tasks,
-        private readonly Gate $authorizer,
+        private readonly Gate $gate,
     ) {}
 
     protected function resolveValue(): TaskDependencyActionsData
@@ -49,8 +49,8 @@ final class TaskDependencyActionsResolver extends PageDataResolver
     {
         $task = TaskResolver::forId($taskId)->one()->resolve();
 
-        $canEdit = $this->authorizer->allows(AccessType::Edit->ability(), $task);
-        $canSkip = $this->authorizer->allows(AccessType::Admin->ability(), $task);
+        $canEdit = $this->gate->allows(AccessType::Edit->ability(), $task);
+        $canSkip = $this->gate->allows(AccessType::Admin->ability(), $task);
 
         $hasEnded = $task->status->hasEnded();
         $search = $input->prerequisiteSearch();

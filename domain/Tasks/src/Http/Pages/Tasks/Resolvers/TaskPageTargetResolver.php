@@ -41,7 +41,7 @@ final class TaskPageTargetResolver extends PageDataResolver
         private readonly TaskRepository $tasks,
         private readonly RecordHolderLabel $holders,
         private readonly TaskDependencyRepository $waits,
-        private readonly Gate $authorizer,
+        private readonly Gate $gate,
     ) {}
 
     protected function resolveValue(): TaskPageTargetData
@@ -79,8 +79,8 @@ final class TaskPageTargetResolver extends PageDataResolver
     {
         $task = TaskResolver::forId($taskId)->one()->resolve();
 
-        $canCreate = $this->authorizer->allows(AccessType::StartTaskRun->ability(), $task);
-        $canEditRun = $this->authorizer->allows(AccessType::ChangeTaskRun->ability(), $task);
+        $canCreate = $this->gate->allows(AccessType::StartTaskRun->ability(), $task);
+        $canEditRun = $this->gate->allows(AccessType::ChangeTaskRun->ability(), $task);
         $isWaiting = $this->waits->readyAmong([$task->id]) === [];
 
         $offersStart = ! $task->status->hasEnded() && $task->status !== TaskStatus::Started;

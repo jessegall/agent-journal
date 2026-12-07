@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
  */
 final readonly class ReminderReader
 {
-    public function __construct(private CurrentActor $actors, private Gate $authorizer) {}
+    public function __construct(private CurrentActor $actors, private Gate $gate) {}
 
     /**
      * @return Builder<Reminder>
@@ -26,7 +26,7 @@ final readonly class ReminderReader
      */
     public function owned(): Builder
     {
-        if ($this->authorizer->denies(AccessType::Read->ability(), Reminder::class)) {
+        if ($this->gate->denies(AccessType::Read->ability(), Reminder::class)) {
             throw ActorNotAllowed::to(AccessType::Read, 'reminder');
         }
 

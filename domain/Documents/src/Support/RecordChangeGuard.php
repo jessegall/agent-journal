@@ -19,7 +19,7 @@ final readonly class RecordChangeGuard
 {
     public function __construct(
         private CurrentActor $actors,
-        private Gate $authorizer,
+        private Gate $gate,
         private TypeReflector $reflections,
     ) {}
 
@@ -36,7 +36,7 @@ final readonly class RecordChangeGuard
     public function canChange(Model $record): bool
     {
         return $this->isCreatedByActor($record)
-            || $this->authorizer->allows(AccessType::AdministerDocuments->ability(), Document::class);
+            || $this->gate->allows(AccessType::AdministerDocuments->ability(), Document::class);
     }
 
     private function isCreatedByActor(Model $record): bool

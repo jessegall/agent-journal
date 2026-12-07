@@ -7,7 +7,6 @@ namespace App\Assignments\Commands\Support;
 use App\Access\Contracts\CleanupAdmission;
 use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\ActorReference;
-use App\Agents\Enums\AccessType;
 use App\Assignments\AdmittedAssignment;
 use App\Assignments\AssignmentGroup;
 use App\Assignments\AssignmentOutcome;
@@ -46,7 +45,7 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
      * destination of each assignee and the assignment rows.
      */
     public function __construct(
-        private Gate $authorizer,
+        private Gate $gate,
         private CleanupAdmission $cleanup,
         private AssignmentProviderRegistry $providers,
         private DestinationRegistry $destinations,
@@ -64,7 +63,7 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
         $callerIdentity = AssigneeIdentity::ofActorReference($caller);
         $access = AssignmentPolicy::accessFor($callerIdentity, $requested);
 
-        if ($this->authorizer->denies($access->ability(), AssignmentPolicy::model())) {
+        if ($this->gate->denies($access->ability(), AssignmentPolicy::model())) {
             throw ActorNotAllowed::to($access, 'assignment');
         }
 
@@ -150,16 +149,6 @@ abstract readonly class AssignmentCommandHandler implements CommandHandler
         }
 
         return $admitted;
-    }
-
-    /**
-     * Authorizes the caller to take assignments away.
-     */
-    protected function assertCanUnassign(): void
-    {
-        if ($this->authorizer->denies(AccessType::Delete->ability(), AssignmentPolicy::model())) {
-            throw ActorNotAllowed::to(AccessType::Delete, 'assignment');
-        }
     }
 
     /**

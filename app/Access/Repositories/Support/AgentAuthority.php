@@ -19,7 +19,7 @@ use Illuminate\Contracts\Auth\Access\Gate;
  */
 final readonly class AgentAuthority implements AgentAuthorityContract
 {
-    public function __construct(private Gate $authorizer) {}
+    public function __construct(private Gate $gate) {}
 
     public function requireDispatcher(string $agentId): void
     {
@@ -31,7 +31,7 @@ final readonly class AgentAuthority implements AgentAuthorityContract
             throw AssignmentRefused::forCaller($caller, $retired);
         }
 
-        if (! $this->authorizer->forUser($caller)->allows(AccessType::Delegate->ability(), AssignmentRecord::class)) {
+        if (! $this->gate->forUser($caller)->allows(AccessType::Delegate->ability(), AssignmentRecord::class)) {
             throw AssignmentRefused::forCaller($caller);
         }
     }
