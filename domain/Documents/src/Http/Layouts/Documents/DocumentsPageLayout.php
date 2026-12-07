@@ -246,6 +246,10 @@ abstract class DocumentsPageLayout extends ListPageLayout
         return $this->projectLabels->lineFor($owner, '');
     }
 
+    /**
+     * @phpstan-assert-if-true =string $card->excerpt
+     * @phpstan-assert-if-true =string $card->foundIn
+     */
     private function hasSearchExcerpt(PublicationCard $card): bool
     {
         return ! $card->excerpt instanceof Optional && ! $card->foundIn instanceof Optional;

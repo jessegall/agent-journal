@@ -98,12 +98,8 @@ final class StateEventActivity
 
         $key = $target->description()."/{$frame}/{$event}";
 
-        foreach ($this->deliveries as $active) {
-            $isActive = isset($active[$key]);
-
-            if ($isActive) {
-                throw StateEventReentry::cycle($target, $frame, $event);
-            }
+        if ($this->hasActiveOrigin($key)) {
+            throw StateEventReentry::cycle($target, $frame, $event);
         }
 
         $this->deliveries[$delivery][$key] = true;
@@ -117,5 +113,10 @@ final class StateEventActivity
     private function hasReachedDeliveryDepth(): bool
     {
         return count($this->deliveries) >= self::MAXIMUM_DEPTH;
+    }
+
+    private function hasActiveOrigin(string $key): bool
+    {
+        return array_any($this->deliveries, static fn (array $active): bool => isset($active[$key]));
     }
 }

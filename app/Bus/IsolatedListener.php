@@ -211,7 +211,7 @@ final readonly class IsolatedListener
         return $method === $this->listenerName();
     }
 
-    /** @phpstan-assert-if-false !=\App\Bus\AvailableListener $this->listener */
+    /** @phpstan-assert-if-true AvailableListener|Closure $this->listener */
     private function hasCallableListener(): bool
     {
         return $this->listener instanceof AvailableListener || $this->listener instanceof Closure;

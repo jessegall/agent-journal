@@ -101,6 +101,7 @@ final class AgentChoicesResolver extends PageDataResolver implements ScrollPageR
         ));
     }
 
+    /** @phpstan-assert-if-true AgentPageCursorData $page->next */
     private function hasNextAgentPage(AgentPageData $page): bool
     {
         return $page->next instanceof AgentPageCursorData;

@@ -162,7 +162,11 @@ final readonly class NotificationReceiptService
         return true;
     }
 
-    /** @param  array<array-key, mixed>  $batch */
+    /**
+     * @param  list<NotificationReceipt>  $batch
+     *
+     * @phpstan-assert-if-false =non-empty-list<NotificationReceipt> $batch
+     */
     private function isLastReceiptBatch(array $batch): bool
     {
         return count($batch) < self::MARK_ALL_BATCH;

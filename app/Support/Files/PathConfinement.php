@@ -346,7 +346,8 @@ final readonly class PathConfinement
     }
 
     /**
-     * @param  array<array-key, mixed>  $checked
+     * @param  array{ino: int, dev: int}|false  $opened
+     * @param  array{ino: int, dev: int}  $checked
      *
      * @phpstan-assert-if-false !=false $opened
      */

@@ -156,7 +156,11 @@ final readonly class ScriptEditorInboxReader implements EditorInboxReader
         $inbox = InboxResolver::option($inboxId)->resolve()->getOrElse(null);
         $binding = $inbox?->scriptEditor;
 
-        return $binding instanceof ScriptEditorBinding ? $binding : null;
+        if ($this->isScriptEditorBinding($binding)) {
+            return $binding;
+        }
+
+        return null;
     }
 
     /** @phpstan-assert-if-true ScriptEditorBinding $binding */

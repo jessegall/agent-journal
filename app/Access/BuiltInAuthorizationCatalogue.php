@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Access;
 
+use App\Access\Contracts\Policy;
 use App\Access\Contracts\ScriptEditorPolicy;
 use App\Access\Data\PolicyGrant;
 use App\Access\Data\ScopedRead;
@@ -110,6 +111,7 @@ final class BuiltInAuthorizationCatalogue
         ]);
     }
 
+    /** @phpstan-assert-if-true class-string<Policy&ScriptEditorPolicy> $definition->policy */
     private static function isScriptEditorPolicy(PolicyDefinition $definition): bool
     {
         return Reflector::matchesType($definition->policy, ScriptEditorPolicy::class);

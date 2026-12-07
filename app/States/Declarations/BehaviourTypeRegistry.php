@@ -111,6 +111,7 @@ final class BehaviourTypeRegistry
             && $candidate->name->getStartLine() === $method->startLine();
     }
 
+    /** @phpstan-assert-if-true Name $instantiation->class */
     private function hasNamedBehaviourType(New_ $instantiation): bool
     {
         return $instantiation->class instanceof Name;

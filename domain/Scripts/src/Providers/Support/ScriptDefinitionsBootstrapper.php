@@ -46,11 +46,13 @@ final readonly class ScriptDefinitionsBootstrapper implements DomainBootstrapper
         }
     }
 
+    /** @phpstan-assert-if-true ScriptObjectProvider $domain->domain */
     private function providesScriptObjects(DomainEntry $domain): bool
     {
         return $domain->domain instanceof ScriptObjectProvider;
     }
 
+    /** @phpstan-assert-if-true ScriptKeywordProvider $domain->domain */
     private function providesScriptKeywords(DomainEntry $domain): bool
     {
         return $domain->domain instanceof ScriptKeywordProvider;

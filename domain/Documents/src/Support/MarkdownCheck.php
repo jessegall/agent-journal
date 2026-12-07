@@ -156,10 +156,10 @@ final class MarkdownCheck
         return $problems !== [];
     }
 
-    /** @phpstan-assert-if-true !'' $blockMarker */
-    private static function hasCodeBlockMarker(string $blockMarker): bool
+    /** @phpstan-assert-if-true !'' $marker */
+    private static function hasCodeBlockMarker(string $marker): bool
     {
-        return $blockMarker !== '';
+        return $marker !== '';
     }
 
     private static function hasTableSeparator(string $line): bool
@@ -167,9 +167,9 @@ final class MarkdownCheck
         return str_contains($line, '|');
     }
 
-    private static function closesCodeBlock(string $line, string $blockMarker): bool
+    private static function closesCodeBlock(string $line, string $marker): bool
     {
-        return str_starts_with(ltrim($line), $blockMarker) && trim($line, " `~\t") === '';
+        return str_starts_with(ltrim($line), $marker) && trim($line, " `~\t") === '';
     }
 
     private static function hasUnmatchedInlineCode(string $line): bool

@@ -490,7 +490,7 @@ final readonly class ConditionTree
         return $definition === null || $accessType === null;
     }
 
-    /** @phpstan-assert-if-false =array<array-key, mixed> $keys */
+    /** @phpstan-assert-if-false non-empty-list<mixed> $keys */
     private function hasInvalidKeyList(mixed $keys): bool
     {
         return ! is_array($keys) || ! array_is_list($keys) || $keys === [];

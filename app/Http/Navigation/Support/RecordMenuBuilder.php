@@ -357,6 +357,7 @@ final readonly class RecordMenuBuilder implements RecordMenusContract
         return $record === null || $declared->choice === null;
     }
 
+    /** @phpstan-assert-if-false =NamedMenuRoute $choice->operation */
     private function usesDeclaredOperation(RecordMenuChoice $choice): bool
     {
         return ! $choice->operation instanceof NamedMenuRoute || ! $this->isMember();

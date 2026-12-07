@@ -289,7 +289,11 @@ final readonly class PropertyRuleReader
         return $parameter instanceof FieldReference && ! $command->hasProperty($parameter->name);
     }
 
-    /** @param list<string> $seen */
+    /**
+     * @param  list<string>  $seen
+     *
+     * @phpstan-assert-if-false =class-string $name
+     */
     private function isUnknownOrSeenType(string $name, array $seen): bool
     {
         return ! Reflector::exists($name) || in_array($name, $seen, true);

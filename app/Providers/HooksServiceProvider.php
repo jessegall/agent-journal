@@ -154,13 +154,11 @@ final class HooksServiceProvider extends ServiceProvider
             throw InvalidBaseState::for(self::entryName($entry));
         }
 
-        $type = Reflector::of($entry);
-
-        if (self::hasInvalidStateType($type)) {
+        if (self::hasInvalidStateType($entry)) {
             throw InvalidBaseState::for($entry);
         }
 
-        return $type->name();
+        return Reflector::of($entry)->name();
     }
 
     private function retentionPeriods(): RetentionPeriod
@@ -269,16 +267,16 @@ final class HooksServiceProvider extends ServiceProvider
         return is_string($entry);
     }
 
-    /** @phpstan-assert-if-false =string $entry */
+    /** @phpstan-assert-if-false =class-string $entry */
     private static function hasInvalidStopStateClass(mixed $entry): bool
     {
         return ! is_string($entry) || ! Reflector::exists($entry);
     }
 
-    /** @param  \App\Support\Reflection\Reflector<*>  $type */
-    private static function hasInvalidStateType(Reflector $type): bool
+    /** @phpstan-assert-if-false =class-string<AgentState> $type */
+    private static function hasInvalidStateType(string $type): bool
     {
-        return ! $type->isSubclassOf(AgentState::class)
-            || ! StateBuilder::startsFrom($type->name(), SessionStart::class);
+        return ! Reflector::extendsType($type, AgentState::class)
+            || ! StateBuilder::startsFrom($type, SessionStart::class);
     }
 }

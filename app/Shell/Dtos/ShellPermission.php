@@ -63,7 +63,7 @@ final class ShellPermission extends Dto
         return $this->grant->refusedPatterns->matchesAny($argv);
     }
 
-    /** @param  array<array-key, mixed>  $argv */
+    /** @param  list<string>  $argv */
     private function isOutsideGrant(array $argv, ShellClassSet $classes): bool
     {
         return $this->isInvocationRefused($argv) || $classes->sharesAnyWith($this->grant->refused)

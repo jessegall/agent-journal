@@ -70,9 +70,7 @@ final readonly class InstallShippedReaderHandler implements CommandHandler
         $runs = [];
 
         foreach ($this->branchSamples($reader) as $sample) {
-            $run = yield from Child::result(new RecordShippedSampleCommand($request->id, $reader, $sample));
-
-            $runs[] = $run->id;
+            $runs[] = (yield from Child::result(new RecordShippedSampleCommand($request->id, $reader, $sample)))->id;
         }
 
         $revision = yield from Child::result(

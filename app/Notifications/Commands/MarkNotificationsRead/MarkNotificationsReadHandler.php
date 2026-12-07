@@ -30,7 +30,6 @@ final readonly class MarkNotificationsReadHandler implements CommandHandler
     public function handle(MarkNotificationsReadCommand $command): bool
     {
         $selection = $command->selection;
-
         $actor = $command->actor();
 
         $now = CarbonImmutable::now();
@@ -48,7 +47,9 @@ final readonly class MarkNotificationsReadHandler implements CommandHandler
 
     private function receiptFor(ActorReference $actor, NotificationReceiptReference|NotificationTarget $selection): NotificationReceipt
     {
-        return $this->receipts->ownedBy($actor, fn (NotificationScope $scope): Option => $this->receiptIn($scope, $selection));
+        $findReceipt = $this->receiptFinder($selection);
+
+        return $this->receipts->ownedBy($actor, $findReceipt);
     }
 
     /**

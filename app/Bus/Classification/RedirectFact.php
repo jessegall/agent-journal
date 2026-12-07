@@ -181,6 +181,7 @@ final readonly class RedirectFact
         return str_starts_with($endpoint, '/dev/tcp/') || str_starts_with($endpoint, '/dev/udp/');
     }
 
+    /** @phpstan-assert-if-true HereDocument $redirect->target */
     private function hasHereDocument(Redirect $redirect): bool
     {
         return $redirect->target instanceof HereDocument;

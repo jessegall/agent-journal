@@ -112,8 +112,8 @@ final class NamedCommand extends ScriptOperand
 
     /**
      * @phpstan-assert-if-false =string $executable
-     * @phpstan-assert-if-false =array<array-key, mixed> $arguments
-     * @phpstan-assert-if-false =array<array-key, mixed> $effects
+     * @phpstan-assert-if-false =list<string> $arguments
+     * @phpstan-assert-if-false =non-empty-list<mixed> $effects
      * @phpstan-assert-if-false =int $timeout
      */
     private static function hasInvalidFields(

@@ -70,10 +70,6 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
             return;
         }
 
-        if ($import->status !== GithubImportStatus::Waiting) {
-            return;
-        }
-
         if ($this->prepareClone($import, $checkouts, $repositories, $commands, $routines)) {
             $this->startRoutine($import, $credentials, $commands, $jobs);
         }
@@ -128,6 +124,10 @@ final class CloneGithubRepository implements ShouldQueueAfterCommit
         JournalCommandDispatcher $commands,
         RoutineQueue $routines,
     ): bool {
+        if ($import->status !== GithubImportStatus::Waiting) {
+            return false;
+        }
+
         if (! $checkouts->isBound($import->export_id)) {
             $this->waitForFolder($import, $commands);
 

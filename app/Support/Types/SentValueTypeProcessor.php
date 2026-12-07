@@ -73,11 +73,13 @@ final class SentValueTypeProcessor implements ClassPropertyProcessor
             return self::isValueType($type->type);
         }
 
-        if (self::hasNoClassReference($type)) {
+        $reference = self::classReference($type);
+
+        if ($reference === null) {
             return true;
         }
 
-        return ! in_array($type->reference->classString, self::SENT_TYPES, true);
+        return ! in_array($reference->classString, self::SENT_TYPES, true);
     }
 
     /** @phpstan-assert-if-true TypeScriptGeneric $type */
@@ -93,15 +95,16 @@ final class SentValueTypeProcessor implements ClassPropertyProcessor
         return count($types) === 1;
     }
 
+    /** @phpstan-assert-if-true TypeScriptUnion $property->type */
     private function isUnionProperty(TypeScriptProperty $property): bool
     {
         return $property->type instanceof TypeScriptUnion;
     }
 
-    /** @phpstan-assert-if-false =\Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptReference $type */
-    private static function hasNoClassReference(
-        TypeScriptNode $type,
-    ): bool {
-        return ! $type instanceof TypeScriptReference || ! $type->reference instanceof ClassStringReference;
+    private static function classReference(TypeScriptNode $type): ClassStringReference|null
+    {
+        return $type instanceof TypeScriptReference && $type->reference instanceof ClassStringReference
+            ? $type->reference
+            : null;
     }
 }

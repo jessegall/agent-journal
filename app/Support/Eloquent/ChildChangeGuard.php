@@ -248,7 +248,8 @@ final class ChildChangeGuard
         return ! $this->isEnabled || $child->isRoot() || $this->pointsAtNoParent($child);
     }
 
-    private function isRegisteredRelationCreation(array|string $call): bool
+    /** @param array{class?: class-string, function: string} $call */
+    private function isRegisteredRelationCreation(array $call): bool
     {
         return ($call['class'] ?? null) === self::class && $call['function'] === 'createThroughRegisteredRelation';
     }

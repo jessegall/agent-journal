@@ -223,6 +223,7 @@ final readonly class AsyncActionDispatcher
         return $result instanceof RoutineActionFailed;
     }
 
+    /** @phpstan-assert-if-true DurableAction $action->input */
     private function hasDurableInput(Action $action): bool
     {
         return $action->input instanceof DurableAction;

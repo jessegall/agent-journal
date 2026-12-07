@@ -29,7 +29,12 @@ class JournalBuilder extends Builder
     /**
      * The methods of Eloquent's model that write the one row of a model being saved or deleted.
      */
-    private const array MODEL_WRITES = ['performInsert', 'insertAndSetId', 'performUpdate', 'performDeleteOnModel'];
+    private const array MODEL_WRITES = [
+        'performInsert',
+        'insertAndSetId',
+        'performUpdate',
+        'performDeleteOnModel',
+    ];
 
     /**
      * The lock this query reads its records under, none while it locks nothing.

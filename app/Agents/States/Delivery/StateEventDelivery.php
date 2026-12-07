@@ -521,19 +521,23 @@ final readonly class StateEventDelivery
         return $targets !== [];
     }
 
-    /** @param  array<array-key, mixed>  $targets */
+    /** @param  list<StackTarget>  $targets */
     private function isNewScriptTarget(StackTarget $target, array $targets): bool
     {
         return $this->stacks->holdsScript($target)
             && ! $this->hasTarget($targets, $target);
     }
 
+    /** @phpstan-assert-if-true RecoveryOfferList $result->work */
     private function hasRecoveryOffers(StateEventResult $result): bool
     {
         return $result->work instanceof RecoveryOfferList;
     }
 
-    /** @phpstan-assert-if-false =\App\Agents\Contracts\Events\PushesWork $event */
+    /**
+     * @phpstan-assert-if-false =PushesWork $event
+     * @phpstan-assert-if-false =WorkPush $result->work
+     */
     private function hasNoWorkPush(
         Event $event,
         StateEventResult $result,

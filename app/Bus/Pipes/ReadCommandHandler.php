@@ -160,7 +160,10 @@ final readonly class ReadCommandHandler implements Pipe
         return ! $declaration->isFinal() || ! $declaration->isReadOnly();
     }
 
-    /** @param  \App\Support\Reflection\Reflector<*>  $declaration */
+    /**
+     * @param  \App\Support\Reflection\Reflector<*>  $declaration
+     * @param  class-string  $attribute
+     */
     private function hasRepeatedAttribute(Reflector $declaration, string $attribute): bool
     {
         return count($declaration->attributes($attribute)) > 1;

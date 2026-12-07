@@ -207,13 +207,13 @@ final readonly class AssignmentRepository implements AssignmentResolverContract
     }
 
     /**
-     * @param  array<array-key, mixed>  $idsByType
+     * @param  array<array-key, mixed>  $byType
      *
-     * @phpstan-assert-if-true !array{} $idsByType
+     * @phpstan-assert-if-true !array{} $byType
      */
-    private function hasVisibleIdsByType(array $idsByType): bool
+    private function hasVisibleIdsByType(array $byType): bool
     {
-        return $idsByType !== [];
+        return $byType !== [];
     }
 
     /** @param  array<array-key, mixed>  $ids */

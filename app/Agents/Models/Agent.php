@@ -876,7 +876,10 @@ final class Agent extends JournalModel implements
     #[Scope]
     protected function dueScriptEditor(Builder $query, CarbonImmutable $now, int $limit): void
     {
-        $query->whereHas('currentScriptEditorBinding', static fn (Builder $binding) => $binding->scopes(['running', 'dueAt' => [$now]]))
+        $query->whereHas('currentScriptEditorBinding', static fn (Builder $binding) => $binding->scopes([
+            'running',
+            'dueAt' => [$now],
+        ]))
             ->withMin('currentScriptEditorBinding as editor_due_at', 'due_at')
             ->oldest('editor_due_at')
             ->limit($limit);

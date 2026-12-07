@@ -42,9 +42,9 @@ final readonly class PublishHookEffect implements Pipe
     }
 
     /**
-     * @param  \App\Bus\Contracts\Command<*>|\App\States\Contracts\Events\Event  $effect
+     * @param  Command<mixed>|Event  $effect
      *
-     * @phpstan-assert-if-true \App\Bus\Contracts\Command<*> $effect
+     * @phpstan-assert-if-true Command<mixed> $effect
      */
     private function isCommandEffect(Command|Event $effect): bool
     {

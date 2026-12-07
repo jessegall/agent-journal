@@ -1109,8 +1109,8 @@ final class Reflector implements ReflectorContract
     }
 
     /**
-     * @phpstan-assert-if-true =\Traversable $first
-     * @phpstan-assert-if-true =\Traversable $second
+     * @phpstan-assert-if-true =\Traversable<array-key, mixed> $first
+     * @phpstan-assert-if-true =\Traversable<array-key, mixed> $second
      */
     private static function areTraversable(mixed $first, mixed $second): bool
     {

@@ -290,6 +290,13 @@ final class ProjectCode
         return str_starts_with($absolutePath, "{$this->projectRoot}/");
     }
 
+    /**
+     * @template T of object
+     *
+     * @param  class-string<T>  $type
+     *
+     * @phpstan-assert-if-true =class-string<T> $class
+     */
     private function isInstantiableType(string $class, string $type): bool
     {
         return $this->reflectors->is($class, $type) && $this->reflectors->make($class)->isInstantiable();

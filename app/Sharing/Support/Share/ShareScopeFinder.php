@@ -208,7 +208,7 @@ final readonly class ShareScopeFinder
     }
 
     /**
-     * @param  array<array-key, mixed>  $capabilities
+     * @param  list<string>  $capabilities
      *
      * @phpstan-assert-if-true array{} $capabilities
      */
@@ -219,7 +219,7 @@ final readonly class ShareScopeFinder
 
     /**
      * @param  array<array-key, mixed>  $seen
-     * @param  array<array-key, mixed>  $capabilities
+     * @param  list<string>  $capabilities
      */
     private function isNewSupportedTarget(
         RecordIdentity $target,

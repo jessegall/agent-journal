@@ -26,7 +26,11 @@ class PublicHostCheck
         return true;
     }
 
-    /** @phpstan-assert-if-false !=false $addresses */
+    /**
+     * @param  list<string>|false  $addresses
+     *
+     * @phpstan-assert-if-false !=false $addresses
+     */
     private function hasNoAddresses(array|false $addresses): bool
     {
         return $addresses === false || $addresses === [];

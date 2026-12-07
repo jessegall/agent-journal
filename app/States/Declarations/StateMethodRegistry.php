@@ -389,7 +389,7 @@ final class StateMethodRegistry
             || $this->argumentClass($method) !== $this->argumentClass($hook);
     }
 
-    /** @phpstan-assert-if-false !=null $parameterClass */
+    /** @phpstan-assert-if-false =class-string<Event> $parameterClass */
     private function hasInvalidEventSignature(
         string|null $parameterClass,
         bool $takesEvent,

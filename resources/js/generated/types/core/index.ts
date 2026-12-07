@@ -287,7 +287,7 @@ export type AssignmentReason = 'assigned' | 'reassigned' | 'unassigned' | 'retir
 export type AttemptStatus = 'ready' | 'claimed' | 'settled' | 'revoked';
 export type AttributeMatch = 'exact' | 'implementing';
 export type BuiltinCommand = 'cd' | 'pwd' | 'true' | ':' | 'false' | 'export' | 'unset' | 'echo' | 'printf';
-export type ChildChange = 'creates' | 'deletes';
+export type ChildChange = 'creates' | 'updates' | 'deletes';
 export type ChildPageTabData = {
 readonly key: string,
 readonly label: string,

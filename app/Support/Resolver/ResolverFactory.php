@@ -131,7 +131,7 @@ final class ResolverFactory
             $target = self::readerTargetOf($parameter);
             $readsOne = self::delegateNamedBy($parameter) === ModelResolver::ONE;
 
-            if (self::readsSourceModel($readsOne, $target, $model)) {
+            if (self::canReadSourceModel($readsOne, $target, $model)) {
                 return Some::create($parameter->name());
             }
         }
@@ -429,9 +429,9 @@ final class ResolverFactory
     }
 
     /** @param  \PhpOption\Option<*>  $target */
-    private static function readsSourceModel(bool $one, Option $target, string $model): bool
+    private static function canReadSourceModel(bool $isSingle, Option $target, string $model): bool
     {
-        return $one && $target->isDefined() && Reflector::matchesType($target->get()::modelClass(), $model);
+        return $isSingle && $target->isDefined() && Reflector::matchesType($target->get()::modelClass(), $model);
     }
 
     /** @param  \PhpOption\Option<*>  $type */

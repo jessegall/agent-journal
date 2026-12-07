@@ -192,13 +192,17 @@ final readonly class CommandCall
         return [];
     }
 
-    /** @phpstan-assert-if-false =\App\Bus\Contracts\Command<*> $command */
+    /** @phpstan-assert-if-false =Command<mixed> $command */
     private function hasUnexpectedCommand(object $command): bool
     {
         return ! $command instanceof Command || $command::class !== $this->command::class;
     }
 
-    /** @phpstan-assert-if-true !=null $authorized */
+    /**
+     * @param  array{Command<mixed>, object|string}|null  $authorized
+     *
+     * @phpstan-assert-if-true !=null $authorized
+     */
     private function hasCachedAuthorization(array|null $authorized = null): bool
     {
         return $authorized !== null && $authorized[0] === $this->command;

@@ -220,6 +220,7 @@ final readonly class ScriptKeywordRegistry implements ScriptKeywordRegistryContr
         return $ports === [] || count(array_unique($ports)) !== count($ports);
     }
 
+    /** @param  class-string  $type */
     private function hasInvalidImplementation(ScriptKeywordDefinition $keyword, string $type): bool
     {
         return $keyword->implementation === null || ! $this->reflectors->isSubclassOf($keyword->implementation, $type);

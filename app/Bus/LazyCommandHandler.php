@@ -126,7 +126,7 @@ final readonly class LazyCommandHandler
         return $handler instanceof ContinuesGracefully;
     }
 
-    /** @phpstan-assert-if-true =\Illuminate\Database\Eloquent\Model $result */
+    /** @phpstan-assert-if-true Model&Identifiable $result */
     private static function hasModelIdentity(mixed $result): bool
     {
         return $result instanceof Model && $result instanceof Identifiable;

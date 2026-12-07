@@ -32,6 +32,7 @@ final readonly class OpenObservedTurnHandler implements CommandHandler
         $session = $this->session->resolve();
 
         $session->assertPolicyFrozen();
+
         $turn = $session->createSessionTurn($command->request);
 
         if ($turn === null) {

@@ -71,6 +71,7 @@ final class AttributeEntry
         return $instance;
     }
 
+    /** @phpstan-assert-if-true A $instance */
     private function hasRequestedType(object $instance): bool
     {
         return $instance instanceof $this->type;

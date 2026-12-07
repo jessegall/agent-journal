@@ -137,6 +137,7 @@ final readonly class TransactionListenerRunner
         return $owner instanceof TransactionResultListener;
     }
 
+    /** @phpstan-assert-if-true callable $listener */
     private function isCallableListener(mixed $listener): bool
     {
         return is_callable($listener);

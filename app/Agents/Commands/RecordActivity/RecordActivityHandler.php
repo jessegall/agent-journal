@@ -26,6 +26,7 @@ final readonly class RecordActivityHandler implements CommandHandler
     public function handle(RecordActivityCommand $command): Generator
     {
         $agent = $command->agent;
+
         $owner = self::ownerOf($agent);
         $entry = ActivityEntry::create($agent, $command->type, $command->subject, $owner);
         $recorded = new ActivityRecorded($entry->id);

@@ -118,6 +118,7 @@ final readonly class SubmitQuestionHandler extends QuestionCommandHandler
     {
         $optionCount = count($options);
         $uniqueOptions = array_unique($options);
+
         $isEveryOptionUsable = $optionCount >= 2
             && count($uniqueOptions) === $optionCount
             && ! in_array('', $options, true);

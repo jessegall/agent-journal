@@ -204,6 +204,7 @@ final class DomainEventServiceProvider extends EventServiceProvider
         $version = Option::fromArraysValue($cache, self::class)->flatMap(
             fn (array $provider) => Option::fromArraysValue($provider, self::LANES),
         )->getOrElse([]);
+
         $hasCurrentVersion = $version === [self::LANES_VERSION];
 
         if (! $hasCurrentVersion) {
@@ -264,10 +265,10 @@ final class DomainEventServiceProvider extends EventServiceProvider
         ];
     }
 
-    /** @phpstan-assert-if-true !array{} $eventEntries */
-    private function hasStateEventEntries(mixed $eventEntries): bool
+    /** @phpstan-assert-if-true !array{} $entries */
+    private function hasStateEventEntries(mixed $entries): bool
     {
-        return $eventEntries !== [];
+        return $entries !== [];
     }
 
     /** @param  array<array-key, mixed>  $events */

@@ -254,7 +254,7 @@ final class SharePreview extends JournalModel implements RootModel
         return $this->owner_user_id !== $userId;
     }
 
-    /** @param  array<array-key, mixed>  $selection */
+    /** @param  list<ShareSelectedTarget>  $selection */
     private function hasMismatchedPreviewDigest(
         string $digest,
         string $ownerUserId,

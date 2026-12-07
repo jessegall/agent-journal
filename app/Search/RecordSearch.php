@@ -926,7 +926,7 @@ final readonly class RecordSearch implements RecordSearchContract
         return $sources === [] || $request->words === null;
     }
 
-    private function hasExceededSourceTime(array|int|float|false $started): bool
+    private function hasExceededSourceTime(int|float $started): bool
     {
         return hrtime(true) - $started > self::SOURCE_MILLISECONDS * 1_000_000;
     }

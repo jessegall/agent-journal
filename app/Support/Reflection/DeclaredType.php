@@ -230,7 +230,7 @@ final readonly class DeclaredType
         return $this->isBuiltinMatch($value);
     }
 
-    /** @phpstan-assert-if-true !=\ReflectionUnionType $type */
+    /** @phpstan-assert-if-false ReflectionUnionType|ReflectionIntersectionType $type */
     private function hasSingleType(ReflectionType $type): bool
     {
         return ! $type instanceof ReflectionUnionType && ! $type instanceof ReflectionIntersectionType;

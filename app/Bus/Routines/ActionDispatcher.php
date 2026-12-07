@@ -158,7 +158,11 @@ final readonly class ActionDispatcher
         return $entry->outcome_tag === OutcomeTag::Thrown && $entry->failure_code !== null;
     }
 
-    /** @phpstan-assert-if-false !=null $stored */
+    /**
+     * @param  array<string, mixed>|null  $stored
+     *
+     * @phpstan-assert-if-false !=null $stored
+     */
     private function hasNoReturnedResult(array|null $stored, RoutineEntry $entry): bool
     {
         return $stored === null || $entry->outcome_tag !== OutcomeTag::Returned;

@@ -120,6 +120,7 @@ final readonly class CurrentState implements CurrentStateContract
         return None::create();
     }
 
+    /** @phpstan-assert-if-false =WorkState $frame->state */
     private function hasNoLiveWork(Frame $frame): bool
     {
         return ! $frame->isLive() || ! $frame->state instanceof WorkState;

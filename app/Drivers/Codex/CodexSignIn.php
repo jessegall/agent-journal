@@ -46,11 +46,13 @@ final readonly class CodexSignIn implements ContainerSignIn
     public function challengeFrom(string $output): SignInChallenge|null
     {
         $plain = (string) preg_replace('/\x1b\[[0-9;]*m/', '', $output);
-        $hasAddress = preg_match('~https://auth\.openai\.com/codex/device\S*~', $plain, $address) === 1;
-        $hasCode = preg_match('/\b[A-Z0-9]{4}-[A-Z0-9]{4,5}\b/', $plain, $code) === 1;
+        preg_match('~https://auth\.openai\.com/codex/device\S*~', $plain, $addresses);
+        preg_match('/\b[A-Z0-9]{4}-[A-Z0-9]{4,5}\b/', $plain, $codes);
+        $address = $addresses[0] ?? null;
+        $code = $codes[0] ?? null;
 
-        if ($this->hasDeviceChallenge($hasAddress, $hasCode)) {
-            return new SignInChallenge($address[0], $code[0]);
+        if ($this->hasDeviceChallenge($address, $code)) {
+            return new SignInChallenge($address, $code);
         }
 
         return null;
@@ -61,8 +63,12 @@ final readonly class CodexSignIn implements ContainerSignIn
         return false;
     }
 
-    private function hasDeviceChallenge(bool $hasAddress, bool $hasCode): bool
+    /**
+     * @phpstan-assert-if-true !=null $address
+     * @phpstan-assert-if-true !=null $code
+     */
+    private function hasDeviceChallenge(string|null $address, string|null $code): bool
     {
-        return $hasAddress && $hasCode;
+        return $address !== null && $code !== null;
     }
 }

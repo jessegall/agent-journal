@@ -283,6 +283,7 @@ final readonly class ScriptCatalogue
         return str_starts_with($class, 'Domain\\');
     }
 
+    /** @phpstan-assert-if-true =class-string<Command<mixed>> $command */
     private function isOfferedScriptCommand(string $command): bool
     {
         return $this->isScriptCommand($command) && $this->isOfferedCommand($command);

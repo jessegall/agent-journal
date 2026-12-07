@@ -192,7 +192,7 @@ final readonly class CommandAuthorizer
     }
 
     /**
-     * @param  \App\Bus\Contracts\Command<*>  $command
+     * @param  Command<mixed>  $command
      *
      * @phpstan-assert-if-false !=null $authorize
      */

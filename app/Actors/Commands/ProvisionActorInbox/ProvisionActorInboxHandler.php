@@ -23,7 +23,9 @@ final readonly class ProvisionActorInboxHandler implements CommandHandler
     public function handle(ProvisionActorInboxCommand $command): Generator
     {
         $actor = $command->actor;
+
         $holder = DefaultInboxHolderResolver::forActor($actor)->resolve();
+
         $locked = $holder::findLockedHolder($actor->id);
 
         if (! $locked->hasDefaultInbox()) {

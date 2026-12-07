@@ -421,6 +421,7 @@ final class PlanBuilder
         return ! $document->isQuoted && preg_match('/[$`]/', $body) === 1;
     }
 
+    /** @phpstan-assert-if-true HereDocument $redirect->target */
     private function hasHereDocument(Redirect $redirect): bool
     {
         return $redirect->target instanceof HereDocument;

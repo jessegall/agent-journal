@@ -204,6 +204,7 @@ final readonly class SessionBaseStateFactory
         return $ordered === $stored;
     }
 
+    /** @param  class-string<AgentState>  $class */
     private function hasInvalidBaseState(string $class): bool
     {
         return ! $this->reflectors->is($class, BaseState::class) || ! StateBuilder::startsFrom($class, SessionStart::class);

@@ -628,6 +628,7 @@ final readonly class TieredSearch implements TieredSearchContract
         return $read < (int) $model->getAttribute(self::LENGTH);
     }
 
+    /** @param  TieredSearchSource<*>  $source */
     private function isBodySearch(
         SearchQuery $query,
         TieredSearchSource $source,
@@ -651,7 +652,12 @@ final readonly class TieredSearch implements TieredSearchContract
         return $record === '' && $models->count() < $limit;
     }
 
-    /** @param  \App\Search\Dtos\TieredSearchSource<*>  $source */
+    /**
+     * @template TModel of Model
+     *
+     * @param  TModel  $model
+     * @param  TieredSearchSource<TModel>  $source
+     */
     private function isReferenceOrTitleMatch(
         Model $model,
         string $referenceId,

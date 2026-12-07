@@ -448,8 +448,6 @@ final readonly class MarkdownText
 
     /**
      * @phpstan-assert-if-true =AbstractBlock $node
-     * @phpstan-assert-if-true !=null $node->getStartLine()
-     * @phpstan-assert-if-true !=null $node->getEndLine()
      */
     private static function hasSourceRange(Node $node): bool
     {
@@ -734,10 +732,10 @@ final readonly class MarkdownText
         return $old === '' || $count !== 1;
     }
 
-    /** @phpstan-assert-if-true !=null $blockMarker */
-    private static function hasOpenCodeBlock(bool $isClosedCodeBlock, mixed $blockMarker): bool
+    /** @phpstan-assert-if-true !=null $marker */
+    private static function hasOpenCodeBlock(bool $isClosedCodeBlock, mixed $marker): bool
     {
-        return $isClosedCodeBlock && $blockMarker !== null;
+        return $isClosedCodeBlock && $marker !== null;
     }
 
     private static function hasHeading(Section $section): bool

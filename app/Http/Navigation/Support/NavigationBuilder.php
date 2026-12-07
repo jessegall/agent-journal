@@ -265,9 +265,8 @@ final readonly class NavigationBuilder implements NavigationRecordsContract
     }
 
     /**
-     * @param  array<array-key, mixed>  $rank
-     *
-     * @phpstan-assert-if-false !=null $bestRank
+     * @param  array{int, int, string}|null  $bestRank
+     * @param  array{int, int, string}  $rank
      */
     private function hasBetterRank(array|null $bestRank, array $rank): bool
     {

@@ -193,9 +193,7 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
      */
     private static function ownerOfEnds(Model $source, Model $target): ProjectOwner
     {
-        $bothOwned = $source instanceof ProjectOwned && $target instanceof ProjectOwned;
-
-        if (self::hasProjectBoundTarget($bothOwned, $target)) {
+        if (self::hasProjectBoundTarget($source, $target)) {
             $target->assertSameProjectAs($source);
         }
 
@@ -493,8 +491,12 @@ final class Link extends MorphPivot implements EventSource, Identifiable, Lockin
         return $record instanceof ProjectOwned;
     }
 
-    private static function hasProjectBoundTarget(bool $areBothOwned, Model $target): bool
+    /**
+     * @phpstan-assert-if-true =ProjectOwned $source
+     * @phpstan-assert-if-true =ProjectOwned $target
+     */
+    private static function hasProjectBoundTarget(Model $source, Model $target): bool
     {
-        return $areBothOwned && ! $target->projectOwner()->isGlobal();
+        return $source instanceof ProjectOwned && $target instanceof ProjectOwned && ! $target->projectOwner()->isGlobal();
     }
 }

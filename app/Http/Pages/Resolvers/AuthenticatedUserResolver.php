@@ -37,7 +37,7 @@ final class AuthenticatedUserResolver extends AbstractResolver
     {
         $signedIn = $this->guard->user();
 
-        if (! $this->isSignedInUser($signedIn)) {
+        if (! $this->isUser($signedIn)) {
             return None::create();
         }
 
@@ -45,7 +45,7 @@ final class AuthenticatedUserResolver extends AbstractResolver
     }
 
     /** @phpstan-assert-if-true User $signedIn */
-    private function isSignedInUser(mixed $signedIn): bool
+    private function isUser(mixed $signedIn): bool
     {
         return $signedIn instanceof User;
     }

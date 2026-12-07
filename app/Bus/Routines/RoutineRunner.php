@@ -147,8 +147,10 @@ final readonly class RoutineRunner
         $wait = $request->plan($context);
         $entry = $this->history->matchWait($position, $wait);
 
-        if ($this->hasTimedAction($request)) {
-            $outcome = $this->async->advance($run, $entry, $request->request);
+        $action = $this->timedAction($request);
+
+        if ($action !== null) {
+            $outcome = $this->async->advance($run, $entry, $action);
 
             return new YieldResult($entry->id, $outcome);
         }
@@ -228,10 +230,9 @@ final readonly class RoutineRunner
         return $request instanceof WaitRequest;
     }
 
-    /** @phpstan-assert-if-true =\App\Bus\Routines\Timeout $request */
-    private function hasTimedAction(WaitRequest $request): bool
+    private function timedAction(WaitRequest $request): Action|null
     {
-        return $request instanceof Timeout && $request->request instanceof Action;
+        return $request instanceof Timeout && $request->request instanceof Action ? $request->request : null;
     }
 
     /** @phpstan-assert-if-true Action $request */

@@ -86,7 +86,7 @@ final class PhysicalAttempt
             throw EffectRefused::for($step, 'the physical transaction is no longer open');
         }
 
-        if ($this->hasReadOnlyTransaction()) {
+        if ($this->hasReadOnlyTransaction($this->connection)) {
             throw EffectRefused::for($step, 'the transaction is read only');
         }
     }
@@ -172,10 +172,10 @@ final class PhysicalAttempt
             || ! $this->pdo->inTransaction();
     }
 
-    private function hasReadOnlyTransaction(): bool
+    private function hasReadOnlyTransaction(Connection $connection): bool
     {
-        return $this->connection->getDriverName() === 'pgsql'
-            && $this->connection->scalar('SHOW transaction_read_only', [], false) !== 'off';
+        return $connection->getDriverName() === 'pgsql'
+            && $connection->scalar('SHOW transaction_read_only', [], false) !== 'off';
     }
 
     /** @phpstan-assert-if-false !=\App\Bus\Contracts\RetriedConflict $cause */

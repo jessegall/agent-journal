@@ -117,6 +117,7 @@ final class TaskPageTargetData extends Data
         return TaskRunnerData::from($execution->run);
     }
 
+    /** @phpstan-assert-if-true TaskText $details->text */
     private static function hasTaskText(TaskDetail $details): bool
     {
         return $details->text instanceof TaskText;

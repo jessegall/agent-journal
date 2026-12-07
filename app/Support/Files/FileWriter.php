@@ -111,7 +111,10 @@ final readonly class FileWriter
         return $handle;
     }
 
-    /** @param resource $handle */
+    /**
+     * @param  resource  $handle
+     * @param  LOCK_SH|LOCK_EX  $operation
+     */
     private function lockOrClose(mixed $handle, int $operation, string $label): void
     {
         $isLocked = flock($handle, $operation);
@@ -433,6 +436,7 @@ final readonly class FileWriter
         return $operation === LOCK_SH && file_exists($real);
     }
 
+    /** @phpstan-impure */
     private function isFolder(string $real): bool
     {
         return is_dir($real);
@@ -463,6 +467,7 @@ final readonly class FileWriter
         return $mode === 'xb' && file_exists($real);
     }
 
+    /** @param  RecursiveIteratorIterator<*>  $entries */
     private function exceedsWalkDepth(RecursiveIteratorIterator $entries, int $levels): bool
     {
         return $entries->getDepth() + 1 > $levels;

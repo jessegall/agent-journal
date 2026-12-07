@@ -160,11 +160,13 @@ final readonly class ScriptDispatch
     }
 
     /**
-     * @param  Reflector<object>  $declaration
+     * @param  Reflector<*>  $declaration
      */
     private static function isValueClass(Reflector $declaration): bool
     {
-        return $declaration->isSubclassOf(Data::class) || $declaration->isSubclassOf(Dto::class);
+        $name = $declaration->name();
+
+        return Reflector::extendsType($name, Data::class) || Reflector::extendsType($name, Dto::class);
     }
 
     /**
@@ -342,7 +344,7 @@ final readonly class ScriptDispatch
         return isset($arguments[$name]);
     }
 
-    /** @param  \PhpOption\Option<*>  $type */
+    /** @param  Option<DeclaredType>  $type */
     private function hasIncompatibleInput(DeclaredType $field, Option $type): bool
     {
         return ! $field->isNamed() || ! $this->isInputAccepted($type, $field->name(), $field->allowsNull);

@@ -17,13 +17,13 @@ use Closure;
 /** Reads the optional editor inbox and prepares its closing-word reply. */
 interface EditorInboxReader
 {
-    /** The current editor conversation for this agent, if one is active. */
+    /** The active editor inbox for this agent. */
     public function currentFor(string $agentId): EditorInbox|null;
 
     /** Writes the editor prompt using the owner’s message and the bound profile. */
     public function promptFor(EditorInbox $editor, Message $message): AgentText;
 
-    /** The current editor conversation this owner holds for the subject. */
+    /** The editor inbox this owner holds for the subject. */
     public function currentForSubject(string $subjectKey, ActorReference $owner): EditorInbox|null;
 
     /** @return (Closure(string): AfterCommit)|null */

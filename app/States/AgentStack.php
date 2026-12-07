@@ -489,11 +489,13 @@ final readonly class AgentStack implements HookResponder
         return $frame->isLive() && ! $frame->state instanceof PassiveState;
     }
 
+    /** @phpstan-assert-if-true =TurnState $frame->state */
     private function isLiveTurnFrame(Frame $frame): bool
     {
         return $frame->state instanceof TurnState && $frame->isLive();
     }
 
+    /** @phpstan-assert-if-true =AcknowledgesContextLine $frame->state */
     private function canAcknowledgeContext(Frame $frame): bool
     {
         return $frame->isLive() && $frame->state instanceof AcknowledgesContextLine;

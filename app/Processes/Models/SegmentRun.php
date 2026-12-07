@@ -543,12 +543,12 @@ final class SegmentRun extends JournalModel implements RootModel
      * A batch of the segments of the runs among these ids that a cleaning takes.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $runIds
+     * @param  list<string>  $ids
      */
     #[Scope]
-    protected function cleaningBatch(Builder $query, array $runIds): void
+    protected function cleaningBatch(Builder $query, array $ids): void
     {
-        $query->whereHas('run', static fn (Builder $runs) => $runs->cleaningBatch($runIds))->limit(self::CLEANING_BATCH);
+        $query->whereHas('run', static fn (Builder $runs) => $runs->cleaningBatch($ids))->limit(self::CLEANING_BATCH);
     }
 
     /**

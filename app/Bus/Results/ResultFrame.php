@@ -199,6 +199,7 @@ final readonly class ResultFrame
         return $slot !== ResultSlot::Returned || ! $this->origin->isCommand();
     }
 
+    /** @phpstan-assert-if-true Event $piece->effect */
     private function hasEventEffect(AfterCommit $piece): bool
     {
         return $piece->effect instanceof Event;

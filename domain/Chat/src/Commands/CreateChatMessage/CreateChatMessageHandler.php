@@ -40,7 +40,9 @@ final readonly class CreateChatMessageHandler extends ChatCommandHandler
     public function handle(CreateChatMessageCommand $command): ChatMessage
     {
         $chat = $this->chat->resolve();
+
         $source = $command->source;
+
         $holder = ChatResolver::showingSource($source)->optional()->resolve();
 
         if ($holder->isDefined()) {

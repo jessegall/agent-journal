@@ -14,6 +14,7 @@ use App\States\Contracts\Events\Event;
 use App\States\Contracts\ScriptMomentRunner;
 use App\States\Engine\Dtos\StepOutcome;
 use App\Support\Reflection\Contracts\ReflectorFactory;
+use App\Support\Reflection\Reflector;
 use Domain\Scripts\Contracts\SessionScriptReader;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\Instruction;
@@ -278,7 +279,7 @@ final readonly class ScriptMomentExecution implements ScriptMomentRunner
     /** @param class-string $group */
     private function handlesEventGroup(CompiledScript $script, string $trigger, Event $event, string $group): bool
     {
-        return $script->handles($trigger) && $this->reflectors->is($event, $group);
+        return $script->handles($trigger) && Reflector::matchesType($event::class, $group);
     }
 
     private function isEventTrigger(string $trigger): bool
@@ -291,7 +292,7 @@ final readonly class ScriptMomentExecution implements ScriptMomentRunner
         return isset($instruction->successors['passed']);
     }
 
-    /** @param  \App\Bus\Contracts\Command<*>  $command */
+    /** @param  Command<mixed>  $command */
     private function isCommandAdmitted(Command $command): bool
     {
         return (bool) ($this->admission->admits($command::class)->isAllowed);
@@ -303,7 +304,11 @@ final readonly class ScriptMomentExecution implements ScriptMomentRunner
         return $input instanceof Event && ! $this->catalogue->acceptsEvent($input);
     }
 
-    /** @phpstan-assert-if-false !=null $declared */
+    /**
+     * @param  class-string|null  $declared
+     *
+     * @phpstan-assert-if-false !=null $declared
+     */
     private function isUndeclaredInput(string|null $declared, object $input): bool
     {
         return $declared === null || ! $this->reflectors->make($declared)->isInstance($input);

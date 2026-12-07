@@ -103,6 +103,8 @@ final class OutputState extends AgentState implements DurableState, FinishingSta
         }
     }
 
+    // ----------[ Internals ]----------
+
     private function isCurrentRun(string $runId): bool
     {
         return $runId === $this->runId;

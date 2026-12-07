@@ -11,14 +11,12 @@ use Domain\Scripts\Dtos\BlockOperand;
 use Domain\Scripts\Dtos\CommandOperand;
 use Domain\Scripts\Dtos\ParsedHandler;
 use Domain\Scripts\Dtos\ParsedStatement;
-use Domain\Scripts\Dtos\RegisteredKeyword;
 use Domain\Scripts\Dtos\ScriptKeywordDefinition;
 use Domain\Scripts\Dtos\ScriptLine;
 use Domain\Scripts\Enums\DiagnosticCode;
 use Domain\Scripts\Enums\KeywordCategory;
 use Domain\Scripts\Exceptions\ScriptSyntaxError;
 use Domain\Scripts\Support\Keywords\ScriptTrigger;
-use PhpOption\Option;
 
 final readonly class ScriptParser
 {
@@ -86,13 +84,15 @@ final readonly class ScriptParser
             );
         }
 
-        $trigger = $this->keywords->find($line->operand);
+        $trigger = $this->keywords->find($line->operand)->getOrElse(null);
+        $definition = $trigger?->definition;
+        $isTrigger = $trigger !== null && $this->isTriggerDefinition($definition);
 
-        if ($this->hasInvalidTrigger($trigger)) {
+        if (! $isTrigger) {
             throw ScriptSyntaxError::at(DiagnosticCode::UnknownTrigger, $line->operandSource, 'Unknown trigger.');
         }
 
-        if (! $this->keywords->isAvailable($trigger->get())) {
+        if (! $this->keywords->isAvailable($trigger)) {
             throw ScriptSyntaxError::at(
                 DiagnosticCode::UnavailableDefinition,
                 $line->operandSource,
@@ -104,7 +104,7 @@ final readonly class ScriptParser
         $statements = $this->body($cursor, 0);
         $this->end($cursor, $line);
 
-        return new ParsedHandler($trigger->get()->definition, $line->source, $statements);
+        return new ParsedHandler($definition, $line->source, $statements);
     }
 
     /**
@@ -202,12 +202,14 @@ final readonly class ScriptParser
         }
 
         $word = $entry->get();
+        $definition = $word->definition;
+        $isAvailable = $this->isKeywordDefinition($definition) && $this->keywords->isAvailable($word);
 
-        if ($this->hasUnavailableKeyword($word)) {
+        if (! $isAvailable) {
             throw ScriptSyntaxError::at(DiagnosticCode::UnavailableDefinition, $line->source, 'Keyword unavailable.');
         }
 
-        return $word->definition;
+        return $definition;
     }
 
     private function command(ScriptLine $line): CommandOperand
@@ -276,11 +278,10 @@ final readonly class ScriptParser
         return isset($handlers[$handler->trigger->token]);
     }
 
-    /** @param  \PhpOption\Option<*>  $trigger */
-    private function hasInvalidTrigger(Option $trigger): bool
+    /** @phpstan-assert-if-true =ScriptKeywordDefinition $definition */
+    private function isTriggerDefinition(mixed $definition): bool
     {
-        return $trigger->isEmpty() || ! $trigger->get()->definition instanceof ScriptKeywordDefinition
-            || $trigger->get()->definition->category !== KeywordCategory::Trigger;
+        return $definition instanceof ScriptKeywordDefinition && $definition->category === KeywordCategory::Trigger;
     }
 
     private function hasElseBlock(ScriptCursor $cursor): bool
@@ -288,9 +289,10 @@ final readonly class ScriptParser
         return ! $cursor->isAtEnd() && $this->keyword($cursor->current())->form === SyntaxForm::ElseBlock;
     }
 
-    private function hasUnavailableKeyword(RegisteredKeyword $word): bool
+    /** @phpstan-assert-if-true ScriptKeywordDefinition $definition */
+    private function isKeywordDefinition(mixed $definition): bool
     {
-        return ! $word->definition instanceof ScriptKeywordDefinition || ! $this->keywords->isAvailable($word);
+        return $definition instanceof ScriptKeywordDefinition;
     }
 
     private function hasInvalidOperand(ScriptLine $line, string $literal): bool

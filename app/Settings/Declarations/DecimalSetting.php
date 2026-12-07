@@ -159,6 +159,10 @@ final readonly class DecimalSetting implements Setting
         return $scaled->precision() > $this->precision;
     }
 
+    /**
+     * @phpstan-assert-if-false =positive-int $precision
+     * @phpstan-assert-if-false =non-negative-int $scale
+     */
     private static function hasInvalidPrecisionOrScale(int $precision, int $scale): bool
     {
         return $precision < 1

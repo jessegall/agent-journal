@@ -445,7 +445,7 @@ final readonly class CommandGrammar
         Reflector $owner,
         ReflectedProperty $property,
     ): bool {
-        return ! $owner->implements(Command::class) || ! $this->isIdentity($property->type());
+        return ! Reflector::matchesType($owner->name(), Command::class) || ! $this->isIdentity($property->type());
     }
 
     /** @phpstan-assert-if-true !=null $property */

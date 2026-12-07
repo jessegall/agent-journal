@@ -409,7 +409,9 @@ final readonly class AgentList
         $chats = ChatResolver::withQuestionEntries($inboxIds)->many()->resolve();
         $questions = $chats->flatMap(static fn (Chat $chat) => $chat->chatMessages)->sortByDesc('created_at');
 
-        return array_values(array_map(strval(...), $questions->take(self::QUESTIONS_READ)->pluck('source_id')->all()));
+        $questionIds = $questions->take(self::QUESTIONS_READ)->pluck('source_id')->map(strval(...));
+
+        return iterator_to_array($questionIds, false);
     }
 
     /**

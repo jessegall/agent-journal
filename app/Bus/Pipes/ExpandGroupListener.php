@@ -63,6 +63,7 @@ final readonly class ExpandGroupListener implements Pipe
         return $present;
     }
 
+    /** @phpstan-assert-if-false =class-string $type */
     private function hasUnknownListenerGroup(string $type): bool
     {
         return ! Reflector::exists($type) || ! ListenerOwnership::isGroup($type);

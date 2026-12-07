@@ -85,7 +85,7 @@ trait ParticipatesInMessages
     {
         $inboxes = $this->inboxMessages()->unreadBy($this)->unreadInboxPage($after)->limit($limit)->pluck('messages.inbox_id');
 
-        return array_values(array_map(strval(...), $inboxes->all()));
+        return iterator_to_array($inboxes->map(strval(...)), false);
     }
 
     /**

@@ -203,6 +203,7 @@ final readonly class RoutineHistory
         return $owned === null || $owned->workflow_id !== $cleanup->workflow_id;
     }
 
+    /** @param  array<string, mixed>|null  $reply */
     private function hasDifferentUpdate(
         RoutineUpdate $update,
         mixed $tag,
@@ -212,6 +213,7 @@ final readonly class RoutineHistory
         return $update->outcome_tag !== $tag || $update->reply !== $reply || $update->failure_code !== $code;
     }
 
+    /** @phpstan-assert-if-true GuardedAction $action->input */
     private function hasGuardedInput(Action $action): bool
     {
         return $action->input instanceof GuardedAction;

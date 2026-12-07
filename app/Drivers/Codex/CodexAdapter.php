@@ -327,7 +327,11 @@ final readonly class CodexAdapter implements DriverAdapter
      * The tool call the journal guards, its reply drawn back as the driver's own shell or edit answer.
      */
 
-    /** @phpstan-assert-if-false =string $printed */
+    /**
+     * @param  array<array-key, mixed>|Optional|string|null  $printed
+     *
+     * @phpstan-assert-if-false =string $printed
+     */
     private function hasNoSuccessfulShellOutput(
         CodexTool|null $tool,
         array|Optional|string|null $printed,

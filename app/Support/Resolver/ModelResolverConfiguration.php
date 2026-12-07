@@ -73,8 +73,10 @@ final readonly class ModelResolverConfiguration
     public function selectedPage(): RecordPage
     {
         foreach ($this->scopes as $scope) {
-            if ($this->isBoundPageScope($scope)) {
-                return $this->pageAt($scope->source);
+            $source = $this->pageBinding($scope);
+
+            if ($source !== null) {
+                return $this->pageAt($source);
             }
         }
 
@@ -109,9 +111,8 @@ final readonly class ModelResolverConfiguration
         return $scope instanceof IdScope;
     }
 
-    /** @phpstan-assert-if-true =\App\Support\Resolver\Scopes\PageScope $scope */
-    private function isBoundPageScope(Scope $scope): bool
+    private function pageBinding(Scope $scope): Bind|null
     {
-        return $scope instanceof PageScope && $scope->source instanceof Bind;
+        return $scope instanceof PageScope && $scope->source instanceof Bind ? $scope->source : null;
     }
 }

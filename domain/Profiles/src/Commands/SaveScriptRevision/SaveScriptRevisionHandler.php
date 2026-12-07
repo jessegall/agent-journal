@@ -57,10 +57,15 @@ final readonly class SaveScriptRevisionHandler implements CommandHandler
     public function handle(SaveScriptRevisionCommand $command): Generator
     {
         $this->profile->resolve();
+
         $profile = $command->profile;
+
         ProfileDraft::createForKeys([$profile->key]);
+
         $draft = $this->draft->resolve();
+
         $workingVersion = $command->workingVersion;
+
         $draft->assertWorkingVersion($workingVersion);
 
         return yield from Child::result(new SaveProfileDraftCommand(

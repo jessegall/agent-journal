@@ -99,9 +99,9 @@ final readonly class PlanStructureEditor
         $phase->plan->recordProgress($planProgress);
     }
 
-    /** @phpstan-assert-if-true !array{} $taskIds */
-    private function hasDuplicateTasks(mixed $taskIds): bool
+    /** @phpstan-assert-if-true !array{} $ids */
+    private function hasDuplicateTasks(mixed $ids): bool
     {
-        return $taskIds !== [];
+        return $ids !== [];
     }
 }
