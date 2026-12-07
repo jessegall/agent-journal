@@ -26,7 +26,6 @@ use PhpOption\Option;
  * @method GithubImportResolver collection(string ...$ids)
  * @method GithubImportResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection latestFor(ActorReference $owner)
- * @method ScopedRecordSelection latestForRepository(ActorReference $owner, string $repositoryId)
  * @method ScopedRecordSelection forAnyoneWithId(string $importId)
  * @method ScopedRecordSelection cloningByDigest(string $credentialDigest)
  * @method GithubImportResolver reservedExports(ActorReference $owner, list $ids)
@@ -49,20 +48,6 @@ class GithubImportResolver extends ModelResolver
     protected static function scopeLatestFor(ActorReference $owner): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ownedBy($owner)->newestFirst());
-    }
-
-    /**
-     * The GithubImport records named latestForRepository.
-     *
-     * @return ScopedRecordSelection<GithubImport>
-     */
-    protected static function scopeLatestForRepository(ActorReference $owner, string $repositoryId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->ownedBy($owner)
-            ->ofRepository($repositoryId)
-            ->newestFirst()
-            ->locked());
     }
 
     /**

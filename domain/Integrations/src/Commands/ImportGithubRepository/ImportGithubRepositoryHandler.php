@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\ImportGithubRepository;
 
-use App\Actors\ActorReference;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Results\AfterCommit;
 use App\Projects\Commands\RequestManagedProjectExport\RequestManagedProjectExportCommand;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\ActorScope;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Exceptions\IntegrationNotConnected;
 use Domain\Integrations\Jobs\CloneGithubRepository;
@@ -17,16 +21,27 @@ use Domain\Integrations\Models\GithubImport;
 use Domain\Integrations\Resolvers\GithubImportResolver;
 use Domain\Integrations\Support\GithubRepositoryReader;
 use Generator;
+use PhpOption\Option;
+use PhpOption\Some;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(GithubImport::class, [new ActorScope('actor'), new PredicateScope('ofRepository', new Bind('repositoryId')), new PredicateScope('newestFirst')])]
+
+// ----------[ Attributes ]----------
 
 #[Atomic]
 final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHandler
 {
+    /**
+     * @param  GithubImportResolver<Option<GithubImport>>  $previous
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private GithubImportResolver $import,
+        #[Optional, Lock]
+        private GithubImportResolver $previous,
 
         // ----------[ Dependencies ]----------
 
@@ -43,10 +58,15 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
     {
         $owner = $command->actor();
         $this->repositories->connectedAccountOf($owner);
+        $exportId = $this->refusedExportId();
 
-        $exportId = yield from $this->exportIdFor($owner, $command);
+        if ($exportId->isEmpty()) {
+            $request = new RequestManagedProjectExportCommand($this->folderName($command));
+            $created = yield from Child::result($request);
+            $exportId = Some::create($created);
+        }
 
-        $import = GithubImport::create($owner, $command->repositoryId, $command->fullName, $exportId);
+        $import = GithubImport::create($owner, $command->repositoryId, $command->fullName, $exportId->get());
 
         yield AfterCommit::job(new CloneGithubRepository($import->id));
 
@@ -54,22 +74,22 @@ final readonly class ImportGithubRepositoryHandler extends IntegrationCommandHan
     }
 
     /**
-     * The folder the clone goes to: the one GitHub refused last time for this repository, or a new managed one.
+     * The folder of the last import of this repository when GitHub refused it, so the clone tries that folder again.
      *
-     * @return Generator<int, RequestManagedProjectExportCommand, string, string>
+     * @return Option<string>
      */
-    private function exportIdFor(ActorReference $owner, ImportGithubRepositoryCommand $command): Generator
+    private function refusedExportId(): Option
     {
-        $latestForRepository = $this->import->latestForRepository($owner, $command->repositoryId);
-        $previous = $latestForRepository->optional()->resolve();
-        $refused = $previous->filter(static fn (GithubImport $import) => $import->wasRefusedByGithub());
+        $refused = $this->previous->resolve()->filter(static fn (GithubImport $import) => $import->wasRefusedByGithub());
 
-        if ($refused->isDefined()) {
-            return $refused->get()->export_id;
-        }
+        return $refused->map(static fn (GithubImport $import): string => $import->export_id);
+    }
 
-        $name = 'clone-'.basename($command->fullName);
-
-        return yield from Child::result(new RequestManagedProjectExportCommand($name));
+    /**
+     * The name of the new managed folder the clone goes to.
+     */
+    private function folderName(ImportGithubRepositoryCommand $command): string
+    {
+        return 'clone-'.basename($command->fullName);
     }
 }

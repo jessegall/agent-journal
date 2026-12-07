@@ -7,13 +7,22 @@ namespace Domain\Integrations\Commands\HandOverGithubLogin;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Support\Data\RecordIdentity;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Integrations\Commands\HoldGithubCredential\HoldGithubCredentialCommand;
 use Domain\Integrations\Commands\Support\IntegrationCommandHandler;
 use Domain\Integrations\Exceptions\GithubHandoverRefused;
 use Domain\Integrations\Models\GithubHandover;
 use Domain\Integrations\Resolvers\GithubHandoverResolver;
 use Generator;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(GithubHandover::class, [new PredicateScope('acrossActors'), new PredicateScope('waitingOn', new Bind('codeDigest'))])]
+
+// ----------[ Attributes ]----------
 
 #[Atomic]
 final readonly class HandOverGithubLoginHandler extends IntegrationCommandHandler
@@ -37,8 +46,7 @@ final readonly class HandOverGithubLoginHandler extends IntegrationCommandHandle
      */
     public function handle(HandOverGithubLoginCommand $command): Generator
     {
-        $refusal = GithubHandoverRefused::codeUnknown();
-        $handover = $this->handover->waitingOn($command->codeDigest)->resolveOrThrow($refusal);
+        $handover = $this->handover->resolve();
 
         $handover->handOver();
 

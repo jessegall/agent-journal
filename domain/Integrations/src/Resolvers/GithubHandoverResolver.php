@@ -8,7 +8,9 @@ use App\Support\Eloquent\JournalBuilder;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
+use Domain\Integrations\Exceptions\GithubHandoverRefused;
 use Domain\Integrations\Models\GithubHandover;
+use Exception;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -35,6 +37,14 @@ class GithubHandoverResolver extends ModelResolver
     public static function modelClass(): string
     {
         return GithubHandover::class;
+    }
+
+    /**
+     * A handover is read in scope only by the code it waits on, so finding none means the code is unknown.
+     */
+    protected static function missingInScope(): Exception
+    {
+        return GithubHandoverRefused::codeUnknown();
     }
 
     /**
