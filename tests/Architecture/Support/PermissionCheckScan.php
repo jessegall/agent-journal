@@ -42,7 +42,7 @@ final readonly class PermissionCheckScan implements FileScan
 
     public const string CALLER_ASSERTED = 'caller-asserted';
 
-    public const string PERMISSION_ANSWERED = 'permission-answered';
+    public const string PERMISSION_DECIDED = 'permission-decided';
 
     /**
      * A method that answers whether someone may act: admits, allows, may, can, permits or grants.
@@ -67,7 +67,7 @@ final readonly class PermissionCheckScan implements FileScan
 
     public function key(): string
     {
-        return 'permission-checks-7';
+        return 'permission-checks-8';
     }
 
     public function resultsIn(ParsedFile $file): array
@@ -99,8 +99,8 @@ final readonly class PermissionCheckScan implements FileScan
         $callers = self::callerNamesIn($method);
         $findings = [];
 
-        if (self::answersPermission($method)) {
-            $findings[] = ['line' => $method->getStartLine(), 'class' => $class, 'shape' => self::PERMISSION_ANSWERED];
+        if (self::decidesPermission($method)) {
+            $findings[] = ['line' => $method->getStartLine(), 'class' => $class, 'shape' => self::PERMISSION_DECIDED];
         }
 
         /** @var list<MethodCall|NullsafeMethodCall|StaticCall> $calls */
@@ -128,7 +128,7 @@ final readonly class PermissionCheckScan implements FileScan
     /**
      * Whether the method is public, named as a permission question and given an actor.
      */
-    private static function answersPermission(ClassMethod $method): bool
+    private static function decidesPermission(ClassMethod $method): bool
     {
         $isQuestion = preg_match(self::PERMISSION_QUESTION, $method->name->toString()) === 1;
 
