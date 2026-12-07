@@ -28,9 +28,6 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
         // ----------[ Resolvers ]----------
 
         #[Resolver]
-        private AgentResolver $agent,
-
-        #[Resolver]
         private InboxResolver $inbox,
 
         // ----------[ Dependencies ]----------
@@ -77,10 +74,10 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
                 continue;
             }
 
-            $locked[$agentId] = AgentResolver::locking()->one($agentId)->resolve();
+            $agent = AgentResolver::locking()->one($agentId)->resolve();
+            $locked[$agentId] = $agent;
 
-            $childIds = $this->agent->childIdsFor($agentId)->resolve();
-            array_push($pending, ...$childIds);
+            array_push($pending, ...$agent->children()->pluck('id')->all());
         }
 
         return $locked;

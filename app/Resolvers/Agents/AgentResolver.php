@@ -37,7 +37,6 @@ use PhpOption\Option;
  * @method AgentResolver listedOutsideProject(string $projectId, int $page)
  * @method ScopedRecordSelection unretiredWithId(string $id)
  * @method ScopedRecordSelection oldestFirstAmong(list $ids)
- * @method AgentResolver childIdsFor(string $agentId)
  * @method AgentResolver namesById(list $ids)
  * @method ScopedRecordSelection holdingDefaultInbox(string $inboxId)
  * @method ScopedRecordSelection unretiredOnPage(IdListPage $page)
@@ -256,27 +255,6 @@ class AgentResolver extends ModelResolver
     protected static function scopeOldestFirstAmong(array $ids): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($ids)->oldestFirst());
-    }
-
-    /**
-     * The ids of the agent's children.
-     *
-     * @return AgentResolver<list<string>>
-     */
-    protected static function scopeChildIdsFor(string $agentId): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readChildIdsFor($query, $agentId));
-    }
-
-    /**
-     * @param  JournalBuilder<Agent>  $query
-     * @return list<string>
-     */
-    private static function readChildIdsFor(JournalBuilder $query, string $agentId): array
-    {
-        $childIds = $query->childrenOf([$agentId])->pluck('id')->all();
-
-        return self::idsOf($childIds);
     }
 
     /**
