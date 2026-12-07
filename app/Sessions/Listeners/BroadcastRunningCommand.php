@@ -35,8 +35,13 @@ final readonly class BroadcastRunningCommand implements Listener
         $agent = ActorReference::forAgent($change->agentId);
         $inboxes = InboxResolver::attachedTo($agent)->many()->resolve();
         $users = $inboxes->flatMap(static fn (Inbox $inbox) => $inbox->activeActorsOfType(User::class));
-        $everyUserId = $users->map(static fn (ActorReference $user) => $user->id)->unique()->all();
-        $userIds = array_values($everyUserId);
+        $byId = [];
+
+        foreach ($users as $user) {
+            $byId[$user->id] = $user->id;
+        }
+
+        $userIds = array_keys($byId);
 
         if ($userIds === []) {
             return;

@@ -29,10 +29,9 @@ use Tests\Support\ScanCache\DependentFileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * A command handler's result matches its command's declared result: a returned command answers by its own result,
- * a HandlerResult by the value it carries, and no protocol part, such as an AfterCommit or a decision, stands in the
- * business slot; a record answers a declared RecordIdentity, which the bus makes of it. A void command may discard what
- * it returns. Types are read from what the code declares.
+ * A handler's result matches its command's declared result: a command answers by its result, a HandlerResult by its
+ * value and a record by the RecordIdentity the bus makes of it; no protocol part, such as an AfterCommit, stands in the
+ * business slot, and a void command may discard what it returns.
  *
  * @implements DependentFileScan<array{line: int, message: string}>
  */

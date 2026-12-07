@@ -44,13 +44,24 @@ final readonly class HandleReadProjectReceipt
             throw ProjectFolderReceiptMissing::forOperation($command->operationId);
         }
 
-        $type = $command->isClone() ? ProjectCloneReceiptData::class : GitObservationReceiptData::class;
-        $receipt = $type::validateAndCreate(json_decode($line[1], true, flags: JSON_THROW_ON_ERROR));
+        $receipt = self::receiptOf($command, $line[1]);
 
         if ($receipt->operationId !== $command->operationId) {
             throw ProjectFolderReceiptMissing::forOperation($command->operationId);
         }
 
         return $receipt;
+    }
+
+    /**
+     * The receipt the line holds: a clone's for a clone, else a Git observation's.
+     */
+    private static function receiptOf(ProjectCommandInput $command, string $json): ProjectCloneReceiptData|GitObservationReceiptData
+    {
+        if ($command->isClone()) {
+            return ProjectCloneReceiptData::validateAndCreate(json_decode($json, true, flags: JSON_THROW_ON_ERROR));
+        }
+
+        return GitObservationReceiptData::validateAndCreate(json_decode($json, true, flags: JSON_THROW_ON_ERROR));
     }
 }
