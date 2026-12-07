@@ -352,6 +352,18 @@ final class Message extends JournalModel implements AuthoredModel, RootModel
     }
 
     /**
+     * The messages among these ids in the inbox that the reader has not read, in id order.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function unreadInInboxAmong(Builder $query, string $inboxId, MessageParticipant $reader, array $ids): void
+    {
+        $query->inInbox($inboxId)->unreadBy($reader)->whereKey($ids)->reorder('id');
+    }
+
+    /**
      * Messages neither delivered to their agent nor given up on yet.
      *
      * @param  Builder<self>  $query

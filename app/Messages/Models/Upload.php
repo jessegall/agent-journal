@@ -124,6 +124,18 @@ final class Upload extends JournalModel implements RootModel
     }
 
     /**
+     * The uploads among these ids that no message carries yet.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function unsentAmong(Builder $query, array $ids): void
+    {
+        $query->whereKey($ids)->unsent();
+    }
+
+    /**
      * The uploads no message carries yet.
      *
      * @param  Builder<self>  $query

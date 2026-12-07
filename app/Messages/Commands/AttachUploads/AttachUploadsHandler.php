@@ -8,7 +8,16 @@ use App\Bus\Contracts\CommandHandler;
 use App\Messages\Exceptions\UploadUnavailable;
 use App\Messages\Models\Upload;
 use App\Resolvers\Messages\UploadResolver;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Resolve;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
+use Illuminate\Database\Eloquent\Collection;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(Upload::class, new PredicateScope('unsentAmong', new Bind('uploadIds')))]
 
 /**
  * Gives each upload to the message; an upload of another actor, or one a message carries already, is refused.
@@ -16,14 +25,14 @@ use App\Support\Resolver\Attributes\Lock;
 final readonly class AttachUploadsHandler implements CommandHandler
 {
     /**
-     * @param  UploadResolver<Upload>  $upload
+     * @param  UploadResolver<Collection<int, Upload>>  $uploads
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
-        private UploadResolver $upload,
+        #[Resolve(Resolve::COLLECTION), Lock]
+        private UploadResolver $uploads,
 
     ) {}
 
@@ -32,7 +41,7 @@ final readonly class AttachUploadsHandler implements CommandHandler
      */
     public function handle(AttachUploadsCommand $command): void
     {
-        $uploads = $this->upload->unsentAmong($command->uploadIds)->many()->resolve();
+        $uploads = $this->uploads->resolve();
         $found = $uploads->map(fn (Upload $upload) => $upload->id);
 
         foreach (collect($command->uploadIds)->diff($found) as $missing) {

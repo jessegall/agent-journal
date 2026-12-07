@@ -34,7 +34,6 @@ use PhpOption\Option;
  * @method ScopedRecordSelection sentBetween(CarbonImmutable $from, CarbonImmutable $until, int $limit)
  * @method ScopedRecordSelection historyFor(MessageParticipant $reader, string $inboxId, int $limit, int|null $beforeNumber)
  * @method ScopedRecordSelection unreadIn(string $inboxId, MessageParticipant $reader, int $limit)
- * @method ScopedRecordSelection unreadInInboxAmong(string $inboxId, MessageParticipant $reader, list $ids)
  * @method ScopedRecordSelection grantedUnansweredInInboxWithId(MessageParticipant $reader, string $inboxId, string $messageId)
  * @method MessageResolver withId(string $id)
  * @method MessageResolver isInInboxQuery(string $id, Builder $inboxes)
@@ -144,18 +143,6 @@ class MessageResolver extends ModelResolver
             ->inInbox($inboxId)
             ->unreadBy($reader)
             ->limit($limit));
-    }
-
-    /**
-     * The Message records named unreadPage.
-     *
-     * @param  list<string>  $ids
-     * @return ScopedRecordSelection<Message>
-     */
-    protected static function scopeUnreadInInboxAmong(string $inboxId, MessageParticipant $reader, array $ids): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->inInbox($inboxId)->unreadBy($reader)->whereKey($ids)
-            ->reorder('id'));
     }
 
     /**
