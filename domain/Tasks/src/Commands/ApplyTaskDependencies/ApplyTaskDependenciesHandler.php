@@ -114,8 +114,10 @@ final readonly class ApplyTaskDependenciesHandler extends TaskCommandHandler
 
     private function assertGraphVersion(ApplyTaskDependenciesCommand $command): void
     {
-        if ($this->version->current($command->taskIds) !== $command->baseVersion) {
-            throw TaskGraphChanged::since($command->baseVersion);
+        $baseVersion = $command->baseVersion;
+
+        if ($this->version->current($command->taskIds) !== $baseVersion) {
+            throw TaskGraphChanged::since($baseVersion);
         }
     }
 

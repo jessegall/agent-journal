@@ -62,7 +62,8 @@ final readonly class SaveShellRuleHandler implements CommandHandler
     private function proposeRule(SaveShellRuleCommand $command): RuleProposal
     {
         $owner = $command->actor();
-        $rule = $command->proposed->rule;
+        $proposed = $command->proposed;
+        $rule = $proposed->rule;
 
         if ($rule->hasContract()) {
             throw ApprovalRefused::checkWithoutRequest($rule->id);
@@ -71,7 +72,7 @@ final readonly class SaveShellRuleHandler implements CommandHandler
         $this->checks->assertCanBeProposed($rule, false);
         $project = $this->projects->find();
 
-        return $this->proposals->open($project, $owner, $command->requestId, $command->proposed, null);
+        return $this->proposals->open($project, $owner, $command->requestId, $proposed, null);
     }
 
     private function approvedReceipt(RuleProposal $proposal): ApprovalReceipt

@@ -713,7 +713,7 @@ final class TestJournal
         $keyDigest = $this->app->make(OneTimeCode::class)->digestOf($key);
         $report = new RecordProjectExportPathCommand($digest, $path, $hostMachineName, $keyDigest);
         $this->runAsJournal(CommandEntry::FolderReport, 'folder report', $report);
-        $this->asOwner(new ConfirmProjectExportAttemptCommand($attemptId))->get()->key;
+        $this->asOwner(new ConfirmProjectExportAttemptCommand($attemptId))->get();
 
         return HostMachineFolder::query()->acrossActors()->where('path', $path)->sole();
     }
