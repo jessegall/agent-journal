@@ -698,7 +698,6 @@
     "app/Scripts/Commands/AdvanceScriptTestStep/AdvanceScriptTestStepHandler.php: shape 6: ScriptEditorBindingResolver->currentForAgent() is a maker": 1,
     "app/Scripts/Commands/AdvanceScriptTestStep/AdvanceScriptTestStepHandler.php: shape 6: ScriptEditorBindingResolver->optional() is a maker": 1,
     "app/Scripts/Commands/RunScriptTest/RunScriptTestHandler.php: shape 6: ProfileResolver->scriptsEditableBy() is a maker": 1,
-    "app/Scripts/ScriptTemplateCatalogue.php: shape 8: ScriptTemplateResolver::ofId()": 1,
     "app/Sessions/Commands/CertifyPassedStops/CertifyPassedStopsHandler.php: shape 1: StopCheckResolver $check is a target for makers": 1,
     "app/Sessions/Commands/CertifyPassedStops/CertifyPassedStopsHandler.php: shape 2: #[Resolver] on StopCheckResolver $check": 1,
     "app/Sessions/Commands/CertifyPassedStops/CertifyPassedStopsHandler.php: shape 6: StopCheckResolver->many() is a maker": 1,

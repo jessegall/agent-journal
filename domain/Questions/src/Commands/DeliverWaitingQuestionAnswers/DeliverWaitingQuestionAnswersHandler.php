@@ -4,17 +4,20 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\DeliverWaitingQuestionAnswers;
 
+use App\Actors\Contracts\AgentTextRenderer;
+use App\Agents\Contracts\AgentNoticeSender;
+use App\Agents\Dtos\AgentText;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
+use App\Support\Time\Contracts\ServerClock;
 use Domain\Questions\Commands\Support\QuestionCommandHandler;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Models\QuestionAnswerNotice;
 use Domain\Questions\Resolvers\QuestionResolver;
-use Domain\Questions\Support\AnswerNoticeSender;
 use Illuminate\Support\Collection;
 
 // ----------[ Scopes ]----------
@@ -38,7 +41,9 @@ final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionComman
 
         // ----------[ Dependencies ]----------
 
-        private AnswerNoticeSender $notices,
+        private AgentNoticeSender $agents,
+        private AgentTextRenderer $texts,
+        private ServerClock $clock,
 
     ) {}
 
@@ -53,10 +58,20 @@ final readonly class DeliverWaitingQuestionAnswersHandler extends QuestionComman
         return $waiting->count();
     }
 
+    /**
+     * Tells the agent its question was answered, once, and marks the notice delivered when the agent got it.
+     */
     private function deliver(QuestionAnswerNotice $notice): void
     {
-        if ($notice->delivered_at === null) {
-            $this->notices->deliver($notice);
+        if ($notice->delivered_at !== null) {
+            return;
+        }
+
+        $answered = AgentText::of('core.questions.answered', ['question' => $notice->question_id]);
+        $text = $this->texts->render($answered);
+
+        if ($this->agents->notify($notice->recipient_id, $text, $notice->delivery_key)) {
+            $notice->markDelivered($this->clock->now());
         }
     }
 }
