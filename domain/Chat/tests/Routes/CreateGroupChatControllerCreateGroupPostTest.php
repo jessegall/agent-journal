@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
+use App\Inboxes\Models\Inbox;
+use App\Support\Data\RecordIdentity;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Illuminate\Support\Str;
@@ -23,7 +25,8 @@ final class CreateGroupChatControllerCreateGroupPostTest extends GuardedRouteEnt
     public function test_the_new_chat_opens_on_its_page(): void
     {
         $inboxId = strtolower((string) Str::ulid());
-        $this->journal->owner()->recordCommands()->recorderReply(StartChatCommand::class, $inboxId);
+        $chat = RecordIdentity::read(new Inbox()->getMorphClass(), $inboxId);
+        $this->journal->owner()->recordCommands()->recorderReply(StartChatCommand::class, $chat);
 
         $this->journal->post('chat.create-group', payload: ['title' => 'Design', 'userIds' => []])
             ->assertRedirect(route('chat.show', ['chat' => $inboxId]));
@@ -39,7 +42,7 @@ final class CreateGroupChatControllerCreateGroupPostTest extends GuardedRouteEnt
         $journal->owner();
 
         return RouteCall::recorded('chat-create-group', [])
-            ->reply(StartChatCommand::class, strtolower((string) Str::ulid()))
+            ->reply(StartChatCommand::class, RecordIdentity::read(new Inbox()->getMorphClass(), strtolower((string) Str::ulid())))
             ->expects(StartChatCommand::class, ['title' => 'Design', 'firstMessage' => null]);
     }
 }

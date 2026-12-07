@@ -11,6 +11,7 @@ use App\Bus\CommandOwner;
 use App\Bus\Contracts\CommandEnd;
 use App\Bus\Middleware\LogCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
+use App\Inboxes\Models\Inbox;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Settings\Commands\SetBooleanSetting\SetBooleanSettingCommand;
 use App\Settings\Commands\SetStringSetting\SetStringSettingCommand;
@@ -18,6 +19,7 @@ use App\Settings\Data\SettingsChange;
 use App\Settings\Dtos\SettingReference;
 use App\Settings\Enums\SettingsOutcome;
 use App\Settings\Setting\SettingRegistry;
+use App\Support\Data\RecordIdentity;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\AssertionFailedError;
 use Tests\Support\Bus\Exceptions\RecordedReplyRefused;
@@ -219,14 +221,14 @@ final class TestJournalRecordsCommandsTest extends TestCase
         );
     }
 
-    public function test_a_stringable_reply_to_a_command_that_returns_a_string_comes_back_as_that_string(): void
+    public function test_an_identity_reply_to_a_command_that_answers_with_a_record_comes_back_as_that_identity(): void
     {
         $this->journal->owner()->agent('Ada')->sharedInbox('Owner', 'Ada')->recordCommands();
-        $id = Str::ulid();
-        $this->journal->recorderReply(OpenInboxCommand::class, $id);
+        $inbox = RecordIdentity::read(new Inbox()->getMorphClass(), strtolower((string) Str::ulid()));
+        $this->journal->recorderReply(OpenInboxCommand::class, $inbox);
         $members = [ActorReference::of($this->journal->agentCalled('Ada'))];
 
-        $this->assertSame((string) $id, $this->journal->run(new OpenInboxCommand($members, 'Notes'))->get());
+        $this->assertEquals($inbox, $this->journal->run(new OpenInboxCommand($members, 'Notes'))->get());
     }
 
     public function test_a_reply_its_handler_could_not_give_is_refused(): void
@@ -241,7 +243,7 @@ final class TestJournalRecordsCommandsTest extends TestCase
             RecordedReplyRefused::class,
         );
         $this->assertThrows(
-            fn () => $this->journal->run(new OpenInboxCommand($members, 'Notes'))->get(),
+            fn () => $this->journal->run(new OpenInboxCommand($members, 'Notes'))->get()->id,
             RecordedReplyRefused::class,
         );
     }

@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Bus\Child;
 use App\Records\Models\NumberGroup;
+use App\Support\Data\RecordIdentity;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
@@ -43,7 +44,7 @@ final readonly class StartAgentChatHandler extends ChatCommandHandler
     ) {}
 
     /**
-     * @return Generator<int, StartAgentCommand|StartChatCommand, string, string>
+     * @return Generator<int, StartAgentCommand|StartChatCommand, mixed, RecordIdentity>
      */
     public function handle(StartAgentChatCommand $command): Generator
     {

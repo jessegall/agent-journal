@@ -30,9 +30,6 @@ final readonly class TaskWaitGuard
         #[Resolver]
         private TaskWaitResolver $wait,
 
-        #[Resolver]
-        private TaskResolver $task,
-
         // ----------[ Dependencies ]----------
 
         private CurrentAuthorizer $authorizer,
@@ -73,7 +70,7 @@ final readonly class TaskWaitGuard
             throw TaskWaitRefused::dependentStarted($dependent->number);
         }
 
-        if ($this->wait->between($dependent->id, $prerequisite->id)->optional()->resolve()->isDefined()) {
+        if ($dependent->waitOn($prerequisite->id)->isDefined()) {
             throw TaskWaitRefused::alreadyWaits($dependent->number, $prerequisite->number);
         }
 
@@ -91,9 +88,10 @@ final readonly class TaskWaitGuard
             throw TaskWaitRefused::dependentEnded($dependent->number, $dependent->status->value);
         }
 
-        $wait = $this->wait->between($dependent->id, $prerequisiteId)->resolveOrThrow(TaskWaitRefused::noWait($dependent->number, $this->task->numberFor($prerequisiteId)->resolve()));
-
-        return $wait;
+        return $dependent->waitOn($prerequisiteId)->getOrCall(fn () => throw TaskWaitRefused::noWait(
+            $dependent->number,
+            TaskResolver::option($prerequisiteId)->resolve()->map(static fn (Task $task) => $task->number)->getOrElse(0),
+        ));
     }
 
     /**

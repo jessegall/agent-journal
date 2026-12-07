@@ -38,7 +38,10 @@ final readonly class DispatchSubagentHandler implements CommandHandler
 
         $child = ActorReference::forAgent($childId);
 
-        $inboxId = yield from Child::result(new OpenInboxCommand([$parent, $child]));
+        $inbox = yield from Child::result(new OpenInboxCommand([$parent, $child]));
+
+        $inboxId = $inbox->id;
+
         $messageId = yield from Child::result(new SendMessageCommand($inboxId, $dispatch->brief));
 
         return new DispatchedAgentData($childId, $inboxId, $messageId);

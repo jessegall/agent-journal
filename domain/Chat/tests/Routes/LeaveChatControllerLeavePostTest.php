@@ -31,7 +31,7 @@ final class LeaveChatControllerLeavePostTest extends GuardedRouteEntryTestCase
         $group = $journal->run(new OpenInboxCommand([
             $journal->actorCalled('Owner'),
             $journal->actorCalled('Sam'),
-        ], 'Design'))->get();
+        ], 'Design'))->get()->id;
 
         return RouteCall::recorded('chat-leave', ['01JPAGEREQUESTINBOX0000000' => $group])
             ->expects(LeaveInboxCommand::class, ['inboxId' => $group, 'actors' => [$journal->actorCalled('Owner')]]);

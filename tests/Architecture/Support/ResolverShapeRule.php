@@ -10,6 +10,7 @@ use App\Support\Resolver\Attributes\Resolver as ResolverAttribute;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Contracts\Resolver;
 use App\Support\Resolver\Delegates\CollectionResolver;
+use App\Support\Resolver\Delegates\KeyQueryResolver;
 use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\Delegates\PaginatorResolver;
@@ -31,6 +32,7 @@ final class ResolverShapeRule
         OptionResolver::class => 'Option<%s>',
         CollectionResolver::class => 'Collection<int, %s>',
         PaginatorResolver::class => 'LengthAwarePaginator<int, %s>',
+        KeyQueryResolver::class => 'JournalBuilder<covariant Model>',
     ];
 
     private const array READS = ['resolve', 'exists'];

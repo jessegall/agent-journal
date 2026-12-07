@@ -24,7 +24,7 @@ final class RenameChatTest extends TestCase
         $inbox = $this->journal->asOwner(new StartChatCommand([
             $this->journal->actorCalled('Owner'),
             $this->journal->actorCalled('Agent 1'),
-        ], 'Chat 1'))->get();
+        ], 'Chat 1'))->get()->id;
 
         $title = 'Morning reports';
         $this->journal->asOwner(new RenameChatCommand($inbox, $title));

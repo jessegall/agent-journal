@@ -247,7 +247,7 @@
     "app/Support/Types/DomainTypeWriter.php output": 1,
     "domain/Chat/src/Commands/DockSource/DockSourceHandler.php handle": 1,
     "domain/Chat/src/Commands/PostChatMessage/PostChatMessageHandler.php handle": 1,
-    "domain/Chat/src/Commands/ShowChatMark/ShowChatMarkHandler.php handle": 1,
+    "domain/Chat/src/Commands/UpdateChatMark/UpdateChatMarkHandler.php handle": 1,
     "domain/Chat/src/Commands/UndockSource/UndockSourceHandler.php handle": 1,
     "domain/Chat/src/Http/Loaders/AgentProjectsLoader.php __invoke": 1,
     "domain/Chat/src/Http/Support/AgentSubagentReader.php of": 1,

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
+use App\Inboxes\Models\Inbox;
+use App\Support\Data\RecordIdentity;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Illuminate\Support\Str;
@@ -31,7 +33,7 @@ final class StartPairChatControllerStartPairPostTest extends GuardedRouteEntryTe
 
         return RouteCall::as(Caller::User)
             ->payload(['agentId' => $journal->agentCalled('Builder')->id])
-            ->reply(StartChatCommand::class, strtolower((string) Str::ulid()))
+            ->reply(StartChatCommand::class, RecordIdentity::read(new Inbox()->getMorphClass(), strtolower((string) Str::ulid())))
             ->expects(StartChatCommand::class, ['title' => null, 'firstMessage' => null]);
     }
 }

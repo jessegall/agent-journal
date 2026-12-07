@@ -10,9 +10,21 @@ use App\Bus\Contracts\ResultReceiptGate;
 use App\Bus\Enums\CommandEntry;
 use App\Processes\Data\SegmentProjection;
 use App\Processes\Events\RunChanged;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Tasks\Commands\BindTaskCheck\BindTaskCheckCommand;
-use Domain\Tasks\Resolvers\TaskCheckResolver;
+use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resolvers\TaskResolver;
+use PhpOption\Option;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(Task::class, [
+    new PredicateScope('acrossProjects'),
+    new PredicateScope('checkedByProcessRun', new Bind('runId')),
+])]
 
 /**
  * Receives a process run's committed change and, when a segment of it has a current result receipt and the run is a task
@@ -23,12 +35,15 @@ final readonly class BindTaskCheckResult implements Listener
 {
     public const string ENTRY = 'task checks';
 
+    /**
+     * @param  TaskResolver<Option<Task>>  $task
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
-        private TaskCheckResolver $check,
+        #[Optional]
+        private TaskResolver $task,
 
         // ----------[ Dependencies ]----------
 
@@ -39,7 +54,8 @@ final readonly class BindTaskCheckResult implements Listener
 
     public function handle(RunChanged $event): void
     {
-        $foundCheck = $this->check->forProcessRun($event->runId)->optional()->resolve();
+        $task = $this->task->resolve();
+        $foundCheck = $task->flatMap(static fn (Task $task) => $task->checkOfProcessRun($event->runId));
 
         if ($foundCheck->isEmpty()) {
             return;

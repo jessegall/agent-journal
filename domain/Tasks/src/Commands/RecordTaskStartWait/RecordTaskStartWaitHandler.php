@@ -4,15 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\RecordTaskStartWait;
 
-use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
 use Domain\Tasks\Contracts\TaskWaitRepository;
 use Domain\Tasks\Enums\TaskStartWaitEnd;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskStartWait;
-use Domain\Tasks\Resolvers\TaskStartWaitResolver;
 use Domain\Tasks\Support\TaskGraphLock;
 
 /**
@@ -22,13 +19,6 @@ use Domain\Tasks\Support\TaskGraphLock;
 final readonly class RecordTaskStartWaitHandler extends TaskCommandHandler
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Lock, Resolver]
-        private TaskStartWaitResolver $wait,
-
-        // ----------[ Dependencies ]----------
 
         private TaskGraphLock $lock,
         private TaskWaitRepository $waits,
@@ -44,7 +34,7 @@ final readonly class RecordTaskStartWaitHandler extends TaskCommandHandler
             return;
         }
 
-        foreach ($this->wait->openFor($task->id)->many()->resolve() as $older) {
+        foreach ($task->openStartWaits()->get() as $older) {
             $older->endWith(TaskStartWaitEnd::Superseded);
         }
 

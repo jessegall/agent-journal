@@ -53,7 +53,7 @@ final class ProvisionActorInboxTest extends TestCase
             new OpenInboxCommand([$actor], 'Notes'),
         )->get();
 
-        $this->assertSame($this->defaultInboxOf($actor), $opened);
+        $this->assertSame($this->defaultInboxOf($actor), $opened->id);
     }
 
     public function test_the_actor_still_names_its_inbox_after_a_member_joins_and_keeps_one_default(): void

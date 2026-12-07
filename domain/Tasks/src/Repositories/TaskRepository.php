@@ -26,9 +26,10 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Repositories\Support\TaskExecutionReader;
 use Domain\Tasks\Resolvers\TaskResolver;
-use Domain\Tasks\Resolvers\TaskRunResolver;
 use Domain\Tasks\Support\TaskType;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 
 /**
@@ -43,9 +44,6 @@ final readonly class TaskRepository implements TaskResolverContract
 
         #[Resolver]
         private TaskResolver $task,
-
-        #[Resolver]
-        private TaskRunResolver $run,
 
         // ----------[ Dependencies ]----------
 
@@ -190,7 +188,10 @@ final readonly class TaskRepository implements TaskResolverContract
     {
         $pairs = array_values($tasks->map(self::currentRunPairOf(...))->all());
 
-        return $this->run->forPairs($pairs)->resolve()->keyBy('task_id')->all();
+        $records = new EloquentCollection($tasks->all());
+        $records->load(['runs' => static fn (HasMany $runs) => $runs->ofAnyPair($pairs)]);
+
+        return $records->flatMap(static fn (Task $task) => $task->runs)->keyBy('task_id')->all();
     }
 
     /**

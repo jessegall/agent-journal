@@ -28,7 +28,7 @@ final class RemoveChatControllerRemovePostTest extends GuardedRouteEntryTestCase
         $chat = $journal->asOwner(new StartChatCommand([
             $journal->actorCalled('Owner'),
             $journal->actorCalled('Writer'),
-        ]))->get();
+        ]))->get()->id;
 
         return RouteCall::as(Caller::User)
             ->payload(['inboxId' => $chat])

@@ -5,40 +5,28 @@ declare(strict_types=1);
 namespace Domain\Questions\Commands\RecordQuestionAnswerNotice;
 
 use App\Actors\Enums\ActorAbility;
-use App\Support\Resolver\Attributes\Bind;
-use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Scoped;
-use Domain\Questions\Commands\Support\QuestionCommandHandler;
+use App\Support\Resolver\Attributes\Load;
+use App\Support\Resolver\Attributes\Lock;
+use Domain\Questions\Commands\Support\QuestionTargetHandler;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Models\QuestionAnswerNotice;
-use Domain\Questions\Resolvers\QuestionAnswerNoticeResolver;
 use Domain\Questions\Resolvers\QuestionResolver;
-use Domain\Questions\Resolvers\Scopes\QuestionScope;
-use PhpOption\Option;
-
-// ----------[ Scopes ]----------
-
-#[Scoped(QuestionAnswerNotice::class, [new QuestionScope('questionId')])]
 
 /**
  * An answer to an agent's question keeps the agent's notice beside it, so the answer never stands without it; an
  * answer to anyone else needs none.
  */
-final readonly class RecordQuestionAnswerNoticeHandler extends QuestionCommandHandler
+final readonly class RecordQuestionAnswerNoticeHandler extends QuestionTargetHandler
 {
     /**
      * @param  QuestionResolver<Question>  $question
-     * @param  QuestionAnswerNoticeResolver<Option<QuestionAnswerNotice>>  $notice
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Bind]
+        #[Lock, Load('answerNotice')]
         private QuestionResolver $question,
-
-        #[Optional]
-        private QuestionAnswerNoticeResolver $notice,
 
     ) {}
 
@@ -47,7 +35,7 @@ final readonly class RecordQuestionAnswerNoticeHandler extends QuestionCommandHa
         $question = $this->question->resolve();
         $sender = $question->sender;
 
-        $written = $this->notice->resolve();
+        $written = $question->notice();
 
         if (ActorAbility::WorksInSessions->isHeldBy($sender) && $written->isEmpty()) {
             QuestionAnswerNotice::create($question, $sender);

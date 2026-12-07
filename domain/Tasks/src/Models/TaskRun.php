@@ -7,7 +7,6 @@ namespace Domain\Tasks\Models;
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Support\Eloquent\Accessor;
-use App\Support\Eloquent\Concerns\FindsForUpdate;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
 use Domain\Tasks\Enums\TaskRunStatus;
@@ -36,7 +35,6 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 #[Table('task_runs')]
 final class TaskRun extends JournalModel
 {
-    use FindsForUpdate;
     use Linkable;
 
     /**
@@ -140,14 +138,12 @@ final class TaskRun extends JournalModel
     // ----------[ Scopes ]----------
 
     /**
-     * The task's run of that number.
-     *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofRun(Builder $query, string $taskId, int $number): void
+    protected function numbered(Builder $query, int $number): void
     {
-        $query->where('task_id', $taskId)->where('run_number', $number);
+        $query->where('run_number', $number);
     }
 
     /**
@@ -170,7 +166,7 @@ final class TaskRun extends JournalModel
     protected function ofAnyRunPair(Builder $query, array $pairs): void
     {
         foreach ($pairs as [$taskId, $runNumber]) {
-            $query->orWhere(fn (Builder $pair) => $pair->ofRun($taskId, $runNumber));
+            $query->orWhere(fn (Builder $pair) => $pair->where('task_id', $taskId)->numbered($runNumber));
         }
     }
 }

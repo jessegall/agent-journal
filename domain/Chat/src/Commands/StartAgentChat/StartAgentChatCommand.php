@@ -9,6 +9,7 @@ use App\Agents\Policies\AgentPolicy;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\RetainedActorRequestKey;
+use App\Support\Data\RecordIdentity;
 use Domain\Chat\ChatCommand;
 use Domain\Chat\Dtos\StartAgentChatInput;
 
@@ -16,7 +17,7 @@ use Domain\Chat\Dtos\StartAgentChatInput;
  * The owner starts an agent and opens a chat with it in one action; returns the chat's inbox id. Starting the agent
  * reads its account and profile, and opening its chat reads existing memberships.
  *
- * @extends ChatCommand<string>
+ * @extends ChatCommand<RecordIdentity>
  */
 #[ReadsOneSnapshot]
 #[RetainedActorRequestKey]

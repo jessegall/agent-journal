@@ -24,10 +24,7 @@ use PhpOption\Option;
  * @method TaskWaitResolver option(string $id)
  * @method TaskWaitResolver collection(string ...$ids)
  * @method TaskWaitResolver paginator(RecordPage $page, string ...$ids)
- * @method ScopedRecordSelection forDependent(string $dependentId, int $limit)
- * @method ScopedRecordSelection onPrerequisite(string $prerequisiteId, int $limit)
  * @method ScopedRecordSelection forDependents(list $ids)
- * @method ScopedRecordSelection between(string $dependentId, string $prerequisiteId)
  * @method TaskWaitResolver prerequisiteIdsFor(list $dependentIds, int $limit)
  * @method TaskWaitResolver dependentIdsAmong(list $ids)
  * @method TaskWaitResolver within(list $ids)
@@ -43,32 +40,6 @@ class TaskWaitResolver extends ModelResolver
     }
 
     /**
-     * The TaskWait records named waitsOf.
-     *
-     * @return ScopedRecordSelection<TaskWait>
-     */
-    protected static function scopeForDependent(string $dependentId, int $limit): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->ofDependents([$dependentId])
-            ->oldestFirst()
-            ->limit($limit));
-    }
-
-    /**
-     * The TaskWait records named holdersOf.
-     *
-     * @return ScopedRecordSelection<TaskWait>
-     */
-    protected static function scopeOnPrerequisite(string $prerequisiteId, int $limit): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->onPrerequisite($prerequisiteId)
-            ->oldestFirst()
-            ->limit($limit));
-    }
-
-    /**
      * The waits of these dependent tasks.
      *
      * @param  list<string>  $ids
@@ -77,18 +48,6 @@ class TaskWaitResolver extends ModelResolver
     protected static function scopeForDependents(array $ids): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->ofDependents($ids));
-    }
-
-    /**
-     * The wait of the dependent on the prerequisite, if there is one.
-     *
-     * @return ScopedRecordSelection<TaskWait>
-     */
-    protected static function scopeBetween(string $dependentId, string $prerequisiteId): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->ofDependents([$dependentId])
-            ->onPrerequisite($prerequisiteId));
     }
 
     /**

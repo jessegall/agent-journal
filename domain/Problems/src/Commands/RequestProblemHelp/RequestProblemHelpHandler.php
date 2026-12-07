@@ -70,7 +70,9 @@ final readonly class RequestProblemHelpHandler extends ProblemCommandHandler
         $problem->assertCurrent($command->problem->version);
         $recipient = $this->help->recipient($command->recipient);
 
-        $inboxId = yield from Child::result(new OpenInboxCommand([$command->actor(), $recipient->actor]));
+        $inbox = yield from Child::result(new OpenInboxCommand([$command->actor(), $recipient->actor]));
+
+        $inboxId = $inbox->id;
 
         $problem->handOff($recipient->actor, $inboxId, $key);
         $text = $this->help->text($problem, $command->note);

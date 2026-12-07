@@ -54,6 +54,6 @@ final class RecordInboxMemberSetTest extends TestCase
      */
     private function open(array $names): string
     {
-        return $this->journal->run(new OpenInboxCommand(array_map($this->journal->actorCalled(...), $names), 'Room'))->get();
+        return $this->journal->run(new OpenInboxCommand(array_map($this->journal->actorCalled(...), $names), 'Room'))->get()->id;
     }
 }

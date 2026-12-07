@@ -28,7 +28,7 @@ final class AutoDockSourceTest extends TestCase
     {
         $this->journal->owner()->agent('Builder');
         $builder = $this->journal->actorCalled('Builder');
-        $chat = $this->journal->actAs('Owner')->run(new StartChatCommand([$this->journal->actorCalled('Owner'), $builder]))->get();
+        $chat = $this->journal->actAs('Owner')->run(new StartChatCommand([$this->journal->actorCalled('Owner'), $builder]))->get()->id;
         $run = $this->journal->actAs('Builder')->createProcessRun('Build', 'sleep 1');
         $command = new AutoDockSourceCommand($chat, DockIdentity::of($run), $builder);
 

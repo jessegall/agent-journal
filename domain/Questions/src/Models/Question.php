@@ -24,6 +24,8 @@ use Domain\Questions\Support\ShownQuestion;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use PhpOption\Option;
 
 /**
  * @property string $id
@@ -40,6 +42,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property CarbonImmutable|null $answered_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property-read QuestionAnswerNotice|null $answerNotice
  * @property-read mixed $sender
  * @property-read mixed $shown
  * @property-read mixed $summary
@@ -131,6 +134,14 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
         return $this->sender;
     }
 
+    /**
+     * @return Option<QuestionAnswerNotice>
+     */
+    public function notice(): Option
+    {
+        return Option::fromValue($this->answerNotice);
+    }
+
     // ----------[ Accessors ]----------
 
     /**
@@ -190,6 +201,16 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
         return Accessor::get(fn () => ActorReference::fromStored($this->target_type, $this->target_id));
     }
 
+    // ----------[ Relations ]----------
+
+    /**
+     * @return HasOne<QuestionAnswerNotice, $this>
+     */
+    public function answerNotice(): HasOne
+    {
+        return $this->hasOne(QuestionAnswerNotice::class);
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -238,6 +259,28 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function targetedTo(Builder $query, ActorReference $recipient): void
+    {
+        $query->withTargetType($recipient->type)->ofTarget($recipient->id);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withWaitingAnswer(Builder $query, ActorReference $recipient, int $limit): void
+    {
+        $waiting = $this->answerNotice()->getRelated()->newQuery()->undeliveredFor($recipient)
+            ->reorder()->select(['question_id', 'created_at', 'id']);
+
+        $query->joinSub($waiting, 'waiting_answers', 'waiting_answers.question_id', '=', 'questions.id')
+            ->select('questions.*')->orderBy('waiting_answers.created_at')->orderBy('waiting_answers.id')->limit($limit);
+    }
 
     /**
      * The rows of the given target.

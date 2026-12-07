@@ -7,24 +7,13 @@ namespace Domain\Tasks\Commands\BindTaskCheck;
 use App\Bus\Contracts\ResultReceiptGate;
 use App\Processes\Dtos\PublishedResult;
 use App\Processes\Enums\ResultOutcome;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\ResolverContext;
+use App\Support\Resolver\ResolverFactory;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
-use Domain\Tasks\Resolvers\TaskCheckResolver;
 
 final readonly class BindTaskCheckHandler extends TaskCommandHandler
 {
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private TaskCheckResolver $check,
-
-        // ----------[ Dependencies ]----------
-
-        private ResultReceiptGate $receipts,
-
-    ) {}
+    public function __construct(private ResultReceiptGate $receipts) {}
 
     public function handle(BindTaskCheckCommand $command): void
     {
@@ -37,7 +26,8 @@ final readonly class BindTaskCheckHandler extends TaskCommandHandler
 
         $result = $available->get();
 
-        $found = $this->check->forProcessRun($result->runId)->optional()->resolve();
+        $context = ResolverContext::of(['result' => $result]);
+        $found = ResolverFactory::build(TaskForResult::class, $context)->checkOf($result);
 
         if ($found->isEmpty()) {
             return;

@@ -268,9 +268,6 @@
     "domain/Problems/src/Support/ProblemScan.php": {
         "Domain\\Problems\\Support\\ProblemScan::scan starts Problem::query": 1
     },
-    "domain/Questions/src/Commands/HideLeftInboxNotifications/HideLeftInboxNotificationsHandler.php": {
-        "Domain\\Questions\\Commands\\HideLeftInboxNotifications\\HideLeftInboxNotificationsHandler::handle starts Question::query": 1
-    },
     "domain/Reminders/src/Http/Support/ReminderReader.php": {
         "Domain\\Reminders\\Http\\Support\\ReminderReader::owned starts Reminder::query": 1
     },
@@ -291,9 +288,6 @@
     },
     "domain/Sequences/src/Http/Pages/Sequences/SequencesPage.php": {
         "Domain\\Sequences\\Http\\Pages\\Sequences\\SequencesPage::query starts Sequence::query": 1
-    },
-    "domain/Tasks/src/Models/TaskHistoryEntry.php": {
-        "Domain\\Tasks\\Models\\TaskHistoryEntry::lastSequenceOf starts TaskHistoryEntry::query": 1
     },
     "domain/Tasks/src/Models/TaskWait.php": {
         "Domain\\Tasks\\Models\\TaskWait::unmet starts Task::query": 1

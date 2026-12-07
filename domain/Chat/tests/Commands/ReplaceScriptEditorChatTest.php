@@ -30,9 +30,9 @@ final class ReplaceScriptEditorChatTest extends TestCase
     {
         $this->journal->owner()->installProfiles()->account('Editor account')->signInAccount('Editor account');
         $profile = ProfileKey::fromString('agent');
-        $first = $this->journal->asOwner(new StartScriptEditorChatCommand($profile))->get();
+        $first = $this->journal->asOwner(new StartScriptEditorChatCommand($profile))->get()->id;
 
-        $second = $this->journal->asOwner(new ReplaceScriptEditorChatCommand($profile, $first))->get();
+        $second = $this->journal->asOwner(new ReplaceScriptEditorChatCommand($profile, $first))->get()->id;
 
         $this->assertNotSame($first, $second);
         $this->assertNotNull(ScriptEditorBinding::locked()->findOrFail($first)->removed_at);

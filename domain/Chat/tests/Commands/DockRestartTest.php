@@ -32,7 +32,7 @@ final class DockRestartTest extends TestCase
         $agent = $this->journal->agentCalled('Builder');
         $restartId = $this->journal->asOwner(new RestartAgentCommand($agent->id, [RestartSetting::Model]))->get();
         $members = [$this->journal->actorCalled('Owner'), $this->journal->actorCalled('Builder')];
-        $chat = $this->journal->run(new StartChatCommand($members))->get();
+        $chat = $this->journal->run(new StartChatCommand($members))->get()->id;
 
         $this->journal->asOwner(new DockRestartCommand($restartId));
 

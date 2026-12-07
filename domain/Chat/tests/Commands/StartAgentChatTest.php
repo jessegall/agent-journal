@@ -45,13 +45,13 @@ final class StartAgentChatTest extends TestCase
         $agentNumber = $this->nextNumber(NumberedName::Agent);
         $chatNumber = $this->nextNumber(NumberedName::Chat);
 
-        $inboxId = $this->journal->asOwnerReading(fn () => $this->journal->run($start, $key)->get());
-        $again = $this->journal->asOwnerReading(fn () => $this->journal->run($start, $key)->get());
+        $inboxId = $this->journal->asOwnerReading(fn () => $this->journal->run($start, $key)->get()->id);
+        $again = $this->journal->asOwnerReading(fn () => $this->journal->run($start, $key)->get()->id);
 
         $agent = Agent::query()->where('name_number', $agentNumber)->sole();
         $this->assertSame($inboxId, $again);
         $this->assertSame('Writer', InboxResolver::one($inboxId)->resolve()->label);
-        $next = $this->journal->asOwnerReading(fn () => $this->journal->run($this->start($account->id, ProfileBase::agent()->key, null))->get());
+        $next = $this->journal->asOwnerReading(fn () => $this->journal->run($this->start($account->id, ProfileBase::agent()->key, null))->get()->id);
         $this->assertSame(NumberedName::Chat->withNumber($chatNumber + 1), InboxResolver::one($next)->resolve()->label);
         $second = Agent::query()->where('name_number', $agentNumber + 1)->sole();
         $this->assertSame(NumberedName::Agent->withNumber($agentNumber + 1), $second->name);

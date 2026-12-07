@@ -6,6 +6,7 @@ namespace Domain\Chat\Commands\StartChat;
 
 use App\Actors\ActorReference;
 use App\Bus\Attributes\ReadsOneSnapshot;
+use App\Support\Data\RecordIdentity;
 use Domain\Chat\ChatCommand;
 
 /**
@@ -13,7 +14,7 @@ use Domain\Chat\ChatCommand;
  * returns the chat's inbox id. Without a first message it only opens. Opening the chat reads unlocked memberships.
  * Sending its first message reads the recipient list.
  *
- * @extends ChatCommand<string>
+ * @extends ChatCommand<RecordIdentity>
  */
 #[ReadsOneSnapshot]
 final readonly class StartChatCommand extends ChatCommand
