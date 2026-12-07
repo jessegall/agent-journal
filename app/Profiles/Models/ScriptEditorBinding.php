@@ -57,16 +57,16 @@ final class ScriptEditorBinding extends JournalModel
     // ----------[ Constructors ]----------
 
     public static function create(
+        Agent $agent,
         ProfileKey $profile,
         ActorReference $owner,
-        string $agent,
         string $inbox,
         CarbonImmutable $now,
     ): self {
         $binding = new self();
         $binding->profile_key = $profile;
         $binding->owner_id = $owner->id;
-        $binding->agent_id = $agent;
+        $binding->agent_id = $agent->id;
         $binding->chat_id = $inbox;
         $binding->generation = 0;
         $binding->advanceDeadline($now);

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Scripts;
 
-use App\Resolvers\Agents\AgentResolver;
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use App\Profiles\ProfileKey;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Scripts\ScriptTestRunResolver;
 use App\Scripts\Commands\AdvanceScriptTestStep\AdvanceScriptTestStepCommand;
 use App\Scripts\Commands\RunScriptTest\RunScriptTestCommand;
@@ -106,7 +106,7 @@ final class AdvanceScriptTestStepTest extends TestCase
         Queue::fake([AdvanceScriptTest::class]);
         $this->journal->owner()->installProfiles()->account('Editor account')->signInAccount('Editor account');
         $profile = ProfileKey::fromString('agent');
-        $this->journal->asOwner(new StartScriptEditorChatCommand($profile));
+        $bindingId = $this->journal->asOwner(new StartScriptEditorChatCommand($profile))->get()->id;
         $editor = AgentResolver::scriptEditorFor($profile, $this->journal->ownerUser()->id)->one()->resolve();
         $this->journal->actAsAgentIds($editor->id, $editor->latestSession->id);
         $steps = [new ScriptScenarioStep('stop'), new ScriptScenarioStep('stop')];

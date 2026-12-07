@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\DeliverClosingWords;
 
-use PhpOption\Option;
 use App\Agents\Dtos\TaggedReply;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
@@ -21,6 +20,7 @@ use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
+use PhpOption\Option;
 
 #[Atomic]
 final readonly class DeliverClosingWordsHandler implements CommandHandler

@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Resolvers\Agents;
 
-use Carbon\CarbonImmutable;
-use App\Profiles\ProfileKey;
 use App\Agents\Models\Agent;
+use App\Profiles\ProfileKey;
 use App\Projects\Dtos\ProjectOwner;
 use App\Projects\Models\Project;
 use App\Support\Data\RecordIdentity;
@@ -17,6 +16,7 @@ use App\Support\Resolver\Delegates\OneResolver;
 use App\Support\Resolver\Delegates\OptionResolver;
 use App\Support\Resolver\ModelResolver;
 use App\Support\Resolver\ScopedRecordSelection;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;

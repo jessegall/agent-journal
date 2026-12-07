@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Profiles;
 
-use App\Resolvers\Agents\AgentResolver;
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandAdmissionRefused;
 use App\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
@@ -17,6 +16,7 @@ use App\Profiles\Models\ProfileDraftRevision;
 use App\Profiles\Models\ProfileRevision;
 use App\Profiles\ProfileKey;
 use App\Profiles\ProfileProposal;
+use App\Resolvers\Agents\AgentResolver;
 use App\Scripts\Data\ScriptSource;
 use App\Scripts\Exceptions\InvalidScript;
 use Domain\Chat\ChatDomain;

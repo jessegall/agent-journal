@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands\Profiles;
 
-use App\Resolvers\Agents\AgentResolver;
 use App\Bus\Enums\CommandEntry;
 use App\Profiles\Commands\StopIdleScriptEditor\StopIdleScriptEditorCommand;
 use App\Profiles\ProfileKey;
+use App\Resolvers\Agents\AgentResolver;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
 use Tests\Support\CommitsHookRecords;
@@ -35,7 +35,7 @@ final class StopIdleScriptEditorTest extends TestCase
         $editor = AgentResolver::scriptEditorFor($profile, $this->journal->ownerUser()->id)->one()->resolve();
         $binding = $editor->getScriptEditorBinding($id);
 
-        $this->travelTo($binding->due_at);
+        $this->journal->useServerClockAt($binding->due_at);
 
         $this->journal->runAsJournal(
             CommandEntry::DriverWorker,

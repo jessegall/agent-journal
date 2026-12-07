@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\PostChatMessage;
 
-use App\Support\Resolver\Attributes\Load;
-use App\Resolvers\Agents\AgentResolver;
 use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
@@ -15,10 +13,12 @@ use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Messages\Commands\StoreUpload\StoreUploadCommand;
 use App\Profiles\Jobs\StopIdleScriptEditor;
 use App\Profiles\Models\ScriptEditorBinding;
+use App\Resolvers\Agents\AgentResolver;
 use App\Support\Data\RecordIdentity;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
-use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
 use App\Support\Time\Contracts\ServerClock;
@@ -61,6 +61,7 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
     public function handle(PostChatMessageCommand $command): Generator
     {
         $editors = $this->agent->resolve();
+
         $editor = $editors->flatMap(static fn (Agent $agent) => Option::fromValue($agent->scriptEditorBinding));
 
         if ($editor->isDefined()) {

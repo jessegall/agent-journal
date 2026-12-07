@@ -4,23 +4,23 @@ declare(strict_types=1);
 
 namespace App\Profiles\Commands\SaveProfileDraft;
 
-use PhpOption\Option;
-use App\Support\Resolver\Attributes\Optional;
-use App\Resolvers\Agents\AgentResolver;
-use App\Agents\Models\Agent;
 use App\Actors\ActorReference;
 use App\Actors\Enums\ActorAbility;
+use App\Agents\Models\Agent;
 use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\ProfileDraft;
 use App\Profiles\Models\ScriptEditorBinding;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Profiles\ProfileDraftResolver;
 use App\Resolvers\Profiles\Scopes\ProfileDraftScope;
 use App\Scripts\Contracts\ScriptCompilation;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
+use PhpOption\Option;
 
 // ----------[ Scopes ]----------
 

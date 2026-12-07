@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Profiles\Commands\StopIdleScriptEditor;
 
-use App\Resolvers\Agents\AgentResolver;
-use App\Agents\Models\Agent;
 use App\Agents\Commands\StopAgent\StopAgentCommand;
+use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Models\ScriptEditorBinding;
+use App\Resolvers\Agents\AgentResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;

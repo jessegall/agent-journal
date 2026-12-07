@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Profiles\Jobs;
 
-use App\Resolvers\Agents\AgentResolver;
 use App\Bus\Contracts\JournalCommandDispatcher;
 use App\Bus\Enums\CommandEntry;
 use App\Profiles\Commands\StopIdleScriptEditor\StopIdleScriptEditorCommand;
 use App\Profiles\Models\ScriptEditorBinding;
+use App\Resolvers\Agents\AgentResolver;
 use App\Support\Time\Contracts\ServerClock;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;

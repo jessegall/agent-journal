@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Support;
 
-use App\Resolvers\Agents\AgentResolver;
 use App\Actors\Contracts\CurrentActor;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use Domain\Chat\Data\AgentOptionData;
 use Domain\Chat\Data\ChatData;

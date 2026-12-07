@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\RemoveScriptEditorChat;
 
-use App\Support\Resolver\Attributes\Load;
-use App\Resolvers\Agents\AgentResolver;
-use App\Agents\Models\Agent;
 use App\Actors\ActorReference;
 use App\Agents\Commands\RetireAgent\RetireAgentCommand;
+use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
 use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
 use App\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ScriptEditorBinding;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Support\AssignmentResult;
 use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;

@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Agents\Models\Concerns\Api;
 
+use App\Actors\ActorReference;
 use App\Profiles\Models\ScriptEditorBinding;
+use App\Profiles\ProfileKey;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -53,5 +56,21 @@ trait AgentScriptEditorBindingsApi
     public function countScriptEditorBindings(): int
     {
         return $this->scriptEditorBindings()->count();
+    }
+
+    /**
+     * Makes a script editor binding of the record through ScriptEditorBinding::create.
+     */
+    public function createScriptEditorBinding(ProfileKey $profile, ActorReference $owner, string $inbox, CarbonImmutable $now): ScriptEditorBinding
+    {
+        return ScriptEditorBinding::create($this, $profile, $owner, $inbox, $now);
+    }
+
+    /**
+     * Deletes the script editor binding with this id; refused when the record does not have it.
+     */
+    public function deleteScriptEditorBinding(string $id): void
+    {
+        $this->scriptEditorBindings()->findOrFail($id)->delete();
     }
 }

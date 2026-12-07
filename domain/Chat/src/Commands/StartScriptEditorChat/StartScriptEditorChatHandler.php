@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\StartScriptEditorChat;
 
-use App\Support\Resolver\Attributes\Load;
-use App\Resolvers\Agents\AgentResolver;
-use App\Agents\Models\Agent;
 use App\Accounts\AccountList;
 use App\Actors\ActorReference;
 use App\Agents\Commands\StartAgent\StartAgentCommand;
 use App\Agents\Dtos\AgentStart;
 use App\Agents\Dtos\AgentStartConfiguration;
+use App\Agents\Models\Agent;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Results\AfterCommit;
@@ -22,8 +20,10 @@ use App\Profiles\Jobs\StopIdleScriptEditor;
 use App\Profiles\Models\Profile;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Profiles\ProfileKey;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Scoped;
@@ -94,7 +94,7 @@ final readonly class StartScriptEditorChatHandler extends ChatCommandHandler
         $inbox = yield from Child::result(new StartChatCommand([$owner, $editor]));
 
         $now = $this->clock->now();
-        $binding = ScriptEditorBinding::create($profile, $owner, $editor->id, $inbox->id, $now);
+        $binding = $agent->createScriptEditorBinding($profile, $owner, $inbox->id, $now);
         $stop = StopIdleScriptEditor::forBinding($binding);
 
         yield AfterCommit::job($stop);
