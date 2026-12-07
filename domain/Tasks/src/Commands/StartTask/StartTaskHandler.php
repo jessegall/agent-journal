@@ -71,8 +71,6 @@ final readonly class StartTaskHandler extends TaskCommandHandler
 
         $actor = $command->actor();
 
-        $this->assertRunNotTaken($task, $actor);
-
         if ($task->status !== TaskStatus::Started) {
             $this->assertWaitsMet($task);
         }
@@ -108,23 +106,6 @@ final readonly class StartTaskHandler extends TaskCommandHandler
         );
 
         throw TaskDependenciesUnmet::forTask($task->number, $prerequisites);
-    }
-
-    /**
-     * @throws TaskRunTaken
-     */
-    private function assertRunNotTaken(Task $task, ActorReference $actor): void
-    {
-        if ($task->status !== TaskStatus::Started) {
-            return;
-        }
-
-        $otherHolder = $task->holder()
-            ->filterNot(fn (ActorReference $holder) => $holder->isSameAs($actor));
-
-        if ($otherHolder->isDefined()) {
-            throw TaskRunTaken::forTask($task);
-        }
     }
 
     /**

@@ -248,13 +248,24 @@ final readonly class DomainEntry
      */
     private static function checkedRequirements(string $name, string $className, array $requires): array
     {
-        $seen = [];
-
         foreach ($requires as $requiredClass) {
             if (! Reflector::factory()->isSubclassOf($requiredClass, Domain::class)) {
                 throw NotADomain::for($requiredClass);
             }
+        }
 
+        return self::distinctRequirements($name, $className, $requires);
+    }
+
+    /**
+     * @param  list<class-string<Domain>>  $requires
+     * @return list<class-string<Domain>>
+     */
+    private static function distinctRequirements(string $name, string $className, array $requires): array
+    {
+        $seen = [];
+
+        foreach ($requires as $requiredClass) {
             if ($requiredClass === $className) {
                 throw DomainRequiresItself::for($name);
             }
@@ -688,7 +699,7 @@ final readonly class DomainEntry
 
         $folder = dirname($file);
         $requires = self::checkedRequirements($name, $className, $domain->requires());
-        $optionalRequires = self::checkedRequirements($name, $className, $domain->optionalRequires());
+        $optionalRequires = self::distinctRequirements($name, $className, $domain->optionalRequires());
         self::assertRequiredOnce($name, $requires, $optionalRequires);
         $settings = self::settingsOf($domain);
         $skills = self::providedSkills($domain, $name, $namespace);

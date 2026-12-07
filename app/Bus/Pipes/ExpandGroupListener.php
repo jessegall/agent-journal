@@ -18,7 +18,7 @@ final readonly class ExpandGroupListener implements Pipe
 {
     public function handle(ListenerDeclarationSet $declarations): ListenerDeclarationSet
     {
-        $events = $declarations->events;
+        $events = self::presentEvents($declarations);
 
         foreach (array_keys($events) as $type) {
             if (! Reflector::exists($type) || ! ListenerOwnership::isGroup($type)) {
@@ -35,5 +35,21 @@ final readonly class ExpandGroupListener implements Pipe
         }
 
         return new ListenerDeclarationSet($events, $declarations->ownership);
+    }
+
+    /** @return array<string, list<string>> */
+    private static function presentEvents(ListenerDeclarationSet $declarations): array
+    {
+        $present = [];
+
+        foreach ($declarations->events as $event => $listeners) {
+            foreach ($listeners as $listener) {
+                if (! $declarations->ownership->isOptionalEventMissing($event, $listener)) {
+                    $present[$event][] = $listener;
+                }
+            }
+        }
+
+        return $present;
     }
 }

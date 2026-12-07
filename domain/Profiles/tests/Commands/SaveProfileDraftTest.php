@@ -108,7 +108,7 @@ final class SaveProfileDraftTest extends TestCase
         $bindingId = $this->journal->asOwner(new StartScriptEditorChatCommand($profile))->get()->id;
         $binding = ScriptEditorBindingResolver::one($bindingId)->resolve();
         $this->journal->postScriptEditorSave($binding->chat_id, 'Save it.', 0);
-        $this->journal->actAsAgentIds($binding->agent_id, $binding->agent->latestSession->id);
+        $this->journal->actAsAgentIds($binding->owningActor()->id, $binding->agent->latestSession->id);
         $save = new SaveProfileDraftCommand($profile, ScriptSource::none(), expectedRevision: 0, expectedWorkingVersion: 0);
 
         $this->assertThrows(

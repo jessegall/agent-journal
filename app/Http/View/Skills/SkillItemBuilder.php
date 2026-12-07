@@ -107,11 +107,11 @@ final readonly class SkillItemBuilder
         foreach ($profiles as $profile) {
             foreach ($profile->accesses as $key => $access) {
                 if ($access === SkillAccess::None) {
-                    $refused[$key] = ($refused[$key] ?? 0) + 1;
+                    $refused[] = $key;
                 }
             }
         }
 
-        return $refused;
+        return array_count_values($refused);
     }
 }

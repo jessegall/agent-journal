@@ -19,11 +19,11 @@ final class ScriptClassRegistry
     /** @var array<class-string, true> */
     private array $classes = [];
 
-    private bool $enabled = false;
+    private bool $isEnabled = false;
 
     public function exposeCoreClasses(): void
     {
-        $this->enabled = true;
+        $this->isEnabled = true;
 
         $this->register(
             SendMessageCommand::class,
@@ -43,6 +43,6 @@ final class ScriptClassRegistry
 
     public function has(string $class): bool
     {
-        return $this->enabled && isset($this->classes[$class]);
+        return $this->isEnabled && isset($this->classes[$class]);
     }
 }

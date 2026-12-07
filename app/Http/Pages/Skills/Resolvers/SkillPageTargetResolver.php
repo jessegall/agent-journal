@@ -41,23 +41,29 @@ final class SkillPageTargetResolver extends PageDataResolver
         $profiles = $this->profileAccessesFor($key);
 
         $granted = array_filter($profiles, fn (SkillProfileAccess $profile) => $profile->access !== SkillAccess::None);
-        $record = $this->records->itemOf($entry, DisabledSkillResolver::keys()->resolve(), count($granted));
+        $disabled = DisabledSkillResolver::keys()->resolve();
+        $accessCount = count($granted);
+        $record = $this->records->itemOf($entry, $disabled, $accessCount);
         $text = $entry->rendered->markdown;
-        $bodyHtml = MarkdownText::body(FrontMatter::without($text))->toSafeHtml();
+        $markdown = FrontMatter::without($text);
+        $bodyHtml = MarkdownText::body($markdown)->toSafeHtml();
+        $frontMatter = FrontMatter::of($text);
 
-        return new SkillPageTargetData($record, FrontMatter::of($text), $bodyHtml, $profiles);
+        return new SkillPageTargetData($record, $frontMatter, $bodyHtml, $profiles);
     }
 
     /** @return list<SkillProfileAccess> */
     private function profileAccessesFor(SkillKey $key): array
     {
+        $choices = $this->profiles->skillChoices(SkillItemBuilder::PROFILES);
+
         return array_map(
             static fn (ProfileSkillChoiceList $choice) => new SkillProfileAccess(
                 $choice->profile->key,
                 $choice->profile->label,
                 $choice->accessTo($key),
             ),
-            $this->profiles->skillChoices(SkillItemBuilder::PROFILES),
+            $choices,
         );
     }
 }

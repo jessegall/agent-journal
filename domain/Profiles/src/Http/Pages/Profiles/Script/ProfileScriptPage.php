@@ -98,7 +98,7 @@ final class ProfileScriptPage extends PageObject
         public readonly LiveProp|InertiaDeferred|ProfileScriptData $script,
         #[TypeScriptOptional]
         #[Resolver(ScriptExamplesResolver::class)]
-        #[LiteralTypeScriptType('import("@generated/types/core").ScriptExample[]')]
+        #[LiteralTypeScriptType('import("@generated/types/scripts").ScriptExample[]')]
         public readonly InertiaDeferred|array $examples,
         #[Resolver(ScriptTemplateChoiceListResolver::class)]
         public readonly InertiaLazy|ScriptTemplateChoiceList $templates,

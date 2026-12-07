@@ -1,5 +1,11 @@
 [
     {
+        "class": "App\\Access\\Enums\\AuthorizationType",
+        "owner": "accounts",
+        "symbol": "AuthorizationType",
+        "module": "generated/types/accounts/index.ts"
+    },
+    {
         "class": "App\\Accounts\\Data\\AccountListData",
         "owner": "accounts",
         "symbol": "AccountListData",
@@ -1930,12 +1936,6 @@
         "owner": "core",
         "symbol": "AccessRuleType",
         "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Access\\Enums\\AuthorizationType",
-        "owner": "accounts",
-        "symbol": "AuthorizationType",
-        "module": "generated/types/accounts/index.ts"
     },
     {
         "class": "App\\Profiles\\Enums\\ModelTier",

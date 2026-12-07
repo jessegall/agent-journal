@@ -307,6 +307,21 @@ final class ProfileDraft extends JournalModel implements RootModel
         }
     }
 
+    /** @param list<int> $versions */
+    private function assertEditsConsecutive(array $versions, int $previous): void
+    {
+        if ($versions !== range($previous + 1, $this->working_version)) {
+            throw ProfileDraftRefused::changedText();
+        }
+    }
+
+    private static function assertLinesDoNotOverlap(DraftLineReader $incoming, DraftLineReader $committed): void
+    {
+        if (! $incoming->isBefore($committed)) {
+            throw ProfileDraftRefused::changedText();
+        }
+    }
+
     // ----------[ Internals ]----------
 
     /**
@@ -321,9 +336,7 @@ final class ProfileDraft extends JournalModel implements RootModel
         $found = $this->editsAfter($change->version, self::EDIT_LIMIT);
         $versions = $found->map(fn (ProfileDraftEdit $edit) => $edit->version)->all();
 
-        if ($versions !== range($change->version + 1, $this->working_version)) {
-            throw ProfileDraftRefused::changedText();
-        }
+        $this->assertEditsConsecutive($versions, $change->version);
 
         return [...$found->map(fn (ProfileDraftEdit $edit) => $edit->replacement)];
     }
@@ -351,8 +364,8 @@ final class ProfileDraft extends JournalModel implements RootModel
 
             if ($committed->isBefore($incoming)) {
                 $rebased = $rebased->shiftedBy(strlen($edit->after) - strlen($edit->before));
-            } elseif (! $incoming->isBefore($committed)) {
-                throw ProfileDraftRefused::changedText();
+            } else {
+                self::assertLinesDoNotOverlap($incoming, $committed);
             }
 
             $length = strlen($edit->before);

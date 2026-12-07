@@ -23,6 +23,10 @@ final class ScriptEditorChatResolver extends PageDataResolver
     {
         $profile = $this->request->editorKey();
 
-        return $profile === null ? null : $this->editor->forProfile($profile);
+        if ($profile === null) {
+            return null;
+        }
+
+        return $this->editor->forProfile($profile);
     }
 }

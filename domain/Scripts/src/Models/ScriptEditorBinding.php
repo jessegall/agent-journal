@@ -60,14 +60,14 @@ final class ScriptEditorBinding extends JournalModel implements RootModel
     public static function create(
         string $sourceKey,
         ActorReference $owner,
-        Agent $agent,
+        ActorReference $editor,
         string $inbox,
         CarbonImmutable $now,
     ): self {
         $binding = new self();
         $binding->source_key = $sourceKey;
         $binding->owner_id = $owner->id;
-        $binding->belongTo(ActorReference::of($agent));
+        $binding->belongTo($editor);
         $binding->chat_id = $inbox;
         $binding->generation = 0;
         $binding->advanceDeadline($now);

@@ -90,6 +90,7 @@ use PhpOption\Option;
  * @property-read Project|null $project
  * @property-read Collection<int, InboxMember> $inboxMemberships
  * @property-read int|null $inbox_memberships_count
+ * @method HasMany<JournalModel, $this> scriptEditorBindings()
  *
  * @mixin \Eloquent
  */

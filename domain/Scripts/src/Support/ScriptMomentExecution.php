@@ -90,7 +90,11 @@ final readonly class ScriptMomentExecution implements ScriptMomentRunner
 
         $guidance = yield from $this->admittedDispatches($script, $trigger, $input);
 
-        return $guidance === null ? null : AgentText::of('scripts.guidance', ['text' => $guidance]);
+        if ($guidance === null) {
+            return null;
+        }
+
+        return AgentText::of('scripts.guidance', ['text' => $guidance]);
     }
 
     public function hookInput(

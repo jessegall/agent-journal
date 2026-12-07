@@ -65,22 +65,22 @@ final readonly class ActorAttention implements ActorAttentionContract
             return $this->texts->render('core.messages.attention');
         }
 
-        $isTerminal = $session->terminal_name !== null;
-        $editor = $isTerminal ? null : $this->editors->currentFor($session->agent_id);
-
-        if (! $isTerminal && $editor === null) {
-            return $this->texts->render('core.messages.attention');
-        }
-
-        $message = $session->agent->getInboxMessage($origin->id);
-
-        if ($isTerminal) {
+        if ($session->terminal_name !== null) {
+            $message = $session->agent->getInboxMessage($origin->id);
             $text = AgentText::of('core.messages.terminal_prompt', ['body' => $message->body]);
 
             return $this->texts->render($text);
         }
 
-        if ($editor === null || $editor->inboxId !== $message->inbox_id) {
+        $editor = $this->editors->currentFor($session->agent_id);
+
+        if ($editor === null) {
+            return $this->texts->render('core.messages.attention');
+        }
+
+        $message = $session->agent->getInboxMessage($origin->id);
+
+        if ($editor->inboxId !== $message->inbox_id) {
             return $this->texts->render('core.messages.attention');
         }
 
