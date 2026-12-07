@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Support\Resolver;
 
 use App\Support\Eloquent\JournalBuilder;
+use App\Support\Resolver\Contracts\RefusingSourcedScope;
 use App\Support\Resolver\Contracts\Scope;
 use App\Support\Resolver\Enums\ReadLock;
 use App\Support\Resolver\Scopes\IdScope;
+use Exception;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -55,6 +57,30 @@ final readonly class ModelResolverConfiguration
     public function withScope(Scope $scope): self
     {
         return new self($this->lock, [...$this->scopes, $scope], $this->context);
+    }
+
+    /**
+     * The scope that names the refusal for finding no record, when one of them names one.
+     *
+     * @return Option<RefusingSourcedScope>
+     */
+    public function refusingScope(): Option
+    {
+        foreach ($this->scopes as $scope) {
+            if ($scope instanceof RefusingSourcedScope) {
+                return Some::create($scope);
+            }
+        }
+
+        return None::create();
+    }
+
+    /**
+     * The refusal the refusing scope names in the running entry.
+     */
+    public function missingIn(RefusingSourcedScope $scope): Exception
+    {
+        return $scope->missing($this->context->get());
     }
 
     /**

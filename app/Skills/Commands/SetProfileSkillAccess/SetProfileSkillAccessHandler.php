@@ -7,19 +7,27 @@ namespace App\Skills\Commands\SetProfileSkillAccess;
 use App\Bus\Contracts\CommandHandler;
 use App\Profiles\Models\Profile;
 use App\Resolvers\Profiles\ProfileResolver;
-use App\Resolvers\Profiles\Scopes\ProfileKeyScope;
+use App\Resolvers\Profiles\Scopes\ProfileScope;
 use App\Skills\Contracts\SkillRepository;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\SwitchableSkillCheck;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(Profile::class, new ProfileScope())]
 
 final readonly class SetProfileSkillAccessHandler implements CommandHandler
 {
+    /**
+     * @param  ProfileResolver<Profile>  $profile
+     */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Resolver]
+        #[Lock]
         private ProfileResolver $profile,
 
         // ----------[ Dependencies ]----------
@@ -31,8 +39,7 @@ final readonly class SetProfileSkillAccessHandler implements CommandHandler
     public function handle(SetProfileSkillAccessCommand $command): void
     {
         $key = $this->switchableKey($command);
-        $profile = $this->lockedProfile($command);
-        $profile->setSkillAccess($key, $command->access, $command->actor());
+        $this->profile->resolve()->setSkillAccess($key, $command->access, $command->actor());
     }
 
     private function switchableKey(SetProfileSkillAccessCommand $command): SkillKey
@@ -40,12 +47,5 @@ final readonly class SetProfileSkillAccessHandler implements CommandHandler
         $key = SkillKey::fromString($command->skill);
 
         return SwitchableSkillCheck::switchable($this->skills, $key);
-    }
-
-    private function lockedProfile(SetProfileSkillAccessCommand $command): Profile
-    {
-        $scope = new ProfileKeyScope($command->profile);
-
-        return $this->profile->withScope($scope)->locked()->one()->resolve();
     }
 }

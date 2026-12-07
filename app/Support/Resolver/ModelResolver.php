@@ -389,8 +389,24 @@ abstract class ModelResolver extends DelegatingResolver implements RecordsResolv
     {
         $bare = RecordSelectionRefused::withoutDelegate(static::class);
         $query = $this->readQuery(self::targetQuery());
+        $delegate = $this->delegate->getOrThrow($bare);
+        $refusing = $this->options->refusingScope();
 
-        return $this->delegate->getOrThrow($bare)->withQuery($query);
+        if ($refusing->isDefined()) {
+            $delegate = $delegate->refusingWith($this->missingIn(...), $this->missingIn(...));
+        }
+
+        return $delegate->withQuery($query);
+    }
+
+    /**
+     * The refusal the scope that names one gives for finding no record, in place of the target's own.
+     */
+    private function missingIn(): Exception
+    {
+        $scope = $this->options->refusingScope()->get();
+
+        return $this->options->missingIn($scope);
     }
 
     /**
