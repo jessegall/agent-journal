@@ -16,7 +16,7 @@ use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Plans\Support\Plan\PlanGraphCache;
 use Domain\Plans\Support\Plan\PlanGraphEditor;
-use Domain\Tasks\Commands\ApplyTaskWaits\ApplyTaskWaitsCommand;
+use Domain\Tasks\Commands\ApplyTaskDependencies\ApplyTaskDependenciesCommand;
 use Domain\Tasks\Contracts\TaskGraphQuery;
 use Generator;
 
@@ -46,7 +46,7 @@ final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
     ) {}
 
     /**
-     * @return Generator<int, ApplyTaskWaitsCommand, int, void>
+     * @return Generator<int, ApplyTaskDependenciesCommand, int, void>
      *
      * @throws PlanGraphChangeMissing
      */
@@ -61,7 +61,7 @@ final readonly class ApplyPlanGraphHandler extends PlanCommandHandler
         $added = $this->editor->pairsOnlyIn($suggestion->edges, $now);
         $removed = $this->editor->pairsOnlyIn($now, $suggestion->edges);
 
-        $version = yield from Child::result(new ApplyTaskWaitsCommand(
+        $version = yield from Child::result(new ApplyTaskDependenciesCommand(
             $ids,
             $suggestion->baseVersion,
             $added,

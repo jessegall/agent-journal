@@ -13,7 +13,7 @@ use Domain\Tasks\Data\TaskDetail;
 use Domain\Tasks\Data\TaskExecution;
 use Domain\Tasks\Data\TaskRunnerData;
 use Domain\Tasks\Data\TaskText;
-use Domain\Tasks\Data\TaskWaitsData;
+use Domain\Tasks\Data\TaskDependenciesData;
 use Domain\Tasks\Enums\TaskStatus;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Data;
@@ -34,7 +34,7 @@ final class TaskPageTargetData extends Data
         public readonly ReaderPage $page,
         #[DataCollectionOf(ChildPageTabData::class)]
         public readonly array $tabs,
-        public readonly TaskWaitsData $waits,
+        public readonly TaskDependenciesData $waits,
         public readonly string $number,
         public readonly string $title,
         public readonly TaskStatus $status,
@@ -63,7 +63,7 @@ final class TaskPageTargetData extends Data
         TaskDetail $details,
         TaskActionsData $actions,
         string|null $planLabel,
-        TaskWaitsData $waits,
+        TaskDependenciesData $waits,
         array $tabs,
     ): self {
         $execution = $details->execution;

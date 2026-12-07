@@ -289,12 +289,12 @@
     "domain/Reporting/src/Http/Support/UpdateReportHomeSource.php needs": 1,
     "domain/Reporting/src/Settings/ReporterConfiguration.php __construct": 1,
     "domain/Sequences/src/Models/SequenceRun.php advance": 1,
-    "domain/Tasks/src/Commands/ApplyTaskWaits/ApplyTaskWaitsHandler.php handle": 1,
+    "domain/Tasks/src/Commands/ApplyTaskDependencies/ApplyTaskDependenciesHandler.php handle": 1,
     "domain/Tasks/src/Commands/BindTaskCheck/BindTaskCheckHandler.php handle": 1,
     "domain/Tasks/src/Commands/ResumeTaskRun/ResumeTaskRunHandler.php handle": 1,
     "domain/Tasks/src/Commands/StartTask/StartTaskHandler.php handle": 1,
-    "domain/Tasks/src/Repositories/TaskWaitRepository.php readyAmong": 1,
+    "domain/Tasks/src/Repositories/TaskDependencyRepository.php readyAmong": 1,
     "domain/Tasks/src/Support/TaskLogSearchProvider.php search": 1,
-    "domain/Tasks/src/Support/TaskWaitGuard.php assertCanAdd": 1,
-    "domain/Tasks/src/Support/TaskWaitGuard.php assertNoCycle": 1
+    "domain/Tasks/src/Support/TaskDependencyGuard.php assertCanAdd": 1,
+    "domain/Tasks/src/Support/TaskDependencyGuard.php assertNoCycle": 1
 }

@@ -6,7 +6,7 @@ namespace Domain\Tasks\Tests\Middleware;
 
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Enums\TaskStartWaitEnd;
-use Domain\Tasks\Exceptions\TaskWaitsUnmet;
+use Domain\Tasks\Exceptions\TaskDependenciesUnmet;
 use Domain\Tasks\Middleware\RememberRefusedTaskStart;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Domain\Tasks\Tests\Fixtures\TestTask;
@@ -40,8 +40,8 @@ final class RememberRefusedTaskStartTest extends TestCase
         'inboxes',
         'inbox_members',
         'task_history',
-        'task_waits',
-        'task_wait_history',
+        'task_dependencies',
+        'task_dependency_history',
         'session_tokens',
         'hook_calls',
         'links',
@@ -74,7 +74,7 @@ final class RememberRefusedTaskStartTest extends TestCase
 
         $this->assertThrows(
             fn () => $this->journal->run(new StartTaskCommand($this->tasks->taskCalled('Ship')->id)),
-            TaskWaitsUnmet::class,
+            TaskDependenciesUnmet::class,
         );
 
         $this->tasks->withTask('Ship', fn (TestTask $task) => $task->assertOpenStartWaits(0));
@@ -94,7 +94,7 @@ final class RememberRefusedTaskStartTest extends TestCase
     private function refuseStartAs(string $agent): void
     {
         $this->journal->actAs($agent)->assertRefused(
-            TaskWaitsUnmet::class,
+            TaskDependenciesUnmet::class,
             fn () => $this->journal->run(new StartTaskCommand($this->tasks->taskCalled('Ship')->id)),
         );
     }

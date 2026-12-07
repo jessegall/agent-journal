@@ -11,7 +11,7 @@ use Domain\Tasks\Events\TaskDescribed;
 use Domain\Tasks\Events\TaskFinished;
 use Domain\Tasks\Events\TaskLogged;
 use Domain\Tasks\Events\TaskStarted;
-use Domain\Tasks\Events\TaskWaitChanged;
+use Domain\Tasks\Events\TaskDependencyChanged;
 use Domain\Tasks\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Assertions\AssertsEventPayloads;
@@ -89,13 +89,13 @@ final class TasksEventPayloadTest extends TestCase
             ],
         ];
 
-        yield 'TaskWaitChanged' => [
-            TaskWaitChanged::class,
+        yield 'TaskDependencyChanged' => [
+            TaskDependencyChanged::class,
             [
                 'waitId' => 'string',
                 'taskId' => 'string',
                 'prerequisiteTaskId' => 'string',
-                'change' => 'Domain\\Tasks\\Enums\\TaskWaitChange',
+                'change' => 'Domain\\Tasks\\Enums\\TaskDependencyChange',
             ],
         ];
     }

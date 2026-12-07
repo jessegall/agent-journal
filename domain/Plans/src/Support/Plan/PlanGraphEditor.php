@@ -10,7 +10,7 @@ use Domain\Tasks\Contracts\TaskGraphQuery;
 use Domain\Tasks\Data\TaskGraph;
 use Domain\Tasks\Data\TaskGraphEdge;
 use Domain\Tasks\Data\TaskGraphNode;
-use Domain\Tasks\Dtos\TaskWaitPair;
+use Domain\Tasks\Dtos\TaskDependencyPair;
 
 /**
  * Suggestions on a plan's graph: a suggestion is asked for and kept, offered with Apply and Undo, and the difference
@@ -75,7 +75,7 @@ final readonly class PlanGraphEditor
      *
      * @param  list<TaskGraphEdge>  $edges
      * @param  list<TaskGraphEdge>  $others
-     * @return list<TaskWaitPair>
+     * @return list<TaskDependencyPair>
      */
     public function pairsOnlyIn(array $edges, array $others): array
     {
@@ -85,7 +85,7 @@ final readonly class PlanGraphEditor
         $missing = collect($edges)->reject(fn (TaskGraphEdge $edge) => isset($present[self::waitKeyOf($edge)]))->all();
 
         $pairs = array_map(
-            fn (TaskGraphEdge $edge) => new TaskWaitPair($edge->dependentId, $edge->prerequisiteId),
+            fn (TaskGraphEdge $edge) => new TaskDependencyPair($edge->dependentId, $edge->prerequisiteId),
             $missing,
         );
 

@@ -13,10 +13,10 @@ use App\Bus\ListenerRegistry;
 use App\States\Contracts\StateBuilder;
 use Carbon\CarbonImmutable;
 use Closure;
-use Domain\Tasks\Commands\AddTaskWait\AddTaskWaitCommand;
+use Domain\Tasks\Commands\AddTaskDependency\AddTaskDependencyCommand;
 use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\FinishTask\FinishTaskCommand;
-use Domain\Tasks\Commands\SkipTaskWait\SkipTaskWaitCommand;
+use Domain\Tasks\Commands\SkipTaskDependency\SkipTaskDependencyCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskBlocked;
@@ -26,7 +26,7 @@ use Domain\Tasks\Events\TaskStartCommitted;
 use Domain\Tasks\Events\TaskStarted;
 use Domain\Tasks\Exceptions\TaskRestartRefused;
 use Domain\Tasks\Exceptions\TaskRunTaken;
-use Domain\Tasks\Exceptions\TaskWaitsUnmet;
+use Domain\Tasks\Exceptions\TaskDependenciesUnmet;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Resolvers\TaskResolver;
@@ -72,8 +72,8 @@ final class StartTaskTest extends TestCase
         'inboxes',
         'inbox_members',
         'task_history',
-        'task_waits',
-        'task_wait_history',
+        'task_dependencies',
+        'task_dependency_history',
         'session_tokens',
         'hook_calls',
         'links',
@@ -165,11 +165,11 @@ final class StartTaskTest extends TestCase
         $this->dependent = $this->tasks()->createTask('Publish records');
         $this->journal->actAsUserId($this->journal->ownerUser()->id);
 
-        $this->runCommand(new AddTaskWaitCommand($this->dependent->id, $this->prerequisite->id));
+        $this->runCommand(new AddTaskDependencyCommand($this->dependent->id, $this->prerequisite->id));
 
         $this->assertThrows(
             fn () => $this->runCommand(new StartTaskCommand($this->dependent->id)),
-            TaskWaitsUnmet::class,
+            TaskDependenciesUnmet::class,
         );
 
         $this->runCommand(new StartTaskCommand($this->prerequisite->id));
@@ -184,10 +184,10 @@ final class StartTaskTest extends TestCase
         $this->dependent = $this->tasks()->createTask('Publish records');
         $this->journal->actAsUserId($this->journal->ownerUser()->id);
 
-        $this->runCommand(new AddTaskWaitCommand($this->dependent->id, $this->prerequisite->id));
+        $this->runCommand(new AddTaskDependencyCommand($this->dependent->id, $this->prerequisite->id));
 
         $this->runCommand(
-            new SkipTaskWaitCommand($this->dependent->id, $this->prerequisite->id, 'Done by hand.'),
+            new SkipTaskDependencyCommand($this->dependent->id, $this->prerequisite->id, 'Done by hand.'),
         );
 
         $this->assertSame(1, $this->runCommand(new StartTaskCommand($this->dependent->id))->get());
@@ -203,11 +203,11 @@ final class StartTaskTest extends TestCase
         $this->assertSame(1, $this->runCommand(new StartTaskCommand($this->dependent->id))->get());
 
         $this->runCommand(new BlockTaskCommand($this->dependent->id, 1, 'Waits for records.'));
-        $this->runCommand(new AddTaskWaitCommand($this->dependent->id, $this->prerequisite->id));
+        $this->runCommand(new AddTaskDependencyCommand($this->dependent->id, $this->prerequisite->id));
 
         $this->assertThrows(
             fn () => $this->runCommand(new StartTaskCommand($this->dependent->id)),
-            TaskWaitsUnmet::class,
+            TaskDependenciesUnmet::class,
         );
     }
 

@@ -9,14 +9,14 @@ use App\Bus\Attributes\Atomic;
 use App\Bus\Contracts\CommandFactCollector;
 use App\States\Contracts\Work\CallerStackTargetReader;
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
-use Domain\Tasks\Contracts\TaskWaitRepository;
-use Domain\Tasks\Dtos\TaskWaitLink;
+use Domain\Tasks\Contracts\TaskDependencyRepository;
+use Domain\Tasks\Dtos\TaskDependencyLink;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskHeld;
 use Domain\Tasks\Events\TaskWorkAccepted;
 use Domain\Tasks\Exceptions\TaskRestartRefused;
 use Domain\Tasks\Exceptions\TaskRunTaken;
-use Domain\Tasks\Exceptions\TaskWaitsUnmet;
+use Domain\Tasks\Exceptions\TaskDependenciesUnmet;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskRun;
 use Domain\Tasks\Support\TaskGraphLock;
@@ -36,7 +36,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
 
         private CommandFactCollector $facts,
         private TaskHolderService $holders,
-        private TaskWaitRepository $waits,
+        private TaskDependencyRepository $waits,
         private TaskGraphLock $graphLock,
         private CallerStackTargetReader $targets,
         private Dispatcher $events,
@@ -50,7 +50,7 @@ final readonly class StartTaskHandler extends TaskCommandHandler
      *
      * @throws TaskRestartRefused
      * @throws TaskRunTaken
-     * @throws TaskWaitsUnmet
+     * @throws TaskDependenciesUnmet
      */
     public function handle(StartTaskCommand $command, Task $targetTask): int
     {
@@ -74,13 +74,13 @@ final readonly class StartTaskHandler extends TaskCommandHandler
     }
 
     /**
-     * @throws TaskWaitsUnmet
+     * @throws TaskDependenciesUnmet
      */
     private function assertWaitsMet(Task $task): void
     {
         $waitsFor = $this->waits->waitsOf($task->id)->waitsFor;
 
-        $waits = collect($waitsFor)->reject(fn (TaskWaitLink $link) => $link->isSatisfied)->all();
+        $waits = collect($waitsFor)->reject(fn (TaskDependencyLink $link) => $link->isSatisfied)->all();
 
         $unmet = array_values($waits);
 
@@ -89,11 +89,11 @@ final readonly class StartTaskHandler extends TaskCommandHandler
         }
 
         $prerequisites = array_map(
-            fn (TaskWaitLink $link) => $link->number === null ? 'a removed task' : "task {$link->number}",
+            fn (TaskDependencyLink $link) => $link->number === null ? 'a removed task' : "task {$link->number}",
             $unmet,
         );
 
-        throw TaskWaitsUnmet::forTask($task->number, $prerequisites);
+        throw TaskDependenciesUnmet::forTask($task->number, $prerequisites);
     }
 
     /**

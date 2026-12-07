@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Commands\RecordTaskStartWait;
 
 use Domain\Tasks\Commands\Support\TaskCommandHandler;
-use Domain\Tasks\Contracts\TaskWaitRepository;
+use Domain\Tasks\Contracts\TaskDependencyRepository;
 use Domain\Tasks\Enums\TaskStartWaitEnd;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
@@ -21,7 +21,7 @@ final readonly class RecordTaskStartWaitHandler extends TaskCommandHandler
     public function __construct(
 
         private TaskGraphLock $lock,
-        private TaskWaitRepository $waits,
+        private TaskDependencyRepository $waits,
 
     ) {}
 

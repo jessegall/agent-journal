@@ -13,7 +13,7 @@ use Domain\Plans\Exceptions\PlanGraphChangeMissing;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Plans\Support\Plan\PlanGraphCache;
-use Domain\Tasks\Commands\ApplyTaskWaits\ApplyTaskWaitsCommand;
+use Domain\Tasks\Commands\ApplyTaskDependencies\ApplyTaskDependenciesCommand;
 use Generator;
 
 /**
@@ -40,7 +40,7 @@ final readonly class UndoPlanGraphHandler extends PlanCommandHandler
     ) {}
 
     /**
-     * @return Generator<int, ApplyTaskWaitsCommand, mixed, void>
+     * @return Generator<int, ApplyTaskDependenciesCommand, mixed, void>
      *
      * @throws PlanGraphChangeMissing
      */
@@ -52,7 +52,7 @@ final readonly class UndoPlanGraphHandler extends PlanCommandHandler
 
         $taskIds = $plan->taskIds();
 
-        yield new ApplyTaskWaitsCommand(
+        yield new ApplyTaskDependenciesCommand(
             $taskIds,
             $undo->version,
             $undo->added,

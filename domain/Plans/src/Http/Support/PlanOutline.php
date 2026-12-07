@@ -11,7 +11,7 @@ use Domain\Plans\Data\PhaseTaskPageData;
 use Domain\Plans\Data\PlanOutlineData;
 use Domain\Plans\Models\Phase;
 use Domain\Tasks\Contracts\TaskVisibility;
-use Domain\Tasks\Contracts\TaskWaitRepository;
+use Domain\Tasks\Contracts\TaskDependencyRepository;
 use Domain\Tasks\Dtos\TaskSummary;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Spatie\LaravelData\Optional;
@@ -35,7 +35,7 @@ final readonly class PlanOutline
         // ----------[ Dependencies ]----------
 
         private TaskVisibility $tasks,
-        private TaskWaitRepository $waits,
+        private TaskDependencyRepository $waits,
 
     ) {}
 

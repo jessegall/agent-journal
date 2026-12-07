@@ -13,9 +13,9 @@ use App\Http\Pages\PageDataResolver;
 use App\Shell\Enums\ReadView;
 use App\Support\Data\RecordIdentity;
 use Domain\Tasks\Contracts\TaskRepository;
-use Domain\Tasks\Contracts\TaskWaitRepository;
+use Domain\Tasks\Contracts\TaskDependencyRepository;
 use Domain\Tasks\Data\TaskActionsData;
-use Domain\Tasks\Data\TaskWaitsData;
+use Domain\Tasks\Data\TaskDependenciesData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskMissing;
 use Domain\Tasks\Http\Layouts\Tasks\TaskShowPageLayout;
@@ -40,7 +40,7 @@ final class TaskPageTargetResolver extends PageDataResolver
         private readonly TaskRequest $request,
         private readonly TaskRepository $tasks,
         private readonly RecordHolderLabel $holders,
-        private readonly TaskWaitRepository $waits,
+        private readonly TaskDependencyRepository $waits,
         private readonly CurrentAuthorizer $authorizer,
         private readonly ActorBatchLabelProvider $labels,
     ) {}
@@ -64,11 +64,11 @@ final class TaskPageTargetResolver extends PageDataResolver
         return TaskPageTargetData::fromDetails($details, $actions, $planLabel, $waits, $tabs);
     }
 
-    private function waitsOf(string $taskId): TaskWaitsData
+    private function waitsOf(string $taskId): TaskDependenciesData
     {
         $waits = $this->waits->waitsOf($taskId);
 
-        return TaskWaitsData::ofWaits($waits, $this->labels->labelsFor($waits->skippedBy()));
+        return TaskDependenciesData::ofWaits($waits, $this->labels->labelsFor($waits->skippedBy()));
     }
 
     /**

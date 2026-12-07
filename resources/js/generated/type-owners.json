@@ -5154,27 +5154,27 @@
         "module": "generated/types/tasks/index.ts"
     },
     {
-        "class": "Domain\\Tasks\\Data\\TaskWaitActionsData",
+        "class": "Domain\\Tasks\\Data\\TaskDependencyActionsData",
         "owner": "tasks",
-        "symbol": "TaskWaitActionsData",
+        "symbol": "TaskDependencyActionsData",
         "module": "generated/types/tasks/index.ts"
     },
     {
-        "class": "Domain\\Tasks\\Data\\TaskWaitChoiceData",
+        "class": "Domain\\Tasks\\Data\\TaskDependencyChoiceData",
         "owner": "tasks",
-        "symbol": "TaskWaitChoiceData",
+        "symbol": "TaskDependencyChoiceData",
         "module": "generated/types/tasks/index.ts"
     },
     {
-        "class": "Domain\\Tasks\\Data\\TaskWaitItemData",
+        "class": "Domain\\Tasks\\Data\\TaskDependencyItemData",
         "owner": "tasks",
-        "symbol": "TaskWaitItemData",
+        "symbol": "TaskDependencyItemData",
         "module": "generated/types/tasks/index.ts"
     },
     {
-        "class": "Domain\\Tasks\\Data\\TaskWaitsData",
+        "class": "Domain\\Tasks\\Data\\TaskDependenciesData",
         "owner": "tasks",
-        "symbol": "TaskWaitsData",
+        "symbol": "TaskDependenciesData",
         "module": "generated/types/tasks/index.ts"
     },
     {
@@ -5226,15 +5226,15 @@
         "module": "generated/types/tasks/index.ts"
     },
     {
-        "class": "Domain\\Tasks\\Enums\\TaskWaitChange",
+        "class": "Domain\\Tasks\\Enums\\TaskDependencyChange",
         "owner": "tasks",
-        "symbol": "TaskWaitChange",
+        "symbol": "TaskDependencyChange",
         "module": "generated/types/tasks/index.ts"
     },
     {
-        "class": "Domain\\Tasks\\Enums\\TaskWaitTargetType",
+        "class": "Domain\\Tasks\\Enums\\TaskDependencyTargetType",
         "owner": "tasks",
-        "symbol": "TaskWaitTargetType",
+        "symbol": "TaskDependencyTargetType",
         "module": "generated/types/tasks/index.ts"
     },
     {
@@ -5286,9 +5286,9 @@
         "module": "generated/types/tasks/index.ts"
     },
     {
-        "class": "Domain\\Tasks\\Http\\Pages\\Tasks\\TaskWaitsPage",
+        "class": "Domain\\Tasks\\Http\\Pages\\Tasks\\TaskDependenciesPage",
         "owner": "tasks",
-        "symbol": "TaskWaitsPage",
+        "symbol": "TaskDependenciesPage",
         "module": "generated/types/tasks/index.ts"
     },
     {
@@ -5352,15 +5352,15 @@
         "module": "generated/types/tasks/index.ts"
     },
     {
-        "class": "Domain\\Tasks\\Resources\\TaskWaitHistoryResource",
+        "class": "Domain\\Tasks\\Resources\\TaskDependencyHistoryResource",
         "owner": "tasks",
-        "symbol": "TaskWaitHistoryResource",
+        "symbol": "TaskDependencyHistoryResource",
         "module": "generated/types/tasks/index.ts"
     },
     {
-        "class": "Domain\\Tasks\\Resources\\TaskWaitResource",
+        "class": "Domain\\Tasks\\Resources\\TaskDependencyResource",
         "owner": "tasks",
-        "symbol": "TaskWaitResource",
+        "symbol": "TaskDependencyResource",
         "module": "generated/types/tasks/index.ts"
     },
     {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Dtos;
 
-use Domain\Tasks\Dtos\TaskWaitPair;
+use Domain\Tasks\Dtos\TaskDependencyPair;
 use Spatie\LaravelData\Dto;
 
 /**
@@ -13,8 +13,8 @@ use Spatie\LaravelData\Dto;
 final class PlanGraphUndo extends Dto
 {
     /**
-     * @param  list<TaskWaitPair>  $added
-     * @param  list<TaskWaitPair>  $removed
+     * @param  list<TaskDependencyPair>  $added
+     * @param  list<TaskDependencyPair>  $removed
      */
     public function __construct(
         public readonly string $version,

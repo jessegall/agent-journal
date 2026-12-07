@@ -1,0 +1,208 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\Models;
+
+use App\Support\Eloquent\Contracts\RootModel;
+use App\Actors\ActorReference;
+use App\Mcp\Concerns\Linkable;
+use App\Support\Concerns\OrdersById;
+use App\Support\Eloquent\JournalModel;
+use Carbon\CarbonImmutable;
+use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Enums\TaskDependencyChange;
+use Domain\Tasks\Events\TaskDependencyChanged;
+use Domain\Tasks\Resources\TaskDependencyResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * @property string $id
+ * @property string $dependent_task_id
+ * @property string $prerequisite_task_id
+ * @property string $created_by_type
+ * @property string $created_by_id
+ * @property CarbonImmutable|null $skipped_at
+ * @property string|null $skipped_by_type
+ * @property string|null $skipped_by_id
+ * @property string|null $skip_reason
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ *
+ * @mixin \Eloquent
+ */
+final class TaskDependency extends JournalModel implements RootModel
+{
+    use Linkable;
+    use OrdersById;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'skipped_at' => 'datetime',
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * The dependent now waits on the prerequisite, added by the actor.
+     */
+    public static function create(Task $dependent, Task $prerequisite, ActorReference $actor): self
+    {
+        $wait = new self();
+        $wait->dependent_task_id = $dependent->id;
+        $wait->prerequisite_task_id = $prerequisite->id;
+        $wait->created_by_type = $actor->type;
+        $wait->created_by_id = $actor->id;
+
+        $wait->saveAndAssert();
+
+        $wait->raise(new TaskDependencyChanged(
+            $wait->id,
+            $wait->dependent_task_id,
+            $wait->prerequisite_task_id,
+            TaskDependencyChange::Added,
+        ));
+
+        return $wait;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Skips the wait for the actor with a reason; the dependent no longer waits on it.
+     */
+    public function skipWait(ActorReference $actor, string $reason): void
+    {
+        $this->skipped_at = CarbonImmutable::now();
+        $this->skipped_by_type = $actor->type;
+        $this->skipped_by_id = $actor->id;
+        $this->skip_reason = $reason;
+        $this->saveAndAssert();
+
+        $this->raise(new TaskDependencyChanged(
+            $this->id,
+            $this->dependent_task_id,
+            $this->prerequisite_task_id,
+            TaskDependencyChange::Skipped,
+        ));
+    }
+
+    /**
+     * Removes the wait; its history keeps that it was there.
+     */
+    public function remove(): void
+    {
+        $this->delete();
+
+        $this->raise(new TaskDependencyChanged(
+            $this->id,
+            $this->dependent_task_id,
+            $this->prerequisite_task_id,
+            TaskDependencyChange::Removed,
+        ));
+    }
+
+    // ----------[ Predicates ]----------
+
+    public function isSkipped(): bool
+    {
+        return $this->skipped_at !== null;
+    }
+
+    /**
+     * The one rule of a wait: met once it is skipped or its prerequisite is finished. Open, started, blocked, cancelled
+     * and a prerequisite that is gone (no state) all leave it outstanding.
+     */
+    public function isSatisfiedBy(TaskStatus|null $prerequisiteState): bool
+    {
+        return $this->isSkipped() || $prerequisiteState === TaskStatus::Finished;
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * The row as its one Resource, the value it is sent out as.
+     */
+    public function asResource(): TaskDependencyResource
+    {
+        return TaskDependencyResource::from($this);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * The waits of the waiting tasks.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function ofDependents(Builder $query, array $ids): void
+    {
+        $query->whereIn('dependent_task_id', $ids);
+    }
+
+    /**
+     * The waits on the task.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function onPrerequisite(Builder $query, string $prerequisiteId): void
+    {
+        $query->where('prerequisite_task_id', $prerequisiteId);
+    }
+
+    /**
+     * One row for each task waited on.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function onePerPrerequisite(Builder $query): void
+    {
+        $query->groupBy('prerequisite_task_id');
+    }
+
+    /**
+     * One row for each waiting task.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function onePerDependent(Builder $query): void
+    {
+        $query->groupBy('dependent_task_id');
+    }
+
+    /**
+     * The waits not skipped whose task waited on is not finished.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unmet(Builder $query): void
+    {
+        $finished = Task::query()->keys()->finished();
+
+        $query->whereNull('skipped_at')->whereNotIn('prerequisite_task_id', $finished);
+    }
+
+    /**
+     * The ids of the tasks with a wait not met: not skipped, and its prerequisite gone or not finished, as a subquery
+     * a task query narrows by before its count and limit.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unmetDependentIds(Builder $query): void
+    {
+        $query->select('dependent_task_id')->unmet();
+    }
+}

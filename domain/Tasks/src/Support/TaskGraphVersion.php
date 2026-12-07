@@ -6,9 +6,9 @@ namespace Domain\Tasks\Support;
 
 use App\Support\Resolver\Attributes\Resolver;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Models\TaskWait;
+use Domain\Tasks\Models\TaskDependency;
 use Domain\Tasks\Resolvers\TaskResolver;
-use Domain\Tasks\Resolvers\TaskWaitResolver;
+use Domain\Tasks\Resolvers\TaskDependencyResolver;
 
 /**
  * The version of a plan's task graph: it changes when a task's state or a wait does, so a change made against an older
@@ -24,20 +24,20 @@ final readonly class TaskGraphVersion
         private TaskResolver $task,
 
         #[Resolver]
-        private TaskWaitResolver $wait,
+        private TaskDependencyResolver $wait,
 
     ) {}
 
     /**
      * @param  array<string, Task>  $tasks  the plan's tasks by id, in the graph's order
-     * @param  list<TaskWait>  $waits  the waits between them
+     * @param  list<TaskDependency>  $waits  the waits between them
      */
     public function of(array $tasks, array $waits): string
     {
         $states = self::statesOf($tasks);
 
         $edges = array_map(
-            fn (TaskWait $wait) => [
+            fn (TaskDependency $wait) => [
                 $wait->prerequisite_task_id,
                 $wait->dependent_task_id,
                 $wait->isSatisfiedBy($tasks[$wait->prerequisite_task_id]->state ?? null),

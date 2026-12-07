@@ -9,7 +9,7 @@ use App\States\AgentState;
 use App\States\Contracts\StateBuilder;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Events\StartWaitReviewed;
-use Domain\Tasks\Exceptions\TaskWaitsUnmet;
+use Domain\Tasks\Exceptions\TaskDependenciesUnmet;
 use Domain\Tasks\Support\States\StartPayloads\TaskStartWaitStart;
 use Domain\Tasks\Support\States\WaitForTaskStartState;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
@@ -45,8 +45,8 @@ final class WaitForTaskStartStateTest extends TestCase
         'inboxes',
         'inbox_members',
         'task_history',
-        'task_waits',
-        'task_wait_history',
+        'task_dependencies',
+        'task_dependency_history',
         'session_tokens',
         'hook_calls',
         'links',
@@ -63,7 +63,7 @@ final class WaitForTaskStartStateTest extends TestCase
         $this->tasks = $this->journal->fixtures(TaskFixtureBuilder::class)->task('Design')->task('Ship')->waitFor('Ship', 'Design');
 
         $this->journal->actAs('Ada')->assertRefused(
-            TaskWaitsUnmet::class,
+            TaskDependenciesUnmet::class,
             fn () => $this->journal->run(new StartTaskCommand($this->tasks->taskCalled('Ship')->id)),
         );
     }

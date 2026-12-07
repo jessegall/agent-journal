@@ -14,7 +14,7 @@ use Domain\Plans\Tests\Fixtures\TestPhase;
 use Domain\Plans\Tests\Fixtures\TestPlan;
 use Domain\Plans\Tests\TestCase;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Models\TaskWait;
+use Domain\Tasks\Models\TaskDependency;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Illuminate\Support\Str;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -50,7 +50,7 @@ final class ApplyPlanGraphTest extends TestCase
                 ->withTasks($this->design->assignmentIdentity()))->addPhase('Build'))
             ->withPhase('Build', fn (TestPhase $phase) => $phase->withTasks($this->build->assignmentIdentity()))
             ->planCalled('Ship');
-        TaskWait::create($this->build, $this->design, ActorReference::system());
+        TaskDependency::create($this->build, $this->design, ActorReference::system());
         $this->journal->asOwnerReading(fn () => $this->app->make(PlanGraphEditor::class)->suggest($this->plan));
     }
 
@@ -58,7 +58,7 @@ final class ApplyPlanGraphTest extends TestCase
     {
         $this->asOwnerKeyed(new ApplyPlanGraphCommand($this->plan->id));
 
-        $this->assertSame(0, TaskWait::query()->count());
+        $this->assertSame(0, TaskDependency::query()->count());
         $this->assertThrows(
             fn () => $this->asOwnerKeyed(new ApplyPlanGraphCommand($this->plan->id)),
             PlanGraphChangeMissing::class,

@@ -11,7 +11,7 @@ use Domain\Tasks\Http\Pages\Tasks\TaskCommentsPage;
 use Domain\Tasks\Http\Pages\Tasks\TaskLogsPage;
 use Domain\Tasks\Http\Pages\Tasks\TaskProofsPage;
 use Domain\Tasks\Http\Pages\Tasks\TasksIndexPage;
-use Domain\Tasks\Http\Pages\Tasks\TaskWaitsPage;
+use Domain\Tasks\Http\Pages\Tasks\TaskDependenciesPage;
 use Inertia\Response;
 
 /**
@@ -26,7 +26,7 @@ final readonly class TasksController extends JournalController
 
     public function waits(): Response
     {
-        return $this->renderPage(TaskWaitsPage::class);
+        return $this->renderPage(TaskDependenciesPage::class);
     }
 
     public function logs(): Response

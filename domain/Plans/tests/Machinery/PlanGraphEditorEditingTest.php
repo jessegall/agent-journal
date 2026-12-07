@@ -14,7 +14,7 @@ use Domain\Plans\Tests\Fixtures\TestPhase;
 use Domain\Plans\Tests\Fixtures\TestPlan;
 use Domain\Plans\Tests\TestCase;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Models\TaskWait;
+use Domain\Tasks\Models\TaskDependency;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
@@ -125,7 +125,7 @@ final class PlanGraphEditorEditingTest extends TestCase
 
     private function wait(string $dependent, string $prerequisite): void
     {
-        TaskWait::create($this->tasks[$dependent], $this->tasks[$prerequisite], ActorReference::system());
+        TaskDependency::create($this->tasks[$dependent], $this->tasks[$prerequisite], ActorReference::system());
     }
 
     /**
@@ -135,9 +135,9 @@ final class PlanGraphEditorEditingTest extends TestCase
     {
         $names = array_flip(array_map(fn (Task $task) => $task->id, $this->tasks));
 
-        return TaskWait::query()->orderBy('created_at')->get()
+        return TaskDependency::query()->orderBy('created_at')->get()
             ->map(
-                fn (TaskWait $wait) => [
+                fn (TaskDependency $wait) => [
                     $names[$wait->dependent_task_id],
                     $names[$wait->prerequisite_task_id],
                 ],

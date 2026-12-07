@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Actors\ActorReference;
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Enums\TaskWaitChange;
+use Domain\Tasks\Enums\TaskDependencyChange;
 use Domain\Tasks\Events\StartWaitRecorded;
 use Domain\Tasks\Events\StartWaitReviewed;
 use Domain\Tasks\Events\TaskBlocked;
@@ -19,7 +19,7 @@ use Domain\Tasks\Events\TaskRunEnded;
 use Domain\Tasks\Events\TaskRunResumeRequested;
 use Domain\Tasks\Events\TaskStartCommitted;
 use Domain\Tasks\Events\TaskStarted;
-use Domain\Tasks\Events\TaskWaitChanged;
+use Domain\Tasks\Events\TaskDependencyChanged;
 use Domain\Tasks\Events\TaskWorkAccepted;
 use Tests\Architecture\Support\EventRole;
 
@@ -114,12 +114,12 @@ return [
         'builders' => [],
         'sample' => fn () => new StartWaitReviewed('wait', 'task', ActorReference::fromStored('agent', 'agent'), 1, [], false),
     ],
-    TaskWaitChanged::class => [
+    TaskDependencyChanged::class => [
         'role' => EventRole::RecordFact,
-        'owner' => ['TaskWait::create', 'TaskWait::skipWait', 'TaskWait::remove'],
+        'owner' => ['TaskDependency::create', 'TaskDependency::skipWait', 'TaskDependency::remove'],
         'migrated' => true,
         'builders' => [],
-        'sample' => fn () => new TaskWaitChanged('wait', 'dependent', 'prerequisite', TaskWaitChange::Added),
+        'sample' => fn () => new TaskDependencyChanged('wait', 'dependent', 'prerequisite', TaskDependencyChange::Added),
     ],
     TaskStarted::class => [
         'role' => EventRole::RecordFact,

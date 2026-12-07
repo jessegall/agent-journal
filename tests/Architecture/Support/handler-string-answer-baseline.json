@@ -32,6 +32,6 @@
     "domain/Plans/src/Commands/RequestPlanReview/RequestPlanReviewHandler.php: handle() answers with a string: return the record it made or resolved": 1,
     "domain/Problems/src/Commands/RequestProblemHelp/RequestProblemHelpHandler.php: handle() answers with a string: return the record it made or resolved": 1,
     "domain/Reporting/src/Commands/StartUpdateReport/StartUpdateReportHandler.php: handle() answers with a string: return the record it made or resolved": 1,
-    "domain/Tasks/src/Commands/AddTaskWait/AddTaskWaitHandler.php: handle() answers with a string: return the record it made or resolved": 1,
-    "domain/Tasks/src/Commands/ApplyTaskWaits/ApplyTaskWaitsHandler.php: handle() answers with a string: return the record it made or resolved": 1
+    "domain/Tasks/src/Commands/AddTaskDependency/AddTaskDependencyHandler.php: handle() answers with a string: return the record it made or resolved": 1,
+    "domain/Tasks/src/Commands/ApplyTaskDependencies/ApplyTaskDependenciesHandler.php: handle() answers with a string: return the record it made or resolved": 1
 }

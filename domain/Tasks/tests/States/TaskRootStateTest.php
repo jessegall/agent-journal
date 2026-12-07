@@ -6,7 +6,7 @@ namespace Domain\Tasks\Tests\States;
 
 use App\States\Contracts\StateBuilder;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
-use Domain\Tasks\Exceptions\TaskWaitsUnmet;
+use Domain\Tasks\Exceptions\TaskDependenciesUnmet;
 use Domain\Tasks\Support\States\StartPayloads\TaskStartWaitStart;
 use Domain\Tasks\Support\States\TaskRootState;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
@@ -31,7 +31,7 @@ final class TaskRootStateTest extends TestCase
         $tasks = $this->journal->fixtures(TaskFixtureBuilder::class)->task('Design')->task('Ship')->waitFor('Ship', 'Design');
         $ship = $tasks->taskCalled('Ship');
         $this->journal->actAs('Ada')->assertRefused(
-            TaskWaitsUnmet::class,
+            TaskDependenciesUnmet::class,
             fn () => $this->journal->run(new StartTaskCommand($ship->id)),
         );
         $wait = $tasks->startWaitOf('Ship');

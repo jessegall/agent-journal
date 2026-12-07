@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 use App\Http\Accounts\AccountOwnerCheck;
 use App\Http\Navigation\DeclaredPageCatalogue;
-use Domain\Tasks\Http\Controllers\AddTaskWaitPageController;
+use Domain\Tasks\Http\Controllers\AddTaskDependencyPageController;
 use Domain\Tasks\Http\Controllers\AgentTasksController;
 use Domain\Tasks\Http\Controllers\BlockTaskPageController;
 use Domain\Tasks\Http\Controllers\CancelTaskPageController;
 use Domain\Tasks\Http\Controllers\CreateTaskPageController;
 use Domain\Tasks\Http\Controllers\FinishTaskPageController;
-use Domain\Tasks\Http\Controllers\RemoveTaskWaitPageController;
-use Domain\Tasks\Http\Controllers\SkipTaskWaitPageController;
+use Domain\Tasks\Http\Controllers\RemoveTaskDependencyPageController;
+use Domain\Tasks\Http\Controllers\SkipTaskDependencyPageController;
 use Domain\Tasks\Http\Controllers\StartTaskPageController;
 use Domain\Tasks\Http\Controllers\TasksController;
 use Illuminate\Support\Facades\Route;
@@ -65,13 +65,13 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Tasks'])->grou
     Route::post('tasks/{task}/finish', FinishTaskPageController::class)
         ->name('tasks.finish');
 
-    Route::post('tasks/{task}/waits', AddTaskWaitPageController::class)
+    Route::post('tasks/{task}/waits', AddTaskDependencyPageController::class)
         ->name('tasks.add-wait');
 
-    Route::post('tasks/{task}/waits/remove', RemoveTaskWaitPageController::class)
+    Route::post('tasks/{task}/waits/remove', RemoveTaskDependencyPageController::class)
         ->name('tasks.remove-wait');
 
-    Route::post('tasks/{task}/waits/skip', SkipTaskWaitPageController::class)
+    Route::post('tasks/{task}/waits/skip', SkipTaskDependencyPageController::class)
         ->name('tasks.skip-wait');
 });
 

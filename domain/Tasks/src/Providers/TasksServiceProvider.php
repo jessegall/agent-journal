@@ -19,14 +19,14 @@ use Domain\Tasks\Contracts\TaskGraphQuery as TaskGraphResolverContract;
 use Domain\Tasks\Contracts\TaskProgressCounter as TaskProgressCounterContract;
 use Domain\Tasks\Contracts\TaskRepository as TaskResolverContract;
 use Domain\Tasks\Contracts\TaskVisibility as TaskVisibilityContract;
-use Domain\Tasks\Contracts\TaskWaitRepository as TaskWaitResolverContract;
+use Domain\Tasks\Contracts\TaskDependencyRepository as TaskDependencyResolverContract;
 use Domain\Tasks\Http\Layouts\Tasks\TaskShowPageLayout;
 use Domain\Tasks\Http\Pages\Agents\AgentTasksPage;
 use Domain\Tasks\Http\Pages\Tasks\TaskBriefPage;
 use Domain\Tasks\Http\Pages\Tasks\TaskCommentsPage;
 use Domain\Tasks\Http\Pages\Tasks\TaskLogsPage;
 use Domain\Tasks\Http\Pages\Tasks\TaskProofsPage;
-use Domain\Tasks\Http\Pages\Tasks\TaskWaitsPage;
+use Domain\Tasks\Http\Pages\Tasks\TaskDependenciesPage;
 use Domain\Tasks\Http\Support\TasksHomeSource;
 use Domain\Tasks\Http\TaskPanelReader;
 use Domain\Tasks\Listeners\BindTaskCheckResult;
@@ -38,7 +38,7 @@ use Domain\Tasks\Repositories\Support\TaskVisibility;
 use Domain\Tasks\Repositories\TaskActivityRepository;
 use Domain\Tasks\Repositories\TaskAssignmentRepository;
 use Domain\Tasks\Repositories\TaskRepository;
-use Domain\Tasks\Repositories\TaskWaitRepository;
+use Domain\Tasks\Repositories\TaskDependencyRepository;
 use Domain\Tasks\Support\TaskChangeReader;
 use Domain\Tasks\Support\TaskSummaryReader;
 use Illuminate\Support\ServiceProvider;
@@ -53,7 +53,7 @@ final class TasksServiceProvider extends ServiceProvider
     {
         $this->app->bind(TaskProgressCounterContract::class, TaskProgressCounter::class);
         $this->app->bind(TaskActivityResolverContract::class, TaskActivityRepository::class);
-        $this->app->bind(TaskWaitResolverContract::class, TaskWaitRepository::class);
+        $this->app->bind(TaskDependencyResolverContract::class, TaskDependencyRepository::class);
         $this->app->bind(TaskGraphResolverContract::class, TaskGraphQuery::class);
         $this->app->bind(TaskVisibilityContract::class, TaskVisibility::class);
         $this->app->scoped(TaskAssignmentResolverContract::class, TaskAssignmentRepository::class);
@@ -99,7 +99,7 @@ final class TasksServiceProvider extends ServiceProvider
     private function registerChildPages(ChildPageRegistry $children): void
     {
         $children->add(AgentShowPageLayout::class, AgentTasksPage::class);
-        $children->add(TaskShowPageLayout::class, TaskWaitsPage::class);
+        $children->add(TaskShowPageLayout::class, TaskDependenciesPage::class);
         $children->add(TaskShowPageLayout::class, TaskLogsPage::class);
         $children->add(TaskShowPageLayout::class, TaskProofsPage::class);
         $children->add(TaskShowPageLayout::class, TaskCommentsPage::class);

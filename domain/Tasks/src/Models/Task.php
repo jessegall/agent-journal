@@ -356,7 +356,7 @@ final class Task extends JournalModel implements
     }
 
     /**
-     * @return Option<TaskWait>
+     * @return Option<TaskDependency>
      */
     public function waitOn(string $prerequisiteId): Option
     {
@@ -456,19 +456,19 @@ final class Task extends JournalModel implements
     }
 
     /**
-     * @return HasMany<TaskWait, $this>
+     * @return HasMany<TaskDependency, $this>
      */
     public function waits(): HasMany
     {
-        return $this->hasMany(TaskWait::class, 'dependent_task_id');
+        return $this->hasMany(TaskDependency::class, 'dependent_task_id');
     }
 
     /**
-     * @return HasMany<TaskWait, $this>
+     * @return HasMany<TaskDependency, $this>
      */
     public function waitsOnThisTask(): HasMany
     {
-        return $this->hasMany(TaskWait::class, 'prerequisite_task_id');
+        return $this->hasMany(TaskDependency::class, 'prerequisite_task_id');
     }
 
     /**

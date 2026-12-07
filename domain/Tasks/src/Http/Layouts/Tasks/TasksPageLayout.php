@@ -18,7 +18,7 @@ use App\Http\Pages\ListPage\Data\PageNoticeData;
 use Domain\Tasks\Dtos\TaskCard;
 use Domain\Tasks\Enums\TaskListFilter;
 use Domain\Tasks\Http\Pages\Tasks\Resolvers\TaskCanDraftResolver;
-use Domain\Tasks\Http\Pages\Tasks\TaskWaitsPage;
+use Domain\Tasks\Http\Pages\Tasks\TaskDependenciesPage;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Repositories\TaskRepository;
 use Illuminate\Database\Eloquent\Builder;
@@ -141,7 +141,7 @@ abstract class TasksPageLayout extends ListPageLayout
     {
         $focusedBy = $card->execution?->focusedBy->getOrElse(null);
         $focus = $focusedBy === null ? '' : " · In focus of {$focusedBy}";
-        $address = route(TaskWaitsPage::ROUTE, ['task' => $card->number], false);
+        $address = route(TaskDependenciesPage::ROUTE, ['task' => $card->number], false);
         $href = $this->keepingListQuery($address);
         $standing = "{$card->status->standingWord()}{$focus}";
         $line = $this->projectLabels->lineFor($card->owner, $standing);

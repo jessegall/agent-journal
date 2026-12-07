@@ -15,13 +15,13 @@ use App\States\Contracts\Work\UniqueSubjectState;
 use App\States\Contracts\Work\WaitingState;
 use App\States\References\SubjectReference;
 use App\Support\Data\RecordIdentity;
-use Domain\Tasks\Commands\RefreshTaskWait\RefreshTaskWaitCommand;
+use Domain\Tasks\Commands\RefreshTaskDependency\RefreshTaskDependencyCommand;
 use Domain\Tasks\Events\StartWaitReviewed;
 use Domain\Tasks\Events\TaskCancelled;
 use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Events\TaskFinished;
 use Domain\Tasks\Events\TaskHeld;
-use Domain\Tasks\Events\TaskWaitChanged;
+use Domain\Tasks\Events\TaskDependencyChanged;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\States\StartPayloads\TaskStartWaitStart;
 
@@ -90,29 +90,29 @@ final class WaitForTaskStartState extends AgentState implements FinishingState, 
 
     // ----------[ Lifecycle ]----------
 
-    public function onEnter(): RefreshTaskWaitCommand
+    public function onEnter(): RefreshTaskDependencyCommand
     {
         return $this->refresh();
     }
 
     // ----------[ Events ]----------
 
-    public function onTaskWaitChanged(TaskWaitChanged $event): RefreshTaskWaitCommand
+    public function onTaskDependencyChanged(TaskDependencyChanged $event): RefreshTaskDependencyCommand
     {
         return $this->refresh();
     }
 
-    public function onTaskFinished(TaskFinished $event): RefreshTaskWaitCommand
+    public function onTaskFinished(TaskFinished $event): RefreshTaskDependencyCommand
     {
         return $this->refresh();
     }
 
-    public function onTaskCancelled(TaskCancelled $event): RefreshTaskWaitCommand
+    public function onTaskCancelled(TaskCancelled $event): RefreshTaskDependencyCommand
     {
         return $this->refresh();
     }
 
-    public function onTaskHeld(TaskHeld $event): RefreshTaskWaitCommand
+    public function onTaskHeld(TaskHeld $event): RefreshTaskDependencyCommand
     {
         return $this->refresh();
     }
@@ -130,8 +130,8 @@ final class WaitForTaskStartState extends AgentState implements FinishingState, 
 
     // ----------[ Internals ]----------
 
-    private function refresh(): RefreshTaskWaitCommand
+    private function refresh(): RefreshTaskDependencyCommand
     {
-        return new RefreshTaskWaitCommand($this->waitId);
+        return new RefreshTaskDependencyCommand($this->waitId);
     }
 }

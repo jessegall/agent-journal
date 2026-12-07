@@ -9,7 +9,7 @@ use Domain\Tasks\Commands\LogTaskRun\LogTaskRunCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskRunTaken;
-use Domain\Tasks\Exceptions\TaskWaitsUnmet;
+use Domain\Tasks\Exceptions\TaskDependenciesUnmet;
 use Domain\Tasks\Tests\TestCase;
 use PHPUnit\Framework\AssertionFailedError;
 use Tests\Support\RefreshHookDatabase;
@@ -90,7 +90,7 @@ final class TaskFixturesTest extends TestCase
         $this->tasks->task('Design')->task('Ship')->waitFor('Ship', 'Design');
 
         $this->journal->actAs('Ada')->assertRefused(
-            TaskWaitsUnmet::class,
+            TaskDependenciesUnmet::class,
             fn () => $this->journal->run(new StartTaskCommand($this->tasks->taskCalled('Ship')->id))->get(),
         );
 

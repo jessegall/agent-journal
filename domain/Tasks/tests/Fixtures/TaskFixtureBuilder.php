@@ -9,8 +9,8 @@ use App\Agents\Models\AgentFocus;
 use App\Resolvers\Agents\AgentFocusResolver;
 use App\Support\Data\RecordIdentity;
 use Closure;
-use Domain\Tasks\Commands\AddTaskWait\AddTaskWaitCommand;
-use Domain\Tasks\Commands\SkipTaskWait\SkipTaskWaitCommand;
+use Domain\Tasks\Commands\AddTaskDependency\AddTaskDependencyCommand;
+use Domain\Tasks\Commands\SkipTaskDependency\SkipTaskDependencyCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
@@ -123,7 +123,7 @@ final class TaskFixtureBuilder
     public function waitFor(string $task, string $prerequisite): self
     {
         $dependent = $this->taskCalled($task)->id;
-        $this->journal->asOwner(new AddTaskWaitCommand($dependent, $this->taskCalled($prerequisite)->id));
+        $this->journal->asOwner(new AddTaskDependencyCommand($dependent, $this->taskCalled($prerequisite)->id));
 
         return $this;
     }
@@ -131,7 +131,7 @@ final class TaskFixtureBuilder
     public function skipWait(string $task, string $prerequisite, string $reason): self
     {
         $dependent = $this->taskCalled($task)->id;
-        $this->journal->asOwner(new SkipTaskWaitCommand($dependent, $this->taskCalled($prerequisite)->id, $reason));
+        $this->journal->asOwner(new SkipTaskDependencyCommand($dependent, $this->taskCalled($prerequisite)->id, $reason));
 
         return $this;
     }

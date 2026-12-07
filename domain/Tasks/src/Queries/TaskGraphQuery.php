@@ -11,11 +11,11 @@ use Domain\Tasks\Data\TaskGraph;
 use Domain\Tasks\Data\TaskGraphEdge;
 use Domain\Tasks\Data\TaskGraphNode;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Models\TaskWait;
+use Domain\Tasks\Models\TaskDependency;
 use Domain\Tasks\Resolvers\TaskResolver;
-use Domain\Tasks\Resolvers\TaskWaitResolver;
+use Domain\Tasks\Resolvers\TaskDependencyResolver;
 use Domain\Tasks\Support\TaskGraphVersion;
-use Domain\Tasks\Support\TaskWaitGuard;
+use Domain\Tasks\Support\TaskDependencyGuard;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -32,12 +32,12 @@ final readonly class TaskGraphQuery implements TaskGraphResolverContract
         private TaskResolver $task,
 
         #[Resolver]
-        private TaskWaitResolver $wait,
+        private TaskDependencyResolver $wait,
 
         // ----------[ Dependencies ]----------
 
         private TaskVisibility $visibility,
-        private TaskWaitGuard $rules,
+        private TaskDependencyGuard $rules,
         private TaskGraphVersion $version,
 
     ) {}
@@ -50,7 +50,7 @@ final readonly class TaskGraphQuery implements TaskGraphResolverContract
 
         $waits = $this->wait->within($ids)->resolve();
 
-        $edges = array_map(fn (TaskWait $wait) => self::edgeOf($wait, $tasks), $waits);
+        $edges = array_map(fn (TaskDependency $wait) => self::edgeOf($wait, $tasks), $waits);
 
         $taskNodes = array_map(fn (Task $task) => $this->nodeOf($task), $tasks);
         $nodes = array_values($taskNodes);
@@ -98,7 +98,7 @@ final readonly class TaskGraphQuery implements TaskGraphResolverContract
     /**
      * @param  array<string, Task>  $tasks
      */
-    private static function edgeOf(TaskWait $wait, array $tasks): TaskGraphEdge
+    private static function edgeOf(TaskDependency $wait, array $tasks): TaskGraphEdge
     {
         $isSatisfied = $wait->isSatisfiedBy($tasks[$wait->prerequisite_task_id]->state ?? null);
 

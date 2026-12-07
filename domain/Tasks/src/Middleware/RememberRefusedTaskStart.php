@@ -11,7 +11,7 @@ use App\Bus\Contracts\CommandMiddleware;
 use Closure;
 use Domain\Tasks\Commands\RecordTaskStartWait\RecordTaskStartWaitCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
-use Domain\Tasks\Exceptions\TaskWaitsUnmet;
+use Domain\Tasks\Exceptions\TaskDependenciesUnmet;
 
 /**
  * Around a task start, outside its transaction: when an agent's start is refused on unfinished prerequisites, the wait
@@ -26,7 +26,7 @@ final readonly class RememberRefusedTaskStart implements CommandMiddleware
     {
         try {
             return $next($call);
-        } catch (TaskWaitsUnmet $refused) {
+        } catch (TaskDependenciesUnmet $refused) {
             $command = $call->command();
 
             if ($command instanceof StartTaskCommand && ActorAbility::WorksInSessions->isHeldBy($call->actor())) {

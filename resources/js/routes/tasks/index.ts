@@ -1124,8 +1124,8 @@ finishForm.post = (args: { task: string | number } | [task: string | number ] | 
 finish.form = finishForm
 
 /**
-* @see \Domain\Tasks\Http\Controllers\AddTaskWaitPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/AddTaskWaitPageController.php:17
+* @see \Domain\Tasks\Http\Controllers\AddTaskDependencyPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/AddTaskDependencyPageController.php:17
 * @route '/tasks/{task}/waits'
 */
 export const addWait = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1139,8 +1139,8 @@ addWait.definition = {
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \Domain\Tasks\Http\Controllers\AddTaskWaitPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/AddTaskWaitPageController.php:17
+* @see \Domain\Tasks\Http\Controllers\AddTaskDependencyPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/AddTaskDependencyPageController.php:17
 * @route '/tasks/{task}/waits'
 */
 addWait.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1166,8 +1166,8 @@ addWait.url = (args: { task: string | number } | [task: string | number ] | stri
 }
 
 /**
-* @see \Domain\Tasks\Http\Controllers\AddTaskWaitPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/AddTaskWaitPageController.php:17
+* @see \Domain\Tasks\Http\Controllers\AddTaskDependencyPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/AddTaskDependencyPageController.php:17
 * @route '/tasks/{task}/waits'
 */
 addWait.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1176,8 +1176,8 @@ addWait.post = (args: { task: string | number } | [task: string | number ] | str
 })
 
 /**
-* @see \Domain\Tasks\Http\Controllers\AddTaskWaitPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/AddTaskWaitPageController.php:17
+* @see \Domain\Tasks\Http\Controllers\AddTaskDependencyPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/AddTaskDependencyPageController.php:17
 * @route '/tasks/{task}/waits'
 */
 const addWaitForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1186,8 +1186,8 @@ const addWaitForm = (args: { task: string | number } | [task: string | number ] 
 })
 
 /**
-* @see \Domain\Tasks\Http\Controllers\AddTaskWaitPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/AddTaskWaitPageController.php:17
+* @see \Domain\Tasks\Http\Controllers\AddTaskDependencyPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/AddTaskDependencyPageController.php:17
 * @route '/tasks/{task}/waits'
 */
 addWaitForm.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1198,8 +1198,8 @@ addWaitForm.post = (args: { task: string | number } | [task: string | number ] |
 addWait.form = addWaitForm
 
 /**
-* @see \Domain\Tasks\Http\Controllers\RemoveTaskWaitPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/RemoveTaskWaitPageController.php:17
+* @see \Domain\Tasks\Http\Controllers\RemoveTaskDependencyPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/RemoveTaskDependencyPageController.php:17
 * @route '/tasks/{task}/waits/remove'
 */
 export const removeWait = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1213,8 +1213,8 @@ removeWait.definition = {
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \Domain\Tasks\Http\Controllers\RemoveTaskWaitPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/RemoveTaskWaitPageController.php:17
+* @see \Domain\Tasks\Http\Controllers\RemoveTaskDependencyPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/RemoveTaskDependencyPageController.php:17
 * @route '/tasks/{task}/waits/remove'
 */
 removeWait.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1240,8 +1240,8 @@ removeWait.url = (args: { task: string | number } | [task: string | number ] | s
 }
 
 /**
-* @see \Domain\Tasks\Http\Controllers\RemoveTaskWaitPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/RemoveTaskWaitPageController.php:17
+* @see \Domain\Tasks\Http\Controllers\RemoveTaskDependencyPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/RemoveTaskDependencyPageController.php:17
 * @route '/tasks/{task}/waits/remove'
 */
 removeWait.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1250,8 +1250,8 @@ removeWait.post = (args: { task: string | number } | [task: string | number ] | 
 })
 
 /**
-* @see \Domain\Tasks\Http\Controllers\RemoveTaskWaitPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/RemoveTaskWaitPageController.php:17
+* @see \Domain\Tasks\Http\Controllers\RemoveTaskDependencyPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/RemoveTaskDependencyPageController.php:17
 * @route '/tasks/{task}/waits/remove'
 */
 const removeWaitForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1260,8 +1260,8 @@ const removeWaitForm = (args: { task: string | number } | [task: string | number
 })
 
 /**
-* @see \Domain\Tasks\Http\Controllers\RemoveTaskWaitPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/RemoveTaskWaitPageController.php:17
+* @see \Domain\Tasks\Http\Controllers\RemoveTaskDependencyPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/RemoveTaskDependencyPageController.php:17
 * @route '/tasks/{task}/waits/remove'
 */
 removeWaitForm.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1272,8 +1272,8 @@ removeWaitForm.post = (args: { task: string | number } | [task: string | number 
 removeWait.form = removeWaitForm
 
 /**
-* @see \Domain\Tasks\Http\Controllers\SkipTaskWaitPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/SkipTaskWaitPageController.php:17
+* @see \Domain\Tasks\Http\Controllers\SkipTaskDependencyPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/SkipTaskDependencyPageController.php:17
 * @route '/tasks/{task}/waits/skip'
 */
 export const skipWait = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1287,8 +1287,8 @@ skipWait.definition = {
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \Domain\Tasks\Http\Controllers\SkipTaskWaitPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/SkipTaskWaitPageController.php:17
+* @see \Domain\Tasks\Http\Controllers\SkipTaskDependencyPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/SkipTaskDependencyPageController.php:17
 * @route '/tasks/{task}/waits/skip'
 */
 skipWait.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1314,8 +1314,8 @@ skipWait.url = (args: { task: string | number } | [task: string | number ] | str
 }
 
 /**
-* @see \Domain\Tasks\Http\Controllers\SkipTaskWaitPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/SkipTaskWaitPageController.php:17
+* @see \Domain\Tasks\Http\Controllers\SkipTaskDependencyPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/SkipTaskDependencyPageController.php:17
 * @route '/tasks/{task}/waits/skip'
 */
 skipWait.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1324,8 +1324,8 @@ skipWait.post = (args: { task: string | number } | [task: string | number ] | st
 })
 
 /**
-* @see \Domain\Tasks\Http\Controllers\SkipTaskWaitPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/SkipTaskWaitPageController.php:17
+* @see \Domain\Tasks\Http\Controllers\SkipTaskDependencyPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/SkipTaskDependencyPageController.php:17
 * @route '/tasks/{task}/waits/skip'
 */
 const skipWaitForm = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1334,8 +1334,8 @@ const skipWaitForm = (args: { task: string | number } | [task: string | number ]
 })
 
 /**
-* @see \Domain\Tasks\Http\Controllers\SkipTaskWaitPageController::__invoke
-* @see domain/Tasks/src/Http/Controllers/SkipTaskWaitPageController.php:17
+* @see \Domain\Tasks\Http\Controllers\SkipTaskDependencyPageController::__invoke
+* @see domain/Tasks/src/Http/Controllers/SkipTaskDependencyPageController.php:17
 * @route '/tasks/{task}/waits/skip'
 */
 skipWaitForm.post = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

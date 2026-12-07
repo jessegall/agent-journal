@@ -11,7 +11,7 @@ import { task as taskRoute } from "@generated/routes/tasks";
 import { provideHostKey } from "@shared/hostKey";
 import { provideRecordQuery } from "@shared/useRecordQuery";
 import type { PageComponentData } from "@shared/CoreTypes";
-import type { TaskPageTargetData, TaskWaitItemData } from "@generated/types/tasks";
+import type { TaskPageTargetData, TaskDependencyItemData } from "@generated/types/tasks";
 import TaskActions from "./TaskActions.vue";
 import { TASK_STATUS } from "./taskStatus";
 
@@ -42,7 +42,7 @@ const ENDINGS = computed(() =>
     ].filter((ending) => ending.text !== undefined && ending.text !== ""),
 );
 
-function numbersOf(items: TaskWaitItemData[]): string[] {
+function numbersOf(items: TaskDependencyItemData[]): string[] {
     return items.flatMap((item) => (item.number === undefined ? [] : [item.number]));
 }
 </script>

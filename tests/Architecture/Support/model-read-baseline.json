@@ -89,5 +89,5 @@
     "domain/Plans/src/Resolvers/PhaseTaskResolver.php: resolver of a child PhaseTask": 1,
     "domain/Problems/src/Resolvers/ProblemChangeResolver.php: resolver of a child ProblemChange": 1,
     "domain/Reporting/src/Resolvers/ReporterRunResolver.php: resolver of a child ReporterRun": 1,
-    "domain/Tasks/src/Resolvers/TaskWaitResolver.php: resolver of a child TaskWait": 1
+    "domain/Tasks/src/Resolvers/TaskDependencyResolver.php: resolver of a child TaskDependency": 1
 }
