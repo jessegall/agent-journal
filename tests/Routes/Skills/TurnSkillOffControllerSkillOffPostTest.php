@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Routes\Skills;
 
-use App\Skills\Commands\DisableSkill\DisableSkillCommand;
+use App\Skills\Commands\SwitchSkill\SwitchSkillCommand;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -23,7 +23,7 @@ final class TurnSkillOffControllerSkillOffPostTest extends GuardedRouteEntryTest
 
         return RouteCall::as(Caller::User)
             ->parameters(['skill' => 'journal-shell'])
-            ->expects(DisableSkillCommand::class, ['skill' => 'journal-shell'])
+            ->expects(SwitchSkillCommand::class, ['skill' => 'journal-shell'])
             ->hiddenFrom('Member');
     }
 }
