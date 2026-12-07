@@ -12,6 +12,9 @@ use App\Access\Contracts\TargetAuthorizer;
 use App\Bus\Contracts\CommandMiddleware;
 use App\Support\Reflection\Reflector;
 use Tests\Architecture\Support\PermissionCheckScan;
+use Tests\Fixtures\PermissionChecks\AccessAskingHandler;
+use Tests\Fixtures\PermissionChecks\CallerAssertingHandler;
+use Tests\Fixtures\PermissionChecks\CallerRefusingHandler;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -42,10 +45,11 @@ final class PermissionChecksTest extends TestCase
         $found = self::checksIn([base_path(self::FIXTURES)]);
 
         $this->assertSame([
-            'Tests\\Fixtures\\PermissionChecks\\AccessAskingHandler: '.PermissionCheckScan::ACCESS_CHECKED,
-            'Tests\\Fixtures\\PermissionChecks\\CallerAssertingHandler: '.PermissionCheckScan::CALLER_ASSERTED,
-            'Tests\\Fixtures\\PermissionChecks\\CallerRefusingHandler: '.PermissionCheckScan::CALLER_REFUSED,
-            'Tests\\Fixtures\\PermissionChecks\\CallerRefusingHandler: '.PermissionCheckScan::CALLER_REFUSED,
+            self::entryOf(AccessAskingHandler::class, PermissionCheckScan::ACCESS_CHECKED),
+            self::entryOf(CallerAssertingHandler::class, PermissionCheckScan::CALLER_ASSERTED),
+            self::entryOf(CallerAssertingHandler::class, PermissionCheckScan::CALLER_REFUSED),
+            self::entryOf(CallerRefusingHandler::class, PermissionCheckScan::CALLER_REFUSED),
+            self::entryOf(CallerRefusingHandler::class, PermissionCheckScan::CALLER_REFUSED),
         ], $found);
     }
 
@@ -72,7 +76,7 @@ final class PermissionChecksTest extends TestCase
         foreach (ScanCache::findingsInFolders(new PermissionCheckScan(), $folders) as $findings) {
             foreach ($findings as $finding) {
                 if (! self::isAuthorizationClass($finding['class'])) {
-                    $found[] = "{$finding['class']}: {$finding['shape']}";
+                    $found[] = self::entryOf($finding['class'], $finding['shape']);
                 }
             }
         }
@@ -80,6 +84,14 @@ final class PermissionChecksTest extends TestCase
         sort($found);
 
         return $found;
+    }
+
+    /**
+     * How a found check is listed: its class and its shape.
+     */
+    private static function entryOf(string $class, string $shape): string
+    {
+        return "{$class}: {$shape}";
     }
 
     private static function isAuthorizationClass(string $class): bool

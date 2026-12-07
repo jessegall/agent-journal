@@ -21,7 +21,6 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Agents\Scopes\LiveSessionScope;
 use App\Sessions\Contracts\ProfileRepository;
 use App\Sessions\Exceptions\ProfileRetired;
-use App\Support\Reflection\Contracts\ReflectorFactory;
 use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Auth\Access\Gate;
 
@@ -44,7 +43,6 @@ final readonly class ProfileAuthorizerProvider implements AuthorizerProvider
         private ProfileRepository $profiles,
         private PolicyCatalogue $catalogue,
         private Gate $gate,
-        private ReflectorFactory $reflectors,
 
     ) {}
 
@@ -103,7 +101,6 @@ final readonly class ProfileAuthorizerProvider implements AuthorizerProvider
                 $authorization,
                 $this->catalogue,
                 $this->gate,
-                $this->reflectors,
             ),
         };
     }

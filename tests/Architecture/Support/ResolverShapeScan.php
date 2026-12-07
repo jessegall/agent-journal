@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Support\Reflection\Reflector;
 use App\Support\Resolver\Attributes\Optional;
 use App\Support\Resolver\Attributes\Resolve;
 use App\Support\Resolver\Attributes\Scoped;
@@ -26,7 +27,6 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Property;
 use PhpParser\NodeFinder;
-use ReflectionClass;
 use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -101,24 +101,17 @@ final readonly class ResolverShapeScan implements FileScan
      */
     private static function inheritedScopedModelsOf(string $name): array
     {
-        if (! class_exists($name)) {
+        if (! Reflector::exists($name)) {
             return [];
         }
 
-        $class = new ReflectionClass($name);
-        $above = [...$class->getInterfaces()];
-        $parent = $class->getParentClass();
-
-        while ($parent !== false) {
-            $above[] = $parent;
-            $parent = $parent->getParentClass();
-        }
-
+        $class = Reflector::of($name);
+        $above = [...$class->interfaces(), ...array_slice($class->lineage(), 1)];
         $models = [];
 
         foreach ($above as $ancestor) {
-            foreach ($ancestor->getAttributes(Scoped::class) as $attribute) {
-                array_push($models, ...(array) $attribute->getArguments()[0]);
+            foreach ($ancestor->attributes(Scoped::class)->entries() as $entry) {
+                array_push($models, ...(array) $entry->arguments()[0]);
             }
         }
 

@@ -87,7 +87,10 @@ final readonly class PermissionCheckScan implements FileScan
         $callers = self::callerNamesIn($method);
         $findings = [];
 
-        foreach (new NodeFinder()->find($statements, self::isCall(...)) as $call) {
+        /** @var list<MethodCall|NullsafeMethodCall|StaticCall> $calls */
+        $calls = new NodeFinder()->find($statements, self::isCall(...));
+
+        foreach ($calls as $call) {
             if (self::handsAccessToCheck($call)) {
                 $findings[] = ['line' => $call->getStartLine(), 'class' => $class, 'shape' => self::ACCESS_CHECKED];
             }
@@ -123,14 +126,14 @@ final readonly class PermissionCheckScan implements FileScan
         $names = [];
 
         foreach ($method->params as $parameter) {
-            if ($parameter->var instanceof Variable && self::isCallerType($parameter->type)) {
-                $names[] = (string) $parameter->var->name;
+            if ($parameter->var instanceof Variable && is_string($parameter->var->name) && self::isCallerType($parameter->type)) {
+                $names[] = $parameter->var->name;
             }
         }
 
         foreach (new NodeFinder()->findInstanceOf($method->stmts ?? [], Assign::class) as $assignment) {
-            if ($assignment->var instanceof Variable && self::isActorCall($assignment->expr)) {
-                $names[] = (string) $assignment->var->name;
+            if ($assignment->var instanceof Variable && is_string($assignment->var->name) && self::isActorCall($assignment->expr)) {
+                $names[] = $assignment->var->name;
             }
         }
 

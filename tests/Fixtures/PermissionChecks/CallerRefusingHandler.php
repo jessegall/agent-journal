@@ -6,7 +6,7 @@ namespace Tests\Fixtures\PermissionChecks;
 
 use App\Actors\ActorReference;
 use App\Inboxes\Models\Inbox;
-use App\Records\Exceptions\RecordUnavailable;
+use App\Messages\Exceptions\InboxUnavailable;
 
 /**
  * Asks about the caller and refuses or stops: once through a parameter, once through actor().
@@ -16,7 +16,7 @@ final readonly class CallerRefusingHandler
     public function refuseOutsider(Inbox $inbox, ActorReference $caller): void
     {
         if (! $inbox->hasActiveMember($caller)) {
-            throw RecordUnavailable::forActor($caller);
+            throw InboxUnavailable::forId($inbox->id);
         }
     }
 

@@ -14,7 +14,6 @@ use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
 use App\Inboxes\Models\Inbox;
 use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Inboxes\InboxResolver;
-use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Resolver;
 use App\Support\Resolver\Attributes\Scoped;
@@ -47,7 +46,7 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('inbox')]
+        #[Lock]
         private ChatResolver $chat,
 
         #[Resolver]
@@ -58,9 +57,9 @@ final readonly class RemoveChatHandler extends ChatCommandHandler
     /**
      * @return Generator<int, DeleteAgentCommand|RemoveInboxMembersCommand|AfterCommit, mixed, null>
      */
-    public function handle(RemoveChatCommand $command): Generator
+    public function handle(RemoveChatCommand $command, Inbox $inbox): Generator
     {
-        $inbox = $this->chat->resolve()->inbox;
+        $this->chat->resolve();
         $inbox->beginRemoval();
 
         $agents = $this->lockAgentsOf($inbox);

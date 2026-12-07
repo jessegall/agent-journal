@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace App\Access;
 
+use App\Access\Concerns\ChecksRecordPolicies;
 use App\Access\Contracts\Authorizer;
 use App\Access\Contracts\PolicyCatalogue;
-use App\Access\Contracts\RecordPolicy;
 use App\Actors\Contracts\Actor;
 use App\Agents\Enums\AccessType;
 use App\Profiles\Data\ProfileAuthorization;
-use App\Support\Reflection\Contracts\ReflectorFactory;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Contracts\Auth\Access\Gate;
 
@@ -20,11 +19,12 @@ use Illuminate\Contracts\Auth\Access\Gate;
  */
 final readonly class PolicyAuthorizer implements Authorizer
 {
+    use ChecksRecordPolicies;
+
     public function __construct(
         private ProfileAuthorization $grants,
         private PolicyCatalogue $catalogue,
         private Gate $gate,
-        private ReflectorFactory $reflectors,
     ) {}
 
     public function evaluate(string $policy, Actor $actor, object|string $subject, AccessType $access): Response
@@ -35,15 +35,6 @@ final readonly class PolicyAuthorizer implements Authorizer
             return Response::deny("The profile does not grant {$access->value} on {$policy}.");
         }
 
-        if (! $this->reflectors->isSubclassOf($policy, RecordPolicy::class)
-            || ! $policy::requiresRecord($access)) {
-            return Response::allow();
-        }
-
-        if (! is_object($subject)) {
-            return Response::deny('This access requires a record.');
-        }
-
-        return $this->gate->forUser($actor)->inspect('permits', [$subject, $access]);
+        return self::recordResponse($this->gate, $policy, $actor, $subject, $access);
     }
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\RenameChat;
 
-use App\Support\Resolver\Attributes\Load;
+use App\Inboxes\Models\Inbox;
 use App\Support\Resolver\Attributes\Lock;
 use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Scopes\PredicateScope;
@@ -29,13 +29,14 @@ final readonly class RenameChatHandler extends ChatCommandHandler
 
         // ----------[ Resolvers ]----------
 
-        #[Lock, Load('inbox')]
+        #[Lock]
         private ChatResolver $chat,
 
     ) {}
 
-    public function handle(RenameChatCommand $command): void
+    public function handle(RenameChatCommand $command, Inbox $inbox): void
     {
-        $this->chat->resolve()->inbox->rename($command->name);
+        $this->chat->resolve();
+        $inbox->rename($command->name);
     }
 }

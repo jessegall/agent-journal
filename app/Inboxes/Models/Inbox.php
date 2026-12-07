@@ -19,7 +19,6 @@ use App\Inboxes\Models\Concerns\Api\InboxRelationApi;
 use App\Inboxes\Policies\InboxPolicy;
 use App\Inboxes\Resources\InboxResource;
 use App\Mcp\Concerns\Linkable;
-use App\Messages\Exceptions\InboxUnavailable;
 use App\Messages\Models\Message;
 use App\Profiles\Models\ScriptEditorBinding;
 use App\Support\Assign\AssigneeIdentity;
@@ -237,18 +236,6 @@ class Inbox extends JournalModel implements Assignee, LabelledInbox, RootModel
     }
 
     // ----------[ Asserts ]----------
-
-    /**
-     * Refuses a caller who is no member of the inbox; the journal changes any inbox.
-     *
-     * @throws InboxUnavailable
-     */
-    public function assertChangeableBy(ActorReference $caller): void
-    {
-        if (! $caller->isSameAs(ActorReference::system()) && ! $this->hasActiveMember($caller)) {
-            throw InboxUnavailable::forId($this->id);
-        }
-    }
 
     // ----------[ Scopes ]----------
 

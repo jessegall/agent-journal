@@ -15,6 +15,7 @@ use App\Actors\Contracts\Actor;
 use App\Actors\Contracts\CurrentActor;
 use App\Inboxes\Contracts\InboxEligibility;
 use App\Inboxes\Contracts\InboxMemberPolicyRegistry as InboxMemberPolicyRegistryContract;
+use Illuminate\Contracts\Auth\Access\Gate;
 
 /**
  * A user's authorizer: an owner the journal's access policy admits may do anything; anyone else may do nothing. A
@@ -27,6 +28,7 @@ final readonly class OwnerAuthorizerProvider implements AuthorizerProvider
         private CurrentActor $actors,
         private InboxEligibility $inboxes,
         private InboxMemberPolicyRegistryContract $memberPolicies,
+        private Gate $gate,
     ) {}
 
     /**
@@ -42,7 +44,7 @@ final readonly class OwnerAuthorizerProvider implements AuthorizerProvider
         }
 
         if ($this->actors->authority() instanceof InboxMemberAuthority) {
-            return new InboxMemberAuthorizer($this->memberPolicies);
+            return new InboxMemberAuthorizer($this->memberPolicies, $this->gate);
         }
 
         return $this->forTarget($actor);
@@ -73,7 +75,7 @@ final readonly class OwnerAuthorizerProvider implements AuthorizerProvider
         }
 
         if ($this->inboxes->isAdmitted(ActorReference::of($target))) {
-            return new InboxMemberAuthorizer($this->memberPolicies);
+            return new InboxMemberAuthorizer($this->memberPolicies, $this->gate);
         }
 
         throw ActorNotAllowed::asNonOwner();
