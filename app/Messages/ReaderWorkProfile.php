@@ -8,9 +8,10 @@ use App\Actors\ActorReference;
 use App\Actors\Enums\ActorAbility;
 use App\Messages\Enums\ReaderAction;
 use App\Profiles\Models\Profile;
-use App\Resolvers\Agents\AgentSessionResolver;
+use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Profiles\ProfileResolver;
 use App\Support\Resolver\Attributes\Resolver;
+use PhpOption\Option;
 
 /**
  * What a reader's profile says about the work of a message it read: the explicit choice of the profile revision its
@@ -29,9 +30,6 @@ final class ReaderWorkProfile
         // ----------[ Resolvers ]----------
 
         #[Resolver]
-        private readonly AgentSessionResolver $session,
-
-        #[Resolver]
         private readonly ProfileResolver $profile,
 
     ) {}
@@ -47,11 +45,8 @@ final class ReaderWorkProfile
             return ReaderAction::Observe;
         }
 
-        $found = $this->session->liveFor($reader->id)->optional()->resolve();
-
-        if ($found->isEmpty()) {
-            $found = $this->session->latestFor($reader->id)->optional()->resolve();
-        }
+        $agent = AgentResolver::one($reader->id)->resolve();
+        $found = Option::fromValue($agent->liveSession ?? $agent->latestSession);
 
         if ($found->isEmpty()) {
             return ReaderAction::Participate;
