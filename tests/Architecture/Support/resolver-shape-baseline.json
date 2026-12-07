@@ -504,7 +504,6 @@
     "app/Notifications/Commands/MarkTargetNotificationRead/MarkTargetNotificationReadHandler.php: shape 2: #[Resolver] on NotificationReceiptResolver $receipt": 1,
     "app/Notifications/Commands/MarkTargetNotificationRead/MarkTargetNotificationReadHandler.php: shape 6: NotificationReceiptResolver->forTarget() is a maker": 1,
     "app/Notifications/Commands/MarkTargetNotificationRead/MarkTargetNotificationReadHandler.php: shape 6: NotificationReceiptResolver->optional() is a maker": 1,
-    "app/Notifications/NotificationDelivery.php: shape 6: NotificationScopeResolver->forRecipient() is a maker": 1,
     "app/Notifications/NotificationReceiptService.php: shape 1: NotificationReceiptResolver $receipt is a target for makers": 1,
     "app/Notifications/NotificationReceiptService.php: shape 1: NotificationScopeResolver $scope is a target for makers": 1,
     "app/Notifications/NotificationReceiptService.php: shape 2: #[Resolver] on NotificationReceiptResolver $receipt": 1,

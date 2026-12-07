@@ -55,7 +55,7 @@ final class NotificationScope extends JournalModel
     // ----------[ Constructors ]----------
 
     /**
-     * The recipient's empty scope, inserted unless it already has one; read it with lockedFor afterwards.
+     * The recipient's scope under its lock, creating an empty scope when needed.
      */
     public static function create(string $key, ActorReference $recipient): self
     {
@@ -63,7 +63,7 @@ final class NotificationScope extends JournalModel
         $scope->prepare($key, $recipient);
         $scope->insertIfAbsent();
 
-        return $scope;
+        return $scope->newQuery()->locked()->ofRecipient($key, $recipient)->firstOrFail();
     }
 
     // ----------[ Mutations ]----------

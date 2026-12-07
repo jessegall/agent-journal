@@ -1,0 +1,121 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Support;
+
+use PhpParser\Node;
+use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\FunctionLike;
+use PhpParser\Node\Stmt;
+use PhpParser\Node\Stmt\Case_;
+use PhpParser\Node\Stmt\Catch_;
+use PhpParser\Node\Stmt\Do_;
+use PhpParser\Node\Stmt\Else_;
+use PhpParser\Node\Stmt\ElseIf_;
+use PhpParser\Node\Stmt\Expression;
+use PhpParser\Node\Stmt\Finally_;
+use PhpParser\Node\Stmt\For_;
+use PhpParser\Node\Stmt\Foreach_;
+use PhpParser\Node\Stmt\If_;
+use PhpParser\Node\Stmt\Namespace_;
+use PhpParser\Node\Stmt\TryCatch;
+use PhpParser\Node\Stmt\While_;
+use PhpParser\NodeFinder;
+use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\ParsedFile;
+
+/**
+ * Finds a discarded model creation followed by a static read of that model in the same statement block.
+ *
+ * @implements FileScan<string>
+ */
+final readonly class ModelCreateThenReadScan implements FileScan
+{
+    public function key(): string
+    {
+        return 'model-create-then-read';
+    }
+
+    public function resultsIn(ParsedFile $file): array
+    {
+        if (! str_contains($file->code, '::')) {
+            return [];
+        }
+
+        $faults = self::faultsIn($file->statements);
+        $blocks = new NodeFinder()->find($file->statements, static fn (Node $node) => self::statementsOf($node) !== []);
+
+        foreach ($blocks as $block) {
+            array_push($faults, ...self::faultsIn(self::statementsOf($block)));
+        }
+
+        return $faults;
+    }
+
+    /**
+     * @return list<Stmt>
+     */
+    private static function statementsOf(Node $node): array
+    {
+        return array_values(match (true) {
+            $node instanceof FunctionLike => $node->getStmts() ?? [],
+            $node instanceof If_, $node instanceof ElseIf_, $node instanceof Else_,
+            $node instanceof For_, $node instanceof Foreach_, $node instanceof While_, $node instanceof Do_,
+            $node instanceof TryCatch, $node instanceof Catch_, $node instanceof Finally_,
+            $node instanceof Case_, $node instanceof Namespace_ => $node->stmts ?? [],
+            default => [],
+        });
+    }
+
+    /**
+     * @param  list<Node>  $statements
+     * @return list<string>
+     */
+    private static function faultsIn(array $statements): array
+    {
+        $created = [];
+        $faults = [];
+        $finder = new NodeFinder();
+
+        foreach ($statements as $statement) {
+            foreach ($finder->findInstanceOf([$statement], StaticCall::class) as $call) {
+                if (self::statementOf($call) !== $statement || ! ModelCalls::isRead($call)) {
+                    continue;
+                }
+
+                $model = ModelCalls::modelOf($call);
+
+                if ($model !== null && isset($created[$model])) {
+                    foreach ($created[$model] as $creation) {
+                        $faults[] = $creation->getStartLine().':'.class_basename($model);
+                    }
+
+                    unset($created[$model]);
+                }
+            }
+
+            if ($statement instanceof Expression && $statement->expr instanceof StaticCall) {
+                $call = $statement->expr;
+                $model = ModelCalls::modelOf($call);
+
+                if ($model !== null && ModelCalls::isConstructor($call)) {
+                    $created[$model][] = $call;
+                }
+            }
+        }
+
+        return $faults;
+    }
+
+    private static function statementOf(Node $node): Stmt|null
+    {
+        $parent = $node->getAttribute('parent');
+
+        while ($parent instanceof Node && ! $parent instanceof Stmt) {
+            $parent = $parent->getAttribute('parent');
+        }
+
+        return $parent instanceof Stmt ? $parent : null;
+    }
+}

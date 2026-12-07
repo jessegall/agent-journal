@@ -1,0 +1,9 @@
+{
+    "app/Inboxes/Commands/RecordInboxMemberSet/RecordInboxMemberSetHandler.php: handle() InboxMemberGroup::of": 1,
+    "app/Processes/Commands/RecordRunEvents/RecordRunEventsHandler.php: handle() RunEventBatch::from": 1,
+    "app/Profiles/Commands/InstallBuiltInProfiles/InstallBuiltInProfilesHandler.php: handle() ProfileProposal::fromConfiguration": 1,
+    "app/Shell/Commands/ClassifyShellCommand/ClassifyShellCommandHandler.php: handle() ShellCommandClassification::create": 1,
+    "app/Shell/Commands/OpenShellRequest/OpenShellRequestHandler.php: handle() ShellRequest::create": 1,
+    "domain/Plans/src/Commands/RecordPhaseCheck/RecordPhaseCheckHandler.php: handle() PhaseCheck::create": 1,
+    "domain/Questions/src/Commands/PostQuestion/PostQuestionHandler.php: handle() Question::create": 1
+}

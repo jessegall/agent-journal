@@ -135,9 +135,6 @@
     "Records/Models/PendingFactDelivery.php": {
         "App\\Records\\Models\\PendingFactDelivery::prunable starts PendingFactDelivery::query": 1
     },
-    "Records/Numbers/LockingNumberAllocator.php": {
-        "App\\Records\\Numbers\\LockingNumberAllocator::lockedGroup starts NumberGroup::query": 2
-    },
     "Sessions/Models/SessionTurn.php": {
         "App\\Sessions\\Models\\SessionTurn::inLiveSessions starts AgentSession::query": 1
     },

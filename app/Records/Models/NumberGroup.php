@@ -56,13 +56,26 @@ final class NumberGroup extends JournalModel
     /**
      * Opens the numbering of one record type for one holder.
      */
-    public static function create(string $holderType, string $holderId, string $recordType): void
+    public static function create(string $holderType, string $holderId, string $recordType): self
     {
         $numberGroup = new self();
         $numberGroup->holder_type = $holderType;
         $numberGroup->holder_id = $holderId;
         $numberGroup->record_type = $recordType;
         $numberGroup->saveAndAssert();
+
+        return $numberGroup;
+    }
+
+    /**
+     * The group's locked record, or its new record when the holder has no group for this type.
+     */
+    public static function createForHolder(string $holderType, string $holderId, string $recordType): self
+    {
+        $group = new self();
+
+        return $group->newQuery()->locked()->forRecords($holderType, $holderId, $recordType)->first()
+            ?? self::create($holderType, $holderId, $recordType);
     }
 
     // ----------[ Mutations ]----------

@@ -38,26 +38,13 @@ final readonly class LockingNumberAllocator
         }
 
         $holder::locked()->whereKey($holder->getKey())->sole();
-        $group = $this->lockedGroup($holder, $record->getMorphClass());
-        $record->assignNumber($group->id, $group->takeNumber());
-    }
 
-    private function lockedGroup(Model $holder, string $recordType): NumberGroup
-    {
-        $key = [
+        $group = NumberGroup::createForHolder(
             $holder->getMorphClass(),
             (string) $holder->getKey(),
-            $recordType,
-        ];
+            $record->getMorphClass(),
+        );
 
-        $group = NumberGroup::query()->forRecords(...$key)->locked()->first();
-
-        if ($group !== null) {
-            return $group;
-        }
-
-        NumberGroup::create($key[0], $key[1], $recordType);
-
-        return NumberGroup::query()->forRecords(...$key)->locked()->sole();
+        $record->assignNumber($group->id, $group->takeNumber());
     }
 }

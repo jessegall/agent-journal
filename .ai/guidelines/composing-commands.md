@@ -119,12 +119,12 @@ What makes it a good handler:
   private method never yields a command.
 - **Values that always travel together are one value.** The driver, account, model and effort of a session are a
   `SessionOptions`. The record that holds them hands them out (`$switch->options()`), so no call lists the four.
-- **A value read twice is a local variable.** `$source = $command->source;` once, then `$source` after it. The same
-  holds for `$command->actor()` and for anything read from a held record.
-- **What a constructor makes is named before it is used.** `$entry = DockEntry::create(...);` and then
-  `return $entry->id;` on its own line, never `return DockEntry::create(...)->id;`.
-- **A default belongs to the method that takes it.** A caller that wants the usual value passes nothing: the named
-  constructor declares the default itself, as its last optional parameter.
+- **Read a path once per method.** Bind `$command->source` to `$source` when the method needs it twice. Do the same
+  for `$command->actor()` and for paths on a record the method holds.
+- **Name the result of a constructor before reading it.** Write `$entry = DockEntry::create(...);` before
+  `return $entry->getKey();`. The same rule applies when an argument needs a field of the new record.
+- **Put the default on the model's constructor.** Declare the usual value as the last optional parameter. A caller
+  uses that value by omitting the argument and passes a value only when it needs to override the default.
 - **A step is a command of its own only when that helps.** A step that only this action runs, and that reads as part
   of it, stays in this handler. It becomes a child command when a second action needs it, or when it belongs to
   another part of the code: releasing the session's projects is a command of Projects, closing its stack a command of
