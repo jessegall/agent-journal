@@ -11,8 +11,8 @@
     "Agents/AgentInspection.php": {
         "App\\Agents\\AgentInspection::agentsSeenBy starts Agent::query": 2
     },
-    "Agents/Commands/SaveFrameTimes/SaveFrameTimesHandler.php": {
-        "App\\Agents\\Commands\\SaveFrameTimes\\SaveFrameTimesHandler::recordMany starts EngineFrameTime::query": 1
+    "Agents/Support/FrameTimeWriter.php": {
+        "App\\Agents\\Support\\FrameTimeWriter::write starts EngineFrameTime::query": 1
     },
     "Agents/Models/ActivityEntry.php": {
         "App\\Agents\\Models\\ActivityEntry::pastKeptLimit starts ActivityEntry::query": 1

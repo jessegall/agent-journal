@@ -631,7 +631,7 @@ final class ProcessRun extends JournalModel implements AuthoredModel, ProjectOwn
      */
     public function readsBy(ActorReference $reader, int $limit): Collection
     {
-        return EvidenceRead::query()->ofRunReadBy($this, $reader)->limit($limit)->get();
+        return $this->evidenceReads()->ofRunReadBy($this, $reader)->limit($limit)->get();
     }
 
     /**

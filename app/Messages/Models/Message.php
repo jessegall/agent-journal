@@ -250,7 +250,7 @@ final class Message extends JournalModel implements AuthoredModel, RootModel
      */
     public function handlingBy(ActorReference $reader): Option
     {
-        $handling = MessageHandling::query()->ofMessage($this->id)->ofReader($reader)->first();
+        $handling = $this->handlings()->ofReader($reader)->first();
 
         return Option::fromValue($handling);
     }

@@ -183,7 +183,7 @@ final class ProfileDraft extends JournalModel implements RootModel
      */
     public function editsAfter(int $version, int $limit): Collection
     {
-        return ProfileDraftEdit::query()->afterVersion($this, $version)->limit($limit)->get();
+        return $this->edits()->afterVersion($this, $version)->limit($limit)->get();
     }
 
     /**

@@ -303,7 +303,7 @@ final class Phase extends JournalModel implements Assignable, Numbered, ProjectO
     #[Scope]
     protected function holdingAnyTask(Builder $query, array $ids): void
     {
-        $query->whereIn('id', PhaseTask::query()->phaseIds()->ofTasks($ids));
+        $query->whereHas('phaseTasks', static fn (Builder $placed) => $placed->ofTasks($ids));
     }
 
     /**

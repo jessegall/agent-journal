@@ -191,9 +191,10 @@ final class NotificationScope extends JournalModel implements RootModel
      */
     public function receiptsAbout(string $targetKey, string $targetId, int $limit): Collection
     {
-        $occurrences = NotificationOccurrence::query()->subjectTarget($targetKey, $targetId);
-
-        return $this->receipts()->ofOccurrences($occurrences)->limit($limit)->get();
+        return $this->receipts()
+            ->whereHas('occurrence', static fn (Builder $occurrence) => $occurrence->subjectTarget($targetKey, $targetId))
+            ->limit($limit)
+            ->get();
     }
 
     /**
@@ -214,9 +215,14 @@ final class NotificationScope extends JournalModel implements RootModel
      */
     public function visibleReceiptsTargeting(string $targetKey, Builder $ids, int $limit): array
     {
-        $occurrences = NotificationOccurrence::query()->targeting($targetKey, $ids);
+        $receipts = $this->receipts()
+            ->visible()
+            ->whereHas('occurrence', static fn (Builder $occurrence) => $occurrence->targeting($targetKey, $ids))
+            ->limit($limit)
+            ->get()
+            ->all();
 
-        return array_values($this->receipts()->visible()->ofOccurrences($occurrences)->limit($limit)->get()->all());
+        return array_values($receipts);
     }
 
     /**

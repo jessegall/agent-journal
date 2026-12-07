@@ -261,7 +261,7 @@ final class Document extends JournalModel implements
      */
     public function closesLastFirst(): Collection
     {
-        return DocumentClose::query()->ofDocument($this->id)->lastClosedFirst()->get();
+        return $this->closes()->lastClosedFirst()->get();
     }
 
     /**
@@ -271,7 +271,7 @@ final class Document extends JournalModel implements
      */
     public function closeWithToken(string $token): Option
     {
-        $close = DocumentClose::query()->ofDocument($this->id)->withToken($token)->first();
+        $close = $this->closes()->withToken($token)->first();
 
         return Option::fromValue($close);
     }
@@ -281,7 +281,7 @@ final class Document extends JournalModel implements
      */
     public function currentBodyBytes(): int
     {
-        return (int) DocumentRevision::query()->whereKey($this->current_revision_id)->withBodyBytes()->value('body_bytes');
+        return (int) $this->currentRevision()->withBodyBytes()->value('body_bytes');
     }
 
     /**
@@ -289,7 +289,7 @@ final class Document extends JournalModel implements
      */
     public function currentBody(): string
     {
-        return (string) DocumentRevision::query()->whereKey($this->current_revision_id)->value('body');
+        return (string) $this->currentRevision()->value('body');
     }
 
     /**

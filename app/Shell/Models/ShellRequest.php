@@ -254,7 +254,7 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
      */
     public function lockedPermit(string $permitId): Option
     {
-        $permit = EvidencePermit::locked()->whereKey($permitId)->ofShellRequest($this->id)->first();
+        $permit = $this->evidencePermits()->locked()->whereKey($permitId)->first();
 
         return Option::fromValue($permit);
     }
@@ -264,7 +264,7 @@ final class ShellRequest extends JournalModel implements ProjectOwned, RootModel
      */
     public function newestConsumedSamplingPermit(): EvidencePermit
     {
-        return EvidencePermit::query()->sampling($this)->newestConsumedFirst()->firstOrFail();
+        return $this->evidencePermits()->sampling($this)->newestConsumedFirst()->firstOrFail();
     }
 
     /**

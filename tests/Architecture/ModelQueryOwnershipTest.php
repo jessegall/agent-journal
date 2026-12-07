@@ -90,7 +90,7 @@ final class ModelQueryOwnershipTest extends TestCase
         $grouped = [];
 
         foreach (ScanCache::findingsInFolders(new ModelQueryOwnershipScan(), $folders) as $path => $findings) {
-            $relative = ltrim(str_replace(base_path(), '', $path), '/');
+            $relative = substr($path, strlen(base_path()) + 1);
 
             if (self::isOutsideTheRule($relative, $folders)) {
                 continue;

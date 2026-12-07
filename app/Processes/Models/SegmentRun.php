@@ -389,7 +389,7 @@ final class SegmentRun extends JournalModel implements RootModel
      */
     public function positionFor(ReaderRevision $revision, PositionPurpose $purpose): ReaderPosition
     {
-        return ReaderPosition::query()->forPurpose($this, $revision, $purpose)->sole();
+        return $this->positions()->forPurpose($this, $revision, $purpose)->sole();
     }
 
     /**
