@@ -52,7 +52,7 @@ final class PermissionChecksTest extends TestCase
             self::entryOf(CallerAssertingHandler::class, PermissionCheckScan::CALLER_REFUSED),
             self::entryOf(CallerRefusingHandler::class, PermissionCheckScan::CALLER_REFUSED),
             self::entryOf(CallerRefusingHandler::class, PermissionCheckScan::CALLER_REFUSED),
-            self::entryOf(InboxAdmission::class, PermissionCheckScan::PERMISSION_ANSWERED),
+            self::entryOf(InboxAdmission::class, PermissionCheckScan::PERMISSION_DECIDED),
         ], $found);
     }
 
