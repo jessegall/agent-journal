@@ -4,22 +4,37 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\AdmitTurnDispatch;
 
-use PhpOption\Option;
 use App\Agents\Commands\PrepareAgentTurn\PrepareAgentTurnCommand;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Sessions\TurnDispatchResolver;
-use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Enums\TurnAdmission;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnDispatch;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
 use Generator;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(TurnDispatch::class, new PredicateScope('heldBy', new Bind('claim')))]
+
+// ----------[ Attributes ]----------
 
 #[Atomic]
+
+/**
+ * Admits the turn of a dispatch the claim still holds: a reserved turn stands, a started turn or a dispatch with no
+ * request finishes it, and otherwise the turn is prepared.
+ */
 final readonly class AdmitTurnDispatchHandler implements CommandHandler
 {
     /**
@@ -28,13 +43,13 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
     private const int SECONDS_BEHIND_LIVE_TURN = 1;
 
     /**
-     * @param  TurnDispatchResolver<TurnDispatch>  $dispatch
+     * @param  TurnDispatchResolver<Option<TurnDispatch>>  $dispatch
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Optional, Bind('id'), Lock]
         private TurnDispatchResolver $dispatch,
 
     ) {}
@@ -44,39 +59,46 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
      */
     public function handle(AdmitTurnDispatchCommand $command): Generator
     {
-        $found = $this->dispatch->withIdHeldBy($command->id, $command->claim)->optional()->resolve();
+        $found = $this->dispatch->resolve();
 
         if ($found->isEmpty()) {
             return false;
         }
 
-        return yield from $this->admit($found->get());
-    }
+        $dispatch = $found->get();
+        $standing = self::standingAnswer($dispatch);
 
-    /**
-     * Admits the held dispatch's turn: a turn already reserved stands, a turn already started or a dispatch with no
-     * request finishes it, and otherwise the turn is prepared.
-     *
-     * @return Generator<int, PrepareAgentTurnCommand, TurnAdmission, bool>
-     */
-    private function admit(TurnDispatch $dispatch): Generator
-    {
-        $turn = Option::fromValue($dispatch->turn);
-        $reserved = $turn->filter(static fn (SessionTurn $started) => $started->isReserved());
-
-        if ($reserved->isDefined()) {
-            return true;
-        }
-
-        if ($turn->isDefined() || $dispatch->request === null) {
-            $dispatch->finish();
-
-            return false;
+        if ($standing->isDefined()) {
+            return $standing->get();
         }
 
         $admission = yield from Child::result(new PrepareAgentTurnCommand($dispatch->request));
 
         return $this->applyAdmission($dispatch, $admission);
+    }
+
+    /**
+     * The answer the dispatch has without preparing its turn: a reserved turn stands, and a started turn or a dispatch
+     * with no request finishes it; none when its turn is still to prepare.
+     *
+     * @return Option<bool>
+     */
+    private static function standingAnswer(TurnDispatch $dispatch): Option
+    {
+        $turn = Option::fromValue($dispatch->turn);
+        $reserved = $turn->filter(static fn (SessionTurn $started) => $started->isReserved());
+
+        if ($reserved->isDefined()) {
+            return Some::create(true);
+        }
+
+        if ($turn->isDefined() || $dispatch->request === null) {
+            $dispatch->finish();
+
+            return Some::create(false);
+        }
+
+        return None::create();
     }
 
     private function applyAdmission(TurnDispatch $dispatch, TurnAdmission $admission): bool

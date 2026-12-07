@@ -4,16 +4,26 @@ declare(strict_types=1);
 
 namespace App\Agents\Commands\SettleTurnDispatch;
 
-use PhpOption\Option;
 use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Sessions\TurnDispatchResolver;
-use App\Sessions\Enums\SessionTurnStatus;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\Models\TurnDispatch;
+use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Carbon\CarbonImmutable;
+use PhpOption\Option;
 
+// ----------[ Scopes ]----------
+
+#[Scoped(TurnDispatch::class, new PredicateScope('heldBy', new Bind('claim')))]
+
+/**
+ * Settles a dispatch the claim still holds: a turn still reserved after its start is tried again shortly, and any
+ * other dispatch is finished.
+ */
 final readonly class SettleTurnDispatchHandler implements CommandHandler
 {
     /**
@@ -22,20 +32,20 @@ final readonly class SettleTurnDispatchHandler implements CommandHandler
     private const int SECONDS_BEFORE_RETRY = 10;
 
     /**
-     * @param  TurnDispatchResolver<TurnDispatch>  $dispatch
+     * @param  TurnDispatchResolver<Option<TurnDispatch>>  $dispatch
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
+        #[Optional, Bind('id'), Lock]
         private TurnDispatchResolver $dispatch,
 
     ) {}
 
     public function handle(SettleTurnDispatchCommand $command): void
     {
-        $found = $this->dispatch->withIdHeldBy($command->id, $command->claim)->optional()->resolve();
+        $found = $this->dispatch->resolve();
 
         if ($found->isEmpty()) {
             return;

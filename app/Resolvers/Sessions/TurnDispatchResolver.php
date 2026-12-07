@@ -26,7 +26,6 @@ use PhpOption\Option;
  * @method TurnDispatchResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection claimed(int $limit)
  * @method ScopedRecordSelection nextDue()
- * @method ScopedRecordSelection withIdHeldBy(string $id, string $claim)
  */
 class TurnDispatchResolver extends ModelResolver
 {
@@ -56,15 +55,5 @@ class TurnDispatchResolver extends ModelResolver
     protected static function scopeNextDue(): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->due()->oldestDueFirst());
-    }
-
-    /**
-     * The dispatch while this claim still holds it, locked; none once another claim took it or it was settled.
-     *
-     * @return ScopedRecordSelection<TurnDispatch>
-     */
-    protected static function scopeWithIdHeldBy(string $id, string $claim): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->whereKey($id)->heldBy($claim));
     }
 }

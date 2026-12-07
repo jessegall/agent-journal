@@ -2,7 +2,6 @@
     "app/Access/Commands/EnsureInstallationOwner/EnsureInstallationOwnerHandler.php: handle() $command->email": 1,
     "app/Access/Commands/EnsureInstallationOwner/EnsureInstallationOwnerHandler.php: handle() $command->password": 2,
     "app/Accounts/Commands/SetStartDefaults/SetStartDefaultsHandler.php: handle() $command->isDefault": 1,
-    "app/Agents/Commands/AdmitTurnDispatch/AdmitTurnDispatchHandler.php: admit() $dispatch->request": 1,
     "app/Agents/Commands/ChangeAgentEffort/ChangeAgentEffortHandler.php: handle() $command->effort": 3,
     "app/Agents/Commands/ChangeAgentEffort/ChangeAgentEffortHandler.php: handle() $command->sessionId": 1,
     "app/Agents/Commands/ChangeAgentModel/ChangeAgentModelHandler.php: handle() $command->model": 3,
