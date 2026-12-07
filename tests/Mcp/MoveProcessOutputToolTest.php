@@ -6,6 +6,7 @@ namespace Tests\Mcp;
 
 use App\Mcp\Tools\MoveProcessOutputTool;
 use App\Processes\Commands\MoveOutput\MoveOutputCommand;
+use PhpOption\Some;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
 use Tests\Support\Entries\ToolCall;
@@ -21,7 +22,7 @@ final class MoveProcessOutputToolTest extends McpToolEntryTestCase
 
         return ToolCall::by($start)
             ->arguments(['run_id' => $run->id, 'request_key' => 'tool-1'])
-            ->reply(MoveOutputCommand::class, 12)
+            ->reply(MoveOutputCommand::class, Some::create(12))
             ->expects(MoveOutputCommand::class, ['runId' => $run->id]);
     }
 }
