@@ -18,6 +18,7 @@ use App\Projects\Contracts\ProjectDestination as ProjectDestinationContract;
 use App\Projects\Contracts\ProjectJoinValidator as ProjectJoinValidatorContract;
 use App\Projects\Contracts\RepositoryAccountSource;
 use App\Projects\CurrentProject;
+use App\Projects\Models\Project;
 use App\Projects\Policies\ConnectionsPolicy;
 use App\Projects\Project\ConnectFoundFolder;
 use App\Projects\Project\ProjectCheckoutStore;
@@ -28,8 +29,12 @@ use App\Projects\Support\NoProjectCloneAccess;
 use App\Projects\Support\NoRepositoryAccountSource;
 use App\Projects\Support\ProjectExportAttemptRetention;
 use App\Providers\Concerns\LoadsCoreRoutes;
+use App\Resolvers\Projects\ProjectResolver;
+use App\Support\Resolver\ResolverContext;
+use App\Support\Resolver\ResolverFactory;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Collection;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -69,7 +74,7 @@ final class ConnectionsServiceProvider extends ServiceProvider
     {
         $this->app->bind(ProjectCheckoutsContract::class, ProjectCheckoutStore::class);
         $this->app->bindIf(ProjectCloneAccess::class, NoProjectCloneAccess::class);
-        $this->app->scoped(ProjectsResolver::class);
+        $this->app->scoped(ProjectsResolver::class, self::projectsResolver(...));
         $this->app->bind(ProjectJoinValidatorContract::class, ProjectJoinValidator::class);
         $this->app->bind(CurrentProjectContract::class, CurrentProject::class);
     }
@@ -79,5 +84,19 @@ final class ConnectionsServiceProvider extends ServiceProvider
         $this->app->bindIf(RepositoryAccountSource::class, NoRepositoryAccountSource::class);
         $this->app->bind(AgentProjects::class, AgentProjectService::class);
         $this->app->bind(ProjectDestinationContract::class, ProjectDestination::class);
+    }
+
+    /**
+     * The projects page resolver, built with its scoped reader here: the factory's own build goes through this binding.
+     */
+    private static function projectsResolver(): ProjectsResolver
+    {
+        $context = ResolverContext::of([]);
+        $readers = ResolverFactory::readersFor(ProjectsResolver::class, $context);
+
+        /** @var ProjectResolver<Collection<int, Project>> $projects */
+        $projects = $readers['projects'];
+
+        return new ProjectsResolver($projects);
     }
 }

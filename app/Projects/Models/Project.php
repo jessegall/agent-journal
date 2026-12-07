@@ -203,6 +203,17 @@ final class Project extends JournalModel implements RootModel
     }
 
     /**
+     * The projects a browser may choose: every one whose folder was not removed, in the order of their label.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function listed(Builder $query): void
+    {
+        $query->withoutRemovedFolder()->inLabelOrder();
+    }
+
+    /**
      * The project of the key.
      *
      * @param  Builder<self>  $query

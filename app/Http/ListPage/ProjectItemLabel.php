@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\ListPage;
 
-use App\Http\Projects\ProjectChoiceReader;
+use App\Http\Pages\Projects\Resolvers\ProjectsResolver;
 use App\Projects\Contracts\CurrentProject;
 use App\Projects\Data\ProjectData;
 use App\Projects\Dtos\ProjectOwner;
@@ -27,7 +27,7 @@ final class ProjectItemLabel
 
     public function __construct(
         private readonly CurrentProject $projects,
-        private readonly ProjectChoiceReader $choices,
+        private readonly ProjectsResolver $choices,
     ) {}
 
     public function labelFor(ProjectOwner $owner): string|null
@@ -64,7 +64,7 @@ final class ProjectItemLabel
             return $this->labels;
         }
 
-        $listed = $this->choices->listed();
+        $listed = $this->choices->resolve();
         $this->labels = [];
 
         foreach ($listed as $project) {

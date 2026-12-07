@@ -4,7 +4,6 @@
     "App\\Http\\Accounts\\CallerReceiptReader",
     "App\\Http\\Accounts\\SignInReceiptQuery",
     "App\\Http\\Processes\\RunSnapshotReader",
-    "App\\Http\\Projects\\ProjectChoiceReader",
     "App\\Http\\Requests\\Log\\RequestLogPageReader",
     "App\\Http\\Sharing\\ShareProposalReader",
     "App\\Inboxes\\SharedHolderQuery",

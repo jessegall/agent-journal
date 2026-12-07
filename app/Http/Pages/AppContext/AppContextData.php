@@ -27,8 +27,8 @@ use App\Http\Navigation\Data\NavigationCountsData;
 use App\Http\Navigation\Data\NavigationData;
 use App\Http\Navigation\Enums\Icon;
 use App\Http\Pages\ListPage\Data\PageActionData;
+use App\Http\Pages\Projects\Resolvers\ProjectsResolver;
 use App\Http\Pages\Resolvers\UserResolver;
-use App\Http\Projects\ProjectChoiceReader;
 use App\Installation\Contracts\AppContext;
 use App\Notifications\Data\NotificationPage;
 use App\Notifications\Repositories\Support\NotificationFeed;
@@ -129,8 +129,8 @@ final class AppContextData extends Data
         public readonly DriverService $driverService,
         #[Hidden, FromContainer(AccountList::class)]
         public readonly AccountList $accountList,
-        #[Hidden, FromContainer(ProjectChoiceReader::class)]
-        public readonly ProjectChoiceReader $projectChoices,
+        #[Hidden, FromContainer(ProjectsResolver::class)]
+        public readonly ProjectsResolver $projectChoices,
         #[Hidden, FromContainer(CurrentProject::class)]
         public readonly CurrentProject $selection,
         #[Hidden, FromContainer(NotificationFeed::class)]
@@ -310,7 +310,7 @@ final class AppContextData extends Data
             return [];
         }
 
-        return $this->projectChoices->listed();
+        return $this->projectChoices->resolve();
     }
 
     private function resolveSelectedProject(): string|null

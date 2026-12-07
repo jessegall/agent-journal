@@ -7,8 +7,9 @@ namespace App\Http\Middleware\Web;
 use App\Access\Dtos\InboxMemberAuthority;
 use App\Actors\Contracts\CurrentActor;
 use App\Http\Exceptions\ProjectUnavailable;
-use App\Http\Projects\ProjectChoiceReader;
+use App\Http\Pages\Projects\Resolvers\ProjectsResolver;
 use App\Projects\CurrentProject;
+use App\Projects\Data\ProjectData;
 use App\Projects\Dtos\ProjectSelection;
 use Closure;
 use Illuminate\Http\Request;
@@ -25,7 +26,7 @@ final readonly class SelectProject
     public const string HEADER = 'X-Journal-Project';
 
     public function __construct(
-        private ProjectChoiceReader $projects,
+        private ProjectsResolver $projects,
         private CurrentProject $selections,
         private CurrentActor $actors,
     ) {}
@@ -61,7 +62,7 @@ final readonly class SelectProject
     {
         $isGuest = $this->actors->hasActor() && $this->actors->authority() instanceof InboxMemberAuthority;
 
-        if ($isGuest || ! Str::isUlid($projectId) || ! $this->projects->isListed($projectId)) {
+        if ($isGuest || ! Str::isUlid($projectId) || ! $this->isListed($projectId)) {
             throw ProjectUnavailable::forChoice();
         }
     }
@@ -70,5 +71,13 @@ final readonly class SelectProject
     {
         $this->assertChoosable($projectId);
         $this->selections->select(ProjectSelection::of($projectId));
+    }
+
+    /**
+     * Whether a browser may choose the project with this id.
+     */
+    private function isListed(string $projectId): bool
+    {
+        return array_any($this->projects->resolve(), static fn (ProjectData $project) => $project->id === $projectId);
     }
 }

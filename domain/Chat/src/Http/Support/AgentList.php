@@ -8,7 +8,6 @@ use App\Access\Contracts\JournalAdmission;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentRestart;
-use App\Http\Projects\ProjectChoiceReader;
 use App\Inboxes\Models\InboxMember;
 use App\Messages\Message\MessageParticipantSource;
 use App\Projects\ConnectionsOwnerAccess;
@@ -40,6 +39,11 @@ use Spatie\LaravelData\Optional;
 final readonly class AgentList
 {
     /**
+     * Where an agent with no project works.
+     */
+    private const string SCRATCH_FOLDER = 'An empty folder of its own, in its container.';
+
+    /**
      * How many of the newest questions in the viewer's agent chats are looked at for one still waiting.
      */
     public const int QUESTIONS_READ = 100;
@@ -66,7 +70,6 @@ final readonly class AgentList
         private CurrentActor $actors,
         private MessageParticipantSource $participants,
         private QuestionSummaryReader $questions,
-        private ProjectChoiceReader $projects,
         private JournalAdmission $admission,
         private ConnectionsOwnerAccess $projectAccess,
 
@@ -182,7 +185,7 @@ final readonly class AgentList
         $inboxIds = array_values(array_filter(array_map(fn (RankedAgent $record) => $record->inboxId, $records)));
         $unread = $this->unreadIn($inboxIds);
         $waiting = $this->waitingIn($inboxIds);
-        $scratchFolder = $this->projects->scratchFolderDescription();
+        $scratchFolder = self::SCRATCH_FOLDER;
         $isOwner = $this->admission->isOwner($this->actors->actor());
         $restarts = $this->openRestartsOf(array_keys($byAgent));
         $canEditProjects = $this->projectAccess->isGranted();

@@ -11,7 +11,7 @@ use App\Actors\ActorReference;
 use App\Actors\ActorStore;
 use App\Http\Exceptions\ProjectUnavailable;
 use App\Http\Middleware\Web\SelectProject;
-use App\Http\Projects\ProjectChoiceReader;
+use App\Http\Pages\Projects\Resolvers\ProjectsResolver;
 use App\Projects\Contracts\AgentProjectService as AgentProjects;
 use App\Projects\CurrentProject;
 use App\Projects\Dtos\ProjectSelection;
@@ -116,7 +116,7 @@ final class SelectProjectTest extends TestCase
             $request->headers->set($name, $value);
         }
 
-        $middleware = new SelectProject($this->app->make(ProjectChoiceReader::class), $this->store, $this->actors);
+        $middleware = new SelectProject($this->app->make(ProjectsResolver::class), $this->store, $this->actors);
         $middleware->handle($request, fn (): Response => new Response());
     }
 }
