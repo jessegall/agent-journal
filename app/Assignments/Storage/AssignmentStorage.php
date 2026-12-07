@@ -126,11 +126,7 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
         $held = $assignments->map(fn (AssignmentRecord $assignment) => $assignment->to_assignment)->values();
         $released = $choose([...$held]);
 
-        if ($released !== []) {
-            $endedIds = array_map(fn (Assignment $assignment) => $assignment->reference->id, $released);
-            AssignmentRecord::query()->heldForRetirement($holder)->whereKey($endedIds)->delete();
-            $this->replies->afterCommit(new AssignmentsEnded($endedIds));
-        }
+        $this->endAssignments($holder, $released);
 
         $outcomes = array_map(
             fn (Assignment $assignment) => new AssignmentOutcome(
@@ -159,6 +155,16 @@ final readonly class AssignmentStorage implements AssignmentStorageContract
     {
         if (! $this->transaction->isOpen()) {
             throw AssignmentTransactionRequired::forStore();
+        }
+    }
+
+    /** @param list<Assignment> $released */
+    private function endAssignments(AssigneeIdentity $holder, array $released): void
+    {
+        if ($released !== []) {
+            $endedIds = array_map(fn (Assignment $assignment) => $assignment->reference->id, $released);
+            AssignmentRecord::query()->heldForRetirement($holder)->whereKey($endedIds)->delete();
+            $this->replies->afterCommit(new AssignmentsEnded($endedIds));
         }
     }
 }

@@ -175,15 +175,8 @@ final class ActorProviderRegistry implements
             return;
         }
 
-        $type = $actors->actor()->actorType();
-
-        if (! $this->visibilityProviders->has($type)) {
-            $query->whereKey([]);
-
-            return;
-        }
-
-        Container::getInstance()->make($this->visibilityProviders->get($type))->ownedRecords($query, $scope);
+        $actor = $actors->actor();
+        $this->scopeForActor($actor, $query, $scope);
     }
 
     /**
@@ -272,5 +265,24 @@ final class ActorProviderRegistry implements
     private function currentActors(): CurrentActor
     {
         return Container::getInstance()->make(CurrentActor::class);
+    }
+
+    /**
+     * @param  Builder<covariant Model>  $query
+     * @param  Closure(Builder<covariant Model>): void  $scope
+     */
+    private function scopeForActor(ActorReference $actor, Builder $query, Closure $scope): void
+    {
+        $type = $actor->actorType();
+
+        if (! $this->visibilityProviders->has($type)) {
+            $query->whereKey([]);
+
+            return;
+        }
+
+        $providerClass = $this->visibilityProviders->get($type);
+        $provider = Container::getInstance()->make($providerClass);
+        $provider->ownedRecords($query, $scope);
     }
 }

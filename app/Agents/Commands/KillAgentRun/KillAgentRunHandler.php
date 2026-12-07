@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Commands\KillAgentRun;
 
 use App\Agents\Models\Agent;
+use App\Agents\Models\AgentRestart;
 use App\Bus\Contracts\CommandHandler;
 use App\Drivers\DriverService;
 use App\Resolvers\Agents\AgentResolver;
@@ -38,9 +39,9 @@ final readonly class KillAgentRunHandler implements CommandHandler
      */
     public function handle(KillAgentRunCommand $command): void
     {
-        $restart = $this->agent->resolve()->getAgentRestart($command->restartId);
-        $turn = Option::fromValue($restart->turn);
-        $live = $turn->filter(static fn (SessionTurn $turn) => $turn->status->isLive());
+        $agent = $this->agent->resolve();
+        $restart = $agent->getAgentRestart($command->restartId);
+        $live = $this->liveTurn($restart);
 
         if (! $restart->stage->isOpen() || $live->isEmpty()) {
             return;
@@ -48,8 +49,21 @@ final readonly class KillAgentRunHandler implements CommandHandler
 
         $turn = $live->get();
 
+        $this->requestKill($restart, $turn);
+    }
+
+    private function requestKill(AgentRestart $restart, SessionTurn $turn): void
+    {
         $session = AgentSessionResolver::one($restart->session_id)->resolve();
         $this->drivers->get($session->driver_key)->endRun($turn);
         $restart->markKillRequested();
+    }
+
+    /** @return Option<SessionTurn> */
+    private function liveTurn(AgentRestart $restart): Option
+    {
+        $turn = Option::fromValue($restart->turn);
+
+        return $turn->filter(static fn (SessionTurn $turn) => $turn->status->isLive());
     }
 }

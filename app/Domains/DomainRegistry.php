@@ -60,33 +60,9 @@ final readonly class DomainRegistry
      */
     public static function from(array $classNames): self
     {
-        $domainsByName = [];
+        $domainsByName = self::entriesByName($classNames);
 
-        foreach ($classNames as $className) {
-            $entry = DomainEntry::fromClass($className);
-
-            if (array_key_exists($entry->name, $domainsByName)) {
-                throw DomainListedTwice::for($entry->name);
-            }
-
-            foreach ($domainsByName as $listedDomain) {
-                if ($listedDomain->overlaps($entry)) {
-                    throw AmbiguousDomainRoot::between($listedDomain->name, $entry->name);
-                }
-            }
-
-            $domainsByName[$entry->name] = $entry;
-        }
-
-        $listedClasses = array_map(fn (DomainEntry $entry) => $entry->className(), $domainsByName);
-
-        foreach ($domainsByName as $entry) {
-            foreach ($entry->requires as $requiredClass) {
-                if (! in_array($requiredClass, $listedClasses, true)) {
-                    throw RequiredDomainMissing::for($entry->name, DomainEntry::nameOf($requiredClass));
-                }
-            }
-        }
+        self::assertRequirementsListed($domainsByName);
 
         foreach ($domainsByName as $entry) {
             self::refuseCycleFrom($domainsByName, $entry, []);
@@ -375,5 +351,46 @@ final readonly class DomainRegistry
         $selected = array_filter($installed, fn (string $class) => in_array($class, $booted, true));
 
         return array_values($selected);
+    }
+
+    /**
+     * @param  list<string>  $classNames
+     * @return array<string, DomainEntry>
+     */
+    private static function entriesByName(array $classNames): array
+    {
+        $domainsByName = [];
+
+        foreach ($classNames as $className) {
+            $entry = DomainEntry::fromClass($className);
+
+            if (array_key_exists($entry->name, $domainsByName)) {
+                throw DomainListedTwice::for($entry->name);
+            }
+
+            foreach ($domainsByName as $listedDomain) {
+                if ($listedDomain->overlaps($entry)) {
+                    throw AmbiguousDomainRoot::between($listedDomain->name, $entry->name);
+                }
+            }
+
+            $domainsByName[$entry->name] = $entry;
+        }
+
+        return $domainsByName;
+    }
+
+    /** @param array<string, DomainEntry> $domainsByName */
+    private static function assertRequirementsListed(array $domainsByName): void
+    {
+        $listedClasses = array_map(fn (DomainEntry $entry) => $entry->className(), $domainsByName);
+
+        foreach ($domainsByName as $entry) {
+            foreach ($entry->requires as $requiredClass) {
+                if (! in_array($requiredClass, $listedClasses, true)) {
+                    throw RequiredDomainMissing::for($entry->name, DomainEntry::nameOf($requiredClass));
+                }
+            }
+        }
     }
 }

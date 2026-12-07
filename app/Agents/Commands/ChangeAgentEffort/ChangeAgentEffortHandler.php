@@ -56,20 +56,9 @@ final readonly class ChangeAgentEffortHandler implements CommandHandler
      */
     public function handle(ChangeAgentEffortCommand $command): Generator
     {
-        $live = $this->session->resolve();
+        $session = $this->sessionFor($command);
 
-        if ($live->isEmpty()) {
-            throw SessionSettingRefused::sessionEnded($command->sessionId);
-        }
-
-        $session = $live->get();
-
-        $driver = $this->drivers->get($session->driver_key);
-        $driver->assertChangeableByJournal();
-
-        if (! in_array($command->effort, $driver->efforts(), true)) {
-            throw SessionSettingRefused::notOffered('effort', $command->effort, $driver->label());
-        }
+        $this->assertEffortOffered($session, $command->effort);
 
         if ($session->effort === $command->effort) {
             return;
@@ -78,5 +67,28 @@ final readonly class ChangeAgentEffortHandler implements CommandHandler
         $session->changeRunSettings($session->model, $command->effort);
 
         yield new RestartAgentCommand($session->agent_id, [RestartSetting::Effort]);
+    }
+
+    private function sessionFor(ChangeAgentEffortCommand $command): AgentSession
+    {
+        $live = $this->session->resolve();
+
+        if ($live->isEmpty()) {
+            throw SessionSettingRefused::sessionEnded($command->sessionId);
+        }
+
+        return $live->get();
+    }
+
+    private function assertEffortOffered(AgentSession $session, string $effort): void
+    {
+        $driver = $this->drivers->get($session->driver_key);
+        $driver->assertChangeableByJournal();
+
+        $offered = $driver->efforts();
+
+        if (! in_array($effort, $offered, true)) {
+            throw SessionSettingRefused::notOffered('effort', $effort, $driver->label());
+        }
     }
 }

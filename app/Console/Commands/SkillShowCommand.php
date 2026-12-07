@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Skills\Contracts\SkillRepository;
+use App\Skills\Dtos\SkillEntry;
 use App\Skills\Dtos\SkillKey;
 use App\Skills\Exceptions\SkillConflict;
 use App\Skills\Exceptions\SkillDeclarationInvalid;
@@ -32,6 +33,11 @@ final class SkillShowCommand extends Command
             return self::FAILURE;
         }
 
+        return $this->showSkill($skill);
+    }
+
+    private function showSkill(SkillEntry $skill): int
+    {
         if ($this->option('json')) {
             $json = json_encode(
                 [

@@ -48,6 +48,17 @@ final readonly class AssignmentTransaction implements AssignmentTransactionContr
             return $work();
         }
 
+        return $this->runWithRetries($work);
+    }
+
+    /**
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     */
+    private function runWithRetries(Closure $work): mixed
+    {
         for ($attempt = 1; ; $attempt++) {
             try {
                 return $this->transaction->run(

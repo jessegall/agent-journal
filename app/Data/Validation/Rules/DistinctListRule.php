@@ -23,14 +23,8 @@ final readonly class DistinctListRule implements ValidationRule
         $values = array_values($value);
         $compared = array_map($this->comparedValueOf(...), $values);
 
-        foreach ($compared as $index => $item) {
-            $precedingValues = array_slice($compared, 0, $index);
-
-            if (in_array($item, $precedingValues)) {
-                $fail('The :attribute holds the same item twice.');
-
-                return;
-            }
+        if ($this->hasDuplicate($compared)) {
+            $fail('The :attribute holds the same item twice.');
         }
     }
 
@@ -41,5 +35,19 @@ final readonly class DistinctListRule implements ValidationRule
         }
 
         return data_get($item, $this->field);
+    }
+
+    /** @param list<mixed> $compared */
+    private function hasDuplicate(array $compared): bool
+    {
+        foreach ($compared as $index => $item) {
+            $precedingValues = array_slice($compared, 0, $index);
+
+            if (in_array($item, $precedingValues)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

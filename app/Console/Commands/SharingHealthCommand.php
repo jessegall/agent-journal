@@ -27,16 +27,30 @@ final class SharingHealthCommand extends Command
         #[Config('journal.sharing.listener.port')]
         int $port
     ): int {
-        $listener = @fsockopen($host, $port, $errorCode, $errorText, self::CONNECT_SECONDS);
-
-        if ($listener === false) {
+        if (! $this->canConnectToListener($host, $port)) {
             $this->error("The share-only listener does not answer on {$host}:{$port}.");
 
             return self::FAILURE;
         }
 
+        return $this->reportSupervisorHealth();
+    }
+
+    private function canConnectToListener(string $host, int $port): bool
+    {
+        $listener = @fsockopen($host, $port, $errorCode, $errorText, self::CONNECT_SECONDS);
+
+        if ($listener === false) {
+            return false;
+        }
+
         fclose($listener);
 
+        return true;
+    }
+
+    private function reportSupervisorHealth(): int
+    {
         if (! ShareInstallationResolver::hasLiveRun()->resolve()) {
             $this->error('No sharing supervisor holds the gateways under a fresh run lease.');
 

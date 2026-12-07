@@ -7,6 +7,7 @@ namespace App\Console\Commands;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\JournalCommandDispatcher;
 use App\Skills\Commands\RefreshSkills\RefreshSkillsCommand;
+use App\Skills\Data\RefreshResult;
 use App\Skills\SkillTablesExistenceCheck;
 use Illuminate\Console\Command;
 
@@ -37,6 +38,11 @@ final class SkillRefreshCommand extends Command
             return self::FAILURE;
         }
 
+        return $this->reportGeneration($refresh);
+    }
+
+    private function reportGeneration(RefreshResult $refresh): int
+    {
         $this->line($refresh->isReused
             ? "Generation {$refresh->generationId} is unchanged."
             : "Generation {$refresh->generationId} is ready.");

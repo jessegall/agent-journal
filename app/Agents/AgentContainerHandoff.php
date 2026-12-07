@@ -9,6 +9,7 @@ use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Models\SessionTurn;
 use App\Sessions\SessionDriverLock;
 use Closure;
+use PhpOption\Option;
 
 final readonly class AgentContainerHandoff
 {
@@ -23,19 +24,38 @@ final readonly class AgentContainerHandoff
     public function run(string $sessionId, string $turnId, Closure $change): mixed
     {
         $this->locks->assertHeld($sessionId);
-        $found = AgentSessionResolver::locking()->option($sessionId)->resolve();
-        $session = $found->filter(static fn (AgentSession $taking) => $taking->isTakingTurns());
+        $session = $this->takingTurnsSession($sessionId);
 
         if ($session->isEmpty()) {
             return false;
         }
 
-        $turn = $session->get()->turnOf($turnId);
+        $takingTurns = $session->get();
+        $turn = $takingTurns->turnOf($turnId);
 
-        if ($turn->isEmpty()) {
-            return false;
-        }
+        return $turn->isEmpty() ? false : $this->changeTurn($turn, $takingTurns, $change);
+    }
 
-        return $change($turn->get(), $session->get());
+    /** @return Option<AgentSession> */
+    private function takingTurnsSession(string $sessionId): Option
+    {
+        $found = AgentSessionResolver::locking()->option($sessionId)->resolve();
+        $session = $found->filter(static fn (AgentSession $taking) => $taking->isTakingTurns());
+
+        return $session;
+    }
+
+    /**
+     * @template TResult
+     *
+     * @param  Option<SessionTurn>  $turn
+     * @param  Closure(SessionTurn, AgentSession): TResult  $change
+     * @return TResult
+     */
+    private function changeTurn(Option $turn, AgentSession $session, Closure $change): mixed
+    {
+        $returningTurn = $turn->get();
+
+        return $change($returningTurn, $session);
     }
 }

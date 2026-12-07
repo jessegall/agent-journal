@@ -97,31 +97,17 @@ final readonly class StateEventDelivery
     {
         $event = $admitted->event;
 
-        if ($event instanceof PushesWork && ! $admitted->admits($event->target)) {
-            throw StackTargetRefused::forTarget($event->target->description());
-        }
+        $this->assertAdmittedTarget($admitted);
 
         $targets = $this->targetsFor($admitted);
 
         if ($targets === []) {
-            if ($event instanceof PushesWork) {
-                $this->stacks->assertOpen($event->target);
-
-                throw StackTargetRefused::forTarget($event->target->description());
-            }
+            $this->assertTargetAvailable($event);
 
             return;
         }
 
-        $dispatch = $admitted->withListening($targets);
-
-        $progress = new DeliveryProgress();
-
-        try {
-            $this->activity->delivering(fn () => $this->deliverToAudience($dispatch, $targets, $progress));
-        } catch (Throwable $failure) {
-            $this->notifyFailure($dispatch, $progress->stage, $failure);
-        }
+        $this->deliverToTargets($admitted, $targets);
     }
 
     /**
@@ -460,5 +446,37 @@ final readonly class StateEventDelivery
             fn (StackTarget $target) => $this->collect($dispatch, $target),
             $targets,
         );
+    }
+
+    private function assertAdmittedTarget(StateEventDispatch $admitted): void
+    {
+        $event = $admitted->event;
+
+        if ($event instanceof PushesWork && ! $admitted->admits($event->target)) {
+            throw StackTargetRefused::forTarget($event->target->description());
+        }
+    }
+
+    private function assertTargetAvailable(Event $event): void
+    {
+        if ($event instanceof PushesWork) {
+            $this->stacks->assertOpen($event->target);
+
+            throw StackTargetRefused::forTarget($event->target->description());
+        }
+    }
+
+    /** @param list<StackTarget> $targets */
+    private function deliverToTargets(StateEventDispatch $admitted, array $targets): void
+    {
+        $dispatch = $admitted->withListening($targets);
+
+        $progress = new DeliveryProgress();
+
+        try {
+            $this->activity->delivering(fn () => $this->deliverToAudience($dispatch, $targets, $progress));
+        } catch (Throwable $failure) {
+            $this->notifyFailure($dispatch, $progress->stage, $failure);
+        }
     }
 }
