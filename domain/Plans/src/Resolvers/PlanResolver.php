@@ -10,7 +10,6 @@ use App\Support\Resolver\RecordPage;
 use App\Support\Resolver\ScopedRecordSelection;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Exceptions\PlanMissing;
-use Domain\Plans\Exceptions\PlanUnderReview;
 use Domain\Plans\Models\Plan;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -27,7 +26,6 @@ use PhpOption\Option;
  * @method PlanResolver option(string $id)
  * @method PlanResolver collection(string ...$ids)
  * @method PlanResolver paginator(RecordPage $page, string ...$ids)
- * @method PlanResolver editableWithId(string $planId)
  * @method ScopedRecordSelection numbered(int $number)
  * @method ScopedRecordSelection startedAmong(list $ids)
  * @method ScopedRecordSelection listedPage(string|null $search, list $states, Option $focused, int $page, int $size)
@@ -51,32 +49,6 @@ class PlanResolver extends ModelResolver
     protected static function missing(string $id): PlanMissing
     {
         return PlanMissing::withId($id);
-    }
-
-    /**
-     * Locks the plan as lockStructure does for a change of its content, its phases or its tasks, which a plan under
-     * review refuses.
-     *
-     * @return PlanResolver<Plan>
-     *
-     * @throws PlanUnderReview
-     */
-    protected static function scopeEditableWithId(string $planId): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readEditableWithId($query, $planId));
-    }
-
-    /**
-     * @param  JournalBuilder<Plan>  $query
-     *
-     * @throws PlanUnderReview
-     */
-    private static function readEditableWithId(JournalBuilder $query, string $planId): Plan
-    {
-        $plan = $query->findOrFail($planId);
-        $plan->assertNotUnderReview();
-
-        return $plan;
     }
 
     /**

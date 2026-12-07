@@ -6,34 +6,41 @@ namespace Domain\Plans\Listeners;
 
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
-use App\Support\Resolver\Attributes\Resolver;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use Domain\Plans\Exceptions\PlanUnderReview;
 use Domain\Plans\Models\Phase;
-use Domain\Plans\Models\Plan;
 use Domain\Plans\Resolvers\PhaseResolver;
-use Domain\Plans\Resolvers\PlanResolver;
 use Domain\Tasks\Events\TaskDescribed;
+use PhpOption\Option;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(Phase::class, new PredicateScope('holdingTask', new Bind('taskId')))]
+
+// ----------[ Attributes ]----------
+
+#[InCommandTransaction]
 
 /**
  * Refuses a new title or brief for a task whose plan is under review, inside the transaction that changed it, so the
  * change rolls back; a task in no phase is never refused.
  */
-#[InCommandTransaction]
 final readonly class RefuseTaskChangeUnderReview implements Listener
 {
     /**
-     * @param  PlanResolver<Plan>  $plan
+     * @param  PhaseResolver<Option<Phase>>  $holder
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Lock]
-        private PlanResolver $plan,
-
-        #[Resolver]
-        private PhaseResolver $phase,
+        #[Optional, Lock, Load('plan')]
+        private PhaseResolver $holder,
 
     ) {}
 
@@ -42,7 +49,7 @@ final readonly class RefuseTaskChangeUnderReview implements Listener
      */
     public function handle(TaskDescribed $event): void
     {
-        $holder = $this->phase->holdingTask($event->taskId)->optional()->resolve();
-        $holder->forAll(fn (Phase $phase) => $this->plan->editableWithId($phase->plan_id)->resolve());
+        $holder = $this->holder->resolve();
+        $holder->forAll(static fn (Phase $phase) => $phase->plan->assertNotUnderReview());
     }
 }
