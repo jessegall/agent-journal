@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Machinery\Profiles;
+namespace Domain\Profiles\Tests\Machinery;
 
 use Domain\Profiles\Console\Commands\ProfileActivateCommand;
 use Domain\Profiles\Models\Profile;

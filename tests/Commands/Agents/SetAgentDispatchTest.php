@@ -9,7 +9,7 @@ use App\Agents\Enums\DispatchSetting;
 use App\Agents\Exceptions\DispatchSettingRefused;
 use App\Agents\Models\Agent;
 use App\Bus\Exceptions\CommandNotRegistered;
-use App\Profiles\Data\ProfileAuthorization;
+use App\Access\Data\SessionAuthorization;
 use App\Records\Exceptions\RecordUnavailable;
 use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Contracts\ProfileRepository;
@@ -98,7 +98,7 @@ final class SetAgentDispatchTest extends TestCase
         return [$model->canDispatch($profile), $model->canDispatchNative($profile)];
     }
 
-    private function profileOf(Agent $agent): ProfileAuthorization
+    private function profileOf(Agent $agent): SessionAuthorization
     {
         $key = $agent->profile_key;
 

@@ -17,7 +17,7 @@ return new class extends Migration
             $table->unsignedBigInteger('working_version');
             $table->json('script_source');
             $table->json('compiled');
-            $table->json('admitted_commands');
+            $table->json('authorization');
             $table->json('access');
             $table->json('scenario');
             $table->json('frame');

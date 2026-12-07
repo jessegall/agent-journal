@@ -30,7 +30,7 @@ use App\Inboxes\Models\InboxMember;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Contracts\MessageReceiver;
 use App\Messages\Contracts\MessageSender;
-use App\Profiles\Data\ProfileAuthorization;
+use App\Access\Data\SessionAuthorization;
 use App\Profiles\ProfileKey;
 use App\Projects\Contracts\ProjectOwned;
 use App\Projects\Dtos\ProjectSelection;
@@ -276,7 +276,7 @@ final class Agent extends JournalModel implements
      *
      * @throws DispatchSettingRefused
      */
-    public function setDispatch(DispatchSetting $setting, bool $isEnabled, ProfileAuthorization $profile): void
+    public function setDispatch(DispatchSetting $setting, bool $isEnabled, SessionAuthorization $profile): void
     {
         if ($setting === DispatchSetting::Native) {
             $this->assertNativeDispatchAllowed($isEnabled, $profile);
@@ -295,7 +295,7 @@ final class Agent extends JournalModel implements
     /**
      * Whether the agent may start its driver's own subagents: only while it may dispatch journal subagents.
      */
-    public function canDispatchNative(ProfileAuthorization $profile): bool
+    public function canDispatchNative(SessionAuthorization $profile): bool
     {
         $canDispatchNative = $this->native_dispatch_override ?? $profile->canDispatchNativeSubagents;
 
@@ -306,12 +306,12 @@ final class Agent extends JournalModel implements
      * Whether its dispatch is set off, by the owner or by its profile: such an agent starts no other agent. With
      * neither set, its grants alone decide, as before the settings.
      */
-    public function isDispatchSetOn(ProfileAuthorization $profile): bool
+    public function isDispatchSetOn(SessionAuthorization $profile): bool
     {
         return ($this->dispatch_override ?? $profile->canDispatchSubagents) === true;
     }
 
-    public function isDispatchSetOff(ProfileAuthorization $profile): bool
+    public function isDispatchSetOff(SessionAuthorization $profile): bool
     {
         return ($this->dispatch_override ?? $profile->canDispatchSubagents) === false;
     }
@@ -319,7 +319,7 @@ final class Agent extends JournalModel implements
     /**
      * Whether the agent may dispatch journal subagents: as the owner set it, else as its profile says.
      */
-    public function canDispatch(ProfileAuthorization $profile): bool
+    public function canDispatch(SessionAuthorization $profile): bool
     {
         return $this->dispatch_override ?? $profile->permitsJournalDispatch();
     }
@@ -605,7 +605,7 @@ final class Agent extends JournalModel implements
     /**
      * @throws DispatchSettingRefused
      */
-    private function assertNativeDispatchAllowed(bool $isEnabled, ProfileAuthorization $profile): void
+    private function assertNativeDispatchAllowed(bool $isEnabled, SessionAuthorization $profile): void
     {
         if ($isEnabled && ! $this->canDispatch($profile)) {
             throw DispatchSettingRefused::journalRequired();
@@ -662,7 +662,7 @@ final class Agent extends JournalModel implements
     /**
      * Native dispatch once journal dispatch is set: off when journal is set off or was off before, kept otherwise.
      */
-    private function nativeAfterJournalSet(bool $isEnabled, ProfileAuthorization $profile): bool|null
+    private function nativeAfterJournalSet(bool $isEnabled, SessionAuthorization $profile): bool|null
     {
         if (! $isEnabled || ! $this->canDispatch($profile)) {
             return false;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Profiles\Enums;
+namespace App\Access\Enums;
 
 use App\Access\Contracts\Policy;
 use App\Agents\Enums\AccessType;

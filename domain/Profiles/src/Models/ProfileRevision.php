@@ -8,7 +8,7 @@ use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
 use App\Messages\Enums\ReaderAction;
 use App\Profiles\Concerns\PreventsRevisionUpdates;
-use App\Profiles\Data\ProfileAuthorization;
+use App\Access\Data\SessionAuthorization;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ProfileDriverDefaultSet;
 use App\Profiles\Data\ProfileSnapshot;
@@ -41,7 +41,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $instructions
  * @property ModelTier $preferred_tier
  * @property ProfileStartPolicy $start_policy
- * @property ProfileAuthorization $authorization
+ * @property SessionAuthorization $authorization
  * @property ScriptSource $script_source
  * @property CompiledScript|null $compiled_script
  * @property ReaderAction|null $message_work
@@ -70,7 +70,7 @@ final class ProfileRevision extends JournalModel
             'base' => ProfileBaseCast::class,
             'preferred_tier' => ModelTier::class,
             'start_policy' => ProfileStartPolicy::class,
-            'authorization' => ProfileAuthorization::class,
+            'authorization' => SessionAuthorization::class,
             'script_source' => ScriptSource::class,
             'compiled_script' => CompiledScript::class,
             'message_work' => ReaderAction::class,

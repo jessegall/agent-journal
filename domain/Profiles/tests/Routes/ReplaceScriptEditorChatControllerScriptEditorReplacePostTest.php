@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Tests\Routes;
+namespace Domain\Profiles\Tests\Routes;
 
 use Domain\Chat\ChatDomain;
-use Domain\Profiles\Commands\RemoveScriptEditorChat\RemoveScriptEditorChatCommand;
+use Domain\Profiles\Commands\ReplaceScriptEditorChat\ReplaceScriptEditorChatCommand;
 use Illuminate\Support\Str;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
@@ -14,8 +14,8 @@ use Tests\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 
-#[TestsRoute('POST', 'chat.script-editor.remove')]
-final class RemoveScriptEditorChatControllerScriptEditorRemovePostTest extends GuardedRouteEntryTestCase
+#[TestsRoute('POST', 'chat.script-editor.replace')]
+final class ReplaceScriptEditorChatControllerScriptEditorReplacePostTest extends GuardedRouteEntryTestCase
 {
     protected static function bootedDomains(): array
     {
@@ -28,7 +28,7 @@ final class RemoveScriptEditorChatControllerScriptEditorRemovePostTest extends G
 
         return RouteCall::as(Caller::User)
             ->parameters(['profile' => 'agent', 'placement' => (string) Str::ulid()])
-            ->expects(RemoveScriptEditorChatCommand::class)
+            ->expects(ReplaceScriptEditorChatCommand::class)
             ->hiddenFrom('Member');
     }
 }

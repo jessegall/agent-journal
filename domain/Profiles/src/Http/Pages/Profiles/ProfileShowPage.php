@@ -55,7 +55,7 @@ final class ProfileShowPage extends ProfilesPageLayout
 
     protected function slotComponent(): PageComponentData
     {
-        return new PageComponentData(null, 'pages/profiles/partials/ProfileReader');
+        return new PageComponentData('profiles', 'pages/profiles/partials/ProfileReader');
     }
 
     protected function selectedKey(): string

@@ -7,7 +7,8 @@ namespace Domain\Scripts\Models;
 use App\Access\Data\AccessPolicy;
 use App\Actors\ActorReference;
 use App\Actors\Enums\ActorAbility;
-use App\Bus\Contracts\Command;
+use App\Agents\Models\Agent;
+use App\Access\Data\SessionAuthorization;
 use Domain\Scripts\Dtos\ScriptTestStart;
 use App\Mcp\Concerns\Linkable;
 use Domain\Scripts\Data\CompiledScript;
@@ -35,7 +36,7 @@ use PhpOption\Option;
  * @property int $working_version
  * @property ScriptSource $script_source
  * @property CompiledScript $compiled
- * @property list<class-string<Command<mixed>>> $admitted_commands
+ * @property SessionAuthorization $authorization
  * @property AccessPolicy $access
  * @property ScriptScenario $scenario
  * @property string $catalogue_digest
@@ -57,7 +58,7 @@ final class ScriptTestRun extends JournalModel implements RootModel
             'working_version' => 'integer',
             'script_source' => ScriptSource::class,
             'compiled' => CompiledScript::class,
-            'admitted_commands' => 'array',
+            'authorization' => SessionAuthorization::class,
             'access' => AccessPolicy::class,
             'scenario' => ScriptScenario::class,
             'cancelled' => 'boolean',
@@ -144,7 +145,8 @@ final class ScriptTestRun extends JournalModel implements RootModel
      */
     public function authorEditorBinding(): HasOne
     {
-        return $this->hasOne(ScriptEditorBinding::class, 'agent_id', 'author_id')->current();
+        return $this->hasOne(ScriptEditorBinding::class, 'actor_id', 'author_id')
+            ->acrossActors()->where('actor_type', Agent::storedType())->current();
     }
 
     // ----------[ Internals ]----------
@@ -161,7 +163,7 @@ final class ScriptTestRun extends JournalModel implements RootModel
         $this->working_version = $start->workingVersion;
         $this->script_source = $start->source;
         $this->compiled = $start->compiled;
-        $this->admitted_commands = $start->admittedCommands;
+        $this->authorization = $start->authorization;
         $this->access = $start->access;
         $this->scenario = $start->scenario;
         $this->catalogue_digest = $start->compiled->definitionDigest;

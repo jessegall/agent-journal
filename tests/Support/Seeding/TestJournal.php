@@ -183,7 +183,7 @@ final class TestJournal
     public function __construct(private readonly Application $app, private readonly TestCase $test)
     {
         $this->requests = new FixtureRequest($app);
-        $this->inboxes = new FixtureInboxBuilder($app);
+        $this->inboxes = new FixtureInboxBuilder($app, $this->requests);
         $this->registry = new FixtureRegistry($app->make(DomainRegistry::class));
     }
 

@@ -73,8 +73,12 @@ final class ScriptsServiceProvider extends ServiceProvider
         ScriptDefinitionsBootstrapper $definitions,
     ): void {
         $classes->exposeCoreClasses();
-        Inbox::resolveRelationUsing('scriptEditor', static fn (Inbox $inbox) => $inbox->hasOne(ScriptEditorBinding::class, 'chat_id'));
-        Agent::resolveRelationUsing('scriptEditorBindings', static fn (Agent $agent) => $agent->hasMany(ScriptEditorBinding::class));
+        Inbox::resolveRelationUsing('scriptEditor', static fn (Inbox $inbox) => $inbox->hasOne(ScriptEditorBinding::class, 'chat_id')->acrossActors());
+        Agent::resolveRelationUsing(
+            'scriptEditorBindings',
+            static fn (Agent $agent) => $agent->hasMany(ScriptEditorBinding::class, 'actor_id')
+                ->acrossActors()->where('actor_type', Agent::storedType()),
+        );
         $grants->allowAccesses('idle script editor', AgentPolicy::class, AgentPolicy::AGENT_ACCESSES);
         $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
 

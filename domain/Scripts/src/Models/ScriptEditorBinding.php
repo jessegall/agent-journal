@@ -14,6 +14,7 @@ use Domain\Scripts\Events\ScriptEditorBindingChanged;
 use Domain\Scripts\Exceptions\ScriptEditorRefused;
 use Domain\Scripts\Resources\ScriptEditorBindingResource;
 use App\Sessions\Models\SessionTurn;
+use App\Support\Eloquent\BelongsToOneActor;
 use App\Support\Eloquent\Contracts\RootModel;
 use App\Support\Eloquent\JournalModel;
 use Carbon\CarbonImmutable;
@@ -26,7 +27,8 @@ use PhpOption\Option;
  * @property string $id
  * @property string $source_key
  * @property string $owner_id
- * @property string $agent_id
+ * @property string $actor_type
+ * @property string $actor_id
  * @property string $chat_id
  * @property int $generation
  * @property CarbonImmutable $due_at
@@ -37,6 +39,7 @@ use PhpOption\Option;
  */
 final class ScriptEditorBinding extends JournalModel implements RootModel
 {
+    use BelongsToOneActor;
     use Linkable;
 
     private const int IDLE_MINUTES = 30;
@@ -57,14 +60,14 @@ final class ScriptEditorBinding extends JournalModel implements RootModel
     public static function create(
         string $sourceKey,
         ActorReference $owner,
-        string $agent,
+        Agent $agent,
         string $inbox,
         CarbonImmutable $now,
     ): self {
         $binding = new self();
         $binding->source_key = $sourceKey;
         $binding->owner_id = $owner->id;
-        $binding->agent_id = $agent;
+        $binding->belongTo(ActorReference::of($agent));
         $binding->chat_id = $inbox;
         $binding->generation = 0;
         $binding->advanceDeadline($now);
@@ -167,7 +170,7 @@ final class ScriptEditorBinding extends JournalModel implements RootModel
             return false;
         }
 
-        $editor = ActorReference::forAgent($this->agent_id);
+        $editor = $this->owningActor();
         $origin = AttentionOrigin::message($messageId)->keyFor($editor);
 
         return $turn->get()->receivedOrigins([$origin]) !== [];
@@ -243,7 +246,7 @@ final class ScriptEditorBinding extends JournalModel implements RootModel
     #[Scope]
     protected function ofOwner(Builder $query, string $owner): void
     {
-        $query->where('owner_id', $owner);
+        $query->acrossActors()->where('owner_id', $owner);
     }
 
     /**
@@ -263,7 +266,7 @@ final class ScriptEditorBinding extends JournalModel implements RootModel
     #[Scope]
     protected function ofAgent(Builder $query, string $agent): void
     {
-        $query->where('agent_id', $agent);
+        $query->ownedBy(ActorReference::forAgent($agent));
     }
 
     /**
@@ -272,7 +275,7 @@ final class ScriptEditorBinding extends JournalModel implements RootModel
     #[Scope]
     protected function forInbox(Builder $query, string $inbox): void
     {
-        $query->where('chat_id', $inbox);
+        $query->acrossActors()->where('chat_id', $inbox);
     }
 
     /**
@@ -300,7 +303,7 @@ final class ScriptEditorBinding extends JournalModel implements RootModel
      */
     public function agent(): BelongsTo
     {
-        return $this->belongsTo(Agent::class, 'agent_id');
+        return $this->belongsTo(Agent::class, 'actor_id');
     }
 
     /**

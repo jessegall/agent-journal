@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Commands\Inboxes;
 
+use App\Access\Exceptions\ActorNotAllowed;
 use App\Actors\ActorReference;
 use App\Bus\Exceptions\CommandInputInvalid;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
@@ -64,9 +65,24 @@ final class OpenInboxTest extends TestCase
         Event::assertNotDispatched(InboxOpened::class);
     }
 
-    public function test_an_opener_outside_the_members_is_refused(): void
+    public function test_an_agent_outside_the_members_is_refused(): void
     {
-        $this->assertThrows(fn () => $this->open(['Planner', 'Builder'], 'Theirs'), InvalidInboxMemberGroup::class);
+        $members = [$this->journal->actorCalled('Owner'), $this->journal->actorCalled('Builder')];
+
+        $this->assertThrows(
+            fn () => $this->journal->runAs('Planner', new OpenInboxCommand($members, 'Theirs')),
+            ActorNotAllowed::class,
+        );
+    }
+
+    public function test_an_agent_never_opens_an_inbox_the_journal_is_in(): void
+    {
+        $members = [$this->journal->actorCalled('Planner'), ActorReference::system()];
+
+        $this->assertThrows(
+            fn () => $this->journal->runAs('Planner', new OpenInboxCommand($members, 'Journal')),
+            ActorNotAllowed::class,
+        );
     }
 
     public function test_a_member_named_twice_or_an_unknown_actor_is_refused(): void

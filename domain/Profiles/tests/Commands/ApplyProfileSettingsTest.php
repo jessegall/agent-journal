@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Commands\Profiles;
+namespace Domain\Profiles\Tests\Commands;
 
 use Domain\Profiles\Commands\ApplyProfileSettings\ApplyProfileSettingsCommand;
 use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;

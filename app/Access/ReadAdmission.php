@@ -11,7 +11,7 @@ use App\Access\Dtos\ReadEntitlement;
 use App\Access\Dtos\StartProfileAuthority;
 use App\Actors\Contracts\CurrentActor;
 use App\Agents\Dtos\AgentText;
-use App\Profiles\Data\ProfileAuthorization;
+use App\Access\Data\SessionAuthorization;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Enums\AccessRuleType;
 use App\Profiles\Enums\ReadEntitlementType;
@@ -67,7 +67,7 @@ final readonly class ReadAdmission implements ReadAdmissionContract
         return AccessDecision::allowed(AccessRuleType::ScopeGrant, $agentText);
     }
 
-    private function namedRead(ReadRequest $request, ProfileAuthorization $authorization): AccessDecision
+    private function namedRead(ReadRequest $request, SessionAuthorization $authorization): AccessDecision
     {
         return $this->named($request, $authorization->holdsRead($request->name, $request->target));
     }
@@ -103,7 +103,7 @@ final readonly class ReadAdmission implements ReadAdmissionContract
      * A granted read the policy grant does not cover still runs for a target the profile holds it for, and its
      * discovery runs while the profile holds it for any target, so a grant for task A needs no placeholder id.
      */
-    private function scoped(ReadRequest $request, ProfileAuthorization $authorization): AccessDecision
+    private function scoped(ReadRequest $request, SessionAuthorization $authorization): AccessDecision
     {
         if (self::holds($authorization->readTargets($request->name), $request)) {
             $agentText = AgentText::of('core.access.profile_holds_for_it', ['name' => $request->name]);

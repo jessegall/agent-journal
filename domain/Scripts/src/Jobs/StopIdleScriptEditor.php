@@ -51,6 +51,6 @@ final class StopIdleScriptEditor implements ShouldQueueAfterCommit
      */
     private static function dueBy(JournalBuilder $query, CarbonImmutable $now): void
     {
-        $query->current()->running()->dueAt($now)->oldestDueFirst()->limit(self::MOST_BINDINGS);
+        $query->acrossActors()->current()->running()->dueAt($now)->oldestDueFirst()->limit(self::MOST_BINDINGS);
     }
 }

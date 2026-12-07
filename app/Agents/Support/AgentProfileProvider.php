@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Agents\Support;
 
 use App\Agents\Models\Agent;
-use App\Profiles\Data\ProfileAuthorization;
+use App\Access\Data\SessionAuthorization;
 use App\Sessions\Contracts\ProfileRepository;
 use PhpOption\Option;
 
@@ -21,7 +21,7 @@ final readonly class AgentProfileProvider
 
     ) {}
 
-    public function profileAuthorizationOf(Agent $agent): ProfileAuthorization
+    public function profileAuthorizationOf(Agent $agent): SessionAuthorization
     {
         $found = Option::fromValue($agent->liveSession);
 

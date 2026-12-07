@@ -14,10 +14,10 @@ use App\Mcp\Tools\MessageSendTool;
 use App\Mcp\Tools\OverviewReadTool;
 use App\Mcp\Tools\ScriptTool;
 use App\Profiles\Data\PolicyGrant;
-use App\Profiles\Data\ProfileAuthorization;
+use App\Access\Data\SessionAuthorization;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ScopedRead;
-use App\Profiles\Enums\AuthorizationType;
+use App\Access\Enums\AuthorizationType;
 
 /**
  * The grants of each built-in kind of profile: every pair a registered policy accepts, its definition's owner,
@@ -44,7 +44,7 @@ final class BuiltInAuthorizationCatalogue
     /**
      * @param  list<PolicyDefinition>  $definitions
      */
-    public static function for(ProfileBase $type, array $definitions = []): ProfileAuthorization
+    public static function for(ProfileBase $type, array $definitions = []): SessionAuthorization
     {
         if ($type->isScriptEditor()) {
             return self::scriptEditor($definitions);
@@ -62,7 +62,7 @@ final class BuiltInAuthorizationCatalogue
 
         $orientation = array_map(fn (string $read) => ScopedRead::from(['name' => $read]), self::ORIENTATION_READS);
 
-        return ProfileAuthorization::from([
+        return SessionAuthorization::from([
             'type' => AuthorizationType::Policies,
             'grants' => $grants,
             'refused_commands' => [],
@@ -73,7 +73,7 @@ final class BuiltInAuthorizationCatalogue
     /**
      * @param  list<PolicyDefinition>  $definitions
      */
-    private static function scriptEditor(array $definitions): ProfileAuthorization
+    private static function scriptEditor(array $definitions): SessionAuthorization
     {
         $grants = [
             new PolicyGrant(AgentPolicy::class, AccessType::Edit),
@@ -91,7 +91,7 @@ final class BuiltInAuthorizationCatalogue
 
         $orientation = array_map(fn (string $read) => ScopedRead::from(['name' => $read]), self::ORIENTATION_READS);
 
-        return ProfileAuthorization::from([
+        return SessionAuthorization::from([
             'type' => AuthorizationType::Policies,
             'grants' => $grants,
             'reads' => $orientation,

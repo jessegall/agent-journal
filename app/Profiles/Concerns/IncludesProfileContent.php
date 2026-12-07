@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Profiles\Concerns;
 
-use App\Profiles\Data\ProfileAuthorization;
+use App\Access\Data\SessionAuthorization;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ProfileDriverDefaultSet;
 use App\Profiles\Data\ProfileStartPolicy;
@@ -34,7 +34,7 @@ trait IncludesProfileContent
     }
 
     #[Computed]
-    public ProfileAuthorization $authorization {
+    public SessionAuthorization $authorization {
         get => $this->content->authorization;
     }
 

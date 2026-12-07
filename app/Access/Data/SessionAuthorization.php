@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Profiles\Data;
+namespace App\Access\Data;
 
 use App\Access\Contracts\Policy;
 use App\Access\Contracts\PolicyCatalogue;
@@ -18,7 +18,7 @@ use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\Command;
 use App\Profiles\Dtos\RefusedGrant;
 use App\Profiles\Enums\AccessRuleType;
-use App\Profiles\Enums\AuthorizationType;
+use App\Access\Enums\AuthorizationType;
 use App\Profiles\Exceptions\GrantNotRefused;
 use App\Profiles\Exceptions\ProfilePolicyRefused;
 use App\Profiles\ProfileKey;
@@ -28,13 +28,15 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+use App\Profiles\Data\PolicyGrant;
+use App\Profiles\Data\ScopedRead;
 
 /**
  * A profile's authorization: its strategy, the policy accesses it grants and the commands it denies outright. A pair
  * its grants do not name is never granted, an undeclared one included.
  */
 #[MapName(SnakeCaseMapper::class)]
-final class ProfileAuthorization extends Data
+final class SessionAuthorization extends Data
 {
     /**
      * @param  list<PolicyGrant>  $grants
@@ -286,7 +288,7 @@ final class ProfileAuthorization extends Data
      * Whether every dispatch right the other holds is held here too: dispatch rights are compared before the
      * unrestricted shortcut, as an unrestricted profile may still have them set off.
      */
-    private function dispatchesAsMuchAs(ProfileAuthorization $other): bool
+    private function dispatchesAsMuchAs(SessionAuthorization $other): bool
     {
         if ($other->permitsJournalDispatch() && ! $this->permitsJournalDispatch()) {
             return false;
@@ -304,7 +306,7 @@ final class ProfileAuthorization extends Data
         return array_any($this->reads, fn (ScopedRead $read) => $read->covers($name, $target));
     }
 
-    private function holdsEveryGrantOf(ProfileAuthorization $other): bool
+    private function holdsEveryGrantOf(SessionAuthorization $other): bool
     {
         return array_all($other->grants, fn (PolicyGrant $grant) => $this->grants($grant->policy, $grant->access));
     }
@@ -315,7 +317,7 @@ final class ProfileAuthorization extends Data
             && ($read->target !== null || $this->holdsUnscopedRead($read));
     }
 
-    private function refusesNoMoreThan(ProfileAuthorization $other): bool
+    private function refusesNoMoreThan(SessionAuthorization $other): bool
     {
         return array_all(
             $this->refusedCommands,

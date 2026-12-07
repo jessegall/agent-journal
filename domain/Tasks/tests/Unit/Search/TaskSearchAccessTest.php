@@ -7,9 +7,9 @@ namespace Domain\Tasks\Tests\Unit\Search;
 use App\Access\Contracts\ReadGrant;
 use App\Access\Exceptions\ReadGrantRefused;
 use App\Actors\ActorReference;
-use App\Profiles\Data\ProfileAuthorization;
+use App\Access\Data\SessionAuthorization;
 use App\Profiles\Data\ScopedRead;
-use App\Profiles\Enums\AuthorizationType;
+use App\Access\Enums\AuthorizationType;
 use App\Search\Dtos\SearchReader;
 use App\Search\Enums\SearchSurface;
 use App\Shell\Dtos\AllowedNameList;
@@ -42,7 +42,7 @@ final class TaskSearchAccessTest extends TestCase
 
     public function test_a_read_scoped_to_task_a_names_only_a(): void
     {
-        $authorization = new ProfileAuthorization(AuthorizationType::Policies, [], [], [
+        $authorization = new SessionAuthorization(AuthorizationType::Policies, [], [], [
             new ScopedRead(TaskReadResult::TOOL, self::TASK_A),
         ]);
 
@@ -55,7 +55,7 @@ final class TaskSearchAccessTest extends TestCase
 
     public function test_an_unscoped_read_names_every_task(): void
     {
-        $authorization = new ProfileAuthorization(AuthorizationType::Policies, [], [], [
+        $authorization = new SessionAuthorization(AuthorizationType::Policies, [], [], [
             new ScopedRead(TaskReadResult::TOOL),
         ]);
 

@@ -18,11 +18,14 @@ final readonly class Authorize
     /**
      * @param  class-string<Policy>  $policy
      * @param  class-string<CommandCreationAccess>|null  $creationAccess  admits the caller past its profile's grants
+     * @param  string|null  $argument  the command's property the policy method decides on after the caller, such as
+     *                                 the members an inbox opens with; null when it decides on the model or a record
      */
     public function __construct(
         public string $policy,
         public AccessType $access,
         public string|null $creationAccess = null,
+        public string|null $argument = null,
     ) {}
 
     /**

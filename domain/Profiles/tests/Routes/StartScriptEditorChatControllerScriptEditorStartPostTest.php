@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Tests\Routes;
+namespace Domain\Profiles\Tests\Routes;
 
 use Domain\Chat\ChatDomain;
 use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;

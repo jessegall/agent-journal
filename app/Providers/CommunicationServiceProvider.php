@@ -122,6 +122,8 @@ final class CommunicationServiceProvider extends ServiceProvider
         $changes->register(MessageChangeReader::class);
         $grants->allowAccesses(GrantRegistry::INBOX_MEMBER, InboxPolicy::class, InboxPolicy::MEMBER_ACCESSES);
         $grants->allowAccesses('inbox membership', InboxPolicy::class, [AccessType::Edit]);
+        $grants->allowAccesses('An actor is given its own inbox by the journal.', InboxPolicy::class, [AccessType::Create]);
+        $grants->allowAccesses('terminal registration', InboxPolicy::class, [AccessType::Create]);
         $grants->allowAccesses('driver switch', InboxPolicy::class, InboxPolicy::MESSAGE_ACCESSES);
         $grants->allowAccesses('child stopped', InboxPolicy::class, InboxPolicy::MESSAGE_ACCESSES);
     }

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Commands\Profiles;
+namespace Domain\Profiles\Tests\Commands;
 
 use App\Bus\Enums\CommandEntry;
 use Domain\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;

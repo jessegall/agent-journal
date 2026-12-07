@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Routes\Skills;
+namespace Domain\Profiles\Tests\Routes;
 
 use App\Profiles\ProfileKey;
 use Domain\Profiles\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;

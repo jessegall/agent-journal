@@ -41,7 +41,7 @@ class ScriptEditorBindingResolver extends ModelResolver
      */
     public static function one(string $id): self
     {
-        return self::delegateTo(OneResolver::byId($id));
+        return self::delegateTo(OneResolver::inScope(static fn (JournalBuilder $query) => $query->acrossActors()->whereKey($id)));
     }
 
     /**
@@ -157,6 +157,6 @@ class ScriptEditorBindingResolver extends ModelResolver
      */
     private static function readInboxIds(JournalBuilder $query): Builder
     {
-        return $query->select('chat_id');
+        return $query->acrossActors()->select('chat_id');
     }
 }

@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\RunScriptTest;
 
-use App\Bus\Contracts\Command;
 use App\Bus\Contracts\CommandHandler;
-use App\Domains\ScriptCatalogue;
-use App\Support\CommandRegistry;
 use Domain\Scripts\Dtos\ScriptTestStart;
 use Domain\Scripts\Drivers\ScriptTest\ScriptRecordingStore;
 use App\Profiles\Data\ProfileSnapshot;
@@ -59,8 +56,6 @@ final readonly class RunScriptTestHandler implements CommandHandler
         private ScriptEventFactory $events,
         private ScriptRecordingStore $recordings,
         private ScriptExampleLibrary $examples,
-        private ScriptCatalogue $catalogue,
-        private CommandRegistry $commands,
 
     ) {}
 
@@ -115,7 +110,7 @@ final readonly class RunScriptTestHandler implements CommandHandler
             $compiled,
             $scenario,
             $command->actor(),
-            $this->admittedCommands($snapshot),
+            $snapshot->authorization,
             $snapshot->start->access,
         );
         $run = ScriptTestRun::create($start);
@@ -123,17 +118,5 @@ final readonly class RunScriptTestHandler implements CommandHandler
         $resource = $run->asResource();
 
         return ScriptTestRunReceipt::from($resource);
-    }
-
-    /** @return list<class-string<Command<mixed>>> */
-    private function admittedCommands(ProfileSnapshot $snapshot): array
-    {
-        $commands = array_filter($this->catalogue->commands(), function (string $command) use ($snapshot): bool {
-            $grant = $this->commands->applicationAuthorizeOf($command);
-
-            return $grant->isDefined() && $snapshot->authorization->admits($command, $grant->get())->isAllowed;
-        });
-
-        return array_values($commands);
     }
 }

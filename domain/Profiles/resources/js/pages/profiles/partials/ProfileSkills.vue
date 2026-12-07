@@ -12,7 +12,7 @@ import { sendPageAction } from "@shared/pageActions";
 import { skillAccess, skill as skillRoute } from "@generated/routes/accounts";
 import type { GivenSkill, ProfileSkillList, SkillAccess, SkillItem } from "@shared/CoreTypes";
 import ProfileSkillItem from "./ProfileSkillItem.vue";
-import { oneOf } from "../../accounts/partials/skillWords";
+import { oneOf } from "@shared/skillWords";
 import HintText from "@components/Text/HintText.vue";
 
 /**

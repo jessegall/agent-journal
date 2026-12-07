@@ -10,7 +10,7 @@ use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use App\Bus\Contracts\Command;
 use App\Profiles\Data\ProfileSnapshot;
-use App\Profiles\Enums\AuthorizationType;
+use App\Access\Enums\AuthorizationType;
 use Spatie\LaravelData\Dto;
 
 /**

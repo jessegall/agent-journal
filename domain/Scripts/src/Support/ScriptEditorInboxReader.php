@@ -37,7 +37,7 @@ final readonly class ScriptEditorInboxReader implements EditorInboxReader
             $binding->chat_id,
             $binding->source_key,
             $binding->id,
-            $binding->agent_id,
+            $binding->owningActor()->id,
             $binding->stopped_at !== null,
         );
     }
@@ -95,7 +95,7 @@ final readonly class ScriptEditorInboxReader implements EditorInboxReader
 
     private function admissionOf(ScriptEditorBinding $binding, Agent $agent): ClosingWordsAdmission
     {
-        if ($binding->agent_id !== $agent->id || $binding->removed_at !== null) {
+        if (! $binding->isOwnedBy(ActorReference::of($agent)) || $binding->removed_at !== null) {
             return new ClosingWordsAdmission(false);
         }
 

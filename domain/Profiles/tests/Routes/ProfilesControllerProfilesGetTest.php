@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Routes\Accounts;
+namespace Domain\Profiles\Tests\Routes;
 
 use Domain\Profiles\Http\Layouts\Profiles\ProfilesPageLayout;
 use App\Http\Navigation\Enums\Icon;

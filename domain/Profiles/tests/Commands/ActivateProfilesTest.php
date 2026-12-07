@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Commands\Profiles;
+namespace Domain\Profiles\Tests\Commands;
 
 use App\Bus\Exceptions\CommandAdmissionRefused;
 use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;

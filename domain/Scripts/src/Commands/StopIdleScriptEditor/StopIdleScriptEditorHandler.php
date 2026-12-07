@@ -12,9 +12,12 @@ use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
 use App\Support\Resolver\Attributes\Bind;
 use App\Support\Resolver\Attributes\Load;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
 use App\Support\Time\Contracts\ServerClock;
 use Generator;
 
+#[Scoped(ScriptEditorBinding::class, new PredicateScope('acrossActors'))]
 #[Atomic]
 final readonly class StopIdleScriptEditorHandler implements CommandHandler
 {
@@ -48,7 +51,7 @@ final readonly class StopIdleScriptEditorHandler implements CommandHandler
         }
 
         if ($binding->agent->hasRunningAgentSessions()) {
-            yield new StopAgentCommand($binding->agent_id);
+            yield new StopAgentCommand($binding->owningActor()->id);
         }
 
         $binding->stop($now);

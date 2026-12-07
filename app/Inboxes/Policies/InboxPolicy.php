@@ -47,6 +47,31 @@ final readonly class InboxPolicy implements Policy
     }
 
     /**
+     * Opening an inbox needs the caller among its members, or the journal; only the journal opens one it is in.
+     *
+     * @param  list<ActorReference>  $members
+     */
+    public function create(Actor $caller, array $members): Response
+    {
+        $opener = ActorReference::of($caller);
+        $system = ActorReference::system();
+
+        if ($opener->isSameAs($system)) {
+            return Response::allow();
+        }
+
+        if (array_any($members, $system->isSameAs(...))) {
+            return Response::deny('Only the journal opens an inbox it is in.');
+        }
+
+        if (! array_any($members, $opener->isSameAs(...))) {
+            return Response::deny('The opener is not among the members.');
+        }
+
+        return Response::allow();
+    }
+
+    /**
      * Changing who is in an inbox needs the caller in it, or the journal.
      */
     public function edit(Actor $caller, Inbox $inbox): Response

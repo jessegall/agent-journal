@@ -14,7 +14,7 @@ import Toggle from "@components/form/Toggle.vue";
 import { sendPageAction } from "@shared/pageActions";
 import { profile as profileRoute, skillAccess, skillOff, skillOn } from "@generated/routes/accounts";
 import type { SkillAccess, SkillPageTargetData, SkillProfileAccess } from "@shared/CoreTypes";
-import { oneOf } from "../../accounts/partials/skillWords";
+import { oneOf } from "@shared/skillWords";
 import HintText from "@components/Text/HintText.vue";
 
 /**

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\RemoveScriptEditorChat;
 
-use App\Actors\ActorReference;
 use App\Agents\Commands\RetireAgent\RetireAgentCommand;
 use App\Bus\Attributes\Atomic;
 use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
@@ -71,8 +70,10 @@ final readonly class RemoveScriptEditorChatHandler implements CommandHandler
 
         $binding = $this->boundEditorAt($command);
 
-        yield new RetireAgentCommand($binding->agent_id);
-        yield new RemoveInboxMembersCommand($binding->chat_id, [$owner, ActorReference::forAgent($binding->agent_id)]);
+        $editor = $binding->owningActor();
+
+        yield new RetireAgentCommand($editor->id);
+        yield new RemoveInboxMembersCommand($binding->chat_id, [$owner, $editor]);
 
         $binding->remove($this->clock->now());
     }

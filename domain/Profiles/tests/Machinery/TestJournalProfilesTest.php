@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Machinery\Seeding;
+namespace Domain\Profiles\Tests\Machinery;
 
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\ProfileKey;

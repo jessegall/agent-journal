@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import ProfileSkills from "../../profiles/partials/ProfileSkills.vue";
+import ProfileSkills from "./ProfileSkills.vue";
 import type { ProfileSkillList as ProfileSkillsData, SkillItem } from "@shared/CoreTypes";
 
 vi.mock("@inertiajs/vue3", () => ({

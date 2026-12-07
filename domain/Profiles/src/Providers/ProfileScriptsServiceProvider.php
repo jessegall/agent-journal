@@ -25,6 +25,7 @@ use Domain\Profiles\Scripts\ProfileStopPreparation;
 use Domain\Scripts\Contracts\SessionScriptReader;
 use Domain\Scripts\Contracts\ScriptRevisionStatus;
 use Domain\Scripts\Support\EmptySessionScriptReader;
+use Domain\Scripts\Support\UnretiredScriptStatus;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\ServiceProvider;
 
@@ -38,7 +39,8 @@ final class ProfileScriptsServiceProvider extends ServiceProvider
             ->choose(ProfilesDomain::class, ProfileRepository::class, DefaultAgentProfile::class));
         $this->app->bind(SessionScriptReader::class, static fn (Container $app) => $app->make(DomainServiceSelection::class)
             ->choose(ProfilesDomain::class, ProfileSessionScriptReader::class, EmptySessionScriptReader::class));
-        $this->app->bind(ScriptRevisionStatus::class, ProfileScriptRevisionStatus::class);
+        $this->app->bind(ScriptRevisionStatus::class, static fn (Container $app) => $app->make(DomainServiceSelection::class)
+            ->choose(ProfilesDomain::class, ProfileScriptRevisionStatus::class, UnretiredScriptStatus::class));
         $this->app->bind(StopPlanner::class, static fn (Container $app) => $app->make(DomainServiceSelection::class)
             ->choose(ProfilesDomain::class, ProfileStopPreparation::class, NoStopPreparation::class));
 

@@ -10,7 +10,7 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Agents\Models\AgentStartChoice;
 use App\Drivers\DriverService;
-use App\Profiles\Data\ProfileAuthorization;
+use App\Access\Data\SessionAuthorization;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Agents\AgentSessionResolver;
@@ -160,7 +160,7 @@ final readonly class ChatAgentReader
         Agent $agent,
         AgentSession|null $session,
         array|null $nextStart,
-        ProfileAuthorization $profile,
+        SessionAuthorization $profile,
     ): ChatAgent {
         $isLive = $session !== null;
         $presence = AgentPresence::of($agent->isRetired(), $isLive);
@@ -218,9 +218,9 @@ final readonly class ChatAgentReader
      * The profile the agent's rights are weighed against: its live session's pin, or the profile it would start on;
      * each pin is read once for the whole list.
      *
-     * @param  array<string, ProfileAuthorization>  $read
+     * @param  array<string, SessionAuthorization>  $read
      */
-    private function profileOf(Agent $agent, AgentSession|null $session, array &$read): ProfileAuthorization
+    private function profileOf(Agent $agent, AgentSession|null $session, array &$read): SessionAuthorization
     {
         $key = $session->profile_key ?? $agent->profile_key;
         $revision = $session?->profile_revision;

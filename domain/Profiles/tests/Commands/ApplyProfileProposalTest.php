@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Tests\Commands\Profiles;
+namespace Domain\Profiles\Tests\Commands;
 
 use Domain\Profiles\Commands\ApplyProfileProposal\ApplyProfileProposalCommand;
-use App\Profiles\Data\ProfileAuthorization;
+use App\Access\Data\SessionAuthorization;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Exceptions\ProfilePolicyRefused;
 use Domain\Profiles\Models\Profile;
@@ -81,7 +81,7 @@ final class ApplyProfileProposalTest extends TestCase
         return ProfileProposal::fromConfiguration($configuration)->withBuiltIns();
     }
 
-    private function authorizationOf(ProfileKey $key): ProfileAuthorization
+    private function authorizationOf(ProfileKey $key): SessionAuthorization
     {
         $profile = ProfileResolver::byKey($key)->one()->resolve();
 

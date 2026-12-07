@@ -16,7 +16,7 @@ use App\Drivers\Hooks\DriverReply;
 use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Drivers\Hooks\GuardedFileCheck;
 use App\Drivers\Hooks\NativeHookObservation;
-use App\Bus\Contracts\Command;
+use App\Access\Data\SessionAuthorization;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptScenarioStep;
 use Domain\Scripts\Data\ScriptTestReceipt;
@@ -55,19 +55,18 @@ final readonly class ScriptTestDriver implements HookResponder
             $run->scenario->protocol,
             $run->scenario->steps[$index],
             $run->compiled,
-            $run->admitted_commands,
+            $run->authorization,
             $run->access,
             $run->frame->target(),
             $index + 1,
         );
     }
 
-    /** @param list<class-string<Command<mixed>>> $admittedCommands */
     private function evaluate(
         string $protocol,
         ScriptScenarioStep $step,
         CompiledScript $compiled,
-        array $admittedCommands,
+        SessionAuthorization $authorization,
         AccessPolicy $access,
         StackTarget $target,
         int $ordinal,
@@ -84,7 +83,7 @@ final readonly class ScriptTestDriver implements HookResponder
                 $compiled,
                 $trigger,
                 $event,
-                $admittedCommands,
+                $authorization,
                 $step,
                 $trace,
             );
@@ -114,7 +113,7 @@ final readonly class ScriptTestDriver implements HookResponder
             $reply = $call->replyWith(function (HookInput $input, Closure $render) use (
                 $compiled,
                 $target,
-                $admittedCommands,
+                $authorization,
                 $access,
                 $step,
                 $observation,
@@ -133,7 +132,7 @@ final readonly class ScriptTestDriver implements HookResponder
                     $compiled,
                     $trigger,
                     $scriptInput,
-                    $admittedCommands,
+                    $authorization,
                     $step,
                     $trace,
                 );
@@ -191,7 +190,7 @@ final readonly class ScriptTestDriver implements HookResponder
                     $compiled,
                     $trigger,
                     $observation,
-                    $admittedCommands,
+                    $authorization,
                     $step,
                     $trace,
                 );

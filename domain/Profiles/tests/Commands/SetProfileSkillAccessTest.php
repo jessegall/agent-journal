@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Commands\Skills;
+namespace Domain\Profiles\Tests\Commands;
 
 use App\Profiles\Exceptions\ProfileMissing;
 use Domain\Profiles\Models\Profile;

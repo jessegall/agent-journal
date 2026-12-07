@@ -30,7 +30,7 @@ use PhpOption\Option;
 #[Scoped(Inbox::class, [new PredicateScope('withExactly', new Bind('memberGroup')), new PredicateScope('oldestFirst')])]
 
 /**
- * Checks the opener and the members, then finds the members' inbox: the one holding their address, else the oldest
+ * Checks the members, then finds the members' inbox: the one holding their address, else the oldest
  * with exactly these members, else a new one under the title or the members' names.
  */
 final readonly class OpenInboxHandler implements CommandHandler
@@ -57,7 +57,7 @@ final readonly class OpenInboxHandler implements CommandHandler
     {
         $members = $command->memberGroup();
 
-        $this->assertCanOpen($command->actor(), $members);
+        $this->assertMembersValid($members);
 
         $key = $members->key();
         $existing = $this->existingInbox($members, $key);
@@ -70,31 +70,21 @@ final readonly class OpenInboxHandler implements CommandHandler
     }
 
     /**
-     * Refuses an opener outside the members, and a member who is unknown or not admitted; the system opens any.
+     * Refuses a member who is unknown or not admitted; the journal is a member as it is.
      *
      * @throws InvalidInboxMemberGroup
      */
-    private function assertCanOpen(ActorReference $opener, InboxMemberGroup $members): void
+    private function assertMembersValid(InboxMemberGroup $members): void
     {
         $system = ActorReference::system();
 
-        if ($opener->isSameAs($system)) {
-            return;
-        }
-
         foreach ($members->actors as $member) {
             if ($member->isSameAs($system)) {
-                throw InvalidInboxMemberGroup::unknownMember($member->text());
+                continue;
             }
 
             $this->assertKnown($member);
             $this->assertAdmitted($member);
-        }
-
-        $openers = array_filter($members->actors, fn (ActorReference $member) => $member->isSameAs($opener));
-
-        if ($openers === []) {
-            throw InvalidInboxMemberGroup::openerNotAMember();
         }
     }
 

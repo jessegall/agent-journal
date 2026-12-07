@@ -21,9 +21,4 @@ final class InvalidInboxMemberGroup extends RuntimeException implements CommandR
     {
         return new self("{$actor} cannot be a member of an inbox.", 0, $cause);
     }
-
-    public static function openerNotAMember(): self
-    {
-        return new self('An inbox is opened only by one of its members.');
-    }
 }
