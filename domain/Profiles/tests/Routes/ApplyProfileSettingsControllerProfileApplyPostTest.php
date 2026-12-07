@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Routes;
 
 use Domain\Profiles\Commands\ApplyProfileSettings\ApplyProfileSettingsCommand;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -17,7 +17,7 @@ final class ApplyProfileSettingsControllerProfileApplyPostTest extends GuardedRo
 {
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::alongside();
+        return ProfileFixtureBoot::alongside();
     }
 
     protected function arrange(TestJournal $journal): RouteCall

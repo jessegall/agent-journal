@@ -11,7 +11,7 @@ use App\Skills\Exceptions\SkillAlwaysOn;
 use Domain\Profiles\Commands\SetProfileSkillAccess\SetProfileSkillAccessCommand;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resolvers\ProfileResolver;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -94,6 +94,6 @@ final class SetProfileSkillAccessTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::alongside(...parent::bootedDomains());
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

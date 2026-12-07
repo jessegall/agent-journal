@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Models;
 
 use App\Mcp\Concerns\Linkable;
-use App\Profiles\Resources\ProfileStepResultResource;
+use Domain\Profiles\Resources\ProfileStepResultResource;
 use App\States\Engine\Enums\StepStatus;
 use App\States\Engine\Dtos\StepOutcome;
 use App\Support\Eloquent\Accessor;

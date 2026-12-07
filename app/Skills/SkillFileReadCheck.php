@@ -35,11 +35,7 @@ final readonly class SkillFileReadCheck
 
         $file = FilePath::in(RootFolder::SessionSkills, "{$sessionId}/{$skillKey}/SKILL.md");
 
-        if (! $this->files->exists($file)) {
-            return null;
-        }
-
-        if ($this->hasPrintedWholeSkill($file, $printed)) {
+        if ($this->files->exists($file) && $this->hasPrintedWholeSkill($file, $printed)) {
             return $skillKey;
         }
 

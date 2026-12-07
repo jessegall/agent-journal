@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Profiles\Resources;
+namespace Domain\Profiles\Resources;
 
 use App\States\Engine\Enums\StepStatus;
 use Carbon\CarbonImmutable;

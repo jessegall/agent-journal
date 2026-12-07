@@ -103,7 +103,7 @@ final readonly class ProfileRepository implements ProfileRepositoryContract, Pro
         $profiles = $this->profile->listed($limit)->many()->resolve();
         $choices = $profiles->map($this->skillChoicesOf(...));
 
-        return $choices->values()->all();
+        return [...$choices];
     }
 
     private function skillChoicesOf(Profile $profile): ProfileSkillChoiceList
@@ -119,7 +119,7 @@ final readonly class ProfileRepository implements ProfileRepositoryContract, Pro
         $profiles = $this->profile->current()->many()->resolve();
         $resources = $profiles->map(fn (Profile $profile) => $profile->asResource());
 
-        return $resources->values()->all();
+        return [...$resources];
     }
 
     /** @return Collection<int, ProfileResource> */

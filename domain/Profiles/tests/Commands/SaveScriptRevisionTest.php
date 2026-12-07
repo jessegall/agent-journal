@@ -7,7 +7,7 @@ namespace Domain\Profiles\Tests\Commands;
 use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
 use Domain\Profiles\Commands\SaveScriptRevision\SaveScriptRevisionCommand;
 use Domain\Profiles\Dtos\DraftReplacement;
-use App\Profiles\Exceptions\ProfileDraftRefused;
+use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\ProfileKey;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Scripts\Exceptions\InvalidScript;

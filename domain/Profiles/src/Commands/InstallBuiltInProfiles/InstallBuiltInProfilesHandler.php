@@ -8,7 +8,7 @@ use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
 use Domain\Profiles\Commands\ApplyProfileProposal\ApplyProfileProposalCommand;
 use Domain\Profiles\Data\ProfileActivation;
-use App\Profiles\ProfileProposal;
+use Domain\Profiles\Support\ProfileProposal;
 use Generator;
 use Illuminate\Container\Attributes\Config;
 

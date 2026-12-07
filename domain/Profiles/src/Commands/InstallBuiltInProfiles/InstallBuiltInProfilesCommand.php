@@ -7,7 +7,7 @@ namespace Domain\Profiles\Commands\InstallBuiltInProfiles;
 use App\Bus\Attributes\CommandEntryAttribute;
 use App\Bus\Enums\CommandEntry;
 use Domain\Profiles\Data\ProfileActivation;
-use App\Profiles\ProfileCommand;
+use Domain\Profiles\ProfileCommand;
 
 /**
  * The journal activates its built-in profiles, with the project's proposal, the first time a start needs one.

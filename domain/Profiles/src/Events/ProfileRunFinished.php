@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Events;
 
 use App\Bus\Results\DefersUntilCommit;
-use App\Profiles\Enums\ProfileRunStatus;
+use Domain\Profiles\Enums\ProfileRunStatus;
 use App\Sessions\Contracts\ProfileRunEvent;
 
 /**

@@ -2,13 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Profiles\Dtos;
+namespace Domain\Profiles\Dtos;
 
 use App\Profiles\Concerns\IncludesProfileContent;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\ProfileKey;
 use App\Support\Reflection\Reflector;
 use Spatie\LaravelData\Dto;
+use App\Profiles\Dtos\ProfileContent;
 
 /**
  * What an owner activates for one profile: its stable key, label and the content of its next revision, its start

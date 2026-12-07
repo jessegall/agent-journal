@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 use Domain\Profiles\Processes\Readers\ProfileDraftReader;
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Profiles\Dtos\DraftReplacement;
-use App\Profiles\Exceptions\ProfileDraftRefused;
+use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\ProfileDraft;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
 use Domain\Profiles\Resolvers\Scopes\ProfileDraftScope;

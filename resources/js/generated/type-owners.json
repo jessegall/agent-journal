@@ -1962,7 +1962,7 @@
         "module": "generated/types/accounts/index.ts"
     },
     {
-        "class": "App\\Profiles\\Enums\\ProfileRunStatus",
+        "class": "Domain\\Profiles\\Enums\\ProfileRunStatus",
         "owner": "profiles",
         "symbol": "ProfileRunStatus",
         "module": "generated/types/profiles/index.ts"
@@ -2016,13 +2016,13 @@
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Profiles\\Resources\\ProfileRunResource",
+        "class": "Domain\\Profiles\\Resources\\ProfileRunResource",
         "owner": "core",
         "symbol": "ProfileRunResource",
         "module": "generated/types/core/index.ts"
     },
     {
-        "class": "App\\Profiles\\Resources\\ProfileStepResultResource",
+        "class": "Domain\\Profiles\\Resources\\ProfileStepResultResource",
         "owner": "core",
         "symbol": "ProfileStepResultResource",
         "module": "generated/types/core/index.ts"

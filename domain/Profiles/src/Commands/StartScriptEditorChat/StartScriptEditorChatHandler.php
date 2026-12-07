@@ -14,7 +14,7 @@ use App\Bus\Child;
 use App\Bus\Results\AfterCommit;
 use App\Drivers\DriverService;
 use App\Profiles\Data\ProfileBase;
-use App\Profiles\Exceptions\ProfileDraftRefused;
+use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Scripts\Jobs\StopIdleScriptEditor;
 use Domain\Profiles\Models\Profile;
 use Domain\Scripts\Models\ScriptEditorBinding;
@@ -75,27 +75,50 @@ final readonly class StartScriptEditorChatHandler implements CommandHandler
      */
     public function handle(StartScriptEditorChatCommand $command): Generator
     {
-        $this->assertProfileActive();
-
-        $owner = $command->actor();
-
-        $found = $this->binding->resolve();
+        $found = $this->currentBinding();
 
         if ($found->isDefined()) {
             return $found->get();
         }
 
-        $profile = $command->profile;
+        $agent = yield from Child::result(new StartAgentCommand($this->startFor($command->profile)));
+        $inbox = yield from Child::result($this->openEditorInbox($command, $agent->id));
+        $binding = $this->bindEditor($command, $agent->id, $inbox->id);
 
-        $agent = yield from Child::result(new StartAgentCommand($this->startFor($profile)));
-        $editor = ActorReference::forAgent($agent->id);
-        $inbox = yield from Child::result(new OpenInboxCommand([$owner, $editor]));
-
-        $binding = ScriptEditorBinding::create($profile->key, $owner, $editor, $inbox->id, $this->clock->now());
-
-        yield AfterCommit::job(new StopIdleScriptEditor($binding->id, $binding->generation)->delay($binding->due_at));
+        yield $this->scheduleIdleStop($binding);
 
         return $binding;
+    }
+
+    /** @return Option<ScriptEditorBinding> */
+    private function currentBinding(): Option
+    {
+        $this->assertProfileActive();
+
+        return $this->binding->resolve();
+    }
+
+    private function openEditorInbox(StartScriptEditorChatCommand $command, string $agentId): OpenInboxCommand
+    {
+        $editor = ActorReference::forAgent($agentId);
+
+        return new OpenInboxCommand([$command->actor(), $editor]);
+    }
+
+    private function bindEditor(StartScriptEditorChatCommand $command, string $agentId, string $inboxId): ScriptEditorBinding
+    {
+        $editor = ActorReference::forAgent($agentId);
+        $owner = $command->actor();
+        $now = $this->clock->now();
+
+        return ScriptEditorBinding::create($command->profile->key, $owner, $editor, $inboxId, $now);
+    }
+
+    private function scheduleIdleStop(ScriptEditorBinding $binding): AfterCommit
+    {
+        $stop = new StopIdleScriptEditor($binding->id, $binding->generation)->delay($binding->due_at);
+
+        return AfterCommit::job($stop);
     }
 
     private function startFor(ProfileKey $profile): AgentStart

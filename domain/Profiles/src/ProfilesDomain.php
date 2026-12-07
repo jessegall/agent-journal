@@ -22,7 +22,7 @@ use Domain\Profiles\Mcp\Tools\EditScriptDraftTool;
 use Domain\Profiles\Mcp\Tools\ReadScriptDraftTool;
 use Domain\Profiles\Mcp\Tools\RunScriptTestTool;
 use Domain\Profiles\Mcp\Tools\SaveScriptRevisionTool;
-use App\Profiles\Enums\ProfileRunStatus;
+use Domain\Profiles\Enums\ProfileRunStatus;
 use App\Records\Contracts\TypeProvider;
 use Domain\Profiles\Policies\ProfilePolicy;
 use Domain\Scripts\ScriptsDomain;

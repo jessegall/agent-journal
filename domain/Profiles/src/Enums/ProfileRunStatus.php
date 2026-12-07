@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Profiles\Enums;
+namespace Domain\Profiles\Enums;
 
 /**
  * Where a profile script run stands: running its instructions, suspended on a step the host still owes, admitted to

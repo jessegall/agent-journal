@@ -7,7 +7,7 @@ namespace Domain\Profiles\Tests\Routes;
 use App\Profiles\ProfileKey;
 use Domain\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
 use Domain\Scripts\Data\ScriptSource;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -22,7 +22,7 @@ final class SaveDraftPageControllerSaveDraftPostTest extends GuardedRouteEntryTe
 {
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::alongside();
+        return ProfileFixtureBoot::alongside();
     }
 
     protected function arrange(TestJournal $journal): RouteCall

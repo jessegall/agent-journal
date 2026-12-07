@@ -55,6 +55,21 @@ final readonly class ChatScrollReader
         }
 
         $subject = $this->subject();
+        $scopes = $this->scopesOf($slots, $subject);
+
+        return ChatScrollScopesData::from([
+            'registration' => $this->request->registration(),
+            'scopes' => $scopes,
+            'terminals' => $this->terminalScopes($subject),
+        ]);
+    }
+
+    /**
+     * @param  array<int, array{slot: string, token?: string, binding?: string, record?: string, runId?: string}>  $slots
+     * @return list<ChatScrollScopeData>
+     */
+    private function scopesOf(array $slots, ChatScrollSubject|null $subject): array
+    {
         $scopes = [];
 
         foreach ($slots as $position) {
@@ -82,11 +97,7 @@ final readonly class ChatScrollReader
             $scopes[] = $current->descriptor($this->tokens->issue($current));
         }
 
-        return ChatScrollScopesData::from([
-            'registration' => $this->request->registration(),
-            'scopes' => $scopes,
-            'terminals' => $this->terminalScopes($subject),
-        ]);
+        return $scopes;
     }
 
     public function editorPanel(): OptionalProp

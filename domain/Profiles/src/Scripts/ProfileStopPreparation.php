@@ -10,7 +10,7 @@ use App\Processes\Contracts\StopPlanner;
 use App\Processes\Dtos\StopPreparation;
 use App\Processes\Dtos\StopPreparationRequest;
 use Domain\Scripts\Data\CompiledSource;
-use App\Profiles\Enums\ProfileRunStatus;
+use Domain\Profiles\Enums\ProfileRunStatus;
 use Domain\Profiles\Models\ProfileRun;
 use Domain\Profiles\Contracts\ProfileScriptReader;
 use Domain\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;

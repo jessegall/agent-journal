@@ -50,6 +50,23 @@ final class BuiltInAuthorizationCatalogue
             return self::scriptEditor($definitions);
         }
 
+        $grants = self::grantsFor($type, $definitions);
+        $orientation = array_map(fn (string $read) => ScopedRead::from(['name' => $read]), self::ORIENTATION_READS);
+
+        return SessionAuthorization::from([
+            'type' => AuthorizationType::Policies,
+            'grants' => $grants,
+            'refused_commands' => [],
+            'reads' => $orientation,
+        ]);
+    }
+
+    /**
+     * @param  list<PolicyDefinition>  $definitions
+     * @return list<PolicyGrant>
+     */
+    private static function grantsFor(ProfileBase $type, array $definitions): array
+    {
         $grants = [];
 
         foreach ($definitions as $definition) {
@@ -60,14 +77,7 @@ final class BuiltInAuthorizationCatalogue
             }
         }
 
-        $orientation = array_map(fn (string $read) => ScopedRead::from(['name' => $read]), self::ORIENTATION_READS);
-
-        return SessionAuthorization::from([
-            'type' => AuthorizationType::Policies,
-            'grants' => $grants,
-            'refused_commands' => [],
-            'reads' => $orientation,
-        ]);
+        return $grants;
     }
 
     /**

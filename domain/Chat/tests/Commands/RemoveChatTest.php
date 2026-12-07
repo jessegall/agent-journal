@@ -15,7 +15,7 @@ use Domain\Chat\Commands\StartChat\StartChatCommand;
 use Domain\Chat\Jobs\FinishChatRemoval;
 use Domain\Chat\Tests\TestCase;
 use Illuminate\Support\Facades\Queue;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
@@ -72,6 +72,6 @@ final class RemoveChatTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::alongside(...parent::bootedDomains());
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

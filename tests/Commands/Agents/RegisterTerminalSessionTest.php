@@ -17,7 +17,7 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Inboxes\InboxResolver;
 use App\Sessions\Models\SessionToken;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -96,6 +96,6 @@ final class RegisterTerminalSessionTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::alongside(...parent::bootedDomains());
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

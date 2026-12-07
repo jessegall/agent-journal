@@ -149,7 +149,7 @@ final readonly class DomainEntry
         return in_array($other->className(), $this->requires, true);
     }
 
-    public function optionallyRequiresDomain(self $other): bool
+    public function hasOptionalRequirement(self $other): bool
     {
         return in_array($other->className(), $this->optionalRequires, true);
     }

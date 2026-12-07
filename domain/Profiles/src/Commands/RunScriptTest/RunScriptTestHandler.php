@@ -8,7 +8,7 @@ use App\Bus\Contracts\CommandHandler;
 use Domain\Scripts\Support\ScriptTestStart;
 use Domain\Scripts\Drivers\ScriptTest\ScriptRecordingStore;
 use App\Profiles\Data\ProfileSnapshot;
-use App\Profiles\Exceptions\ProfileDraftRefused;
+use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileDraft;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;

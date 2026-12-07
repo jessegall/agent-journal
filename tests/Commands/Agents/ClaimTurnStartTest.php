@@ -16,7 +16,7 @@ use App\Resolvers\Agents\AgentResolver;
 use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Enums\SessionTurnStatus;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -98,6 +98,6 @@ final class ClaimTurnStartTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::alongside(...parent::bootedDomains());
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

@@ -6,7 +6,7 @@ namespace Tests\Routes\Sharing;
 
 use App\Http\Pages\Gateways\GatewaysPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -40,6 +40,6 @@ final class SharingPagesControllerGatewaysGetTest extends GuardedRouteEntryTestC
 
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::alongside(...parent::bootedDomains());
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

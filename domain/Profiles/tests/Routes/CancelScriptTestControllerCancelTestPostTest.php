@@ -6,7 +6,7 @@ namespace Domain\Profiles\Tests\Routes;
 
 use Domain\Profiles\Commands\CancelScriptTest\CancelScriptTestCommand;
 use Illuminate\Support\Str;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -18,7 +18,7 @@ final class CancelScriptTestControllerCancelTestPostTest extends GuardedRouteEnt
 {
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::alongside();
+        return ProfileFixtureBoot::alongside();
     }
 
     protected function arrange(TestJournal $journal): RouteCall

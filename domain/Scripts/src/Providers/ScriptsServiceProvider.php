@@ -53,9 +53,13 @@ final class ScriptsServiceProvider extends ServiceProvider
         $this->app->singleton(ScriptKeywordRegistry::class);
         $this->app->alias(ScriptObjectRegistry::class, ScriptObjectRegistryContract::class);
         $this->app->alias(ScriptKeywordRegistry::class, ScriptKeywordRegistryContract::class);
-        // The implementation belongs to a higher area; a Bind attribute here would create a reverse dependency.
         $this->app->bind(ScriptCompilationContract::class, ScriptCompilation::class);
         $this->app->bind(ScriptCheckerContract::class, ScriptChecker::class);
+        $this->registerRuntime();
+    }
+
+    private function registerRuntime(): void
+    {
         $this->app->bind(ScriptMomentRunner::class, static fn (Container $app) => $app->make(DomainServiceSelection::class)
             ->choose(ScriptsDomain::class, ScriptMomentExecution::class, NoScriptMomentRunner::class));
         $this->app->bind(EditorInboxReader::class, ScriptEditorInboxReader::class);
@@ -73,18 +77,29 @@ final class ScriptsServiceProvider extends ServiceProvider
         ScriptDefinitionsBootstrapper $definitions,
     ): void {
         $classes->exposeCoreClasses();
-        Inbox::resolveRelationUsing('scriptEditor', static fn (Inbox $inbox) => $inbox->hasOne(ScriptEditorBinding::class, 'chat_id')->acrossActors());
+        $this->registerEditorRelations();
+        $grants->allowAccesses('idle script editor', AgentPolicy::class, AgentPolicy::AGENT_ACCESSES);
+        $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
+        $objects->register(WorkspaceScriptObject::class);
+        $this->registerScriptKeywords($keywords);
+        $this->registerDomainDefinitions($domains, $definitions);
+    }
+
+    private function registerEditorRelations(): void
+    {
+        Inbox::resolveRelationUsing(
+            'scriptEditor',
+            static fn (Inbox $inbox) => $inbox->hasOne(ScriptEditorBinding::class, 'chat_id')->acrossActors(),
+        );
         Agent::resolveRelationUsing(
             'scriptEditorBindings',
             static fn (Agent $agent) => $agent->hasMany(ScriptEditorBinding::class, 'actor_id')
                 ->acrossActors()->where('actor_type', Agent::storedType()),
         );
-        $grants->allowAccesses('idle script editor', AgentPolicy::class, AgentPolicy::AGENT_ACCESSES);
-        $this->loadRoutesFrom(dirname(__DIR__, 2).'/routes/pages.php');
+    }
 
-        $objects->register(WorkspaceScriptObject::class);
-        $this->registerScriptKeywords($keywords);
-
+    private function registerDomainDefinitions(DomainRegistry $domains, ScriptDefinitionsBootstrapper $definitions): void
+    {
         foreach ($domains->all() as $domain) {
             $definitions($domain);
         }

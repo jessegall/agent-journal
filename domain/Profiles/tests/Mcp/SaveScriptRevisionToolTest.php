@@ -6,7 +6,7 @@ namespace Domain\Profiles\Tests\Mcp;
 
 use Domain\Profiles\Commands\SaveScriptRevision\SaveScriptRevisionCommand;
 use Domain\Profiles\Mcp\Tools\SaveScriptRevisionTool;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
 use Tests\Support\Entries\ToolCall;
@@ -17,7 +17,7 @@ final class SaveScriptRevisionToolTest extends McpToolEntryTestCase
 {
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::alongside();
+        return ProfileFixtureBoot::alongside();
     }
 
     protected function arrange(TestJournal $journal): ToolCall

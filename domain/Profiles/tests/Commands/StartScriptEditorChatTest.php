@@ -8,7 +8,7 @@ use App\Profiles\ProfileKey;
 use App\Resolvers\Inboxes\InboxResolver;
 use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
 use Domain\Scripts\Models\ScriptEditorBinding;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -22,7 +22,7 @@ final class StartScriptEditorChatTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::withChat();
+        return ProfileFixtureBoot::withChat();
     }
 
     public function test_starting_an_existing_dock_entry_keeps_its_inbox(): void

@@ -7,7 +7,7 @@ namespace Domain\Profiles\Commands\RevokeProfiles;
 use App\Agents\Enums\AccessType;
 use App\Bus\Attributes\Authorize;
 use Domain\Profiles\Policies\ProfilePolicy;
-use App\Profiles\ProfileCommand;
+use Domain\Profiles\ProfileCommand;
 use App\Profiles\ProfileKey;
 
 /**

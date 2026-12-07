@@ -9,7 +9,7 @@ use Domain\Problems\Dtos\BrowserError;
 use Domain\Problems\Http\ProblemPillReader;
 use Domain\Problems\Tests\TestCase;
 use Inertia\Testing\AssertableInertia;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\RefreshHookDatabase;
 
@@ -37,6 +37,6 @@ final class ProblemPillReaderTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::alongside(...parent::bootedDomains());
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Events;
 
-use App\Profiles\ProfileEntity;
+use Domain\Profiles\ProfileEntity;
 use App\States\Contracts\Events\Event;
 
 /**

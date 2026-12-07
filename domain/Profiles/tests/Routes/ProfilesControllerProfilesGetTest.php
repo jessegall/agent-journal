@@ -9,7 +9,7 @@ use App\Profiles\Data\ProfileBase;
 use Domain\Profiles\Http\Layouts\Profiles\ProfilesPageLayout;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -57,6 +57,6 @@ final class ProfilesControllerProfilesGetTest extends GuardedRouteEntryTestCase
 
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::alongside(...parent::bootedDomains());
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

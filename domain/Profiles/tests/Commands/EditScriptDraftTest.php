@@ -6,7 +6,7 @@ namespace Domain\Profiles\Tests\Commands;
 
 use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
 use Domain\Profiles\Dtos\DraftReplacement;
-use App\Profiles\Exceptions\ProfileDraftRefused;
+use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\ProfileKey;
 use Domain\Scripts\Data\ScriptSource;
 use Tests\Support\CommitsHookRecords;

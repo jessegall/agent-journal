@@ -21,7 +21,7 @@ final class StopIdleScriptEditorTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return \Tests\Fixtures\Profiles\BootsProfiles::alongside();
+        return \Tests\Fixtures\Profiles\ProfileFixtureBoot::alongside();
     }
 
     public function test_a_stale_timer_does_not_stop_the_current_dock_entry(): void

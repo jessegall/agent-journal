@@ -42,6 +42,7 @@ final readonly class DeliverClosingWordsHandler implements CommandHandler
     public function handle(DeliverClosingWordsCommand $command): Generator
     {
         $agent = $this->agent->resolve();
+
         $reply = $this->closingReply($agent, $command->closingWords);
 
         if ($reply === null) {

@@ -9,7 +9,7 @@ use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Dtos\ScriptCheck;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -21,7 +21,7 @@ final class EditDraftPageControllerEditDraftPostTest extends GuardedRouteEntryTe
 {
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::alongside();
+        return ProfileFixtureBoot::alongside();
     }
 
     protected function arrange(TestJournal $journal): RouteCall

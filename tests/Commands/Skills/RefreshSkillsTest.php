@@ -23,7 +23,7 @@ use App\Skills\Models\SkillGeneration;
 use App\Skills\SkillRegistry;
 use App\Skills\SkillTablesExistenceCheck;
 use Illuminate\Database\DatabaseManager;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Fixtures\Skills\Guide\BrokenGuideSkill;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
@@ -179,6 +179,6 @@ final class RefreshSkillsTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::alongside(...parent::bootedDomains());
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

@@ -7,7 +7,7 @@ namespace Domain\Profiles\Tests\Commands;
 use Domain\Profiles\Commands\CheckScriptDraft\CheckScriptDraftCommand;
 use Domain\Profiles\Commands\EditScriptDraft\EditScriptDraftCommand;
 use Domain\Profiles\Dtos\DraftReplacement;
-use App\Profiles\Exceptions\ProfileDraftRefused;
+use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\ProfileKey;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;

@@ -58,12 +58,15 @@ final class SkillPageTargetResolver extends PageDataResolver
         $choices = $this->profiles->skillChoices(SkillItemBuilder::PROFILES);
 
         return array_map(
-            static fn (ProfileSkillChoiceList $choice) => new SkillProfileAccess(
-                $choice->profile->key,
-                $choice->profile->label,
-                $choice->accessTo($key),
-            ),
+            fn (ProfileSkillChoiceList $choice) => $this->profileAccessOf($choice, $key),
             $choices,
         );
+    }
+
+    private function profileAccessOf(ProfileSkillChoiceList $choice, SkillKey $key): SkillProfileAccess
+    {
+        $access = $choice->accessTo($key);
+
+        return new SkillProfileAccess($choice->profile->key, $choice->profile->label, $access);
     }
 }

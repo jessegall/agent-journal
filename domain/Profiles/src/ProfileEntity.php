@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Profiles;
+namespace Domain\Profiles;
 
 use App\Entity;
 

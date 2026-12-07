@@ -10,7 +10,7 @@ use Domain\Chat\Data\SubagentData;
 use Domain\Chat\Data\SubagentsData;
 use Domain\Chat\Http\Loaders\SubagentsLoader;
 use Domain\Chat\Tests\TestCase;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 
@@ -60,6 +60,6 @@ final class SubagentsLoaderTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::alongside(...parent::bootedDomains());
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

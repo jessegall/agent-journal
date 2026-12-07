@@ -20,7 +20,7 @@ use Domain\Scripts\Models\ScriptTestRun;
 use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
 use Domain\Scripts\Resolvers\ScriptTestRunResolver;
 use Illuminate\Support\Facades\Queue;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
@@ -36,7 +36,7 @@ final class AdvanceScriptTestStepTest extends TestCase
      */
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::withChat();
+        return ProfileFixtureBoot::withChat();
     }
 
     public function test_it_commits_one_recorded_hook_and_stops_at_the_end(): void

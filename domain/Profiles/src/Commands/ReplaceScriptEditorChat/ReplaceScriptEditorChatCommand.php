@@ -11,7 +11,7 @@ use App\Bus\Attributes\RetainedActorRequestKey;
 use Domain\Profiles\Policies\ProfilePolicy;
 use App\Profiles\ProfileKey;
 use App\Support\Data\RecordIdentity;
-use App\Profiles\ProfileCommand;
+use Domain\Profiles\ProfileCommand;
 
 /**
  * @extends ProfileCommand<RecordIdentity>

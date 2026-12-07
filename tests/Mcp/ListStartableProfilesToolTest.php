@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Mcp;
 
 use App\Mcp\Tools\ListStartableProfilesTool;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
 use Tests\Support\Entries\ToolCall;
@@ -40,6 +40,6 @@ final class ListStartableProfilesToolTest extends McpToolEntryTestCase
 
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::alongside(...parent::bootedDomains());
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

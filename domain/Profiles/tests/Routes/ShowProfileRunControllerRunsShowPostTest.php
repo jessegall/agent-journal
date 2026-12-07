@@ -22,7 +22,7 @@ final class ShowProfileRunControllerRunsShowPostTest extends GuardedRouteEntryTe
 {
     protected static function bootedDomains(): array
     {
-        return \Tests\Fixtures\Profiles\BootsProfiles::alongside();
+        return \Tests\Fixtures\Profiles\ProfileFixtureBoot::alongside();
     }
 
     protected function arrange(TestJournal $journal): RouteCall

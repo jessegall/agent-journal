@@ -30,7 +30,7 @@ use App\States\StateBuilder;
 use App\States\TurnState;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsState;
@@ -296,6 +296,6 @@ final class TurnStateTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::alongside(...parent::bootedDomains());
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

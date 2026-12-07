@@ -19,7 +19,17 @@ final readonly class ExpandGroupListener implements Pipe
     public function handle(ListenerDeclarationSet $declarations): ListenerDeclarationSet
     {
         $events = self::presentEvents($declarations);
+        $expanded = $this->expand($events, $declarations->ownership);
 
+        return new ListenerDeclarationSet($expanded, $declarations->ownership);
+    }
+
+    /**
+     * @param  array<string, list<string>>  $events
+     * @return array<string, list<string>>
+     */
+    private function expand(array $events, ListenerOwnership $ownership): array
+    {
         foreach (array_keys($events) as $type) {
             if (! Reflector::exists($type) || ! ListenerOwnership::isGroup($type)) {
                 continue;
@@ -28,13 +38,13 @@ final readonly class ExpandGroupListener implements Pipe
             $listeners = $events[$type];
             unset($events[$type]);
 
-            foreach ($declarations->ownership->eventsOf($type) as $event) {
+            foreach ($ownership->eventsOf($type) as $event) {
                 $unique = array_unique([...Option::fromArraysValue($events, $event)->getOrElse([]), ...$listeners]);
                 $events[$event] = array_values($unique);
             }
         }
 
-        return new ListenerDeclarationSet($events, $declarations->ownership);
+        return $events;
     }
 
     /** @return array<string, list<string>> */

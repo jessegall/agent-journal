@@ -6,13 +6,13 @@ namespace Domain\Profiles\Models;
 
 use App\Actors\ActorReference;
 use App\Mcp\Concerns\Linkable;
-use App\Profiles\Enums\ProfileRunStatus;
+use Domain\Profiles\Enums\ProfileRunStatus;
 use Domain\Profiles\Events\ProfileRunFinished;
 use Domain\Profiles\Events\ProfileRunStarted;
 use Domain\Profiles\Events\ProfileRunSuspended;
 use Domain\Profiles\Models\Concerns\Api\ProfileRunRelationApi;
 use App\Profiles\ProfileKey;
-use App\Profiles\Resources\ProfileRunResource;
+use Domain\Profiles\Resources\ProfileRunResource;
 use App\States\Dtos\WorkReference;
 use App\States\Engine\Dtos\StepOutcome;
 use App\Support\Eloquent\BelongsToOneActor;

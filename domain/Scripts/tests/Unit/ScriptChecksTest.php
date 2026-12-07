@@ -8,7 +8,7 @@ use App\Actors\ActorReference;
 use App\Domains\Contracts\DomainAvailability;
 use App\Messages\Events\MessageDeliveryChanged;
 use App\Messages\Events\MessageRead;
-use App\Profiles\Exceptions\ProfileDraftRefused;
+use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Scripts\Contracts\ScriptChecker as ScriptCheckerContract;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptScenarioStep;

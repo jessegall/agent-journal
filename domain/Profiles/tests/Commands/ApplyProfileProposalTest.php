@@ -8,12 +8,12 @@ use App\Access\Data\SessionAuthorization;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Exceptions\ProfilePolicyRefused;
 use App\Profiles\ProfileKey;
-use App\Profiles\ProfileProposal;
+use Domain\Profiles\Support\ProfileProposal;
 use Domain\Profiles\Commands\ApplyProfileProposal\ApplyProfileProposalCommand;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileRevision;
 use Domain\Profiles\Resolvers\ProfileResolver;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
@@ -91,6 +91,6 @@ final class ApplyProfileProposalTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::alongside(...parent::bootedDomains());
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

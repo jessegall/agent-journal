@@ -16,8 +16,8 @@ use Domain\Profiles\Events\ProfileRevisionRevoked;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ProfileDraft;
 use App\Profiles\ProfileKey;
-use App\Profiles\ProfileProposal;
-use App\Profiles\Dtos\DraftExpectation;
+use Domain\Profiles\Support\ProfileProposal;
+use Domain\Profiles\Dtos\DraftExpectation;
 use App\Sessions\Contracts\SessionRevisionRevoked;
 use App\Skills\Enums\SkillAccess;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
@@ -50,6 +50,13 @@ trait ArrangesProfiles
         $this->run(new ActivateProfilesCommand($proposal, $expectation ?? new DraftExpectation()));
 
         return $this;
+    }
+
+    public function activatedSavedProfile(ProfileProposal $proposal, string ...$versions): self
+    {
+        $expectation = DraftExpectation::fromOptions($versions);
+
+        return $this->activatedProfile($proposal, $expectation);
     }
 
     public function retireProfile(ProfileKey $key): void

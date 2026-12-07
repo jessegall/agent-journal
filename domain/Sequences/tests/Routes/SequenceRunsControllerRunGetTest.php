@@ -8,7 +8,7 @@ use Domain\Sequences\Http\Pages\Sequences\Runs\SequenceRunsPage;
 use Domain\Sequences\SequencesDomain;
 use Domain\Sequences\Tests\Fixtures\SequenceFixtureBuilder;
 use Inertia\Testing\AssertableInertia;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -39,7 +39,7 @@ final class SequenceRunsControllerRunGetTest extends GuardedRouteEntryTestCase
 
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::alongside(...DomainBoot::withRequirements(SequencesDomain::class));
+        return ProfileFixtureBoot::alongside(...DomainBoot::withRequirements(SequencesDomain::class));
     }
 
     protected function arrange(TestJournal $journal): RouteCall

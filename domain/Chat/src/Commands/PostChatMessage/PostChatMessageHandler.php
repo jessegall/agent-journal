@@ -32,7 +32,6 @@ final readonly class PostChatMessageHandler extends ChatCommandHandler
     public function handle(PostChatMessageCommand $command): Generator
     {
         $admit = $this->editors->admitPost($command->inboxId, $command->actor(), $command->editorSaveVersion);
-
         $uploadIds = [];
 
         foreach ($command->files as $file) {

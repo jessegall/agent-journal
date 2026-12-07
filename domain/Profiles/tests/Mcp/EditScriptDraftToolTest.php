@@ -10,7 +10,7 @@ use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Profiles\Mcp\Tools\EditScriptDraftTool;
 use Domain\Scripts\Data\ScriptSource;
 use Domain\Scripts\Dtos\ScriptCheck;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
 use Tests\Support\Entries\ToolCall;
@@ -21,7 +21,7 @@ final class EditScriptDraftToolTest extends McpToolEntryTestCase
 {
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::alongside();
+        return ProfileFixtureBoot::alongside();
     }
 
     protected function arrange(TestJournal $journal): ToolCall

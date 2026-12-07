@@ -13,7 +13,7 @@ use App\Profiles\Data\ProfileBase;
 use App\Profiles\Data\ProfileDriverDefaultSet;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Data\ProfileStartPolicy;
-use App\Profiles\Dtos\ProfileDefinition;
+use Domain\Profiles\Dtos\ProfileDefinition;
 use Domain\Scripts\Data\CompiledSource;
 use App\Profiles\Enums\ModelTier;
 use App\Profiles\ProfileKey;

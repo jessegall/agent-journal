@@ -7,7 +7,7 @@ namespace Tests\Fixtures\Profiles;
 use App\Drivers\DriverKey;
 use App\Profiles\Enums\ModelTier;
 use App\Profiles\PolicyOverride;
-use App\Profiles\ProfileProposal;
+use Domain\Profiles\Support\ProfileProposal;
 use App\Profiles\ProposedProfile;
 use App\Profiles\Dtos\RefusedGrant;
 use App\Profiles\Data\ProfileBase;

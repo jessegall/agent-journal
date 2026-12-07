@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Profiles\Queries;
+namespace Domain\Profiles\Queries;
 
 use App\Access\Contracts\OperationNameCatalogue;
 use App\Access\Contracts\PolicyCatalogue;
@@ -14,13 +14,13 @@ use App\Profiles\BuiltInAuthorizationCatalogue;
 use App\Profiles\Data\HostAccess;
 use App\Profiles\Data\ProfileProvenance;
 use App\Profiles\Data\ProfileStartPolicy;
-use App\Profiles\Dtos\ProfileDefinition;
+use Domain\Profiles\Dtos\ProfileDefinition;
 use App\Profiles\Enums\PolicyOriginType;
 use App\Profiles\Exceptions\ProfilePolicyRefused;
 use App\Profiles\OperationRule;
 use App\Profiles\PolicyOverride;
 use App\Profiles\ProfileKey;
-use App\Profiles\ProfileProposal;
+use Domain\Profiles\Support\ProfileProposal;
 use App\Profiles\ProposedProfile;
 use App\Profiles\RootRule;
 use App\Sessions\Data\StopCondition;

@@ -9,7 +9,7 @@ use App\Profiles\ProfileKey;
 use App\Skills\Commands\DisableSkill\DisableSkillCommand;
 use App\Skills\Enums\SkillAccess;
 use Inertia\Testing\AssertableInertia;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -50,6 +50,6 @@ final class SkillsControllerSkillGetTest extends GuardedRouteEntryTestCase
 
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::alongside(...parent::bootedDomains());
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

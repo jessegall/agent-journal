@@ -31,7 +31,7 @@ final class ProfileStateTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return \Tests\Fixtures\Profiles\BootsProfiles::alongside();
+        return \Tests\Fixtures\Profiles\ProfileFixtureBoot::alongside();
     }
 
     protected function setUp(): void

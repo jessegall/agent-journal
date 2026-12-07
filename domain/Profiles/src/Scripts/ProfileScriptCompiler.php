@@ -6,7 +6,7 @@ namespace Domain\Profiles\Scripts;
 
 use App\Access\Contracts\ReadEntitlementRegistry;
 use App\Actors\Contracts\AgentTextRenderer;
-use App\Profiles\Dtos\ProfileDefinition;
+use Domain\Profiles\Dtos\ProfileDefinition;
 use Domain\Scripts\Contracts\ScriptCompilation;
 use Domain\Scripts\Data\CompiledScript;
 use Domain\Scripts\Data\ScriptSource;

@@ -9,7 +9,7 @@ use Domain\Chat\ChatDomain;
 use Domain\Profiles\ProfilesDomain;
 use Tests\Support\DomainBoot;
 
-final readonly class BootsProfiles
+final readonly class ProfileFixtureBoot
 {
     /**
      * @param  class-string<Domain>  ...$domains

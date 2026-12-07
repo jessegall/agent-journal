@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Profiles\Resources;
+namespace Domain\Profiles\Resources;
 
 use App\Actors\ActorReference;
 use App\Actors\Concerns\IncludesActorFields;
-use App\Profiles\Enums\ProfileRunStatus;
+use Domain\Profiles\Enums\ProfileRunStatus;
 use App\Profiles\ProfileKey;
 use App\Records\Concerns\IncludesRecordMetadata;
 use App\Records\RecordMetadata;

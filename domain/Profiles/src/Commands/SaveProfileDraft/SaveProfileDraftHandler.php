@@ -7,7 +7,7 @@ namespace Domain\Profiles\Commands\SaveProfileDraft;
 use App\Actors\ActorReference;
 use App\Actors\Enums\ActorAbility;
 use App\Bus\Contracts\CommandHandler;
-use App\Profiles\Exceptions\ProfileDraftRefused;
+use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\ProfileDraft;
 use Domain\Scripts\Exceptions\ScriptEditorRefused;
 use Domain\Scripts\Models\ScriptEditorBinding;

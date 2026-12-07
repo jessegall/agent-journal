@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Profiles\Dtos;
+namespace Domain\Profiles\Dtos;
 
 use App\Profiles\Data\ProfileSettingsData;
 use App\Profiles\Data\ProfileSnapshot;

@@ -13,7 +13,7 @@ use App\Drivers\DriverKey;
 use App\Http\Responses\PageActionResponder;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
 use Tests\Support\Entries\RouteCall;
@@ -77,6 +77,6 @@ final class SubmitSignInCodeControllerSubmitCodePostTest extends GuardedRouteEnt
 
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::alongside(...parent::bootedDomains());
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\Profiles;
+namespace Domain\Profiles\Support;
 
 use App\Agents\Enums\ExecutionModeType;
 use App\Profiles\Data\ProfileBase;
 use App\Profiles\Dtos\ProfileConfiguration;
-use App\Profiles\Dtos\ProfileSettingsAmendment;
+use Domain\Profiles\Dtos\ProfileSettingsAmendment;
 use App\Profiles\Dtos\ProposedPolicyOverride;
 use App\Profiles\Dtos\ProposedProfileFieldSet;
 use App\Profiles\Dtos\ProposedRefusedGrant;
@@ -18,6 +18,10 @@ use Spatie\LaravelData\Exceptions\CannotCastEnum;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
 use TypeError;
 use ValueError;
+use App\Profiles\BuiltInProfileCatalogue;
+use App\Profiles\PolicyOverride;
+use App\Profiles\ProfileKey;
+use App\Profiles\ProposedProfile;
 
 /**
  * The validated, typed form of a proposed profile configuration such as config/journal.php (profiles): its revision, the

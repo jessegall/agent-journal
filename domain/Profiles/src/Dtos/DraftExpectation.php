@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Profiles\Dtos;
+namespace Domain\Profiles\Dtos;
 
-use App\Profiles\Exceptions\ProfileDraftRefused;
+use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\ProfileKey;
 use PhpOption\Option;
 use Spatie\LaravelData\Dto;

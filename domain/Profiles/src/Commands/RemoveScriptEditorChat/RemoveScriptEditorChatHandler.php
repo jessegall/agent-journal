@@ -7,7 +7,7 @@ namespace Domain\Profiles\Commands\RemoveScriptEditorChat;
 use App\Agents\Commands\RetireAgent\RetireAgentCommand;
 use App\Bus\Attributes\Atomic;
 use App\Inboxes\Commands\RemoveInboxMembers\RemoveInboxMembersCommand;
-use App\Profiles\Exceptions\ProfileDraftRefused;
+use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\Profile;
 use Domain\Scripts\Models\ScriptEditorBinding;
 use Domain\Profiles\Resolvers\ProfileResolver;
@@ -69,7 +69,6 @@ final readonly class RemoveScriptEditorChatHandler implements CommandHandler
         $owner = $command->actor();
 
         $binding = $this->boundEditorAt($command);
-
         $editor = $binding->owningActor();
 
         yield new RetireAgentCommand($editor->id);

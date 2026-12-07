@@ -13,7 +13,7 @@ use Domain\Profiles\Events\ProfileRetired;
 use Domain\Profiles\Events\ProfileRevisionRevoked;
 use App\Accounts\Events\SignInAttemptChanged;
 use App\Drivers\DriverKey;
-use App\Profiles\Enums\ProfileRunStatus;
+use Domain\Profiles\Enums\ProfileRunStatus;
 use Domain\Profiles\Events\ProfileActivated;
 use Domain\Profiles\Events\ProfileDraftChanged;
 use Domain\Profiles\Events\ProfileRevisionUsed;

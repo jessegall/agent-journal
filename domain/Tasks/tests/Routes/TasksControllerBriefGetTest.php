@@ -6,7 +6,7 @@ namespace Domain\Tasks\Tests\Routes;
 
 use Domain\Tasks\TasksDomain;
 use Domain\Tasks\Tests\Fixtures\TaskFixtureBuilder;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -34,7 +34,7 @@ final class TasksControllerBriefGetTest extends GuardedRouteEntryTestCase
 
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::alongside(...DomainBoot::withRequirements(TasksDomain::class));
+        return ProfileFixtureBoot::alongside(...DomainBoot::withRequirements(TasksDomain::class));
     }
 
     protected function arrange(TestJournal $journal): RouteCall

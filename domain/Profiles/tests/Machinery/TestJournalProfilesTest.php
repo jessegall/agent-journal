@@ -11,7 +11,7 @@ use App\Settings\CoreSettingCatalogue;
 use App\Settings\Exceptions\SettingsDocumentInvalid;
 use App\Settings\Setting\SettingRegistry;
 use Domain\Scripts\Data\ScriptSource;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Fixtures\Profiles\TestProposal;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsMachinery;
@@ -82,6 +82,6 @@ final class TestJournalProfilesTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::alongside(...parent::bootedDomains());
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

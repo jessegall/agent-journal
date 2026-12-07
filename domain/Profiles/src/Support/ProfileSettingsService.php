@@ -12,7 +12,7 @@ use App\Profiles\Data\ProfileSettingsData;
 use App\Profiles\Data\ProfileSettingsEditorData;
 use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\Enums\ModelTier;
-use App\Profiles\Exceptions\ProfileDraftRefused;
+use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\Profile;
 use App\Profiles\Resources\ProfileDraftResource;
 use App\Profiles\Resources\ProfileResource;

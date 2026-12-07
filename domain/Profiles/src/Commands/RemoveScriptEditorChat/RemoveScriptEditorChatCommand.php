@@ -9,7 +9,7 @@ use App\Bus\Attributes\Authorize;
 use App\Bus\Attributes\RetainedActorRequestKey;
 use Domain\Profiles\Policies\ProfilePolicy;
 use App\Profiles\ProfileKey;
-use App\Profiles\ProfileCommand;
+use Domain\Profiles\ProfileCommand;
 
 /**
  * @extends ProfileCommand<null>

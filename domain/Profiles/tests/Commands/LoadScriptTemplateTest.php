@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use App\Profiles\Exceptions\ProfileDraftRefused;
+use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\ProfileKey;
 use Domain\Profiles\Commands\LoadScriptTemplate\LoadScriptTemplateCommand;
 use Domain\Profiles\Resolvers\ProfileDraftResolver;
@@ -13,7 +13,7 @@ use Domain\Scripts\Dtos\ScriptTemplateLoad;
 use Domain\Scripts\Enums\TemplateInsertion;
 use Domain\Scripts\Exceptions\ScriptInputRefused;
 use Domain\Scripts\Tests\Commands\ScriptTemplateTestCase;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsCommand;
 
 #[TestsCommand(LoadScriptTemplateCommand::class)]
@@ -21,7 +21,7 @@ final class LoadScriptTemplateTest extends ScriptTemplateTestCase
 {
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::alongside();
+        return ProfileFixtureBoot::alongside();
     }
 
     public function test_replacing_and_appending_copy_the_source_and_keep_the_saved_revision(): void

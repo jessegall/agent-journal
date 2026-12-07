@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Profiles\Commands\ApplyProfileProposal;
 
 use Domain\Profiles\Data\ProfileActivation;
-use App\Profiles\Dtos\DraftExpectation;
-use App\Profiles\ProfileCommand;
-use App\Profiles\ProfileProposal;
+use Domain\Profiles\Dtos\DraftExpectation;
+use Domain\Profiles\ProfileCommand;
+use Domain\Profiles\Support\ProfileProposal;
 
 /**
  * Makes each profile of a checked proposal its next revision, with the actor of the action as its author; only an

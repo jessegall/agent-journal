@@ -6,7 +6,7 @@ namespace Tests\Routes\Processes;
 
 use App\Http\Pages\ShellRequest\ShellRequestPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -52,6 +52,6 @@ final class ShellRequestsControllerShellRequestGetTest extends GuardedRouteEntry
 
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::alongside(...parent::bootedDomains());
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

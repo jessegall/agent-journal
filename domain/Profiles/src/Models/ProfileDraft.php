@@ -8,7 +8,7 @@ use App\Mcp\Concerns\Linkable;
 use App\Profiles\Data\ProfileSettingsData;
 use Domain\Profiles\Dtos\DraftReplacement;
 use Domain\Profiles\Events\ProfileDraftChanged;
-use App\Profiles\Exceptions\ProfileDraftRefused;
+use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use Domain\Profiles\Models\Concerns\Api\ProfileDraftRelationApi;
 use App\Profiles\ProfileKey;
 use App\Profiles\Resources\ProfileDraftResource;
@@ -334,7 +334,7 @@ final class ProfileDraft extends JournalModel implements RootModel
     private function editsSince(DraftReplacement $change): array
     {
         $found = $this->editsAfter($change->version, self::EDIT_LIMIT);
-        $versions = $found->map(fn (ProfileDraftEdit $edit) => $edit->version)->all();
+        $versions = [...$found->map(fn (ProfileDraftEdit $edit) => $edit->version)];
 
         $this->assertEditsConsecutive($versions, $change->version);
 

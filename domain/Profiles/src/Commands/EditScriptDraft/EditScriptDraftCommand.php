@@ -10,7 +10,7 @@ use App\Bus\Attributes\RetainedActorRequestKey;
 use Domain\Profiles\Data\ProfileDraftData;
 use Domain\Profiles\Dtos\DraftReplacement;
 use Domain\Profiles\Policies\ProfilePolicy;
-use App\Profiles\ProfileCommand;
+use Domain\Profiles\ProfileCommand;
 use App\Profiles\ProfileKey;
 
 /**

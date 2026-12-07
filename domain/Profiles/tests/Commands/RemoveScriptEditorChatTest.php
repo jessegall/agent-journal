@@ -9,7 +9,7 @@ use App\Resolvers\Inboxes\InboxResolver;
 use Domain\Profiles\Commands\RemoveScriptEditorChat\RemoveScriptEditorChatCommand;
 use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
 use Domain\Scripts\Models\ScriptEditorBinding;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\TestCase;
@@ -23,7 +23,7 @@ final class RemoveScriptEditorChatTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::withChat();
+        return ProfileFixtureBoot::withChat();
     }
 
     public function test_removing_a_dock_entry_detaches_the_editor(): void

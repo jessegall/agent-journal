@@ -13,8 +13,8 @@ use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use Domain\Profiles\Commands\InstallBuiltInProfiles\InstallBuiltInProfilesCommand;
 use Domain\Profiles\Data\ActivatedProfile;
 use Domain\Profiles\Data\ProfileActivation;
-use App\Profiles\Dtos\DraftExpectation;
-use App\Profiles\ProfileProposal;
+use Domain\Profiles\Dtos\DraftExpectation;
+use Domain\Profiles\Support\ProfileProposal;
 use Illuminate\Console\Command;
 use Illuminate\Container\Attributes\Config;
 

@@ -7,7 +7,7 @@ namespace Tests\Routes\Settings;
 use App\Http\Models\RequestLogEntry;
 use App\Http\Requests\Log\RequestMask;
 use Inertia\Testing\AssertableInertia;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
@@ -50,6 +50,6 @@ final class RequestLogEntryPageControllerRequestEntryGetTest extends GuardedRout
 
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::alongside(...parent::bootedDomains());
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

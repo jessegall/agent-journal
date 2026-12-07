@@ -51,6 +51,7 @@ final readonly class TakeTaskHandler extends TaskCommandHandler
         $task = $this->task->resolve();
 
         $actor = $command->actor();
+
         $taker = AssigneeIdentity::ofActorReference($actor);
         $assignment = $this->taken($task, $taker);
 

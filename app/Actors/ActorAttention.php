@@ -45,6 +45,11 @@ final readonly class ActorAttention implements ActorAttentionContract
 
         $session = $resumable->get();
 
+        return $this->sendToSession($session, $origin, $actor);
+    }
+
+    private function sendToSession(AgentSession $session, AttentionOrigin $origin, ActorReference $actor): AttentionOutcome
+    {
         $prompt = $this->promptFor($session, $origin);
         $key = $origin->keyFor($actor);
 
@@ -56,7 +61,7 @@ final readonly class ActorAttention implements ActorAttentionContract
             TurnDispatch::create($request);
         }
 
-        return AttentionOutcome::accepted($origin->keyFor($actor), 0);
+        return AttentionOutcome::accepted($key, 0);
     }
 
     private function promptFor(AgentSession $session, AttentionOrigin $origin): string

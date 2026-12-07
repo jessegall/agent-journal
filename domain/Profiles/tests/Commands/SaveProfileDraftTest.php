@@ -6,10 +6,10 @@ namespace Domain\Profiles\Tests\Commands;
 
 use App\Bus\Contracts\CommandBus;
 use App\Bus\Exceptions\CommandAdmissionRefused;
-use App\Profiles\Dtos\DraftExpectation;
-use App\Profiles\Exceptions\ProfileDraftRefused;
+use Domain\Profiles\Dtos\DraftExpectation;
+use Domain\Profiles\Exceptions\ProfileDraftRefused;
 use App\Profiles\ProfileKey;
-use App\Profiles\ProfileProposal;
+use Domain\Profiles\Support\ProfileProposal;
 use Domain\Profiles\Commands\ActivateProfiles\ActivateProfilesCommand;
 use Domain\Profiles\Commands\SaveProfileDraft\SaveProfileDraftCommand;
 use Domain\Profiles\Commands\StartScriptEditorChat\StartScriptEditorChatCommand;
@@ -23,7 +23,7 @@ use Domain\Scripts\Exceptions\InvalidScript;
 use Domain\Scripts\Exceptions\ScriptEditorRefused;
 use Domain\Scripts\Exceptions\ScriptInputRefused;
 use Domain\Scripts\Resolvers\ScriptEditorBindingResolver;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestId;
@@ -54,7 +54,7 @@ final class SaveProfileDraftTest extends TestCase
      */
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::withChat();
+        return ProfileFixtureBoot::withChat();
     }
 
     public function test_numbered_saves_keep_one_revision_counter_and_refuse_invalid_source(): void

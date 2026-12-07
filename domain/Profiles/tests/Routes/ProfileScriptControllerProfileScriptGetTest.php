@@ -6,7 +6,7 @@ namespace Domain\Profiles\Tests\Routes;
 
 use Domain\Profiles\Http\Pages\Profiles\Script\ProfileScriptPage;
 use Inertia\Testing\AssertableInertia;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsRoute;
 use Tests\Support\Entries\Caller;
 use Tests\Support\Entries\GuardedRouteEntryTestCase;
@@ -21,7 +21,7 @@ final class ProfileScriptControllerProfileScriptGetTest extends GuardedRouteEntr
 {
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::alongside();
+        return ProfileFixtureBoot::alongside();
     }
 
     public function test_the_script_result_uses_the_profile_in_the_route(): void

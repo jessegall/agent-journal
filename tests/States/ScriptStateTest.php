@@ -9,7 +9,6 @@ use App\Drivers\Hooks\Enums\RewriteSupport;
 use App\Messages\Commands\ReadMessage\ReadMessageCommand;
 use App\Messages\Models\Message;
 use App\Profiles\Data\ProfileBase;
-use App\Profiles\Dtos\DraftExpectation;
 use App\Profiles\ProfileKey;
 use App\States\ScriptState;
 use App\States\StartPayloads\SessionStart;
@@ -33,7 +32,7 @@ final class ScriptStateTest extends TestCase
 
     protected static function bootedDomains(): array
     {
-        return \Tests\Fixtures\Profiles\BootsProfiles::alongside();
+        return \Tests\Fixtures\Profiles\ProfileFixtureBoot::alongside();
     }
 
     public function test_a_hook_and_a_fact_dispatch_commands_as_the_session_agent(): void
@@ -56,7 +55,7 @@ final class ScriptStateTest extends TestCase
 
         $proposal = TestProposal::of(TestProposal::profile('scripted-writer', ProfileBase::agent()));
         $this->journal->actAs('Owner')->savedProfileScript($profile, $source);
-        $this->journal->activatedProfile($proposal, DraftExpectation::fromOptions(['scripted-writer=1']));
+        $this->journal->activatedSavedProfile($proposal, 'scripted-writer=1');
         $this->journal->startSession('Writer', 'Writer');
         $start = $this->journal->testStartCalled('Writer');
         $session = $this->journal->sessionCalled('Writer');

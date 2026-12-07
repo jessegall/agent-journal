@@ -8,7 +8,7 @@ use Domain\Profiles\Commands\RunScriptTest\RunScriptTestCommand;
 use Domain\Profiles\Mcp\Tools\RunScriptTestTool;
 use Domain\Scripts\Data\ScriptTestRunReceipt;
 use Illuminate\Support\Str;
-use Tests\Fixtures\Profiles\BootsProfiles;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\Entries\Attributes\TestsMcpTool;
 use Tests\Support\Entries\McpToolEntryTestCase;
 use Tests\Support\Entries\ToolCall;
@@ -19,7 +19,7 @@ final class RunScriptTestToolTest extends McpToolEntryTestCase
 {
     protected static function bootedDomains(): array
     {
-        return BootsProfiles::alongside();
+        return ProfileFixtureBoot::alongside();
     }
 
     protected function arrange(TestJournal $journal): ToolCall

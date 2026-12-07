@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Profiles\Exceptions;
+namespace Domain\Profiles\Exceptions;
 
 use App\Bus\Contracts\CommandRefusal;
 use App\Profiles\ProfileKey;
