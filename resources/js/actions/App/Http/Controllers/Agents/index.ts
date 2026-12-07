@@ -6,7 +6,7 @@ import StopAgentController from './StopAgentController'
 import ChangeAgentModelController from './ChangeAgentModelController'
 import ChangeAgentEffortController from './ChangeAgentEffortController'
 import SwitchAgentController from './SwitchAgentController'
-import ChooseNextStartController from './ChooseNextStartController'
+import ChooseNextSessionOptionsController from './ChooseNextSessionOptionsController'
 import ReleaseStopHoldController from './ReleaseStopHoldController'
 
 const Agents = {
@@ -18,7 +18,7 @@ const Agents = {
     ChangeAgentModelController: Object.assign(ChangeAgentModelController, ChangeAgentModelController),
     ChangeAgentEffortController: Object.assign(ChangeAgentEffortController, ChangeAgentEffortController),
     SwitchAgentController: Object.assign(SwitchAgentController, SwitchAgentController),
-    ChooseNextStartController: Object.assign(ChooseNextStartController, ChooseNextStartController),
+    ChooseNextSessionOptionsController: Object.assign(ChooseNextSessionOptionsController, ChooseNextSessionOptionsController),
     ReleaseStopHoldController: Object.assign(ReleaseStopHoldController, ReleaseStopHoldController),
 }
 

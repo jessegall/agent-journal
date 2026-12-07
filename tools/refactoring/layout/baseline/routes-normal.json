@@ -4154,7 +4154,7 @@
         ],
         "uri": "chat/messages/react",
         "name": "chat.react",
-        "action": "Domain\\Chat\\Http\\Controllers\\ReactController",
+        "action": "Domain\\Chat\\Http\\Controllers\\ReactToMessageController",
         "middleware": [
             "web",
             "auth",

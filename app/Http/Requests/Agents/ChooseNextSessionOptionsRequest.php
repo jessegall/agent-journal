@@ -13,7 +13,7 @@ use Illuminate\Container\Attributes\Scoped;
  * @extends DataFormRequest<NextStartChoice>
  */
 #[Scoped]
-final class ChooseNextStartRequest extends DataFormRequest
+final class ChooseNextSessionOptionsRequest extends DataFormRequest
 {
     public function command(): ChooseNextSessionOptionsCommand
     {

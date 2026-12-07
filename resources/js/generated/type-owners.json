@@ -3780,9 +3780,9 @@
         "module": "generated/types/chat/index.ts"
     },
     {
-        "class": "Domain\\Chat\\Data\\ReactInput",
+        "class": "Domain\\Chat\\Data\\ReactToMessageInput",
         "owner": "chat",
-        "symbol": "ReactInput",
+        "symbol": "ReactToMessageInput",
         "module": "generated/types/chat/index.ts"
     },
     {

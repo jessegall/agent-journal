@@ -399,7 +399,7 @@ readonly target: string,
 readonly answer: string | null,
 readonly canAnswer: boolean,
 };
-export type ReactInput = {
+export type ReactToMessageInput = {
 readonly inboxId: string,
 readonly messageId: string,
 readonly emoji: string,

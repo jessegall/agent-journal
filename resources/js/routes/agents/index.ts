@@ -878,8 +878,8 @@ switchMethodForm.post = (args: { agent: string | number } | [agent: string | num
 switchMethod.form = switchMethodForm
 
 /**
-* @see \App\Http\Controllers\Agents\ChooseNextStartController::__invoke
-* @see Http/Controllers/Agents/ChooseNextStartController.php:17
+* @see \App\Http\Controllers\Agents\ChooseNextSessionOptionsController::__invoke
+* @see Http/Controllers/Agents/ChooseNextSessionOptionsController.php:17
 * @route '/agents/{agent}/next-start'
 */
 export const nextStart = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -893,8 +893,8 @@ nextStart.definition = {
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \App\Http\Controllers\Agents\ChooseNextStartController::__invoke
-* @see Http/Controllers/Agents/ChooseNextStartController.php:17
+* @see \App\Http\Controllers\Agents\ChooseNextSessionOptionsController::__invoke
+* @see Http/Controllers/Agents/ChooseNextSessionOptionsController.php:17
 * @route '/agents/{agent}/next-start'
 */
 nextStart.url = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -920,8 +920,8 @@ nextStart.url = (args: { agent: string | number } | [agent: string | number ] | 
 }
 
 /**
-* @see \App\Http\Controllers\Agents\ChooseNextStartController::__invoke
-* @see Http/Controllers/Agents/ChooseNextStartController.php:17
+* @see \App\Http\Controllers\Agents\ChooseNextSessionOptionsController::__invoke
+* @see Http/Controllers/Agents/ChooseNextSessionOptionsController.php:17
 * @route '/agents/{agent}/next-start'
 */
 nextStart.post = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -930,8 +930,8 @@ nextStart.post = (args: { agent: string | number } | [agent: string | number ] |
 })
 
 /**
-* @see \App\Http\Controllers\Agents\ChooseNextStartController::__invoke
-* @see Http/Controllers/Agents/ChooseNextStartController.php:17
+* @see \App\Http\Controllers\Agents\ChooseNextSessionOptionsController::__invoke
+* @see Http/Controllers/Agents/ChooseNextSessionOptionsController.php:17
 * @route '/agents/{agent}/next-start'
 */
 const nextStartForm = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -940,8 +940,8 @@ const nextStartForm = (args: { agent: string | number } | [agent: string | numbe
 })
 
 /**
-* @see \App\Http\Controllers\Agents\ChooseNextStartController::__invoke
-* @see Http/Controllers/Agents/ChooseNextStartController.php:17
+* @see \App\Http\Controllers\Agents\ChooseNextSessionOptionsController::__invoke
+* @see Http/Controllers/Agents/ChooseNextSessionOptionsController.php:17
 * @route '/agents/{agent}/next-start'
 */
 nextStartForm.post = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

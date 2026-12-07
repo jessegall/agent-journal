@@ -700,8 +700,8 @@ readForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
 read.form = readForm
 
 /**
-* @see \Domain\Chat\Http\Controllers\ReactController::__invoke
-* @see domain/Chat/src/Http/Controllers/ReactController.php:20
+* @see \Domain\Chat\Http\Controllers\ReactToMessageController::__invoke
+* @see domain/Chat/src/Http/Controllers/ReactToMessageController.php:20
 * @route '/chat/messages/react'
 */
 export const react = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -715,8 +715,8 @@ react.definition = {
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \Domain\Chat\Http\Controllers\ReactController::__invoke
-* @see domain/Chat/src/Http/Controllers/ReactController.php:20
+* @see \Domain\Chat\Http\Controllers\ReactToMessageController::__invoke
+* @see domain/Chat/src/Http/Controllers/ReactToMessageController.php:20
 * @route '/chat/messages/react'
 */
 react.url = (options?: RouteQueryOptions) => {
@@ -724,8 +724,8 @@ react.url = (options?: RouteQueryOptions) => {
 }
 
 /**
-* @see \Domain\Chat\Http\Controllers\ReactController::__invoke
-* @see domain/Chat/src/Http/Controllers/ReactController.php:20
+* @see \Domain\Chat\Http\Controllers\ReactToMessageController::__invoke
+* @see domain/Chat/src/Http/Controllers/ReactToMessageController.php:20
 * @route '/chat/messages/react'
 */
 react.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -734,8 +734,8 @@ react.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 })
 
 /**
-* @see \Domain\Chat\Http\Controllers\ReactController::__invoke
-* @see domain/Chat/src/Http/Controllers/ReactController.php:20
+* @see \Domain\Chat\Http\Controllers\ReactToMessageController::__invoke
+* @see domain/Chat/src/Http/Controllers/ReactToMessageController.php:20
 * @route '/chat/messages/react'
 */
 const reactForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -744,8 +744,8 @@ const reactForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 })
 
 /**
-* @see \Domain\Chat\Http\Controllers\ReactController::__invoke
-* @see domain/Chat/src/Http/Controllers/ReactController.php:20
+* @see \Domain\Chat\Http\Controllers\ReactToMessageController::__invoke
+* @see domain/Chat/src/Http/Controllers/ReactToMessageController.php:20
 * @route '/chat/messages/react'
 */
 reactForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

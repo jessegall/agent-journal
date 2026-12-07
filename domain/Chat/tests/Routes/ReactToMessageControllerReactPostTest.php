@@ -21,7 +21,7 @@ use Tests\Support\Seeding\TestJournal;
  * The owner reacts to an agent's message in their chat, with the payload the page records.
  */
 #[TestsRoute('POST', 'chat.react')]
-final class ReactControllerReactPostTest extends GuardedRouteEntryTestCase
+final class ReactToMessageControllerReactPostTest extends GuardedRouteEntryTestCase
 {
     protected static function bootedDomains(): array
     {

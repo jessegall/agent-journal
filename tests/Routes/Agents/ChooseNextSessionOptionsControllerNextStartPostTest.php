@@ -14,7 +14,7 @@ use Tests\Support\Entries\RouteCall;
 use Tests\Support\Seeding\TestJournal;
 
 #[TestsRoute('POST', 'agents.next-start')]
-final class ChooseNextStartControllerNextStartPostTest extends GuardedRouteEntryTestCase
+final class ChooseNextSessionOptionsControllerNextStartPostTest extends GuardedRouteEntryTestCase
 {
     protected function arrange(TestJournal $journal): RouteCall
     {

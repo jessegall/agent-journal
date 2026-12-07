@@ -18,7 +18,7 @@ use Domain\Chat\Http\Controllers\Membership\RemoveChatController;
 use Domain\Chat\Http\Controllers\Membership\RemoveParticipantController;
 use Domain\Chat\Http\Controllers\Membership\StartPairChatController;
 use Domain\Chat\Http\Controllers\Membership\TransferChatController;
-use Domain\Chat\Http\Controllers\ReactController;
+use Domain\Chat\Http\Controllers\ReactToMessageController;
 use Domain\Chat\Http\Controllers\ReadShownController;
 use Domain\Chat\Http\Controllers\RemoveScriptEditorChatController;
 use Domain\Chat\Http\Controllers\RenameChatController;
@@ -69,7 +69,7 @@ Route::middleware(['web', 'auth', 'journal.user', 'journal.domain:Chat'])->group
     Route::post('chat/messages/read', ReadShownController::class)
         ->name('chat.read');
 
-    Route::post('chat/messages/react', ReactController::class)
+    Route::post('chat/messages/react', ReactToMessageController::class)
         ->name('chat.react');
 
     Route::post('chat/agents/dispatch', SetAgentDispatchController::class)
