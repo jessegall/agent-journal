@@ -6,13 +6,12 @@ namespace App\Agents\Inputs;
 
 use App\Access\Dtos\AccessOperationDeclaration;
 use App\Agents\Contracts\HookInput;
-use App\Agents\Contracts\RunningToolTracker;
 use App\Agents\Dtos\ToolLine;
+use App\Agents\Models\Agent;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
-use App\States\Data\StackTarget;
 use App\States\Decisions\Contracts\ReplyPiece;
 use App\States\Decisions\StateReplyDecision;
 use App\States\Inputs\Contracts\HookHandler;
@@ -73,12 +72,12 @@ final readonly class ToolRequested implements HookInput
         return None::create();
     }
 
-    public function recordTool(RunningToolTracker $tools, StackTarget $target, StateReplyDecision $decision): void
+    public function recordTool(Agent $agent, StateReplyDecision $decision): void
     {
         if ($decision->replyType() === ReplyType::Deny) {
             return;
         }
 
-        $tools->started($target, ToolLine::operation($this->operation));
+        $agent->startTool(ToolLine::operation($this->operation));
     }
 }

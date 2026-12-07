@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Bus\Enums\CommandEntry;
-use App\Bus\Contracts\JournalCommandDispatcher;
-use App\Agents\Commands\WatchUnwatchedTurns\WatchUnwatchedTurnsCommand;
 use App\Access\Contracts\AgentAuthority as AgentAuthorityContract;
 use App\Access\Contracts\AuthorizerProviderRegistry;
 use App\Access\Contracts\PolicyCatalogue;
@@ -31,17 +28,18 @@ use App\Agents\AgentContext;
 use App\Agents\AgentSessionCounter;
 use App\Agents\AgentStopService;
 use App\Agents\AgentVisibility;
-use App\Agents\Contracts\RunningToolTracker as RunningToolsContract;
+use App\Agents\Commands\WatchUnwatchedTurns\WatchUnwatchedTurnsCommand;
 use App\Agents\Enums\AccessType;
 use App\Agents\Models\Agent;
 use App\Agents\Policies\ActivityPolicy;
 use App\Agents\Policies\AgentPolicy;
 use App\Agents\Repositories\AgentRepository;
 use App\Agents\RequestSession;
-use App\Agents\RunningToolTracker;
 use App\Agents\TurnStartService;
 use App\Assignments\AssigneeDefinition;
 use App\Assignments\Contracts\AssignmentRegistration;
+use App\Bus\Contracts\JournalCommandDispatcher;
+use App\Bus\Enums\CommandEntry;
 use App\Bus\Routines\Jobs\RoutineTicker;
 use App\Bus\Routines\RoutineQueue;
 use App\Bus\Routines\RoutineRegistry;
@@ -184,7 +182,6 @@ final class AgentsServiceProvider extends ServiceProvider
         $this->app->bind(ActivityLogContract::class, ActivityLog::class);
         $this->app->bind(ReadGrantContract::class, ReadGrant::class);
         $this->app->bind(AgentRepositoryContract::class, AgentRepository::class);
-        $this->app->bind(RunningToolsContract::class, RunningToolTracker::class);
     }
 
     private function bindSessionContext(): void

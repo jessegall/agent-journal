@@ -6,7 +6,6 @@ namespace App\Drivers\Hooks\CallStages;
 
 use App\Actors\ActorReference;
 use App\Actors\AttentionOrigin;
-use App\Agents\Contracts\RunningToolTracker;
 use App\Agents\Models\AgentStackRecord;
 use App\States\AgentStack;
 use App\States\HookReply;
@@ -52,9 +51,9 @@ final readonly class WalkedCall
     /**
      * Records the tool call this hook starts or finishes, with the decision its answer shows the agent.
      */
-    public function recordTool(RunningToolTracker $tools): void
+    public function recordTool(): void
     {
-        $this->call->recordTool($tools, $this->reply->shownDecision());
+        $this->call->recordTool($this->reply->shownDecision());
     }
 
     public function repliedBy(HookReply $reply): self

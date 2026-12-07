@@ -66,10 +66,10 @@ final readonly class DeclaredCommandReader
      */
     public static function ofTool(string $tool): array
     {
-        $ownCommands = self::commandsOf(Reflector::of($tool)->attributes(DispatchesCommand::class));
+        $toolCommands = self::commandsOf(Reflector::of($tool)->attributes(DispatchesCommand::class));
         $callCommands = self::commandsOf(Reflector::of(McpCall::class)->attributes(DispatchesCommand::class));
 
-        return [...$ownCommands, ...$callCommands];
+        return [...$toolCommands, ...$callCommands];
     }
 
     /**

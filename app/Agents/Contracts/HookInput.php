@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Agents\Contracts;
 
+use App\Agents\Models\Agent;
 use App\Bus\Contracts\Command;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Drivers\Hooks\Enums\ReplyType;
 use App\States\AgentState;
 use App\States\Contracts\Events\Event;
-use App\States\Data\StackTarget;
 use App\States\Decisions\Contracts\ReplyPiece;
 use App\States\Decisions\StateReplyDecision;
 use App\States\Inputs\Contracts\HookHandler;
@@ -60,5 +60,5 @@ interface HookInput
     /**
      * Records an admitted tool call starting or finishing. A new turn or context clears the running call.
      */
-    public function recordTool(RunningToolTracker $tools, StackTarget $target, StateReplyDecision $decision): void;
+    public function recordTool(Agent $agent, StateReplyDecision $decision): void;
 }

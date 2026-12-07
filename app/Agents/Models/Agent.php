@@ -10,6 +10,7 @@ use App\Actors\Contracts\RecipientActor;
 use App\Agents\Concerns\HasProjectColumn;
 use App\Agents\Data\AgentProjectChoiceData;
 use App\Agents\Data\AgentProjectSetData;
+use App\Agents\Dtos\ToolLine;
 use App\Agents\Enums\DispatchSetting;
 use App\Agents\Events\AgentDeleted;
 use App\Agents\Events\AgentDispatchChanged;
@@ -62,6 +63,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Override;
 use PhpOption\None;
+use PhpOption\Option;
 
 /**
  * @property string $id
@@ -332,14 +334,6 @@ final class Agent extends JournalModel implements
     }
 
     /**
-     * The agent's name followed by its id, as refusals name it.
-     */
-    public function nameWithId(): string
-    {
-        return "{$this->name} ({$this->id})";
-    }
-
-    /**
      * The mode the agent works in this project in, from its loaded project rows; none when it does not work there.
      */
     public function modeIn(string $projectId): WorkspaceMode|null
@@ -358,6 +352,16 @@ final class Agent extends JournalModel implements
     }
 
     // ----------[ Accessors ]----------
+
+    /**
+     * The agent's name followed by its id, as refusals name it.
+     *
+     * @return Attribute<non-falsy-string, never>
+     */
+    protected function nameWithId(): Attribute
+    {
+        return Accessor::get(fn () => "{$this->name} ({$this->id})");
+    }
 
     /**
      * The agent's newest tool calls, as many as its log keeps.
@@ -501,6 +505,38 @@ final class Agent extends JournalModel implements
     public function runningSessions(): HasMany
     {
         return $this->hasMany(AgentSession::class)->running();
+    }
+
+    /**
+     * The agent's hooks let a tool call run, named by the line.
+     */
+    public function startTool(ToolLine $line): void
+    {
+        $found = Option::fromValue($this->runningTool);
+
+        if ($found->isEmpty()) {
+            $this->createAgentRunningTool($line);
+
+            return;
+        }
+
+        $found->get()->start($line);
+    }
+
+    /**
+     * The agent's running tool call finished; its line stays a while.
+     */
+    public function finishTool(): void
+    {
+        $this->runningTool?->finish();
+    }
+
+    /**
+     * A new turn or context of the agent began, so no tool call is named.
+     */
+    public function clearTool(): void
+    {
+        $this->runningTool?->clear();
     }
 
     // ----------[ Asserts ]----------

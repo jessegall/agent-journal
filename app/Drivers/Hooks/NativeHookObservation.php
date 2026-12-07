@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace App\Drivers\Hooks;
 
 use App\Agents\Contracts\HookInput;
-use App\Agents\Contracts\RunningToolTracker;
+use App\Agents\Models\Agent;
 use App\Drivers\Hooks\Contracts\HookResponder;
 use App\Drivers\Hooks\Dtos\HookPayload;
 use App\Drivers\Hooks\Enums\ContextStartType;
 use App\Drivers\Hooks\Enums\ReplyType;
-use App\States\Data\StackTarget;
 use App\States\Decisions\StateReplyDecision;
 use App\States\Inputs\Contracts\HookHandler;
 use App\Support\Inputs\Data\HookIdentity;
@@ -93,5 +92,5 @@ final readonly class NativeHookObservation implements HookInput, HookResponder
         return None::create();
     }
 
-    public function recordTool(RunningToolTracker $tools, StackTarget $target, StateReplyDecision $decision): void {}
+    public function recordTool(Agent $agent, StateReplyDecision $decision): void {}
 }

@@ -55,6 +55,6 @@ final readonly class ReleaseStopHoldHandler implements CommandHandler
 
     private function refuseNotRunning(): never
     {
-        throw StartRefused::notRunning($this->agent->resolve()->nameWithId());
+        throw StartRefused::notRunning($this->agent->resolve()->name_with_id);
     }
 }

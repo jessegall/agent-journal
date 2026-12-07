@@ -77,7 +77,7 @@ final readonly class RequestProjectRemovalHandler implements CommandHandler
 
         if ($blocking !== []) {
             $agents = AgentResolver::collection(...$blocking)->resolve()->sortBy('id');
-            $names = array_values($agents->map(static fn (Agent $agent): string => $agent->nameWithId())->all());
+            $names = array_values($agents->map(static fn (Agent $agent): string => $agent->name_with_id)->all());
 
             throw ProjectInUse::forAgents($request->projectId, $names);
         }
