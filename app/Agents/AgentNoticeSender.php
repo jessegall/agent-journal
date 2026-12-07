@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Agents;
 
 use App\Agents\Contracts\AgentNoticeSender as AgentNoticesContract;
-use App\Resolvers\Agents\AgentSessionResolver;
+use App\Agents\Models\Agent;
+use App\Agents\Models\AgentSession;
+use App\Resolvers\Agents\AgentResolver;
 use App\Sessions\Events\TurnWorkArrived;
-use App\Support\Resolver\Attributes\Resolver;
 use Illuminate\Contracts\Events\Dispatcher;
+use PhpOption\Option;
 
 /**
  * Hands a journal notice to the agent as a run of its live session, so the agent reads it at once; an agent with no
@@ -18,20 +20,13 @@ final readonly class AgentNoticeSender implements AgentNoticesContract
 {
     public function __construct(
 
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private AgentSessionResolver $session,
-
-        // ----------[ Dependencies ]----------
-
         private Dispatcher $events,
 
     ) {}
 
     public function notify(string $agentId, string $text, string $key): bool
     {
-        $found = $this->session->liveFor($agentId)->optional()->resolve();
+        $found = AgentResolver::option($agentId)->resolve()->flatMap(self::liveSessionOf(...));
 
         if ($found->isEmpty()) {
             return false;
@@ -42,5 +37,13 @@ final readonly class AgentNoticeSender implements AgentNoticesContract
         $this->events->dispatch(new TurnWorkArrived($agentId, $session->id, "notice:{$key}", $text));
 
         return true;
+    }
+
+    /**
+     * @return Option<AgentSession>
+     */
+    private static function liveSessionOf(Agent $agent): Option
+    {
+        return Option::fromValue($agent->liveSession);
     }
 }

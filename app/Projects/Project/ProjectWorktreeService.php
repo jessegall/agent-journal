@@ -10,7 +10,6 @@ use App\Projects\Exceptions\ProjectFolderRefused;
 use App\Projects\Jobs\RemoveProjectCheckout;
 use App\Projects\Models\ProjectFolder;
 use App\Projects\Models\ProjectWorktree;
-use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Projects\ProjectFolderResolver;
 use App\Resolvers\Projects\ProjectWorktreeResolver;
 use App\Support\Resolver\Attributes\Resolver;
@@ -29,9 +28,6 @@ final readonly class ProjectWorktreeService
 
         #[Resolver]
         private ProjectWorktreeResolver $worktree,
-
-        #[Resolver]
-        private AgentSessionResolver $session,
 
         #[Resolver]
         private ProjectFolderResolver $folder,
@@ -77,7 +73,7 @@ final readonly class ProjectWorktreeService
     {
         $tree = ProjectWorktreeResolver::locking()->one($treeId)->resolve();
 
-        if ($this->session->liveFor($tree->agent_id)->optional()->resolve()->isDefined()) {
+        if ($tree->agent->liveSession !== null) {
             throw ProjectFolderRefused::worktreeInUse($tree->id);
         }
 

@@ -12,14 +12,12 @@ use App\Agents\Models\Agent;
 use App\Agents\Models\AgentSession;
 use App\Profiles\Data\ProfileBase;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Agents\AgentSessionResolver;
 use App\Resolvers\Messages\MessageResolver;
 use App\Resolvers\Profiles\ScriptEditorBindingResolver;
 use App\Sessions\Data\TurnRequest;
 use App\Sessions\Events\TurnWorkArrived;
 use App\Sessions\Models\TurnDispatch;
 use Illuminate\Contracts\Events\Dispatcher as Events;
-use PhpOption\None;
 use PhpOption\Option;
 
 /**
@@ -110,18 +108,21 @@ final readonly class ActorAttention implements ActorAttentionContract
      */
     private static function resumableSession(string $agentId): Option
     {
-        $isAwake = AgentResolver::option($agentId)->resolve()->map(fn (Agent $agent) => ! $agent->isRetired())->getOrElse(false);
+        $awake = AgentResolver::option($agentId)->resolve()->filterNot(self::isRetired(...));
 
-        if (! $isAwake) {
-            return None::create();
-        }
+        return $awake->flatMap(self::liveOrLatestSessionOf(...));
+    }
 
-        $live = AgentSessionResolver::liveFor($agentId)->optional()->resolve();
+    private static function isRetired(Agent $agent): bool
+    {
+        return $agent->isRetired();
+    }
 
-        if ($live->isDefined()) {
-            return $live;
-        }
-
-        return AgentSessionResolver::latestFor($agentId)->optional()->resolve();
+    /**
+     * @return Option<AgentSession>
+     */
+    private static function liveOrLatestSessionOf(Agent $agent): Option
+    {
+        return Option::fromValue($agent->liveSession ?? $agent->latestSession);
     }
 }
