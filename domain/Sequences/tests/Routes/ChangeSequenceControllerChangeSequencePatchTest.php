@@ -33,7 +33,7 @@ final class ChangeSequenceControllerChangeSequencePatchTest extends GuardedRoute
 
         $sequenceId = $journal->run(new DefineSequenceCommand('Release', [
             SequenceStepData::from(['id' => 'build', 'title' => 'Build', 'runsWhen' => 'held', 'doneWhen' => 'green']),
-        ], TestProjectFactory::localOwner()->key()))->get();
+        ], TestProjectFactory::localOwner()->key()))->get()->id;
 
         return RouteCall::as(Caller::User)
             ->parameters(['sequence' => $sequenceId])

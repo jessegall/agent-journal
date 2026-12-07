@@ -31,7 +31,7 @@ final class AttachUploadsTest extends TestCase
     {
         $this->journal->owner()->agent('Planner')->sharedInbox('Owner', 'Planner');
         $chat = $this->journal->sharedInboxOf('Owner', 'Planner');
-        $uploadId = $this->journal->actAs('Owner')->run(new StoreUploadCommand($this->incomingFile()))->get();
+        $uploadId = $this->journal->actAs('Owner')->run(new StoreUploadCommand($this->incomingFile()))->get()->id;
         $message = $this->journal->postMessage('Owner', $chat, 'See the notes.');
 
         $this->journal->actAs('Owner')->run(new AttachUploadsCommand($message->id, [$uploadId]));
@@ -44,7 +44,7 @@ final class AttachUploadsTest extends TestCase
     {
         $this->journal->owner()->agent('Planner')->sharedInbox('Owner', 'Planner');
         $chat = $this->journal->sharedInboxOf('Owner', 'Planner');
-        $uploadId = $this->journal->actAs('Owner')->run(new StoreUploadCommand($this->incomingFile()))->get();
+        $uploadId = $this->journal->actAs('Owner')->run(new StoreUploadCommand($this->incomingFile()))->get()->id;
         $first = $this->journal->postMessage('Owner', $chat, 'First.');
         $second = $this->journal->postMessage('Owner', $chat, 'Second.');
 

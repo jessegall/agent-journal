@@ -20,7 +20,7 @@ final class HoldGithubCredentialTest extends TestCase
         $integrations = $this->journal->owner()->fixtures(IntegrationFixtureBuilder::class);
         $owner = $this->journal->actorCalled('Owner');
 
-        $accountId = $this->journal->run(new HoldGithubCredentialCommand($owner, $integrations->sealed('Owner', 'octo-owner')))->get();
+        $accountId = $this->journal->run(new HoldGithubCredentialCommand($owner, $integrations->sealed('Owner', 'octo-owner')))->get()->id;
 
         $this->assertSame($accountId, $integrations->githubAccountOf('Owner')->id);
     }

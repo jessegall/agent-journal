@@ -55,7 +55,7 @@ final class StartSequenceRunTest extends TestCase
                 'doneWhen' => 'Report posted',
                 'actionScript' => $action->id,
             ]),
-        ], TestProjectFactory::localOwner()->key()))->get();
+        ], TestProjectFactory::localOwner()->key()))->get()->id;
 
         $id = $this->journal->runAs(
             'Writer',

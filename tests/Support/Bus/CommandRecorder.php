@@ -69,7 +69,7 @@ final class CommandRecorder implements CommandEnd
     }
 
     /**
-     * The reply each command of the class is given, which its handler could have returned: a record's identity for a
+     * The reply each command of the class is given, which its handler could have returned: a record's identity, or its id, for a
      * handler that answers with a record, and a Stringable reply as a string for one that returns a string.
      *
      * @param  class-string  $command
@@ -108,8 +108,8 @@ final class CommandRecorder implements CommandEnd
             return $reply;
         }
 
-        if ($reply instanceof RecordIdentity && $type->isNamed() && is_subclass_of($type->name(), Model::class)) {
-            return $reply;
+        if ($type->isNamed() && is_subclass_of($type->name(), Model::class)) {
+            return self::identityOf($type->name(), $reply);
         }
 
         if ($reply instanceof Stringable && ! $type->accepts($reply) && $type->accepts((string) $reply)) {
@@ -121,5 +121,22 @@ final class CommandRecorder implements CommandEnd
         }
 
         return $reply;
+    }
+
+    /**
+     * The identity a handler that answers with a record of the model leaves the bus as: the reply itself when it is
+     * one, else the record of that model with the reply as its id.
+     *
+     * @param  class-string<Model>  $model
+     */
+    private static function identityOf(string $model, mixed $reply): RecordIdentity
+    {
+        if ($reply instanceof RecordIdentity) {
+            return $reply;
+        }
+
+        $id = is_string($reply) || $reply instanceof Stringable ? strtolower((string) $reply) : '';
+
+        return RecordIdentity::read(new $model()->getMorphClass(), $id);
     }
 }

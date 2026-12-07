@@ -22,7 +22,7 @@ final class IssueProjectExportAttemptTest extends TestCase
 
     public function test_a_request_waits_under_its_digest_with_the_folder_name(): void
     {
-        $attemptId = $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand('digest-1', 'shop'))->get();
+        $attemptId = $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand('digest-1', 'shop'))->get()->id;
 
         $attempt = ProjectExportAttempt::query()->acrossActors()->findOrFail($attemptId);
         $this->assertSame(
@@ -33,7 +33,7 @@ final class IssueProjectExportAttemptTest extends TestCase
 
     public function test_a_new_request_ends_the_earlier_one(): void
     {
-        $earlier = $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand('digest-1', null))->get();
+        $earlier = $this->journal->owner()->asOwner(new IssueProjectExportAttemptCommand('digest-1', null))->get()->id;
 
         $this->journal->asOwner(new IssueProjectExportAttemptCommand('digest-2', null));
 
