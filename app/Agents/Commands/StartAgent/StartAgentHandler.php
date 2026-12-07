@@ -21,10 +21,8 @@ use App\Profiles\Data\ProfileSnapshot;
 use App\Profiles\ProfileKey;
 use App\Resolvers\Accounts\AccountResolver;
 use App\Resolvers\Agents\AgentResolver;
-use App\Resolvers\Agents\AgentSessionResolver;
 use App\Sessions\Commands\OpenSession\OpenSessionCommand;
 use App\Sessions\Contracts\ProfileRepository;
-use App\Support\Resolver\Attributes\Resolver;
 use Generator;
 use PhpOption\None;
 use PhpOption\Option;
@@ -34,13 +32,6 @@ use PhpOption\Some;
 final readonly class StartAgentHandler implements CommandHandler
 {
     public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private AgentSessionResolver $session,
-
-        // ----------[ Dependencies ]----------
 
         private DriverService $drivers,
         private ProfileRepository $profiles,
@@ -80,13 +71,14 @@ final readonly class StartAgentHandler implements CommandHandler
             return None::create();
         }
 
-        $session = $this->session->liveFor($starter->id)->resolveOrThrow(StartRefused::notRunning($starter->id));
+        $parent = AgentResolver::one($starter->id)->resolve();
+        $refusal = StartRefused::notRunning($starter->id);
+        $session = Option::fromValue($parent->liveSession)->getOrThrow($refusal);
 
         if ($session->account_id !== $start->accountId || ! $session->driver_key->equals($driver->key())) {
             throw StartRefused::accountOfAnotherOwner($start->accountId);
         }
 
-        $parent = AgentResolver::one($starter->id)->resolve();
         $authorization = $this->agentProfiles->profileAuthorizationOf($parent);
 
         if ($parent->isDispatchSetOff($authorization)) {
