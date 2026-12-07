@@ -11,7 +11,6 @@ use App\Bus\CommandOwner;
 use App\Bus\Contracts\CommandEnd;
 use App\Bus\Middleware\LogCommand;
 use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
-use App\Inboxes\Commands\OpenMemberInbox\OpenMemberInboxCommand;
 use App\Inboxes\Models\Inbox;
 use App\Messages\Commands\SendMessage\SendMessageCommand;
 use App\Settings\Commands\SetBooleanSetting\SetBooleanSettingCommand;
@@ -238,13 +237,13 @@ final class TestJournalRecordsCommandsTest extends TestCase
 
         $members = [ActorReference::of($this->journal->agentCalled('Ada'))];
 
-        $this->assertThrows(fn () => $this->journal->recorderReply(OpenMemberInboxCommand::class, 7), RecordedReplyRefused::class);
+        $this->assertThrows(fn () => $this->journal->recorderReply(OpenInboxCommand::class, 7), RecordedReplyRefused::class);
         $this->assertThrows(
             fn () => $this->journal->recorderReply(SetBooleanSettingCommand::class, 'saved'),
             RecordedReplyRefused::class,
         );
         $this->assertThrows(
-            fn () => $this->journal->run(new OpenMemberInboxCommand($members, 'Notes'))->get()->id,
+            fn () => $this->journal->run(new OpenInboxCommand($members, 'Notes'))->get()->id,
             RecordedReplyRefused::class,
         );
     }

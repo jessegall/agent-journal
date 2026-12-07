@@ -7,7 +7,7 @@ namespace App\Actors\Commands\ProvisionActorInbox;
 use App\Bus\Attributes\Atomic;
 use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
-use App\Inboxes\Commands\OpenMemberInbox\OpenMemberInboxCommand;
+use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Resolvers\Actors\DefaultInboxHolderResolver;
 use Generator;
 
@@ -18,7 +18,7 @@ use Generator;
 final readonly class ProvisionActorInboxHandler implements CommandHandler
 {
     /**
-     * @return Generator<int, OpenMemberInboxCommand, mixed, void>
+     * @return Generator<int, OpenInboxCommand, mixed, void>
      */
     public function handle(ProvisionActorInboxCommand $command): Generator
     {
@@ -26,7 +26,7 @@ final readonly class ProvisionActorInboxHandler implements CommandHandler
         $locked = $holder::findLockedHolder($command->actor->id);
 
         if (! $locked->hasDefaultInbox()) {
-            $inbox = yield from Child::result(new OpenMemberInboxCommand([$command->actor], $command->label));
+            $inbox = yield from Child::result(new OpenInboxCommand([$command->actor], $command->label));
 
             $locked->nameDefaultInbox($inbox->id);
         }

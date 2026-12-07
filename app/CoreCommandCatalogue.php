@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App;
 
+use App\Actors\Commands\ProvisionActorInbox\ProvisionActorInboxHandler;
 use App\Agents\Commands\ApplyAgentRestart\ApplyAgentRestartHandler;
 use App\Agents\Commands\NotifyAgent\NotifyAgentCommand;
 use App\Bus\CommandOwner;
@@ -14,6 +15,7 @@ use App\Bus\Dtos\TrustedChildEdge;
 use App\Bus\Enums\CommandEntry;
 use App\Bus\Middleware\GuardTickOrigin;
 use App\Bus\MiddlewareDeclaration;
+use App\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use App\Support\ProjectCode;
 
 /**
@@ -56,8 +58,11 @@ final class CoreCommandCatalogue
     {
         $wakeAfterRestart = new TrustedChild(CommandEntry::EngineCleanup, 'A restart wakes its agent with a journal notice.');
 
+        $defaultInbox = new TrustedChild(CommandEntry::Application, 'An actor is given its own inbox by the journal.');
+
         return [
             new TrustedChildEdge(ApplyAgentRestartHandler::class.'::handle', NotifyAgentCommand::class, $wakeAfterRestart),
+            new TrustedChildEdge(ProvisionActorInboxHandler::class.'::handle', OpenInboxCommand::class, $defaultInbox),
         ];
     }
 

@@ -21,11 +21,6 @@ interface InboxRepository
     public function addressedTo(InboxMemberGroup $members): Inbox|null;
 
     /**
-     * The oldest inbox whose current members are exactly these, locked for update; none when no inbox has them.
-     */
-    public function oldestWithExactly(InboxMemberGroup $members): Inbox|null;
-
-    /**
      * The members attached now to an inbox the current actor is attached to.
      *
      * @return list<ActorReference>

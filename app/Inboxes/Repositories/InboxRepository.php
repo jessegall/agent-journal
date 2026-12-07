@@ -50,11 +50,6 @@ final readonly class InboxRepository implements InboxRepositoryContract
         return $inbox;
     }
 
-    public function oldestWithExactly(InboxMemberGroup $members): Inbox|null
-    {
-        return $this->inbox->oldestLockedWithExactly($members)->locked()->optional()->resolve()->getOrElse(null);
-    }
-
     public function membersOf(string $inboxId): array
     {
         $this->assertAttached($inboxId);

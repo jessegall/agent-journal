@@ -8,6 +8,7 @@ use App\Actors\ActorReference;
 use App\Bus\Attributes\ReadsOneSnapshot;
 use App\Bus\Attributes\ReceiptPartition;
 use App\Data\Attributes\Rules\DistinctList;
+use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\InboxCommand;
 use App\Support\Data\RecordIdentity;
 use Spatie\LaravelData\Attributes\Validation\Min;
@@ -31,4 +32,12 @@ final readonly class OpenInboxCommand extends InboxCommand
         public array $members,
         public string|null $title = null,
     ) {}
+
+    /**
+     * The members as one group, each once; refused when none is given or one is named twice.
+     */
+    public function memberGroup(): InboxMemberGroup
+    {
+        return InboxMemberGroup::of($this->members);
+    }
 }

@@ -5,42 +5,66 @@ declare(strict_types=1);
 namespace App\Inboxes\Commands\OpenInbox;
 
 use App\Actors\ActorReference;
+use App\Actors\Contracts\ActorBatchLabelProvider;
 use App\Actors\Contracts\ActorRepository;
 use App\Actors\Enums\ActorAbility;
 use App\Actors\Exceptions\ActorUnavailable;
-use App\Bus\Attributes\Atomic;
-use App\Bus\Child;
 use App\Bus\Contracts\CommandHandler;
-use App\Inboxes\Commands\OpenMemberInbox\OpenMemberInboxCommand;
 use App\Inboxes\Contracts\InboxEligibility;
 use App\Inboxes\Dtos\InboxMemberGroup;
 use App\Inboxes\Exceptions\InvalidInboxMemberGroup;
 use App\Inboxes\Models\Inbox;
+use App\Resolvers\Inboxes\InboxMemberSetResolver;
 use App\Resolvers\Inboxes\InboxResolver;
-use Generator;
+use App\Support\Resolver\Attributes\Bind;
+use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
+use App\Support\Resolver\Scopes\PredicateScope;
+use App\Support\Time\Contracts\ServerClock;
+use PhpOption\Option;
+
+// ----------[ Scopes ]----------
+
+#[Scoped(Inbox::class, [new PredicateScope('withExactly', new Bind('memberGroup')), new PredicateScope('oldestFirst')])]
 
 /**
- * Checks the opener and the members, then opens or finds the members' inbox through its address.
+ * Checks the opener and the members, then finds the members' inbox: the one holding their address, else the oldest
+ * with exactly these members, else a new one under the title or the members' names.
  */
-#[Atomic]
 final readonly class OpenInboxHandler implements CommandHandler
 {
+    /**
+     * @param  InboxResolver<Option<Inbox>>  $inbox
+     */
     public function __construct(
+
+        // ----------[ Resolvers ]----------
+
+        #[Optional, Lock]
+        private InboxResolver $inbox,
+
+        // ----------[ Dependencies ]----------
+
         private ActorRepository $actors,
         private InboxEligibility $eligibility,
+        private ActorBatchLabelProvider $labels,
+        private ServerClock $clock,
+
     ) {}
 
-    /**
-     * @return Generator<int, OpenMemberInboxCommand, mixed, Inbox>
-     */
-    public function handle(OpenInboxCommand $command): Generator
+    public function handle(OpenInboxCommand $command): Inbox
     {
-        $members = InboxMemberGroup::of($command->members);
+        $members = $command->memberGroup();
         $this->assertCanOpen($command->actor(), $members);
+        $key = $members->key();
+        $existing = $this->existingInbox($members, $key);
 
-        $opened = yield from Child::result(new OpenMemberInboxCommand($members->actors, $command->title));
+        if ($existing->isDefined()) {
+            return $existing->get();
+        }
 
-        return InboxResolver::one($opened->id)->resolve();
+        return $this->createInbox($members, $command->title, $key);
     }
 
     /**
@@ -92,5 +116,49 @@ final readonly class OpenInboxHandler implements CommandHandler
         if (ActorAbility::UsesInboxInBrowser->isHeldBy($member) && ! $this->eligibility->isAdmitted($member)) {
             throw InvalidInboxMemberGroup::unknownMember($member->text());
         }
+    }
+
+    /**
+     * The inbox that holds the members' address, else the oldest with exactly these members, which takes the address.
+     *
+     * @return Option<Inbox>
+     */
+    private function existingInbox(InboxMemberGroup $members, string $key): Option
+    {
+        $found = InboxMemberSetResolver::locking()->option($key)->resolve();
+
+        if ($found->isDefined()) {
+            return Option::fromValue(InboxResolver::locking()->one($found->get()->inbox_id)->resolve());
+        }
+
+        $oldest = $this->inbox->resolve();
+        $oldest->forAll(static fn (Inbox $inbox) => $inbox->createInboxMemberSet($key));
+
+        return $oldest;
+    }
+
+    private function labelOf(InboxMemberGroup $members): string
+    {
+        $names = $this->labels->labelsFor($members->actors);
+
+        $labels = array_map(
+            static fn (ActorReference $actor): string => $names->nameOf($actor) ?? $actor->text(),
+            $members->actors,
+        );
+
+        return implode(', ', $labels);
+    }
+
+    private function createInbox(InboxMemberGroup $members, string|null $title, string $key): Inbox
+    {
+        $inbox = Inbox::create($title ?? $this->labelOf($members));
+
+        foreach ($members->actors as $actor) {
+            $inbox->createInboxMember($actor, $this->clock->now());
+        }
+
+        $inbox->createInboxMemberSet($key);
+
+        return $inbox;
     }
 }

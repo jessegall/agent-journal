@@ -36,7 +36,6 @@ use PhpOption\Option;
  * @method ScopedRecordSelection named(string $name)
  * @method ScopedRecordSelection namedForAssignee(AssigneeIdentity $assignee)
  * @method ScopedRecordSelection addressedTo(InboxMemberGroup $members)
- * @method ScopedRecordSelection oldestLockedWithExactly(InboxMemberGroup $members)
  * @method ScopedRecordSelection oldestForwardingFor(ActorReference $actor)
  * @method ScopedRecordSelection notRemovingWithId(string $inboxId)
  * @method ScopedRecordSelection namedAmong(list $ids)
@@ -82,18 +81,6 @@ class InboxResolver extends ModelResolver
     protected static function scopeAddressedTo(InboxMemberGroup $members): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->addressedTo($members));
-    }
-
-    /**
-     * The oldest inbox whose current members are exactly these, locked for update; none when no inbox has them.
-     *
-     * @return ScopedRecordSelection<Inbox>
-     */
-    protected static function scopeOldestLockedWithExactly(InboxMemberGroup $members): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query
-            ->withExactly($members)
-            ->oldestFirst());
     }
 
     /**
