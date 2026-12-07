@@ -50,9 +50,9 @@ final class CommandMergeFixer extends RefactoringTool
         $merges = [];
 
         foreach (file($listFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
-            $parts = array_map(trim(...), explode('|', $line));
-            $imports = array_values(array_filter(array_map(trim(...), explode(',', $parts[3] ?? ''))));
-            $merges[$parts[0]] = ['replacement' => $parts[1], 'template' => $parts[2], 'imports' => $imports];
+            $fields = array_map(trim(...), explode('|', $line));
+            $imports = array_values(array_filter(array_map(trim(...), explode(',', $fields[3] ?? ''))));
+            $merges[$fields[0]] = ['replacement' => $fields[1], 'template' => $fields[2], 'imports' => $imports];
         }
 
         return $merges;
@@ -95,7 +95,7 @@ final class CommandMergeFixer extends RefactoringTool
         foreach ($usedMerges as $retired => $merge) {
             if ($retired !== $merge['replacement']) {
                 $edits = [...$edits, ...$this->unusedImportEdits($file, $retired, $replaced)];
-                $edits = [...$edits, ...$this->docCommentEdits($file, $retired, $merge['replacement'])];
+                $edits = [...$edits, ...$this->commentNameEdits($file, $retired, $merge['replacement'])];
             }
             $imports = [...$imports, $merge['replacement'], ...$merge['imports']];
         }
@@ -207,7 +207,7 @@ final class CommandMergeFixer extends RefactoringTool
      *
      * @return list<SourceEdit>
      */
-    private function docCommentEdits(ParsedFile $file, string $retired, string $replacement): array
+    private function commentNameEdits(ParsedFile $file, string $retired, string $replacement): array
     {
         $edits = [];
         $pattern = '/\\b'.preg_quote(self::shortName($retired), '/').'\\b/';
@@ -242,6 +242,10 @@ final class CommandMergeFixer extends RefactoringTool
         $parameters = $this->parameterNamesOf($call);
         $values = [];
 
+        foreach ($this->defaultsOf($call) as $name => $default) {
+            $values['{'.$name.'}'] = $default;
+        }
+
         foreach ($call->getArgs() as $index => $argument) {
             $code = $this->codeOf($file, $argument->value);
             $name = $argument->name?->toString() ?? $parameters[$index] ?? (string) $index;
@@ -266,6 +270,27 @@ final class CommandMergeFixer extends RefactoringTool
             static fn (ReflectionParameter $parameter) => $parameter->getName(),
             $constructor?->getParameters() ?? [],
         );
+    }
+
+    /**
+     * The old command's optional parameters with their defaults written as code, for a call that leaves one out.
+     *
+     * @return array<string, string>
+     */
+    private function defaultsOf(New_ $call): array
+    {
+        $class = $call->class instanceof Name ? $call->class->toString() : '';
+        $constructor = class_exists($class) ? new ReflectionClass($class)->getConstructor() : null;
+        $defaults = [];
+
+        foreach ($constructor?->getParameters() ?? [] as $parameter) {
+            if ($parameter->isDefaultValueAvailable()) {
+                $default = $parameter->getDefaultValue();
+                $defaults[$parameter->getName()] = $default === null ? 'null' : var_export($default, true);
+            }
+        }
+
+        return $defaults;
     }
 
     private function hasPlainArguments(New_ $call): bool

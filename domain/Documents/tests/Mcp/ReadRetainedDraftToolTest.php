@@ -10,6 +10,7 @@ use Domain\Documents\Commands\EditDocument\EditDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Dtos\DraftTarget;
+use Domain\Documents\Dtos\SectionEdit;
 use Domain\Documents\Mcp\Tools\ReadRetainedDraftTool;
 use Domain\Documents\Models\RetainedDraft;
 use Tests\Support\DomainBoot;
@@ -32,7 +33,11 @@ final class ReadRetainedDraftToolTest extends McpToolEntryTestCase
 
     protected function arrange(TestJournal $journal): ToolCall
     {
-        $journal->owner()->agent('Lead writer')->subagent('Lead writer', 'Document editor', profile: 'writing-subagent');
+        $journal->owner()->agent('Lead writer')->subagent(
+            'Lead writer',
+            'Document editor',
+            profile: 'writing-subagent',
+        );
         $session = $journal->sessionOf('Document editor');
         $subagent = $journal->agentCalled('Document editor');
 
@@ -45,11 +50,12 @@ final class ReadRetainedDraftToolTest extends McpToolEntryTestCase
 
         $opened = $journal->run(new OpenDocumentCommand($document->id, 1))->get();
 
-        $journal->run(new EditDocumentCommand(
-            new DraftTarget($document->id, $opened->token, $opened->version),
-            '1',
-            "| Missing | Dashes |\n| A | B |",
-        ));
+        $journal->run(
+            new EditDocumentCommand(
+                new DraftTarget($document->id, $opened->token, $opened->version),
+                new SectionEdit('1', "| Missing | Dashes |\n| A | B |", null),
+            ),
+        );
 
         $journal->asOwner(new StopAgentCommand($subagent->id));
         $this->assertTrue($session->refresh()->hasEnded());

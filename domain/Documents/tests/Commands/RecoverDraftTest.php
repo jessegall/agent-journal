@@ -11,6 +11,7 @@ use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
 use Domain\Documents\Commands\RecoverDraft\RecoverDraftCommand;
 use Domain\Documents\Data\DraftReference;
 use Domain\Documents\Dtos\DraftTarget;
+use Domain\Documents\Dtos\SectionEdit;
 use Domain\Documents\Exceptions\DraftMissing;
 use Domain\Documents\Models\DocumentDraft;
 use Domain\Documents\Models\RetainedDraft;
@@ -63,7 +64,7 @@ final class RecoverDraftTest extends TestCase
         )->get();
         $opened = $this->journal->run(new OpenDocumentCommand($document->id, 1))->get();
         $target = new DraftTarget($document->id, $opened->token, $opened->version);
-        $this->journal->run(new EditDocumentCommand($target, '1', self::INVALID_TABLE));
+        $this->journal->run(new EditDocumentCommand($target, new SectionEdit('1', self::INVALID_TABLE, null)));
         $this->journal->asOwner(new StopAgentCommand($subagent->id));
 
         return RetainedDraft::query()->sole()->id;

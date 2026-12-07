@@ -25,9 +25,10 @@ use Domain\Comments\Support\Text\Dtos\TextRange;
 use Domain\Documents\Commands\CloseDocument\CloseDocumentCommand;
 use Domain\Documents\Commands\CommentOnDocument\CommentOnDocumentCommand;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\Commands\EditDocument\EditDocumentCommand;
 use Domain\Documents\Commands\OpenDocument\OpenDocumentCommand;
-use Domain\Documents\Commands\ReplaceDocumentText\ReplaceDocumentTextCommand;
 use Domain\Documents\Contracts\Documents\DocumentRepository;
+use Domain\Documents\Dtos\TextReplacement;
 use Domain\Documents\Exceptions\DocumentMissing;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Tests\TestCase;
@@ -169,7 +170,10 @@ final class CommentOnDocumentTest extends TestCase
         $draft = $this->bus()->run(new OpenDocumentCommand('2'))->get();
 
         $draft = $this->bus()->run(
-            new ReplaceDocumentTextCommand($draft->target(), self::THIRD_EXCERPT, 'A rewritten third part.'),
+            new EditDocumentCommand(
+                $draft->target(),
+                new TextReplacement(self::THIRD_EXCERPT, 'A rewritten third part.'),
+            ),
         )->get();
 
         $this->bus()->run(new CloseDocumentCommand($draft->target()));
