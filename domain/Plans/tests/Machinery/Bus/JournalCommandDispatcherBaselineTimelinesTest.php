@@ -18,7 +18,7 @@ use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseTask;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\PlansDomain;
-use Domain\Plans\Support\Plan\PlanStructureEditor;
+use Domain\Plans\Commands\AddPhaseTasks\AddPhaseTasksCommand;
 use Domain\Plans\Tests\TestCase;
 use Domain\Tasks\Commands\FinishTask\FinishTaskCommand;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
@@ -287,7 +287,7 @@ final class JournalCommandDispatcherBaselineTimelinesTest extends TestCase
         $this->app->make(StackTransaction::class)->run(function () use ($task, $other): void {
             $this->finish($task);
             PhaseTask::query()->where('task_id', $task->id)->delete();
-            $this->planStructure()->addTasksAtRevision($other, $other->revision, [$task->id]);
+            $this->journal->asOwner(new AddPhaseTasksCommand($other->id, [$task->id], $other->revision));
         });
 
         $this->assertSame([$finishedIn, $other->plan_id], $progress());
@@ -369,7 +369,7 @@ final class JournalCommandDispatcherBaselineTimelinesTest extends TestCase
     private function taskIn(Phase $phase): Task
     {
         $task = Task::factory()->create();
-        $this->planStructure()->addTasksAtRevision($phase, $phase->revision, [$task->id]);
+        $this->journal->asOwner(new AddPhaseTasksCommand($phase->id, [$task->id], $phase->revision));
         $this->session ??= $this->startedSession();
         $this->timeline = [];
 
@@ -425,11 +425,6 @@ final class JournalCommandDispatcherBaselineTimelinesTest extends TestCase
     private function startedSession(): AgentSession
     {
         return $this->journal->idleAgent('Worker')->startSession('Worker', 'Worker')->sessionCalled('Worker');
-    }
-
-    private function planStructure(): PlanStructureEditor
-    {
-        return $this->app->make(PlanStructureEditor::class);
     }
 
     /**

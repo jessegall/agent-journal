@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\ListenerAnswers;
+namespace Tests\Fixtures\ListenerResults;
 
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\TransactionResultListener;
@@ -10,10 +10,10 @@ use Generator;
 use stdClass;
 
 /**
- * A listener inside the transaction whose answers run, because it is a result listener.
+ * A listener inside the transaction whose results run, because it is a result listener.
  */
 #[InCommandTransaction]
-final readonly class RunAnswerListener implements TransactionResultListener
+final readonly class RunResultListener implements TransactionResultListener
 {
     public function handle(stdClass $event): Generator
     {

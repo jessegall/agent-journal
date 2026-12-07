@@ -15,7 +15,7 @@ use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseTask;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\PlansDomain;
-use Domain\Plans\Support\Plan\PlanStructureEditor;
+use Domain\Plans\Commands\AddPhaseTasks\AddPhaseTasksCommand;
 use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\Fixtures\TestPhase;
 use Domain\Plans\Tests\Fixtures\TestPlan;
@@ -151,7 +151,7 @@ final class AssignPlanWorkTest extends TestCase
         $this->assignWork($this->plan->assignmentIdentity(), $this->builder);
         $late = Task::factory()->create(['title' => 'Added later']);
 
-        $this->planStructure()->addTasksAtRevision($this->working, $this->working->revision, [$late->id]);
+        $this->journal->asOwner(new AddPhaseTasksCommand($this->working->id, [$late->id], $this->working->revision));
         Phase::create($this->plan, 'Added later');
 
         $assignmentRecord2 = AssignmentRecord::query()->count();
@@ -169,11 +169,6 @@ final class AssignPlanWorkTest extends TestCase
         $this->app->make(RequestKey::class)->set((string) Str::ulid());
 
         return $this->app->make(CommandBus::class)->run(new AssignPlanWorkCommand($root, $recipient))->get();
-    }
-
-    private function planStructure(): PlanStructureEditor
-    {
-        return $this->app->make(PlanStructureEditor::class);
     }
 
     /**

@@ -10,7 +10,7 @@ use Domain\Plans\Listeners\CountPhaseTaskState;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\PlansDomain;
-use Domain\Plans\Support\Plan\PlanStructureEditor;
+use Domain\Plans\Commands\AddPhaseTasks\AddPhaseTasksCommand;
 use Domain\Plans\Tests\TestCase;
 use Domain\Tasks\Commands\StartTask\StartTaskCommand;
 use Domain\Tasks\Enums\TaskStatus;
@@ -76,7 +76,7 @@ final class CountPhaseTaskStatesStartProgressTest extends TestCase
         $plan = Plan::factory()->create();
         $task = $this->tasks()->createTask('task');
         $phase = Phase::create($plan, 'Work');
-        $this->planStructure()->addTasksAtRevision($phase, $phase->revision, [$task->id]);
+        $this->journal->asOwner(new AddPhaseTasksCommand($phase->id, [$task->id], $phase->revision));
         $progress = $this->received();
 
         $this->start($task);
@@ -98,7 +98,7 @@ final class CountPhaseTaskStatesStartProgressTest extends TestCase
         $plan = Plan::factory()->create();
         $task = $this->tasks()->createTask('task');
         $phase = Phase::create($plan, 'Work');
-        $this->planStructure()->addTasksAtRevision($phase, $phase->revision, [$task->id]);
+        $this->journal->asOwner(new AddPhaseTasksCommand($phase->id, [$task->id], $phase->revision));
         $this->switchDomainOff('plans');
         $progress = $this->received();
 
@@ -111,11 +111,6 @@ final class CountPhaseTaskStatesStartProgressTest extends TestCase
     private function tasks(): TaskFixtureBuilder
     {
         return $this->journal->fixtures(TaskFixtureBuilder::class);
-    }
-
-    private function planStructure(): PlanStructureEditor
-    {
-        return $this->app->make(PlanStructureEditor::class);
     }
 
     private function start(Task $task): void

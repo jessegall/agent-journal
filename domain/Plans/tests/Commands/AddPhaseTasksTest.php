@@ -11,7 +11,7 @@ use Domain\Plans\Commands\AddPhaseTasks\AddPhaseTasksCommand;
 use Domain\Plans\Dtos\PlanProgress;
 use Domain\Plans\Exceptions\TaskAlreadyInAPhase;
 use Domain\Plans\Models\Phase;
-use Domain\Plans\Support\Plan\PlanStructureEditor;
+
 use Domain\Plans\Tests\Fixtures\PlanFixtureBuilder;
 use Domain\Plans\Tests\Fixtures\TestPhase;
 use Domain\Plans\Tests\Fixtures\TestPlan;
@@ -146,7 +146,7 @@ final class AddPhaseTasksTest extends TestCase
         [$first, $second, $third] = Task::factory()->count(3)->create()->all();
         $this->journal->actAsUserId($this->journal->ownerUser()->id);
 
-        $this->structure()->addTasksAtRevision($phase, $phase->revision, [$first->id, $second->id, $third->id]);
+        $this->journal->asOwner(new AddPhaseTasksCommand($phase->id, [$first->id, $second->id, $third->id], $phase->revision));
 
         $this->runCommand(new StartTaskCommand($first->id));
         $this->runCommand(new StartTaskCommand($second->id));
@@ -174,11 +174,6 @@ final class AddPhaseTasksTest extends TestCase
     private function phaseId(): string
     {
         return $this->plans->phaseCalled('Read')->id;
-    }
-
-    private function structure(): PlanStructureEditor
-    {
-        return $this->app->make(PlanStructureEditor::class);
     }
 
     /**

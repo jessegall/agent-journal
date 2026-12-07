@@ -14,16 +14,16 @@ use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * The methods of a listener that runs inside the command's transaction which yield or return an answer, while the
- * listener is no TransactionResultListener: only such a listener has its answers run, so the others are dropped.
+ * The methods of a listener that runs inside the command's transaction which yield or return an result, while the
+ * listener is no TransactionResultListener: only such a listener has its results run, so the others are dropped.
  *
  * @implements FileScan<string>
  */
-final readonly class ListenerAnswerScan implements FileScan
+final readonly class ListenerResultScan implements FileScan
 {
     public function key(): string
     {
-        return 'listener-answers-1';
+        return 'listener-results-1';
     }
 
     /**
@@ -34,12 +34,12 @@ final readonly class ListenerAnswerScan implements FileScan
         $faults = [];
 
         foreach (new NodeFinder()->findInstanceOf($file->statements, Stmt\Class_::class) as $class) {
-            if (! self::runsInTransaction($class) || self::answersAreRun($class)) {
+            if (! self::runsInTransaction($class) || self::isResultListener($class)) {
                 continue;
             }
 
             foreach ($class->getMethods() as $method) {
-                if ($method->isPublic() && self::answers($method)) {
+                if ($method->isPublic() && self::givesResult($method)) {
                     $faults[] = "{$method->getStartLine()} {$method->name->toString()}";
                 }
             }
@@ -61,7 +61,7 @@ final readonly class ListenerAnswerScan implements FileScan
         return false;
     }
 
-    private static function answersAreRun(Stmt\Class_ $class): bool
+    private static function isResultListener(Stmt\Class_ $class): bool
     {
         foreach ($class->implements as $interface) {
             if ($interface->toString() === TransactionResultListener::class) {
@@ -75,13 +75,13 @@ final readonly class ListenerAnswerScan implements FileScan
     /**
      * Whether the method yields, or declares a return other than void and never.
      */
-    private static function answers(Stmt\ClassMethod $method): bool
+    private static function givesResult(Stmt\ClassMethod $method): bool
     {
         $yield = new NodeFinder()->findFirst($method->stmts ?? [], self::isYield(...));
-        $type = $method->returnType instanceof Node\Identifier ? $method->returnType->toLowerString() : 'answer';
-        $declaresAnswer = $method->returnType !== null && ! in_array($type, ['void', 'never'], true);
+        $type = $method->returnType instanceof Node\Identifier ? $method->returnType->toLowerString() : 'result';
+        $declaresResult = $method->returnType !== null && ! in_array($type, ['void', 'never'], true);
 
-        return $yield !== null || $declaresAnswer;
+        return $yield !== null || $declaresResult;
     }
 
     private static function isYield(Node $node): bool

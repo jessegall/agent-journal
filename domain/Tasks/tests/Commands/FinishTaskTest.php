@@ -24,6 +24,7 @@ use Domain\Tasks\Tests\TestCase;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Events\Dispatcher;
 use Illuminate\Support\Facades\Event;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\TestId;
@@ -204,5 +205,10 @@ final class FinishTaskTest extends TestCase
     private function task(string $title): Task
     {
         return $this->tasks()->task($title)->taskCalled($title);
+    }
+
+    protected static function bootedDomains(): array
+    {
+        return ProfileFixtureBoot::alongside(...parent::bootedDomains());
     }
 }

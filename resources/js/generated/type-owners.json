@@ -1512,6 +1512,12 @@
         "module": "generated/types/core/index.ts"
     },
     {
+        "class": "App\\Models\\Support\\Enums\\ChildChange",
+        "owner": "core",
+        "symbol": "ChildChange",
+        "module": "generated/types/core/index.ts"
+    },
+    {
         "class": "App\\Notifications\\Data\\NotificationChangeItem",
         "owner": "core",
         "symbol": "NotificationChangeItem",
@@ -3195,12 +3201,6 @@
         "class": "App\\Support\\Data\\TextSelection",
         "owner": "core",
         "symbol": "TextSelection",
-        "module": "generated/types/core/index.ts"
-    },
-    {
-        "class": "App\\Models\\Support\\Enums\\ChildChange",
-        "owner": "core",
-        "symbol": "ChildChange",
         "module": "generated/types/core/index.ts"
     },
     {

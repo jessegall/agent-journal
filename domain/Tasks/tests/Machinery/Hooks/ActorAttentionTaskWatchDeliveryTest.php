@@ -23,8 +23,8 @@ use Tests\Fixtures\Domains\Tasks\States\OrdinaryTaskWatchState;
 use Tests\Fixtures\Domains\Tasks\States\TaskWatchDomain;
 use Tests\Fixtures\Domains\Tasks\States\TaskWatchLog;
 use Tests\Fixtures\Domains\Tasks\States\TaskWatchState;
+use Tests\Fixtures\Profiles\ProfileFixtureBoot;
 use Tests\Support\CommittedHookStack;
-use Tests\Support\DomainBoot;
 use Tests\Support\Entries\Attributes\TestsMachinery;
 use Tests\Support\InstallsCommandModules;
 use Tests\Support\TestId;
@@ -37,7 +37,7 @@ final class ActorAttentionTaskWatchDeliveryTest extends TestCase
      */
     protected static function bootedDomains(): array
     {
-        return DomainBoot::withRequirements(TasksDomain::class);
+        return ProfileFixtureBoot::alongside(TasksDomain::class);
     }
 
     use CommittedHookStack {

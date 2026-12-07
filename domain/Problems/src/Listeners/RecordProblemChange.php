@@ -4,31 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Problems\Listeners;
 
-use App\Bus\AdvisoryLock;
 use App\Bus\Attributes\Listeners\InCommandTransaction;
-use App\Bus\Contracts\Events\Listener;
+use App\Bus\Contracts\TransactionResultListener;
+use Domain\Problems\Commands\RecordProblemChange\RecordProblemChangeCommand;
 use Domain\Problems\Contracts\ProblemTransitionEvent;
-use Domain\Problems\Models\ProblemChange;
 
 /**
- * Numbers each problem change for the browser to replay, in the transaction that made it, under the installation's
- * change lock; a rolled-back change leaves no number behind.
+ * Numbers each problem change for the browser to replay, in the transaction that made it.
  */
 #[InCommandTransaction]
-final readonly class RecordProblemChange implements Listener
+final readonly class RecordProblemChange implements TransactionResultListener
 {
-    /**
-     * The installation's one lock on numbering console changes.
-     */
-    private const string LOCK = 'journal.problem-changes';
-
-    public function __construct(private AdvisoryLock $lock) {}
-
-    public function handle(ProblemTransitionEvent $event): void
+    public function handle(ProblemTransitionEvent $event): RecordProblemChangeCommand
     {
-        $this->lock->lock(
-            self::LOCK,
-            fn () => ProblemChange::createForTransition($event->transition()),
-        );
+        return RecordProblemChangeCommand::of($event->transition());
     }
 }

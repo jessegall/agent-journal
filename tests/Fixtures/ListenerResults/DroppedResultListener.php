@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\ListenerAnswers;
+namespace Tests\Fixtures\ListenerResults;
 
 use App\Bus\Attributes\Listeners\InCommandTransaction;
 use App\Bus\Contracts\Events\Listener;
@@ -10,10 +10,10 @@ use Generator;
 use stdClass;
 
 /**
- * A listener inside the transaction whose answers are dropped: it yields and returns, yet is no result listener.
+ * A listener inside the transaction whose results are dropped: it yields and returns, yet is no result listener.
  */
 #[InCommandTransaction]
-final readonly class DroppedAnswerListener implements Listener
+final readonly class DroppedResultListener implements Listener
 {
     public function handle(stdClass $event): Generator
     {

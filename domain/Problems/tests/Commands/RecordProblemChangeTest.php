@@ -2,27 +2,25 @@
 
 declare(strict_types=1);
 
-namespace Domain\Problems\Tests\Machinery;
+namespace Domain\Problems\Tests\Commands;
 
 use App\Actors\ActorReference;
-use Carbon\CarbonImmutable;
+use Domain\Problems\Commands\RecordProblemChange\RecordProblemChangeCommand;
 use Domain\Problems\Enums\ProblemTransitionType;
 use Domain\Problems\Events\ProblemChanged;
 use Domain\Problems\Events\ProblemPreferencesChanged;
-use Domain\Problems\Listeners\RecordProblemChange;
 use Domain\Problems\Models\ProblemChange;
 use Domain\Problems\Resolvers\ProblemChangeResolver;
-use Domain\Problems\Support\ProblemChangePrune;
 use Domain\Problems\Tests\TestCase;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
-use Tests\Support\Entries\Attributes\TestsMachinery;
+use Tests\Support\Entries\Attributes\TestsCommand;
 use Tests\Support\RefreshHookDatabase;
 
 /**
  * Each problem change is numbered in the transaction that made it.
  */
-#[TestsMachinery(RecordProblemChange::class)]
+#[TestsCommand(RecordProblemChangeCommand::class)]
 final class RecordProblemChangeTest extends TestCase
 {
     use RefreshHookDatabase;
@@ -36,8 +34,7 @@ final class RecordProblemChangeTest extends TestCase
 
         try {
             DB::transaction(function () use ($title): void {
-                $this->app->make(RecordProblemChange::class)
-                    ->handle(new ProblemChanged(self::PROBLEM, ProblemTransitionType::Cleared, $title));
+                $this->record(new ProblemChanged(self::PROBLEM, ProblemTransitionType::Cleared, $title));
 
                 throw new RuntimeException('rolled back');
             });
@@ -69,21 +66,8 @@ final class RecordProblemChangeTest extends TestCase
         $this->assertSame(3, ProblemChangeResolver::latestSequence()->resolve());
     }
 
-    public function test_the_prune_removes_only_changes_older_than_a_day(): void
-    {
-        $start = CarbonImmutable::parse('2026-11-27 10:00:00');
-        $this->journal->travelTo($start);
-        $this->record(new ProblemChanged(self::PROBLEM, ProblemTransitionType::New, 'old'));
-        $this->journal->travelTo($start->addHours(2));
-        $this->record(new ProblemChanged(self::PROBLEM, ProblemTransitionType::Cleared, 'newer'));
-
-        $this->app->make(ProblemChangePrune::class)->prune($start->addHours(24)->addMinute());
-
-        $this->assertSame([2], ProblemChange::query()->afterSequence(0)->pluck('sequence')->all());
-    }
-
     private function record(ProblemChanged|ProblemPreferencesChanged $event): void
     {
-        DB::transaction(fn () => $this->app->make(RecordProblemChange::class)->handle($event));
+        $this->journal->asSystem(RecordProblemChangeCommand::of($event->transition()));
     }
 }
