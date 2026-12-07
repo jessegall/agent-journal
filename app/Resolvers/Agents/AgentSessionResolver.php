@@ -44,7 +44,6 @@ use PhpOption\Option;
  * @method AgentSessionResolver liveResourceFor(string $agentId)
  * @method AgentSessionResolver latestForAgents(array $ids)
  * @method AgentSessionResolver runningAgentIds(list $ids)
- * @method AgentSessionResolver withTokenAndAgent(string $sessionId)
  * @method AgentSessionResolver isTargetRunning(StackTarget $target)
  * @method ScopedRecordSelection withTokensFor(string $agentId)
  * @method AgentSessionResolver presentCount(CarbonImmutable $observedAt, PresenceWindow $window)
@@ -319,24 +318,6 @@ class AgentSessionResolver extends ModelResolver
         $identities = $query->ofAgents($ids)->running()->oncePerAgent()->limit(count($ids))->get(['agent_id']);
 
         return array_values($identities->map(fn (AgentSession $session) => $session->agent_id)->all());
-    }
-
-    /**
-     * Locks the session's row, with its start token and agent, so a heartbeat waits for an end or a retirement.
-     *
-     * @return AgentSessionResolver<AgentSession>
-     */
-    protected static function scopeWithTokenAndAgent(string $sessionId): self
-    {
-        return self::reading(static fn (JournalBuilder $query) => self::readWithTokenAndAgent($query, $sessionId));
-    }
-
-    /**
-     * @param  JournalBuilder<AgentSession>  $query
-     */
-    private static function readWithTokenAndAgent(JournalBuilder $query, string $sessionId): AgentSession
-    {
-        return $query->whereKey($sessionId)->with(['sessionToken', 'agent'])->firstOrFail();
     }
 
     /**

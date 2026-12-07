@@ -134,6 +134,17 @@ final class TurnDispatch extends JournalModel implements RootModel
     // ----------[ Scopes ]----------
 
     /**
+     * The dispatches due, longest due first, so the first is the one the dispatcher claims next.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function nextDue(Builder $query): void
+    {
+        $query->due()->oldestDueFirst();
+    }
+
+    /**
      * @param  Builder<self>  $query
      */
     #[Scope]

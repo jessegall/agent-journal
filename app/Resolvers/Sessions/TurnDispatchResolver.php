@@ -25,7 +25,6 @@ use PhpOption\Option;
  * @method TurnDispatchResolver collection(string ...$ids)
  * @method TurnDispatchResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection claimed(int $limit)
- * @method ScopedRecordSelection nextDue()
  */
 class TurnDispatchResolver extends ModelResolver
 {
@@ -45,15 +44,5 @@ class TurnDispatchResolver extends ModelResolver
     protected static function scopeClaimed(int $limit): ScopedRecordSelection
     {
         return self::withScope(static fn (JournalBuilder $query) => $query->claimed()->limit($limit));
-    }
-
-    /**
-     * The dispatches due, longest due first.
-     *
-     * @return ScopedRecordSelection<TurnDispatch>
-     */
-    protected static function scopeNextDue(): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->due()->oldestDueFirst());
     }
 }

@@ -9,19 +9,29 @@ use App\Bus\Contracts\CommandHandler;
 use App\Resolvers\Sessions\TurnDispatchResolver;
 use App\Sessions\Models\TurnDispatch;
 use App\Support\Resolver\Attributes\Lock;
+use App\Support\Resolver\Attributes\Optional;
+use App\Support\Resolver\Attributes\Scoped;
 use App\Support\Resolver\Enums\ReadLock;
+use App\Support\Resolver\Scopes\PredicateScope;
 use PhpOption\Option;
 
+// ----------[ Scopes ]----------
+
+#[Scoped(TurnDispatch::class, new PredicateScope('nextDue'))]
+
+/**
+ * Claims the dispatch due longest that no other dispatcher holds, passing over those another change has locked.
+ */
 final readonly class ClaimTurnDispatchHandler implements CommandHandler
 {
     /**
-     * @param  TurnDispatchResolver<TurnDispatch>  $dispatch
+     * @param  TurnDispatchResolver<Option<TurnDispatch>>  $dispatch
      */
     public function __construct(
 
         // ----------[ Resolvers ]----------
 
-        #[Lock(ReadLock::SkipLocked)]
+        #[Optional, Lock(ReadLock::SkipLocked)]
         private TurnDispatchResolver $dispatch,
 
     ) {}
@@ -31,7 +41,7 @@ final readonly class ClaimTurnDispatchHandler implements CommandHandler
      */
     public function handle(ClaimTurnDispatchCommand $command): Option
     {
-        $found = $this->dispatch->nextDue()->optional()->resolve();
+        $found = $this->dispatch->resolve();
 
         return $found->map(self::claimed(...));
     }
