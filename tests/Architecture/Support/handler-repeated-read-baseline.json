@@ -115,7 +115,6 @@
     "app/Shell/Commands/RecordShippedSample/RecordShippedSampleHandler.php: handle() $request->id": 2,
     "app/Shell/Commands/RecordShippedSample/RecordShippedSampleHandler.php: recordOutput() $run->id": 1,
     "app/Shell/Commands/RecordShippedSample/RecordShippedSampleHandler.php: recordOutput() $segment->id": 1,
-    "app/Shell/Commands/RestoreShellRule/RestoreShellRuleHandler.php: handle() $command->expectedRevision": 1,
     "app/Shell/Commands/RetireShellRule/RetireShellRuleHandler.php: handle() $command->reason": 1,
     "app/Shell/Commands/ReviseRuleProposal/ReviseRuleProposalHandler.php: handle() $command->proposed": 2,
     "app/Shell/Commands/SaveShellRule/SaveShellRuleHandler.php: handle() $command->proposed": 1,

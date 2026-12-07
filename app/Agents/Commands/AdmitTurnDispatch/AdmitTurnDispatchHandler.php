@@ -66,10 +66,10 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
         }
 
         $dispatch = $found->get();
-        $standing = self::standingAnswer($dispatch);
+        $settled = self::resultWithoutPreparing($dispatch);
 
-        if ($standing->isDefined()) {
-            return $standing->get();
+        if ($settled->isDefined()) {
+            return $settled->get();
         }
 
         $admission = yield from Child::result(new PrepareAgentTurnCommand($dispatch->request));
@@ -78,12 +78,12 @@ final readonly class AdmitTurnDispatchHandler implements CommandHandler
     }
 
     /**
-     * The answer the dispatch has without preparing its turn: a reserved turn stands, and a started turn or a dispatch
+     * The result the dispatch has without preparing its turn: a reserved turn stands, and a started turn or a dispatch
      * with no request finishes it; none when its turn is still to prepare.
      *
      * @return Option<bool>
      */
-    private static function standingAnswer(TurnDispatch $dispatch): Option
+    private static function resultWithoutPreparing(TurnDispatch $dispatch): Option
     {
         $turn = Option::fromValue($dispatch->turn);
         $reserved = $turn->filter(static fn (SessionTurn $started) => $started->isReserved());

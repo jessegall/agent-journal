@@ -44,7 +44,7 @@ final readonly class HandleMessageReadHandler implements CommandHandler
         $message = $this->message->resolve();
         $reader = $command->actor();
 
-        if (! $this->mayParticipate($message, $reader)) {
+        if (! $this->canParticipate($message, $reader)) {
             return false;
         }
 
@@ -57,7 +57,7 @@ final readonly class HandleMessageReadHandler implements CommandHandler
      * Whether the reader may take part: the message expects a reply, the reader is attached to its inbox now, it read
      * the message, and its reader policy answers taking part.
      */
-    private function mayParticipate(Message $message, ActorReference $reader): bool
+    private function canParticipate(Message $message, ActorReference $reader): bool
     {
         $entry = $this->participants->reader($reader);
 

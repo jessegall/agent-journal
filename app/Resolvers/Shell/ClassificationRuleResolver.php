@@ -27,7 +27,6 @@ use PhpOption\Option;
  * @method ClassificationRuleResolver collection(string ...$ids)
  * @method ClassificationRuleResolver paginator(RecordPage $page, string ...$ids)
  * @method ScopedRecordSelection forRule(Project $project, ShellRule $rule)
- * @method ScopedRecordSelection withProjectById(string $id)
  * @method ScopedRecordSelection activeWithRevision(int $limit)
  */
 class ClassificationRuleResolver extends ModelResolver
@@ -50,16 +49,6 @@ class ClassificationRuleResolver extends ModelResolver
         return self::withScope(static fn (JournalBuilder $query) => $query
             ->inProject($project->id)
             ->ofRule($rule->scope, $rule->id));
-    }
-
-    /**
-     * The classification rule with this id, with its project.
-     *
-     * @return ScopedRecordSelection<ClassificationRule>
-     */
-    protected static function scopeWithProjectById(string $id): ScopedRecordSelection
-    {
-        return self::withScope(static fn (JournalBuilder $query) => $query->withProject()->whereKey($id));
     }
 
     /**
