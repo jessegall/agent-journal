@@ -34,12 +34,12 @@ final class TestJournalSessionsTest extends TestCase
         $this->journal->sessionOf('Writer');
     }
 
-    public function test_an_opened_session_has_no_stack_and_a_started_one_has_its_stack(): void
+    public function test_every_started_session_has_its_stack(): void
     {
-        $this->journal->owner()->idleAgent('Writer')->openSession('Writer', 'Opened')->startSession('Writer', 'Started');
+        $this->journal->owner()->idleAgent('Writer')->startSession('Writer', 'Opened')->startSession('Writer', 'Started');
 
         $this->assertSame(
-            [false, true],
+            [true, true],
             [
                 AgentStackRecord::query()->withoutGlobalScopes()->where('session_id', $this->journal->sessionCalled('Opened')->id)->exists(),
                 AgentStackRecord::query()->withoutGlobalScopes()->where('session_id', $this->journal->sessionCalled('Started')->id)->exists(),

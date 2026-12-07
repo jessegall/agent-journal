@@ -19,14 +19,11 @@ final class OpenSessionStackTest extends TestCase
 
     public function test_it_opens_the_base_stack_once(): void
     {
-        $session = $this->journal->owner()->idleAgent('Writer')->openSession('Writer', 'First')->sessionCalled('First');
-        $command = new OpenSessionStackCommand($session->id);
-        $this->assertTrue(AgentStackRecordResolver::activeAuthorizedFor($session->target)->resolve()->isEmpty());
-
-        $this->journal->asSystem($command);
+        $session = $this->journal->owner()->idleAgent('Writer')->startSession('Writer', 'First')->sessionCalled('First');
         $opened = AgentStackRecordResolver::activeAuthorizedFor($session->target)->resolve()->get();
         $opened->frames->assertBottom();
-        $this->journal->asSystem($command);
+
+        $this->journal->asSystem(new OpenSessionStackCommand($session->id));
 
         $current = AgentStackRecordResolver::activeAuthorizedFor($session->target)->resolve()->get();
         $this->assertSame($opened->id, $current->id);

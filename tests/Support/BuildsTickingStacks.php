@@ -6,8 +6,8 @@ namespace Tests\Support;
 
 use App\Agents\Models\Agent;
 use App\Agents\Models\AgentStackRecord;
+use App\Resolvers\Agents\AgentStackRecordResolver;
 use App\Sessions\States\ProfileState;
-use App\States\Data\StackTarget;
 use App\States\Engine\Enums\NoSubject;
 use App\States\References\SubjectReference;
 use App\States\StateTypeCatalogue;
@@ -33,7 +33,7 @@ trait BuildsTickingStacks
         string $subjectValue = 'subject',
     ): AgentStackRecord {
         $session = $this->journal->idleAgent('Ticking agent')
-            ->openSession('Ticking agent', 'Ticking agent')
+            ->startSession('Ticking agent', 'Ticking agent')
             ->sessionCalled('Ticking agent');
         $agent = $this->journal->agentCalled('Ticking agent');
         $records = [
@@ -69,12 +69,9 @@ trait BuildsTickingStacks
             );
         }
 
-        $stackRecord = new AgentStackRecord();
-        $stackRecord->startFor(
-            new StackTarget($agent->id, $session->id),
-            new FrameRecordList($records),
-            $this->app->make(StateTypeCatalogue::class)->ticking(),
-        );
+        $stackRecord = AgentStackRecordResolver::activeAuthorizedFor($session->target)->resolve()->get();
+        $ticking = $this->app->make(StateTypeCatalogue::class)->ticking();
+        $stackRecord->saveFrames(new FrameRecordList($records), $ticking);
 
         return $stackRecord;
     }

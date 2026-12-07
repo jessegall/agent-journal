@@ -109,6 +109,20 @@ final readonly class CheckShellRuleSet
                 $this->phpCsFixer(),
                 $fix,
             ),
+            $this->check(
+                'core.php.resolver-constructors',
+                $php,
+                ['tools/refactoring/resolver-constructors.php'],
+                $this->projectFixer(),
+                $fix,
+            ),
+            $this->check(
+                'core.php.guideline-code',
+                $php,
+                ['tools/refactoring/guideline-code.php'],
+                $this->projectFixer(),
+                $fix,
+            ),
             $this->check('core.commandments.judge', ProgramSpelling::from([
                 'family' => 'commandments',
                 'spellings' => ['commandments-release', 'commandments-go'],
@@ -282,6 +296,14 @@ final readonly class CheckShellRuleSet
             OptionGrammar::valued(OperandType::Path, '--config'),
             OptionGrammar::valued(OperandType::Name, '--path-mode'),
         );
+    }
+
+    /**
+     * A refactoring tool of the project the lint scripts run: it shows its edits, and makes them with --apply.
+     */
+    private function projectFixer(): ArgumentGrammar
+    {
+        return ArgumentGrammar::operands(OperandType::Path)->repeating()->withOptions(OptionGrammar::flag('--apply'));
     }
 
     private function pint(): ArgumentGrammar

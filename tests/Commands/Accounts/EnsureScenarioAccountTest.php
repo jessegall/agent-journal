@@ -8,8 +8,10 @@ use App\Accounts\Commands\EnsureScenarioAccount\EnsureScenarioAccountCommand;
 use App\Accounts\Models\Account;
 use App\Bus\Enums\CommandEntry;
 use App\Drivers\Scenario\ScenarioDriver;
+use App\Support\Files\Enums\RootFolder;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\Files\UsesTemporaryRootFolders;
 use Tests\Support\RefreshHookDatabase;
 use Tests\TestCase;
 
@@ -20,12 +22,15 @@ use Tests\TestCase;
 final class EnsureScenarioAccountTest extends TestCase
 {
     use RefreshHookDatabase;
+    use UsesTemporaryRootFolders;
 
     protected function setUp(): void
     {
         parent::setUp();
 
         config(['journal.drivers' => [ScenarioDriver::class, ...config('journal.drivers')]]);
+        config(['routines.enabled' => true, 'journal.accounts.agent_user' => posix_geteuid()]);
+        $this->useTemporaryFolderFor(RootFolder::Accounts);
         $this->journal->owner();
         Queue::fake();
     }

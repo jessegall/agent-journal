@@ -33,6 +33,7 @@ use App\Support\Inputs\Data\ToolResult;
 use Carbon\CarbonImmutable;
 use Tests\Support\Assertions\StateAssert;
 use Tests\Support\CommitsHookRecords;
+use Tests\Support\Docker\AgentContainerRecording;
 use Tests\Support\Entries\Attributes\TestsState;
 use Tests\Support\Seeding\StateHandle;
 use Tests\TestCase;
@@ -58,6 +59,8 @@ final class RestartStateTest extends TestCase
     {
         parent::setUp();
 
+        // The turn started no container, so ending its run finds none to kill.
+        new AgentContainerRecording()->install();
         $this->journal->owner()->agent('Writer')->useServerClockAt(CarbonImmutable::now());
         $request = TurnRequest::forSession($this->journal->sessionCalled('Writer'), 'Go on.', []);
         $this->journal->runAsJournal(CommandEntry::DriverWorker, 'turn start', new StartTurnCommand($request));

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Controllers;
 
-use App\Support\Resolver\Attributes\Resolver;
 use Domain\Profiles\Data\ProfileRunData;
 use Domain\Profiles\Dtos\ShowProfileRunPayload;
 use Domain\Profiles\Http\Resolvers\ProfileRunResolver;
@@ -14,19 +13,10 @@ use Domain\Profiles\Http\Resolvers\ProfileRunResolver;
  */
 final readonly class ShowProfileRunController
 {
-    public function __construct(
-
-        // ----------[ Resolvers ]----------
-
-        #[Resolver]
-        private ProfileRunResolver $run,
-
-    ) {}
-
     public function __invoke(ShowProfileRunPayload $call): ProfileRunData
     {
         $runId = strtolower($call->id);
-        $profileRun = $this->run->withIdAndResults($runId)->one()->resolve();
+        $profileRun = ProfileRunResolver::one($runId)->resolve();
 
         return ProfileRunData::from($profileRun);
     }

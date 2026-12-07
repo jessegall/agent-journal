@@ -10,6 +10,7 @@ use App\Messages\Models\MessageReadEntry;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\CommitsHookRecords;
 use Tests\Support\Entries\Attributes\TestsCommand;
+use Tests\Support\TimeLimits\TimeLimit;
 use Tests\TestCase;
 
 /**
@@ -42,6 +43,7 @@ final class ReadUnreadMessagesTest extends TestCase
         $this->assertSame([], $second->messages);
     }
 
+    #[TimeLimit(seconds: 6, reason: 'It posts one message past the bulk limit, and each one reaches the reader\'s open stack.')]
     public function test_a_bulk_read_past_the_limit_raises_facts_only_for_the_messages_it_returns(): void
     {
         $this->journal->owner()->agent('Planner')->sharedInbox('Owner', 'Planner');
