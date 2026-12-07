@@ -273,9 +273,18 @@ final class Question extends JournalModel implements AuthoredModel, ProjectOwned
     #[Scope]
     protected function involving(Builder $query, ActorReference $actor): void
     {
-        $query->where(fn (Builder $either) => $either
-            ->where(fn (Builder $asked) => $asked->where('sender_type', $actor->type)->where('sender_id', $actor->id))
-            ->orWhere(fn (Builder $asking) => $asking->targetedTo($actor)));
+        $query->where(fn (Builder $either) => $either->sentBy($actor)->orWhere->targetedTo($actor));
+    }
+
+    /**
+     * The questions the actor asked.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function sentBy(Builder $query, ActorReference $sender): void
+    {
+        $query->where('sender_type', $sender->type)->where('sender_id', $sender->id);
     }
 
     /**
