@@ -32,7 +32,7 @@ final class DefineSequenceTest extends TestCase
             new DefineSequenceCommand('Release', [self::step('tests')], TestProjectFactory::localOwner()->key()),
         )->get();
 
-        $sequence = Sequence::query()->findOrFail($sequenceId);
+        $sequence = Sequence::query()->findOrFail($sequenceId->id);
 
         $this->assertSame(['Release', 1], [$sequence->name, $sequence->version]);
 

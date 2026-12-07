@@ -41,8 +41,8 @@ final class CreateTaskTest extends TestCase
             new CreateTaskCommand(title: 'Second', brief: $brief, projectId: $projectId),
         )->get();
 
-        $first = Task::query()->findOrFail($firstId);
-        $second = Task::query()->findOrFail($secondId);
+        $first = Task::query()->findOrFail($firstId->id);
+        $second = Task::query()->findOrFail($secondId->id);
         $owner = $this->journal->actorCalled('Owner');
         $filed = [$second->title, $second->brief, $second->status];
         $this->assertSame(['Second', $brief, TaskStatus::Open], $filed);

@@ -41,7 +41,7 @@ final class CreatePlanTest extends TestCase
             new CreatePlanCommand(title: 'Release', brief: $brief, type: PlanType::Build, projectId: $this->localId()),
         )->get();
 
-        $plan = Plan::query()->findOrFail($planId);
+        $plan = Plan::query()->findOrFail($planId->id);
 
         $this->assertSame(
             [$brief, PlanType::Build, PlanStatus::Planned, 1],
@@ -63,7 +63,7 @@ final class CreatePlanTest extends TestCase
             new CreatePlanCommand(title: $title, brief: $brief, type: PlanType::Build, projectId: $this->localId()),
         )->get();
 
-        $this->assertSame($title, Plan::query()->findOrFail($planId)->title);
+        $this->assertSame($title, Plan::query()->findOrFail($planId->id)->title);
     }
 
     /**
@@ -122,7 +122,7 @@ final class CreatePlanTest extends TestCase
         $plan = Plan::query()->findOrFail(
             $this->journal->run(
                 new CreatePlanCommand(title: 'Stock', brief: 'Fill the shelves.', type: PlanType::Build, projectId: $shop),
-            )->get(),
+            )->get()->id,
         );
 
         $phase = Phase::create($plan, 'First');

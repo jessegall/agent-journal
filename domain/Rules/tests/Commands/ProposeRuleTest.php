@@ -77,7 +77,7 @@ final class ProposeRuleTest extends TestCase
 
         $ruleId = $this->journal->run($this->proposal('New rule.', $reason, $old->id))->get();
 
-        $rule = Rule::query()->findOrFail($ruleId);
+        $rule = Rule::query()->findOrFail($ruleId->id);
 
         $this->assertSame(
             [
@@ -129,7 +129,7 @@ final class ProposeRuleTest extends TestCase
 
         $ruleId = $this->journal->run($this->proposal($text, str_repeat('é', Rule::REASON_CHARACTER_LIMIT)))->get();
 
-        $this->assertSame($text, Rule::query()->findOrFail($ruleId)->text);
+        $this->assertSame($text, Rule::query()->findOrFail($ruleId->id)->text);
     }
 
     public function test_an_agents_proposal_is_a_rule_of_its_project(): void
